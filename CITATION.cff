@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-beams"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Closed-form beam analysis for f32 and f64: shear, bending moment, slope and deflection for standard supports and loads, a superposition engine, influence lines, moving loads and continuous beams."

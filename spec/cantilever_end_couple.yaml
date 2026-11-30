@@ -1,0 +1,34 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: cantilever_end_couple
+module: cantilever_couple
+status: planned
+row: CANTILEVER-END-COUPLE
+item: "pub struct CantileverEndCouple<"
+signature: "pub fn new(length: T, m: T) -> Result<Self, Error>"
+traits: "Beam, ClosedFormExtremes"
+summary: "A cantilever (fixed at x = 0, free at x = length) with a couple at the free end."
+case: "fixed at x = 0, free at x = length; a couple m (clockwise positive) at the free end; the moment is -m at every x, also at x = length"
+args: "length, m"
+fixture: cantilever_end_couple
+formula: "design point B5 (ratios and factors); the checked stable form: tools/oracle/formulas.py, functions cantilever_end_couple_react, cantilever_end_couple_at, cantilever_end_couple_ext"
+rules: "new: I2 (length), I1 (m); at: I4 (x, e, i); extremes: I4 (e, i); NoValue (I7)"
+extremes: "closed form (trait ClosedFormExtremes)"
+k_min: 16
+citations:
+  - source: "The Euler-Bernoulli beam theory, the singularity (Macaulay) functions and the principle of superposition, as the standard textbooks of the mechanics of materials give them. No textbook was read for the seed: the formula was derived for this crate and checked by route S."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits from the closed form, tests/fixtures/beams.tsv and beams_f32.tsv, rows cantilever_end_couple (new, reactions, at, extremes); |y - o| <= k * eps * scale"
+    test: tests/cantilever_couple.rs
+  - route: S
+    what: "generator check, not in the closed form: exact piecewise integration of the load with sympy rationals (load to shear to moment to E I slope to E I deflection, constants from the support conditions); the generator stops when O and S differ; the extreme values come from the exact pieces"
+    test: tests/cantilever_couple.rs
+  - route: X
+    what: "generator check, coarse: finite differences of the numpy float64 deflection give back the moment and the shear"
+    test: tests/cantilever_couple.rs
+  - route: P
+    what: "the reactions are in equilibrium with the load (forces, and moments about A); (M(x + h) - M(x - h)) / (2 h) = V(x) away from a load point (f64); a load times 2 gives each value times 2 exactly; the shear is 0 and the moment is -m at every x; slope and deflection are 0 at x = 0; every err: row gives its error"
+    test: tests/cantilever_couple.rs
+types: [f32, f64]

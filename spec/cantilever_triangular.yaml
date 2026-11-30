@@ -1,0 +1,34 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: cantilever_triangular
+module: cantilever_distributed
+status: planned
+row: CANTILEVER-PARTIAL-UNIFORM-AND-TRIANGULAR
+item: "pub struct CantileverTriangular<"
+signature: "pub fn new(length: T, w: T) -> Result<Self, Error>"
+traits: "Beam, ClosedFormExtremes"
+summary: "A cantilever (fixed at x = 0, free at x = length) with a partial uniform load, and with a triangular load."
+case: "fixed at x = 0, free at x = length; a distributed load that is w at x = 0 and 0 at x = length, with a straight line between"
+args: "length, w"
+fixture: cantilever_triangular
+formula: "design point B5 (ratios and factors); the checked stable form: tools/oracle/formulas.py, functions cantilever_triangular_react, cantilever_triangular_at, cantilever_triangular_ext"
+rules: "new: I2 (length), I1 (w); at: I4 (x, e, i); extremes: I4 (e, i); NoValue (I7)"
+extremes: "closed form (trait ClosedFormExtremes)"
+k_min: 16
+citations:
+  - source: "The Euler-Bernoulli beam theory, the singularity (Macaulay) functions and the principle of superposition, as the standard textbooks of the mechanics of materials give them. No textbook was read for the seed: the formula was derived for this crate and checked by route S."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits from the closed form, tests/fixtures/beams.tsv and beams_f32.tsv, rows cantilever_triangular (new, reactions, at, extremes); |y - o| <= k * eps * scale"
+    test: tests/cantilever_distributed.rs
+  - route: S
+    what: "generator check, not in the closed form: exact piecewise integration of the load with sympy rationals (load to shear to moment to E I slope to E I deflection, constants from the support conditions); the generator stops when O and S differ; the extreme values come from the exact pieces"
+    test: tests/cantilever_distributed.rs
+  - route: X
+    what: "generator check, coarse: finite differences of the numpy float64 deflection give back the moment and the shear"
+    test: tests/cantilever_distributed.rs
+  - route: P
+    what: "the reactions are in equilibrium with the load (forces, and moments about A); (M(x + h) - M(x - h)) / (2 h) = V(x) away from a load point (f64); a load times 2 gives each value times 2 exactly; slope and deflection are 0 at x = 0; shear and moment are 0 at x = length; every err: row gives its error"
+    test: tests/cantilever_distributed.rs
+types: [f32, f64]

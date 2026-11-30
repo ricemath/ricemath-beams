@@ -1,0 +1,34 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: simple_couple
+module: simple_moments
+status: planned
+row: SIMPLE-COUPLE-AND-END-MOMENTS
+item: "pub struct SimpleCouple<"
+signature: "pub fn new(span: T, a: T, m: T) -> Result<Self, Error>"
+traits: "Beam"
+summary: "A simply supported span with an applied couple at any position, and with end moments."
+case: "supports at x = 0 and x = span; a couple m (clockwise positive) at x = a"
+args: "span, a, m"
+fixture: simple_couple
+formula: "design point B5 (ratios and factors); the checked stable form: tools/oracle/formulas.py, functions simple_couple_react, simple_couple_at"
+rules: "new: I2 (span), I3 (a), I1 (m); at: I4 (x, e, i); extremes: I4 (e, i); NoValue (I7)"
+extremes: "no closed form in release 0.1: search_extremes (spec/search_extremes.yaml)"
+k_min: 16
+citations:
+  - source: "The Euler-Bernoulli beam theory, the singularity (Macaulay) functions and the principle of superposition, as the standard textbooks of the mechanics of materials give them. No textbook was read for the seed: the formula was derived for this crate and checked by route S."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits from the closed form, tests/fixtures/beams.tsv and beams_f32.tsv, rows simple_couple (new, reactions, at; the rows extremes are replayed through search_extremes by the report row); |y - o| <= k * eps * scale"
+    test: tests/simple_moments.rs
+  - route: S
+    what: "generator check, not in the closed form: exact piecewise integration of the load with sympy rationals (load to shear to moment to E I slope to E I deflection, constants from the support conditions); the generator stops when O and S differ; the extreme values come from the exact pieces"
+    test: tests/simple_moments.rs
+  - route: X
+    what: "generator check, coarse: finite differences of the numpy float64 deflection give back the moment and the shear"
+    test: tests/simple_moments.rs
+  - route: P
+    what: "the reactions are in equilibrium with the load (forces, and moments about A); (M(x + h) - M(x - h)) / (2 h) = V(x) away from a load point (f64); a load times 2 gives each value times 2 exactly; the deflection is 0 at the two supports; the moment just right of a is larger by m than the moment just left of a; every err: row gives its error"
+    test: tests/simple_moments.rs
+types: [f32, f64]

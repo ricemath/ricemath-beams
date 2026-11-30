@@ -1,0 +1,30 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: search_extremes
+module: search
+status: planned
+row: EXTREME-VALUES-SEARCH
+item: "pub fn search_extremes<"
+signature: "pub fn search_extremes<T: Float, B: Beam<T>>(beam: &B, e: T, i: T, couples: &[T]) -> Result<Extremes<T>, Error>"
+summary: "The bounded search for the largest moment and the largest deflection of any beam type."
+case: "the largest bending moment and the largest deflection (largest absolute value, the sign is kept, a tie gives the smaller x) of any beam type, by a bounded search; `couples` holds the positions of the applied couples, where the moment has a jump"
+args: "the inputs of the beam type, then e, i (the rows `extremes` of each beam type)"
+fixture: simple_point
+formula: "design point B8: 64 equal panels; each panel end is a candidate; in a panel where the shear (for the moment) or the slope (for the deflection) changes its sign, a bisection of 200 steps at most to two neighbour floats, and both are candidates; each couple position c and c * (1 - eps) are candidates of the moment; the checked form: tools/oracle/formulas.py, function search_extremes"
+rules: "I4 (e, i); each couple position: I3 (InvalidInput couples); an error of beam.at is returned; NoValue (I7)"
+extremes: "none"
+k_min: 16
+citations:
+  - source: "The Euler-Bernoulli beam theory, the singularity (Macaulay) functions and the principle of superposition, as the standard textbooks of the mechanics of materials give them. No textbook was read for the seed: the formula was derived for this crate and checked by route S."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the rows extremes of simple_point and simple_uniform (tests/search.rs); the report row replays the rows extremes of every beam type through the search; the generator checks that the search in numpy floats reaches every extremes row within k"
+    test: tests/search.rs
+  - route: S
+    what: "generator check: the candidates come from the exact pieces of route S (piece ends and the roots of the shear and slope polynomials)"
+    test: tests/search.rs
+  - route: P
+    what: "on SimplePoint and SimpleUniform the search gives the rows `extremes` of the fixture with the same bounds as the closed form; the search of a beam and of its mirror beam give mirror positions; every err: row gives its error"
+    test: tests/search.rs
+types: [f32, f64]

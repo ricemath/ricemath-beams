@@ -1,0 +1,34 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: simple_triangular
+module: simple_distributed
+status: planned
+row: SIMPLE-PARTIAL-UNIFORM-AND-TRIANGULAR
+item: "pub struct SimpleTriangular<"
+signature: "pub fn new(span: T, w: T) -> Result<Self, Error>"
+traits: "Beam, ClosedFormExtremes"
+summary: "A simply supported span with a partial uniform load, and with a triangular load."
+case: "supports at x = 0 and x = span; a distributed load that is 0 at x = 0 and w at x = span, with a straight line between"
+args: "span, w"
+fixture: simple_triangular
+formula: "design point B5 (ratios and factors); the checked stable form: tools/oracle/formulas.py, functions simple_triangular_react, simple_triangular_at, simple_triangular_ext"
+rules: "new: I2 (span), I1 (w); at: I4 (x, e, i); extremes: I4 (e, i); NoValue (I7)"
+extremes: "closed form (trait ClosedFormExtremes)"
+k_min: 16
+citations:
+  - source: "The Euler-Bernoulli beam theory, the singularity (Macaulay) functions and the principle of superposition, as the standard textbooks of the mechanics of materials give them. No textbook was read for the seed: the formula was derived for this crate and checked by route S."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits from the closed form, tests/fixtures/beams.tsv and beams_f32.tsv, rows simple_triangular (new, reactions, at, extremes); |y - o| <= k * eps * scale"
+    test: tests/simple_distributed.rs
+  - route: S
+    what: "generator check, not in the closed form: exact piecewise integration of the load with sympy rationals (load to shear to moment to E I slope to E I deflection, constants from the support conditions); the generator stops when O and S differ; the extreme values come from the exact pieces"
+    test: tests/simple_distributed.rs
+  - route: X
+    what: "generator check, coarse: finite differences of the numpy float64 deflection give back the moment and the shear"
+    test: tests/simple_distributed.rs
+  - route: P
+    what: "the reactions are in equilibrium with the load (forces, and moments about A); (M(x + h) - M(x - h)) / (2 h) = V(x) away from a load point (f64); a load times 2 gives each value times 2 exactly; the values at x and at span - x add to the values of SimpleUniform with the same w (moment and deflection) within the bounds of both; every err: row gives its error"
+    test: tests/simple_distributed.rs
+types: [f32, f64]

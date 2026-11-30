@@ -1,0 +1,30 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: continuous_span_ends
+module: continuous
+status: planned
+row: CONTINUOUS-BEAM-THREE-MOMENT
+item: "pub fn continuous_span_ends<"
+signature: "pub fn continuous_span_ends<T: Float, const N: usize>(spans: &[SpanLoad<T>; N]) -> Result<[SpanEnds<T>; N], Error>"
+summary: "A continuous beam of N spans on simple supports by the three-moment equation, with a uniform load and one point force in each span."
+case: "a continuous beam of N spans on N + 1 simple supports (the two end supports carry no moment); each span has a uniform load w on the full span and one point force p at a; the result is, for each span, the moment at its left and right support and the shear just right of the left support and just left of the right support"
+args: "N, then for each span: length, w, p, a"
+fixture: continuous_span_ends
+formula: "design point B9: the three-moment equation M[q-1] L[q-1] + 2 M[q] (L[q-1] + L[q]) + M[q+1] L[q] = -(tr[q-1] + tl[q]) with tl = w L^3 / 4 + p a b (L + b) / L and tr = w L^3 / 4 + p a b (L + a) / L (b = L - a), solved in place by the Thomas algorithm in arrays of length N; shears from statics; the checked form: tools/oracle/formulas.py, function continuous_ends"
+rules: "N >= 1; each span: I2 (length), I1 (w, p), I3 (a); a bad span gives InvalidInput spans; NoValue (I7)"
+extremes: "none"
+k_min: 16
+citations:
+  - source: "The three-moment equation (Clapeyron), as the standard textbooks of structural analysis give it. No textbook was read for the seed: the equation was derived for this crate and checked by route S."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits from the formula, tests/fixtures/beams.tsv and beams_f32.tsv, rows continuous_span_ends; |y - o| <= k * eps * scale"
+    test: tests/continuous.rs
+  - route: S
+    what: "generator check, not in the formula: exact piecewise integration with sympy rationals of the beam on all its supports (a linear system of the support conditions, no three-moment equation)"
+    test: tests/continuous.rs
+  - route: P
+    what: "one span: the end moments are 0 and the shears are w L / 2 + p b / L and -(w L / 2 + p a / L); at each inner support the moment of the two spans is the same value; the support forces (the shear differences) add to the total load within the bounds; every err: row gives its error"
+    test: tests/continuous.rs
+types: [f32, f64]

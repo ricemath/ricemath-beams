@@ -1,0 +1,30 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: moving_max_moment_at
+module: moving
+status: planned
+row: MOVING-LOADS
+item: "pub fn moving_max_moment_at<"
+signature: "pub fn moving_max_moment_at<T: Float>(span: T, section: T, axles: &[T], spacings: &[T]) -> Result<MovingMoment<T>, Error>"
+summary: "Moving loads on a simply supported span: the largest moment at a given section and the absolute largest moment of the span, for a train of axle loads."
+case: "the largest bending moment at a given section of a simple span while a train of axle loads moves over the span; axle 0 is the front axle at the position `front`, axle k is at front - (spacings[0] + ... + spacings[k - 1]); an axle outside the span carries no load"
+args: "span, section, number of axles, number of spacings, the axle loads, the spacings"
+fixture: moving_max_moment_at
+formula: "design point B10: the largest value is at a front where one axle is at the section; for each axle k: front = section + offset k, value = sum of axle load * influence_moment over the axles on the span; the largest value, a tie gives the smaller front; the checked form: tools/oracle/formulas.py, functions moving_at_candidates, _best"
+rules: "I2 (span), I3 (section), I5 (axles: at least one, each finite and >= 0; InvalidInput axles), I6 (spacings.len() = axles.len() - 1; LengthMismatch spacings), I5 (each spacing finite and > 0; InvalidInput spacings); NoValue (I7)"
+extremes: "none"
+k_min: 16
+citations:
+  - source: "The Euler-Bernoulli beam theory, the singularity (Macaulay) functions and the principle of superposition, as the standard textbooks of the mechanics of materials give them. No textbook was read for the seed: the formula was derived for this crate and checked by route S."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits from the candidate rule of the formula, rows moving_max_moment_at (value: moment, section, front); |y - o| <= k * eps * scale; a scale of inf: the position is not compared (a tie)"
+    test: tests/moving.rs
+  - route: S
+    what: "generator check, not in the candidate rule: exact statics with sympy rationals; the three fronts of each axle (axle at the section, at x = 0, at x = span)"
+    test: tests/moving.rs
+  - route: P
+    what: "the value is the sum of axle load times influence_moment(span, section, position) for the reported front; no front of a grid of 2000 positions gives a larger value (within 1e-12 of the value); every err: row gives its error"
+    test: tests/moving.rs
+types: [f32, f64]

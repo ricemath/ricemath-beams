@@ -1,0 +1,30 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: continuous_at
+module: continuous
+status: planned
+row: CONTINUOUS-BEAM-THREE-MOMENT
+item: "pub fn continuous_at<"
+signature: "pub fn continuous_at<T: Float, const N: usize>(spans: &[SpanLoad<T>; N], span: usize, x: T, e: T, i: T) -> Result<Response<T>, Error>"
+summary: "A continuous beam of N spans on simple supports by the three-moment equation, with a uniform load and one point force in each span."
+case: "shear, moment, slope and deflection in the span with the index `span` of a continuous beam, at x from the left support of that span; at x = 0 the shear is the value right of the support, at x = length the value left of the support"
+args: "N, then for each span: length, w, p, a; then the span index, x, e, i"
+fixture: continuous_at
+formula: "the sum of three results on the simple span: SimpleUniform(length, w), SimplePoint(length, a, p) and SimpleEndMoments(length, moment_left, moment_right) with the end moments of continuous_span_ends; the checked form: tools/oracle/formulas.py, function continuous_at_value"
+rules: "the rules of continuous_span_ends (InvalidInput spans), then span < N (InvalidInput span), then I4 with the length of that span (x, e, i); NoValue (I7)"
+extremes: "no closed form: not in release 0.1 for a continuous beam"
+k_min: 16
+citations:
+  - source: "The three-moment equation (Clapeyron), as the standard textbooks of structural analysis give it. No textbook was read for the seed: the equation was derived for this crate and checked by route S."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits from the formula, tests/fixtures/beams.tsv and beams_f32.tsv, rows continuous_at; |y - o| <= k * eps * scale"
+    test: tests/continuous.rs
+  - route: S
+    what: "generator check, not in the formula: exact piecewise integration with sympy rationals of the beam on all its supports (a linear system of the support conditions, no three-moment equation)"
+    test: tests/continuous.rs
+  - route: P
+    what: "the deflection is 0 at each support; the slope at the right end of a span is equal to the slope at the left end of the next span, within the bounds; the moment at x = 0 and x = length is equal to the end moments of continuous_span_ends; every err: row gives its error"
+    test: tests/continuous.rs
+types: [f32, f64]

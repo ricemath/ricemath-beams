@@ -1,0 +1,30 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: loaded_beam_supports
+module: superposition
+status: planned
+row: SUPERPOSITION-OTHER-SUPPORT-PAIRS
+item: "pub fn new("
+signature: "pub fn new(length: T, supports: Supports, loads: &'a [Load<T>]) -> Result<Self, Error>"
+summary: "The superposition engine: a caller slice of loads on one span with a named support pair, evaluated with singularity functions."
+case: "LoadedBeam<'a, T> with a named support pair: Supports::SimpleSimple, FixedFree, FixedFixed or FixedSimple (the fixed end is the left end)"
+args: "support code (0 SimpleSimple, 1 FixedFree, 2 FixedFixed, 3 FixedSimple), length, n, then the loads as loaded_beam"
+fixture: loaded_beam_supports
+formula: "design point B7; the checked form: tools/oracle/formulas.py, functions load_terms, _start (sup = 1, 2, 3), engine_react, engine_at"
+rules: "as loaded_beam"
+extremes: "no closed form: search_extremes (spec/search_extremes.yaml) with the positions of the couples"
+k_min: 16
+citations:
+  - source: "The Euler-Bernoulli beam theory, the singularity (Macaulay) functions and the principle of superposition, as the standard textbooks of the mechanics of materials give them. No textbook was read for the seed: the formula was derived for this crate and checked by route S."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits from the formula, tests/fixtures/beams.tsv and beams_f32.tsv, rows loaded_beam_supports; |y - o| <= k * eps * scale"
+    test: tests/superposition_supports.rs
+  - route: S
+    what: "generator check, not in the formula: exact piecewise integration with sympy rationals of the beam with these loads and supports"
+    test: tests/superposition_supports.rs
+  - route: P
+    what: "the reactions are in equilibrium with the loads; slope and deflection are 0 at a fixed end and the deflection is 0 at a simple support, within the bounds of the row; Supports::SimpleSimple gives the same bits as LoadedBeam::simple; every err: row gives its error"
+    test: tests/superposition_supports.rs
+types: [f32, f64]
