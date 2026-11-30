@@ -1,0 +1,34 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: overhang_uniform
+module: overhang
+status: planned
+row: OVERHANG-POINT-AND-UNIFORM
+item: "pub struct OverhangUniform<"
+signature: "pub fn new(span: T, overhang: T, w: T) -> Result<Self, Error>"
+traits: "Beam"
+summary: "A span with one overhang (supports at x = 0 and x = span, free end at x = span + overhang) with a point force at the free end, and with a uniform load on the full length."
+case: "supports at x = 0 and x = span, free end at x = span + overhang (the length of the beam, computed in the type); a uniform load w on the full length"
+args: "span, overhang, w"
+fixture: overhang_uniform
+formula: "design point B5 (ratios and factors); the checked stable form: tools/oracle/formulas.py, functions overhang_uniform_react, overhang_uniform_at"
+rules: "new: I2 (span), I2 (overhang), I1 (w); at: I4 (x, e, i); extremes: I4 (e, i); NoValue (I7)"
+extremes: "no closed form in release 0.1: search_extremes (spec/search_extremes.yaml)"
+k_min: 16
+citations:
+  - source: "The Euler-Bernoulli beam theory, the singularity (Macaulay) functions and the principle of superposition, as the standard textbooks of the mechanics of materials give them. No textbook was read for the seed: the formula was derived for this crate and checked by route S."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits from the closed form, tests/fixtures/beams.tsv and beams_f32.tsv, rows overhang_uniform (new, reactions, at; the rows extremes are replayed through search_extremes by the report row); |y - o| <= k * eps * scale"
+    test: tests/overhang.rs
+  - route: S
+    what: "generator check, not in the closed form: exact piecewise integration of the load with sympy rationals (load to shear to moment to E I slope to E I deflection, constants from the support conditions); the generator stops when O and S differ; the extreme values come from the exact pieces"
+    test: tests/overhang.rs
+  - route: X
+    what: "generator check, coarse: finite differences of the numpy float64 deflection give back the moment and the shear"
+    test: tests/overhang.rs
+  - route: P
+    what: "the reactions are in equilibrium with the load (forces, and moments about A); (M(x + h) - M(x - h)) / (2 h) = V(x) away from a load point (f64); a load times 2 gives each value times 2 exactly; the deflection is 0 at x = 0 and at x = span; shear and moment are 0 at the free end; every err: row gives its error"
+    test: tests/overhang.rs
+types: [f32, f64]

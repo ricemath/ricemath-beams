@@ -1,0 +1,34 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: propped_uniform
+module: propped
+status: planned
+row: PROPPED-POINT-AND-UNIFORM
+item: "pub struct ProppedUniform<"
+signature: "pub fn new(span: T, w: T) -> Result<Self, Error>"
+traits: "Beam, ClosedFormExtremes"
+summary: "A propped cantilever (fixed at x = 0, simple support at x = span) with a point force at any position, and with a full uniform load."
+case: "fixed at x = 0, simple support at x = span; a uniform load w on the full span"
+args: "span, w"
+fixture: propped_uniform
+formula: "design point B5 (ratios and factors); the checked stable form: tools/oracle/formulas.py, functions propped_uniform_react, propped_uniform_at, propped_uniform_ext"
+rules: "new: I2 (span), I1 (w); at: I4 (x, e, i); extremes: I4 (e, i); NoValue (I7)"
+extremes: "closed form (trait ClosedFormExtremes)"
+k_min: 16
+citations:
+  - source: "The Euler-Bernoulli beam theory, the singularity (Macaulay) functions and the principle of superposition, as the standard textbooks of the mechanics of materials give them. No textbook was read for the seed: the formula was derived for this crate and checked by route S."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits from the closed form, tests/fixtures/beams.tsv and beams_f32.tsv, rows propped_uniform (new, reactions, at, extremes); |y - o| <= k * eps * scale"
+    test: tests/propped.rs
+  - route: S
+    what: "generator check, not in the closed form: exact piecewise integration of the load with sympy rationals (load to shear to moment to E I slope to E I deflection, constants from the support conditions); the generator stops when O and S differ; the extreme values come from the exact pieces"
+    test: tests/propped.rs
+  - route: X
+    what: "generator check, coarse: finite differences of the numpy float64 deflection give back the moment and the shear"
+    test: tests/propped.rs
+  - route: P
+    what: "the reactions are in equilibrium with the load (forces, and moments about A); (M(x + h) - M(x - h)) / (2 h) = V(x) away from a load point (f64); a load times 2 gives each value times 2 exactly; slope and deflection are 0 at x = 0; deflection and moment are 0 at x = span; every err: row gives its error"
+    test: tests/propped.rs
+types: [f32, f64]

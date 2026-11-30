@@ -1,0 +1,30 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: influence_reaction_b
+module: influence
+status: planned
+row: INFLUENCE-LINES
+item: "pub fn influence_reaction_b<"
+signature: "pub fn influence_reaction_b<T: Float>(span: T, load_x: T) -> Result<T, Error>"
+summary: "Influence lines of a simply supported span: the two reactions, the shear at a section and the moment at a section, as functions of the position of a unit force."
+case: "the force of support B (x = span) of a simple span for a unit force at load_x"
+args: "span, load_x"
+fixture: influence_reaction_b
+formula: "load_x / span"
+rules: "I2 (span), I3 (load_x); NoValue (I7)"
+extremes: "none"
+k_min: 16
+citations:
+  - source: "The Euler-Bernoulli beam theory, the singularity (Macaulay) functions and the principle of superposition, as the standard textbooks of the mechanics of materials give them. No textbook was read for the seed: the formula was derived for this crate and checked by route S."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits from the formula, tests/fixtures/beams.tsv and beams_f32.tsv, rows influence_reaction_b; |y - o| <= k * eps * scale"
+    test: tests/influence.rs
+  - route: S
+    what: "generator check, not in the formula: exact piecewise integration with sympy rationals of the beam with a unit force at load_x"
+    test: tests/influence.rs
+  - route: P
+    what: "influence_reaction_a + influence_reaction_b = 1 within 2 eps; equal to force_b of SimplePoint::new(span, load_x, 1); every err: row gives its error"
+    test: tests/influence.rs
+types: [f32, f64]

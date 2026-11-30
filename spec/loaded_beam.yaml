@@ -1,0 +1,30 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: loaded_beam
+module: superposition
+status: planned
+row: SUPERPOSITION-ENGINE-SIMPLE-SPAN
+item: "pub fn simple("
+signature: "pub fn simple(length: T, loads: &'a [Load<T>]) -> Result<Self, Error>"
+summary: "The superposition engine: a caller slice of loads on one span with a named support pair, evaluated with singularity functions."
+case: "LoadedBeam<'a, T>: a span with a simple support at each end and a caller slice of loads (Load::Point, Load::Couple, Load::Distributed); implements Beam"
+args: "length, n, then for each load: kind (0 point, 1 couple, 2 distributed), and 4 numbers (point: a, p, 0, 0; couple: a, m, 0, 0; distributed: a1, a2, w1, w2)"
+fixture: loaded_beam
+formula: "design point B7 (singularity terms; reactions and start slope from the sums at x = length); the checked form: tools/oracle/formulas.py, functions load_terms, _start (sup = 0), engine_react, engine_at"
+rules: "I2 (length); each load: I1 and I3, a distributed load needs a2 > a1; a bad load gives InvalidInput loads; at: I4; NoValue (I7)"
+extremes: "no closed form: search_extremes (spec/search_extremes.yaml) with the positions of the couples"
+k_min: 16
+citations:
+  - source: "The Euler-Bernoulli beam theory, the singularity (Macaulay) functions and the principle of superposition, as the standard textbooks of the mechanics of materials give them. No textbook was read for the seed: the formula was derived for this crate and checked by route S."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits from the formula, tests/fixtures/beams.tsv and beams_f32.tsv, rows loaded_beam; |y - o| <= k * eps * scale"
+    test: tests/superposition.rs
+  - route: S
+    what: "generator check, not in the formula: exact piecewise integration with sympy rationals of the beam with these loads and supports"
+    test: tests/superposition.rs
+  - route: P
+    what: "one Load::Point gives the values of SimplePoint and one full uniform Load::Distributed gives the values of SimpleUniform, within the bounds of both; the result of a slice of loads is the sum of the results of its loads; an empty slice gives 0 in every field; every err: row gives its error"
+    test: tests/superposition.rs
+types: [f32, f64]

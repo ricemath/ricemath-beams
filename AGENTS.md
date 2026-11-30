@@ -1,0 +1,87 @@
+# AGENTS.md: rules for every agent and person working in this repository
+
+`CLAUDE.md` points here. Read `PLAN.md` first (scope, sign rules S1 to S7, design points B1 to B14, input
+rules I1 to I7, rows).
+
+## 1. Sources (provenance)
+
+1. Read only the sources in `PROVENANCE.md` (today: textbook mechanics; mpmath, sympy and numpy for the
+   oracle). To add a code source: check its licence, then add a row to `PROVENANCE.md` first.
+2. **Source denylist. Do not read, run or copy:** the source of any other beam, frame or finite element
+   library (`pycba` and all other GPL, AGPL or LGPL code included), Numerical Recipes (any edition, book code
+   or text), the source of Boost. No design code text (Eurocode, AISC, ACI and others). Textbooks may be read.
+3. Write the Rust code new from the checked form of the spec (`tools/oracle/formulas.py` holds each form).
+4. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
+   dev-dependency and no other ricemath crate without the owner's approval. Tests may call `libm`.
+5. Code and comments name no build box, no person other than the copyright holder and the authors of cited
+   sources, and no development branch.
+
+## 2. Fixture rule
+
+1. Fixtures (`tests/fixtures/`) are made by `tools/oracle/gen_fixtures.py`. Never type a fixture value.
+2. A row may not change `tests/fixtures/`, `tools/` or `tests/common/`. If a fixture looks wrong, do not
+   "fix" the fixture to make a test pass: obey item 3.
+3. If a correct implementation with the checked form of the spec cannot reach the tolerance of a row, do not
+   change the fixture and do not loosen the check. Commit the rest, and write in the commit message the line
+   `FIXTURE-TOLERANCE: <function> <what> case <n> <type>: error <e> eps*scale, k = <k>` for each such row.
+4. `tests/fixtures/MANIFEST` holds the sha256 of each fixture file and of the three generator sources.
+   `tools/check_fixtures.py` (standard library, in the gate) finds a hand edit.
+5. A validation route must not call the code under test. Route O (mpmath, 80 digits), route S (exact piecewise
+   integration with sympy rationals, which does not use the closed form) and route X (numpy finite
+   differences, coarse) share no code with the crate. Route P (properties) is checked in the test files with
+   the crate's own functions. There is no independent package route.
+6. The fixture header names the generator, its version, the Python, mpmath, sympy and numpy versions, the date
+   and the precision. The tolerances are defined in that header and in `tests/common/mod.rs`, not in a
+   function test.
+7. The generator needs mpmath, sympy and numpy. The gate does not run it and needs none of them.
+
+## 3. One file set per row
+
+1. A function row edits only its own module file (`src/<module>.rs`), creates its own test file
+   (`tests/<module>.rs`, or the test file that its spec names) and edits its own spec files
+   (`spec/<name>.yaml`). It adds nothing to `src/lib.rs`, `src/float.rs`, `src/input.rs`, `src/types.rs`,
+   `src/singularity.rs`, `src/simple.rs`, `tests/common/`, `tools/`, `README.md`, `PLAN.md` or `Cargo.toml`.
+2. The stub module doc gives the signatures to write. Keep them exactly.
+3. When an item exists, set `status: implemented` in its spec. `tools/check_specs.py` checks this.
+4. A row adds at most 400 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no new
+   `allow` of a lint, no `todo!()`, no `unimplemented!()`.
+5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in the
+   repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
+6. A file that `tools/gate.sh` compares (for example `docs/validation-report.json`) is committed by the row
+   that makes it.
+7. Start with the failing test. A new test must fail without the code of its row.
+
+## 4. Citation rule
+
+1. A citation has a source, a locator and a `read` value: `direct` (the author of the spec read it), `via`
+   (taken from another source, named in `via`) or `none` (no source text was read).
+2. Never write an equation number, page, section, DOI or locator that you did not read. A missing locator is
+   written `missing`. A textbook that was not read is cited `read: none`.
+
+## 5. Quality rules
+
+1. Rust API Guidelines, `rustfmt`, `clippy` with warnings as errors, standard names and layout.
+2. The crate is `no_std` without the default feature `std`. It allocates nothing. The square root goes through
+   `libm` (through the `Float` trait), so results are bit-identical on every platform.
+3. Keep the sign rules S1 to S7 of `PLAN.md` in every function. The crate has no units.
+4. A closed-form type does not form `L^3`, `L^4` or `E * I` (design point B5, the f32 rule).
+5. Every public item of a function module has a spec in `spec/` with the routes O, S and P (X for the beam
+   types), all tested through `tests/common/mod.rs`.
+6. `tools/gate.sh` must end with the line `GATE GREEN` before you hand work in. It runs cargo `--offline
+   --locked` and needs only cargo and python3 (standard library).
+7. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other project's tests.
+8. Do not publish, push, or create remote repositories. The owner does the first publish.
+
+## 6. Where things are
+
+| Path | Content |
+|---|---|
+| `PLAN.md` | Scope, sign rules, design points, input rules, rows, later work |
+| `src/float.rs`, `src/input.rs`, `src/types.rs`, `src/singularity.rs` | The shared API (seed; rows do not edit) |
+| `src/simple.rs` | `SimplePoint`, `SimpleUniform` (seed; the model for every row) |
+| `src/<module>.rs` | One module per row; the stub doc names its row and signatures |
+| `tests/common/mod.rs` | Fixture reader and replay helpers (seed; rows do not edit) |
+| `tests/fixtures/` | Generated reference values and their MANIFEST |
+| `tools/oracle/` | The fixture generator: `gen_fixtures.py`, the checked forms `formulas.py`, the exact solver `exact.py` |
+| `spec/` | One spec per public item |
+| `docs/` | Generated reports and the release checklist (made by rows) |

@@ -1,0 +1,30 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: moving_max_moment
+module: moving
+status: planned
+row: MOVING-LOADS
+item: "pub fn moving_max_moment<"
+signature: "pub fn moving_max_moment<T: Float>(span: T, axles: &[T], spacings: &[T]) -> Result<MovingMoment<T>, Error>"
+summary: "Moving loads on a simply supported span: the largest moment at a given section and the absolute largest moment of the span, for a train of axle loads."
+case: "the absolute largest bending moment of a simple span while a train of axle loads moves over the span, with its section and the position of the front axle"
+args: "span, number of axles, number of spacings, the axle loads, the spacings"
+fixture: moving_max_moment
+formula: "design point B10: for each group of consecutive axles i..j that is on the span, and each axle k of the group: the moment under axle k is largest when the middle of the span is half way between axle k and the resultant of the group, limited to the fronts where exactly this group is on the span; the largest value, a tie gives the smaller front; the checked form: tools/oracle/formulas.py, functions moving_abs_candidates, _best"
+rules: "I2 (span), I5 (axles), I6 (spacings), I5 (spacings), as moving_max_moment_at; NoValue (I7)"
+extremes: "none"
+k_min: 16
+citations:
+  - source: "The Euler-Bernoulli beam theory, the singularity (Macaulay) functions and the principle of superposition, as the standard textbooks of the mechanics of materials give them. No textbook was read for the seed: the formula was derived for this crate and checked by route S."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits from the candidate rule of the formula, rows moving_max_moment (value: moment, section, front); |y - o| <= k * eps * scale; a scale of inf: the position is not compared (a tie)"
+    test: tests/moving.rs
+  - route: S
+    what: "generator check, not in the candidate rule: exact statics with sympy rationals; on each piece between two fronts where an axle is at a support, the moment under each axle is a parabola through three exact values"
+    test: tests/moving.rs
+  - route: P
+    what: "one axle: value = P * span / 4 at the middle; the value is not smaller than moving_max_moment_at of each section of a grid of 200 sections (within 1e-12), and equal to moving_max_moment_at at the reported section within the bounds of both; every err: row gives its error"
+    test: tests/moving.rs
+types: [f32, f64]
