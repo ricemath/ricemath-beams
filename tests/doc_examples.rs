@@ -123,7 +123,8 @@ fn package_and_repository_metadata_limits() -> Result<(), &'static str> {
 
 // Given the first four README topics, when read, then each guide has sections and executable blocks.
 #[test]
-fn first_four_guides_have_sections_and_replayed_blocks() -> Result<(), Box<dyn std::error::Error>> {
+fn first_four_guides_have_sections_and_replayed_blocks() -> Result<(), Box<dyn core::error::Error>>
+{
     let source = include_str!("doc_examples.rs");
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     for name in [
@@ -150,7 +151,12 @@ fn first_four_guides_have_sections_and_replayed_blocks() -> Result<(), Box<dyn s
         for block in page.split("```rust\n").skip(1) {
             count += 1;
             let body = block.split_once("```").ok_or("closed Rust block")?.0;
-            let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
+            let mut indented = String::new();
+            for line in body.lines() {
+                indented.push_str("    ");
+                indented.push_str(line);
+                indented.push('\n');
+            }
             assert!(
                 source.contains(&indented),
                 "{name}: block must match executable test"
