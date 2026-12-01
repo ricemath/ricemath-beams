@@ -4,7 +4,7 @@ Compute beam shear force, bending moment, slope and deflection in Rust for engin
 
 ## What you can compute
 
-Guide destinations below are reserved for the next documentation rows; the guide pages are pending.
+Each task has a guide page; see also the [guide index](docs/guide/index.md).
 The APIs listed in the function index are implemented.
 
 - [Compute simply supported beam reactions and deflection](docs/guide/simply-supported-beam-deflection.md): point, uniform, partial uniform, triangular and moment loads.
