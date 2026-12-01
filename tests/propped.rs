@@ -1,6 +1,7 @@
 //! `ProppedPoint` and `ProppedUniform` against every fixture row (routes O and P; see
 //! `tests/common/mod.rs`), for f64 and f32. Routes S and X are generator checks.
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_beams::propped::{ProppedPoint, ProppedUniform};
@@ -190,7 +191,8 @@ fn p_support_values() {
     let (e, i) = (2.0_f64, 3.0);
     let point = ProppedPoint::new(8.0, 3.0, 12.0).unwrap();
     let uniform = ProppedUniform::new(8.0, 2.0).unwrap();
-    for beam in [&point as &dyn Beam<f64>, &uniform] {
+    let beams: [&dyn Beam<f64>; 2] = [&point, &uniform];
+    for beam in beams {
         let peak = peaks(beam, e, i);
         let eps = 64.0 * f64::EPSILON;
         let left = beam.at(0.0, e, i).unwrap();

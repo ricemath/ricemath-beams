@@ -1,5 +1,6 @@
 //! Fixture replay and route P checks for distributed cantilever loads.
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 use ricemath_beams::cantilever_distributed::{CantileverPartialUniform, CantileverTriangular};
 use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};
@@ -15,7 +16,7 @@ fn equilibrium<T: Float>(r: &common::BeamReport, partial: bool) {
     for (row, y) in &r.reactions.values {
         let c = &row.ctor;
         let (force, arm) = if partial {
-            (c[3] * (c[2] - c[1]), (c[1] + c[2]) / 2.0)
+            (c[3] * (c[2] - c[1]), f64::midpoint(c[1], c[2]))
         } else {
             (c[1] * c[0] / 2.0, c[0] / 3.0)
         };
@@ -33,7 +34,7 @@ fn replay_partial<T: Float>(counts: [(usize, usize); 4]) {
     let x = common::replay_extremes::<T, _, _, _>(
         "cantilever_partial_uniform",
         cantilever_partial_uniform,
-        |b, e, i| b.extremes(e, i),
+        ClosedFormExtremes::extremes,
     );
     assert_eq!((x.rows, x.errors), counts[3]);
     equilibrium::<T>(&r, true);
@@ -44,7 +45,7 @@ fn replay_triangular<T: Float>(counts: [(usize, usize); 4]) {
     let x = common::replay_extremes::<T, _, _, _>(
         "cantilever_triangular",
         cantilever_triangular,
-        |b, e, i| b.extremes(e, i),
+        ClosedFormExtremes::extremes,
     );
     assert_eq!((x.rows, x.errors), counts[3]);
     equilibrium::<T>(&r, false);
@@ -70,7 +71,8 @@ fn cantilever_triangular_f32() {
 fn p_moment_derivative_is_shear() {
     let partial = CantileverPartialUniform::new(8.0, 2.0, 6.0, 2.5).unwrap();
     let triangular = CantileverTriangular::new(8.0, 2.5).unwrap();
-    for b in [&partial as &dyn Beam<f64>, &triangular] {
+    let beams: [&dyn Beam<f64>; 2] = [&partial, &triangular];
+    for b in beams {
         let h = b.length() / 1024.0;
         let scale = b.at(0.0, 3.0, 0.5).unwrap().shear.abs();
         for x in [0.5, 1.5, 3.0, 5.5, 7.5] {

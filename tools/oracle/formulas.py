@@ -1044,7 +1044,7 @@ def moving_abs_exact(v):
         for k in range(len(axles)):
             if not 0 <= tm - off[k] <= L:
                 continue
-            f = lambda t: _statics_moment(L, t - off[k], [t - o for o in off], axles)  # noqa: E731
+            f = lambda t: _statics_moment(L, t - off[k], [t - o for o in off], axles)
             y0, ym, y1 = f(t0), f(tm), f(t1)
             h = (t1 - t0) / 2
             c2 = (y0 - 2 * ym + y1) / (2 * h * h)

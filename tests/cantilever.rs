@@ -1,5 +1,6 @@
 //! Fixture replays and route P properties for the two cantilever load cases.
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_beams::cantilever::{CantileverPoint, CantileverUniform};
@@ -47,7 +48,7 @@ fn replay_uniform<T: Float>(counts: [(usize, usize); 4]) {
     let x = common::replay_extremes::<T, _, _, _>(
         "cantilever_uniform",
         cantilever_uniform,
-        |b, e, i| b.extremes(e, i),
+        ClosedFormExtremes::extremes,
     );
     assert_eq!((x.rows, x.errors), counts[3]);
     equilibrium::<T>(&r, false);
@@ -79,7 +80,8 @@ fn p_derivatives() {
     let point = CantileverPoint::new(8.0_f64, 3.0, 7.0).unwrap();
     let uniform = CantileverUniform::new(8.0_f64, 2.5).unwrap();
     let h = 8.0 / 1024.0;
-    for (beam, scale) in [(&point as &dyn Beam<f64>, 7.0), (&uniform, 20.0)] {
+    let beams: [(&dyn Beam<f64>, f64); 2] = [(&point, 7.0), (&uniform, 20.0)];
+    for (beam, scale) in beams {
         for x in [0.5, 1.5, 2.5, 4.5, 7.5] {
             let lo = beam.at(x - h, 3.0, 0.5).unwrap();
             let hi = beam.at(x + h, 3.0, 0.5).unwrap();
@@ -96,7 +98,8 @@ fn p_load_doubling() {
     let p2 = CantileverPoint::new(8.0_f64, 3.0, 5.5).unwrap();
     let u1 = CantileverUniform::new(8.0_f64, 0.375).unwrap();
     let u2 = CantileverUniform::new(8.0_f64, 0.75).unwrap();
-    for (one, two) in [(&p1 as &dyn Beam<f64>, &p2 as &dyn Beam<f64>), (&u1, &u2)] {
+    let beams: [(&dyn Beam<f64>, &dyn Beam<f64>); 2] = [(&p1, &p2), (&u1, &u2)];
+    for (one, two) in beams {
         let (r, s) = (one.reactions().unwrap(), two.reactions().unwrap());
         assert_eq!(
             (s.force_a, s.force_b, s.moment_a, s.moment_b),
@@ -131,7 +134,7 @@ fn p_boundaries() {
         let tip = point.at(8.0, 3.0, 0.5).unwrap();
         assert!(fixed.slope.abs() <= 64.0 * f64::EPSILON * tip.slope.abs());
         assert!(fixed.deflection.abs() <= 64.0 * f64::EPSILON * tip.deflection.abs());
-        for x in [a, (a + 8.0) / 2.0, 8.0] {
+        for x in [a, f64::midpoint(a, 8.0), 8.0] {
             let r = point.at(x, 3.0, 0.5).unwrap();
             assert!(r.shear.abs() <= 64.0 * f64::EPSILON * 7.0);
             assert!(r.moment.abs() <= 64.0 * f64::EPSILON * (7.0 * a));
