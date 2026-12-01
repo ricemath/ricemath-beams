@@ -1,5 +1,4 @@
-//! A span fixed at each end, with a point force or a full uniform load.
-//! Ratio forms follow the checked forms named in the specs (design point B5).
+//! A span fixed at each end: a point force, or a full uniform load (design point B5).
 
 use crate::float::Float;
 use crate::input::{
@@ -9,11 +8,8 @@ use crate::types::{Beam, ClosedFormExtremes, Extreme, Extremes, Factors, Reactio
 
 /// A span fixed at `x = 0` and at `x = span`, with a downward-positive point force `p` at `a`.
 ///
-/// A downward load gives a negative moment at each fixed end (sign rule S5).
-///
 /// ```
-/// use ricemath_beams::fixed::FixedPoint;
-/// use ricemath_beams::Beam;
+/// use ricemath_beams::{Beam, fixed::FixedPoint};
 /// let beam = FixedPoint::new(4.0_f64, 2.0, 8.0).unwrap();
 /// assert_eq!(beam.reactions().unwrap().force_a, 4.0);
 /// assert_eq!(beam.at(2.0, 1.0, 1.0).unwrap().moment, 4.0);
@@ -119,8 +115,7 @@ impl<T: Float> ClosedFormExtremes<T> for FixedPoint<T> {
 /// A span fixed at `x = 0` and at `x = span`, with a downward-positive uniform load `w`.
 ///
 /// ```
-/// use ricemath_beams::fixed::FixedUniform;
-/// use ricemath_beams::{Beam, ClosedFormExtremes};
+/// use ricemath_beams::{Beam, ClosedFormExtremes, fixed::FixedUniform};
 /// let beam = FixedUniform::new(6.0_f64, 2.0).unwrap();
 /// assert_eq!(beam.reactions().unwrap().force_a, 6.0);
 /// assert_eq!(beam.extremes(1.0, 1.0).unwrap().moment.value, -6.0);
@@ -182,13 +177,15 @@ impl<T: Float> ClosedFormExtremes<T> for FixedUniform<T> {
         check_stiffness(e, i)?;
         let l = self.span;
         let factors = Factors::from_force(self.w * l, l, e, i);
+        let mv = -factors.moment / T::from_f64(12.0);
+        let dv = -factors.deflection / T::from_f64(384.0);
         Extremes {
             moment: Extreme {
-                value: -factors.moment / T::from_f64(12.0),
+                value: mv,
                 x: T::ZERO,
             },
             deflection: Extreme {
-                value: -factors.deflection / T::from_f64(384.0),
+                value: dv,
                 x: l / T::from_f64(2.0),
             },
         }

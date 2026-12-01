@@ -13,50 +13,56 @@ fn fixed_uniform<T: Float>(c: &[T]) -> Result<FixedUniform<T>, Error> {
     FixedUniform::new(c[0], c[1])
 }
 
-/// `counts`: (rows, error rows) of new, reactions, at and extremes.
-fn replay_point<T: Float>(counts: [(usize, usize); 4]) {
-    let r = common::replay_beam::<T, _, _>("fixed_point", fixed_point);
+fn replay<T, B, F>(name: &str, make: F, counts: [(usize, usize); 4])
+where
+    T: Float,
+    B: Beam<T> + ClosedFormExtremes<T>,
+    F: Fn(&[T]) -> Result<B, Error> + Copy,
+{
+    let r = common::replay_beam(name, make);
     assert_eq!(r.counts(), [counts[0], counts[1], counts[2]]);
-    let x = common::replay_extremes::<T, _, _, _>("fixed_point", fixed_point, |b, e, i| {
-        b.extremes(e, i)
-    });
-    assert_eq!((x.rows, x.errors), counts[3]);
-}
-
-fn replay_uniform<T: Float>(counts: [(usize, usize); 4]) {
-    let r = common::replay_beam::<T, _, _>("fixed_uniform", fixed_uniform);
-    assert_eq!(r.counts(), [counts[0], counts[1], counts[2]]);
-    let x = common::replay_extremes::<T, _, _, _>("fixed_uniform", fixed_uniform, |b, e, i| {
-        b.extremes(e, i)
-    });
+    let x = common::replay_extremes(name, make, |b, e, i| b.extremes(e, i));
     assert_eq!((x.rows, x.errors), counts[3]);
 }
 
 #[test]
 fn fixed_point_f64() {
-    replay_point::<f64>([(9, 9), (23, 0), (318, 9), (21, 2)]);
+    replay(
+        "fixed_point",
+        fixed_point::<f64>,
+        [(9, 9), (23, 0), (318, 9), (21, 2)],
+    );
 }
 
 #[test]
 fn fixed_point_f32() {
-    replay_point::<f32>([(9, 9), (23, 0), (304, 9), (20, 2)]);
+    replay(
+        "fixed_point",
+        fixed_point::<f32>,
+        [(9, 9), (23, 0), (304, 9), (20, 2)],
+    );
 }
 
 #[test]
 fn fixed_uniform_f64() {
-    replay_uniform::<f64>([(6, 6), (12, 0), (141, 9), (14, 2)]);
+    replay(
+        "fixed_uniform",
+        fixed_uniform::<f64>,
+        [(6, 6), (12, 0), (141, 9), (14, 2)],
+    );
 }
 
 #[test]
 fn fixed_uniform_f32() {
-    replay_uniform::<f32>([(6, 6), (12, 0), (139, 9), (14, 2)]);
+    replay(
+        "fixed_uniform",
+        fixed_uniform::<f32>,
+        [(6, 6), (12, 0), (139, 9), (14, 2)],
+    );
 }
 
 fn zero(value: f64, scale: f64) {
-    assert!(
-        value.abs() <= 64.0 * f64::EPSILON * scale,
-        "{value} {scale}"
-    );
+    assert!(value.abs() <= 64.0 * f64::EPSILON * scale);
 }
 
 fn peak(beam: &dyn Beam<f64>, e: f64, i: f64, field: fn(&Response<f64>) -> f64) -> f64 {
@@ -66,6 +72,13 @@ fn peak(beam: &dyn Beam<f64>, e: f64, i: f64, field: fn(&Response<f64>) -> f64) 
         max = max.max(field(&beam.at(x, e, i).unwrap()).abs());
     }
     max
+}
+
+fn doubled(got: [f64; 4], base: [f64; 4]) {
+    assert_eq!(
+        got,
+        [2.0 * base[0], 2.0 * base[1], 2.0 * base[2], 2.0 * base[3]]
+    );
 }
 
 fn mirror(a: &Response<f64>, b: &Response<f64>, scale: [f64; 4]) {
@@ -105,7 +118,6 @@ fn p_dm_dx_is_shear() {
     let (e, i) = (3.0, 0.5);
     let point = FixedPoint::new(8.0, 3.0, 7.0).unwrap();
     let uniform = FixedUniform::new(8.0, 2.5).unwrap();
-    // Each station is more than `h` from `x = 0`, the point force at `x = 3`, and `x = 8`.
     for beam in [&point as &dyn Beam<f64>, &uniform] {
         let scale = peak(beam, e, i, |r| r.shear);
         for x in [1.0, 2.0, 4.5, 6.0, 7.0] {
@@ -127,25 +139,15 @@ fn p_load_times_two() {
     let u2 = FixedUniform::new(8.0, 2.5).unwrap();
     for (one, two) in [(&p1 as &dyn Beam<f64>, &p2 as &dyn Beam<f64>), (&u1, &u2)] {
         let (r, s) = (one.reactions().unwrap(), two.reactions().unwrap());
-        assert_eq!(
-            (s.force_a, s.force_b, s.moment_a, s.moment_b),
-            (
-                2.0 * r.force_a,
-                2.0 * r.force_b,
-                2.0 * r.moment_a,
-                2.0 * r.moment_b
-            )
+        doubled(
+            [s.force_a, s.force_b, s.moment_a, s.moment_b],
+            [r.force_a, r.force_b, r.moment_a, r.moment_b],
         );
         for x in [0.0, 1.5, 3.0, 5.0, 8.0] {
             let (a, b) = (one.at(x, e, i).unwrap(), two.at(x, e, i).unwrap());
-            assert_eq!(
-                (b.shear, b.moment, b.slope, b.deflection),
-                (
-                    2.0 * a.shear,
-                    2.0 * a.moment,
-                    2.0 * a.slope,
-                    2.0 * a.deflection
-                )
+            doubled(
+                [b.shear, b.moment, b.slope, b.deflection],
+                [a.shear, a.moment, a.slope, a.deflection],
             );
         }
     }
@@ -177,18 +179,11 @@ fn p_point_ends_mirror_betti() {
             zero(r.deflection, scale[3]);
         }
     }
-    // Off the force, shear changes sign. At the force, shear is the right-hand value (S4).
     for x in [0.0, 0.5, 1.25, 3.0, 4.0, 6.0, 7.5, span] {
-        mirror(
-            &left.at(x, e, i).unwrap(),
-            &right.at(span - x, e, i).unwrap(),
-            scale,
-        );
+        let (a, b) = (left.at(x, e, i).unwrap(), right.at(span - x, e, i).unwrap());
+        mirror(&a, &b, scale);
     }
-    let (at_force, at_mirror) = (
-        left.at(2.5, e, i).unwrap(),
-        right.at(span - 2.5, e, i).unwrap(),
-    );
+    let (at_force, at_mirror) = (left.at(2.5, e, i).unwrap(), right.at(5.5, e, i).unwrap());
     zero(at_force.moment - at_mirror.moment, scale[1]);
     zero(at_force.slope + at_mirror.slope, scale[2]);
     zero(at_force.deflection - at_mirror.deflection, scale[3]);
@@ -202,17 +197,12 @@ fn p_point_ends_mirror_betti() {
         zero(u - v, u.abs().max(v.abs()));
     }
     for (a, b) in [(1.0, 6.5), (2.0, 3.5), (0.25, 7.75), (4.0, 4.0)] {
-        let ab = FixedPoint::new(span, a, 1.0)
-            .unwrap()
-            .at(b, e, i)
-            .unwrap()
-            .deflection;
-        let ba = FixedPoint::new(span, b, 1.0)
-            .unwrap()
-            .at(a, e, i)
-            .unwrap()
-            .deflection;
-        zero(ab - ba, ab.abs().max(ba.abs()));
+        let ab = FixedPoint::new(span, a, 1.0).unwrap().at(b, e, i).unwrap();
+        let ba = FixedPoint::new(span, b, 1.0).unwrap().at(a, e, i).unwrap();
+        zero(
+            ab.deflection - ba.deflection,
+            ab.deflection.abs().max(ba.deflection.abs()),
+        );
     }
 }
 
@@ -228,10 +218,7 @@ fn p_uniform_ends_and_symmetry() {
         zero(r.deflection, scale[3]);
     }
     for x in [0.5, 1.5, 2.5, 3.25, 4.0] {
-        mirror(
-            &beam.at(x, e, i).unwrap(),
-            &beam.at(span - x, e, i).unwrap(),
-            scale,
-        );
+        let (a, b) = (beam.at(x, e, i).unwrap(), beam.at(span - x, e, i).unwrap());
+        mirror(&a, &b, scale);
     }
 }
