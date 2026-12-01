@@ -1,10 +1,13 @@
 //! C ABI for checked beam types; results use the core crate's sign and unit conventions.
-use ricemath_beams::*;
-use std::{
-    cell::Cell,
-    ffi::c_char,
-    panic::{AssertUnwindSafe, catch_unwind},
+use core::{cell::Cell, ffi::c_char, panic::AssertUnwindSafe};
+use ricemath_beams::{
+    Beam, CantileverEndCouple, CantileverPartialUniform, CantileverPoint, CantileverTriangular,
+    CantileverUniform, ClosedFormExtremes, Error, Extremes, FixedPoint, FixedUniform, Float,
+    OverhangPoint, OverhangUniform, ProppedPoint, ProppedUniform, Reactions, Response, SimpleCouple,
+    SimpleEndMoments, SimplePartialUniform, SimplePoint, SimpleTriangular, SimpleUniform,
+    search_extremes,
 };
+use std::panic::catch_unwind;
 macro_rules! constants {
     (statuses; $($name:ident = $value:literal, $text:literal;)*) => {
         constants!(i32; $($name = $value;)*);
@@ -108,6 +111,7 @@ macro_rules! beams {
     ($($constant:ident = $k:literal: $v:ident [$($a:literal),*] $mode:ident, $name:literal;)*) => {
         constants!(u32; $($constant = $k;)*);
         /// A checked beam of one of the supported C kinds.
+        #[derive(Debug)]
         pub enum AnyBeam<T> {
             /// Simple span with an applied couple and its position.
             SimpleCouple(SimpleCouple<T>, T),
@@ -135,7 +139,7 @@ macro_rules! beams {
         /// Return the static kind name, or null for an unknown kind.
         #[unsafe(no_mangle)]
         pub extern "C" fn rm_beams_kind_name(kind: u32) -> *const c_char {
-            match kind { 4 => c"simple_couple".as_ptr(), $($k => $name.as_ptr(),)* _ => std::ptr::null() }
+            match kind { 4 => c"simple_couple".as_ptr(), $($k => $name.as_ptr(),)* _ => core::ptr::null() }
         }
     };
 }
@@ -175,7 +179,7 @@ macro_rules! exports {
         return Err(BoundaryError::Null("couples")); } if n > isize::MAX as usize / size_of::<T>() { return Err(BoundaryError::Core(Error::InvalidInput {
         name: "couples", reason: "is too long", })); } if n == 0 { return Ok(&[]); }
         // SAFETY: the export contract requires n readable elements in one allocation.
-        Ok(unsafe { std::slice::from_raw_parts(p, n) }) }
+        Ok(unsafe { core::slice::from_raw_parts(p, n) }) }
     };
     ($($name:ident, $t:ty, $out:ident, ($($arg:ident: $ty:ty),*), $input:ident, $body:expr);* $(;)?) => {$(
         /// Evaluate a checked beam and record the status on the calling thread.
@@ -255,7 +259,7 @@ pub extern "C" fn rm_beams_version() -> *const c_char {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use std::{
+    use core::{
         ffi::CStr,
         mem::{offset_of, size_of},
         ptr,
