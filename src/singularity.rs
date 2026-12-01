@@ -2,8 +2,12 @@
 //!
 //! Design point B7 and sign rule S4 (`PLAN.md`): `<x - a>^n` is 0 for `x < a` and
 //! `(x - a)^n` for `x >= a`; for `n = 0` it is 1 for `x >= a`. So a quantity at the position
+<<<<<<< HEAD
 //! of a force or a couple takes the value on the right side. The superposition engine
 //! uses this crate-internal helper.
+=======
+//! of a force or a couple takes the value on the right side. The helper is crate-internal.
+>>>>>>> origin/dev-001
 
 use crate::float::Float;
 
