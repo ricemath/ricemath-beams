@@ -15,6 +15,7 @@ k of each row are defined in RULES below. There is no independent package route.
 
 import argparse
 import hashlib
+import itertools
 import json
 import math
 import os
@@ -102,7 +103,7 @@ def dense_grid(values, density):
         return values
     out = list(values)
     extra, remainder = divmod((density - 1) * len(values), len(values) - 1)
-    for j, (a, b) in enumerate(zip(values, values[1:])):
+    for j, (a, b) in enumerate(itertools.pairwise(values)):
         count = extra + (j < remainder)
         out.extend(a + (b - a) * q / (count + 1) for q in range(1, count + 1))
     return sorted(set(out))
@@ -249,10 +250,10 @@ def agree(what, o, s, scale, where):
 # ---- beam types (closed forms) --------------------------------------------------------------
 
 
-def xs_for(case, ctor, kind, density=1):
+def xs_for(case, ctor, kind):
     length = case.length(ctor)
     fr = [0.0, 2.0**-20, 0.1, 0.25, 1.0 / 3.0, 0.5, 0.62, 0.75, 0.9, 1.0 - 2.0**-12, 1.0]
-    xs = [to_type(f * length, kind) for f in dense_grid(fr, density)]
+    xs = [to_type(f * length, kind) for f in fr]
     for s in case.specials(ctor):
         xs += [s, nxt(s, False, kind), nxt(s, True, kind)] if s > 0 else [s]
     total = case.total(ctor)
@@ -282,7 +283,7 @@ def beam_rows(case, kind, rows, xcheck, stats, density=1):
         rows.value(name, "reactions", ctor, [], o, sc, np_eval(case.react, ctor, kind))
         # at
         me, mi = mpf(e), mpf(i)
-        for x in xs_for(case, ctor, kind, density):
+        for x in dense_grid(xs_for(case, ctor, kind), density):
             vals = mc + [mpf(x), me, mi]
             o, sc, _ = cond_scale(lambda v: case.at(fm.MP, v), vals)
             s = sol.at(sympy.Rational(x), sympy.Rational(e) * sympy.Rational(i))
@@ -371,6 +372,7 @@ def extreme_row(case, sol, ctor, e, i, at_mp, term_scale):
         if tie:
             xscale = mpf("inf")
         elif best[2] == "stat":
+            assert dx is not None
             g = dx[field - 1]
             xscale = POSITION_FACTOR * max(sc[field - 1] / abs(g), 2 * abs(best[1])) if g != 0 else mpf("inf")
         else:
@@ -386,7 +388,7 @@ def xcheck_beam(case, ctor, e, i, stats, density=1):
     brk = sorted(set([0.0, length] + [float(b) for b in case.breaks(ctor)]))
     n = 0
     f = lambda x: np_eval(case.at, ctor + [x, e, i], "f64")
-    for lo, hi in zip(brk, brk[1:]):
+    for lo, hi in itertools.pairwise(brk):
         if hi - lo < 1e-3 * length:
             continue
         h = (hi - lo) / 16.0
@@ -431,17 +433,17 @@ def engine_configs(density):
 
 def engine_rows(kind, rows, stats, density=1):
     for name, sups in (("loaded_beam", [0]), ("loaded_beam_supports", [1, 2, 3])):
+        prefix = [[], [1.0], [2.0], [3.0]]
         for sup in sups:
-            for ci, (length, loads, ei) in enumerate(engine_configs(density)):
+            for length, loads, ei in engine_configs(density):
                 length = to_type(length, kind)
                 loads = [[ld[0]] + [to_type(v, kind) for v in ld[1:]] for ld in loads]
                 e, i = (to_type(v, kind) for v in ei)
                 flat = [float(len(loads))] + [float(v) for ld in loads for v in ld]
-                ctor = ([length] if name == "loaded_beam" else [float(sup), length]) + flat
+                ctor = prefix[sup] + [length] + flat
                 if fm.engine_check(length, loads) is not None:
-                    if density > 1:
-                        continue
-                    raise SystemExit(f"engine config {ci} is not valid in {kind}")
+                    assert density > 1, f"engine config is not valid in {kind}"
+                    continue
                 sol = exact.solve(fm.engine_model(sup, length, loads))
                 o, sc = fm.engine_react_scale(sup, mpf(length), loads)
                 agree("reactions", o, [rat_mpf(v) for v in sol.reactions()], sc, f"{name} {ctor}")
@@ -569,31 +571,7 @@ def sha256(path):
         return hashlib.sha256(fh.read()).hexdigest()
 
 
-def parse_args():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--date", required=True)
-    ap.add_argument("--out", default=None)
-    ap.add_argument("--density", type=int, default=1, help="positive integer grid density (default: 1)")
-    ap.add_argument("--summary", default=None, help="write the row counts as JSON to this path")
-    args = ap.parse_args()
-    if args.density < 1:
-        ap.error("--density must be a positive integer")
-    if args.density > 1 and args.out is None:
-        ap.error("--out is required when --density is greater than 1")
-    args.out = args.out or "tests/fixtures"
-    fixtures = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", "..", "tests", "fixtures"))
-    if args.density > 1:
-        targets = [args.out] + [os.path.join(args.out, name)
-                               for name in ("beams.tsv", "beams_f32.tsv", "MANIFEST")]
-        if args.summary:
-            targets.append(args.summary)
-        if any(os.path.commonpath([os.path.realpath(path), fixtures]) == fixtures for path in targets):
-            ap.error("dense output must not overwrite tests/fixtures or its subdirectories")
-    return args
-
-
-def main():
-    args = parse_args()
+def main(args):
     Path(args.out).mkdir(parents=True, exist_ok=True)
     mpmath.mp.dps = DPS
     versions = (f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; sympy {sympy.__version__}; "
@@ -613,8 +591,7 @@ def main():
         path = os.path.join(args.out, name)
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
-            if args.density > 1:
-                fh.write(f"# density: {args.density}\n")
+            fh.write(f"# density: {args.density}\n" * (args.density > 1))
             fh.write(f"# file: {kind} reference values; {len(out)} rows; route O: mpmath at {DPS} digits; "
                      f"route S (exact sympy rationals) agrees within 1e-45 of the scale\n")
             for r in RULES:
@@ -655,4 +632,23 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--date", required=True)
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--density", type=int, default=1, help="positive integer grid density (default: 1)")
+    ap.add_argument("--summary", default=None, help="write the row counts as JSON to this path")
+    args = ap.parse_args()
+    if args.density < 1:
+        ap.error("--density must be a positive integer")
+    if args.density > 1 and args.out is None:
+        ap.error("--out is required when --density is greater than 1")
+    args.out = args.out or "tests/fixtures"
+    fixtures = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", "..", "tests", "fixtures"))
+    if args.density > 1:
+        targets = [args.out] + [os.path.join(args.out, name)
+                               for name in ("beams.tsv", "beams_f32.tsv", "MANIFEST")]
+        if args.summary:
+            targets.append(args.summary)
+        if any(os.path.commonpath([os.path.realpath(path), fixtures]) == fixtures for path in targets):
+            ap.error("dense output must not overwrite tests/fixtures or its subdirectories")
+    main(args)
