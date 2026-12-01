@@ -317,6 +317,63 @@ mod tests {
             same(&last(), &blank(0));)*
         }};
     }
+    macro_rules! engine_tests {
+        ($test:ident, $t:ty, $r:ident, $at:ident, $ex:ident, $ia:ident, $ib:ident, $is:ident, $im:ident, $ma:ident, $mm:ident, $ce:ident, $ca:ident) => {
+            #[test]
+            fn $test() {
+                // Given each support pair, when exported, then every result has the core bits.
+                let loads = [RmBeamsLoad::<$t> { kind: 0, args: [2.0, 10.0, 0.0, 0.0] }, RmBeamsLoad { kind: 1, args: [3.0, 4.0, 0.0, 0.0] }, RmBeamsLoad { kind: 2, args: [1.0, 5.0, 2.0, 3.0] }];
+                let core_loads = [Load::Point { a: 2.0, p: 10.0 }, Load::Couple { a: 3.0, m: 4.0 }, Load::Distributed { a1: 1.0, a2: 5.0, w1: 2.0, w2: 3.0 }];
+                let mut input = RmBeamsLoadedBeam { length: 6.0, supports: 0, loads: loads.as_ptr(), count: 3 };
+                for (code, supports) in (0..4).zip([Supports::SimpleSimple, Supports::FixedFree, Supports::FixedFixed, Supports::FixedSimple]) {
+                    input.supports = code; let b = LoadedBeam::new(6.0, supports, &core_loads).unwrap();
+                    let mut r = RmBeamsReactions::default(); let mut a = RmBeamsResponse::default(); let mut ex = RmBeamsExtremes::default();
+                    ffi!(0, $r(&raw const input, &raw mut r)); ffi!(0, $at(&raw const input, 2.5, 2.0, 3.0, &raw mut a)); ffi!(0, $ex(&raw const input, 2.0, 3.0, &raw mut ex));
+                    let want = b.reactions().unwrap(); let at = b.at(2.5, 2.0, 3.0).unwrap(); let peak = search_extremes(&b, 2.0, 3.0, &[3.0]).unwrap();
+                    same(&[r.force_a, r.force_b, r.moment_a, r.moment_b].map(<$t>::to_bits), &[want.force_a, want.force_b, want.moment_a, want.moment_b].map(<$t>::to_bits));
+                    same(&[a.shear, a.moment, a.slope, a.deflection].map(<$t>::to_bits), &[at.shear, at.moment, at.slope, at.deflection].map(<$t>::to_bits));
+                    let peak = convert_extremes(peak); same(&[ex.moment_value, ex.moment_x, ex.deflection_value, ex.deflection_x].map(<$t>::to_bits), &[peak.moment_value, peak.moment_x, peak.deflection_value, peak.deflection_x].map(<$t>::to_bits));
+                }
+                // Given influence and moving inputs, when exported, then all fields retain their bits.
+                let mut scalar = 0.0; macro_rules! influence { ($call:expr, $want:expr) => { ffi!(0, $call); same(&scalar.to_bits(), &$want.unwrap().to_bits()); }; }
+                influence!($ia(10.0, 2.5, &raw mut scalar), influence_reaction_a::<$t>(10.0, 2.5)); influence!($ib(10.0, 2.5, &raw mut scalar), influence_reaction_b::<$t>(10.0, 2.5));
+                influence!($is(10.0, 2.5, 4.0, &raw mut scalar), influence_shear::<$t>(10.0, 2.5, 4.0)); influence!($im(10.0, 2.5, 4.0, &raw mut scalar), influence_moment::<$t>(10.0, 2.5, 4.0));
+                let axles: [$t; 3] = [8.0, 32.0, 32.0]; let spacings = [14.0, 14.0]; let mut m = RmBeamsMovingMoment::default();
+                ffi!(0, $ma(10.0, 2.5, axles.as_ptr(), 3, spacings.as_ptr(), 2, &raw mut m)); let want = moving_max_moment_at(10.0, 2.5, &axles, &spacings).unwrap();
+                same(&[m.value, m.section, m.front].map(<$t>::to_bits), &[want.value, want.section, want.front].map(<$t>::to_bits));
+                ffi!(0, $mm(10.0, axles.as_ptr(), 3, spacings.as_ptr(), 2, &raw mut m)); let want = moving_max_moment(10.0, &axles, &spacings).unwrap();
+                same(&[m.value, m.section, m.front].map(<$t>::to_bits), &[want.value, want.section, want.front].map(<$t>::to_bits));
+                // Given continuous beams, when exported, then one, two and five spans match the core.
+                let spans = [RmBeamsSpanLoad::<$t> { length: 4.0, w: 3.0, p: 0.0, a: 0.0 }, RmBeamsSpanLoad { length: 4.0, w: 3.0, p: 2.0, a: 1.0 }];
+                let core_spans = [SpanLoad { length: 4.0, w: 3.0, p: 0.0, a: 0.0 }, SpanLoad { length: 4.0, w: 3.0, p: 2.0, a: 1.0 }];
+                let mut ends = [RmBeamsSpanEnds::default(); 2]; ffi!(0, $ce(spans.as_ptr(), 2, ends.as_mut_ptr()));
+                macro_rules! ends_bits { ($got:expr, $want:expr) => { for (got, want) in $got.iter().zip($want) { same(&[got.moment_left, got.moment_right, got.shear_left, got.shear_right].map(<$t>::to_bits), &[want.moment_left, want.moment_right, want.shear_left, want.shear_right].map(<$t>::to_bits)); } }; }
+                ends_bits!(ends, continuous_span_ends(&core_spans).unwrap());
+                let mut response = RmBeamsResponse::default(); ffi!(0, $ca(spans.as_ptr(), 2, 1, 1.5, 2.0, 3.0, &raw mut response)); let want = continuous_at(&core_spans, 1, 1.5, 2.0, 3.0).unwrap();
+                same(&[response.shear, response.moment, response.slope, response.deflection].map(<$t>::to_bits), &[want.shear, want.moment, want.slope, want.deflection].map(<$t>::to_bits));
+                let repeated = [spans[0]; 5]; let mut repeated_out = [RmBeamsSpanEnds::default(); 5]; ffi!(0, $ce(repeated.as_ptr(), 5, repeated_out.as_mut_ptr())); ends_bits!(repeated_out, continuous_span_ends(&[core_spans[0]; 5]).unwrap());
+                ffi!(0, $ce(spans.as_ptr(), 1, repeated_out.as_mut_ptr())); ends_bits!(&repeated_out[..1], continuous_span_ends(&[core_spans[0]]).unwrap());
+                // Given invalid records and counts, when called, then status records match and outputs survive.
+                let marker = m; ffi!(2, $mm(10.0, axles.as_ptr(), 3, spacings.as_ptr(), 1, &raw mut m)); same(&last(), &error_record(&Error::LengthMismatch { name: "spacings", expected: 2, found: 1 }));
+                ffi!(4, $mm(10.0, ptr::null(), 1, ptr::null(), 0, &raw mut m)); same(&last(), &named(4, "axles"));
+                ffi!(4, $mm(10.0, axles.as_ptr(), 3, spacings.as_ptr(), 2, ptr::null_mut())); same(&last(), &named(4, "out")); same(&m, &marker);
+                let mut r = RmBeamsReactions::default(); let saved = r; input.supports = 4; input.loads = ptr::null();
+                ffi!(1, $r(&raw const input, &raw mut r)); same(&last().name, &named(1, "supports").name); same(&r, &saved);
+                let bad = RmBeamsLoad { kind: 3, args: [0.0; 4] }; input.supports = 0; input.loads = &raw const bad; input.count = 1;
+                ffi!(1, $r(&raw const input, &raw mut r)); same(&last().name, &named(1, "loads").name); same(&r, &saved);
+                let many = [spans[0]; 17]; let mut output = [RmBeamsSpanEnds::default(); 17]; let saved = output;
+                ffi!(1, $ce(many.as_ptr(), 17, output.as_mut_ptr())); same(&last().name, &named(1, "spans").name); same(&output, &saved);
+                ffi!(1, $ce(ptr::null(), 0, output.as_mut_ptr())); same(&last(), &error_record(&continuous_span_ends::<$t, 0>(&[]).unwrap_err())); same(&output, &saved);
+            }
+        };
+    }
+    engine_tests!(engine_f64, f64, rm_beams_loaded_reactions, rm_beams_loaded_at, rm_beams_loaded_extremes, rm_beams_influence_reaction_a, rm_beams_influence_reaction_b, rm_beams_influence_shear, rm_beams_influence_moment, rm_beams_moving_max_moment_at, rm_beams_moving_max_moment, rm_beams_continuous_span_ends, rm_beams_continuous_at);
+    engine_tests!(engine_f32, f32, rm_beams_loaded_reactions_f32, rm_beams_loaded_at_f32, rm_beams_loaded_extremes_f32, rm_beams_influence_reaction_a_f32, rm_beams_influence_reaction_b_f32, rm_beams_influence_shear_f32, rm_beams_influence_moment_f32, rm_beams_moving_max_moment_at_f32, rm_beams_moving_max_moment_f32, rm_beams_continuous_span_ends_f32, rm_beams_continuous_at_f32);
+    #[test]
+    fn engine_layout() {
+        same(&(size_of::<RmBeamsLoad<f64>>(), offset_of!(RmBeamsLoad<f64>, args)), &(40, 8));
+        same(&size_of::<RmBeamsSpanLoad<f32>>(), &16);
+    }
     macro_rules! scenarios { ($($name:ident $body:block)*) => {$(#[test] fn $name() $body)*}; }
     scenarios! {
         // Given boundary errors, when recorded, then fields are bounded and outputs survive a panic.
