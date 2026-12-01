@@ -1,102 +1,158 @@
 # ricemath-beams
 
-Closed-form beam analysis in Rust for `f32` and `f64`: shear force, bending moment, slope and deflection of
-Euler-Bernoulli beams with a constant stiffness `E I`, for standard supports and loads; a superposition engine
-for a list of loads; influence lines; moving loads; continuous beams by the three-moment equation. `no_std`,
-no allocation, no unsafe code, results bit-identical on every platform (the square root through `libm`).
+Compute beam shear force, bending moment, slope and deflection in Rust for engineers and scientists using closed-form Euler-Bernoulli beam theory, Macaulay singularity functions and Clapeyron's three-moment equation, with consistent caller-chosen units.
 
-The crate has no units. Give lengths, forces, `e` (the modulus of elasticity) and `i` (the second moment of
-area) in one consistent unit system.
+## What you can compute
 
-## Sign rules
+Guide destinations below are reserved for the next documentation rows; the guide pages are pending.
+The APIs listed in the function index are implemented.
 
-The rules are the same in every function (`PLAN.md`, S1 to S7).
+- [Compute simply supported beam reactions and deflection](docs/guide/simply-supported-beam-deflection.md): point, uniform, partial uniform, triangular and moment loads.
+- [Compute cantilever beam reactions and deflection](docs/guide/cantilever-beam-deflection.md): point, uniform, partial uniform, triangular and free-end couple loads.
+- [Compute fixed beam and propped cantilever deflection](docs/guide/fixed-and-propped-beam-deflection.md): point and uniform loads.
+- [Compute overhanging beam reactions and deflection](docs/guide/overhanging-beam-deflection.md): one right overhang, with a free-end force or full uniform load.
+- [Combine beam loads by superposition](docs/guide/beam-load-superposition.md): point forces, couples and linearly varying distributed loads.
+- [Compute beam influence lines](docs/guide/beam-influence-lines.md): support reactions, section shear and section moment.
+- [Find maximum bending moment under moving axle loads](docs/guide/moving-load-maximum-bending-moment.md): at a section or anywhere on a simple span.
+- [Compute continuous beams by the three-moment equation](docs/guide/continuous-beam-three-moment-equation.md): uniform load and one point force per span.
+- [Find maximum beam moment and deflection](docs/guide/maximum-beam-moment-and-deflection.md): closed forms or bounded search.
 
-- `x` is measured from the left end of the beam.
-- A positive force and a positive distributed load act downward. A positive couple acts clockwise.
-- A support force is positive upward.
-- The shear force `V` is the sum of the upward forces on the left of the section, so `dM/dx = V`. At a point
-  force, `V` is the value on the right side. At the right end of the beam, `V` is the value just left of the
-  support.
-- A positive bending moment `M` is a sagging moment (tension at the bottom). At a couple, `M` is the value on
-  the right side. The moment of a fixed support in `Reactions` is the bending moment of the beam at that
-  support, so a downward load gives a negative value.
-- A positive deflection is upward: a downward load on a simple span gives a negative deflection. The slope is
-  the derivative of the deflection (radians, positive counterclockwise).
-- An extreme value is the value with the largest absolute value. It keeps its sign. A tie gives the smaller
-  `x`.
+## Install
 
-## Example
+Version 0.1.0 is prepared for the owner's first publication; it is not yet on crates.io.
+After publication, add this dependency to your `Cargo.toml`:
 
-```rust
-use ricemath_beams::{Beam, ClosedFormExtremes, Load, LoadedBeam, SimplePoint, Supports};
-
-// A span of 4 with a force of 10 at x = 1; E I = 1.
-let beam = SimplePoint::new(4.0_f64, 1.0, 10.0).unwrap();
-let r = beam.reactions().unwrap();
-assert_eq!((r.force_a, r.force_b), (7.5, 2.5));
-let at = beam.at(1.0, 1.0, 1.0).unwrap();
-assert_eq!((at.shear, at.moment), (-2.5, 7.5)); // the shear on the right side of the force
-let ext = beam.extremes(1.0, 1.0).unwrap();
-assert_eq!((ext.moment.value, ext.moment.x), (7.5, 1.0));
-assert!(ext.deflection.value < 0.0); // downward
-
-// The same load through the superposition engine.
-let loads = [Load::Point { a: 1.0, p: 10.0 }];
-let loaded = LoadedBeam::new(4.0_f64, Supports::SimpleSimple, &loads).unwrap();
-assert_eq!(loaded.reactions().unwrap(), r);
-assert_eq!(loaded.at(1.0, 1.0, 1.0).unwrap().moment, at.moment);
+```toml
+[dependencies]
+ricemath-beams = "0.1.0"
 ```
 
-## Status: release 0.1 ready for the owner
+Before publication, use a local checkout with `ricemath-beams = { path = "../ricemath-beams-rust" }`.
+Compute reactions and midspan deflection for a simply supported beam under a uniform load:
 
-All release 0.1 items are implemented and validated. Nothing is on crates.io yet; version 0.1.0 keeps
-`publish = false`. The owner performs the first publish using [the release checklist](docs/release-checklist-0.1.md).
+```rust
+use ricemath_beams::{Beam, ClosedFormExtremes, SimpleUniform};
+// Lengths in m, forces in kN: w in kN/m, E in kN/m², I in m⁴.
+let beam = SimpleUniform::new(6.0_f64, 10.0)?;
+let reactions = beam.reactions()?;
+assert_eq!((reactions.force_a, reactions.force_b), (30.0, 30.0));
+let response = beam.at(3.0, 210.0e6, 8.0e-5)?;
+assert_eq!(response.moment, 45.0); // kN·m, sagging
+assert!(response.deflection < 0.0); // m, downward
+let extremes = beam.extremes(210.0e6, 8.0e-5)?;
+assert_eq!(extremes.moment.x, 3.0); // m from the left support
+```
 
-Every item is checked against its closed form at 80 digits (mpmath), against an independent calculation that
-does not use the closed form (exact piecewise integration of the load with rational numbers), by a coarse
-finite-difference check, and by properties (equilibrium, `dM/dx = V`, symmetry, linear superposition,
-Maxwell-Betti). No other beam library was read or run, so there is no independent package route.
+The example body runs inside a function returning `Result<(), ricemath_beams::Error>`;
+finish that function with `Ok(())`. Its executable copy is in [tests/doc_examples.rs](tests/doc_examples.rs).
 
-## Items
+## Function index
 
-The 17 beam types, `LoadedBeam` and nine public functions are listed below. Load cases and extreme-value
-methods follow `spec/`. Errors are the largest measured route O errors in units of `eps * scale`, from
-[the validation report](docs/validation-report.json), field `max_o_err`; they are measured fixture results,
-not error bounds. `LoadedBeam` takes the maximum of `loaded_beam` and `loaded_beam_supports`.
-`search_extremes` takes the maximum of all non-null `search_max_o_err` fields. Search requires the caller
-to supply the positions of applied couples. Continuous-beam extremes are outside release 0.1.
+This index follows the re-exports in [src/lib.rs](src/lib.rs).
+The crate has no built-in units. Here `L` means length and `F` means force: for SI use m and N,
+`e` in N/m² and `i` in m⁴. Loads `p` use F, intensities `w` use F/L, and couples or end moments use F·L.
+Every fallible entry returns `Result<…, Error>`.
 
-| Item | Module | Load case | Extremes | f64 route O | f32 route O |
-|---|---|---|---|---|---|
-| `SimplePoint` | `simple` | Simple span; point force at a | closed form | 4.156e-01 | 3.910e-01 |
-| `SimpleUniform` | `simple` | Simple span; full uniform load | closed form | 3.116e-01 | 3.457e-01 |
-| `SimplePartialUniform` | `simple_distributed` | Simple span; uniform load from a1 to a2 | search | 4.272e-01 | 4.252e-01 |
-| `SimpleTriangular` | `simple_distributed` | Simple span; triangular load, zero left, w right | closed form | 3.796e-01 | 2.872e-01 |
-| `SimpleCouple` | `simple_moments` | Simple span; clockwise couple at a | search | 4.562e-01 | 3.764e-01 |
-| `SimpleEndMoments` | `simple_moments` | Simple span; prescribed end bending moments | search | 5.728e-01 | 5.394e-01 |
-| `CantileverPoint` | `cantilever` | Cantilever; point force at a | closed form | 3.620e-01 | 3.151e-01 |
-| `CantileverUniform` | `cantilever` | Cantilever; full uniform load | closed form | 3.974e-01 | 3.457e-01 |
-| `CantileverEndCouple` | `cantilever_couple` | Cantilever; clockwise couple at free end | closed form | 2.823e-01 | 2.108e-01 |
-| `CantileverPartialUniform` | `cantilever_distributed` | Cantilever; uniform load from a1 to a2 | closed form | 5.194e-01 | 3.724e-01 |
-| `CantileverTriangular` | `cantilever_distributed` | Cantilever; triangular load, w fixed, zero free | closed form | 4.617e-01 | 4.329e-01 |
-| `FixedPoint` | `fixed` | Fixed at both ends; point force at a | closed form | 7.111e-01 | 4.530e-01 |
-| `FixedUniform` | `fixed` | Fixed at both ends; full uniform load | closed form | 7.731e-01 | 1.123e+00 |
-| `ProppedPoint` | `propped` | Fixed left, simple right; point force at a | search | 4.914e-01 | 5.373e-01 |
-| `ProppedUniform` | `propped` | Fixed left, simple right; full uniform load | closed form | 4.968e-01 | 7.665e-01 |
-| `OverhangPoint` | `overhang` | Right overhang; point force at free end | closed form | 3.333e-01 | 3.408e-01 |
-| `OverhangUniform` | `overhang` | Right overhang; uniform load on full length | search | 1.135e+00 | 6.485e-01 |
-| `LoadedBeam` | `superposition` | Caller slice of point, couple and linear distributed loads; four support pairs | search | 9.111e-01 | 8.290e-01 |
-| `influence_reaction_a` | `influence` | Simple span; left reaction for moving unit force | none | 0.000e+00 | 1.875e-01 |
-| `influence_reaction_b` | `influence` | Simple span; right reaction for moving unit force | none | 0.000e+00 | 8.333e-02 |
-| `influence_shear` | `influence` | Simple span; section shear for moving unit force | none | 0.000e+00 | 1.875e-01 |
-| `influence_moment` | `influence` | Simple span; section moment for moving unit force | none | 3.378e-01 | 1.280e-01 |
-| `search_extremes` | `search` | Any beam; largest absolute moment and deflection | search | 9.167e-01 | 5.009e-01 |
-| `moving_max_moment_at` | `moving` | Simple span; axle train, largest moment at section | none | 2.778e-01 | 1.620e-01 |
-| `moving_max_moment` | `moving` | Simple span; axle train, absolute largest span moment | none | 2.883e-01 | 2.976e-01 |
-| `continuous_span_ends` | `continuous` | N simple spans; uniform load and point force per span, end actions | none | 2.638e-01 | 2.382e-01 |
-| `continuous_at` | `continuous` | Same continuous beam; response within selected span | none | 4.493e-01 | 2.593e-01 |
+| Function | Returns (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `influence_reaction_a` | Reaction per unit force (dimensionless) | span, load_x (L) | Simply supported span; A at the left. |
+| `influence_reaction_b` | Reaction per unit force (dimensionless) | span, load_x (L) | B at the right. |
+| `influence_shear` | Shear per unit force (dimensionless) | span, section, load_x (L) | Right-side value when the force is at the section. |
+| `influence_moment` | Moment per unit force (L) | span, section, load_x (L) | Multiply by force F to obtain moment F·L. |
+| `moving_max_moment_at` | `MovingMoment`: value (F·L), section/front (L) | span, section (L), axles (F), spacings (L) | Largest moment at a given section. |
+| `moving_max_moment` | `MovingMoment`: value (F·L), section/front (L) | span (L), axles (F), spacings (L) | Largest moment anywhere on a simple span. |
+| `continuous_span_ends` | Array of `SpanEnds`: moments (F·L), shears (F) | spans: length/a (L), w (F/L), p (F) | Clapeyron equation on simple supports; outer moments zero. |
+| `continuous_at` | `Response`: shear (F), moment (F·L), slope (rad), deflection (L) | spans as above, span index (dimensionless), x (L), e (F/L²), i (L⁴) | x is local to the selected span; constant stiffness. |
+| `search_extremes` | `Extremes`: moment (F·L), deflection (L), positions (L) | beam, e (F/L²), i (L⁴), couples (L) | Bounded search; supply every applied couple position. |
 
-## Licence
+The root also exports these beam constructors. Each returns a checked beam, evaluated with the methods below.
 
-MIT OR Apache-2.0. See `NOTICE` for the third-party material used to design and check it.
+| Constructor | Returns | Main inputs (units) | Note |
+|---|---|---|---|
+| `SimplePoint::new` | `SimplePoint` | span, a (L), p (F) | Simple span; point force. |
+| `SimpleUniform::new` | `SimpleUniform` | span (L), w (F/L) | Simple span; full uniform load. |
+| `SimplePartialUniform::new` | `SimplePartialUniform` | span, a1, a2 (L), w (F/L) | Simple span; partial uniform load. |
+| `SimpleTriangular::new` | `SimpleTriangular` | span (L), w (F/L) | Simple span; zero intensity left, w right. |
+| `SimpleCouple::new` | `SimpleCouple` | span, a (L), m (F·L) | Simple span; applied clockwise couple. |
+| `SimpleEndMoments::new` | `SimpleEndMoments` | span (L), ma, mb (F·L) | Prescribed sagging-positive end bending moments. |
+| `CantileverPoint::new` | `CantileverPoint` | length, a (L), p (F) | Fixed left; point force. |
+| `CantileverUniform::new` | `CantileverUniform` | length (L), w (F/L) | Fixed left; full uniform load. |
+| `CantileverEndCouple::new` | `CantileverEndCouple` | length (L), m (F·L) | Clockwise free-end couple; moment is −m throughout. |
+| `CantileverPartialUniform::new` | `CantileverPartialUniform` | length, a1, a2 (L), w (F/L) | Uniform load between a1 and a2. |
+| `CantileverTriangular::new` | `CantileverTriangular` | length (L), w (F/L) | w at the fixed end, zero at the free end. |
+| `FixedPoint::new` | `FixedPoint` | span, a (L), p (F) | Both ends fixed; point force. |
+| `FixedUniform::new` | `FixedUniform` | span (L), w (F/L) | Both ends fixed; full uniform load. |
+| `ProppedPoint::new` | `ProppedPoint` | span, a (L), p (F) | Fixed left, simple support right. |
+| `ProppedUniform::new` | `ProppedUniform` | span (L), w (F/L) | Propped cantilever; full uniform load. |
+| `OverhangPoint::new` | `OverhangPoint` | span, overhang (L), p (F) | Supports at 0 and span; force at right free end. |
+| `OverhangUniform::new` | `OverhangUniform` | span, overhang (L), w (F/L) | Uniform load over span plus right overhang. |
+| `LoadedBeam::new` | `LoadedBeam` | length (L), supports, loads: positions (L), forces (F), couples (F·L), intensities (F/L) | Macaulay superposition; simple-simple, fixed-free, fixed-fixed or fixed-simple. |
+| `LoadedBeam::simple` | `LoadedBeam` | length (L), loads as above | Simple-simple convenience constructor; borrows the load slice. |
+
+| Method | Returns (units) | Main inputs (units) | Note |
+|---|---|---|---|
+| `Beam::length` | Total length (L) | Checked beam | Includes an overhang when present. |
+| `Beam::reactions` | `Reactions`: forces (F), moments (F·L) | Checked beam | Absent support fields are zero. |
+| `Beam::at` | `Response`: shear (F), moment (F·L), slope (rad), deflection (L) | x (L), e (F/L²), i (L⁴) | Every beam type implements `Beam`. |
+| `ClosedFormExtremes::extremes` | `Extremes`: moment (F·L), deflection (L), positions (L) | e (F/L²), i (L⁴) | Available where the type implements this trait; otherwise use search. |
+
+The root exports `Float` (sealed for `f32` and `f64`), `Load`, `Supports`, `SpanLoad`, the result types
+listed above, `Extreme` (one signed value and its position), `Error` and the version string `VERSION`.
+Continuous-beam extremes and general stiffness-method analysis are outside release 0.1.
+
+## Errors and input rules
+
+`Error` is non-exhaustive and implements `Display` and `core::error::Error`.
+Constructors check inputs; evaluation checks its call arguments and finite results.
+
+| Error | When returned |
+|---|---|
+| `InvalidInput { name, reason }` | Nonfinite input, nonpositive length/e/i, out-of-beam position, or partial load with a2 ≤ a1. Also empty axle/span arrays, negative axle loads, nonpositive spacings, or an invalid continuous span index. |
+| `LengthMismatch { name, expected, found }` | Moving-load spacing count differs from axle count minus one. |
+| `NoValue { reason }` | A computed result is nonfinite in the chosen float type. |
+
+Ordinary signed loads may be positive, zero or negative, but must be finite. Axle loads must be nonnegative.
+Positions include both ends. Inputs are checked in argument order; `at` checks x, e, then i.
+An invalid slice element names its slice (`loads`, `spans`, `axles`, `spacings`, or `couples`).
+
+Use a `_f32` or `_f64` input suffix to choose the float type. The same public API supports both.
+For `no_std`, set `default-features = false` in the dependency entry. The crate allocates nothing;
+square roots use `libm` through `Float`.
+
+Sign conventions follow [PLAN.md, S1–S7](PLAN.md):
+
+- Measure x from the left end; for a continuous beam, measure within its selected span.
+- Positive point and distributed forces act downward; positive applied couples act clockwise.
+- Support forces are positive upward. Shear sums upward forces to the left: dM/dx = V and dV/dx = −w.
+  At a point force, use the right-side shear. At the right end, exclude the support force but count any applied end force.
+- Positive bending moment sags. At an applied couple, use the right-side moment.
+  `SimpleEndMoments` sets its right-end moment to mb; `CantileverEndCouple` sets it to −m.
+  Reaction moments are beam bending moments at fixed supports, sagging positive.
+- Positive deflection is upward; E I times its second derivative equals M.
+  Slope is its first derivative, in radians, positive counterclockwise.
+- Extremes keep the sign of the value with largest absolute magnitude; ties use the smaller x.
+  Both sides of applied couples count.
+
+## Accuracy and validation
+
+The [validation report](docs/validation-report.json) records 27 fixture groups: 5,489 f64 rows and 5,374 f32 rows, including 396 expected-error rows per type.
+Route O compares closed forms with mpmath at 80 digits; the largest reported `max_o_err` is 1.135 for f64 and 1.123 for f32, in eps × scale units, measured on these fixtures rather than global bounds.
+Route S uses independent exact rational calculations in SymPy; route X uses coarse NumPy finite differences for beam responses.
+Route P checks properties in Rust, including equilibrium, symmetry, superposition and Maxwell-Betti reciprocity; see [the specs](spec/) for each item's routes and tests.
+The report counts fixture replays and records route O errors; it does not give separate S, X or P counts. No independent beam-package route is used.
+
+## Other languages
+
+- [C library](capi/): C header in [capi/include/ricemath_beams.h](capi/include/ricemath_beams.h).
+- [WebAssembly and JavaScript](docs/wasm.md): bindings in [wasm/](wasm/).
+
+## Citations
+
+The [specs](spec/) record textbook Euler-Bernoulli beam theory, Macaulay singularity functions and
+superposition; continuous-beam specs record Clapeyron's three-moment equation.
+Both citation groups have `read: none` and `locator: missing`: no textbook text was read for the seed;
+the formulas were derived for the crate and checked by route S.
+[PROVENANCE.md](PROVENANCE.md) records mpmath 1.3.0, SymPy 1.14.0 and NumPy 2.3.5 as oracle tools;
+it permits their documentation but does not assign them a citation read state.
+
+Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml).
