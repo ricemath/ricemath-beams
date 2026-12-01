@@ -1,3 +1,5 @@
+//! Fixture replay and route P properties for applied couples and end moments.
+
 mod common;
 
 use ricemath_beams::simple_moments::{SimpleCouple, SimpleEndMoments};
@@ -88,16 +90,23 @@ fn scaling<T: Float>() {
     for (a, b) in pairs {
         let (r, s) = (a.reactions().unwrap(), b.reactions().unwrap());
         for (u, v) in [
-            (r.force_a, s.force_a), (r.force_b, s.force_b),
-            (r.moment_a, s.moment_a), (r.moment_b, s.moment_b),
+            (r.force_a, s.force_a),
+            (r.force_b, s.force_b),
+            (r.moment_a, s.moment_a),
+            (r.moment_b, s.moment_b),
         ] {
             assert_eq!(n(2.0) * u, v);
         }
         for x in [0.0, 0.5, 2.5, 3.0, 3.5, 5.0, 8.0] {
-            let (r, s) = (a.at(n(x), n(3.0), n(0.5)).unwrap(), b.at(n(x), n(3.0), n(0.5)).unwrap());
+            let (r, s) = (
+                a.at(n(x), n(3.0), n(0.5)).unwrap(),
+                b.at(n(x), n(3.0), n(0.5)).unwrap(),
+            );
             for (u, v) in [
-                (r.shear, s.shear), (r.moment, s.moment),
-                (r.slope, s.slope), (r.deflection, s.deflection),
+                (r.shear, s.shear),
+                (r.moment, s.moment),
+                (r.slope, s.slope),
+                (r.deflection, s.deflection),
             ] {
                 assert_eq!(n(2.0) * u, v);
             }
@@ -119,7 +128,14 @@ fn p_supports_and_moments() {
     let equal = SimpleEndMoments::new(8.0_f64, 5.0, 5.0).unwrap();
     let beams: [&dyn Beam<f64>; 3] = [&couple, &ends, &equal];
     for beam in beams {
-        let scale = (0..=1024).map(|k| beam.at(f64::from(k) / 128.0, 3.0, 0.5).unwrap().deflection.abs()).fold(0.0_f64, f64::max);
+        let scale = (0..=1024)
+            .map(|k| {
+                beam.at(f64::from(k) / 128.0, 3.0, 0.5)
+                    .unwrap()
+                    .deflection
+                    .abs()
+            })
+            .fold(0.0_f64, f64::max);
         for x in [0.0, 8.0] {
             assert!(beam.at(x, 3.0, 0.5).unwrap().deflection.abs() <= 64.0 * f64::EPSILON * scale);
         }
@@ -129,7 +145,12 @@ fn p_supports_and_moments() {
     for x in [0.0, 0.5, 2.5, 3.0, 5.0, 8.0] {
         assert_eq!(equal.at(x, 3.0, 0.5).unwrap().moment, 5.0);
     }
-    let left = couple.at(f64::from_bits(3.0_f64.to_bits() - 1), 3.0, 0.5).unwrap();
+    let left = couple
+        .at(f64::from_bits(3.0_f64.to_bits() - 1), 3.0, 0.5)
+        .unwrap();
     let right = couple.at(3.0, 3.0, 0.5).unwrap();
-    assert!((right.moment - left.moment - 7.0).abs() <= 64.0 * f64::EPSILON * right.moment.abs().max(left.moment.abs()));
+    assert!(
+        (right.moment - left.moment - 7.0).abs()
+            <= 64.0 * f64::EPSILON * right.moment.abs().max(left.moment.abs())
+    );
 }
