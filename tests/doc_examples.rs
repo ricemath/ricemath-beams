@@ -2,7 +2,13 @@
 
 /// Indent a doc block the way it appears inside a test function body.
 fn indent(body: &str) -> String {
-    body.lines().map(|line| format!("    {line}\n")).collect()
+    let mut out = String::new();
+    for line in body.lines() {
+        out.push_str("    ");
+        out.push_str(line);
+        out.push('\n');
+    }
+    out
 }
 
 #[test]
