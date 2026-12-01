@@ -33,6 +33,19 @@
 //! assert_eq!((ext.moment.value, ext.moment.x), (45.0, 3.0)); // w L^2 / 8 at the middle
 //! assert!((ext.deflection.value + 0.010044642857142857).abs() < 1e-15); // 10 mm downward
 //! ```
+//! Given root exports, this example constructs a loaded span and searches its extremes.
+//! ```
+//! use ricemath_beams::{SimpleTriangular, SimpleCouple, CantileverPoint,
+//!     CantileverEndCouple, CantileverTriangular, FixedPoint, ProppedUniform,
+//!     OverhangPoint, LoadedBeam, Load, Supports, influence_moment,
+//!     moving_max_moment, continuous_span_ends, search_extremes};
+//! let loads = [Load::Point { a: 3.0, p: 10.0 }];
+//! let beam = LoadedBeam::new(6.0_f64, Supports::SimpleSimple, &loads).unwrap();
+//! let extremes = search_extremes(&beam, 210.0e6, 8.0e-5, &[]).unwrap();
+//! assert_eq!(extremes.moment.value, 15.0);
+//! assert_eq!(extremes.moment.x, 3.0);
+//! assert!(extremes.deflection.value < 0.0);
+//! ```
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod float;
