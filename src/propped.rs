@@ -7,20 +7,16 @@ use crate::input::{
 };
 use crate::types::{Beam, ClosedFormExtremes, Extreme, Extremes, Factors, Reactions, Response};
 
-/// A propped cantilever with one point force at `x = a`.
+/// A propped cantilever (fixed at `x = 0`, simple support at `x = span`) with a point force.
 ///
-/// Fixed at `x = 0`, simple support at `x = span`. A positive `p` acts downward.
+/// A positive `p` acts downward.
 ///
 /// ```
 /// use ricemath_beams::propped::ProppedPoint;
 /// use ricemath_beams::Beam;
-/// // A force of 10 at the middle of a span of 4.
 /// let beam = ProppedPoint::new(4.0_f64, 2.0, 10.0).unwrap();
 /// let r = beam.reactions().unwrap();
-/// assert_eq!(
-///     (r.force_a, r.force_b, r.moment_a, r.moment_b),
-///     (6.875, 3.125, -7.5, 0.0)
-/// );
+/// assert_eq!((r.force_a, r.force_b, r.moment_a), (6.875, 3.125, -7.5));
 /// assert_eq!(beam.at(2.0, 1.0, 1.0).unwrap().moment, 6.25);
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -51,11 +47,7 @@ impl<T: Float> Beam<T> for ProppedPoint<T> {
         self.span
     }
 
-    /// Support forces and the fixed-end moment (`propped_point_react`). `moment_b` is 0.
-    ///
-    /// # Errors
-    ///
-    /// [`Error::NoValue`] when a reaction is not finite (rule I7).
+    /// `propped_point_react`. `moment_b` is 0. A non-finite field is [`Error::NoValue`].
     fn reactions(&self) -> Result<Reactions<T>, Error> {
         let l = self.span;
         let (alpha, beta) = (self.a / l, (l - self.a) / l);
@@ -69,13 +61,11 @@ impl<T: Float> Beam<T> for ProppedPoint<T> {
         .checked()
     }
 
-    /// Shear, moment, slope and deflection (`propped_point_at`). For `x >= a` the shear is
-    /// the value on the right of the force (sign rule S4).
+    /// `propped_point_at`. At the force, shear is the right-side value (sign rule S4).
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] for `"x"`, `"e"`, `"i"` (rule I4). [`Error::NoValue`] when a
-    /// result is not finite (rule I7).
+    /// [`Error::InvalidInput`] for `"x"`, `"e"`, `"i"` in that order, then [`Error::NoValue`].
     fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
         let l = self.span;
         check_at(x, l, e, i)?;
@@ -110,21 +100,17 @@ impl<T: Float> Beam<T> for ProppedPoint<T> {
     }
 }
 
-/// A propped cantilever with a uniform load on the full span.
+/// A propped cantilever (fixed at `x = 0`, simple support at `x = span`) with a uniform load.
 ///
-/// Fixed at `x = 0`, simple support at `x = span`. A positive `w` acts downward.
+/// A positive `w` acts downward. Extreme values have a closed form.
 ///
 /// ```
 /// use ricemath_beams::propped::ProppedUniform;
 /// use ricemath_beams::{Beam, ClosedFormExtremes};
-/// // w = 2 on a span of 4. The fixed end carries 5/8 of the load.
 /// let beam = ProppedUniform::new(4.0_f64, 2.0).unwrap();
-/// let r = beam.reactions().unwrap();
-/// assert_eq!((r.force_a, r.force_b, r.moment_a, r.moment_b), (5.0, 3.0, -4.0, 0.0));
-/// let mid = beam.at(2.0, 1.0, 1.0).unwrap();
-/// assert_eq!((mid.shear, mid.moment), (1.0, 2.0));
-/// let ext = beam.extremes(1.0, 1.0).unwrap();
-/// assert_eq!((ext.moment.value, ext.moment.x), (-4.0, 0.0));
+/// assert_eq!(beam.reactions().unwrap().force_a, 5.0);
+/// assert_eq!(beam.at(2.0, 1.0, 1.0).unwrap().moment, 2.0);
+/// assert_eq!(beam.extremes(1.0, 1.0).unwrap().moment.value, -4.0);
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct ProppedUniform<T> {
@@ -152,11 +138,11 @@ impl<T: Float> Beam<T> for ProppedUniform<T> {
         self.span
     }
 
-    /// `force_a = 5 w L / 8`, `force_b = 3 w L / 8`, `moment_a = -w L^2 / 8`, `moment_b = 0`.
+    /// `propped_uniform_react`: `5/8` and `3/8` of `w L`, fixed-end moment `-w L^2 / 8`.
     ///
     /// # Errors
     ///
-    /// [`Error::NoValue`] when a reaction is not finite (rule I7).
+    /// [`Error::NoValue`] when a reaction is not finite.
     fn reactions(&self) -> Result<Reactions<T>, Error> {
         let f = self.w * self.span;
         let eight = T::from_f64(8.0);
@@ -169,12 +155,11 @@ impl<T: Float> Beam<T> for ProppedUniform<T> {
         .checked()
     }
 
-    /// Shear, moment, slope and deflection (`propped_uniform_at`).
+    /// `propped_uniform_at` from the ratios `x / L` and `(L - x) / L`.
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] for `"x"`, `"e"`, `"i"` (rule I4). [`Error::NoValue`] when a
-    /// result is not finite (rule I7).
+    /// [`Error::InvalidInput`] for `"x"`, `"e"`, `"i"` in that order, then [`Error::NoValue`].
     fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
         let l = self.span;
         check_at(x, l, e, i)?;
@@ -191,12 +176,11 @@ impl<T: Float> Beam<T> for ProppedUniform<T> {
 }
 
 impl<T: Float> ClosedFormExtremes<T> for ProppedUniform<T> {
-    /// Largest moment `-w L^2 / 8` at `x = 0`. Largest deflection at `x = L (15 - sqrt(33)) / 16`.
+    /// Largest moment `-w L^2 / 8` at `x = 0`; largest deflection at `x = L (15 - sqrt(33)) / 16`.
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`] for `"e"` then `"i"`. [`Error::NoValue`] when a result is not
-    /// finite (rule I7).
+    /// [`Error::InvalidInput`] for `"e"` then `"i"`. [`Error::NoValue`] when a result is not finite.
     fn extremes(&self, e: T, i: T) -> Result<Extremes<T>, Error> {
         check_stiffness(e, i)?;
         let l = self.span;

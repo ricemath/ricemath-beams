@@ -51,42 +51,38 @@ fn propped_uniform_f32() {
     replay_uniform::<f32>([(6, 6), (12, 0), (140, 9)], (14, 2));
 }
 
-/// Route P: the reactions are in equilibrium with the load (forces, and moments about B).
+fn near(got: f64, terms: f64) {
+    assert!(
+        got.abs() <= 16.0 * f64::EPSILON * terms,
+        "{got} vs terms {terms}"
+    );
+}
+
+/// Route P: reactions balance the load. Moments are taken about the simple support.
 #[test]
 fn p_equilibrium() {
-    let eps = 16.0 * f64::EPSILON;
     let r = common::replay_beam::<f64, _, _>("propped_point", propped_point);
     for (row, y) in &r.reactions.values {
         let (span, a, p) = (row.ctor[0], row.ctor[1], row.ctor[2]);
-        let force_terms = y[0].abs() + y[1].abs() + p.abs();
-        assert!(
-            (y[0] + y[1] - p).abs() <= eps * force_terms,
-            "forces: {row:?}"
-        );
+        near(y[0] + y[1] - p, y[0].abs() + y[1].abs() + p.abs());
         let arm = span - a;
-        let moment_terms = y[2].abs() + (y[0] * span).abs() + (p * arm).abs();
-        assert!(
-            (y[2] + y[0] * span - p * arm).abs() <= eps * moment_terms,
-            "moments: {row:?}"
+        near(
+            y[2] + y[0] * span - p * arm,
+            y[2].abs() + (y[0] * span).abs() + (p * arm).abs(),
         );
-        assert_eq!(y[3], 0.0, "moment_b: {row:?}");
+        assert_eq!(y[3], 0.0);
     }
     let r = common::replay_beam::<f64, _, _>("propped_uniform", propped_uniform);
     for (row, y) in &r.reactions.values {
         let (span, w) = (row.ctor[0], row.ctor[1]);
         let total = w * span;
-        let force_terms = y[0].abs() + y[1].abs() + total.abs();
-        assert!(
-            (y[0] + y[1] - total).abs() <= eps * force_terms,
-            "forces: {row:?}"
-        );
+        near(y[0] + y[1] - total, y[0].abs() + y[1].abs() + total.abs());
         let load_moment = w * span * span / 2.0;
-        let moment_terms = y[2].abs() + (y[0] * span).abs() + load_moment.abs();
-        assert!(
-            (y[2] + y[0] * span - load_moment).abs() <= eps * moment_terms,
-            "moments: {row:?}"
+        near(
+            y[2] + y[0] * span - load_moment,
+            y[2].abs() + (y[0] * span).abs() + load_moment.abs(),
         );
-        assert_eq!(y[3], 0.0, "moment_b: {row:?}");
+        assert_eq!(y[3], 0.0);
     }
 }
 
