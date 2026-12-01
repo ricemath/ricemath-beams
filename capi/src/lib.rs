@@ -346,36 +346,18 @@ mod tests {
         // Given invalid inputs, when called, then errors are recorded and outputs are untouched.
         errors_and_search { let mut b = RmBeamsBeam { kind: 17, args: [4.0, 1.0, 3.0, 2.0], }; let marker = RmBeamsReactions { force_a: 9.0, force_b: 8.0,
         moment_a: 7.0, moment_b: 6.0, }; let mut out = marker;
-        // SAFETY: b and out are live, aligned, separate objects.
-        assert_eq!(unsafe { rm_beams_reactions(&b, &mut out) }, 1);
-        assert_eq!(last().name, error_record(&Error::InvalidInput { name: "kind", reason: "" }).name);
-        b.kind = 0; b.args[0] = 0.0;
-        // SAFETY: b and out are live, aligned, separate objects.
-        assert_eq!(unsafe { rm_beams_reactions(&b, &mut out) }, 1);
-        assert_eq!(last(), error_record(&SimplePoint::new(0.0, 1.0, 3.0).unwrap_err()));
-        // SAFETY: a null beam is rejected without dereferencing it; out is live.
-        assert_eq!(unsafe { rm_beams_reactions(ptr::null(), &mut out) }, 4);
-        assert_eq!(last().name, named(4, "beam").name);
-        // SAFETY: b is live; a null out is rejected without dereferencing it.
-        assert_eq!(unsafe { rm_beams_reactions(&b, ptr::null_mut()) }, 4);
-        assert_eq!(last().name, named(4, "out").name);
+        ffi!(1, rm_beams_reactions(&b, &mut out)); assert_eq!(last().name, error_record(&Error::InvalidInput { name: "kind", reason: "" }).name);
+        b.kind = 0; b.args[0] = 0.0; ffi!(1, rm_beams_reactions(&b, &mut out)); assert_eq!(last(), error_record(&SimplePoint::new(0.0, 1.0, 3.0).unwrap_err()));
+        ffi!(4, rm_beams_reactions(ptr::null(), &mut out)); assert_eq!(last().name, named(4, "beam").name);
+        ffi!(4, rm_beams_reactions(&b, ptr::null_mut())); assert_eq!(last().name, named(4, "out").name);
         assert_eq!(out, marker); let huge = RmBeamsBeam { kind: 1, args: [1e30_f32, 1e30, 0.0, 0.0], }; let mut r = RmBeamsReactions { force_a: 9.0_f32, force_b: 8.0, moment_a: 7.0, moment_b: 6.0 }; let saved_r = r;
-        // SAFETY: huge and r are live, aligned, separate objects.
-        assert_eq!(unsafe { rm_beams_reactions_f32(&huge, &mut r) }, 3);
-        assert_eq!(last().status, 3); assert_eq!(r, saved_r); let uniform = RmBeamsBeam { kind: 1, args: [6.0, 10.0, 0.0, 0.0],
-        }; let mut ex = RmBeamsExtremes::default();
-        // SAFETY: uniform and ex are live; a null couple array of count 0 is accepted.
-        assert_eq!(unsafe { rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 0, &mut ex) }, 0);
-        let want =
-        search_extremes(&SimpleUniform::new(6.0, 10.0).unwrap(), 2.0, 3.0, &[]).unwrap(); assert_eq!( [ ex.moment_value, ex.moment_x, ex.deflection_value,
+        ffi!(3, rm_beams_reactions_f32(&huge, &mut r)); assert_eq!(last().status, 3); assert_eq!(r, saved_r);
+        let uniform = RmBeamsBeam { kind: 1, args: [6.0, 10.0, 0.0, 0.0] }; let mut ex = RmBeamsExtremes::default();
+        ffi!(0, rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 0, &mut ex));
+        let want = search_extremes(&SimpleUniform::new(6.0, 10.0).unwrap(), 2.0, 3.0, &[]).unwrap(); assert_eq!( [ ex.moment_value, ex.moment_x, ex.deflection_value,
         ex.deflection_x ] .map(f64::to_bits), [ want.moment.value, want.moment.x, want.deflection.value, want.deflection.x ] .map(f64::to_bits) );
-        let saved = ex;
-        // SAFETY: a null couple array of nonzero count is rejected without dereferencing it.
-        assert_eq!(unsafe { rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 1, &mut ex) }, 4);
-        assert_eq!(last().name, named(4, "couples").name);
-        // SAFETY: an oversized count is rejected before the couple array is read.
-        assert_eq!(unsafe { rm_beams_search_extremes(&uniform, 2.0, 3.0, &1.0, usize::MAX, &mut ex) }, 1);
-        assert_eq!(ex, saved); }
+        let saved = ex; ffi!(4, rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 1, &mut ex)); assert_eq!(last().name, named(4, "couples").name);
+        ffi!(1, rm_beams_search_extremes(&uniform, 2.0, 3.0, &1.0, usize::MAX, &mut ex)); assert_eq!(ex, saved); }
         // Given metadata and ABI records, when inspected, then names, sizes and offsets match.
         metadata_and_layout { for (status, name) in (0..).zip([ "ok", "invalid_input", "length_mismatch", "no_value", "null_pointer", "panic", "unknown_error", ])
         { assert_eq!(text(rm_beams_status_name(status)), name); } assert_eq!(text(rm_beams_status_name(99)), "unknown");
