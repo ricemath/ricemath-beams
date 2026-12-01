@@ -1,28 +1,148 @@
-//! A continuous beam of N spans on simple supports by the three-moment equation, with a uniform
-//! load and one point force in each span.
-//!
-//! Status: planned. Row `CONTINUOUS-BEAM-THREE-MOMENT` writes this module, its test file
-//! `tests/continuous.rs`, and sets `status: implemented` in the spec files named below. Nothing
-//! else is in this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the load case, the input
-//! rules, the fixture argument order and the routes):
-//!
-//! ```text
-//! pub fn continuous_span_ends<T: Float, const N: usize>(spans: &[SpanLoad<T>; N]) -> Result<[SpanEnds<T>; N], Error>
-//! pub fn continuous_at<T: Float, const N: usize>(spans: &[SpanLoad<T>; N], span: usize, x: T, e: T, i: T) -> Result<Response<T>, Error>
-//! ```
-//!
-//! | Function | Spec |
-//! |---|---|
-//! | `continuous_span_ends` | `spec/continuous_span_ends.yaml` |
-//! | `continuous_at` | `spec/continuous_at.yaml` |
-//!
-//! `SpanLoad` and `SpanEnds` are in `crate::types` (re-exported at the crate root).
-//! `continuous_span_ends` checks each span first (a bad span gives `Error::InvalidInput` with the
-//! name `"spans"`; `N = 0` also), then solves the three-moment equation in place with the Thomas
-//! algorithm in arrays of the length `N` (design point B9 of `PLAN.md`; the checked form is
-//! `continuous_ends` in `tools/oracle/formulas.py`). `continuous_at` checks the spans, then the
-//! span index (`"span"`), then `x`, `e` and `i` with the length of that span, and returns the sum
-//! of the three results of `SimpleUniform`, `SimplePoint` and `SimpleEndMoments` on that span.
-//! The general stiffness method is release 0.2.
+//! Continuous Euler-Bernoulli beams on simple supports, with constant stiffness.
+//! Each span carries a uniform load and one point force. End supports carry no moment.
+
+use crate::float::Float;
+use crate::input::{Error, check_at, check_finite, check_position, check_positive};
+use crate::simple::{SimplePoint, SimpleUniform};
+use crate::simple_moments::SimpleEndMoments;
+use crate::types::{Beam, Response, SpanEnds, SpanLoad};
+
+fn check_spans<T: Float, const N: usize>(spans: &[SpanLoad<T>; N]) -> Result<(), Error> {
+    if N == 0 {
+        return Err(Error::InvalidInput {
+            name: "spans",
+            reason: "must contain at least one span",
+        });
+    }
+    for s in spans {
+        check_positive("spans", s.length)?;
+        check_finite("spans", s.w)?;
+        check_finite("spans", s.p)?;
+        check_position("spans", s.a, s.length)?;
+    }
+    Ok(())
+}
+
+/// Returns span end moments and shears for a continuous beam on simple supports.
+///
+/// Solves Clapeyron's three-moment equation
+/// `M[q-1] L[q-1] + 2 M[q] (L[q-1] + L[q]) + M[q+1] L[q] = -(tr[q-1] + tl[q])`
+/// by the Thomas algorithm, with zero moments at the two outer supports.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] named `spans` for no spans, invalid lengths,
+/// nonfinite loads, or out-of-span point positions; [`Error::NoValue`] for nonfinite results.
+///
+/// ```
+/// use ricemath_beams::{SpanLoad, continuous::continuous_span_ends};
+/// let spans = [SpanLoad { length: 4.0_f64, w: 3.0, p: 0.0, a: 0.0 }; 2];
+/// let ends = continuous_span_ends(&spans).unwrap();
+/// assert_eq!(ends[0].moment_right, -6.0);
+/// ```
+pub fn continuous_span_ends<T: Float, const N: usize>(
+    spans: &[SpanLoad<T>; N],
+) -> Result<[SpanEnds<T>; N], Error> {
+    check_spans(spans)?;
+    let (two, four) = (T::from_f64(2.0), T::from_f64(4.0));
+    let mut tl = [T::ZERO; N];
+    let mut tr = [T::ZERO; N];
+    for (q, s) in spans.iter().enumerate() {
+        let (l, w, p, a) = (s.length, s.w, s.p, s.a);
+        let b = l - a;
+        let u = w * l * l * l / four;
+        tl[q] = u + p * a * b * (l + b) / l;
+        tr[q] = u + p * a * b * (l + a) / l;
+    }
+    // ms[q] is the moment at support q; the final support is implicitly zero.
+    let mut ms = [T::ZERO; N];
+    if N > 1 {
+        let mut diag = [T::ZERO; N];
+        let mut rhs = [T::ZERO; N];
+        for q in 1..N {
+            diag[q - 1] = two * (spans[q - 1].length + spans[q].length);
+            rhs[q - 1] = -(tr[q - 1] + tl[q]);
+        }
+        for q in 1..N - 1 {
+            let f = spans[q].length / diag[q - 1];
+            diag[q] = diag[q] - f * spans[q].length;
+            rhs[q] = rhs[q] - f * rhs[q - 1];
+        }
+        ms[N - 1] = rhs[N - 2] / diag[N - 2];
+        for q in (0..N - 2).rev() {
+            ms[q + 1] = (rhs[q] - spans[q + 1].length * ms[q + 2]) / diag[q];
+        }
+    }
+    let zero = SpanEnds {
+        moment_left: T::ZERO,
+        moment_right: T::ZERO,
+        shear_left: T::ZERO,
+        shear_right: T::ZERO,
+    };
+    let mut ends = [zero; N];
+    for (q, s) in spans.iter().enumerate() {
+        let moment_left = ms[q];
+        let moment_right = if q + 1 < N { ms[q + 1] } else { T::ZERO };
+        let g = (moment_right - moment_left) / s.length;
+        let shear_left = s.w * s.length / two + s.p * ((s.length - s.a) / s.length) + g;
+        let shear_right = -(s.w * s.length / two + s.p * (s.a / s.length)) + g;
+        if ![moment_left, moment_right, shear_left, shear_right]
+            .iter()
+            .all(|v| v.is_finite())
+        {
+            return Err(Error::NoValue {
+                reason: "nonfinite span end result",
+            });
+        }
+        ends[q] = SpanEnds {
+            moment_left,
+            moment_right,
+            shear_left,
+            shear_right,
+        };
+    }
+    Ok(ends)
+}
+
+/// Evaluates one span of a continuous beam with constant stiffness `e * i`.
+///
+/// Adds the simple-span uniform, point-force and end-moment responses, in that order,
+/// using the three-moment solution for the end moments (`E I * deflection'' = moment`).
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for invalid spans, then an invalid span index,
+/// then invalid `x`, `e`, or `i`, in that order; [`Error::NoValue`] for nonfinite results.
+///
+/// ```
+/// use ricemath_beams::{SpanLoad, continuous::continuous_at};
+/// let spans = [SpanLoad { length: 4.0_f64, w: 3.0, p: 0.0, a: 0.0 }; 2];
+/// assert_eq!(continuous_at(&spans, 0, 4.0, 1.0, 1.0).unwrap().moment, -6.0);
+/// ```
+pub fn continuous_at<T: Float, const N: usize>(
+    spans: &[SpanLoad<T>; N],
+    span: usize,
+    x: T,
+    e: T,
+    i: T,
+) -> Result<Response<T>, Error> {
+    check_spans(spans)?;
+    if span >= N {
+        return Err(Error::InvalidInput {
+            name: "span",
+            reason: "must be less than the span count",
+        });
+    }
+    let s = spans[span];
+    check_at(x, s.length, e, i)?;
+    let ends = continuous_span_ends(spans)?[span];
+    let uniform = SimpleUniform::new(s.length, s.w)?.at(x, e, i)?;
+    let point = SimplePoint::new(s.length, s.a, s.p)?.at(x, e, i)?;
+    let moments =
+        SimpleEndMoments::new(s.length, ends.moment_left, ends.moment_right)?.at(x, e, i)?;
+    Response {
+        shear: uniform.shear + point.shear + moments.shear,
+        moment: uniform.moment + point.moment + moments.moment,
+        slope: uniform.slope + point.slope + moments.slope,
+        deflection: uniform.deflection + point.deflection + moments.deflection,
+    }
+    .checked()
+}

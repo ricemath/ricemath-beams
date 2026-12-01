@@ -1,7 +1,7 @@
 # Spec of one public item; checked by tools/check_specs.py.
 name: continuous_span_ends
 module: continuous
-status: planned
+status: implemented
 row: CONTINUOUS-BEAM-THREE-MOMENT
 item: "pub fn continuous_span_ends<"
 signature: "pub fn continuous_span_ends<T: Float, const N: usize>(spans: &[SpanLoad<T>; N]) -> Result<[SpanEnds<T>; N], Error>"
