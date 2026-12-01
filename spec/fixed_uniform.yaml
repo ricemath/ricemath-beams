@@ -1,7 +1,7 @@
 # Spec of one public item; checked by tools/check_specs.py.
 name: fixed_uniform
 module: fixed
-status: planned
+status: implemented
 row: FIXED-FIXED-POINT-AND-UNIFORM
 item: "pub struct FixedUniform<"
 signature: "pub fn new(span: T, w: T) -> Result<Self, Error>"
