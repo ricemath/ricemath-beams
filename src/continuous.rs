@@ -1,5 +1,6 @@
 //! Continuous Euler-Bernoulli beams on simple supports, with constant stiffness.
 //! Each span carries a uniform load and one point force. End supports carry no moment.
+#![expect(clippy::indexing_slicing, reason = "lint standard v1 baseline: refactory clears it")]
 
 use crate::float::Float;
 use crate::input::{Error, check_at, check_finite, check_position, check_positive};

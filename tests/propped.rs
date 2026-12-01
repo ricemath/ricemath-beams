@@ -190,7 +190,8 @@ fn p_support_values() {
     let (e, i) = (2.0_f64, 3.0);
     let point = ProppedPoint::new(8.0, 3.0, 12.0).unwrap();
     let uniform = ProppedUniform::new(8.0, 2.0).unwrap();
-    for beam in [&point as &dyn Beam<f64>, &uniform] {
+    let beams: [&dyn Beam<f64>; 2] = [&point, &uniform];
+    for beam in beams {
         let peak = peaks(beam, e, i);
         let eps = 64.0 * f64::EPSILON;
         let left = beam.at(0.0, e, i).unwrap();

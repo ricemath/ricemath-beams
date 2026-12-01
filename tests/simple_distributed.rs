@@ -3,6 +3,7 @@ mod common;
 use ricemath_beams::simple_distributed::{SimplePartialUniform, SimpleTriangular};
 use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};
 use ricemath_beams::{Response, SimpleUniform};
+#![expect(clippy::needless_pass_by_value, reason = "lint standard v1 baseline: refactory clears it")]
 
 fn simple_partial_uniform<T: Float>(c: &[T]) -> Result<SimplePartialUniform<T>, Error> {
     SimplePartialUniform::new(c[0], c[1], c[2], c[3])

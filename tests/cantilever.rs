@@ -47,7 +47,7 @@ fn replay_uniform<T: Float>(counts: [(usize, usize); 4]) {
     let x = common::replay_extremes::<T, _, _, _>(
         "cantilever_uniform",
         cantilever_uniform,
-        ricemath_beams::ClosedFormExtremes::extremes,
+        ClosedFormExtremes::extremes,
     );
     assert_eq!((x.rows, x.errors), counts[3]);
     equilibrium::<T>(&r, false);
@@ -79,7 +79,8 @@ fn p_derivatives() {
     let point = CantileverPoint::new(8.0_f64, 3.0, 7.0).unwrap();
     let uniform = CantileverUniform::new(8.0_f64, 2.5).unwrap();
     let h = 8.0 / 1024.0;
-    for (beam, scale) in [(&point as &dyn Beam<f64>, 7.0), (&uniform, 20.0)] {
+    let beams: [(&dyn Beam<f64>, f64); 2] = [(&point, 7.0), (&uniform, 20.0)];
+    for (beam, scale) in beams {
         for x in [0.5, 1.5, 2.5, 4.5, 7.5] {
             let lo = beam.at(x - h, 3.0, 0.5).unwrap();
             let hi = beam.at(x + h, 3.0, 0.5).unwrap();
@@ -96,7 +97,8 @@ fn p_load_doubling() {
     let p2 = CantileverPoint::new(8.0_f64, 3.0, 5.5).unwrap();
     let u1 = CantileverUniform::new(8.0_f64, 0.375).unwrap();
     let u2 = CantileverUniform::new(8.0_f64, 0.75).unwrap();
-    for (one, two) in [(&p1 as &dyn Beam<f64>, &p2 as &dyn Beam<f64>), (&u1, &u2)] {
+    let beams: [(&dyn Beam<f64>, &dyn Beam<f64>); 2] = [(&p1, &p2), (&u1, &u2)];
+    for (one, two) in beams {
         let (r, s) = (one.reactions().unwrap(), two.reactions().unwrap());
         assert_eq!(
             (s.force_a, s.force_b, s.moment_a, s.moment_b),

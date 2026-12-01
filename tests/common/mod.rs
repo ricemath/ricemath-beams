@@ -26,7 +26,7 @@
 //! their computed values, so that a test can check the route P property of its spec. Items
 //! here are used by some test files and not by others, so dead-code warnings are switched off
 //! for this module only.
-#![allow(dead_code)]
+
 
 use std::fs;
 use std::path::PathBuf;
@@ -128,6 +128,7 @@ pub(crate) fn tag(e: &Error) -> String {
 }
 
 /// A fixture argument that is a `usize` input (a count, a span index).
+#[expect(clippy::cast_possible_truncation, clippy::cast_sign_loss, reason = "lint standard v1 baseline: refactory clears it")]
 pub(crate) fn size(v: f64) -> usize {
     assert!(v >= 0.0 && v.fract() == 0.0 && v <= 1e9, "not a count: {v}");
     v as usize

@@ -1,6 +1,7 @@
 //! `SimplePoint` and `SimpleUniform` against every fixture row (routes O and P; see
 //! `tests/common/mod.rs`), for f64 and f32. Routes S and X are generator checks (the exact
 //! piecewise integration and the finite differences of `tools/oracle/`).
+#![expect(clippy::cast_possible_truncation, reason = "lint standard v1 baseline: refactory clears it")]
 
 mod common;
 
@@ -19,7 +20,7 @@ fn replay_point<T: Float>(counts: [(usize, usize); 4]) {
     let r = common::replay_beam::<T, _, _>("simple_point", point);
     assert_eq!(r.counts(), [counts[0], counts[1], counts[2]]);
     let x =
-        common::replay_extremes::<T, _, _, _>("simple_point", point, ricemath_beams::ClosedFormExtremes::extremes);
+        common::replay_extremes::<T, _, _, _>("simple_point", point, ClosedFormExtremes::extremes);
     assert_eq!((x.rows, x.errors), counts[3]);
     eprintln!(
         "simple_point: max O error {:.2} (new, reactions, at), {:.2} (extremes) eps*scale",
@@ -155,7 +156,7 @@ fn p_symmetry() {
 /// the sum of two loads gives the sum of the results.
 #[test]
 fn p_linear_superposition() {
-    let (span, a, e, i) = (3.7_f64, 1.3, 210000.0, 85.0);
+    let (span, a, e, i) = (3.7_f64, 1.3, 210_000.0, 85.0);
     let one = SimplePoint::new(span, a, 2.75).unwrap();
     let two = SimplePoint::new(span, a, 5.5).unwrap();
     let other = SimplePoint::new(span, a, 4.0).unwrap();
@@ -181,8 +182,8 @@ fn p_linear_superposition() {
         assert!((r1.deflection + ro.deflection - rs.deflection).abs() <= tol * rs.deflection.abs());
         let x = x as f32;
         let (s1, s2) = (
-            u1.at(x, 210000.0, 85.0).unwrap(),
-            u2.at(x, 210000.0, 85.0).unwrap(),
+            u1.at(x, 210_000.0, 85.0).unwrap(),
+            u2.at(x, 210_000.0, 85.0).unwrap(),
         );
         assert_eq!(
             (s2.shear, s2.moment, s2.deflection),

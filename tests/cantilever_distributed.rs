@@ -2,7 +2,7 @@
 
 mod common;
 use ricemath_beams::cantilever_distributed::{CantileverPartialUniform, CantileverTriangular};
-use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};
+use ricemath_beams::{Beam, Error, Float};
 
 fn cantilever_partial_uniform<T: Float>(c: &[T]) -> Result<CantileverPartialUniform<T>, Error> {
     CantileverPartialUniform::new(c[0], c[1], c[2], c[3])
@@ -33,7 +33,7 @@ fn replay_partial<T: Float>(counts: [(usize, usize); 4]) {
     let x = common::replay_extremes::<T, _, _, _>(
         "cantilever_partial_uniform",
         cantilever_partial_uniform,
-        ricemath_beams::ClosedFormExtremes::extremes,
+        ClosedFormExtremes::extremes,
     );
     assert_eq!((x.rows, x.errors), counts[3]);
     equilibrium::<T>(&r, true);
@@ -44,7 +44,7 @@ fn replay_triangular<T: Float>(counts: [(usize, usize); 4]) {
     let x = common::replay_extremes::<T, _, _, _>(
         "cantilever_triangular",
         cantilever_triangular,
-        ricemath_beams::ClosedFormExtremes::extremes,
+        ClosedFormExtremes::extremes,
     );
     assert_eq!((x.rows, x.errors), counts[3]);
     equilibrium::<T>(&r, false);
@@ -70,7 +70,8 @@ fn cantilever_triangular_f32() {
 fn p_moment_derivative_is_shear() {
     let partial = CantileverPartialUniform::new(8.0, 2.0, 6.0, 2.5).unwrap();
     let triangular = CantileverTriangular::new(8.0, 2.5).unwrap();
-    for b in [&partial as &dyn Beam<f64>, &triangular] {
+    let beams: [&dyn Beam<f64>; 2] = [&partial, &triangular];
+    for b in beams {
         let h = b.length() / 1024.0;
         let scale = b.at(0.0, 3.0, 0.5).unwrap().shear.abs();
         for x in [0.5, 1.5, 3.0, 5.5, 7.5] {

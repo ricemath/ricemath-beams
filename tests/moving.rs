@@ -45,7 +45,7 @@ fn moving_absolute_f32() {
 fn train_moment(span: f64, section: f64, front: f64) -> Result<f64, Error> {
     let mut value = 0.0;
     for (k, p) in [8.0, 32.0, 32.0].iter().enumerate() {
-        let position = front - k as f64 * 14.0;
+        let position = front - f64::from(u32::try_from(k).unwrap()) * 14.0;
         if (0.0..=span).contains(&position) {
             value += p * influence_moment(span, section, position)?;
         }
