@@ -31,7 +31,7 @@ static int same_text(const char *got, const char *want)
 #define FINITE_ENDS(v) FINITE4(v, moment_left, moment_right, shear_left, shear_right)
 #define FINITE_MOVING(v) (isfinite((v).value) && isfinite((v).section) && isfinite((v).front))
 /* A call with status 0 whose output passes the finite test. */
-#define GOOD(call, finite) do { CHECK((call) == RM_BEAMS_OK); CHECK(finite); } while (0)
+#define GOOD(call, finite) (CHECK((call) == RM_BEAMS_OK), CHECK(finite))
 
 /* The checks of one type: T is double or float, S is empty or _f32. */
 #define TYPE_CHECKS(T, S) \
