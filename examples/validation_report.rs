@@ -1,8 +1,30 @@
 //! Replay the checked fixtures and write a deterministic validation report.
+#![cfg_attr(
+    not(test),
+    expect(
+        clippy::expect_used,
+        clippy::indexing_slicing,
+        clippy::panic,
+        clippy::unwrap_used,
+        reason = "fixture validation executable uses the shared test assertions to reject invalid rows"
+    )
+)]
+#[expect(
+    dead_code,
+    reason = "the validation report uses report fields directly rather than the test summary methods"
+)]
 #[path = "../tests/common/mod.rs"]
 mod common;
-use ricemath_beams::*;
-use std::fmt::Write;
+use core::fmt::Write;
+use ricemath_beams::{
+    Beam, CantileverEndCouple, CantileverPartialUniform, CantileverPoint, CantileverTriangular,
+    CantileverUniform, ClosedFormExtremes, Error, Extremes, FixedPoint, FixedUniform, Float, Load,
+    LoadedBeam, OverhangPoint, OverhangUniform, ProppedPoint, ProppedUniform, Reactions, Response,
+    SimpleCouple, SimpleEndMoments, SimplePartialUniform, SimplePoint, SimpleTriangular,
+    SimpleUniform, SpanLoad, continuous_at, continuous_span_ends, influence_moment,
+    influence_reaction_a, influence_reaction_b, influence_shear, moving_max_moment,
+    moving_max_moment_at, search_extremes,
+};
 
 type Closed<T, B> = Option<fn(&B, T, T) -> Result<Extremes<T>, Error>>;
 #[derive(Default)]
