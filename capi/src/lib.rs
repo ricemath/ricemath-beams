@@ -361,7 +361,10 @@ macro_rules! engine_exports {
             let spans = engine_exports!(@spans spans); Ok(convert_response(continuous_at_dyn(&spans, span, x, e, i)?))
         });
     };
-    (@spans $spans:ident) => { $spans.iter().map(|s| SpanLoad { length: s.length, w: s.w, p: s.p, a: s.a }).collect::<Vec<_>>() };
+    (@spans $spans:ident) => {{
+        if $spans.len() > MAX_SPANS { return Err(span_limit().into()); }
+        $spans.iter().map(|s| SpanLoad { length: s.length, w: s.w, p: s.p, a: s.a }).collect::<Vec<_>>()
+    }};
     (@loaded $name:ident, $t:ty, ($($arg:ident: $ty:ty),*), $out:ty, $b:ident, $loads:ident, $body:expr) => {
         /// Evaluate a loaded beam through the core superposition engine.
         /// # Safety
@@ -603,6 +606,27 @@ mod tests {
                     let mut repeated_out = [RmBeamsSpanEnds::default(); 5]; ffi!(0, $ce(repeated.as_ptr(), 5, repeated_out.as_mut_ptr())); ends_bits!( repeated_out, continuous_span_ends(&[core_spans[0]; 5]).unwrap() );
                     ffi!(0, $ce(spans.as_ptr(), 1, repeated_out.as_mut_ptr())); ends_bits!( &repeated_out[..1], continuous_span_ends(&[core_spans[0]]).unwrap() );
                 }
+                // Given null and oversized arrays, when called, then pointers are rejected before access and outputs survive.
+                pointer_rules {
+                    let mut r = RmBeamsReactions::<$t> { force_a: 41.0, force_b: 42.0, moment_a: 43.0, moment_b: 44.0 }; let marker = r;
+                    let mut input = RmBeamsLoadedBeam { length: 6.0, supports: 0, loads: ptr::null(), count: 1 };
+                    ffi!(4, $r(&raw const input, &raw mut r)); same(&last(), &named(4, "loads")); same(&r, &marker);
+                    ffi!(4, $r(ptr::null(), &raw mut r)); same(&last(), &named(4, "beam"));
+                    let load = RmBeamsLoad::default(); input.loads = &raw const load; input.count = usize::MAX;
+                    ffi!(1, $r(&raw const input, &raw mut r)); same(&last(), &error_record(&Error::InvalidInput { name: "loads", reason: "is too long" })); same(&r, &marker);
+                    input.loads = ptr::null(); input.count = 0; ffi!(0, $r(&raw const input, &raw mut r)); same(&r, &RmBeamsReactions::default());
+                    let one: $t = 1.0; let mut m = RmBeamsMovingMoment { value: 41.0, section: 42.0, front: 43.0 }; let marker = m;
+                    ffi!(1, $mm(10.0, &raw const one, usize::MAX, ptr::null(), 0, &raw mut m)); same(&last(), &error_record(&Error::InvalidInput { name: "axles", reason: "is too long" }));
+                    ffi!(4, $mm(10.0, &raw const one, 1, ptr::null(), 1, &raw mut m)); same(&last(), &named(4, "spacings"));
+                    ffi!(1, $mm(10.0, &raw const one, 1, &raw const one, usize::MAX, &raw mut m)); same(&last(), &error_record(&Error::InvalidInput { name: "spacings", reason: "is too long" })); same(&m, &marker);
+                    let span = RmBeamsSpanLoad::<$t> { length: 4.0, w: 3.0, p: 0.0, a: 0.0 }; let mut out = RmBeamsSpanEnds { moment_left: 41.0, moment_right: 42.0, shear_left: 43.0, shear_right: 44.0 }; let marker = out;
+                    ffi!(4, $ce(ptr::null(), 1, &raw mut out)); same(&last(), &named(4, "spans"));
+                    ffi!(1, $ce(&raw const span, usize::MAX, &raw mut out)); same(&last(), &error_record(&Error::InvalidInput { name: "spans", reason: "is too long" })); same(&out, &marker);
+                    ffi!(4, $ce(&raw const span, 1, ptr::null_mut())); same(&last(), &named(4, "out"));
+                    let many = [span; 17]; let mut response = RmBeamsResponse { shear: 41.0, moment: 42.0, slope: 43.0, deflection: 44.0 }; let marker = response;
+                    ffi!(1, $ca(many.as_ptr(), 17, 0, 1.0, 2.0, 3.0, &raw mut response)); same(&last(), &error_record(&span_limit())); same(&response, &marker);
+                    ffi!(1, $ca(ptr::null(), 0, 0, 1.0, 2.0, 3.0, &raw mut response)); same(&last(), &error_record(&continuous_at::<$t, 0>(&[], 0, 1.0, 2.0, 3.0).unwrap_err())); same(&response, &marker);
+                }
                 // Given invalid records and counts, when called, then status records match and outputs survive.
                 errors {
                     let axles: [$t; 3] = [8.0, 32.0, 32.0]; let spacings = [14.0, 14.0]; let mut m = RmBeamsMovingMoment::<$t> { value: 42.0, section: 43.0, front: 44.0 };
@@ -611,7 +635,7 @@ mod tests {
                     ffi!(4, $mm(10.0, ptr::null(), 1, ptr::null(), 0, &raw mut m)); same(&last(), &named(4, "axles")); ffi!( 4, $mm( 10.0, axles.as_ptr(), 3, spacings.as_ptr(), 2, ptr::null_mut() ) ); same(&last(), &named(4, "out"));
                     same(&m, &marker); let mut r = RmBeamsReactions::default(); let saved = r; input.supports = 4; input.loads = ptr::null(); ffi!(1, $r(&raw const input, &raw mut r)); same(&last().name, &named(1, "supports").name);
                     same(&r, &saved); let bad = RmBeamsLoad { kind: 3, args: [0.0; 4], }; input.supports = 0; input.loads = &raw const bad; input.count = 1; ffi!(1, $r(&raw const input, &raw mut r));
-                    same(&last().name, &named(1, "loads").name); same(&r, &saved); let many = [spans[0]; 17]; let mut output = [RmBeamsSpanEnds::default(); 17]; let saved = output; ffi!(1, $ce(many.as_ptr(), 17, output.as_mut_ptr()));
+                    same(&last().name, &named(1, "loads").name); same(&r, &saved); let many = [spans[0]; 17]; let mut output = [RmBeamsSpanEnds { moment_left: 41.0, moment_right: 42.0, shear_left: 43.0, shear_right: 44.0 }; 17]; let saved = output; ffi!(1, $ce(many.as_ptr(), 17, output.as_mut_ptr()));
                     same(&last().name, &named(1, "spans").name); same(&output, &saved); ffi!(1, $ce(ptr::null(), 0, output.as_mut_ptr())); same( &last(), &error_record(&continuous_span_ends::<$t, 0>(&[]).unwrap_err()), );
                     same(&output, &saved);
                 }
