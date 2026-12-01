@@ -1,3 +1,5 @@
+//! Fixture replay (routes O, S and X) and route P properties for the end couple.
+
 mod common;
 
 use ricemath_beams::cantilever_couple::CantileverEndCouple;
@@ -61,8 +63,12 @@ fn properties<T: Float>() {
         let (r1, r2) = (one.reactions().unwrap(), two.reactions().unwrap());
         assert_eq!(
             (r2.force_a, r2.force_b, r2.moment_a, r2.moment_b),
-            (t(2.0) * r1.force_a, t(2.0) * r1.force_b,
-             t(2.0) * r1.moment_a, t(2.0) * r1.moment_b)
+            (
+                t(2.0) * r1.force_a,
+                t(2.0) * r1.force_b,
+                t(2.0) * r1.moment_a,
+                t(2.0) * r1.moment_b
+            )
         );
         let tip = one.at(t(8.0), t(3.0), t(0.5)).unwrap();
         let root = one.at(T::ZERO, t(3.0), t(0.5)).unwrap();
@@ -76,8 +82,12 @@ fn properties<T: Float>() {
             assert!((a.moment + t(m)).abs() <= tol * t(m).abs());
             assert_eq!(
                 (b.shear, b.moment, b.slope, b.deflection),
-                (t(2.0) * a.shear, t(2.0) * a.moment,
-                 t(2.0) * a.slope, t(2.0) * a.deflection)
+                (
+                    t(2.0) * a.shear,
+                    t(2.0) * a.moment,
+                    t(2.0) * a.slope,
+                    t(2.0) * a.deflection
+                )
             );
         }
     }
