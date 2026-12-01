@@ -320,7 +320,7 @@ mod tests {
         .name ); b.kind = 0; b.args[0] = 0.0; assert_eq!(rm_beams_reactions(&b, &mut out), 1); assert_eq!( last(),
         error_record(&SimplePoint::new(0.0, 1.0, 3.0).unwrap_err()) ); assert_eq!(rm_beams_reactions(ptr::null(), &mut out), 4);
         assert_eq!(last().name, named(4, "beam").name); assert_eq!(rm_beams_reactions(&b, ptr::null_mut()), 4); assert_eq!(last().name, named(4, "out").name);
-        assert_eq!(out, marker); let huge = RmBeamsBeam { kind: 1, args: [1e30_f32, 1e30, 0.0, 0.0], }; let mut r = RmBeamsReactions::default();
+        assert_eq!(out, marker); let huge = RmBeamsBeam { kind: 1, args: [1e30_f32, 1e30, 0.0, 0.0], }; let mut r = RmBeamsReactions { force_a: 9.0_f32, force_b: 8.0, moment_a: 7.0, moment_b: 6.0 }; let saved_r = r;
         assert_eq!(rm_beams_reactions_f32(&huge, &mut r), 3); assert_eq!(last().status, 3); assert_eq!(r, saved_r); let uniform = RmBeamsBeam { kind: 1, args: [6.0, 10.0, 0.0, 0.0],
         }; let mut ex = RmBeamsExtremes::default(); assert_eq!( rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 0, &mut ex), 0 ); let want =
         search_extremes(&SimpleUniform::new(6.0, 10.0).unwrap(), 2.0, 3.0, &[]).unwrap(); assert_eq!( [ ex.moment_value, ex.moment_x, ex.deflection_value,
