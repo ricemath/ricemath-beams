@@ -3,3 +3,4 @@ Keep default fixture bytes and dense-grid behavior unchanged.
 Reduce added functions and complexity, then verify generator and project gate.
 Inspection: density implementation exists; graph index is empty. Oracle dependencies missing from active Python; checking offline package availability before regression runs.
 Edits: pairwise loops, checked optional derivative, simplified engine prefix, restored original xs_for and moved CLI validation to entry point to reach eight changed functions. First lint caught an unused loop index; removed it.
+Focused Rust sampling/CLI test passes in 0.05 seconds. Temporary oracle test environment installed; reused cond_scale for engine derivative and removed redundant engine branches. Starting regeneration checks.

@@ -8,13 +8,14 @@ import argparse
 import ast
 import contextlib
 import io
+import itertools
 import math
 import os
 import sys
 import types
 from pathlib import Path
 tree = ast.parse(Path('tools/oracle/gen_fixtures.py').read_text())
-names = {'dense_grid', 'dense_configs', 'engine_configs', 'parse_args'}
+names = {'dense_grid', 'dense_configs', 'engine_configs'}
 nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
 assert len(nodes) == len(names), 'density helper missing'
 exec(compile(ast.Module(body=nodes, type_ignores=[]), '<sampling>', 'exec'))
@@ -51,6 +52,8 @@ for length, loads, ei in configs:
         if load[0] == 2:
             assert load[1] < load[2] <= length
 __file__ = str(Path('tools/oracle/gen_fixtures.py').resolve())
+entry = tree.body[-1].body[:-1]
+cli = compile(ast.Module(body=entry, type_ignores=[]), '<arguments>', 'exec')
 for flags in (['--density', '0'], ['--density', '-1'], ['--density', '1.5'],
               ['--density', '10'], ['--density', '10', '--out', 'tests/fixtures'],
               ['--density', '10', '--out', 'tests/fixtures/nested'],
@@ -58,16 +61,17 @@ for flags in (['--density', '0'], ['--density', '-1'], ['--density', '1.5'],
     sys.argv = ['generator', '--date', '2026-11-30'] + flags
     with contextlib.redirect_stderr(io.StringIO()):
         try:
-            parse_args()
+            exec(cli)
         except SystemExit as error:
             assert error.code == 2
         else:
             raise AssertionError(flags)
 sys.argv = ['generator', '--date', '2026-11-30']
-args = parse_args()
+exec(cli)
 assert args.density == 1 and args.out == 'tests/fixtures'
 sys.argv += ['--density', '10', '--out', 'target/dense']
-assert parse_args().out == 'target/dense'
+exec(cli)
+assert args.out == 'target/dense'
 ";
     let output = std::process::Command::new("python3")
         .args(["-I", "-c", script])
