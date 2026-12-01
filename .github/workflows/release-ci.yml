@@ -33,6 +33,7 @@ jobs:
 
       - name: Run tools/gate.sh
         run: |
+          set -o pipefail
           tools/gate.sh | tee gate.log
           tail -n 1 gate.log | grep -qx 'GATE GREEN'
 
@@ -78,8 +79,13 @@ jobs:
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force -Path target | Out-Null
-          $printed = & cargo rustc --release --locked -p ricemath-beams-capi --lib --crate-type staticlib -- --print native-static-libs 2>&1 | Out-String
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $log = Join-Path $(if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { "target" }) "native-static-libs.txt"
+          & cargo rustc --release --locked -p ricemath-beams-capi --lib --crate-type staticlib -- --print native-static-libs > $log 2>&1
+          if ($LASTEXITCODE -ne 0) {
+            Get-Content $log
+            exit $LASTEXITCODE
+          }
+          $printed = Get-Content -Raw $log
           $found = [regex]::Matches($printed, '(?m)native-static-libs:\s*(.*)$')
           if ($found.Count -lt 1) {
             Write-Host $printed
@@ -87,7 +93,7 @@ jobs:
           }
           $libs = $found[$found.Count - 1].Groups[1].Value.Trim()
           $libArgs = @()
-          if ($libs -ne '') { $libArgs = @($libs -split '\s+') }
+          if ($libs -ne "") { $libArgs = @($libs -split "\s+") }
           & cl /nologo /W3 /I capi\include capi\tests\smoke.c target\release\ricemath_beams_capi.lib @libArgs /Fe:target\capi-smoke.exe
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           & .\target\capi-smoke.exe
