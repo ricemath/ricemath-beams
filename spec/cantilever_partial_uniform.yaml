@@ -1,7 +1,7 @@
 # Spec of one public item; checked by tools/check_specs.py.
 name: cantilever_partial_uniform
 module: cantilever_distributed
-status: planned
+status: implemented
 row: CANTILEVER-PARTIAL-UNIFORM-AND-TRIANGULAR
 item: "pub struct CantileverPartialUniform<"
 signature: "pub fn new(length: T, a1: T, a2: T, w: T) -> Result<Self, Error>"
