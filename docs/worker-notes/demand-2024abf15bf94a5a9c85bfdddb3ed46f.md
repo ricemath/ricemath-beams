@@ -12,3 +12,4 @@ Gate now stops on exact Ruff baseline synchronization because fixed diagnostics 
 Removed only stale RUF007 exemption from Ruff baseline, required by gate exact-match check. No new lint allowances. Default f64 body is byte-identical; finishing f32 and density-10 checks.
 Both regenerated fixture bodies match committed bytes; only installed Python version differs in header. Bypassed compressed git shim with /usr/bin/git for exact baseline source; running it for full byte-for-byte pre/post comparison. Gate baseline check now passes.
 - 2026-12-01T08:33:19Z launcher: no commit for 60 s; 510 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md, tests/fixtures/MANIFEST, tests/oracle_density.rs, tools/lint/ruff-baseline.toml, tools/oracle/README.md, tools/oracle/gen_fixtures.py.
+08:33 UTC: Gate GREEN; exact AST comparison confirms eight changed generator functions. Waiting for baseline byte comparison and dense oracle generation.
