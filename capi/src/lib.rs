@@ -24,25 +24,7 @@ constants!(statuses;
     RM_BEAMS_LENGTH_MISMATCH = 2, c"length_mismatch"; RM_BEAMS_NO_VALUE = 3, c"no_value";
     RM_BEAMS_NULL_POINTER = 4, c"null_pointer"; RM_BEAMS_PANIC = 5, c"panic"; RM_BEAMS_UNKNOWN_ERROR = 6, c"unknown_error";
 );
-constants!(u32;
-    RM_BEAMS_SIMPLE_POINT = 0;
-    RM_BEAMS_SIMPLE_UNIFORM = 1;
-    RM_BEAMS_SIMPLE_PARTIAL_UNIFORM = 2;
-    RM_BEAMS_SIMPLE_TRIANGULAR = 3;
-    RM_BEAMS_SIMPLE_COUPLE = 4;
-    RM_BEAMS_SIMPLE_END_MOMENTS = 5;
-    RM_BEAMS_CANTILEVER_POINT = 6;
-    RM_BEAMS_CANTILEVER_UNIFORM = 7;
-    RM_BEAMS_CANTILEVER_END_COUPLE = 8;
-    RM_BEAMS_CANTILEVER_PARTIAL_UNIFORM = 9;
-    RM_BEAMS_CANTILEVER_TRIANGULAR = 10;
-    RM_BEAMS_FIXED_POINT = 11;
-    RM_BEAMS_FIXED_UNIFORM = 12;
-    RM_BEAMS_PROPPED_POINT = 13;
-    RM_BEAMS_PROPPED_UNIFORM = 14;
-    RM_BEAMS_OVERHANG_POINT = 15;
-    RM_BEAMS_OVERHANG_UNIFORM = 16;
-);
+constants!(u32; RM_BEAMS_SIMPLE_COUPLE = 4;);
 /// Required constructor argument counts, indexed by beam kind.
 pub const KIND_ARGS: [usize; 17] = [3, 2, 4, 2, 3, 3, 3, 2, 2, 4, 2, 3, 2, 3, 2, 3, 3];
 macro_rules! record {
@@ -123,7 +105,8 @@ macro_rules! peak {
     };
 }
 macro_rules! beams {
-    ($($k:literal: $v:ident [$($a:literal),*] $mode:ident, $name:literal;)*) => {
+    ($($constant:ident = $k:literal: $v:ident [$($a:literal),*] $mode:ident, $name:literal;)*) => {
+        constants!(u32; $($constant = $k;)*);
         /// A checked beam of one of the supported C kinds.
         pub enum AnyBeam<T> {
             /// Simple span with an applied couple and its position.
@@ -157,22 +140,22 @@ macro_rules! beams {
     };
 }
 beams! {
-    0: SimplePoint [0, 1, 2] closed, c"simple_point";
-    1: SimpleUniform [0, 1] closed, c"simple_uniform";
-    2: SimplePartialUniform [0, 1, 2, 3] search, c"simple_partial_uniform";
-    3: SimpleTriangular [0, 1] closed, c"simple_triangular";
-    5: SimpleEndMoments [0, 1, 2] search, c"simple_end_moments";
-    6: CantileverPoint [0, 1, 2] closed, c"cantilever_point";
-    7: CantileverUniform [0, 1] closed, c"cantilever_uniform";
-    8: CantileverEndCouple [0, 1] closed, c"cantilever_end_couple";
-    9: CantileverPartialUniform [0, 1, 2, 3] closed, c"cantilever_partial_uniform";
-    10: CantileverTriangular [0, 1] closed, c"cantilever_triangular";
-    11: FixedPoint [0, 1, 2] closed, c"fixed_point";
-    12: FixedUniform [0, 1] closed, c"fixed_uniform";
-    13: ProppedPoint [0, 1, 2] search, c"propped_point";
-    14: ProppedUniform [0, 1] closed, c"propped_uniform";
-    15: OverhangPoint [0, 1, 2] closed, c"overhang_point";
-    16: OverhangUniform [0, 1, 2] search, c"overhang_uniform";
+    RM_BEAMS_SIMPLE_POINT = 0: SimplePoint [0, 1, 2] closed, c"simple_point";
+    RM_BEAMS_SIMPLE_UNIFORM = 1: SimpleUniform [0, 1] closed, c"simple_uniform";
+    RM_BEAMS_SIMPLE_PARTIAL_UNIFORM = 2: SimplePartialUniform [0, 1, 2, 3] search, c"simple_partial_uniform";
+    RM_BEAMS_SIMPLE_TRIANGULAR = 3: SimpleTriangular [0, 1] closed, c"simple_triangular";
+    RM_BEAMS_SIMPLE_END_MOMENTS = 5: SimpleEndMoments [0, 1, 2] search, c"simple_end_moments";
+    RM_BEAMS_CANTILEVER_POINT = 6: CantileverPoint [0, 1, 2] closed, c"cantilever_point";
+    RM_BEAMS_CANTILEVER_UNIFORM = 7: CantileverUniform [0, 1] closed, c"cantilever_uniform";
+    RM_BEAMS_CANTILEVER_END_COUPLE = 8: CantileverEndCouple [0, 1] closed, c"cantilever_end_couple";
+    RM_BEAMS_CANTILEVER_PARTIAL_UNIFORM = 9: CantileverPartialUniform [0, 1, 2, 3] closed, c"cantilever_partial_uniform";
+    RM_BEAMS_CANTILEVER_TRIANGULAR = 10: CantileverTriangular [0, 1] closed, c"cantilever_triangular";
+    RM_BEAMS_FIXED_POINT = 11: FixedPoint [0, 1, 2] closed, c"fixed_point";
+    RM_BEAMS_FIXED_UNIFORM = 12: FixedUniform [0, 1] closed, c"fixed_uniform";
+    RM_BEAMS_PROPPED_POINT = 13: ProppedPoint [0, 1, 2] search, c"propped_point";
+    RM_BEAMS_PROPPED_UNIFORM = 14: ProppedUniform [0, 1] closed, c"propped_uniform";
+    RM_BEAMS_OVERHANG_POINT = 15: OverhangPoint [0, 1, 2] closed, c"overhang_point";
+    RM_BEAMS_OVERHANG_UNIFORM = 16: OverhangUniform [0, 1, 2] search, c"overhang_uniform";
 }
 enum BoundaryError {
     Core(Error),
@@ -208,7 +191,7 @@ macro_rules! exports {
 }
 exports!(@helpers);
 macro_rules! pairs {
-    ($t:ty, $r:ident, $at:ident, $ex:ident, $search:ident) => {
+    ($t:ty; $r:ident, $at:ident, $ex:ident, $search:ident) => {
         exports! {
             $r, $t, RmBeamsReactions, (), input, {
                 let r = AnyBeam::new(input.kind, &input.args).and_then(|b| b.reactions()).map_err(BoundaryError::Core)?;
@@ -229,20 +212,8 @@ macro_rules! pairs {
         }
     };
 }
-pairs!(
-    f64,
-    rm_beams_reactions,
-    rm_beams_at,
-    rm_beams_extremes,
-    rm_beams_search_extremes
-);
-pairs!(
-    f32,
-    rm_beams_reactions_f32,
-    rm_beams_at_f32,
-    rm_beams_extremes_f32,
-    rm_beams_search_extremes_f32
-);
+pairs!(f64; rm_beams_reactions, rm_beams_at, rm_beams_extremes, rm_beams_search_extremes);
+pairs!(f32; rm_beams_reactions_f32, rm_beams_at_f32, rm_beams_extremes_f32, rm_beams_search_extremes_f32);
 fn convert_extremes<T>(r: Extremes<T>) -> RmBeamsExtremes<T> {
     RmBeamsExtremes {
         moment_value: r.moment.value,
@@ -350,7 +321,7 @@ mod tests {
         error_record(&SimplePoint::new(0.0, 1.0, 3.0).unwrap_err()) ); assert_eq!(rm_beams_reactions(ptr::null(), &mut out), 4);
         assert_eq!(last().name, named(4, "beam").name); assert_eq!(rm_beams_reactions(&b, ptr::null_mut()), 4); assert_eq!(last().name, named(4, "out").name);
         assert_eq!(out, marker); let huge = RmBeamsBeam { kind: 1, args: [1e30_f32, 1e30, 0.0, 0.0], }; let mut r = RmBeamsReactions::default();
-        assert_eq!(rm_beams_reactions_f32(&huge, &mut r), 3); assert_eq!(last().status, 3); let uniform = RmBeamsBeam { kind: 1, args: [6.0, 10.0, 0.0, 0.0],
+        assert_eq!(rm_beams_reactions_f32(&huge, &mut r), 3); assert_eq!(last().status, 3); assert_eq!(r, saved_r); let uniform = RmBeamsBeam { kind: 1, args: [6.0, 10.0, 0.0, 0.0],
         }; let mut ex = RmBeamsExtremes::default(); assert_eq!( rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 0, &mut ex), 0 ); let want =
         search_extremes(&SimpleUniform::new(6.0, 10.0).unwrap(), 2.0, 3.0, &[]).unwrap(); assert_eq!( [ ex.moment_value, ex.moment_x, ex.deflection_value,
         ex.deflection_x ] .map(f64::to_bits), [ want.moment.value, want.moment.x, want.deflection.value, want.deflection.x ] .map(f64::to_bits) );
