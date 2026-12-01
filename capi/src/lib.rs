@@ -321,12 +321,12 @@ mod tests {
     scenarios! {
         // Given boundary errors, when recorded, then fields are bounded and outputs survive a panic.
         error_record_edges { let e = Error::LengthMismatch { name: "args", expected: 4, found: 1 };
-        let r = error_record(&e); assert_eq!((r.status, r.expected, r.found), (2, 4, 1)); assert_eq!(r.reason, [0; 80]); assert_eq!(AnyBeam::<f64>::new(2, &[4.0]).err(), Some(e));
+        let r = error_record(&e); same(&(r.status, r.expected, r.found), &(2, 4, 1)); same(&r.reason, &[0; 80]); same(&AnyBeam::<f64>::new(2, &[4.0]).err(), &Some(e));
         let r = error_record(&Error::InvalidInput { name: "abcdefghijklmnopqrstuvwxyz012345", reason: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" });
-        assert_eq!(r.name[27], 0); assert_eq!(r.name[..27], b"abcdefghijklmnopqrstuvwxyz0".map(|v| c_char::from_ne_bytes([v])));
-        assert_eq!(r.reason[..79], [c_char::from_ne_bytes([b'x']); 79]); assert_eq!(r.reason[79], 0); let beam = RmBeamsBeam { kind: 1, args: [4.0, 1.0, 0.0, 0.0] }; let mut out = 42;
-        ffi!(5, invoke(&beam, &mut out, |_| panic!("boundary test"))); assert_eq!(out, 42); assert_eq!(last(), blank(5));
-        ffi!(4, rm_beams_last_error(ptr::null_mut())); assert_eq!(last(), named(4, "out")); }
+        same(&r.name[27], &0); same(&r.name[..27], &b"abcdefghijklmnopqrstuvwxyz0".map(|v| c_char::from_ne_bytes([v])));
+        same(&r.reason[..79], &[c_char::from_ne_bytes([b'x']); 79]); same(&r.reason[79], &0); let beam = RmBeamsBeam { kind: 1, args: [4.0, 1.0, 0.0, 0.0] }; let mut out = 42;
+        ffi!(5, invoke(&beam, &mut out, |_| panic!("boundary test"))); same(&out, &42); same(&last(), &blank(5));
+        ffi!(4, rm_beams_last_error(ptr::null_mut())); same(&last(), &named(4, "out")); }
         // Given every beam kind, when called in both precisions, then the core bits are preserved.
         all_core_bits { macro_rules! precision { ($t:ty, $r:ident, $a:ident, $e:ident) => { check!($t, $r, $a, $e;
         0 => SimplePoint::<$t>::new(4.0, 1.0, 3.0), |b: &SimplePoint<$t>| b.extremes(2.0, 3.0);
@@ -351,26 +351,26 @@ mod tests {
         // Given invalid inputs, when called, then errors are recorded and outputs are untouched.
         errors_and_search { let mut b = RmBeamsBeam { kind: 17, args: [4.0, 1.0, 3.0, 2.0], }; let marker = RmBeamsReactions { force_a: 9.0, force_b: 8.0,
         moment_a: 7.0, moment_b: 6.0, }; let mut out = marker;
-        ffi!(1, rm_beams_reactions(&b, &mut out)); assert_eq!(last().name, error_record(&Error::InvalidInput { name: "kind", reason: "" }).name);
-        b.kind = 0; b.args[0] = 0.0; ffi!(1, rm_beams_reactions(&b, &mut out)); assert_eq!(last(), error_record(&SimplePoint::new(0.0, 1.0, 3.0).unwrap_err()));
-        ffi!(4, rm_beams_reactions(ptr::null(), &mut out)); assert_eq!(last().name, named(4, "beam").name);
-        ffi!(4, rm_beams_reactions(&b, ptr::null_mut())); assert_eq!(last().name, named(4, "out").name);
-        assert_eq!(out, marker); let huge = RmBeamsBeam { kind: 1, args: [1e30_f32, 1e30, 0.0, 0.0], }; let mut r = RmBeamsReactions { force_a: 9.0_f32, force_b: 8.0, moment_a: 7.0, moment_b: 6.0 }; let saved_r = r;
-        ffi!(3, rm_beams_reactions_f32(&huge, &mut r)); assert_eq!(last().status, 3); assert_eq!(r, saved_r);
+        ffi!(1, rm_beams_reactions(&b, &mut out)); same(&last().name, &error_record(&Error::InvalidInput { name: "kind", reason: "" }).name);
+        b.kind = 0; b.args[0] = 0.0; ffi!(1, rm_beams_reactions(&b, &mut out)); same(&last(), &error_record(&SimplePoint::new(0.0, 1.0, 3.0).unwrap_err()));
+        ffi!(4, rm_beams_reactions(ptr::null(), &mut out)); same(&last().name, &named(4, "beam").name);
+        ffi!(4, rm_beams_reactions(&b, ptr::null_mut())); same(&last().name, &named(4, "out").name);
+        same(&out, &marker); let huge = RmBeamsBeam { kind: 1, args: [1e30_f32, 1e30, 0.0, 0.0], }; let mut r = RmBeamsReactions { force_a: 9.0_f32, force_b: 8.0, moment_a: 7.0, moment_b: 6.0 }; let saved_r = r;
+        ffi!(3, rm_beams_reactions_f32(&huge, &mut r)); same(&last().status, &3); same(&r, &saved_r);
         let uniform = RmBeamsBeam { kind: 1, args: [6.0, 10.0, 0.0, 0.0] }; let mut ex = RmBeamsExtremes::default();
         ffi!(0, rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 0, &mut ex));
-        let want = search_extremes(&SimpleUniform::new(6.0, 10.0).unwrap(), 2.0, 3.0, &[]).unwrap(); assert_eq!( [ ex.moment_value, ex.moment_x, ex.deflection_value,
-        ex.deflection_x ] .map(f64::to_bits), [ want.moment.value, want.moment.x, want.deflection.value, want.deflection.x ] .map(f64::to_bits) );
-        let saved = ex; ffi!(4, rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 1, &mut ex)); assert_eq!(last().name, named(4, "couples").name);
-        ffi!(1, rm_beams_search_extremes(&uniform, 2.0, 3.0, &1.0, usize::MAX, &mut ex)); assert_eq!(ex, saved); }
+        let want = search_extremes(&SimpleUniform::new(6.0, 10.0).unwrap(), 2.0, 3.0, &[]).unwrap(); same( &[ ex.moment_value, ex.moment_x, ex.deflection_value,
+        ex.deflection_x ] .map(f64::to_bits), &[ want.moment.value, want.moment.x, want.deflection.value, want.deflection.x ] .map(f64::to_bits) );
+        let saved = ex; ffi!(4, rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 1, &mut ex)); same(&last().name, &named(4, "couples").name);
+        ffi!(1, rm_beams_search_extremes(&uniform, 2.0, 3.0, &1.0, usize::MAX, &mut ex)); same(&ex, &saved); }
         // Given metadata and ABI records, when inspected, then names, sizes and offsets match.
         metadata_and_layout { for (status, name) in (0..).zip([ "ok", "invalid_input", "length_mismatch", "no_value", "null_pointer", "panic", "unknown_error", ])
-        { assert_eq!(text(rm_beams_status_name(status)), name); } assert_eq!(text(rm_beams_status_name(99)), "unknown");
+        { same(text(rm_beams_status_name(status)).as_str(), name); } same(text(rm_beams_status_name(99)).as_str(), "unknown");
         let source = include_str!("../../tests/fixtures.rs"); for (kind, name) in (0..17).zip(source .split("const FUNCTIONS") .nth(1) .unwrap() .split('"') .skip(1)
-        .step_by(2)) { assert_eq!(text(rm_beams_kind_name(kind)), name); } assert!(rm_beams_kind_name(17).is_null());
-        assert_eq!(text(rm_beams_version()), ricemath_beams::VERSION); assert_eq!(size_of::<RmBeamsError>(), 128); assert_eq!( [
+        .step_by(2)) { same(text(rm_beams_kind_name(kind)).as_str(), name); } assert!(rm_beams_kind_name(17).is_null());
+        same(text(rm_beams_version()).as_str(), ricemath_beams::VERSION); same(&size_of::<RmBeamsError>(), &128); same( &[
         offset_of!(RmBeamsError, expected), offset_of!(RmBeamsError, found), offset_of!(RmBeamsError, status), offset_of!(RmBeamsError, name),
-        offset_of!(RmBeamsError, reason) ], [0, 8, 16, 20, 48] ); assert_eq!( ( size_of::<RmBeamsBeam<f64>>(), offset_of!(RmBeamsBeam<f64>, args) ), (40, 8)
-        ); assert_eq!( ( size_of::<RmBeamsBeam<f32>>(), offset_of!(RmBeamsBeam<f32>, args) ), (20, 4) ); }
+        offset_of!(RmBeamsError, reason) ], &[0, 8, 16, 20, 48] ); same( &( size_of::<RmBeamsBeam<f64>>(), offset_of!(RmBeamsBeam<f64>, args) ), &(40, 8)
+        ); same( &( size_of::<RmBeamsBeam<f32>>(), offset_of!(RmBeamsBeam<f32>, args) ), &(20, 4) ); }
     }
 }
