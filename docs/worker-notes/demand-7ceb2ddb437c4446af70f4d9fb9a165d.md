@@ -3,3 +3,4 @@ Preserve signatures, behavior, tests, fixtures, and the current branch.
 Verify the merged lint correction by running the declared gate; do not edit C or lint files.
 Run doctests and rustdoc link checks, then record the final gate result.
 Merged base includes the C lint correction; all target docs appear retained. Started gate and checking specs for missing details.
+Confirmed all 11 target functions have ordered sections, short Usage, and asserting crate-root doctests; inputs and errors match specs. C lint passed; gate is running cargo tests. No source edit needed.
