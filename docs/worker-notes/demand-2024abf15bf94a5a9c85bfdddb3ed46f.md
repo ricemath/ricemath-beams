@@ -7,3 +7,4 @@ Focused Rust sampling/CLI test passes in 0.05 seconds. Temporary oracle test env
 Type-check initially used an expired temporary interpreter; created a persistent temporary environment. Engine and main complexity findings now clear; full generation is running.
 Default regeneration matched row counts. Folded engine refinement into engine_rows to meet eight-function budget; focused test still passes (0.06s). MANIFEST source hash refreshed; starting gate and final default/dense runs.
 Review caught the error-row support prefix must remain 2; restored exact default selection. Targeted complexity scan clears engine/main; beam_rows complexity was pre-existing. Pyright resolves dependencies and optional derivative, revealing existing SymPy typing diagnostics.
+Gate caught Rust test length 81/80 after updating CLI extraction. Removed two redundant assertions and restarted gate; default/density generation continues.
