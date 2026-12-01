@@ -1,7 +1,7 @@
 # Spec of one public item; checked by tools/check_specs.py.
 name: search_extremes
 module: search
-status: planned
+status: implemented
 row: EXTREME-VALUES-SEARCH
 item: "pub fn search_extremes<"
 signature: "pub fn search_extremes<T: Float, B: Beam<T>>(beam: &B, e: T, i: T, couples: &[T]) -> Result<Extremes<T>, Error>"
