@@ -65,17 +65,28 @@ impl<'a, T: Float> LoadedBeam<'a, T> {
         let one_twenty = T::from_f64(120.0);
         match load {
             Load::Point { a, p } => {
-                if x < a { return [z; 4]; }
+                if x < a {
+                    return [z; 4];
+                }
                 let u = x - a;
-                [p * bracket(x, a, 0), p * u, p * u * u / two, p * u * u * u / six]
+                [
+                    p * bracket(x, a, 0),
+                    p * u,
+                    p * u * u / two,
+                    p * u * u * u / six,
+                ]
             }
             Load::Couple { a, m } => {
-                if x < a { return [z; 4]; }
+                if x < a {
+                    return [z; 4];
+                }
                 let u = x - a;
                 [z, -m * bracket(x, a, 0), -m * u, -m * u * u / two]
             }
             Load::Distributed { a1, a2, w1, w2 } => {
-                if x < a1 { return [z; 4]; }
+                if x < a1 {
+                    return [z; 4];
+                }
                 let c = a2 - a1;
                 let k = (w2 - w1) / c;
                 let u = if x <= a2 { x - a1 } else { c };
@@ -83,10 +94,16 @@ impl<'a, T: Float> LoadedBeam<'a, T> {
                 let m = w1 * u * u / two + k * u * u * u / six;
                 let t = w1 * u * u * u / six + k * u * u * u * u / twenty_four;
                 let d = w1 * u * u * u * u / twenty_four + k * u * u * u * u * u / one_twenty;
-                if x <= a2 { return [v, m, t, d]; }
+                if x <= a2 {
+                    return [v, m, t, d];
+                }
                 let s = x - a2;
-                [v, m + v * s, t + m * s + v * s * s / two,
-                    d + t * s + m * s * s / two + v * s * s * s / six]
+                [
+                    v,
+                    m + v * s,
+                    t + m * s + v * s * s / two,
+                    d + t * s + m * s * s / two + v * s * s * s / six,
+                ]
             }
         }
     }
@@ -105,13 +122,19 @@ impl<'a, T: Float> LoadedBeam<'a, T> {
         let [_, lm, _, ld] = self.sums(self.length);
         let l = self.length;
         let ra = lm / l;
-        (ra, T::ZERO, (ld + -T::ONE * ra * l * l * l / T::from_f64(6.0)) / l)
+        (
+            ra,
+            T::ZERO,
+            (ld + -T::ONE * ra * l * l * l / T::from_f64(6.0)) / l,
+        )
     }
 }
 
 impl<T: Float> Beam<T> for LoadedBeam<'_, T> {
     /// The span length.
-    fn length(&self) -> T { self.length }
+    fn length(&self) -> T {
+        self.length
+    }
 
     /// Upward support forces, with zero end moments; nonfinite results give `NoValue`.
     fn reactions(&self) -> Result<Reactions<T>, Error> {
@@ -121,7 +144,8 @@ impl<T: Float> Beam<T> for LoadedBeam<'_, T> {
             force_b: self.sums(self.length)[0] - ra,
             moment_a: T::ZERO,
             moment_b: T::ZERO,
-        }.checked()
+        }
+        .checked()
     }
 
     /// Checks `x`, `e`, `i` in order; includes loads at `x` and checks finite results.
@@ -136,6 +160,7 @@ impl<T: Float> Beam<T> for LoadedBeam<'_, T> {
             moment: ma + ra * x - lm,
             slope: (t0 + ma * x + ra * x * x / two - lt) / e / i,
             deflection: (t0 * x + ma * x * x / two + ra * x * x * x / six - ld) / e / i,
-        }.checked()
+        }
+        .checked()
     }
 }
