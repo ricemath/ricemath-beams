@@ -20,6 +20,7 @@ import math
 import os
 import sys
 import warnings
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -559,7 +560,7 @@ def sha256(path):
         return hashlib.sha256(fh.read()).hexdigest()
 
 
-def main():
+def parse_args():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     ap.add_argument("--out", default=None)
@@ -572,9 +573,19 @@ def main():
         ap.error("--out is required when --density is greater than 1")
     args.out = args.out or "tests/fixtures"
     fixtures = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", "..", "tests", "fixtures"))
-    if args.density > 1 and os.path.commonpath([os.path.realpath(args.out), fixtures]) == fixtures:
-        ap.error("dense output must not overwrite tests/fixtures or its subdirectories")
-    os.makedirs(args.out, exist_ok=True)
+    if args.density > 1:
+        targets = [args.out] + [os.path.join(args.out, name)
+                               for name in ("beams.tsv", "beams_f32.tsv", "MANIFEST")]
+        if args.summary:
+            targets.append(args.summary)
+        if any(os.path.commonpath([os.path.realpath(path), fixtures]) == fixtures for path in targets):
+            ap.error("dense output must not overwrite tests/fixtures or its subdirectories")
+    return args
+
+
+def main():
+    args = parse_args()
+    Path(args.out).mkdir(parents=True, exist_ok=True)
     mpmath.mp.dps = DPS
     versions = (f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; sympy {sympy.__version__}; "
                 f"numpy {numpy.__version__}; date {args.date}")

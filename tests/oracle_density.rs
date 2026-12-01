@@ -4,10 +4,16 @@
 fn density_grids_preserve_points_and_add_interior_samples() {
     // Given the generator, when its sampling helpers run, then grids retain the seed points.
     let script = r#"
+import argparse
 import ast
+import contextlib
+import io
+import math
+import os
+import sys
 from pathlib import Path
 tree = ast.parse(Path('tools/oracle/gen_fixtures.py').read_text())
-names = {'dense_grid'}
+names = {'dense_grid', 'dense_configs', 'parse_args'}
 nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
 assert len(nodes) == len(names), 'density helper missing'
 exec(compile(ast.Module(body=nodes, type_ignores=[]), '<sampling>', 'exec'))
@@ -20,6 +26,32 @@ for k in (2, 3, 10):
     assert set(seed) <= set(result)
     assert min(result) == min(seed) and max(result) == max(seed)
 assert dense_grid([0.5], 10) == [0.5]
+seed = [[0, 0.0], [0, 1.0], [1, 0.0], [1, 1.0]]
+assert dense_configs(seed, 1, (0,)) == seed
+result = dense_configs(seed, 10, (0,))
+assert len(result) == 10 * len(seed)
+assert all(row[0] in (0, 1) for row in result)
+assert all(0 <= row[1] <= 1 for row in result)
+assert all(row in result for row in seed)
+assert dense_configs([[math.nan], [math.inf]], 10) == [[math.nan], [math.inf]]
+__file__ = str(Path('tools/oracle/gen_fixtures.py').resolve())
+for flags in (['--density', '0'], ['--density', '-1'], ['--density', '1.5'],
+              ['--density', '10'], ['--density', '10', '--out', 'tests/fixtures'],
+              ['--density', '10', '--out', 'tests/fixtures/nested'],
+              ['--density', '10', '--out', 'target/dense', '--summary', 'tests/fixtures/beams.tsv']):
+    sys.argv = ['generator', '--date', '2026-11-30'] + flags
+    with contextlib.redirect_stderr(io.StringIO()):
+        try:
+            parse_args()
+        except SystemExit as error:
+            assert error.code == 2
+        else:
+            raise AssertionError(flags)
+sys.argv = ['generator', '--date', '2026-11-30']
+args = parse_args()
+assert args.density == 1 and args.out == 'tests/fixtures'
+sys.argv += ['--density', '10', '--out', 'target/dense']
+assert parse_args().out == 'target/dense'
 "#;
     let output = std::process::Command::new("python3")
         .args(["-I", "-c", script])
