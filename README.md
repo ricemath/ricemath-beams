@@ -124,7 +124,7 @@ Sign conventions follow [PLAN.md, S1–S7](PLAN.md):
 - Measure x from the left end; for a continuous beam, measure within its selected span.
 - Positive point and distributed forces act downward; positive applied couples act clockwise.
 - Support forces are positive upward. Shear sums upward forces to the left: dM/dx = V and dV/dx = −w.
-  At a point force, use the right-side shear. At the right end, use shear just left of the support.
+  At a point force, use the right-side shear. At the right end, exclude the support force but count any applied end force.
 - Positive bending moment sags. At an applied couple, use the right-side moment.
   `SimpleEndMoments` sets its right-end moment to mb; `CantileverEndCouple` sets it to −m.
   Reaction moments are beam bending moments at fixed supports, sagging positive.
