@@ -3,6 +3,7 @@
     reason = "lint standard v1 baseline: refactory clears it"
 )]
 //! Fixture replays (routes O, S and X) and route P properties for distributed simple loads.
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 use ricemath_beams::simple_distributed::{SimplePartialUniform, SimpleTriangular};
 use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};
