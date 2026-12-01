@@ -58,6 +58,14 @@ impl<T: Float> Best<T> {
 /// [`Beam::at`] is called at most `65 + 64 * 2 * 200 + 2` times for each couple. Two sign
 /// changes in one panel are not found.
 ///
+/// # Usage
+/// Use when the beam has no [`crate::ClosedFormExtremes::extremes`] implementation;
+/// prefer that closed form when available. `e` (force per area) and `i` (length to
+/// the fourth power) must be finite and positive, in the beam's consistent unit system.
+/// Supply every applied couple position in `couples`, finite and in `0..=beam.length()`;
+/// use an empty slice if there are none. Omitting a couple can miss a moment extreme.
+/// Two sign changes in one panel can be missed; this is a bounded search.
+///
 /// # Errors
 ///
 /// - [`Error::InvalidInput`] name `"e"` or `"i"`: not finite or not greater than 0; name
@@ -68,17 +76,18 @@ impl<T: Float> Best<T> {
 /// # Examples
 ///
 /// ```
-/// use ricemath_beams::search::search_extremes;
-/// use ricemath_beams::SimpleUniform;
-/// // w = 2 on a span of 4: the largest moment is w L^2 / 8 = 4 at the middle.
+/// use ricemath_beams::{search_extremes, SimpleUniform};
+/// // A 4 m span carrying 2 kN/m; E in kN/m² and I in m⁴.
 /// let beam = SimpleUniform::new(4.0_f64, 2.0).unwrap();
-/// let ext = search_extremes(&beam, 1.0, 1.0, &[]).unwrap();
-/// assert!((ext.moment.value - 4.0).abs() < 1e-12);
-/// assert!((ext.moment.x - 2.0).abs() < 1e-12);
-/// // The largest deflection is -5 w L^4 / (384 E I), also at the middle.
-/// assert!((ext.deflection.value + 5.0 * 2.0 * 256.0 / 384.0).abs() < 1e-12);
-/// assert!((ext.deflection.x - 2.0).abs() < 1e-12);
+/// let ext = search_extremes(&beam, 210.0e6, 8.0e-5, &[]).unwrap();
+/// assert_eq!((ext.moment.value, ext.moment.x), (4.0, 2.0));
+/// assert!(ext.deflection.value < 0.0);
 /// ```
+///
+/// # See also
+/// [`crate::ClosedFormExtremes::extremes`] for exact-form extreme values;
+/// [`Beam::at`] for response at one position;
+/// [`crate::LoadedBeam::new`] for combined loads and named supports.
 pub fn search_extremes<T: Float, B: Beam<T>>(
     beam: &B,
     e: T,

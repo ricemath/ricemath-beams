@@ -24,9 +24,29 @@ pub struct SimplePartialUniform<T> {
 impl<T: Float> SimplePartialUniform<T> {
     /// Creates a partial uniform load on a positive finite span.
     ///
+    /// # Usage
+    /// Use for a uniform load over part of a simply supported span;
+    /// use [`crate::SimpleUniform::new`] for a full uniform load.
+    /// `span` is a finite positive length; finite positions satisfy `0 <= a1 < a2 <= span`.
+    /// Finite `w` is force per unit length, positive downward; all lengths use the same unit.
+    /// `a1` and `a2` are measured from the left, not widths. A zero-width interval is invalid.
+    ///
     /// # Errors
-    /// Returns [`Error::InvalidInput`] for nonfinite inputs, a nonpositive span,
-    /// positions outside the span, or `a2 <= a1`, checked in argument order.
+    /// [`Error::InvalidInput`] for nonfinite inputs, a nonpositive `span`,
+    /// positions outside the span, or `a2 <= a1` (name `"a2"`), checked in argument order.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, SimplePartialUniform};
+    /// // A load of 3 kN/m from 2 m to 6 m on an 8 m span.
+    /// let beam = SimplePartialUniform::new(8.0_f64, 2.0, 6.0, 3.0).unwrap();
+    /// assert_eq!(beam.reactions().unwrap().force_a, 6.0);
+    /// ```
+    ///
+    /// # See also
+    /// [`crate::SimpleUniform::new`] for a full uniform load;
+    /// [`SimpleTriangular::new`] for a full triangular load;
+    /// [`crate::search_extremes`] for bounded extreme values.
     pub fn new(span: T, a1: T, a2: T, w: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_position("a1", a1, span)?;
@@ -132,8 +152,28 @@ pub struct SimpleTriangular<T> {
 impl<T: Float> SimpleTriangular<T> {
     /// Creates a triangular load on a positive finite span, with finite `w`.
     ///
+    /// # Usage
+    /// Use for a load rising linearly from zero at the left support to `w` at the right;
+    /// use [`crate::LoadedBeam::simple`] for other linear load profiles.
+    /// `span` is a finite positive length; `w` is finite force per unit length,
+    /// positive downward. Keep force and length units consistent.
+    /// `w` is the right-end intensity, not the average intensity or total force.
+    ///
     /// # Errors
-    /// Returns [`Error::InvalidInput`] for an invalid `span`, then for nonfinite `w`.
+    /// [`Error::InvalidInput`] for a nonfinite or nonpositive `span`, then nonfinite `w`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, SimpleTriangular};
+    /// // A 6 m span with intensity rising from zero to 3 kN/m.
+    /// let beam = SimpleTriangular::new(6.0_f64, 3.0).unwrap();
+    /// assert_eq!(beam.reactions().unwrap().force_b, 6.0);
+    /// ```
+    ///
+    /// # See also
+    /// [`SimplePartialUniform::new`] for a uniform load on part of the span;
+    /// [`crate::LoadedBeam::simple`] for general linear loads;
+    /// [`ClosedFormExtremes::extremes`] for exact-form extreme values.
     pub fn new(span: T, w: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_finite("w", w)?;

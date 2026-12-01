@@ -41,10 +41,30 @@ pub struct SimplePoint<T> {
 impl<T: Float> SimplePoint<T> {
     /// A span of the length `span` with the force `p` (downward positive) at the position `a`.
     ///
-    /// # Errors
+    /// # Usage
+    /// Use for one concentrated force between two simple supports;
+    /// use [`SimpleUniform::new`] for a full uniform load.
+    /// `span` is finite and positive; `a` is finite in `0..=span`, measured from the left.
+    /// Both use the same length unit; finite `p` is a force, positive downward.
+    /// A force at a support is valid. Do not supply a load intensity as `p`.
     ///
+    /// # Errors
     /// [`Error::InvalidInput`]: `span` is not finite or not greater than 0 (name `"span"`);
     /// `a` is not finite or not in `0 <= a <= span` (`"a"`); `p` is not finite (`"p"`).
+    /// Checks follow argument order.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, SimplePoint};
+    /// // Lengths in m, force in kN.
+    /// let beam = SimplePoint::new(4.0_f64, 2.0, 10.0).unwrap();
+    /// assert_eq!(beam.reactions().unwrap().force_a, 5.0);
+    /// ```
+    ///
+    /// # See also
+    /// [`SimpleUniform::new`] for a full uniform load;
+    /// [`crate::LoadedBeam::simple`] for several loads;
+    /// [`ClosedFormExtremes::extremes`] for exact-form extreme values.
     pub fn new(span: T, a: T, p: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_position("a", a, span)?;
@@ -166,10 +186,29 @@ impl<T: Float> SimpleUniform<T> {
     /// A span of the length `span` with the load `w` (downward positive, force for each unit
     /// of length) on the full span.
     ///
-    /// # Errors
+    /// # Usage
+    /// Use for a full uniform load between two simple supports;
+    /// use [`crate::SimplePartialUniform::new`] if only part of the span is loaded.
+    /// `span` is a finite positive length; `w` is finite force per unit length,
+    /// positive downward. Zero and negative loads are valid.
+    /// Keep units consistent: `w` is an intensity, not the total force.
     ///
+    /// # Errors
     /// [`Error::InvalidInput`]: `span` is not finite or not greater than 0 (name `"span"`);
-    /// `w` is not finite (`"w"`).
+    /// `w` is not finite (`"w"`), checked after `span`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, SimpleUniform};
+    /// // A 6 m span carrying 10 kN/m.
+    /// let beam = SimpleUniform::new(6.0_f64, 10.0).unwrap();
+    /// assert_eq!(beam.reactions().unwrap().force_a, 30.0);
+    /// ```
+    ///
+    /// # See also
+    /// [`SimplePoint::new`] for a concentrated force;
+    /// [`crate::SimplePartialUniform::new`] for a partial load;
+    /// [`ClosedFormExtremes::extremes`] for exact-form extreme values.
     pub fn new(span: T, w: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_finite("w", w)?;
