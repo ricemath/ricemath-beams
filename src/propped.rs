@@ -29,11 +29,29 @@ pub struct ProppedPoint<T> {
 impl<T: Float> ProppedPoint<T> {
     /// A span `span` with the force `p` at `a`.
     ///
-    /// Checks in order: `span` finite and `> 0` (I2), `0 <= a <= span` (I3), `p` finite (I1).
-    /// The first failure is [`Error::InvalidInput`] named `"span"`, `"a"` or `"p"`.
+    /// # Usage
+    /// Use for one point force on a span fixed at the left and propped at the right;
+    /// use [`ProppedUniform::new`] for a full uniform load.
+    /// `span` is finite and positive; `a` is finite in `0..=span`, measured from the left.
+    /// Both use the same length unit; finite `p` is a force, positive downward.
+    /// A force at either support is valid. Keep force and length units consistent.
     ///
     /// # Errors
-    /// Returns [`Error::InvalidInput`] for the first invalid argument.
+    /// [`Error::InvalidInput`] for a nonfinite or nonpositive `span`, a nonfinite
+    /// or out-of-span `a`, or nonfinite `p`, checked in that order.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, ProppedPoint};
+    /// // Lengths in m, force in kN.
+    /// let beam = ProppedPoint::new(4.0_f64, 2.0, 10.0).unwrap();
+    /// assert_eq!(beam.reactions().unwrap().force_b, 3.125);
+    /// ```
+    ///
+    /// # See also
+    /// [`ProppedUniform::new`] for a full uniform load;
+    /// [`crate::SimplePoint::new`] for two simple supports;
+    /// [`crate::search_extremes`] for bounded extreme values.
     pub fn new(span: T, a: T, p: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_position("a", a, span)?;
@@ -118,11 +136,28 @@ pub struct ProppedUniform<T> {
 impl<T: Float> ProppedUniform<T> {
     /// A span `span` with the load `w` (force for each unit of length) on the full span.
     ///
-    /// Checks in order: `span` finite and `> 0` (I2), `w` finite (I1). The first failure is
-    /// [`Error::InvalidInput`] named `"span"` or `"w"`.
+    /// # Usage
+    /// Use for a full uniform load on a span fixed at the left and propped at the right;
+    /// use [`ProppedPoint::new`] for a concentrated force.
+    /// `span` is a finite positive length; `w` is finite force per unit length,
+    /// positive downward. Zero and negative loads are valid.
+    /// Keep units consistent: `w` is an intensity, not the total force.
     ///
     /// # Errors
-    /// Returns [`Error::InvalidInput`] for the first invalid argument.
+    /// [`Error::InvalidInput`] for a nonfinite or nonpositive `span`, then nonfinite `w`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, ProppedUniform};
+    /// // A 4 m span carrying 2 kN/m.
+    /// let beam = ProppedUniform::new(4.0_f64, 2.0).unwrap();
+    /// assert_eq!(beam.reactions().unwrap().force_a, 5.0);
+    /// ```
+    ///
+    /// # See also
+    /// [`ProppedPoint::new`] for a concentrated force;
+    /// [`crate::SimpleUniform::new`] for two simple supports;
+    /// [`ClosedFormExtremes::extremes`] for exact-form extreme values.
     pub fn new(span: T, w: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_finite("w", w)?;
