@@ -33,16 +33,29 @@ fn check_spans<T: Float, const N: usize>(spans: &[SpanLoad<T>; N]) -> Result<(),
 /// `M[q-1] L[q-1] + 2 M[q] (L[q-1] + L[q]) + M[q+1] L[q] = -(tr[q-1] + tl[q])`
 /// by the Thomas algorithm, with zero moments at the two outer supports.
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] named `spans` for no spans, invalid lengths,
-/// nonfinite loads, or out-of-span point positions; [`Error::NoValue`] for nonfinite results.
+/// # Usage
+/// For the end moments and shears of all spans; for values inside a span use
+/// [`continuous_at`]. Each span has `length > 0`, a uniform load `w` (force per length) and one
+/// force `p` (both downward positive, 0 for none) at `0 <= a <= length` from its left support.
+/// The two outer supports are simple. `a` is local to the span, also when `p` is 0.
+/// Prefer `f64`: this solver forms `length^3`, which can overflow `f32` for long spans.
 ///
+/// # Errors
+/// [`Error::InvalidInput`] named `spans`: no spans (`N = 0`), a length not finite or not above
+/// 0, `w` or `p` not finite, or `a` outside its span. [`Error::NoValue`]: a result is not finite.
+///
+/// # Examples
 /// ```
-/// use ricemath_beams::{SpanLoad, continuous::continuous_span_ends};
+/// use ricemath_beams::{SpanLoad, continuous_span_ends};
 /// let spans = [SpanLoad { length: 4.0_f64, w: 3.0, p: 0.0, a: 0.0 }; 2];
-/// let ends = continuous_span_ends(&spans).unwrap();
+/// let ends = continuous_span_ends(&spans)?;
 /// assert_eq!(ends[0].moment_right, -6.0);
+/// # Ok::<(), ricemath_beams::Error>(())
 /// ```
+///
+/// # See also
+/// - [`continuous_at`]: shear, moment, slope and deflection at a position.
+/// - [`SimpleEndMoments`](crate::SimpleEndMoments): one span with known end moments.
 pub fn continuous_span_ends<T: Float, const N: usize>(
     spans: &[SpanLoad<T>; N],
 ) -> Result<[SpanEnds<T>; N], Error> {
