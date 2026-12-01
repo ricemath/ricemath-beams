@@ -256,8 +256,16 @@ fn beam_load_superposition_block_1() -> Result<(), ricemath_beams::Error> {
         use ricemath_beams::{Beam, Load, LoadedBeam};
         // Lengths in m, forces in kN, w in kN/m.
         let loads = [
-            Load::Point { a: 2.0_f64, p: 12.0 },
-            Load::Distributed { a1: 0.0, a2: 6.0, w1: 2.0, w2: 2.0 },
+            Load::Point {
+                a: 2.0_f64,
+                p: 12.0,
+            },
+            Load::Distributed {
+                a1: 0.0,
+                a2: 6.0,
+                w1: 2.0,
+                w2: 2.0,
+            },
         ];
         let beam = LoadedBeam::simple(6.0, &loads)?;
         let reactions = beam.reactions()?;
@@ -314,7 +322,12 @@ fn continuous_beam_three_moment_equation_block_1() -> Result<(), ricemath_beams:
     fn main() -> Result<(), ricemath_beams::Error> {
         use ricemath_beams::{SpanLoad, continuous_at, continuous_span_ends};
         // Two 4 m spans, w = 3 kN/m, no point force.
-        let spans = [SpanLoad { length: 4.0_f64, w: 3.0, p: 0.0, a: 0.0 }; 2];
+        let spans = [SpanLoad {
+            length: 4.0_f64,
+            w: 3.0,
+            p: 0.0,
+            a: 0.0,
+        }; 2];
         let ends = continuous_span_ends(&spans)?;
         assert!((ends[0].moment_right + 6.0).abs() < 1e-12); // kN·m, hogging
         assert!((ends[0].shear_left - 4.5).abs() < 1e-12); // kN
@@ -345,4 +358,41 @@ fn maximum_beam_moment_and_deflection_block_1() -> Result<(), ricemath_beams::Er
         Ok(())
     }
     main()
+}
+
+// Given README and guide pages, when links and Rust blocks are read, then every link resolves and every block is replayed.
+#[test]
+fn all_guide_links_resolve_and_blocks_are_replayed() -> Result<(), Box<dyn core::error::Error>> {
+    let source = include_str!("doc_examples.rs");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let mut pages = vec![String::from("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide"))? {
+        pages.push(format!(
+            "docs/guide/{}",
+            entry?.file_name().to_string_lossy()
+        ));
+    }
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md"))?;
+    for page in &pages {
+        let text = std::fs::read_to_string(root.join(page))?;
+        let dir = root.join(page).parent().ok_or("parent")?.to_path_buf();
+        for piece in text.split("](").skip(1) {
+            let target = piece.split(')').next().ok_or("link end")?;
+            if target.starts_with("http") || target.starts_with('#') {
+                continue;
+            }
+            let file = target.split('#').next().ok_or("link path")?;
+            assert!(dir.join(file).exists(), "{page}: broken link {target}");
+        }
+        if page.starts_with("docs/guide/") && !page.ends_with("index.md") {
+            let name = page.trim_start_matches("docs/guide/");
+            assert!(index.contains(&format!("]({name})")), "{page} not in index");
+            for block in text.split("```rust\n").skip(1) {
+                let body = block.split_once("```").ok_or("closed block")?.0;
+                let indented: String = body.lines().map(|l| format!("    {l}\n")).collect();
+                assert!(source.contains(&indented), "{page}: block not replayed");
+            }
+        }
+    }
+    Ok(())
 }
