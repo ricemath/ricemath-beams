@@ -364,10 +364,6 @@ const ENGINE_FUNCTIONS: [&str; 10] = [
     "continuous_at",
 ];
 
-fn count<T: Float>(v: T) -> usize {
-    v.to_f64().to_string().parse().unwrap()
-}
-
 macro_rules! continuous_core {
     ($spans:ident, $rest:ident, $ends:ident, $t:ty; $($n:literal),*) => {
         match $spans.len() { $($n => {
@@ -392,14 +388,9 @@ macro_rules! influence {
                         }};
                     }
 
-macro_rules! engine_precision {
-    ($module:ident, $t:ty, $file:literal, $total:literal, $engine:literal,
-     $r:ident, $at:ident, $ex:ident, $ia:ident, $ib:ident, $is:ident, $im:ident,
-     $ma:ident, $mm:ident, $ce:ident, $ca:ident) => {
-        mod $module {
-            use super::*;
-            use ricemath_beams::{Load, LoadedBeam, SpanLoad, Supports};
-
+macro_rules! engine_helpers {
+    ($t:ty, $r:ident, $at:ident, $ex:ident, $ia:ident, $ib:ident, $is:ident, $im:ident, $ma:ident, $mm:ident, $ce:ident, $ca:ident) => {
+        fn count(v: $t) -> usize { v.to_string().parse().unwrap() }
             fn loaded(kind: usize, what: &str, c: &[$t], call: &[$t])
                 -> (Result<Vec<$t>, Error>, i32, Vec<$t>) {
                 let offset = usize::from(kind == 1);
@@ -424,14 +415,14 @@ macro_rules! engine_precision {
                         let want = core.and_then(|b| b.reactions()).map(|v| vec![v.force_a, v.force_b, v.moment_a, v.moment_b]);
                         let mut out = RmBeamsReactions { force_a: 1.0, force_b: 2.0, moment_a: 3.0, moment_b: 4.0 };
                         // SAFETY: raw borrows live load storage; out is separate and writable.
-                        let status = unsafe { $r(&raw, &raw mut out) };
+                        let status = unsafe { $r(&raw const raw, &raw mut out) };
                         (want, status, vec![out.force_a, out.force_b, out.moment_a, out.moment_b])
                     }
                     "at" => {
                         let want = core.and_then(|b| b.at(call[0], call[1], call[2])).map(|v| vec![v.shear, v.moment, v.slope, v.deflection]);
                         let mut out = RmBeamsResponse { shear: 1.0, moment: 2.0, slope: 3.0, deflection: 4.0 };
                         // SAFETY: raw borrows live load storage; out is separate and writable.
-                        let status = unsafe { $at(&raw, call[0], call[1], call[2], &raw mut out) };
+                        let status = unsafe { $at(&raw const raw, call[0], call[1], call[2], &raw mut out) };
                         (want, status, vec![out.shear, out.moment, out.slope, out.deflection])
                     }
                     "extremes" => {
@@ -439,7 +430,7 @@ macro_rules! engine_precision {
                         let want = core.and_then(|b| search_extremes(&b, call[0], call[1], &couples)).map(|v| extreme_fields(v).to_vec());
                         let mut out = RmBeamsExtremes { moment_value: 1.0, moment_x: 2.0, deflection_value: 3.0, deflection_x: 4.0 };
                         // SAFETY: raw borrows live load storage; out is separate and writable.
-                        let status = unsafe { $ex(&raw, call[0], call[1], &raw mut out) };
+                        let status = unsafe { $ex(&raw const raw, call[0], call[1], &raw mut out) };
                         (want, status, vec![out.moment_value, out.moment_x, out.deflection_value, out.deflection_x])
                     }
                     _ => unreachable!(),
@@ -496,9 +487,22 @@ macro_rules! engine_precision {
                 }
             }
 
-            // Given both fixtures, when all ten functions run, then bits, markers and error records match core.
+
+    };
+}
+
+macro_rules! engine_precision {
+    ($module:ident, $t:ty, $file:literal, $total:literal, $engine:literal,
+     $r:ident, $at:ident, $ex:ident, $ia:ident, $ib:ident, $is:ident, $im:ident,
+     $ma:ident, $mm:ident, $ce:ident, $ca:ident) => {
+        mod $module {
+            use super::*;
+            use ricemath_beams::{Load, LoadedBeam, SpanLoad, Supports};
+            // Given both fixtures, when all ten functions run, then bits, markers and errors match core.
             #[test]
             fn every_engine_and_function_fixture_matches_core_bits_and_errors() {
+
+                engine_helpers!($t, $r, $at, $ex, $ia, $ib, $is, $im, $ma, $mm, $ce, $ca);
                 let started = std::time::Instant::now();
                 let mut failures = Vec::new();
                 let mut coverage = [0; 10];
