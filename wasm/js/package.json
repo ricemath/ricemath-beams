@@ -1,0 +1,11 @@
+{
+  "name": "@ricemath/beams",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JavaScript wrapper of the ricemath-beams WebAssembly module. Not published.",
+  "license": "MIT OR Apache-2.0",
+  "type": "module",
+  "main": "./beams.js",
+  "types": "./beams.d.ts",
+  "exports": { ".": { "types": "./beams.d.ts", "default": "./beams.js" } }
+}
