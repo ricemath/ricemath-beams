@@ -8,17 +8,13 @@ This complete example uses m and kN. Run `cargo test --test doc_examples cantile
 
 ```rust
 fn main() -> Result<(), ricemath_beams::Error> {
-    use ricemath_beams::{Beam, CantileverUniform, ClosedFormExtremes};
+    use ricemath_beams::{Beam, CantileverUniform};
     let beam = CantileverUniform::new(6.0_f64, 10.0)?; // length m, w kN/m
     let (e, i) = (210.0e6, 8.0e-5); // E kN/m², I m⁴
     let reactions = beam.reactions()?;
     let response = beam.at(beam.length(), e, i)?;
     println!("Reactions (kN, kN·m): {reactions:?}");
     println!("Tip response (kN, kN·m, rad, m): {response:?}");
-    println!(
-        "Extremes (kN·m, m; positions m): {:?}",
-        beam.extremes(e, i)?
-    );
     assert!(response.deflection < 0.0);
     assert_eq!(beam.at(0.0, e, i)?.slope, 0.0);
     assert!(beam.at(0.0, 0.0, i).is_err());

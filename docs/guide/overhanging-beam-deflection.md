@@ -8,17 +8,13 @@ This complete example uses m and kN. Run `cargo test --test doc_examples overhan
 
 ```rust
 fn main() -> Result<(), ricemath_beams::Error> {
-    use ricemath_beams::{Beam, ClosedFormExtremes, OverhangPoint};
+    use ricemath_beams::{Beam, OverhangPoint};
     let beam = OverhangPoint::new(6.0_f64, 2.0, 3.0)?; // span m, overhang m, p kN
     let (e, i) = (210.0e6, 8.0e-5); // E kN/m², I m⁴
     let reactions = beam.reactions()?;
     let response = beam.at(beam.length(), e, i)?;
     println!("Reactions (kN, kN·m): {reactions:?}");
     println!("Tip response (kN, kN·m, rad, m): {response:?}");
-    println!(
-        "Extremes (kN·m, m; positions m): {:?}",
-        beam.extremes(e, i)?
-    );
     assert!(reactions.force_a < 0.0); // downward reaction
     assert!(response.deflection < 0.0);
     assert_eq!(beam.at(6.0, e, i)?.deflection, 0.0);
