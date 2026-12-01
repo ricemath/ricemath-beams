@@ -1,9 +1,9 @@
 # Spec of one public item; checked by tools/check_specs.py.
 name: loaded_beam
 module: superposition
-status: planned
+status: implemented
 row: SUPERPOSITION-ENGINE-SIMPLE-SPAN
-item: "pub fn simple("
+item: "pub struct LoadedBeam<"
 signature: "pub fn simple(length: T, loads: &'a [Load<T>]) -> Result<Self, Error>"
 summary: "The superposition engine: a caller slice of loads on one span with a named support pair, evaluated with singularity functions."
 case: "LoadedBeam<'a, T>: a span with a simple support at each end and a caller slice of loads (Load::Point, Load::Couple, Load::Distributed); implements Beam"
