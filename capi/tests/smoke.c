@@ -25,35 +25,16 @@ static int same_text(const char *got, const char *want)
 
 #define CHECK(c) check((c), group, #c)
 #define FINITE4(v, a, b, c, d) (isfinite((v).a) && isfinite((v).b) && isfinite((v).c) && isfinite((v).d))
+#define FINITE_REACTIONS(v) FINITE4(v, force_a, force_b, moment_a, moment_b)
+#define FINITE_RESPONSE(v) FINITE4(v, shear, moment, slope, deflection)
+#define FINITE_EXTREMES(v) FINITE4(v, moment_value, moment_x, deflection_value, deflection_x)
+#define FINITE_ENDS(v) FINITE4(v, moment_left, moment_right, shear_left, shear_right)
+#define FINITE_MOVING(v) (isfinite((v).value) && isfinite((v).section) && isfinite((v).front))
 /* A call with status 0 whose output passes the finite test. */
 #define GOOD(call, finite) do { CHECK((call) == RM_BEAMS_OK); CHECK(finite); } while (0)
 
 /* The checks of one type: T is double or float, S is empty or _f32. */
-<<<<<<< HEAD
-#define TYPE_CHECKS(T, S)                                                                            \
-    static int finite_reactions##S(rm_beams_reactions##S##_t value)                                  \
-    {                                                                                                \
-        return FINITE4(value, force_a, force_b, moment_a, moment_b);                                 \
-    }                                                                                                \
-    static int finite_response##S(rm_beams_response##S value)                                        \
-    {                                                                                                \
-        return FINITE4(value, shear, moment, slope, deflection);                                     \
-    }                                                                                                \
-    static int finite_extremes##S(rm_beams_extremes##S##_t value)                                    \
-    {                                                                                                \
-        return FINITE4(value, moment_value, moment_x, deflection_value, deflection_x);               \
-    }                                                                                                \
-    static int finite_ends##S(rm_beams_span_ends##S value)                                           \
-    {                                                                                                \
-        return FINITE4(value, moment_left, moment_right, shear_left, shear_right);                   \
-    }                                                                                                \
-    static int finite_moving##S(rm_beams_moving_moment##S value)                                     \
-    {                                                                                                \
-        return isfinite(value.value) && isfinite(value.section) && isfinite(value.front);            \
-    }                                                                                                \
-=======
 #define TYPE_CHECKS(T, S) \
->>>>>>> origin/dev-001
     static void beam_checks##S(const char *group)                                                    \
     {                                                                                                \
         const T e = (T)2;                                                                            \
@@ -67,15 +48,6 @@ static int same_text(const char *got, const char *want)
         /* Valid inputs: every beam kind. */                                                         \
         for (kind = RM_BEAMS_SIMPLE_POINT; kind <= RM_BEAMS_OVERHANG_UNIFORM; kind++) {              \
             beam.kind = kind;                                                                        \
-<<<<<<< HEAD
-            GOOD(rm_beams_reactions##S(&beam, &r), finite_reactions##S(r));                          \
-            GOOD(rm_beams_at##S(&beam, (T)1.5, e, i, &at), finite_response##S(at));                  \
-            GOOD(rm_beams_extremes##S(&beam, e, i, &ex), finite_extremes##S(ex));                    \
-        }                                                                                            \
-        beam.kind = RM_BEAMS_SIMPLE_COUPLE;                                                          \
-        GOOD(rm_beams_search_extremes##S(&beam, e, i, couple, 1, &ex), finite_extremes##S(ex));      \
-        GOOD(rm_beams_search_extremes##S(&beam, e, i, NULL, 0, &ex), finite_extremes##S(ex));        \
-=======
             GOOD(rm_beams_reactions##S(&beam, &r), FINITE_REACTIONS(r));                             \
             GOOD(rm_beams_at##S(&beam, (T)1.5, e, i, &at), FINITE_RESPONSE(at));                     \
             GOOD(rm_beams_extremes##S(&beam, e, i, &ex), FINITE_EXTREMES(ex));                       \
@@ -83,7 +55,6 @@ static int same_text(const char *got, const char *want)
         beam.kind = RM_BEAMS_SIMPLE_COUPLE;                                                          \
         GOOD(rm_beams_search_extremes##S(&beam, e, i, couple, 1, &ex), FINITE_EXTREMES(ex));         \
         GOOD(rm_beams_search_extremes##S(&beam, e, i, NULL, 0, &ex), FINITE_EXTREMES(ex));           \
->>>>>>> origin/dev-001
     }                                                                                                \
     static void loaded_checks##S(const char *group)                                                  \
     {                                                                                                \
@@ -102,17 +73,6 @@ static int same_text(const char *got, const char *want)
         loaded.loads = loads;                                                                        \
         loaded.count = 3;                                                                            \
         for (; loaded.supports <= RM_BEAMS_FIXED_SIMPLE; loaded.supports++) {                        \
-<<<<<<< HEAD
-            GOOD(rm_beams_loaded_reactions##S(&loaded, &r), finite_reactions##S(r));                 \
-            GOOD(rm_beams_loaded_at##S(&loaded, (T)2.5, e, i, &at), finite_response##S(at));         \
-            GOOD(rm_beams_loaded_extremes##S(&loaded, e, i, &ex), finite_extremes##S(ex));           \
-        }                                                                                            \
-    }                                                                                                \
-    static void function_checks##S(const char *group)                                                \
-    {                                                                                                \
-        const T e = (T)2;                                                                            \
-        const T i = (T)3;                                                                            \
-=======
             GOOD(rm_beams_loaded_reactions##S(&loaded, &r), FINITE_REACTIONS(r));                    \
             GOOD(rm_beams_loaded_at##S(&loaded, (T)2.5, e, i, &at), FINITE_RESPONSE(at));            \
             GOOD(rm_beams_loaded_extremes##S(&loaded, e, i, &ex), FINITE_EXTREMES(ex));              \
@@ -120,26 +80,10 @@ static int same_text(const char *got, const char *want)
     }                                                                                                \
     static void influence_and_moving_checks##S(const char *group)                                    \
     {                                                                                                \
->>>>>>> origin/dev-001
         T scalar = (T)0;                                                                             \
         const T axles[3] = {(T)8, (T)32, (T)32};                                                     \
         const T spacings[2] = {(T)14, (T)14};                                                        \
         rm_beams_moving_moment##S moving;                                                            \
-<<<<<<< HEAD
-        const rm_beams_span_load##S spans[2] = {{(T)4, (T)3, (T)0, (T)0}, {(T)4, (T)3, (T)2, (T)1}}; \
-        rm_beams_span_ends##S ends[2];                                                               \
-        rm_beams_response##S at;                                                                     \
-        GOOD(rm_beams_influence_reaction_b##S((T)10, (T)2.5, &scalar), isfinite(scalar));            \
-        GOOD(rm_beams_influence_shear##S((T)10, (T)2.5, (T)4, &scalar), isfinite(scalar));           \
-        GOOD(rm_beams_influence_moment##S((T)10, (T)2.5, (T)4, &scalar), isfinite(scalar));          \
-        GOOD(rm_beams_moving_max_moment_at##S((T)10, (T)2.5, axles, 3, spacings, 2, &moving),        \
-             finite_moving##S(moving));                                                              \
-        GOOD(rm_beams_moving_max_moment##S((T)10, axles, 3, spacings, 2, &moving),                   \
-             finite_moving##S(moving));                                                              \
-        GOOD(rm_beams_continuous_span_ends##S(spans, 2, ends),                                       \
-             finite_ends##S(ends[0]) && finite_ends##S(ends[1]));                                    \
-        GOOD(rm_beams_continuous_at##S(spans, 2, 1, (T)1.5, e, i, &at), finite_response##S(at));     \
-=======
         GOOD(rm_beams_influence_reaction_b##S((T)10, (T)2.5, &scalar), isfinite(scalar));            \
         GOOD(rm_beams_influence_shear##S((T)10, (T)2.5, (T)4, &scalar), isfinite(scalar));           \
         GOOD(rm_beams_influence_moment##S((T)10, (T)2.5, (T)4, &scalar), isfinite(scalar));          \
@@ -158,7 +102,6 @@ static int same_text(const char *got, const char *want)
         GOOD(rm_beams_continuous_span_ends##S(spans, 2, ends),                                       \
              FINITE_ENDS(ends[0]) && FINITE_ENDS(ends[1]));                                          \
         GOOD(rm_beams_continuous_at##S(spans, 2, 1, (T)1.5, e, i, &at), FINITE_RESPONSE(at));        \
->>>>>>> origin/dev-001
     }                                                                                                \
     static void exact_checks##S(const char *group)                                                   \
     {                                                                                                \
@@ -171,11 +114,7 @@ static int same_text(const char *got, const char *want)
         const T one_axle[1] = {(T)10};                                                               \
         rm_beams_moving_moment##S moving;                                                            \
         const rm_beams_span_load##S one_span[1] = {{(T)5, (T)2, (T)0, (T)0}};                        \
-<<<<<<< HEAD
-        rm_beams_span_ends##S ends[2];                                                               \
-=======
         rm_beams_span_ends##S ends[1];                                                               \
->>>>>>> origin/dev-001
         /* Exact values. */                                                                          \
         beam.kind = RM_BEAMS_SIMPLE_UNIFORM;                                                         \
         beam.args[0] = (T)6;                                                                         \
@@ -198,15 +137,9 @@ static int same_text(const char *got, const char *want)
     {                                                                                                \
         rm_beams_beam##S beam = {0, {(T)4, (T)1, (T)3, (T)2}};                                       \
         rm_beams_reactions##S##_t r;                                                                 \
-<<<<<<< HEAD
-        T scalar = (T)0;                                                                             \
-        const T axles[3] = {(T)8, (T)32, (T)32};                                                     \
-        const T spacings[2] = {(T)14, (T)14};                                                        \
-=======
         const T axles[3] = {(T)8, (T)32, (T)32};                                                     \
         const T spacings[2] = {(T)14, (T)14};                                                        \
         T scalar = (T)0;                                                                             \
->>>>>>> origin/dev-001
         rm_beams_moving_moment##S moving;                                                            \
         rm_beams_error error;                                                                        \
         /* Errors and the error record. */                                                           \
@@ -233,17 +166,10 @@ static int same_text(const char *got, const char *want)
     }                                                                                                \
     static void run_type##S(const char *group)                                                       \
     {                                                                                                \
-<<<<<<< HEAD
-                                                                                                     \
-        beam_checks##S(group);                                                                       \
-        loaded_checks##S(group);                                                                     \
-        function_checks##S(group);                                                                   \
-=======
         beam_checks##S(group);                                                                       \
         loaded_checks##S(group);                                                                     \
         influence_and_moving_checks##S(group);                                                       \
         continuous_checks##S(group);                                                                 \
->>>>>>> origin/dev-001
         exact_checks##S(group);                                                                      \
         error_checks##S(group);                                                                      \
     }
