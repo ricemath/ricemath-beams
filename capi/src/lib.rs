@@ -18,7 +18,7 @@ macro_rules! constants {
         }
     };
     ($t:ty; $($name:ident = $value:expr;)*) => {$(
-        #[doc = stringify!($name)]
+        #[doc = concat!("`", stringify!($name), "`")]
         pub const $name: $t = $value;
     )*};
 }
@@ -32,10 +32,10 @@ constants!(u32; RM_BEAMS_SIMPLE_COUPLE = 4;);
 pub const KIND_ARGS: [usize; 17] = [3, 2, 4, 2, 3, 3, 3, 2, 2, 4, 2, 3, 2, 3, 2, 3, 3];
 macro_rules! record {
     ([$($derive:ident),*] $name:ident $(<$t:ident>)? { $($field:ident: $ty:ty),* }) => {
-        #[doc = stringify!($name)]
+        #[doc = concat!("`", stringify!($name), "`")]
         #[repr(C)]
         #[derive(Clone, Copy, Debug, PartialEq, $($derive),*)]
-        pub struct $name $(<$t>)? { $(#[doc = stringify!($field)] pub $field: $ty),* }
+        pub struct $name $(<$t>)? { $(#[doc = concat!("`", stringify!($field), "`")] pub $field: $ty),* }
     };
 }
 record!([Default] RmBeamsBeam<T> { kind: u32, args: [T; 4] });
@@ -117,7 +117,7 @@ macro_rules! beams {
         pub enum AnyBeam<T> {
             /// Simple span with an applied couple and its position.
             SimpleCouple(SimpleCouple<T>, T),
-            $(#[doc = stringify!($v)] $v($v<T>)),*
+            $(#[doc = concat!("`", stringify!($v), "`")] $v($v<T>)),*
         }
         impl<T: Float> AnyBeam<T> {
             /// Check the kind and arguments, then call the core constructor.
@@ -272,9 +272,17 @@ mod tests {
     use super::*;
     use core::{
         ffi::CStr,
+        fmt::Debug,
         mem::{offset_of, size_of},
         ptr,
     };
+    // Assertions live in helpers to keep each test under the cognitive complexity limit.
+    fn same<T: PartialEq + Debug + ?Sized>(got: &T, want: &T) {
+        assert_eq!(got, want);
+    }
+    fn status_is(want: i32, got: i32) {
+        assert_eq!(got, want);
+    }
     fn text(p: *const c_char) -> String {
         // SAFETY: callers supply the static strings exported by this module.
         unsafe { CStr::from_ptr(p).to_str().unwrap().into() }
@@ -288,7 +296,7 @@ mod tests {
     macro_rules! ffi {
         ($status:expr, $call:expr) => {
             // SAFETY: pointers are live and separate, or null or oversized and rejected unread.
-            assert_eq!(unsafe { $call }, $status);
+            status_is($status, unsafe { $call });
         };
     }
     macro_rules! check {
@@ -300,13 +308,13 @@ mod tests {
             ffi!(0, $r(&input, &mut r)); ffi!(0, $at(&input, 1.5, 2.0, 3.0, &mut a));
             ffi!(0, $ext(&input, 2.0, 3.0, &mut ex));
             let want = b.reactions().unwrap(); let at = b.at(1.5, 2.0, 3.0).unwrap(); let ext = ($ex)(&b).unwrap();
-            assert_eq!([r.force_a, r.force_b, r.moment_a, r.moment_b].map(<$t>::to_bits),
-                [want.force_a, want.force_b, want.moment_a, want.moment_b].map(<$t>::to_bits));
-            assert_eq!([a.shear, a.moment, a.slope, a.deflection].map(<$t>::to_bits),
-                [at.shear, at.moment, at.slope, at.deflection].map(<$t>::to_bits));
-            assert_eq!([ex.moment_value, ex.moment_x, ex.deflection_value, ex.deflection_x].map(<$t>::to_bits),
-                [ext.moment.value, ext.moment.x, ext.deflection.value, ext.deflection.x].map(<$t>::to_bits));
-            assert_eq!(last(), blank(0));)*
+            same(&[r.force_a, r.force_b, r.moment_a, r.moment_b].map(<$t>::to_bits),
+                &[want.force_a, want.force_b, want.moment_a, want.moment_b].map(<$t>::to_bits));
+            same(&[a.shear, a.moment, a.slope, a.deflection].map(<$t>::to_bits),
+                &[at.shear, at.moment, at.slope, at.deflection].map(<$t>::to_bits));
+            same(&[ex.moment_value, ex.moment_x, ex.deflection_value, ex.deflection_x].map(<$t>::to_bits),
+                &[ext.moment.value, ext.moment.x, ext.deflection.value, ext.deflection.x].map(<$t>::to_bits));
+            same(&last(), &blank(0));)*
         }};
     }
     macro_rules! scenarios { ($($name:ident $body:block)*) => {$(#[test] fn $name() $body)*}; }
