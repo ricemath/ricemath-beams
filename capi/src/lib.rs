@@ -121,7 +121,6 @@ macro_rules! beams {
         }
         impl<T: Float> AnyBeam<T> {
             /// Check the kind and arguments, then call the core constructor.
-            ///
             /// # Errors
             /// An unknown kind, too few arguments, or an error of the core constructor.
             pub fn new(kind: u32, args: &[T]) -> Result<Self, Error> {
@@ -134,7 +133,6 @@ macro_rules! beams {
                     $($k => Ok(Self::$v($v::new($(arg($a)?),*)?)),)* _ => Err(unknown) }
             }
             /// Use the core closed form or the specified bounded search.
-            ///
             /// # Errors
             /// An error of the core closed form or of the search.
             pub fn extremes(&self, e: T, i: T) -> Result<Extremes<T>, Error> {
@@ -287,18 +285,20 @@ mod tests {
         assert_eq!(unsafe { rm_beams_last_error(&mut r) }, 0);
         r
     }
+    macro_rules! ffi {
+        ($status:expr, $call:expr) => {
+            // SAFETY: pointers are live and separate, or null or oversized and rejected unread.
+            assert_eq!(unsafe { $call }, $status);
+        };
+    }
     macro_rules! check {
         ($t:ty, $r:ident, $at:ident, $ext:ident; $($kind:literal => $b:expr, $ex:expr);* $(;)?) => {{
             $(let b = $b.unwrap();
             let input = RmBeamsBeam::<$t> { kind: $kind, args: [4.0, 1.0, 3.0, 2.0] };
             let mut r = RmBeamsReactions::default(); let mut a = RmBeamsResponse::default();
             let mut ex = RmBeamsExtremes::default();
-            // SAFETY: input and r are live, aligned, separate objects.
-            assert_eq!(unsafe { $r(&input, &mut r) }, 0);
-            // SAFETY: input and a are live, aligned, separate objects.
-            assert_eq!(unsafe { $at(&input, 1.5, 2.0, 3.0, &mut a) }, 0);
-            // SAFETY: input and ex are live, aligned, separate objects.
-            assert_eq!(unsafe { $ext(&input, 2.0, 3.0, &mut ex) }, 0);
+            ffi!(0, $r(&input, &mut r)); ffi!(0, $at(&input, 1.5, 2.0, 3.0, &mut a));
+            ffi!(0, $ext(&input, 2.0, 3.0, &mut ex));
             let want = b.reactions().unwrap(); let at = b.at(1.5, 2.0, 3.0).unwrap(); let ext = ($ex)(&b).unwrap();
             assert_eq!([r.force_a, r.force_b, r.moment_a, r.moment_b].map(<$t>::to_bits),
                 [want.force_a, want.force_b, want.moment_a, want.moment_b].map(<$t>::to_bits));
@@ -317,11 +317,8 @@ mod tests {
         let r = error_record(&Error::InvalidInput { name: "abcdefghijklmnopqrstuvwxyz012345", reason: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" });
         assert_eq!(r.name[27], 0); assert_eq!(r.name[..27], b"abcdefghijklmnopqrstuvwxyz0".map(|v| c_char::from_ne_bytes([v])));
         assert_eq!(r.reason[..79], [c_char::from_ne_bytes([b'x']); 79]); assert_eq!(r.reason[79], 0); let beam = RmBeamsBeam { kind: 1, args: [4.0, 1.0, 0.0, 0.0] }; let mut out = 42;
-        // SAFETY: beam and out are live, aligned, separate objects.
-        unsafe { assert_eq!(invoke(&beam, &mut out, |_| panic!("boundary test")), 5); }
-        assert_eq!(out, 42); assert_eq!(last(), blank(5));
-        // SAFETY: a null pointer is accepted and rejected without dereferencing it.
-        assert_eq!(unsafe { rm_beams_last_error(ptr::null_mut()) }, 4); assert_eq!(last(), named(4, "out")); }
+        ffi!(5, invoke(&beam, &mut out, |_| panic!("boundary test"))); assert_eq!(out, 42); assert_eq!(last(), blank(5));
+        ffi!(4, rm_beams_last_error(ptr::null_mut())); assert_eq!(last(), named(4, "out")); }
         // Given every beam kind, when called in both precisions, then the core bits are preserved.
         all_core_bits { macro_rules! precision { ($t:ty, $r:ident, $a:ident, $e:ident) => { check!($t, $r, $a, $e;
         0 => SimplePoint::<$t>::new(4.0, 1.0, 3.0), |b: &SimplePoint<$t>| b.extremes(2.0, 3.0);
