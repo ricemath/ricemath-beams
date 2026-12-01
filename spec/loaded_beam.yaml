@@ -1,7 +1,7 @@
 # Spec of one public item; checked by tools/check_specs.py.
 name: loaded_beam
 module: superposition
-status: planned
+status: implemented
 row: SUPERPOSITION-ENGINE-SIMPLE-SPAN
 item: "pub fn simple("
 signature: "pub fn simple(length: T, loads: &'a [Load<T>]) -> Result<Self, Error>"

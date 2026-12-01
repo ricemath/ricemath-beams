@@ -1,45 +1,141 @@
-//! The superposition engine: a caller slice of loads on one span with a named support pair,
-//! evaluated with singularity functions.
-//!
-//! Status: planned. Two rows write this module. Row `SUPERPOSITION-ENGINE-SIMPLE-SPAN` writes
-//! the type `LoadedBeam` for a span with a simple support at each end, its test file
-//! `tests/superposition.rs`, and sets `status: implemented` in `spec/loaded_beam.yaml`. Then row
-//! `SUPERPOSITION-OTHER-SUPPORT-PAIRS` adds the constructor `new` with a support pair, its test
-//! file `tests/superposition_supports.rs`, and sets `status: implemented` in
-//! `spec/loaded_beam_supports.yaml`. Nothing else is in this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the input rules, the
-//! fixture argument order and the routes):
-//!
-//! ```text
-//! pub struct LoadedBeam<'a, T> { /* private fields */ }
-//! impl<'a, T: Float> LoadedBeam<'a, T> {
-//!     // row SUPERPOSITION-ENGINE-SIMPLE-SPAN
-//!     pub fn simple(length: T, loads: &'a [Load<T>]) -> Result<Self, Error>
-//!     // row SUPERPOSITION-OTHER-SUPPORT-PAIRS
-//!     pub fn new(length: T, supports: Supports, loads: &'a [Load<T>]) -> Result<Self, Error>
-//! }
-//! impl<T: Float> Beam<T> for LoadedBeam<'_, T>
-//! ```
-//!
-//! | Item | Spec | Checked form (`tools/oracle/formulas.py`) |
-//! |---|---|---|
-//! | `LoadedBeam::simple` | `spec/loaded_beam.yaml` | `load_terms`, `_start` (sup = 0), `engine_react`, `engine_at` |
-//! | `LoadedBeam::new` | `spec/loaded_beam_supports.yaml` | `_start` (sup = 1, 2, 3), `engine_react`, `engine_at` |
-//!
-//! `Load` and `Supports` are in `crate::types` (re-exported at the crate root). The constructor
-//! checks `length` first (error name `"length"`), then each load: every number that the load
-//! uses is finite, each position is inside the beam, and a distributed load has `a2 > a1`. A
-//! bad load gives `Error::InvalidInput` with the name `"loads"`. An empty slice is valid and
-//! gives 0 in every field.
-//!
-//! Design point B7 of `PLAN.md`: each load gives four singularity terms at `x` (its part of the
-//! shear, the moment, `E I` slope and `E I` deflection of a beam that is free at the left end);
-//! `crate::singularity::bracket` is the helper `<x - a>^n`. The sums of the terms at
-//! `x = length` and the support conditions give the reaction of the left support, the moment at
-//! the left support and the start slope. The engine divides by `e` and by `i` at the end
-//! (`value / e / i`); it does not form the product `e * i`. The engine allocates nothing: every
-//! sum is a loop over the slice. A result that is not finite gives `Error::NoValue`.
-//!
-//! The engine has no closed form for its extreme values: use `crate::search::search_extremes`
-//! with the positions of the `Load::Couple` loads.
+//! Superposition of caller-owned point forces, couples and linear distributed loads.
+//! The simple-span engine follows design point B7 and the checked `load_terms`, `_start`,
+//! `engine_react` and `engine_at` forms in `tools/oracle/formulas.py`.
+
+use crate::float::Float;
+use crate::input::{Error, check_at, check_finite, check_position, check_positive};
+use crate::singularity::bracket;
+use crate::types::{Beam, Load, Reactions, Response};
+
+/// A simply supported span borrowing a slice of loads; an empty slice is valid.
+///
+/// ```
+/// use ricemath_beams::{Beam, Load, superposition::LoadedBeam};
+/// let loads = [Load::Point { a: 2.0, p: 10.0 }];
+/// let beam = LoadedBeam::simple(4.0_f64, &loads).unwrap();
+/// assert_eq!(beam.reactions().unwrap().force_a, 5.0);
+/// assert_eq!(beam.at(2.0, 1.0, 1.0).unwrap().moment, 10.0);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct LoadedBeam<'a, T> {
+    length: T,
+    loads: &'a [Load<T>],
+}
+
+impl<'a, T: Float> LoadedBeam<'a, T> {
+    /// Checks the length first, then each point force, clockwise couple or distributed load.
+    ///
+    /// # Errors
+    /// [`Error::InvalidInput`]: `length` must be finite and positive; `loads` must have
+    /// finite values, positions in the span, and `a2 > a1` for each distributed load.
+    pub fn simple(length: T, loads: &'a [Load<T>]) -> Result<Self, Error> {
+        check_positive("length", length)?;
+        for load in loads {
+            match *load {
+                Load::Point { a, p } => {
+                    check_position("loads", a, length)?;
+                    check_finite("loads", p)?;
+                }
+                Load::Couple { a, m } => {
+                    check_position("loads", a, length)?;
+                    check_finite("loads", m)?;
+                }
+                Load::Distributed { a1, a2, w1, w2 } => {
+                    check_position("loads", a1, length)?;
+                    check_position("loads", a2, length)?;
+                    check_finite("loads", w1)?;
+                    check_finite("loads", w2)?;
+                    if a2 <= a1 {
+                        return Err(Error::InvalidInput {
+                            name: "loads",
+                            reason: "a2 must be greater than a1",
+                        });
+                    }
+                }
+            }
+        }
+        Ok(Self { length, loads })
+    }
+
+    fn terms(load: Load<T>, x: T) -> [T; 4] {
+        let z = T::ZERO;
+        let two = T::from_f64(2.0);
+        let six = T::from_f64(6.0);
+        let twenty_four = T::from_f64(24.0);
+        let one_twenty = T::from_f64(120.0);
+        match load {
+            Load::Point { a, p } => {
+                if x < a { return [z; 4]; }
+                let u = x - a;
+                [p * bracket(x, a, 0), p * u, p * u * u / two, p * u * u * u / six]
+            }
+            Load::Couple { a, m } => {
+                if x < a { return [z; 4]; }
+                let u = x - a;
+                [z, -m * bracket(x, a, 0), -m * u, -m * u * u / two]
+            }
+            Load::Distributed { a1, a2, w1, w2 } => {
+                if x < a1 { return [z; 4]; }
+                let c = a2 - a1;
+                let k = (w2 - w1) / c;
+                let u = if x <= a2 { x - a1 } else { c };
+                let v = w1 * u + k * u * u / two;
+                let m = w1 * u * u / two + k * u * u * u / six;
+                let t = w1 * u * u * u / six + k * u * u * u * u / twenty_four;
+                let d = w1 * u * u * u * u / twenty_four + k * u * u * u * u * u / one_twenty;
+                if x <= a2 { return [v, m, t, d]; }
+                let s = x - a2;
+                [v, m + v * s, t + m * s + v * s * s / two,
+                    d + t * s + m * s * s / two + v * s * s * s / six]
+            }
+        }
+    }
+
+    fn sums(&self, x: T) -> [T; 4] {
+        let mut out = [T::ZERO; 4];
+        for &load in self.loads {
+            for (sum, term) in out.iter_mut().zip(Self::terms(load, x)) {
+                *sum = *sum + term;
+            }
+        }
+        out
+    }
+
+    fn start(&self) -> (T, T, T) {
+        let [_, lm, _, ld] = self.sums(self.length);
+        let l = self.length;
+        let ra = lm / l;
+        (ra, T::ZERO, (ld + -T::ONE * ra * l * l * l / T::from_f64(6.0)) / l)
+    }
+}
+
+impl<T: Float> Beam<T> for LoadedBeam<'_, T> {
+    /// The span length.
+    fn length(&self) -> T { self.length }
+
+    /// Upward support forces, with zero end moments; nonfinite results give `NoValue`.
+    fn reactions(&self) -> Result<Reactions<T>, Error> {
+        let (ra, _, _) = self.start();
+        Reactions {
+            force_a: ra,
+            force_b: self.sums(self.length)[0] - ra,
+            moment_a: T::ZERO,
+            moment_b: T::ZERO,
+        }.checked()
+    }
+
+    /// Checks `x`, `e`, `i` in order; includes loads at `x` and checks finite results.
+    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+        check_at(x, self.length, e, i)?;
+        let (ra, ma, t0) = self.start();
+        let [lv, lm, lt, ld] = self.sums(x);
+        let two = T::from_f64(2.0);
+        let six = T::from_f64(6.0);
+        Response {
+            shear: ra - lv,
+            moment: ma + ra * x - lm,
+            slope: (t0 + ma * x + ra * x * x / two - lt) / e / i,
+            deflection: (t0 * x + ma * x * x / two + ra * x * x * x / six - ld) / e / i,
+        }.checked()
+    }
+}
