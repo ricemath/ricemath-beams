@@ -21,27 +21,50 @@ impl Entry {
     }
     fn json(&self) -> String {
         let number = |n: Option<f64>| n.map_or("null".into(), |v| format!("{v:.3e}"));
-        format!("{{\"rows\":{},\"errors\":{},\"max_o_err\":{:.3e},\"search_max_o_err\":{},\"closed_form_max_o_err\":{}}}",
-            self.rows, self.errors, self.max, number(self.search), number(self.closed))
+        format!(
+            "{{\"rows\":{},\"errors\":{},\"max_o_err\":{:.3e},\"search_max_o_err\":{},\"closed_form_max_o_err\":{}}}",
+            self.rows,
+            self.errors,
+            self.max,
+            number(self.search),
+            number(self.closed)
+        )
     }
 }
 // Carry the caller-supplied couple positions alongside each constructed beam.
 struct WithCouples<T, B>(B, Vec<T>);
 impl<T: Float, B: Beam<T>> Beam<T> for WithCouples<T, B> {
-    fn length(&self) -> T { self.0.length() }
-    fn reactions(&self) -> Result<Reactions<T>, Error> { self.0.reactions() }
-    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> { self.0.at(x, e, i) }
+    fn length(&self) -> T {
+        self.0.length()
+    }
+    fn reactions(&self) -> Result<Reactions<T>, Error> {
+        self.0.reactions()
+    }
+    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+        self.0.at(x, e, i)
+    }
 }
 fn beam<T: Float, B: Beam<T>>(
-    name: &str, make: impl Fn(&[T]) -> Result<B, Error>,
-    couple: bool, closed: Closed<T, B>,
+    name: &str,
+    make: impl Fn(&[T]) -> Result<B, Error>,
+    couple: bool,
+    closed: Closed<T, B>,
 ) -> Entry {
     let r = common::replay_beam(name, &make);
     let mut entry = Entry::default();
-    for report in [&r.new, &r.reactions, &r.at] { entry.add(report); }
-    let search = common::replay_extremes(name,
-        |c| Ok(WithCouples(make(c)?, if couple { vec![c[1]] } else { vec![] })),
-        |b, e, i| search_extremes(&b.0, e, i, &b.1));
+    for report in [&r.new, &r.reactions, &r.at] {
+        entry.add(report);
+    }
+    let search = common::replay_extremes(
+        name,
+        |c| {
+            Ok(WithCouples(
+                make(c)?,
+                if couple { vec![c[1]] } else { vec![] },
+            ))
+        },
+        |b, e, i| search_extremes(&b.0, e, i, &b.1),
+    );
     entry.add(&search);
     entry.search = Some(search.max_o_err);
     if let Some(extremes) = closed {
@@ -60,7 +83,9 @@ fn engine<T: Float>(name: &str, supports: bool) -> Entry {
             let loads = common::loads(&c[1 + offset..]);
             let b = if supports {
                 LoadedBeam::new(c[1], common::supports(c[0].to_f64()), &loads)
-            } else { LoadedBeam::simple(c[0], &loads) }?;
+            } else {
+                LoadedBeam::simple(c[0], &loads)
+            }?;
             match what {
                 "new" => Ok(vec![]),
                 "reactions" => {
@@ -72,26 +97,48 @@ fn engine<T: Float>(name: &str, supports: bool) -> Entry {
                     Ok(vec![r.shear, r.moment, r.slope, r.deflection])
                 }
                 _ => {
-                    let couples: Vec<T> = loads.iter().filter_map(|l| match l {
-                        Load::Couple { a, .. } => Some(*a), _ => None,
-                    }).collect();
+                    let couples: Vec<T> = loads
+                        .iter()
+                        .filter_map(|l| match l {
+                            Load::Couple { a, .. } => Some(*a),
+                            _ => None,
+                        })
+                        .collect();
                     let r = search_extremes(&b, a[0], a[1], &couples)?;
-                    Ok(vec![r.moment.value, r.moment.x, r.deflection.value, r.deflection.x])
+                    Ok(vec![
+                        r.moment.value,
+                        r.moment.x,
+                        r.deflection.value,
+                        r.deflection.x,
+                    ])
                 }
             }
         });
         entry.add(&r);
-        if what == "extremes" { entry.search = Some(r.max_o_err); }
+        if what == "extremes" {
+            entry.search = Some(r.max_o_err);
+        }
     }
     entry
 }
-fn continuous_n<T: Float, const N: usize>(s: Vec<SpanLoad<T>>, rest: &[T]) -> Result<Vec<T>, Error> {
+fn continuous_n<T: Float, const N: usize>(
+    s: Vec<SpanLoad<T>>,
+    rest: &[T],
+) -> Result<Vec<T>, Error> {
     let a: [SpanLoad<T>; N] = s.try_into().expect("N spans");
     if rest.is_empty() {
-        Ok(continuous_span_ends(&a)?.iter().flat_map(|r|
-            [r.moment_left, r.moment_right, r.shear_left, r.shear_right]).collect())
+        Ok(continuous_span_ends(&a)?
+            .iter()
+            .flat_map(|r| [r.moment_left, r.moment_right, r.shear_left, r.shear_right])
+            .collect())
     } else {
-        let r = continuous_at(&a, common::size(rest[0].to_f64()), rest[1], rest[2], rest[3])?;
+        let r = continuous_at(
+            &a,
+            common::size(rest[0].to_f64()),
+            rest[1],
+            rest[2],
+            rest[3],
+        )?;
         Ok(vec![r.shear, r.moment, r.slope, r.deflection])
     }
 }
@@ -114,35 +161,134 @@ fn entries<T: Float>() -> Vec<(&'static str, Entry)> {
             out.push(($name, beam::<T, _>($name, |c| $ty::new($(c[$q]),*), $couple, $closed)));
         };
     }
-    beam!("simple_point", SimplePoint, [0,1,2], false, Some(SimplePoint::extremes));
-    beam!("simple_uniform", SimpleUniform, [0,1], false, Some(SimpleUniform::extremes));
-    beam!("simple_partial_uniform", SimplePartialUniform, [0,1,2,3], false, None);
-    beam!("simple_triangular", SimpleTriangular, [0,1], false, Some(SimpleTriangular::extremes));
-    beam!("simple_couple", SimpleCouple, [0,1,2], true, None);
-    beam!("simple_end_moments", SimpleEndMoments, [0,1,2], false, None);
-    beam!("cantilever_point", CantileverPoint, [0,1,2], false, Some(CantileverPoint::extremes));
-    beam!("cantilever_uniform", CantileverUniform, [0,1], false, Some(CantileverUniform::extremes));
-    beam!("cantilever_end_couple", CantileverEndCouple, [0,1], false, Some(CantileverEndCouple::extremes));
-    beam!("cantilever_partial_uniform", CantileverPartialUniform, [0,1,2,3], false, Some(CantileverPartialUniform::extremes));
-    beam!("cantilever_triangular", CantileverTriangular, [0,1], false, Some(CantileverTriangular::extremes));
-    beam!("fixed_point", FixedPoint, [0,1,2], false, Some(FixedPoint::extremes));
-    beam!("fixed_uniform", FixedUniform, [0,1], false, Some(FixedUniform::extremes));
-    beam!("propped_point", ProppedPoint, [0,1,2], false, None);
-    beam!("propped_uniform", ProppedUniform, [0,1], false, Some(ProppedUniform::extremes));
-    beam!("overhang_point", OverhangPoint, [0,1,2], false, Some(OverhangPoint::extremes));
-    beam!("overhang_uniform", OverhangUniform, [0,1,2], false, None);
+    beam!(
+        "simple_point",
+        SimplePoint,
+        [0, 1, 2],
+        false,
+        Some(SimplePoint::extremes)
+    );
+    beam!(
+        "simple_uniform",
+        SimpleUniform,
+        [0, 1],
+        false,
+        Some(SimpleUniform::extremes)
+    );
+    beam!(
+        "simple_partial_uniform",
+        SimplePartialUniform,
+        [0, 1, 2, 3],
+        false,
+        None
+    );
+    beam!(
+        "simple_triangular",
+        SimpleTriangular,
+        [0, 1],
+        false,
+        Some(SimpleTriangular::extremes)
+    );
+    beam!("simple_couple", SimpleCouple, [0, 1, 2], true, None);
+    beam!(
+        "simple_end_moments",
+        SimpleEndMoments,
+        [0, 1, 2],
+        false,
+        None
+    );
+    beam!(
+        "cantilever_point",
+        CantileverPoint,
+        [0, 1, 2],
+        false,
+        Some(CantileverPoint::extremes)
+    );
+    beam!(
+        "cantilever_uniform",
+        CantileverUniform,
+        [0, 1],
+        false,
+        Some(CantileverUniform::extremes)
+    );
+    beam!(
+        "cantilever_end_couple",
+        CantileverEndCouple,
+        [0, 1],
+        false,
+        Some(CantileverEndCouple::extremes)
+    );
+    beam!(
+        "cantilever_partial_uniform",
+        CantileverPartialUniform,
+        [0, 1, 2, 3],
+        false,
+        Some(CantileverPartialUniform::extremes)
+    );
+    beam!(
+        "cantilever_triangular",
+        CantileverTriangular,
+        [0, 1],
+        false,
+        Some(CantileverTriangular::extremes)
+    );
+    beam!(
+        "fixed_point",
+        FixedPoint,
+        [0, 1, 2],
+        false,
+        Some(FixedPoint::extremes)
+    );
+    beam!(
+        "fixed_uniform",
+        FixedUniform,
+        [0, 1],
+        false,
+        Some(FixedUniform::extremes)
+    );
+    beam!("propped_point", ProppedPoint, [0, 1, 2], false, None);
+    beam!(
+        "propped_uniform",
+        ProppedUniform,
+        [0, 1],
+        false,
+        Some(ProppedUniform::extremes)
+    );
+    beam!(
+        "overhang_point",
+        OverhangPoint,
+        [0, 1, 2],
+        false,
+        Some(OverhangPoint::extremes)
+    );
+    beam!("overhang_uniform", OverhangUniform, [0, 1, 2], false, None);
     out.push(("loaded_beam", engine::<T>("loaded_beam", false)));
-    out.push(("loaded_beam_supports", engine::<T>("loaded_beam_supports", true)));
+    out.push((
+        "loaded_beam_supports",
+        engine::<T>("loaded_beam_supports", true),
+    ));
     macro_rules! value {
         ($name:literal, $f:expr) => {{
             let r = common::replay::<T, _>($name, "value", $f);
-            let mut e = Entry::default(); e.add(&r); out.push(($name, e));
+            let mut e = Entry::default();
+            e.add(&r);
+            out.push(($name, e));
         }};
     }
-    value!("influence_reaction_a", |c, _| influence_reaction_a(c[0], c[1]).map(|v| vec![v]));
-    value!("influence_reaction_b", |c, _| influence_reaction_b(c[0], c[1]).map(|v| vec![v]));
-    value!("influence_shear", |c, _| influence_shear(c[0], c[1], c[2]).map(|v| vec![v]));
-    value!("influence_moment", |c, _| influence_moment(c[0], c[1], c[2]).map(|v| vec![v]));
+    value!("influence_reaction_a", |c, _| influence_reaction_a(
+        c[0], c[1]
+    )
+    .map(|v| vec![v]));
+    value!("influence_reaction_b", |c, _| influence_reaction_b(
+        c[0], c[1]
+    )
+    .map(|v| vec![v]));
+    value!("influence_shear", |c, _| influence_shear(c[0], c[1], c[2])
+        .map(|v| vec![v]));
+    value!("influence_moment", |c, _| influence_moment(
+        c[0], c[1], c[2]
+    )
+    .map(|v| vec![v]));
     value!("moving_max_moment_at", |c, _| {
         let (ax, sp) = common::train(&c[2..]);
         moving_max_moment_at(c[0], c[1], &ax, &sp).map(|m| vec![m.value, m.section, m.front])
@@ -162,8 +308,14 @@ fn main() {
     let mut json = String::from("{\n");
     for (q, ((name, a), (other, b))) in f64s.iter().zip(&f32s).enumerate() {
         assert_eq!(name, other);
-        writeln!(json, "  \"{name}\":{{\"f64\":{},\"f32\":{}}}{}", a.json(), b.json(),
-            if q == 26 { "" } else { "," }).unwrap();
+        writeln!(
+            json,
+            "  \"{name}\":{{\"f64\":{},\"f32\":{}}}{}",
+            a.json(),
+            b.json(),
+            if q == 26 { "" } else { "," }
+        )
+        .unwrap();
     }
     json.push_str("}\n");
     std::fs::write(path, json).expect("write report");
