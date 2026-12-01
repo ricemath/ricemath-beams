@@ -290,7 +290,7 @@ mod tests {
     fn last() -> RmBeamsError {
         let mut r = blank(0);
         // SAFETY: r is writable for one record.
-        assert_eq!(unsafe { rm_beams_last_error(&mut r) }, 0);
+        assert_eq!(unsafe { rm_beams_last_error(&raw mut r) }, 0);
         r
     }
     macro_rules! ffi {
@@ -305,8 +305,8 @@ mod tests {
             let input = RmBeamsBeam::<$t> { kind: $kind, args: [4.0, 1.0, 3.0, 2.0] };
             let mut r = RmBeamsReactions::default(); let mut a = RmBeamsResponse::default();
             let mut ex = RmBeamsExtremes::default();
-            ffi!(0, $r(&input, &mut r)); ffi!(0, $at(&input, 1.5, 2.0, 3.0, &mut a));
-            ffi!(0, $ext(&input, 2.0, 3.0, &mut ex));
+            ffi!(0, $r(&raw const input, &raw mut r)); ffi!(0, $at(&raw const input, 1.5, 2.0, 3.0, &raw mut a));
+            ffi!(0, $ext(&raw const input, 2.0, 3.0, &raw mut ex));
             let want = b.reactions().unwrap(); let at = b.at(1.5, 2.0, 3.0).unwrap(); let ext = ($ex)(&b).unwrap();
             same(&[r.force_a, r.force_b, r.moment_a, r.moment_b].map(<$t>::to_bits),
                 &[want.force_a, want.force_b, want.moment_a, want.moment_b].map(<$t>::to_bits));
@@ -325,7 +325,7 @@ mod tests {
         let r = error_record(&Error::InvalidInput { name: "abcdefghijklmnopqrstuvwxyz012345", reason: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" });
         same(&r.name[27], &0); same(&r.name[..27], &b"abcdefghijklmnopqrstuvwxyz0".map(|v| c_char::from_ne_bytes([v])));
         same(&r.reason[..79], &[c_char::from_ne_bytes([b'x']); 79]); same(&r.reason[79], &0); let beam = RmBeamsBeam { kind: 1, args: [4.0, 1.0, 0.0, 0.0] }; let mut out = 42;
-        ffi!(5, invoke(&beam, &mut out, |_| panic!("boundary test"))); same(&out, &42); same(&last(), &blank(5));
+        ffi!(5, invoke(&raw const beam, &raw mut out, |_| panic!("boundary test"))); same(&out, &42); same(&last(), &blank(5));
         ffi!(4, rm_beams_last_error(ptr::null_mut())); same(&last(), &named(4, "out")); }
         // Given every beam kind, when called in both precisions, then the core bits are preserved.
         all_core_bits { macro_rules! precision { ($t:ty, $r:ident, $a:ident, $e:ident) => { check!($t, $r, $a, $e;
@@ -351,18 +351,18 @@ mod tests {
         // Given invalid inputs, when called, then errors are recorded and outputs are untouched.
         errors_and_search { let mut b = RmBeamsBeam { kind: 17, args: [4.0, 1.0, 3.0, 2.0], }; let marker = RmBeamsReactions { force_a: 9.0, force_b: 8.0,
         moment_a: 7.0, moment_b: 6.0, }; let mut out = marker;
-        ffi!(1, rm_beams_reactions(&b, &mut out)); same(&last().name, &error_record(&Error::InvalidInput { name: "kind", reason: "" }).name);
-        b.kind = 0; b.args[0] = 0.0; ffi!(1, rm_beams_reactions(&b, &mut out)); same(&last(), &error_record(&SimplePoint::new(0.0, 1.0, 3.0).unwrap_err()));
-        ffi!(4, rm_beams_reactions(ptr::null(), &mut out)); same(&last().name, &named(4, "beam").name);
-        ffi!(4, rm_beams_reactions(&b, ptr::null_mut())); same(&last().name, &named(4, "out").name);
+        ffi!(1, rm_beams_reactions(&raw const b, &raw mut out)); same(&last().name, &error_record(&Error::InvalidInput { name: "kind", reason: "" }).name);
+        b.kind = 0; b.args[0] = 0.0; ffi!(1, rm_beams_reactions(&raw const b, &raw mut out)); same(&last(), &error_record(&SimplePoint::new(0.0, 1.0, 3.0).unwrap_err()));
+        ffi!(4, rm_beams_reactions(ptr::null(), &raw mut out)); same(&last().name, &named(4, "beam").name);
+        ffi!(4, rm_beams_reactions(&raw const b, ptr::null_mut())); same(&last().name, &named(4, "out").name);
         same(&out, &marker); let huge = RmBeamsBeam { kind: 1, args: [1e30_f32, 1e30, 0.0, 0.0], }; let mut r = RmBeamsReactions { force_a: 9.0_f32, force_b: 8.0, moment_a: 7.0, moment_b: 6.0 }; let saved_r = r;
-        ffi!(3, rm_beams_reactions_f32(&huge, &mut r)); same(&last().status, &3); same(&r, &saved_r);
+        ffi!(3, rm_beams_reactions_f32(&raw const huge, &raw mut r)); same(&last().status, &3); same(&r, &saved_r);
         let uniform = RmBeamsBeam { kind: 1, args: [6.0, 10.0, 0.0, 0.0] }; let mut ex = RmBeamsExtremes::default();
-        ffi!(0, rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 0, &mut ex));
+        ffi!(0, rm_beams_search_extremes(&raw const uniform, 2.0, 3.0, ptr::null(), 0, &raw mut ex));
         let want = search_extremes(&SimpleUniform::new(6.0, 10.0).unwrap(), 2.0, 3.0, &[]).unwrap(); same( &[ ex.moment_value, ex.moment_x, ex.deflection_value,
         ex.deflection_x ] .map(f64::to_bits), &[ want.moment.value, want.moment.x, want.deflection.value, want.deflection.x ] .map(f64::to_bits) );
-        let saved = ex; ffi!(4, rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 1, &mut ex)); same(&last().name, &named(4, "couples").name);
-        ffi!(1, rm_beams_search_extremes(&uniform, 2.0, 3.0, &1.0, usize::MAX, &mut ex)); same(&ex, &saved); }
+        let saved = ex; ffi!(4, rm_beams_search_extremes(&raw const uniform, 2.0, 3.0, ptr::null(), 1, &raw mut ex)); same(&last().name, &named(4, "couples").name);
+        ffi!(1, rm_beams_search_extremes(&raw const uniform, 2.0, 3.0, &1.0, usize::MAX, &raw mut ex)); same(&ex, &saved); }
         // Given metadata and ABI records, when inspected, then names, sizes and offsets match.
         metadata_and_layout { for (status, name) in (0..).zip([ "ok", "invalid_input", "length_mismatch", "no_value", "null_pointer", "panic", "unknown_error", ])
         { same(text(rm_beams_status_name(status)).as_str(), name); } same(text(rm_beams_status_name(99)).as_str(), "unknown");
