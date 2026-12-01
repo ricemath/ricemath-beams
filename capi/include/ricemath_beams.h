@@ -12,8 +12,8 @@
  * Output rule: status 0 writes *out (rm_beams_continuous_span_ends: n items, n at most 16);
  *   no write for another status. An output must not overlap an input.
  * Null rule: a null array with count 0 is empty; another null pointer gives 4.
- * Error record: rm_beams_last_error gives the record of the last call of the calling thread
- *   that returns a status; it does not clear the record.
+ * Error record: rm_beams_last_error gives the record of the last evaluation call of the calling
+ *   thread; it does not clear the record (with a null out it records and returns 4).
  * Thread rule: the library has no state that two threads share.
  * Sign rules (PLAN.md):
  *   S1: x is measured from the left end of the beam, 0 <= x <= length.
