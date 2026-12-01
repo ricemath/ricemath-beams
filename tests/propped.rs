@@ -19,10 +19,7 @@ fn propped_uniform<T: Float>(c: &[T]) -> Result<ProppedUniform<T>, Error> {
 fn replay_point<T: Float>(counts: [(usize, usize); 3]) {
     let r = common::replay_beam::<T, _, _>("propped_point", propped_point);
     assert_eq!(r.counts(), counts);
-    eprintln!(
-        "propped_point: max O error {:.2} eps*scale",
-        r.max_o_err()
-    );
+    eprintln!("propped_point: max O error {:.2} eps*scale", r.max_o_err());
     assert!(r.max_o_err() < 4.0);
 }
 
@@ -69,7 +66,10 @@ fn p_equilibrium() {
     for (row, y) in &r.reactions.values {
         let (span, a, p) = (row.ctor[0], row.ctor[1], row.ctor[2]);
         let force_terms = y[0].abs() + y[1].abs() + p.abs();
-        assert!((y[0] + y[1] - p).abs() <= eps * force_terms, "forces: {row:?}");
+        assert!(
+            (y[0] + y[1] - p).abs() <= eps * force_terms,
+            "forces: {row:?}"
+        );
         let arm = span - a;
         let moment_terms = y[2].abs() + (y[0] * span).abs() + (p * arm).abs();
         assert!(
@@ -104,7 +104,10 @@ fn peaks(beam: &dyn Beam<f64>, e: f64, i: f64) -> [f64; 4] {
     for j in 0..=n {
         let x = beam.length() * f64::from(j) / f64::from(n);
         let r = beam.at(x, e, i).unwrap();
-        for (p, y) in peak.iter_mut().zip([r.shear, r.moment, r.slope, r.deflection]) {
+        for (p, y) in peak
+            .iter_mut()
+            .zip([r.shear, r.moment, r.slope, r.deflection])
+        {
             *p = p.max(y.abs());
         }
     }
@@ -120,7 +123,8 @@ fn p_moment_slope_matches_shear() {
     let positions = [1.0, 2.0, 4.0, 5.5, 7.0];
     let point = ProppedPoint::new(length, 3.0, 12.0).unwrap();
     let uniform = ProppedUniform::new(length, 2.0).unwrap();
-    let beams: [(&dyn Beam<f64>, &[f64]); 2] = [(&point, &[0.0, 3.0, length]), (&uniform, &[0.0, length])];
+    let beams: [(&dyn Beam<f64>, &[f64]); 2] =
+        [(&point, &[0.0, 3.0, length]), (&uniform, &[0.0, length])];
     for (beam, guards) in beams {
         assert!(positions.iter().all(|&x| {
             (x - h) >= 0.0 && (x + h) <= length && guards.iter().all(|&g| (x - g).abs() > h)
