@@ -108,4 +108,18 @@ else
   echo "SKIPPED: c++ is not installed; C library header check"
 fi
 
+step "C library: example of docs/c-api.md, static and shared library, output as in the document"
+if command -v cc >/dev/null 2>&1; then
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_beams_capi.a -ldl -lpthread -lm -o target/capi/example
+  cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_beams_capi -lm -o target/capi/example-shared
+  awk '/^<!-- expected output of capi\/examples\/example.c -->$/ {m=1; next} m && /^```text$/ {b=1; next} b && /^```$/ {exit} b {print}' docs/c-api.md > target/capi/example.expected
+  test -s target/capi/example.expected
+  target/capi/example > target/capi/example.out
+  diff -u target/capi/example.expected target/capi/example.out
+  LD_LIBRARY_PATH=target/release target/capi/example-shared > target/capi/example-shared.out
+  diff -u target/capi/example.expected target/capi/example-shared.out
+else
+  echo "SKIPPED: cc is not installed; C library example"
+fi
+
 printf '\nGATE GREEN\n'
