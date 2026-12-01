@@ -1,6 +1,11 @@
 //! Moving loads on a simply supported span. Axle 0 is at `front`; each later axle
 //! trails it by the sum of the preceding spacings. Axles outside the span carry no load.
-#![expect(clippy::indexing_slicing, clippy::missing_panics_doc, clippy::unwrap_used, reason = "lint standard v1 baseline: refactory clears it")]
+#![expect(
+    clippy::indexing_slicing,
+    clippy::missing_panics_doc,
+    clippy::unwrap_used,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 
 use crate::input::{check_len, check_non_negative, check_position, check_positive, value};
 use crate::{Error, Float, MovingMoment};

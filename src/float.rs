@@ -89,13 +89,32 @@ macro_rules! impl_float {
     };
 }
 
-impl_float!(f32, u32, libm::sqrtf,
+impl_float!(
+    f32,
+    u32,
+    libm::sqrtf,
     #[inline]
-    #[expect(clippy::cast_possible_truncation, reason = "lint standard v1 baseline: refactory clears it")]
-    fn from_f64(v: f64) -> Self { v as f32 }, self, f64::from(self));
-impl_float!(f64, u64, libm::sqrt,
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )]
+    fn from_f64(v: f64) -> Self {
+        v as f32
+    },
+    self,
+    f64::from(self)
+);
+impl_float!(
+    f64,
+    u64,
+    libm::sqrt,
     #[inline]
-    fn from_f64(v: f64) -> Self { v }, self, self);
+    fn from_f64(v: f64) -> Self {
+        v
+    },
+    self,
+    self
+);
 
 #[cfg(test)]
 mod tests {
@@ -110,7 +129,10 @@ mod tests {
     }
 
     #[test]
-    #[expect(clippy::float_cmp_const, reason = "lint standard v1 baseline: refactory clears it")]
+    #[expect(
+        clippy::float_cmp_const,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )]
     fn conversions_and_flags() {
         assert_eq!(<f32 as Float>::from_f64(0.1), 0.1_f32);
         assert_eq!(Float::to_f64(0.5_f32), 0.5);

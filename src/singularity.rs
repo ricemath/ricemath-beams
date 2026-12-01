@@ -6,7 +6,6 @@
 //! the row of the engine uses it, so this module allows dead code until that row exists (the
 //! report row removes that line).
 
-
 use crate::float::Float;
 
 /// `<x - a>^n`: 0 for `x < a` (and for a NaN), else `(x - a)^n` (1 for `n = 0`).

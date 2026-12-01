@@ -1,5 +1,6 @@
 //! Fixture replays and route P properties for the two cantilever load cases.
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_beams::cantilever::{CantileverPoint, CantileverUniform};
