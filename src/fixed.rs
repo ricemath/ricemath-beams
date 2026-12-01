@@ -24,9 +24,28 @@ pub struct FixedPoint<T> {
 impl<T: Float> FixedPoint<T> {
     /// Positive finite `span`, position `a` in `0 <= a <= span`, and finite `p`.
     ///
-    /// # Errors
+    /// # Usage
+    /// For one point force on a span fixed at both ends; if the right end is a simple support
+    /// use [`ProppedPoint::new`](crate::ProppedPoint::new). `span > 0` and `0 <= a <= span`
+    /// (length units, from the left end); `p` is a finite force, downward positive.
+    /// Keep one unit system, also for the later `e` and `i`.
     ///
-    /// [`Error::InvalidInput`] for `"span"`, `"a"` or `"p"`, checked in that order.
+    /// # Errors
+    /// [`Error::InvalidInput`], checked in this order: `span` not finite or not above 0; `a`
+    /// not finite or outside `0..=span`; `p` not finite.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, FixedPoint};
+    /// let beam = FixedPoint::new(4.0_f64, 2.0, 8.0)?;
+    /// assert_eq!(beam.reactions()?.moment_a, -4.0);
+    /// # Ok::<(), ricemath_beams::Error>(())
+    /// ```
+    ///
+    /// # See also
+    /// - [`FixedUniform::new`]: uniform load on the full span.
+    /// - [`SimplePoint::new`](crate::SimplePoint::new): simple supports at both ends.
+    /// - [`ProppedPoint::new`](crate::ProppedPoint::new): one end fixed only.
     pub fn new(span: T, a: T, p: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_position("a", a, span)?;
@@ -129,9 +148,26 @@ pub struct FixedUniform<T> {
 impl<T: Float> FixedUniform<T> {
     /// Positive finite `span` and finite load `w`.
     ///
-    /// # Errors
+    /// # Usage
+    /// For a uniform load on the full span with both ends fixed; for simple supports use
+    /// [`SimpleUniform::new`](crate::SimpleUniform::new). `span > 0`; `w` is a finite force per
+    /// unit length, downward positive. Do not give the total load as `w`.
     ///
-    /// [`Error::InvalidInput`] for `"span"` or `"w"`, checked in that order.
+    /// # Errors
+    /// [`Error::InvalidInput`], checked in this order: `span` not finite or not above 0; `w`
+    /// not finite.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, FixedUniform};
+    /// let beam = FixedUniform::new(6.0_f64, 2.0)?;
+    /// assert_eq!(beam.reactions()?.moment_a, -6.0);
+    /// # Ok::<(), ricemath_beams::Error>(())
+    /// ```
+    ///
+    /// # See also
+    /// - [`FixedPoint::new`]: one point force.
+    /// - [`ProppedUniform::new`](crate::ProppedUniform::new): right end simply supported.
     pub fn new(span: T, w: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_finite("w", w)?;
