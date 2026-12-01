@@ -157,111 +157,46 @@ fn continuous<T: Float>(c: &[T]) -> Result<Vec<T>, Error> {
 fn entries<T: Float>() -> Vec<(&'static str, Entry)> {
     let mut out = Vec::new();
     macro_rules! beam {
-        ($name:literal, $ty:ident, [$($q:literal),*], $couple:literal, $closed:expr) => {
-            out.push(($name, beam::<T, _>($name, |c| $ty::new($(c[$q]),*), $couple, $closed)));
+        ($name:literal, $ty:ident, [$($q:literal),*], closed) => {
+            beam!($name, $ty, [$($q),*], Some($ty::extremes));
+        };
+        ($name:literal, $ty:ident, [$($q:literal),*], $closed:expr) => {
+            out.push(($name, beam::<T, _>($name, |c| $ty::new($(c[$q]),*),
+                $name == "simple_couple", $closed)));
         };
     }
-    beam!(
-        "simple_point",
-        SimplePoint,
-        [0, 1, 2],
-        false,
-        Some(SimplePoint::extremes)
-    );
-    beam!(
-        "simple_uniform",
-        SimpleUniform,
-        [0, 1],
-        false,
-        Some(SimpleUniform::extremes)
-    );
+    beam!("simple_point", SimplePoint, [0, 1, 2], closed);
+    beam!("simple_uniform", SimpleUniform, [0, 1], closed);
     beam!(
         "simple_partial_uniform",
         SimplePartialUniform,
         [0, 1, 2, 3],
-        false,
         None
     );
-    beam!(
-        "simple_triangular",
-        SimpleTriangular,
-        [0, 1],
-        false,
-        Some(SimpleTriangular::extremes)
-    );
-    beam!("simple_couple", SimpleCouple, [0, 1, 2], true, None);
-    beam!(
-        "simple_end_moments",
-        SimpleEndMoments,
-        [0, 1, 2],
-        false,
-        None
-    );
-    beam!(
-        "cantilever_point",
-        CantileverPoint,
-        [0, 1, 2],
-        false,
-        Some(CantileverPoint::extremes)
-    );
-    beam!(
-        "cantilever_uniform",
-        CantileverUniform,
-        [0, 1],
-        false,
-        Some(CantileverUniform::extremes)
-    );
-    beam!(
-        "cantilever_end_couple",
-        CantileverEndCouple,
-        [0, 1],
-        false,
-        Some(CantileverEndCouple::extremes)
-    );
+    beam!("simple_triangular", SimpleTriangular, [0, 1], closed);
+    beam!("simple_couple", SimpleCouple, [0, 1, 2], None);
+    beam!("simple_end_moments", SimpleEndMoments, [0, 1, 2], None);
+    beam!("cantilever_point", CantileverPoint, [0, 1, 2], closed);
+    beam!("cantilever_uniform", CantileverUniform, [0, 1], closed);
+    beam!("cantilever_end_couple", CantileverEndCouple, [0, 1], closed);
     beam!(
         "cantilever_partial_uniform",
         CantileverPartialUniform,
         [0, 1, 2, 3],
-        false,
-        Some(CantileverPartialUniform::extremes)
+        closed
     );
     beam!(
         "cantilever_triangular",
         CantileverTriangular,
         [0, 1],
-        false,
-        Some(CantileverTriangular::extremes)
+        closed
     );
-    beam!(
-        "fixed_point",
-        FixedPoint,
-        [0, 1, 2],
-        false,
-        Some(FixedPoint::extremes)
-    );
-    beam!(
-        "fixed_uniform",
-        FixedUniform,
-        [0, 1],
-        false,
-        Some(FixedUniform::extremes)
-    );
-    beam!("propped_point", ProppedPoint, [0, 1, 2], false, None);
-    beam!(
-        "propped_uniform",
-        ProppedUniform,
-        [0, 1],
-        false,
-        Some(ProppedUniform::extremes)
-    );
-    beam!(
-        "overhang_point",
-        OverhangPoint,
-        [0, 1, 2],
-        false,
-        Some(OverhangPoint::extremes)
-    );
-    beam!("overhang_uniform", OverhangUniform, [0, 1, 2], false, None);
+    beam!("fixed_point", FixedPoint, [0, 1, 2], closed);
+    beam!("fixed_uniform", FixedUniform, [0, 1], closed);
+    beam!("propped_point", ProppedPoint, [0, 1, 2], None);
+    beam!("propped_uniform", ProppedUniform, [0, 1], closed);
+    beam!("overhang_point", OverhangPoint, [0, 1, 2], closed);
+    beam!("overhang_uniform", OverhangUniform, [0, 1, 2], None);
     out.push(("loaded_beam", engine::<T>("loaded_beam", false)));
     out.push((
         "loaded_beam_supports",
@@ -301,10 +236,33 @@ fn entries<T: Float>() -> Vec<(&'static str, Entry)> {
     value!("continuous_at", |c, _| continuous(c));
     out
 }
+// Given fixture rows, when replayed, then every row and error is counted exactly once.
+fn check_coverage<T: Float>(entries: &[(&str, Entry)]) {
+    let rows = common::read(common::fixture_file::<T>());
+    assert_eq!(
+        entries.iter().filter(|(_, e)| e.search.is_some()).count(),
+        19
+    );
+    for (name, entry) in entries {
+        let expected: Vec<_> = rows.iter().filter(|r| r.function == *name).collect();
+        assert_eq!(entry.rows, expected.len(), "{name}: row coverage");
+        assert_eq!(
+            entry.errors,
+            expected.iter().filter(|r| r.o.is_err()).count(),
+            "{name}: error coverage"
+        );
+    }
+    assert_eq!(
+        entries.iter().map(|(_, e)| e.rows).sum::<usize>(),
+        rows.len()
+    );
+}
 fn main() {
     let path = std::env::args_os().nth(1).expect("output path required");
     let (f64s, f32s) = (entries::<f64>(), entries::<f32>());
     assert_eq!((f64s.len(), f32s.len()), (27, 27));
+    check_coverage::<f64>(&f64s);
+    check_coverage::<f32>(&f32s);
     let mut json = String::from("{\n");
     for (q, ((name, a), (other, b))) in f64s.iter().zip(&f32s).enumerate() {
         assert_eq!(name, other);
