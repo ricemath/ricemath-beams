@@ -10,3 +10,4 @@ Review caught the error-row support prefix must remain 2; restored exact default
 Gate caught Rust test length 81/80 after updating CLI extraction. Removed two redundant assertions and restarted gate; default/density generation continues.
 Gate now stops on exact Ruff baseline synchronization because fixed diagnostics remain listed. Checking stale entries; dense generation still runs, with default rows unchanged.
 Removed only stale RUF007 exemption from Ruff baseline, required by gate exact-match check. No new lint allowances. Default f64 body is byte-identical; finishing f32 and density-10 checks.
+Both regenerated fixture bodies match committed bytes; only installed Python version differs in header. Bypassed compressed git shim with /usr/bin/git for exact baseline source; running it for full byte-for-byte pre/post comparison. Gate baseline check now passes.
