@@ -2,7 +2,7 @@
 //!
 //! Design point B3 and the input rules I1 to I7 (`PLAN.md`). The checks are crate-internal: a
 //! constructor or a function calls the checks of its inputs first, in the order of its
-//! arguments.
+//! arguments. The implemented beam modules use these shared checks.
 
 use core::fmt;
 
@@ -138,6 +138,10 @@ mod tests {
     };
 
     #[test]
+    #[expect(
+        clippy::cognitive_complexity,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )]
     fn checks() {
         assert_eq!(check_finite("p", -1.0_f64), Ok(()));
         assert!(matches!(
@@ -183,7 +187,7 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn errors_display() {
-        extern crate std;
+        use std;
         use std::string::ToString;
         let e = Error::InvalidInput {
             name: "span",

@@ -1,4 +1,9 @@
+#![expect(
+    clippy::needless_pass_by_value,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 //! Fixture replays (routes O, S and X) and route P properties for distributed simple loads.
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 use ricemath_beams::simple_distributed::{SimplePartialUniform, SimpleTriangular};
 use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};
@@ -48,7 +53,7 @@ fn equilibrium(r: &common::Report, eps: f64, partial: bool) {
     for (row, y) in &r.values {
         let c = &row.ctor;
         let (total, center) = if partial {
-            (c[3] * (c[2] - c[1]), (c[1] + c[2]) / 2.0)
+            (c[3] * (c[2] - c[1]), f64::midpoint(c[1], c[2]))
         } else {
             (c[1] * c[0] / 2.0, 2.0 * c[0] / 3.0)
         };

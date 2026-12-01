@@ -1,5 +1,6 @@
 //! Fixture replay and route P properties for applied couples and end moments.
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_beams::simple_moments::{SimpleCouple, SimpleEndMoments};

@@ -1,5 +1,6 @@
 //! Fixture replay and route P checks for continuous beams.
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_beams::continuous::{continuous_at, continuous_span_ends};
