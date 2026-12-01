@@ -39,9 +39,9 @@ static int same_text(const char *got, const char *want)
     {                                                                                              \
         const T e = (T)2, i = (T)3;                                                                \
         rm_beams_beam##S beam = {0, {(T)4, (T)1, (T)3, (T)2}};                                     \
-        rm_beams_reactions##S r;                                                                   \
+        rm_beams_reactions##S##_t r;                                                                   \
         rm_beams_response##S at;                                                                   \
-        rm_beams_extremes##S ex;                                                                   \
+        rm_beams_extremes##S##_t ex;                                                                   \
         rm_beams_load##S loads[3] = {                                                              \
             {RM_BEAMS_LOAD_POINT, {(T)2, (T)10, (T)0, (T)0}},                                      \
             {RM_BEAMS_LOAD_COUPLE, {(T)3, (T)4, (T)0, (T)0}},                                      \
@@ -155,7 +155,7 @@ static void name_checks(const char *group)
     static const char *const statuses[7] = {"ok", "invalid_input", "length_mismatch", "no_value",
                                             "null_pointer", "panic", "unknown_error"};
     const rm_beams_beam_f32 huge = {RM_BEAMS_SIMPLE_UNIFORM, {1e30f, 1e30f, 0.0f, 0.0f}};
-    rm_beams_reactions_f32 r;
+    rm_beams_reactions_f32_t r;
     const char *version = rm_beams_version();
     int32_t status;
 
