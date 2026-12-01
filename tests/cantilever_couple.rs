@@ -1,5 +1,6 @@
 //! Fixture replay (routes O, S and X) and route P properties for the end couple.
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_beams::cantilever_couple::CantileverEndCouple;

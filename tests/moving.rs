@@ -1,4 +1,5 @@
 //! Replay and property checks for moving axle loads.
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 use ricemath_beams::influence::influence_moment;
 use ricemath_beams::moving::{moving_max_moment, moving_max_moment_at};

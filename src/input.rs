@@ -6,7 +6,6 @@
 //! they are unused in the library, so this module allows dead code (the report row removes
 //! that line).
 
-
 use core::fmt;
 
 use crate::float::Float;
@@ -141,7 +140,10 @@ mod tests {
     };
 
     #[test]
-    #[expect(clippy::cognitive_complexity, reason = "lint standard v1 baseline: refactory clears it")]
+    #[expect(
+        clippy::cognitive_complexity,
+        reason = "lint standard v1 baseline: refactory clears it"
+    )]
     fn checks() {
         assert_eq!(check_finite("p", -1.0_f64), Ok(()));
         assert!(matches!(
