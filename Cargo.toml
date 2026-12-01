@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-beams"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Closed-form beam analysis for f32 and f64: shear, bending moment, slope and deflection for standard supports and loads, a superposition engine, influence lines, moving loads and continuous beams; no_std, no allocation, bit-identical on every platform through libm."
