@@ -1,3 +1,5 @@
+//! LoadedBeam fixture replay (routes O/S) and superposition properties (route P).
+
 mod common;
 
 use ricemath_beams::superposition::LoadedBeam;
@@ -61,8 +63,12 @@ fn close(actual: &[[f64; 4]], expected: &[[f64; 4]]) {
     for field in 0..4 {
         let scale = expected.iter().map(|r| r[field].abs()).fold(0.0, f64::max);
         for (a, b) in actual.iter().zip(expected) {
-            assert!((a[field] - b[field]).abs() <= 1e-12 * scale,
-                "field {field}: {} vs {}, scale {scale}", a[field], b[field]);
+            assert!(
+                (a[field] - b[field]).abs() <= 1e-12 * scale,
+                "field {field}: {} vs {}, scale {scale}",
+                a[field],
+                b[field]
+            );
         }
     }
 }
@@ -71,7 +77,12 @@ fn close(actual: &[[f64; 4]], expected: &[[f64; 4]]) {
 #[test]
 fn p_closed_form_partners() {
     let point = [Load::Point { a: 2.0, p: 7.0 }];
-    let uniform = [Load::Distributed { a1: 0.0, a2: 6.0, w1: 2.5, w2: 2.5 }];
+    let uniform = [Load::Distributed {
+        a1: 0.0,
+        a2: 6.0,
+        w1: 2.5,
+        w2: 2.5,
+    }];
     let bp = LoadedBeam::simple(6.0, &point).unwrap();
     let bu = LoadedBeam::simple(6.0, &uniform).unwrap();
     let sp = SimplePoint::new(6.0, 2.0, 7.0).unwrap();
@@ -84,8 +95,16 @@ fn p_closed_form_partners() {
 }
 
 fn mixed_loads() -> [Load<f64>; 3] {
-    [Load::Point { a: 2.0, p: 7.0 }, Load::Couple { a: 2.5, m: 4.0 },
-        Load::Distributed { a1: 1.0, a2: 4.0, w1: 2.0, w2: 5.0 }]
+    [
+        Load::Point { a: 2.0, p: 7.0 },
+        Load::Couple { a: 2.5, m: 4.0 },
+        Load::Distributed {
+            a1: 1.0,
+            a2: 4.0,
+            w1: 2.0,
+            w2: 5.0,
+        },
+    ]
 }
 
 // Given three loads, when combined, then each field is the sum of the separate beams.
@@ -97,9 +116,13 @@ fn p_superposition() {
     let mut at = [[0.0; 4]; 5];
     for load in &loads {
         let single = LoadedBeam::simple(6.0, core::slice::from_ref(load)).unwrap();
-        for (sum, value) in rr.iter_mut().zip(reactions(&single)) { *sum += value; }
+        for (sum, value) in rr.iter_mut().zip(reactions(&single)) {
+            *sum += value;
+        }
         for (sum, value) in at.iter_mut().zip(responses(&single)) {
-            for (s, v) in sum.iter_mut().zip(value) { *s += v; }
+            for (s, v) in sum.iter_mut().zip(value) {
+                *s += v;
+            }
         }
     }
     close(&[reactions(&beam)], &[rr]);
@@ -135,12 +158,42 @@ fn p_exact_load_scaling() {
         let doubled = match load {
             Load::Point { a, p } => Load::Point { a, p: p * 2.0 },
             Load::Couple { a, m } => Load::Couple { a, m: m * 2.0 },
-            Load::Distributed { a1, a2, w1, w2 } =>
-                Load::Distributed { a1, a2, w1: w1 * 2.0, w2: w2 * 2.0 },
+            Load::Distributed { a1, a2, w1, w2 } => Load::Distributed {
+                a1,
+                a2,
+                w1: w1 * 2.0,
+                w2: w2 * 2.0,
+            },
         };
         let b = LoadedBeam::simple(6.0, core::slice::from_ref(&load)).unwrap();
         let d = LoadedBeam::simple(6.0, core::slice::from_ref(&doubled)).unwrap();
         assert_eq!(reactions(&d), reactions(&b).map(|v| v * 2.0));
         assert_eq!(responses(&d), responses(&b).map(|r| r.map(|v| v * 2.0)));
+    }
+}
+
+// Given invalid inputs, when checked, then length precedes loads and x precedes stiffness.
+#[test]
+fn input_check_order() {
+    let loads = [Load::Point {
+        a: -1.0,
+        p: f64::NAN,
+    }];
+    assert!(matches!(
+        LoadedBeam::simple(0.0, &loads),
+        Err(Error::InvalidInput { name: "length", .. })
+    ));
+    assert!(matches!(
+        LoadedBeam::simple(6.0, &loads),
+        Err(Error::InvalidInput { name: "loads", .. })
+    ));
+    let beam = LoadedBeam::simple(6.0, &[]).unwrap();
+    for (x, e, i, name) in [
+        (7.0, 0.0, 0.0, "x"),
+        (0.0, 0.0, 0.0, "e"),
+        (0.0, 1.0, 0.0, "i"),
+    ] {
+        assert!(matches!(beam.at(x, e, i),
+            Err(Error::InvalidInput { name: got, .. }) if got == name));
     }
 }
