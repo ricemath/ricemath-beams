@@ -1,7 +1,7 @@
 # Spec of one public item; checked by tools/check_specs.py.
 name: overhang_uniform
 module: overhang
-status: planned
+status: implemented
 row: OVERHANG-POINT-AND-UNIFORM
 item: "pub struct OverhangUniform<"
 signature: "pub fn new(span: T, overhang: T, w: T) -> Result<Self, Error>"
