@@ -53,7 +53,10 @@ fn fixed_uniform_f32() {
 }
 
 fn zero(value: f64, scale: f64) {
-    assert!(value.abs() <= 64.0 * f64::EPSILON * scale, "{value} {scale}");
+    assert!(
+        value.abs() <= 64.0 * f64::EPSILON * scale,
+        "{value} {scale}"
+    );
 }
 
 fn peak(beam: &dyn Beam<f64>, e: f64, i: f64, field: fn(&Response<f64>) -> f64) -> f64 {
@@ -126,13 +129,23 @@ fn p_load_times_two() {
         let (r, s) = (one.reactions().unwrap(), two.reactions().unwrap());
         assert_eq!(
             (s.force_a, s.force_b, s.moment_a, s.moment_b),
-            (2.0 * r.force_a, 2.0 * r.force_b, 2.0 * r.moment_a, 2.0 * r.moment_b)
+            (
+                2.0 * r.force_a,
+                2.0 * r.force_b,
+                2.0 * r.moment_a,
+                2.0 * r.moment_b
+            )
         );
         for x in [0.0, 1.5, 3.0, 5.0, 8.0] {
             let (a, b) = (one.at(x, e, i).unwrap(), two.at(x, e, i).unwrap());
             assert_eq!(
                 (b.shear, b.moment, b.slope, b.deflection),
-                (2.0 * a.shear, 2.0 * a.moment, 2.0 * a.slope, 2.0 * a.deflection)
+                (
+                    2.0 * a.shear,
+                    2.0 * a.moment,
+                    2.0 * a.slope,
+                    2.0 * a.deflection
+                )
             );
         }
     }
@@ -144,7 +157,7 @@ fn field_scale(beams: &[&dyn Beam<f64>], e: f64, i: f64) -> [f64; 4] {
         [|r| r.shear, |r| r.moment, |r| r.slope, |r| r.deflection];
     for beam in beams {
         for (slot, field) in scale.iter_mut().zip(fields) {
-            *slot = slot.max(peak(*beam, e, i, field));
+            *slot = (*slot).max(peak(*beam, e, i, field));
         }
     }
     scale
@@ -166,9 +179,16 @@ fn p_point_ends_mirror_betti() {
     }
     // Off the force, shear changes sign. At the force, shear is the right-hand value (S4).
     for x in [0.0, 0.5, 1.25, 3.0, 4.0, 6.0, 7.5, span] {
-        mirror(&left.at(x, e, i).unwrap(), &right.at(span - x, e, i).unwrap(), scale);
+        mirror(
+            &left.at(x, e, i).unwrap(),
+            &right.at(span - x, e, i).unwrap(),
+            scale,
+        );
     }
-    let (at_force, at_mirror) = (left.at(2.5, e, i).unwrap(), right.at(span - 2.5, e, i).unwrap());
+    let (at_force, at_mirror) = (
+        left.at(2.5, e, i).unwrap(),
+        right.at(span - 2.5, e, i).unwrap(),
+    );
     zero(at_force.moment - at_mirror.moment, scale[1]);
     zero(at_force.slope + at_mirror.slope, scale[2]);
     zero(at_force.deflection - at_mirror.deflection, scale[3]);
@@ -182,8 +202,16 @@ fn p_point_ends_mirror_betti() {
         zero(u - v, u.abs().max(v.abs()));
     }
     for (a, b) in [(1.0, 6.5), (2.0, 3.5), (0.25, 7.75), (4.0, 4.0)] {
-        let ab = FixedPoint::new(span, a, 1.0).unwrap().at(b, e, i).unwrap().deflection;
-        let ba = FixedPoint::new(span, b, 1.0).unwrap().at(a, e, i).unwrap().deflection;
+        let ab = FixedPoint::new(span, a, 1.0)
+            .unwrap()
+            .at(b, e, i)
+            .unwrap()
+            .deflection;
+        let ba = FixedPoint::new(span, b, 1.0)
+            .unwrap()
+            .at(a, e, i)
+            .unwrap()
+            .deflection;
         zero(ab - ba, ab.abs().max(ba.abs()));
     }
 }
@@ -200,6 +228,10 @@ fn p_uniform_ends_and_symmetry() {
         zero(r.deflection, scale[3]);
     }
     for x in [0.5, 1.5, 2.5, 3.25, 4.0] {
-        mirror(&beam.at(x, e, i).unwrap(), &beam.at(span - x, e, i).unwrap(), scale);
+        mirror(
+            &beam.at(x, e, i).unwrap(),
+            &beam.at(span - x, e, i).unwrap(),
+            scale,
+        );
     }
 }

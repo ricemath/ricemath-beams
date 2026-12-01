@@ -103,7 +103,10 @@ impl<T: Float> ClosedFormExtremes<T> for FixedPoint<T> {
             (factors.deflection * (-al * be * be * q * q / six), l * q)
         } else {
             let q = two * be / (T::ONE + two * be);
-            (factors.deflection * (-al * al * be * q * q / six), l * (T::ONE - q))
+            (
+                factors.deflection * (-al * al * be * q * q / six),
+                l * (T::ONE - q),
+            )
         };
         Extremes {
             moment: Extreme { value: mv, x: mx },
