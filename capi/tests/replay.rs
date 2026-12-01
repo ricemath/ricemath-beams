@@ -27,15 +27,15 @@ struct Row<T> {
     label: String,
     what: usize,
     raw: RmBeamsBeam<T>,
-    call: Vec<T>,
+    call: [T; 3],
 }
 
-fn numbers<T: Float>(s: &str) -> Vec<T> {
+fn numbers<T: Float>(s: &str) -> Result<Vec<T>, core::num::ParseFloatError> {
     if s == "-" {
-        return Vec::new();
+        return Ok(Vec::new());
     }
     s.split(',')
-        .map(|v| T::from_f64(v.parse::<f64>().unwrap()))
+        .map(|v| v.parse::<f64>().map(T::from_f64))
         .collect()
 }
 
@@ -72,6 +72,16 @@ macro_rules! beam {
         let core = <$path>::new($($args[$arg]),+);
         replay(&$row, core, |b, e, i| peak!(b, e, i, $args, $mode), &mut $failures)
     }};
+}
+
+macro_rules! dispatch {
+    ($row:ident, $failures:ident, $args:ident, $kind:ident, $t:ty;
+     $($k:literal: $name:ident [$($arg:literal),+] $mode:ident;)*) => {
+        match $kind {
+            $($k => beam!($row, $failures, $args, $kind, ricemath_beams::$name<$t>, $k, [$($arg),+], $mode),)*
+            _ => unreachable!(),
+        }
+    };
 }
 
 macro_rules! precision {
@@ -161,7 +171,19 @@ macro_rules! precision {
                             failures,
                         )
                     }
-                    3 => {
+                    3 => replay_extremes(row, core, peak, failures),
+                    _ => unreachable!(),
+                }
+            }
+
+            fn replay_extremes<B: Beam<$t>>(
+                row: &Row<$t>, core: Result<B, Error>,
+                peak: impl FnOnce(&B, $t, $t) -> Result<Extremes<$t>, Error>,
+                failures: &mut Vec<String>,
+            ) -> bool {
+                let raw = &row.raw;
+                let call = row.call;
+
                         let positions = [raw.args[1]];
                         let couples = if raw.kind == 4 { &positions[..] } else { &[] };
                         let want_search = core
@@ -224,10 +246,7 @@ macro_rules! precision {
                             failures,
                         );
                         error
-                    }
-                    _ => unreachable!(),
-                }
-            }
+                                }
 
             #[test]
             fn every_beam_fixture_matches_core_bits_and_errors() {
@@ -245,7 +264,7 @@ macro_rules! precision {
                     };
                     let what = WHAT.iter().position(|w| *w == fields[1]).unwrap();
                     let (ctor, call) = fields[3].split_once(';').unwrap();
-                    let ctor = numbers::<$t>(ctor);
+                    let ctor = numbers::<$t>(ctor).unwrap();
                     let mut args = [0.0; 4];
                     args[..ctor.len()].copy_from_slice(&ctor);
                     let row = Row {
@@ -255,181 +274,33 @@ macro_rules! precision {
                             kind: u32::try_from(kind).unwrap(),
                             args,
                         },
-                        call: numbers(call),
+                        call: {
+                            let values = numbers(call).unwrap();
+                            let mut call = [0.0; 3];
+                            assert!(values.len() <= call.len());
+                            for (dst, v) in call.iter_mut().zip(values) { *dst = v; }
+                            call
+                        },
                     };
-                    let error = match kind {
-                        0 => beam!(
-                            row,
-                            failures,
-                            args,
-                            kind,
-                            ricemath_beams::SimplePoint<$t>,
-                            0,
-                            [0, 1, 2],
-                            closed
-                        ),
-                        1 => beam!(
-                            row,
-                            failures,
-                            args,
-                            kind,
-                            ricemath_beams::SimpleUniform<$t>,
-                            1,
-                            [0, 1],
-                            closed
-                        ),
-                        2 => beam!(
-                            row,
-                            failures,
-                            args,
-                            kind,
-                            ricemath_beams::SimplePartialUniform<$t>,
-                            2,
-                            [0, 1, 2, 3],
-                            search
-                        ),
-                        3 => beam!(
-                            row,
-                            failures,
-                            args,
-                            kind,
-                            ricemath_beams::SimpleTriangular<$t>,
-                            3,
-                            [0, 1],
-                            closed
-                        ),
-                        4 => beam!(
-                            row,
-                            failures,
-                            args,
-                            kind,
-                            ricemath_beams::SimpleCouple<$t>,
-                            4,
-                            [0, 1, 2],
-                            couple
-                        ),
-                        5 => beam!(
-                            row,
-                            failures,
-                            args,
-                            kind,
-                            ricemath_beams::SimpleEndMoments<$t>,
-                            5,
-                            [0, 1, 2],
-                            search
-                        ),
-                        6 => beam!(
-                            row,
-                            failures,
-                            args,
-                            kind,
-                            ricemath_beams::CantileverPoint<$t>,
-                            6,
-                            [0, 1, 2],
-                            closed
-                        ),
-                        7 => beam!(
-                            row,
-                            failures,
-                            args,
-                            kind,
-                            ricemath_beams::CantileverUniform<$t>,
-                            7,
-                            [0, 1],
-                            closed
-                        ),
-                        8 => beam!(
-                            row,
-                            failures,
-                            args,
-                            kind,
-                            ricemath_beams::CantileverEndCouple<$t>,
-                            8,
-                            [0, 1],
-                            closed
-                        ),
-                        9 => beam!(
-                            row,
-                            failures,
-                            args,
-                            kind,
-                            ricemath_beams::CantileverPartialUniform<$t>,
-                            9,
-                            [0, 1, 2, 3],
-                            closed
-                        ),
-                        10 => beam!(
-                            row,
-                            failures,
-                            args,
-                            kind,
-                            ricemath_beams::CantileverTriangular<$t>,
-                            10,
-                            [0, 1],
-                            closed
-                        ),
-                        11 => beam!(
-                            row,
-                            failures,
-                            args,
-                            kind,
-                            ricemath_beams::FixedPoint<$t>,
-                            11,
-                            [0, 1, 2],
-                            closed
-                        ),
-                        12 => beam!(
-                            row,
-                            failures,
-                            args,
-                            kind,
-                            ricemath_beams::FixedUniform<$t>,
-                            12,
-                            [0, 1],
-                            closed
-                        ),
-                        13 => beam!(
-                            row,
-                            failures,
-                            args,
-                            kind,
-                            ricemath_beams::ProppedPoint<$t>,
-                            13,
-                            [0, 1, 2],
-                            search
-                        ),
-                        14 => beam!(
-                            row,
-                            failures,
-                            args,
-                            kind,
-                            ricemath_beams::ProppedUniform<$t>,
-                            14,
-                            [0, 1],
-                            closed
-                        ),
-                        15 => beam!(
-                            row,
-                            failures,
-                            args,
-                            kind,
-                            ricemath_beams::OverhangPoint<$t>,
-                            15,
-                            [0, 1, 2],
-                            closed
-                        ),
-                        16 => beam!(
-                            row,
-                            failures,
-                            args,
-                            kind,
-                            ricemath_beams::OverhangUniform<$t>,
-                            16,
-                            [0, 1, 2],
-                            search
-                        ),
-                        _ => unreachable!(),
-                    };
+                    let error = dispatch!(row, failures, args, kind, $t;
+                        0: SimplePoint [0, 1, 2] closed;
+                        1: SimpleUniform [0, 1] closed;
+                        2: SimplePartialUniform [0, 1, 2, 3] search;
+                        3: SimpleTriangular [0, 1] closed;
+                        4: SimpleCouple [0, 1, 2] couple;
+                        5: SimpleEndMoments [0, 1, 2] search;
+                        6: CantileverPoint [0, 1, 2] closed;
+                        7: CantileverUniform [0, 1] closed;
+                        8: CantileverEndCouple [0, 1] closed;
+                        9: CantileverPartialUniform [0, 1, 2, 3] closed;
+                        10: CantileverTriangular [0, 1] closed;
+                        11: FixedPoint [0, 1, 2] closed;
+                        12: FixedUniform [0, 1] closed;
+                        13: ProppedPoint [0, 1, 2] search;
+                        14: ProppedUniform [0, 1] closed;
+                        15: OverhangPoint [0, 1, 2] closed;
+                        16: OverhangUniform [0, 1, 2] search;
+                    );
                     rows += 1;
                     errors += usize::from(error);
                     coverage[kind][what] += 1;
