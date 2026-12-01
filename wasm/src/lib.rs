@@ -249,86 +249,41 @@ mod tests {
             16 => OverhangUniform::<$t>::new(4.0, 1.0, 3.0), |b: &OverhangUniform<$t>| search_extremes(b, 2.0, 3.0, &[]);
         ); };
     }
-    // Given every supported beam, when dispatched in both precisions, then direct core bits match.
-    #[test]
-    fn core_bits_f64() {
-        precision!(f64);
-    }
-    #[test]
-    fn core_bits_f32() {
-        precision!(f32);
-    }
-    // Given a core error or bad call, when run after success, then the result clears and the record updates.
-    #[test]
-    fn errors_and_recovery() {
-        let core = SimplePoint::new(0.0, 1.0, 3.0).unwrap_err();
-        for (function, what, args, status) in [
-            (0, WHAT_NEW, vec![0.0, 1.0, 3.0], 1),
-            (27, 0, vec![], 100),
-            (17, 0, vec![], 100),
-            (0, WHAT_AT, vec![4.0; 5], 100),
-            (0, WHAT_VALUE, vec![4.0, 1.0, 3.0], 100),
-            (0, 5, vec![4.0, 1.0, 3.0], 100),
-            (0, WHAT_NEW, vec![4.0; 4], 100),
-        ] {
-            STATE.with(|s| s.borrow_mut().args = vec![4.0, 1.0, 3.0]);
-            same(&run::<f64>(0, WHAT_REACTIONS), &0);
-            STATE.with(|s| s.borrow_mut().args = args);
-            same(&run::<f64>(function, what), &status);
-            STATE.with(|s| {
-                let s = s.borrow();
-                same(&s.out.len(), &0);
-                same(&s.error.status, &status);
-                if status == 1 {
-                    same(&s.error, &error_record(&core));
-                } else {
-                    assert_ne!(s.error.reason.first(), Some(&0));
-                }
-            });
+    macro_rules! scenarios { ($($name:ident $body:block)*) => {$(#[test] fn $name() $body)*}; }
+    scenarios! {
+        // Given every supported beam, when dispatched in both precisions, then direct core bits match.
+        core_bits_f64 { precision!(f64); }
+        core_bits_f32 { precision!(f32); }
+        // Given a core error or bad call after success, when run, then results clear and the record updates.
+        errors_and_recovery {
+            let core = SimplePoint::new(0.0, 1.0, 3.0).unwrap_err();
+            for (function, what, args, status) in [
+                (0, WHAT_NEW, vec![0.0, 1.0, 3.0], 1), (27, 0, vec![], 100), (17, 0, vec![], 100),
+                (0, WHAT_AT, vec![4.0; 5], 100), (0, WHAT_VALUE, vec![4.0, 1.0, 3.0], 100),
+                (0, 5, vec![4.0, 1.0, 3.0], 100), (0, WHAT_NEW, vec![4.0; 4], 100),
+            ] {
+                STATE.with(|s| s.borrow_mut().args = vec![4.0, 1.0, 3.0]); same(&rm_beams_wasm_call(0, WHAT_REACTIONS), &0);
+                STATE.with(|s| s.borrow_mut().args = args); same(&rm_beams_wasm_call(function, what), &status);
+                STATE.with(|s| { let s = s.borrow(); same(&s.out.len(), &0); same(&s.error.status, &status);
+                    if status == 1 { same(&s.error, &error_record(&core)); } else { assert_ne!(s.error.reason.first(), Some(&0)); }
+                });
+            }
+            STATE.with(|s| s.borrow_mut().args = vec![4.0, 1.0, 3.0]); same(&rm_beams_wasm_call_f32(0, WHAT_NEW), &0);
+            STATE.with(|s| same(&s.borrow().error, &blank_error(0)));
         }
-        STATE.with(|s| s.borrow_mut().args = vec![4.0, 1.0, 3.0]);
-        same(&run::<f32>(0, WHAT_NEW), &0);
-        STATE.with(|s| same(&s.borrow().error, &blank_error(0)));
-    }
-    // Given metadata, when inspected natively, then fixture order and ABI addresses agree.
-    #[test]
-    fn metadata_and_buffers() {
-        let source = include_str!("../../tests/fixtures.rs");
-        let names: Vec<_> = source
-            .split("const FUNCTIONS")
-            .nth(1)
-            .unwrap()
-            .split('"')
-            .skip(1)
-            .step_by(2)
-            .take(27)
-            .collect();
-        same(
-            &FUNCTION_NAMES.map(|s| s.to_str().unwrap()).as_slice(),
-            &names.as_slice(),
-        );
-        same(&rm_beams_wasm_function_count(), &27);
-        same(&rm_beams_wasm_function_name(27), &0);
-        for (k, name) in (0..27).zip(FUNCTION_NAMES) {
-            same(&rm_beams_wasm_function_name(k), &address(name.as_ptr()));
+        // Given metadata, when inspected natively, then fixture order and ABI addresses agree.
+        metadata_and_buffers {
+            let source = include_str!("../../tests/fixtures.rs");
+            let names: Vec<_> = source.split("const FUNCTIONS").nth(1).unwrap().split('"').skip(1).step_by(2).take(27).collect();
+            same(&FUNCTION_NAMES.map(|s| s.to_str().unwrap()).as_slice(), &names.as_slice());
+            same(&rm_beams_wasm_function_count(), &27); same(&rm_beams_wasm_function_name(27), &0);
+            for (k, name) in (0..27).zip(FUNCTION_NAMES) { same(&rm_beams_wasm_function_name(k), &address(name.as_ptr())); }
+            same(&rm_beams_wasm_status_name(100), &address(c"bad_call".as_ptr()));
+            same(&rm_beams_wasm_status_name(0), &address(rm_beams_status_name(0)));
+            same(&rm_beams_wasm_version(), &address(rm_beams_version())); same(VERSION, env!("CARGO_PKG_VERSION"));
+            let p = args_ptr(6); assert!(!p.is_null());
+            STATE.with(|s| { same(&s.borrow().args, &vec![0.0; 6]); same(&s.borrow().args.as_ptr(), &p.cast_const()); });
+            assert!(args_ptr(16_777_217).is_null()); same(&size_of::<RmBeamsError>(), &128);
         }
-        same(
-            &rm_beams_wasm_status_name(100),
-            &address(c"bad_call".as_ptr()),
-        );
-        same(
-            &rm_beams_wasm_status_name(0),
-            &address(rm_beams_status_name(0)),
-        );
-        same(&rm_beams_wasm_version(), &address(rm_beams_version()));
-        same(VERSION, env!("CARGO_PKG_VERSION"));
-        let p = args_ptr(6);
-        assert!(!p.is_null());
-        STATE.with(|s| {
-            same(&s.borrow().args, &vec![0.0; 6]);
-            same(&s.borrow().args.as_ptr(), &p.cast_const());
-        });
-        assert!(args_ptr(16_777_217).is_null());
-        same(&size_of::<RmBeamsError>(), &128);
     }
 }

@@ -5,3 +5,4 @@ Only task files and this required worker record will change; launcher handles co
 CodeGraph has no indexed Rust source; direct reads confirmed existing AnyBeam dispatch and shared error records. WASM target and Node are installed.
 Base focused test fails because the WASM package is absent. Wrote direct-core bit tests first; implementing the six task files now.
 WASM crate builds and lockfile gained its package. First focused test run found two qualification lints; fixed those and added ABI documentation.
+Four native tests and focused clippy pass. Compact scenario macros preserve full coverage within the row line limit; release WASM build is running.
