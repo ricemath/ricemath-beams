@@ -1,3 +1,5 @@
+//! Fixture replays and route P properties for the two cantilever load cases.
+
 mod common;
 
 use ricemath_beams::cantilever::{CantileverPoint, CantileverUniform};
@@ -31,9 +33,10 @@ fn equilibrium<T: Float>(report: &common::BeamReport, point: bool) {
 fn replay_point<T: Float>(counts: [(usize, usize); 4]) {
     let r = common::replay_beam::<T, _, _>("cantilever_point", cantilever_point);
     assert_eq!(r.counts(), [counts[0], counts[1], counts[2]]);
-    let x = common::replay_extremes::<T, _, _, _>("cantilever_point", cantilever_point, |b, e, i| {
-        b.extremes(e, i)
-    });
+    let x =
+        common::replay_extremes::<T, _, _, _>("cantilever_point", cantilever_point, |b, e, i| {
+            b.extremes(e, i)
+        });
     assert_eq!((x.rows, x.errors), counts[3]);
     equilibrium::<T>(&r, true);
 }
@@ -41,9 +44,11 @@ fn replay_point<T: Float>(counts: [(usize, usize); 4]) {
 fn replay_uniform<T: Float>(counts: [(usize, usize); 4]) {
     let r = common::replay_beam::<T, _, _>("cantilever_uniform", cantilever_uniform);
     assert_eq!(r.counts(), [counts[0], counts[1], counts[2]]);
-    let x = common::replay_extremes::<T, _, _, _>("cantilever_uniform", cantilever_uniform, |b, e, i| {
-        b.extremes(e, i)
-    });
+    let x = common::replay_extremes::<T, _, _, _>(
+        "cantilever_uniform",
+        cantilever_uniform,
+        |b, e, i| b.extremes(e, i),
+    );
     assert_eq!((x.rows, x.errors), counts[3]);
     equilibrium::<T>(&r, false);
 }
@@ -93,12 +98,26 @@ fn p_load_doubling() {
     let u2 = CantileverUniform::new(8.0_f64, 0.75).unwrap();
     for (one, two) in [(&p1 as &dyn Beam<f64>, &p2 as &dyn Beam<f64>), (&u1, &u2)] {
         let (r, s) = (one.reactions().unwrap(), two.reactions().unwrap());
-        assert_eq!((s.force_a, s.force_b, s.moment_a, s.moment_b),
-            (2.0 * r.force_a, 2.0 * r.force_b, 2.0 * r.moment_a, 2.0 * r.moment_b));
+        assert_eq!(
+            (s.force_a, s.force_b, s.moment_a, s.moment_b),
+            (
+                2.0 * r.force_a,
+                2.0 * r.force_b,
+                2.0 * r.moment_a,
+                2.0 * r.moment_b
+            )
+        );
         for x in [0.0, 0.5, 2.5, 3.0, 4.5, 8.0] {
             let (r, s) = (one.at(x, 3.0, 0.5).unwrap(), two.at(x, 3.0, 0.5).unwrap());
-            assert_eq!((s.shear, s.moment, s.slope, s.deflection),
-                (2.0 * r.shear, 2.0 * r.moment, 2.0 * r.slope, 2.0 * r.deflection));
+            assert_eq!(
+                (s.shear, s.moment, s.slope, s.deflection),
+                (
+                    2.0 * r.shear,
+                    2.0 * r.moment,
+                    2.0 * r.slope,
+                    2.0 * r.deflection
+                )
+            );
         }
     }
 }
@@ -131,8 +150,14 @@ fn p_boundaries() {
 #[test]
 fn p_maxwell_betti() {
     for (a, b) in [(0.0, 8.0), (0.25, 7.5), (3.0, 4.0), (6.0, 2.0), (5.0, 5.0)] {
-        let at_b = CantileverPoint::new(8.0_f64, a, 1.0).unwrap().at(b, 3.0, 0.5).unwrap();
-        let at_a = CantileverPoint::new(8.0_f64, b, 1.0).unwrap().at(a, 3.0, 0.5).unwrap();
+        let at_b = CantileverPoint::new(8.0_f64, a, 1.0)
+            .unwrap()
+            .at(b, 3.0, 0.5)
+            .unwrap();
+        let at_a = CantileverPoint::new(8.0_f64, b, 1.0)
+            .unwrap()
+            .at(a, 3.0, 0.5)
+            .unwrap();
         let tol = 64.0 * f64::EPSILON * at_b.deflection.abs().max(at_a.deflection.abs());
         assert!((at_b.deflection - at_a.deflection).abs() <= tol);
     }
