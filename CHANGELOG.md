@@ -3,6 +3,7 @@
 ## Unreleased
 
 - C library `capi/` (static and shared library, header `capi/include/ricemath_beams.h`, every public item in f64 and f32, not published).
+- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/beams`, private, not published); every fixture row replays under Node with the bits of the native build.
 
 ## 0.1.0 (not yet published)
 
