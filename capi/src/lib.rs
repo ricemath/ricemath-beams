@@ -291,6 +291,21 @@ mod tests {
     }
     macro_rules! scenarios { ($($name:ident $body:block)*) => {$(#[test] fn $name() $body)*}; }
     scenarios! {
+        // Given boundary errors, when recorded, then fields are bounded and outputs survive a panic.
+        error_record_edges {
+        let e = Error::LengthMismatch { name: "args", expected: 4, found: 1 };
+        let r = error_record(&e); assert_eq!((r.status, r.expected, r.found), (2, 4, 1)); assert_eq!(r.reason, [0; 80]);
+        assert_eq!(AnyBeam::<f64>::new(2, &[4.0]).err(), Some(e));
+        let r = error_record(&Error::InvalidInput { name: "abcdefghijklmnopqrstuvwxyz012345", reason: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" });
+        assert_eq!(r.name[27], 0); assert_eq!(r.name[..27], b"abcdefghijklmnopqrstuvwxyz0".map(|v| v as c_char));
+        assert_eq!(r.reason[..79], [b'x' as c_char; 79]); assert_eq!(r.reason[79], 0);
+        let beam = RmBeamsBeam { kind: 1, args: [4.0, 1.0, 0.0, 0.0] }; let mut out = 42;
+        // SAFETY: beam and out are live, aligned, separate objects.
+        unsafe { assert_eq!(invoke(&beam, &mut out, |_| panic!("boundary test")), 5); }
+        assert_eq!(out, 42); assert_eq!(last(), blank(5));
+        // SAFETY: a null pointer is accepted and rejected without dereferencing it.
+        assert_eq!(unsafe { rm_beams_last_error(ptr::null_mut()) }, 4); assert_eq!(last(), named(4, "out"));
+        }
         // Given every beam kind, when called in both precisions, then the core bits are preserved.
         all_core_bits { macro_rules! precision { ($t:ty, $r:ident, $a:ident, $e:ident) => { check!($t, $r, $a, $e;
         0 => SimplePoint::<$t>::new(4.0, 1.0, 3.0), |b: &SimplePoint<$t>| b.extremes(2.0, 3.0);
