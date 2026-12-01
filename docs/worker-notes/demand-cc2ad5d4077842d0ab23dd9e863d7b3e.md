@@ -6,3 +6,4 @@ Read the task documents and wrapper API; the existing Wasm gate is present, but 
 Added the gate comparison first and confirmed its example command fails without the implementation; wrote the example and document sections.
 Example output was copied from a module run. The new step passes; changing one documented reaction from 30 to 31 fails with exit 1; restored text passes. Added gate time: 0.108 seconds (warm module, example step only). Include this mutation result and timing in the launcher commit message.
 The full gate is running. Focused checks also verify the new step skips when Node or the Rust target is unavailable and reaches GATE GREEN.
+The complete project gate exited 0 with final line GATE GREEN; 10863 Wasm fixture rows have native-equal bits. Next verify the complete gate with Node discovery hidden.
