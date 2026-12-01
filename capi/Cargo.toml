@@ -1,0 +1,17 @@
+[package]
+name = "ricemath-beams-capi"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.85"
+license = "MIT OR Apache-2.0"
+publish = false
+description = "C boundary for ricemath beam analysis"
+
+[lib]
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[dependencies]
+ricemath-beams = { path = ".." }
+
+[lints]
+workspace = true
