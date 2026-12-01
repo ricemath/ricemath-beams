@@ -472,151 +472,60 @@ mod tests {
         same(&status, &0);
         same(&usize::try_from(len).unwrap(), &want.len());
     }
+    #[rustfmt::skip]
     macro_rules! part2 {
         ($t:ty, $run:ident, $engine:ident, $lines:ident, $continuous:ident, $errors:ident) => {
             // Given the numbers 17 and 18, when called, then the bits are those of the core.
             #[test]
             fn $engine() {
-                let check = |function: u32, what: u32, args: &[f64], want: &[$t]| {
-                    check_bits($run, function, what, args, want);
-                };
-                let loads: [Load<$t>; 3] = [
-                    Load::Point { a: 2.0, p: 10.0 },
-                    Load::Couple { a: 3.0, m: 4.0 },
-                    Load::Distributed {
-                        a1: 1.0,
-                        a2: 5.0,
-                        w1: 2.0,
-                        w2: 3.0,
-                    },
-                ];
+                let loads: [Load<$t>; 3] = [Load::Point { a: 2.0, p: 10.0 }, Load::Couple { a: 3.0, m: 4.0 },
+                    Load::Distributed { a1: 1.0, a2: 5.0, w1: 2.0, w2: 3.0 }];
                 let engine = |function: u32, head: &[f64], b: LoadedBeam<'_, $t>| {
-                    let args = |extra: &[f64]| [head, &LOADS, extra].concat();
-                    check(function, WHAT_NEW, &args(&[]), &[]);
+                    let check = |what: u32, extra: &[f64], want: &[$t]| {
+                        check_bits($run, function, what, &[head, &LOADS, extra].concat(), want);
+                    };
+                    check(WHAT_NEW, &[], &[]);
                     let r = b.reactions().unwrap();
-                    check(
-                        function,
-                        WHAT_REACTIONS,
-                        &args(&[]),
-                        &[r.force_a, r.force_b, r.moment_a, r.moment_b],
-                    );
+                    check(WHAT_REACTIONS, &[], &[r.force_a, r.force_b, r.moment_a, r.moment_b]);
                     let a = b.at(2.5, 2.0, 3.0).unwrap();
-                    check(
-                        function,
-                        WHAT_AT,
-                        &args(&[2.5, 2.0, 3.0]),
-                        &[a.shear, a.moment, a.slope, a.deflection],
-                    );
+                    check(WHAT_AT, &[2.5, 2.0, 3.0], &[a.shear, a.moment, a.slope, a.deflection]);
                     let e = search_extremes(&b, 2.0, 3.0, &[3.0]).unwrap();
-                    check(
-                        function,
-                        WHAT_EXTREMES,
-                        &args(&[2.0, 3.0]),
-                        &[
-                            e.moment.value,
-                            e.moment.x,
-                            e.deflection.value,
-                            e.deflection.x,
-                        ],
-                    );
+                    check(WHAT_EXTREMES, &[2.0, 3.0], &[e.moment.value, e.moment.x, e.deflection.value, e.deflection.x]);
                 };
                 engine(17, &[], LoadedBeam::simple(6.0, &loads).unwrap());
-                engine(
-                    18,
-                    &[2.0],
-                    LoadedBeam::new(6.0, Supports::FixedFixed, &loads).unwrap(),
-                );
+                engine(18, &[2.0], LoadedBeam::new(6.0, Supports::FixedFixed, &loads).unwrap());
             }
             // Given the numbers 19 to 24, when called, then the bits are those of the core.
             #[test]
             fn $lines() {
-                let check = |function: u32, what: u32, args: &[f64], want: &[$t]| {
-                    check_bits($run, function, what, args, want);
-                };
-                check(
-                    19,
-                    WHAT_VALUE,
-                    &[10.0, 2.5],
-                    &[influence_reaction_a(10.0, 2.5).unwrap()],
-                );
-                check(
-                    20,
-                    WHAT_VALUE,
-                    &[10.0, 2.5],
-                    &[influence_reaction_b(10.0, 2.5).unwrap()],
-                );
-                check(
-                    21,
-                    WHAT_VALUE,
-                    &[10.0, 2.5, 4.0],
-                    &[influence_shear(10.0, 2.5, 4.0).unwrap()],
-                );
-                check(
-                    22,
-                    WHAT_VALUE,
-                    &[10.0, 2.5, 4.0],
-                    &[influence_moment(10.0, 2.5, 4.0).unwrap()],
-                );
+                let check = |function: u32, args: &[f64], want: &[$t]| check_bits($run, function, WHAT_VALUE, args, want);
+                check(19, &[10.0, 2.5], &[influence_reaction_a(10.0, 2.5).unwrap()]);
+                check(20, &[10.0, 2.5], &[influence_reaction_b(10.0, 2.5).unwrap()]);
+                check(21, &[10.0, 2.5, 4.0], &[influence_shear(10.0, 2.5, 4.0).unwrap()]);
+                check(22, &[10.0, 2.5, 4.0], &[influence_moment(10.0, 2.5, 4.0).unwrap()]);
                 let (axles, spacings): ([$t; 3], [$t; 2]) = ([8.0, 32.0, 32.0], [14.0, 14.0]);
                 let m = moving_max_moment_at(10.0, 2.5, &axles, &spacings).unwrap();
-                check(
-                    23,
-                    WHAT_VALUE,
-                    &[10.0, 2.5, 3.0, 2.0, 8.0, 32.0, 32.0, 14.0, 14.0],
-                    &[m.value, m.section, m.front],
-                );
+                check(23, &[10.0, 2.5, 3.0, 2.0, 8.0, 32.0, 32.0, 14.0, 14.0], &[m.value, m.section, m.front]);
                 let m = moving_max_moment(10.0, &axles, &spacings).unwrap();
-                check(
-                    24,
-                    WHAT_VALUE,
-                    &[10.0, 3.0, 2.0, 8.0, 32.0, 32.0, 14.0, 14.0],
-                    &[m.value, m.section, m.front],
-                );
+                check(24, &[10.0, 3.0, 2.0, 8.0, 32.0, 32.0, 14.0, 14.0], &[m.value, m.section, m.front]);
             }
             // Given the numbers 25 and 26, when called, then the bits are those of the core.
             #[test]
             fn $continuous() {
-                let check = |function: u32, what: u32, args: &[f64], want: &[$t]| {
-                    check_bits($run, function, what, args, want);
-                };
-                let spans: [SpanLoad<$t>; 2] = [
-                    SpanLoad {
-                        length: 4.0,
-                        w: 3.0,
-                        p: 0.0,
-                        a: 0.0,
-                    },
-                    SpanLoad {
-                        length: 4.0,
-                        w: 3.0,
-                        p: 2.0,
-                        a: 1.0,
-                    },
-                ];
-                let ends: Vec<$t> = continuous_span_ends(&spans)
-                    .unwrap()
-                    .iter()
-                    .flat_map(|v| [v.moment_left, v.moment_right, v.shear_left, v.shear_right])
-                    .collect();
+                let spans: [SpanLoad<$t>; 2] = [SpanLoad { length: 4.0, w: 3.0, p: 0.0, a: 0.0 },
+                    SpanLoad { length: 4.0, w: 3.0, p: 2.0, a: 1.0 }];
+                let ends: Vec<$t> = continuous_span_ends(&spans).unwrap().iter()
+                    .flat_map(|v| [v.moment_left, v.moment_right, v.shear_left, v.shear_right]).collect();
                 same(&ends.len(), &8);
-                check(25, WHAT_VALUE, &SPANS, &ends);
+                check_bits($run, 25, WHAT_VALUE, &SPANS, &ends);
                 let r = continuous_at(&spans, 1, 1.5, 2.0, 3.0).unwrap();
-                check(
-                    26,
-                    WHAT_VALUE,
-                    &[&SPANS[..], &[1.0, 1.5, 2.0, 3.0]].concat(),
-                    &[r.shear, r.moment, r.slope, r.deflection],
-                );
+                let args = [&SPANS[..], &[1.0, 1.5, 2.0, 3.0]].concat();
+                check_bits($run, 26, WHAT_VALUE, &args, &[r.shear, r.moment, r.slope, r.deflection]);
             }
             // Given a bad input, when called, then the status and the record say why.
             #[test]
             fn $errors() {
-                let (status, len, record) = exported(
-                    $run,
-                    24,
-                    WHAT_VALUE,
-                    &[10.0, 3.0, 1.0, 8.0, 32.0, 32.0, 14.0],
-                );
+                let (status, len, record) = exported($run, 24, WHAT_VALUE, &[10.0, 3.0, 1.0, 8.0, 32.0, 32.0, 14.0]);
                 same(&(status, len, record.expected, record.found), &(2, 0, 2, 1));
                 same(name(&record).as_slice(), b"spacings".as_slice());
                 let mut code = [&[4.0][..], &LOADS].concat();
