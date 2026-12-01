@@ -1,3 +1,5 @@
+//! Overhang fixture replay (O) and equilibrium, derivatives, scaling and boundaries (P).
+
 mod common;
 use ricemath_beams::overhang::{OverhangPoint, OverhangUniform};
 use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};
@@ -11,43 +13,53 @@ fn overhang_uniform<T: Float>(c: &[T]) -> Result<OverhangUniform<T>, Error> {
 }
 
 // Given fixture rows, when replayed, then all counts, oracle checks and equilibrium hold.
-fn replay<T: Float>(at_rows: usize) {
-    let p = common::replay_beam::<T, _, _>("overhang_point", overhang_point);
-    let u = common::replay_beam::<T, _, _>("overhang_uniform", overhang_uniform);
-    for r in [&p, &u] {
-        assert_eq!(r.counts(), [(10, 10), (16, 0), (at_rows, 9)]);
-    }
-    let x = common::replay_extremes::<T, _, _, _>("overhang_point", overhang_point, |b, e, i| {
-        b.extremes(e, i)
-    });
-    assert_eq!((x.rows, x.errors), (18, 2));
+fn replay<T: Float>(at_rows: usize, point: bool) {
+    let r = if point {
+        let x =
+            common::replay_extremes::<T, _, _, _>("overhang_point", overhang_point, |b, e, i| {
+                b.extremes(e, i)
+            });
+        assert_eq!((x.rows, x.errors), (18, 2));
+        common::replay_beam::<T, _, _>("overhang_point", overhang_point)
+    } else {
+        common::replay_beam::<T, _, _>("overhang_uniform", overhang_uniform)
+    };
+    assert_eq!(r.counts(), [(10, 10), (16, 0), (at_rows, 9)]);
     let eps = T::EPSILON.to_f64();
-    for (r, point) in [(&p, true), (&u, false)] {
-        for (row, y) in &r.reactions.values {
-            let (span, c, load) = (row.ctor[0], row.ctor[1], row.ctor[2]);
-            let total = if point { load } else { load * (span + c) };
-            assert!(
-                (y[0] + y[1] - total).abs() <= 16.0 * eps * (y[0].abs() + y[1].abs() + total.abs())
-            );
-            let a = y[0] * span;
-            let b = if point {
-                -load * c
-            } else {
-                total * (span - c) / 2.0
-            };
-            assert!((a - b).abs() <= 16.0 * eps * (a.abs() + b.abs()), "{row:?}");
-        }
+    for (row, y) in &r.reactions.values {
+        let (span, c, load) = (row.ctor[0], row.ctor[1], row.ctor[2]);
+        let total = if point { load } else { load * (span + c) };
+        assert!(
+            (y[0] + y[1] - total).abs() <= 16.0 * eps * (y[0].abs() + y[1].abs() + total.abs())
+        );
+        let a = y[0] * span;
+        let b = if point {
+            -load * c
+        } else {
+            total * (span - c) / 2.0
+        };
+        assert!((a - b).abs() <= 16.0 * eps * (a.abs() + b.abs()), "{row:?}");
     }
 }
 
 #[test]
-fn replay_f64() {
-    replay::<f64>(222);
+fn overhang_point_f64() {
+    replay::<f64>(222, true);
 }
 
 #[test]
-fn replay_f32() {
-    replay::<f32>(219);
+fn overhang_point_f32() {
+    replay::<f32>(219, true);
+}
+
+#[test]
+fn overhang_uniform_f64() {
+    replay::<f64>(222, false);
+}
+
+#[test]
+fn overhang_uniform_f32() {
+    replay::<f32>(219, false);
 }
 
 // Given either load case, when the load doubles, then every reaction and response doubles.
