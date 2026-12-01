@@ -360,7 +360,9 @@ def extreme_row(case, sol, ctor, e, i, at_mp, term_scale):
         if term_scale is None:
             o, sc, dx = cond_scale(at_mp, vals, want_d=len(mc))
         else:
-            o, sc, dx = term_scale(vals)
+            o, sc = term_scale(vals)
+            _, _, dx = cond_scale(lambda v: at_mp(mc + [v[0], mpf(e), mpf(i)]),
+                                  [best[1]], want_d=0)
         if abs(o[field] - best[0]) > mpf(10) ** -40 * sc[field] and not (sc[field] == 0 and o[field] == best[0]):
             # at a couple the left value can be the largest one: the closed form gives the right value
             if best[2] != "left":
@@ -460,16 +462,10 @@ def engine_rows(kind, rows, stats, density=1):
                                 [length, x, e, i], kind)
                     rows.value(name, "at", ctor, [x, e, i], o, sc, y)
 
-                def term_scale(vals, sup=sup, length=length, loads=loads):
-                    x, me, mi = vals[-3], vals[-2], vals[-1]
-                    o, sc = fm.engine_at_scale(sup, mpf(length), loads, x, me, mi)
-                    _, _, dx = cond_scale(
-                        lambda v: fm.engine_at(fm.MP, sup, mpf(length),
-                                               fm.typed(loads, mpf(length)), *v),
-                        [x, me, mi], want_d=0)
-                    return o, sc, dx
-
-                ex = extreme_row(fm.ENGINE, sol, [length], e, i, None, term_scale)
+                ex = extreme_row(
+                    fm.ENGINE, sol, [length], e, i,
+                    lambda v: fm.engine_at(fm.MP, sup, v[0], fm.typed(loads, v[0]), *v[1:]),
+                    lambda v: fm.engine_at_scale(sup, v[0], loads, *v[1:]))
                 if ex is None:
                     rows.mixed += 1
                 elif rows.value(name, "extremes", ctor, [e, i], ex[0], ex[1], None):
