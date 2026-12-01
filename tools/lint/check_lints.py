@@ -77,7 +77,7 @@ CONFIGS = {
     ),
 }
 ROOT = Path(__file__).resolve().parents[2]
-SKIP = {"target", ".git", "node_modules", ".codegraph"}
+SKIP = {"target", ".git", "node_modules", ".codegraph", ".aws", ".codex", ".agents"}
 EXPECT = re.compile(r"\bexpect\s*\((.*?)\)", re.DOTALL)
 ATTRIBUTE = re.compile(r"#!?\s*\[(.*?)]", re.DOTALL)
 MARKER = re.compile(r"\b(?:NOLINTNEXTLINE|NOLINT)\b|cppcheck-suppress|//\s*nolint:")
