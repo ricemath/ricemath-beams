@@ -125,15 +125,28 @@ pub fn continuous_span_ends<T: Float, const N: usize>(
 /// Adds the simple-span uniform, point-force and end-moment responses, in that order,
 /// using the three-moment solution for the end moments (`E I * deflection'' = moment`).
 ///
-/// # Errors
-/// Returns [`Error::InvalidInput`] for invalid spans, then an invalid span index,
-/// then invalid `x`, `e`, or `i`, in that order; [`Error::NoValue`] for nonfinite results.
+/// # Usage
+/// For the state at one position; for the support values only use [`continuous_span_ends`].
+/// `span` is a zero-based index below `N`; `x` is from the left support of that span
+/// (`0 <= x <= length`), not from the end of the beam. `e > 0` and `i > 0`, in the units of the
+/// loads and lengths. Spans are as in [`continuous_span_ends`]. Each call solves all spans.
 ///
+/// # Errors
+/// [`Error::InvalidInput`], checked in this order: `spans` (as [`continuous_span_ends`]);
+/// `span >= N`; `x` outside the span; `e` or `i` not finite or not above 0.
+/// [`Error::NoValue`]: a result is not finite.
+///
+/// # Examples
 /// ```
-/// use ricemath_beams::{SpanLoad, continuous::continuous_at};
+/// use ricemath_beams::{SpanLoad, continuous_at};
 /// let spans = [SpanLoad { length: 4.0_f64, w: 3.0, p: 0.0, a: 0.0 }; 2];
-/// assert_eq!(continuous_at(&spans, 0, 4.0, 1.0, 1.0).unwrap().moment, -6.0);
+/// assert_eq!(continuous_at(&spans, 0, 4.0, 1.0, 1.0)?.moment, -6.0);
+/// # Ok::<(), ricemath_beams::Error>(())
 /// ```
+///
+/// # See also
+/// - [`continuous_span_ends`]: end moments and shears of all spans.
+/// - [`SimpleUniform`](crate::SimpleUniform): a single span without continuity.
 pub fn continuous_at<T: Float, const N: usize>(
     spans: &[SpanLoad<T>; N],
     span: usize,

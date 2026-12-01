@@ -67,17 +67,28 @@ fn checked<T: Float>(m: MovingMoment<T>) -> Result<MovingMoment<T>, Error> {
 /// positive spacing between each pair. Candidates put each axle at the section;
 /// equal moments keep the smaller front position.
 ///
+/// # Usage
+/// For one chosen section; for the largest over the whole span use [`moving_max_moment`].
+/// `span > 0`, `0 <= section <= span`; `axles[0]` is the front axle, loads are forces at least
+/// 0; `spacings` are lengths above 0 between neighbours, one fewer than the axles. Do not give
+/// spacings as positions from the front axle.
+///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid span, section, axle or spacing,
-/// [`Error::LengthMismatch`] for the spacing count, or [`Error::NoValue`] for
+/// Returns [`Error::InvalidInput`] for an invalid span, section, axle (also an empty train) or
+/// spacing, [`Error::LengthMismatch`] for the spacing count, or [`Error::NoValue`] for
 /// a nonfinite result. Inputs are checked in argument order.
 ///
+/// # Examples
 /// ```
-/// use ricemath_beams::moving::moving_max_moment_at;
+/// use ricemath_beams::moving_max_moment_at;
 /// let m = moving_max_moment_at(30.0, 15.0, &[10.0], &[])?;
 /// assert_eq!((m.value, m.section, m.front), (75.0, 15.0, 15.0));
 /// # Ok::<(), ricemath_beams::Error>(())
 /// ```
+///
+/// # See also
+/// - [`moving_max_moment`]: absolute largest moment of the span.
+/// - [`influence_moment`](crate::influence_moment): one unit force at a given position.
 #[expect(
     clippy::missing_panics_doc,
     clippy::unwrap_used,
