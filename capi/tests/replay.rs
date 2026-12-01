@@ -177,76 +177,77 @@ macro_rules! precision {
             }
 
             fn replay_extremes<B: Beam<$t>>(
-                row: &Row<$t>, core: Result<B, Error>,
+                row: &Row<$t>,
+                core: Result<B, Error>,
                 peak: impl FnOnce(&B, $t, $t) -> Result<Extremes<$t>, Error>,
                 failures: &mut Vec<String>,
             ) -> bool {
                 let raw = &row.raw;
                 let call = row.call;
 
-                        let positions = [raw.args[1]];
-                        let couples = if raw.kind == 4 { &positions[..] } else { &[] };
-                        let want_search = core
-                            .as_ref()
-                            .map_err(|e| *e)
-                            .and_then(|b| search_extremes(b, call[0], call[1], couples))
-                            .map(extreme_fields);
-                        let want = core
-                            .and_then(|b| peak(&b, call[0], call[1]))
-                            .map(extreme_fields);
-                        let mut out = RmBeamsExtremes {
-                            moment_value: 1.0,
-                            moment_x: 2.0,
-                            deflection_value: 3.0,
-                            deflection_x: 4.0,
-                        };
-                        // SAFETY: raw and out are separate, aligned live records of the correct precision.
-                        let status = unsafe { $extremes(raw, call[0], call[1], &raw mut out) };
-                        let error = compare(
-                            want,
-                            status,
-                            [
-                                out.moment_value,
-                                out.moment_x,
-                                out.deflection_value,
-                                out.deflection_x,
-                            ],
-                            row,
-                            "extremes",
-                            failures,
-                        );
-                        out = RmBeamsExtremes {
-                            moment_value: 1.0,
-                            moment_x: 2.0,
-                            deflection_value: 3.0,
-                            deflection_x: 4.0,
-                        };
-                        // SAFETY: couples is live for its length; raw and out are valid and separate.
-                        let status = unsafe {
-                            $search(
-                                raw,
-                                call[0],
-                                call[1],
-                                couples.as_ptr(),
-                                couples.len(),
-                                &raw mut out,
-                            )
-                        };
-                        compare(
-                            want_search,
-                            status,
-                            [
-                                out.moment_value,
-                                out.moment_x,
-                                out.deflection_value,
-                                out.deflection_x,
-                            ],
-                            row,
-                            "search_extremes",
-                            failures,
-                        );
-                        error
-                                }
+                let positions = [raw.args[1]];
+                let couples = if raw.kind == 4 { &positions[..] } else { &[] };
+                let want_search = core
+                    .as_ref()
+                    .map_err(|e| *e)
+                    .and_then(|b| search_extremes(b, call[0], call[1], couples))
+                    .map(extreme_fields);
+                let want = core
+                    .and_then(|b| peak(&b, call[0], call[1]))
+                    .map(extreme_fields);
+                let mut out = RmBeamsExtremes {
+                    moment_value: 1.0,
+                    moment_x: 2.0,
+                    deflection_value: 3.0,
+                    deflection_x: 4.0,
+                };
+                // SAFETY: raw and out are separate, aligned live records of the correct precision.
+                let status = unsafe { $extremes(raw, call[0], call[1], &raw mut out) };
+                let error = compare(
+                    want,
+                    status,
+                    [
+                        out.moment_value,
+                        out.moment_x,
+                        out.deflection_value,
+                        out.deflection_x,
+                    ],
+                    row,
+                    "extremes",
+                    failures,
+                );
+                out = RmBeamsExtremes {
+                    moment_value: 1.0,
+                    moment_x: 2.0,
+                    deflection_value: 3.0,
+                    deflection_x: 4.0,
+                };
+                // SAFETY: couples is live for its length; raw and out are valid and separate.
+                let status = unsafe {
+                    $search(
+                        raw,
+                        call[0],
+                        call[1],
+                        couples.as_ptr(),
+                        couples.len(),
+                        &raw mut out,
+                    )
+                };
+                compare(
+                    want_search,
+                    status,
+                    [
+                        out.moment_value,
+                        out.moment_x,
+                        out.deflection_value,
+                        out.deflection_x,
+                    ],
+                    row,
+                    "search_extremes",
+                    failures,
+                );
+                error
+            }
 
             #[test]
             fn every_beam_fixture_matches_core_bits_and_errors() {
@@ -278,7 +279,9 @@ macro_rules! precision {
                             let values = numbers(call).unwrap();
                             let mut call = [0.0; 3];
                             assert!(values.len() <= call.len());
-                            for (dst, v) in call.iter_mut().zip(values) { *dst = v; }
+                            for (dst, v) in call.iter_mut().zip(values) {
+                                *dst = v;
+                            }
                             call
                         },
                     };
