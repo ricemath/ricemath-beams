@@ -379,8 +379,8 @@ mod tests {
         // Given metadata and ABI records, when inspected, then names, sizes and offsets match.
         metadata_and_layout { for (status, name) in (0..).zip([ "ok", "invalid_input", "length_mismatch", "no_value", "null_pointer", "panic", "unknown_error", ])
         { assert_eq!(text(rm_beams_status_name(status)), name); } assert_eq!(text(rm_beams_status_name(99)), "unknown");
-        let source = include_str!("../../tests/fixtures.rs"); for (k, name) in source .split("const FUNCTIONS") .nth(1) .unwrap() .split('"') .skip(1)
-        .step_by(2) .take(17) .enumerate() { assert_eq!(text(rm_beams_kind_name(k as u32)), name); } assert!(rm_beams_kind_name(17).is_null());
+        let source = include_str!("../../tests/fixtures.rs"); for (kind, name) in (0..17).zip(source .split("const FUNCTIONS") .nth(1) .unwrap() .split('"') .skip(1)
+        .step_by(2)) { assert_eq!(text(rm_beams_kind_name(kind)), name); } assert!(rm_beams_kind_name(17).is_null());
         assert_eq!(text(rm_beams_version()), ricemath_beams::VERSION); assert_eq!(size_of::<RmBeamsError>(), 128); assert_eq!( [
         offset_of!(RmBeamsError, expected), offset_of!(RmBeamsError, found), offset_of!(RmBeamsError, status), offset_of!(RmBeamsError, name),
         offset_of!(RmBeamsError, reason) ], [0, 8, 16, 20, 48] ); assert_eq!( ( size_of::<RmBeamsBeam<f64>>(), offset_of!(RmBeamsBeam<f64>, args) ), (40, 8)
