@@ -2,17 +2,40 @@
 //! A Rust panic is a trap (`WebAssembly.RuntimeError`); the module allocates its lists.
 use core::{cell::RefCell, ffi::CStr};
 use ricemath_beams::{Beam, Error, Float};
-use ricemath_beams_capi::{AnyBeam, KIND_ARGS, RmBeamsError, error_record, error_status, rm_beams_status_name, rm_beams_version};
+use ricemath_beams_capi::{
+    AnyBeam, KIND_ARGS, RmBeamsError, error_record, error_status, rm_beams_status_name,
+    rm_beams_version,
+};
 
 /// Fixture function names, indexed by their stable function number.
 pub const FUNCTION_NAMES: [&CStr; 27] = [
-    c"simple_point", c"simple_uniform", c"simple_partial_uniform", c"simple_triangular",
-    c"simple_couple", c"simple_end_moments", c"cantilever_point", c"cantilever_uniform",
-    c"cantilever_end_couple", c"cantilever_partial_uniform", c"cantilever_triangular",
-    c"fixed_point", c"fixed_uniform", c"propped_point", c"propped_uniform", c"overhang_point",
-    c"overhang_uniform", c"loaded_beam", c"loaded_beam_supports", c"influence_reaction_a",
-    c"influence_reaction_b", c"influence_shear", c"influence_moment", c"moving_max_moment_at",
-    c"moving_max_moment", c"continuous_span_ends", c"continuous_at",
+    c"simple_point",
+    c"simple_uniform",
+    c"simple_partial_uniform",
+    c"simple_triangular",
+    c"simple_couple",
+    c"simple_end_moments",
+    c"cantilever_point",
+    c"cantilever_uniform",
+    c"cantilever_end_couple",
+    c"cantilever_partial_uniform",
+    c"cantilever_triangular",
+    c"fixed_point",
+    c"fixed_uniform",
+    c"propped_point",
+    c"propped_uniform",
+    c"overhang_point",
+    c"overhang_uniform",
+    c"loaded_beam",
+    c"loaded_beam_supports",
+    c"influence_reaction_a",
+    c"influence_reaction_b",
+    c"influence_shear",
+    c"influence_moment",
+    c"moving_max_moment_at",
+    c"moving_max_moment",
+    c"continuous_span_ends",
+    c"continuous_at",
 ];
 /// Construct and validate a beam, returning no values.
 pub const WHAT_NEW: u32 = 0;
@@ -35,57 +58,118 @@ pub enum Fault {
     /// Checked core error.
     Core(Error),
 }
-impl From<Error> for Fault { fn from(e: Error) -> Self { Self::Core(e) } }
+impl From<Error> for Fault {
+    fn from(e: Error) -> Self {
+        Self::Core(e)
+    }
+}
 /// Dispatch fixture arguments through the existing checked beam types.
 /// # Errors
 /// Returns a protocol fault or the error reported by the core calculation.
-pub fn call<T: Float>(function: u32, what: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+pub fn call<T: Float>(
+    function: u32,
+    what: u32,
+    args: &[f64],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
     out.clear();
-    let count = *KIND_ARGS.get(function as usize).ok_or(Fault::BadCall("unsupported function"))?;
-    let extra = match what { WHAT_NEW | WHAT_REACTIONS => 0, WHAT_AT => 3, WHAT_EXTREMES => 2,
-        _ => return Err(Fault::BadCall("unsupported operation")), };
-    if args.len() != count + extra { return Err(Fault::BadCall("wrong argument count")); }
+    let count = *KIND_ARGS
+        .get(function as usize)
+        .ok_or(Fault::BadCall("unsupported function"))?;
+    let extra = match what {
+        WHAT_NEW | WHAT_REACTIONS => 0,
+        WHAT_AT => 3,
+        WHAT_EXTREMES => 2,
+        _ => return Err(Fault::BadCall("unsupported operation")),
+    };
+    if args.len() != count + extra {
+        return Err(Fault::BadCall("wrong argument count"));
+    }
     let values: Vec<T> = args.iter().copied().map(T::from_f64).collect();
     let (ctor, rest) = values.split_at(count);
     let beam = AnyBeam::new(function, ctor)?;
     let result = match (what, rest) {
         (WHAT_NEW, []) => return Ok(()),
-        (WHAT_REACTIONS, []) => { let r = beam.reactions()?; [r.force_a, r.force_b, r.moment_a, r.moment_b] }
-        (WHAT_AT, &[x, e, i]) => { let r = beam.at(x, e, i)?; [r.shear, r.moment, r.slope, r.deflection] }
-        (WHAT_EXTREMES, &[e, i]) => { let r = beam.extremes(e, i)?; [r.moment.value, r.moment.x, r.deflection.value, r.deflection.x] }
+        (WHAT_REACTIONS, []) => {
+            let r = beam.reactions()?;
+            [r.force_a, r.force_b, r.moment_a, r.moment_b]
+        }
+        (WHAT_AT, &[x, e, i]) => {
+            let r = beam.at(x, e, i)?;
+            [r.shear, r.moment, r.slope, r.deflection]
+        }
+        (WHAT_EXTREMES, &[e, i]) => {
+            let r = beam.extremes(e, i)?;
+            [
+                r.moment.value,
+                r.moment.x,
+                r.deflection.value,
+                r.deflection.x,
+            ]
+        }
         _ => return Err(Fault::BadCall("unsupported operation")),
     };
     out.extend(result.map(T::to_f64));
     Ok(())
 }
 const fn blank_error(status: i32) -> RmBeamsError {
-    RmBeamsError { expected: 0, found: 0, status, name: [0; 28], reason: [0; 80] }
+    RmBeamsError {
+        expected: 0,
+        found: 0,
+        status,
+        name: [0; 28],
+        reason: [0; 80],
+    }
 }
-struct State { args: Vec<f64>, out: Vec<f64>, error: RmBeamsError }
+struct State {
+    args: Vec<f64>,
+    out: Vec<f64>,
+    error: RmBeamsError,
+}
 std::thread_local! {
     static STATE: RefCell<State> = const { RefCell::new(State { args: Vec::new(), out: Vec::new(), error: blank_error(0) }) };
 }
 fn args_ptr(count: u32) -> *mut f64 {
-    if count > 16_777_216 { return core::ptr::null_mut(); }
-    STATE.with(|s| { let mut s = s.borrow_mut(); s.args.clear(); s.args.resize(count as usize, 0.0); s.args.as_mut_ptr() })
+    if count > 16_777_216 {
+        return core::ptr::null_mut();
+    }
+    STATE.with(|s| {
+        let mut s = s.borrow_mut();
+        s.args.clear();
+        s.args.resize(count as usize, 0.0);
+        s.args.as_mut_ptr()
+    })
 }
 fn run<T: Float>(function: u32, what: u32) -> i32 {
     STATE.with(|s| {
         let State { args, out, error } = &mut *s.borrow_mut();
         *error = match call::<T>(function, what, args, out) {
             Ok(()) => blank_error(0),
-            Err(Fault::Core(e)) => { out.clear(); let record = error_record(&e); debug_assert_eq!(record.status, error_status(&e)); record }
+            Err(Fault::Core(e)) => {
+                out.clear();
+                let record = error_record(&e);
+                debug_assert_eq!(record.status, error_status(&e));
+                record
+            }
             Err(Fault::BadCall(reason)) => {
-                out.clear(); let mut record = blank_error(RM_BEAMS_WASM_BAD_CALL);
-                for (dst, src) in record.reason.iter_mut().take(79).zip(reason.bytes()) { *dst = core::ffi::c_char::from_ne_bytes([src]); }
+                out.clear();
+                let mut record = blank_error(RM_BEAMS_WASM_BAD_CALL);
+                for (dst, src) in record.reason.iter_mut().take(79).zip(reason.bytes()) {
+                    *dst = core::ffi::c_char::from_ne_bytes([src]);
+                }
                 record
             }
         };
         error.status
     })
 }
-#[expect(clippy::cast_possible_truncation, reason = "WASM32 addresses fit in u32; native tests compare the same address conversion")]
-fn address<T>(ptr: *const T) -> u32 { ptr as usize as u32 }
+#[expect(
+    clippy::cast_possible_truncation,
+    reason = "WASM32 addresses fit in u32; native tests compare the same address conversion"
+)]
+fn address<T>(ptr: *const T) -> u32 {
+    ptr as usize as u32
+}
 macro_rules! exports {
     ($($(#[$doc:meta])* fn $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty $body:block)*) => {$(
         $(#[$doc])*
@@ -120,8 +204,12 @@ exports! {
 mod tests {
     use super::*;
     use ricemath_beams::*;
-    fn same<A: core::fmt::Debug + PartialEq + ?Sized>(got: &A, want: &A) { assert_eq!(got, want); }
-    fn bits(values: &[f64]) -> Vec<u64> { values.iter().map(|v| v.to_bits()).collect() }
+    fn same<A: core::fmt::Debug + PartialEq + ?Sized>(got: &A, want: &A) {
+        assert_eq!(got, want);
+    }
+    fn bits(values: &[f64]) -> Vec<u64> {
+        values.iter().map(|v| v.to_bits()).collect()
+    }
     macro_rules! check {
         ($t:ty; $($k:literal => $b:expr, $ext:expr;)*) => {$(
             let b = $b.unwrap();
@@ -162,23 +250,40 @@ mod tests {
         ); };
     }
     // Given every supported beam, when dispatched in both precisions, then direct core bits match.
-    #[test] fn core_bits_f64() { precision!(f64); }
-    #[test] fn core_bits_f32() { precision!(f32); }
+    #[test]
+    fn core_bits_f64() {
+        precision!(f64);
+    }
+    #[test]
+    fn core_bits_f32() {
+        precision!(f32);
+    }
     // Given a core error or bad call, when run after success, then the result clears and the record updates.
-    #[test] fn errors_and_recovery() {
+    #[test]
+    fn errors_and_recovery() {
         let core = SimplePoint::new(0.0, 1.0, 3.0).unwrap_err();
         for (function, what, args, status) in [
-            (0, WHAT_NEW, vec![0.0, 1.0, 3.0], 1), (27, 0, vec![], 100), (17, 0, vec![], 100),
-            (0, WHAT_AT, vec![4.0; 5], 100), (0, WHAT_VALUE, vec![4.0, 1.0, 3.0], 100),
-            (0, 5, vec![4.0, 1.0, 3.0], 100), (0, WHAT_NEW, vec![4.0; 4], 100),
+            (0, WHAT_NEW, vec![0.0, 1.0, 3.0], 1),
+            (27, 0, vec![], 100),
+            (17, 0, vec![], 100),
+            (0, WHAT_AT, vec![4.0; 5], 100),
+            (0, WHAT_VALUE, vec![4.0, 1.0, 3.0], 100),
+            (0, 5, vec![4.0, 1.0, 3.0], 100),
+            (0, WHAT_NEW, vec![4.0; 4], 100),
         ] {
             STATE.with(|s| s.borrow_mut().args = vec![4.0, 1.0, 3.0]);
             same(&run::<f64>(0, WHAT_REACTIONS), &0);
             STATE.with(|s| s.borrow_mut().args = args);
             same(&run::<f64>(function, what), &status);
-            STATE.with(|s| { let s = s.borrow(); same(&s.out.len(), &0); same(&s.error.status, &status);
-                if status == 1 { same(&s.error, &error_record(&core)); }
-                else { assert_ne!(s.error.reason.first(), Some(&0)); }
+            STATE.with(|s| {
+                let s = s.borrow();
+                same(&s.out.len(), &0);
+                same(&s.error.status, &status);
+                if status == 1 {
+                    same(&s.error, &error_record(&core));
+                } else {
+                    assert_ne!(s.error.reason.first(), Some(&0));
+                }
             });
         }
         STATE.with(|s| s.borrow_mut().args = vec![4.0, 1.0, 3.0]);
@@ -186,19 +291,44 @@ mod tests {
         STATE.with(|s| same(&s.borrow().error, &blank_error(0)));
     }
     // Given metadata, when inspected natively, then fixture order and ABI addresses agree.
-    #[test] fn metadata_and_buffers() {
+    #[test]
+    fn metadata_and_buffers() {
         let source = include_str!("../../tests/fixtures.rs");
-        let names: Vec<_> = source.split("const FUNCTIONS").nth(1).unwrap().split('"').skip(1).step_by(2).take(27).collect();
-        same(&FUNCTION_NAMES.map(|s| s.to_str().unwrap()).as_slice(), &names.as_slice());
-        same(&rm_beams_wasm_function_count(), &27); same(&rm_beams_wasm_function_name(27), &0);
-        for (k, name) in (0..27).zip(FUNCTION_NAMES) { same(&rm_beams_wasm_function_name(k), &address(name.as_ptr())); }
-        same(&rm_beams_wasm_status_name(100), &address(c"bad_call".as_ptr()));
-        same(&rm_beams_wasm_status_name(0), &address(rm_beams_status_name(0)));
+        let names: Vec<_> = source
+            .split("const FUNCTIONS")
+            .nth(1)
+            .unwrap()
+            .split('"')
+            .skip(1)
+            .step_by(2)
+            .take(27)
+            .collect();
+        same(
+            &FUNCTION_NAMES.map(|s| s.to_str().unwrap()).as_slice(),
+            &names.as_slice(),
+        );
+        same(&rm_beams_wasm_function_count(), &27);
+        same(&rm_beams_wasm_function_name(27), &0);
+        for (k, name) in (0..27).zip(FUNCTION_NAMES) {
+            same(&rm_beams_wasm_function_name(k), &address(name.as_ptr()));
+        }
+        same(
+            &rm_beams_wasm_status_name(100),
+            &address(c"bad_call".as_ptr()),
+        );
+        same(
+            &rm_beams_wasm_status_name(0),
+            &address(rm_beams_status_name(0)),
+        );
         same(&rm_beams_wasm_version(), &address(rm_beams_version()));
-        same(ricemath_beams::VERSION, env!("CARGO_PKG_VERSION"));
-        let p = args_ptr(6); assert!(!p.is_null());
-        STATE.with(|s| { same(&s.borrow().args, &vec![0.0; 6]); same(&s.borrow().args.as_ptr(), &p.cast_const()); });
+        same(VERSION, env!("CARGO_PKG_VERSION"));
+        let p = args_ptr(6);
+        assert!(!p.is_null());
+        STATE.with(|s| {
+            same(&s.borrow().args, &vec![0.0; 6]);
+            same(&s.borrow().args.as_ptr(), &p.cast_const());
+        });
         assert!(args_ptr(16_777_217).is_null());
-        same(&core::mem::size_of::<RmBeamsError>(), &128);
+        same(&size_of::<RmBeamsError>(), &128);
     }
 }
