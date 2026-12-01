@@ -6,3 +6,4 @@ Exceptions will be explicit, reasoned, and counted in the requested baseline.
 The initial policy test failed on missing workspace tables as expected. Added fixed configurations and the policy checker; Clippy automatic fixes completed without changing fixture sources.
 Clippy findings are narrowed to explicit exceptions and mechanical fixes. Added future C/JavaScript steps with safe skips when their directories do not exist.
 Mechanical Rust fixes preserve arithmetic and replace redundant trait-object casts with typed arrays. Shared-test dead-code expectations are attached only to affected module declarations.
+The first gate caught pre-existing oracle noqa comments. Removed only comments, verified identical Python ASTs, and executed the generator manifest writer to refresh source hashes without rewriting fixture values. Full oracle packages are absent on this host.
