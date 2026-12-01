@@ -5,7 +5,7 @@
 //! of a force or a couple takes the value on the right side. The helper is crate-internal;
 //! the row of the engine uses it, so this module allows dead code until that row exists (the
 //! report row removes that line).
-#![allow(dead_code)]
+
 
 use crate::float::Float;
 

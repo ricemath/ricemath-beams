@@ -3,7 +3,7 @@
 mod common;
 
 use ricemath_beams::cantilever_couple::CantileverEndCouple;
-use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};
+use ricemath_beams::{Beam, Error, Float};
 
 fn cantilever_end_couple<T: Float>(c: &[T]) -> Result<CantileverEndCouple<T>, Error> {
     CantileverEndCouple::new(c[0], c[1])
@@ -15,7 +15,7 @@ fn replay<T: Float>(at_count: usize) {
     let x = common::replay_extremes::<T, _, _, _>(
         "cantilever_end_couple",
         cantilever_end_couple,
-        ricemath_beams::ClosedFormExtremes::extremes,
+        ClosedFormExtremes::extremes,
     );
     assert_eq!((x.rows, x.errors), (14, 2));
 

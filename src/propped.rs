@@ -31,6 +31,9 @@ impl<T: Float> ProppedPoint<T> {
     ///
     /// Checks in order: `span` finite and `> 0` (I2), `0 <= a <= span` (I3), `p` finite (I1).
     /// The first failure is [`Error::InvalidInput`] named `"span"`, `"a"` or `"p"`.
+    ///
+    /// # Errors
+    /// Returns [`Error::InvalidInput`] for the first invalid argument.
     pub fn new(span: T, a: T, p: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_position("a", a, span)?;
@@ -117,6 +120,9 @@ impl<T: Float> ProppedUniform<T> {
     ///
     /// Checks in order: `span` finite and `> 0` (I2), `w` finite (I1). The first failure is
     /// [`Error::InvalidInput`] named `"span"` or `"w"`.
+    ///
+    /// # Errors
+    /// Returns [`Error::InvalidInput`] for the first invalid argument.
     pub fn new(span: T, w: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_finite("w", w)?;
