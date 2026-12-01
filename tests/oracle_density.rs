@@ -26,5 +26,9 @@ assert dense_grid([0.5], 10) == [0.5]
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("python3 runs sampling checks");
-    assert!(output.status.success(), "{}", String::from_utf8_lossy(&output.stderr));
+    assert!(
+        output.status.success(),
+        "{}",
+        String::from_utf8_lossy(&output.stderr)
+    );
 }

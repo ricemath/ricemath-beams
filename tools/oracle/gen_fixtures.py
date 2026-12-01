@@ -95,6 +95,40 @@ def rat_mpf(r):
     return mpf(int(r.p)) / mpf(int(r.q))
 
 
+def dense_grid(values, density):
+    """Keep seed points and distribute extra points over their interior intervals."""
+    if density == 1 or len(values) < 2:
+        return values
+    out = list(values)
+    extra, remainder = divmod((density - 1) * len(values), len(values) - 1)
+    for j, (a, b) in enumerate(zip(values, values[1:])):
+        count = extra + (j < remainder)
+        out.extend(a + (b - a) * q / (count + 1) for q in range(1, count + 1))
+    return sorted(set(out))
+
+
+def dense_configs(configs, density, discrete=()):
+    """Refine compatible finite numeric rows, preserving discrete fields and seed rows."""
+    if density == 1:
+        return configs
+    groups = {}
+    for row in configs:
+        if not all(math.isfinite(v) for v in row):
+            continue
+        key = (len(row), tuple((q, row[q]) for q in discrete if q < len(row)))
+        groups.setdefault(key, []).append(row)
+    out = list(configs)
+    for group in groups.values():
+        # Interpolate whole rows with one parameter, rather than a Cartesian product.
+        for t in dense_grid(list(range(len(group))), density):
+            if int(t) == t:
+                continue
+            j = int(t)
+            a, b = group[j], group[j + 1]
+            out.append([av + (bv - av) * (t - j) for av, bv in zip(a, b)])
+    return out
+
+
 # ---- scale by one-sided difference quotients ------------------------------------------------
 
 
@@ -214,10 +248,10 @@ def agree(what, o, s, scale, where):
 # ---- beam types (closed forms) --------------------------------------------------------------
 
 
-def xs_for(case, ctor, kind):
+def xs_for(case, ctor, kind, density=1):
     length = case.length(ctor)
     fr = [0.0, 2.0**-20, 0.1, 0.25, 1.0 / 3.0, 0.5, 0.62, 0.75, 0.9, 1.0 - 2.0**-12, 1.0]
-    xs = [to_type(f * length, kind) for f in fr]
+    xs = [to_type(f * length, kind) for f in dense_grid(fr, density)]
     for s in case.specials(ctor):
         xs += [s, nxt(s, False, kind), nxt(s, True, kind)] if s > 0 else [s]
     total = case.total(ctor)
@@ -227,11 +261,13 @@ def xs_for(case, ctor, kind):
                                                       and sympy.Rational(x) < total))})
 
 
-def beam_rows(case, kind, rows, xcheck, stats):
+def beam_rows(case, kind, rows, xcheck, stats, density=1):
     name = case.name
     nc = len(case.ctor)
     seen = set()
-    for ci, (raw, ei) in enumerate(case.configs()):
+    configs = [list(c) + list(ei) for c, ei in case.configs()]
+    for ci, config in enumerate(dense_configs(configs, density)):
+        raw, ei = config[:-2], config[-2:]
         ctor = [to_type(v, kind) for v in raw]
         e, i = (to_type(v, kind) for v in ei)
         if tuple(ctor) in seen or case.check(ctor) is not None:
@@ -245,7 +281,7 @@ def beam_rows(case, kind, rows, xcheck, stats):
         rows.value(name, "reactions", ctor, [], o, sc, np_eval(case.react, ctor, kind))
         # at
         me, mi = mpf(e), mpf(i)
-        for x in xs_for(case, ctor, kind):
+        for x in xs_for(case, ctor, kind, density):
             vals = mc + [mpf(x), me, mi]
             o, sc, _ = cond_scale(lambda v: case.at(fm.MP, v), vals)
             s = sol.at(sympy.Rational(x), sympy.Rational(e) * sympy.Rational(i))
@@ -275,8 +311,8 @@ def beam_rows(case, kind, rows, xcheck, stats):
                                             t(case.length(tc)), [t(v) for v in case.couples(ctor)])
                 rows.track(name, "extremes", ctor, [e, i], o, sc, ys)
                 stats["search"] = stats.get("search", 0) + 1
-        if kind == "f64" and ci < 6:
-            xcheck(case, ctor, e, i, stats)
+        if kind == "f64" and (ci < 6 or density > 1):
+            xcheck(case, ctor, e, i, stats, density)
     # error rows
     base = [to_type(v, kind) for v in case.configs()[0][0]]
     length = case.length(base)
@@ -343,7 +379,7 @@ def extreme_row(case, sol, ctor, e, i, at_mp, term_scale):
     return out, scales
 
 
-def xcheck_beam(case, ctor, e, i, stats):
+def xcheck_beam(case, ctor, e, i, stats, density=1):
     """Route X: finite differences of the float64 deflection give back M / (E I) and V / (E I)."""
     length = case.length(ctor)
     brk = sorted(set([0.0, length] + [float(b) for b in case.breaks(ctor)]))
@@ -353,7 +389,7 @@ def xcheck_beam(case, ctor, e, i, stats):
         if hi - lo < 1e-3 * length:
             continue
         h = (hi - lo) / 16.0
-        for q in range(3, 14, 2):
+        for q in dense_grid(list(range(3, 14, 2)), density):
             x = lo + q * h
             d = [float(f(x + m * h)[3]) for m in (-2, -1, 0, 1, 2)]
             v, m, _, _ = (float(t) for t in f(x))
@@ -374,7 +410,7 @@ def xcheck_beam(case, ctor, e, i, stats):
 # ---- the engine -----------------------------------------------------------------------------
 
 
-def engine_rows(kind, rows, stats):
+def engine_rows(kind, rows, stats, density=1):
     for name, sups in (("loaded_beam", [0]), ("loaded_beam_supports", [1, 2, 3])):
         for sup in sups:
             for ci, (length, loads, ei) in enumerate(fm.ENGINE_CONFIGS):
@@ -390,7 +426,8 @@ def engine_rows(kind, rows, stats):
                 agree("reactions", o, [rat_mpf(v) for v in sol.reactions()], sc, f"{name} {ctor}")
                 y = np_eval(lambda M, v: fm.engine_react(M, sup, v[0], fm.typed(loads, v[0])), [length], kind)
                 rows.value(name, "reactions", ctor, [], o, sc, y)
-                xs = sorted({to_type(f * length, kind) for f in (0.0, 0.07, 0.2, 0.4, 0.5, 0.66, 0.85, 1.0)}
+                xs = sorted({to_type(f * length, kind) for f in
+                             dense_grid([0.0, 0.07, 0.2, 0.4, 0.5, 0.66, 0.85, 1.0], density)}
                             | {ld[1] for ld in loads})
                 for x in xs:
                     o, sc = fm.engine_at_scale(sup, mpf(length), loads, mpf(x), mpf(e), mpf(i))
@@ -448,10 +485,21 @@ def engine_rows(kind, rows, stats):
 # ---- plain functions ------------------------------------------------------------------------
 
 
-def function_rows(kind, rows):
+def function_rows(kind, rows, density=1):
     for spec in fm.FUNCTIONS:
         seen = set()
-        for raw in spec.configs:
+        discrete = set(spec.ints)
+        if spec.name == "continuous_at":
+            # Each topology has its own span selector after its span records.
+            configs = []
+            for n in sorted({int(c[0]) for c in spec.configs}):
+                configs.extend(dense_configs([c for c in spec.configs if int(c[0]) == n],
+                                             density, (0, 1 + 4 * n)))
+            if density == 1:
+                configs = spec.configs
+        else:
+            configs = dense_configs(spec.configs, density, discrete)
+        for raw in configs:
             args = [to_type(v, kind) if q not in spec.ints else float(v) for q, v in enumerate(raw)]
             if tuple(args) in seen:
                 continue
@@ -503,9 +551,19 @@ def sha256(path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
-    ap.add_argument("--out", default="tests/fixtures")
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--density", type=int, default=1, help="positive integer grid density (default: 1)")
     ap.add_argument("--summary", default=None, help="write the row counts as JSON to this path")
     args = ap.parse_args()
+    if args.density < 1:
+        ap.error("--density must be a positive integer")
+    if args.density > 1 and args.out is None:
+        ap.error("--out is required when --density is greater than 1")
+    args.out = args.out or "tests/fixtures"
+    fixtures = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", "..", "tests", "fixtures"))
+    if args.density > 1 and os.path.commonpath([os.path.realpath(args.out), fixtures]) == fixtures:
+        ap.error("dense output must not overwrite tests/fixtures or its subdirectories")
+    os.makedirs(args.out, exist_ok=True)
     mpmath.mp.dps = DPS
     versions = (f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; sympy {sympy.__version__}; "
                 f"numpy {numpy.__version__}; date {args.date}")
@@ -513,9 +571,9 @@ def main():
     for kind in ("f64", "f32"):
         rows, stats = Rows(kind), {}
         for case in fm.CASES:
-            beam_rows(case, kind, rows, xcheck_beam, stats)
-        engine_rows(kind, rows, stats)
-        function_rows(kind, rows)
+            beam_rows(case, kind, rows, xcheck_beam, stats, args.density)
+        engine_rows(kind, rows, stats, args.density)
+        function_rows(kind, rows, args.density)
         out, ks = rows.finish()
         naive = naive_failures(rows, kind, ks)
         if naive == 0:
@@ -524,6 +582,8 @@ def main():
         path = os.path.join(args.out, name)
         with open(path, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
+            if args.density > 1:
+                fh.write(f"# density: {args.density}\n")
             fh.write(f"# file: {kind} reference values; {len(out)} rows; route O: mpmath at {DPS} digits; "
                      f"route S (exact sympy rationals) agrees within 1e-45 of the scale\n")
             for r in RULES:
