@@ -185,7 +185,8 @@ def check_ruff(root: Path, fault) -> None:
         if not isinstance(codes, list) or not all(isinstance(code, str) for code in codes):
             fault(rel, f"invalid codes for {name}")
             continue
-        pairs.update((name, code) for code in codes)
+        relpath = (root / "tools/lint" / name).resolve().relative_to(root).as_posix()
+        pairs.update((relpath, code) for code in codes)
         if len(set(codes)) != len(codes):
             fault(rel, f"duplicate codes for {name}")
     if shutil.which("ruff") and pairs != python_pairs(root):
