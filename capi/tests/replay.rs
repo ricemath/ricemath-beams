@@ -351,10 +351,18 @@ precision!(
     rm_beams_search_extremes_f32
 );
 
-
-const ENGINE_FUNCTIONS: [&str; 10] = ["loaded_beam", "loaded_beam_supports",
-    "influence_reaction_a", "influence_reaction_b", "influence_shear", "influence_moment",
-    "moving_max_moment_at", "moving_max_moment", "continuous_span_ends", "continuous_at"];
+const ENGINE_FUNCTIONS: [&str; 10] = [
+    "loaded_beam",
+    "loaded_beam_supports",
+    "influence_reaction_a",
+    "influence_reaction_b",
+    "influence_shear",
+    "influence_moment",
+    "moving_max_moment_at",
+    "moving_max_moment",
+    "continuous_span_ends",
+    "continuous_at",
+];
 
 fn count<T: Float>(v: T) -> usize {
     v.to_f64().to_string().parse().unwrap()
@@ -525,11 +533,39 @@ macro_rules! engine_precision {
         }
     };
 }
-engine_precision!(engine_double, f64, "beams.tsv", 898, 503,
-    rm_beams_loaded_reactions, rm_beams_loaded_at, rm_beams_loaded_extremes,
-    rm_beams_influence_reaction_a, rm_beams_influence_reaction_b, rm_beams_influence_shear, rm_beams_influence_moment,
-    rm_beams_moving_max_moment_at, rm_beams_moving_max_moment, rm_beams_continuous_span_ends, rm_beams_continuous_at);
-engine_precision!(engine_single, f32, "beams_f32.tsv", 876, 481,
-    rm_beams_loaded_reactions_f32, rm_beams_loaded_at_f32, rm_beams_loaded_extremes_f32,
-    rm_beams_influence_reaction_a_f32, rm_beams_influence_reaction_b_f32, rm_beams_influence_shear_f32, rm_beams_influence_moment_f32,
-    rm_beams_moving_max_moment_at_f32, rm_beams_moving_max_moment_f32, rm_beams_continuous_span_ends_f32, rm_beams_continuous_at_f32);
+engine_precision!(
+    engine_double,
+    f64,
+    "beams.tsv",
+    898,
+    503,
+    rm_beams_loaded_reactions,
+    rm_beams_loaded_at,
+    rm_beams_loaded_extremes,
+    rm_beams_influence_reaction_a,
+    rm_beams_influence_reaction_b,
+    rm_beams_influence_shear,
+    rm_beams_influence_moment,
+    rm_beams_moving_max_moment_at,
+    rm_beams_moving_max_moment,
+    rm_beams_continuous_span_ends,
+    rm_beams_continuous_at
+);
+engine_precision!(
+    engine_single,
+    f32,
+    "beams_f32.tsv",
+    876,
+    481,
+    rm_beams_loaded_reactions_f32,
+    rm_beams_loaded_at_f32,
+    rm_beams_loaded_extremes_f32,
+    rm_beams_influence_reaction_a_f32,
+    rm_beams_influence_reaction_b_f32,
+    rm_beams_influence_shear_f32,
+    rm_beams_influence_moment_f32,
+    rm_beams_moving_max_moment_at_f32,
+    rm_beams_moving_max_moment_f32,
+    rm_beams_continuous_span_ends_f32,
+    rm_beams_continuous_at_f32
+);
