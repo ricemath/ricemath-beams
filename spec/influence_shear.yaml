@@ -1,7 +1,7 @@
 # Spec of one public item; checked by tools/check_specs.py.
 name: influence_shear
 module: influence
-status: planned
+status: implemented
 row: INFLUENCE-LINES
 item: "pub fn influence_shear<"
 signature: "pub fn influence_shear<T: Float>(span: T, section: T, load_x: T) -> Result<T, Error>"

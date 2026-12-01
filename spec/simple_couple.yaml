@@ -1,7 +1,7 @@
 # Spec of one public item; checked by tools/check_specs.py.
 name: simple_couple
 module: simple_moments
-status: planned
+status: implemented
 row: SIMPLE-COUPLE-AND-END-MOMENTS
 item: "pub struct SimpleCouple<"
 signature: "pub fn new(span: T, a: T, m: T) -> Result<Self, Error>"

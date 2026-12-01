@@ -1,7 +1,7 @@
 # Spec of one public item; checked by tools/check_specs.py.
 name: influence_reaction_a
 module: influence
-status: planned
+status: implemented
 row: INFLUENCE-LINES
 item: "pub fn influence_reaction_a<"
 signature: "pub fn influence_reaction_a<T: Float>(span: T, load_x: T) -> Result<T, Error>"
