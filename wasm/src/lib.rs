@@ -1,10 +1,15 @@
 //! Plain C ABI WebAssembly module: one instance is for one thread.
 //! A Rust panic is a trap (`WebAssembly.RuntimeError`); the module allocates its lists.
 use core::{cell::RefCell, ffi::CStr};
-use ricemath_beams::{Beam, Error, Float};
+use ricemath_beams::{
+    Beam, Error, Extremes, Float, LoadedBeam, SpanEnds, SpanLoad, influence_moment,
+    influence_reaction_a, influence_reaction_b, influence_shear, moving_max_moment,
+    moving_max_moment_at, search_extremes,
+};
 use ricemath_beams_capi::{
-    AnyBeam, KIND_ARGS, RmBeamsError, error_record, error_status, rm_beams_status_name,
-    rm_beams_version,
+    AnyBeam, KIND_ARGS, RmBeamsError, RmBeamsLoad, continuous_at_dyn, couple_positions,
+    error_record, error_status, load_from_c, rm_beams_status_name, rm_beams_version, span_ends_dyn,
+    supports_from_code,
 };
 
 /// Fixture function names, indexed by their stable function number.
@@ -63,7 +68,7 @@ impl From<Error> for Fault {
         Self::Core(e)
     }
 }
-/// Dispatch fixture arguments through the existing checked beam types.
+/// Dispatch fixture arguments to the checked core functions.
 /// # Errors
 /// Returns a protocol fault or the error reported by the core calculation.
 pub fn call<T: Float>(
@@ -73,21 +78,191 @@ pub fn call<T: Float>(
     out: &mut Vec<f64>,
 ) -> Result<(), Fault> {
     out.clear();
+    match function {
+        17 | 18 => loaded::<T>(function == 18, what, args, out),
+        19..=26 if what == WHAT_VALUE => value::<T>(function, args, out),
+        19..=26 => Err(Fault::BadCall("unsupported operation")),
+        _ => beam_type::<T>(function, what, args, out),
+    }
+}
+const WRONG_COUNT: Fault = Fault::BadCall("wrong argument count");
+/// Number of values that follow the beam for a beam operation.
+fn extra_count(what: u32) -> Result<usize, Fault> {
+    match what {
+        WHAT_NEW | WHAT_REACTIONS => Ok(0),
+        WHAT_AT => Ok(3),
+        WHAT_EXTREMES => Ok(2),
+        _ => Err(Fault::BadCall("unsupported operation")),
+    }
+}
+/// Remove the first `n` values of the list.
+fn take<'a>(args: &mut &'a [f64], n: usize) -> Result<&'a [f64], Fault> {
+    let head = args.get(..n).ok_or(WRONG_COUNT)?;
+    *args = args.get(n..).ok_or(WRONG_COUNT)?;
+    Ok(head)
+}
+/// Remove the first `n` values of the list and convert them.
+fn floats<T: Float>(args: &mut &[f64], n: usize) -> Result<Vec<T>, Fault> {
+    Ok(take(args, n)?.iter().copied().map(T::from_f64).collect())
+}
+fn float<T: Float>(args: &mut &[f64]) -> Result<T, Fault> {
+    let &[v] = take(args, 1)? else {
+        return Err(WRONG_COUNT);
+    };
+    Ok(T::from_f64(v))
+}
+/// Remove a count or a code: a whole number from 0 to 4294967295.
+fn whole(args: &mut &[f64]) -> Result<u32, Fault> {
+    let &[v] = take(args, 1)? else {
+        return Err(WRONG_COUNT);
+    };
+    // Adding zero turns -0 into 0; the parse refuses fractions, signs and large values.
+    (v + 0.0)
+        .to_string()
+        .parse()
+        .map_err(|_| Fault::BadCall("not a whole number"))
+}
+fn size(args: &mut &[f64]) -> Result<usize, Fault> {
+    usize::try_from(whole(args)?).map_err(|_| WRONG_COUNT)
+}
+fn end(args: &[f64]) -> Result<(), Fault> {
+    if args.is_empty() {
+        Ok(())
+    } else {
+        Err(WRONG_COUNT)
+    }
+}
+fn loaded<T: Float>(
+    with_supports: bool,
+    what: u32,
+    mut args: &[f64],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
+    let extra = extra_count(what)?;
+    let code = if with_supports {
+        Some(whole(&mut args)?)
+    } else {
+        None
+    };
+    let length = float::<T>(&mut args)?;
+    let mut raw = Vec::new();
+    for _ in 0..size(&mut args)? {
+        let kind = whole(&mut args)?;
+        let values = floats::<T>(&mut args, 4)?;
+        let values = values.try_into().map_err(|_| WRONG_COUNT)?;
+        raw.push(RmBeamsLoad { kind, args: values });
+    }
+    let rest = floats::<T>(&mut args, extra)?;
+    end(args)?;
+    let supports = code.map(supports_from_code).transpose()?;
+    let loads = raw.iter().map(load_from_c).collect::<Result<Vec<_>, _>>()?;
+    let beam = match supports {
+        Some(supports) => LoadedBeam::new(length, supports, &loads)?,
+        None => LoadedBeam::simple(length, &loads)?,
+    };
+    respond(&beam, what, &rest, out, |e, i| {
+        search_extremes(&beam, e, i, &couple_positions(&loads))
+    })
+}
+fn value<T: Float>(function: u32, mut args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+    let args = &mut args;
+    let result: Vec<T> = match function {
+        19..=22 => {
+            let span = float(args)?;
+            let section = if function > 20 {
+                Some(float(args)?)
+            } else {
+                None
+            };
+            let load_x = float(args)?;
+            end(args)?;
+            vec![match (function, section) {
+                (19, _) => influence_reaction_a(span, load_x)?,
+                (20, _) => influence_reaction_b(span, load_x)?,
+                (21, Some(section)) => influence_shear(span, section, load_x)?,
+                (_, Some(section)) => influence_moment(span, section, load_x)?,
+                (_, None) => return Err(WRONG_COUNT),
+            }]
+        }
+        23 | 24 => {
+            let span = float(args)?;
+            let section = if function == 23 {
+                Some(float(args)?)
+            } else {
+                None
+            };
+            let (n, ns) = (size(args)?, size(args)?);
+            let axles = floats::<T>(args, n)?;
+            let spacings = floats::<T>(args, ns)?;
+            end(args)?;
+            let m = match section {
+                Some(section) => moving_max_moment_at(span, section, &axles, &spacings)?,
+                None => moving_max_moment(span, &axles, &spacings)?,
+            };
+            vec![m.value, m.section, m.front]
+        }
+        _ => continuous::<T>(function, args)?,
+    };
+    out.extend(result.into_iter().map(T::to_f64));
+    Ok(())
+}
+fn continuous<T: Float>(function: u32, args: &mut &[f64]) -> Result<Vec<T>, Fault> {
+    let mut spans = Vec::new();
+    for _ in 0..size(args)? {
+        spans.push(SpanLoad {
+            length: float::<T>(args)?,
+            w: float(args)?,
+            p: float(args)?,
+            a: float(args)?,
+        });
+    }
+    if function == 25 {
+        end(args)?;
+        let zero = T::from_f64(0.0);
+        let blank = SpanEnds {
+            moment_left: zero,
+            moment_right: zero,
+            shear_left: zero,
+            shear_right: zero,
+        };
+        let mut ends = vec![blank; spans.len()];
+        span_ends_dyn(&spans, &mut ends)?;
+        return Ok(ends
+            .iter()
+            .flat_map(|v| [v.moment_left, v.moment_right, v.shear_left, v.shear_right])
+            .collect());
+    }
+    let span = size(args)?;
+    let (x, e, i) = (float(args)?, float(args)?, float(args)?);
+    end(args)?;
+    let r = continuous_at_dyn(&spans, span, x, e, i)?;
+    Ok(vec![r.shear, r.moment, r.slope, r.deflection])
+}
+fn beam_type<T: Float>(
+    function: u32,
+    what: u32,
+    args: &[f64],
+    out: &mut Vec<f64>,
+) -> Result<(), Fault> {
     let count = *KIND_ARGS
         .get(function as usize)
         .ok_or(Fault::BadCall("unsupported function"))?;
-    let extra = match what {
-        WHAT_NEW | WHAT_REACTIONS => 0,
-        WHAT_AT => 3,
-        WHAT_EXTREMES => 2,
-        _ => return Err(Fault::BadCall("unsupported operation")),
-    };
-    if args.len() != count + extra {
-        return Err(Fault::BadCall("wrong argument count"));
+    if args.len() != count + extra_count(what)? {
+        return Err(WRONG_COUNT);
     }
     let values: Vec<T> = args.iter().copied().map(T::from_f64).collect();
     let (ctor, rest) = values.split_at(count);
     let beam = AnyBeam::new(function, ctor)?;
+    respond(&beam, what, rest, out, |e, i| beam.extremes(e, i))
+}
+/// Evaluate a beam operation on a constructed beam.
+fn respond<T: Float>(
+    beam: &impl Beam<T>,
+    what: u32,
+    rest: &[T],
+    out: &mut Vec<f64>,
+    extremes: impl FnOnce(T, T) -> Result<Extremes<T>, Error>,
+) -> Result<(), Fault> {
     let result = match (what, rest) {
         (WHAT_NEW, []) => return Ok(()),
         (WHAT_REACTIONS, []) => {
@@ -99,7 +274,7 @@ pub fn call<T: Float>(
             [r.shear, r.moment, r.slope, r.deflection]
         }
         (WHAT_EXTREMES, &[e, i]) => {
-            let r = beam.extremes(e, i)?;
+            let r = extremes(e, i)?;
             [
                 r.moment.value,
                 r.moment.x,
@@ -185,7 +360,7 @@ exports! {
     /// Address of the last call's f64 result list.
     fn rm_beams_wasm_result_ptr() -> u32 { STATE.with(|s| address(s.borrow().out.as_ptr())) }
     /// Number of f64 values in the last call's result list.
-    fn rm_beams_wasm_result_len() -> u32 { STATE.with(|s| if s.borrow().out.is_empty() { 0 } else { 4 }) }
+    fn rm_beams_wasm_result_len() -> u32 { STATE.with(|s| u32::try_from(s.borrow().out.len()).unwrap_or_default()) }
     /// Address of the calling thread's last error record.
     fn rm_beams_wasm_error_ptr() -> u32 { STATE.with(|s| address(&raw const s.borrow().error)) }
     /// Number of named functions, including reserved functions.
@@ -201,6 +376,8 @@ exports! {
 mod tests {
     use super::*;
     use ricemath_beams::*;
+    // A name in both glob imports must be explicit.
+    use ricemath_beams::{continuous_at, continuous_span_ends};
     fn same<A: core::fmt::Debug + PartialEq + ?Sized>(got: &A, want: &A) {
         assert_eq!(got, want);
     }
@@ -246,6 +423,172 @@ mod tests {
             16 => OverhangUniform::<$t>::new(4.0, 1.0, 3.0), |b: &OverhangUniform<$t>| search_extremes(b, 2.0, 3.0, &[]);
         ); };
     }
+    const LOADS: [f64; 17] = [
+        6.0, 3.0, 0.0, 2.0, 10.0, 0.0, 0.0, 1.0, 3.0, 4.0, 0.0, 0.0, 2.0, 1.0, 5.0, 2.0, 3.0,
+    ];
+    const SPANS: [f64; 9] = [2.0, 4.0, 3.0, 0.0, 0.0, 4.0, 3.0, 2.0, 1.0];
+    // Run through the export; return the status, the result count and the record.
+    fn exported(
+        run: extern "C" fn(u32, u32) -> i32,
+        function: u32,
+        what: u32,
+        args: &[f64],
+    ) -> (i32, u32, RmBeamsError) {
+        STATE.with(|s| s.borrow_mut().args = args.to_vec());
+        let status = run(function, what);
+        let record = STATE.with(|s| {
+            let e = &s.borrow().error;
+            RmBeamsError {
+                expected: e.expected,
+                found: e.found,
+                status: e.status,
+                name: e.name,
+                reason: e.reason,
+            }
+        });
+        (status, rm_beams_wasm_result_len(), record)
+    }
+    fn name(record: &RmBeamsError) -> Vec<u8> {
+        record
+            .name
+            .iter()
+            .map(|c| c.to_ne_bytes()[0])
+            .take_while(|c| *c != 0)
+            .collect()
+    }
+    // Compare a direct call and the export with the core values.
+    fn check_bits<T: Float>(
+        run: extern "C" fn(u32, u32) -> i32,
+        function: u32,
+        what: u32,
+        args: &[f64],
+        want: &[T],
+    ) {
+        let mut out = vec![99.0];
+        call::<T>(function, what, args, &mut out).unwrap();
+        let want: Vec<f64> = want.iter().copied().map(T::to_f64).collect();
+        same(&bits(&out), &bits(&want));
+        let (status, len, _) = exported(run, function, what, args);
+        same(&status, &0);
+        same(&usize::try_from(len).unwrap(), &want.len());
+    }
+    #[rustfmt::skip]
+    macro_rules! part2 {
+        ($t:ty, $run:ident, $engine:ident, $lines:ident, $continuous:ident, $errors:ident) => {
+            // Given the numbers 17 and 18, when called, then the bits are those of the core.
+            #[test]
+            fn $engine() {
+                let loads: [Load<$t>; 3] = [Load::Point { a: 2.0, p: 10.0 }, Load::Couple { a: 3.0, m: 4.0 },
+                    Load::Distributed { a1: 1.0, a2: 5.0, w1: 2.0, w2: 3.0 }];
+                let engine = |function: u32, head: &[f64], b: LoadedBeam<'_, $t>| {
+                    let check = |what: u32, extra: &[f64], want: &[$t]| {
+                        check_bits($run, function, what, &[head, &LOADS, extra].concat(), want);
+                    };
+                    check(WHAT_NEW, &[], &[]);
+                    let r = b.reactions().unwrap();
+                    check(WHAT_REACTIONS, &[], &[r.force_a, r.force_b, r.moment_a, r.moment_b]);
+                    let a = b.at(2.5, 2.0, 3.0).unwrap();
+                    check(WHAT_AT, &[2.5, 2.0, 3.0], &[a.shear, a.moment, a.slope, a.deflection]);
+                    let e = search_extremes(&b, 2.0, 3.0, &[3.0]).unwrap();
+                    check(WHAT_EXTREMES, &[2.0, 3.0], &[e.moment.value, e.moment.x, e.deflection.value, e.deflection.x]);
+                };
+                engine(17, &[], LoadedBeam::simple(6.0, &loads).unwrap());
+                engine(18, &[2.0], LoadedBeam::new(6.0, Supports::FixedFixed, &loads).unwrap());
+            }
+            // Given the numbers 19 to 24, when called, then the bits are those of the core.
+            #[test]
+            fn $lines() {
+                let check = |function: u32, args: &[f64], want: &[$t]| check_bits($run, function, WHAT_VALUE, args, want);
+                check(19, &[10.0, 2.5], &[influence_reaction_a(10.0, 2.5).unwrap()]);
+                check(20, &[10.0, 2.5], &[influence_reaction_b(10.0, 2.5).unwrap()]);
+                check(21, &[10.0, 2.5, 4.0], &[influence_shear(10.0, 2.5, 4.0).unwrap()]);
+                check(22, &[10.0, 2.5, 4.0], &[influence_moment(10.0, 2.5, 4.0).unwrap()]);
+                let (axles, spacings): ([$t; 3], [$t; 2]) = ([8.0, 32.0, 32.0], [14.0, 14.0]);
+                let m = moving_max_moment_at(10.0, 2.5, &axles, &spacings).unwrap();
+                check(23, &[10.0, 2.5, 3.0, 2.0, 8.0, 32.0, 32.0, 14.0, 14.0], &[m.value, m.section, m.front]);
+                let m = moving_max_moment(10.0, &axles, &spacings).unwrap();
+                check(24, &[10.0, 3.0, 2.0, 8.0, 32.0, 32.0, 14.0, 14.0], &[m.value, m.section, m.front]);
+            }
+            // Given the numbers 25 and 26, when called, then the bits are those of the core.
+            #[test]
+            fn $continuous() {
+                let spans: [SpanLoad<$t>; 2] = [SpanLoad { length: 4.0, w: 3.0, p: 0.0, a: 0.0 },
+                    SpanLoad { length: 4.0, w: 3.0, p: 2.0, a: 1.0 }];
+                let ends: Vec<$t> = continuous_span_ends(&spans).unwrap().iter()
+                    .flat_map(|v| [v.moment_left, v.moment_right, v.shear_left, v.shear_right]).collect();
+                same(&ends.len(), &8);
+                check_bits($run, 25, WHAT_VALUE, &SPANS, &ends);
+                let r = continuous_at(&spans, 1, 1.5, 2.0, 3.0).unwrap();
+                let args = [&SPANS[..], &[1.0, 1.5, 2.0, 3.0]].concat();
+                check_bits($run, 26, WHAT_VALUE, &args, &[r.shear, r.moment, r.slope, r.deflection]);
+            }
+            // Given a bad input, when called, then the status and the record say why.
+            #[test]
+            fn $errors() {
+                let (status, len, record) = exported($run, 24, WHAT_VALUE, &[10.0, 3.0, 1.0, 8.0, 32.0, 32.0, 14.0]);
+                same(&(status, len, record.expected, record.found), &(2, 0, 2, 1));
+                same(name(&record).as_slice(), b"spacings".as_slice());
+                let mut code = [&[4.0][..], &LOADS].concat();
+                let mut kind = LOADS.to_vec();
+                kind[2] = 3.0;
+                let mut many = vec![17.0];
+                many.resize(69, 1.0);
+                let at = [&many[..], &[0.0, 0.5, 2.0, 3.0]].concat();
+                for (function, what, args, want) in [
+                    (18, WHAT_NEW, &code, "supports"),
+                    (17, WHAT_NEW, &kind, "loads"),
+                    (25, WHAT_VALUE, &many, "spans"),
+                    (26, WHAT_VALUE, &at, "spans"),
+                ] {
+                    let (status, len, record) = exported($run, function, what, args);
+                    same(&(status, len), &(1, 0));
+                    same(name(&record).as_slice(), want.as_bytes());
+                }
+                code[0] = 1.5;
+                let short = [6.0, 2.0, 0.0, 2.0, 10.0, 0.0, 0.0];
+                let long = [&LOADS[..], &[1.0]].concat();
+                let huge = [4_294_967_295.0, 1.0, 1.0, 1.0, 1.0];
+                for (function, what, args) in [
+                    (17, WHAT_NEW, &short[..]),
+                    (17, WHAT_NEW, &long),
+                    (17, WHAT_VALUE, &LOADS),
+                    (18, WHAT_NEW, &code),
+                    (19, WHAT_NEW, &[10.0, 2.5]),
+                    (19, WHAT_VALUE, &[10.0, 2.5, 4.0]),
+                    (23, WHAT_VALUE, &[10.0, 2.5, 1.5, 0.0, 8.0]),
+                    (24, WHAT_VALUE, &[10.0, -1.0, 0.0]),
+                    (25, WHAT_VALUE, &[2.0, 4.0, 3.0]),
+                    (25, WHAT_VALUE, &huge),
+                    (25, WHAT_VALUE, &[4_294_967_296.0]),
+                    (26, WHAT_VALUE, &SPANS),
+                ] {
+                    let mut out = vec![99.0];
+                    assert!(matches!(
+                        call::<$t>(function, what, args, &mut out),
+                        Err(Fault::BadCall(_))
+                    ));
+                    let (status, len, _) = exported($run, function, what, args);
+                    same(&(status, len, out.len()), &(100, 0, 0));
+                }
+            }
+        };
+    }
+    part2!(
+        f64,
+        rm_beams_wasm_call,
+        engine_bits_f64,
+        line_bits_f64,
+        continuous_bits_f64,
+        engine_errors_f64
+    );
+    part2!(
+        f32,
+        rm_beams_wasm_call_f32,
+        engine_bits_f32,
+        line_bits_f32,
+        continuous_bits_f32,
+        engine_errors_f32
+    );
     macro_rules! scenarios { ($($name:ident $body:block)*) => {$(#[test] fn $name() $body)*}; }
     scenarios! {
         // Given every supported beam, when dispatched in both precisions, then direct core bits match.
