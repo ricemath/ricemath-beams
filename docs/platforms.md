@@ -8,7 +8,7 @@ Job `gate` runs on `ubuntu-latest`. It checks out the repository, installs the s
 
 Job `native` runs on three runners, and one failure does not stop the others. The runners are `macos-latest` (Apple arm64), `windows-latest` (x86_64 MSVC) and `ubuntu-24.04-arm` (Linux aarch64). Each runner runs `cargo fetch --locked` and `cargo test --release --locked --workspace`. When `capi/tests/smoke.c` is in the tree, the job builds package `ricemath-beams-capi` and runs that C smoke test. Linux and macOS compile it with `cc -std=c99 -Wall -Wextra -Werror -pedantic`. Linux also links `-ldl` and `-lpthread`. Windows uses the MSVC compiler `cl` and the system libraries from the `native-static-libs:` line.
 
-Job `emulated` runs on `ubuntu-latest`. It installs cross-rs and runs the tests under QEMU for `s390x-unknown-linux-gnu` (big-endian) and `riscv64gc-unknown-linux-gnu`. The command is `cross test --release --locked --target` for each target.
+Job `emulated` runs on `ubuntu-latest`. It installs cross-rs and runs the tests under QEMU for `s390x-unknown-linux-gnu` (big-endian) and `riscv64gc-unknown-linux-gnu`. One target does not stop the other. The command is `cross test --release --locked --target` for each target.
 
 The workflow does not publish the crate.
 

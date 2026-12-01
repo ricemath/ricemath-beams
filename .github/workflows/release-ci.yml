@@ -80,7 +80,7 @@ jobs:
         run: |
           New-Item -ItemType Directory -Force -Path target | Out-Null
           $log = Join-Path $(if ($env:RUNNER_TEMP) { $env:RUNNER_TEMP } else { "target" }) "native-static-libs.txt"
-          & cargo rustc --release --locked -p ricemath-beams-capi --lib --crate-type staticlib -- --print native-static-libs > $log 2>&1
+          & cargo rustc --release --locked -p ricemath-beams-capi --lib --crate-type staticlib -- --print native-static-libs > "$log" 2>&1
           if ($LASTEXITCODE -ne 0) {
             Get-Content $log
             exit $LASTEXITCODE
