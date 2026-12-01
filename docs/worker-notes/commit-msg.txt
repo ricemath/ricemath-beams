@@ -1,0 +1,5 @@
+BEAMS-WASM-4: add lint baseline line for wasm/examples/fixture_results.rs
+
+The lint check counted 6 expect names in the example and had baseline 0.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
