@@ -7,3 +7,4 @@ The initial policy test failed on missing workspace tables as expected. Added fi
 Clippy findings are narrowed to explicit exceptions and mechanical fixes. Added future C/JavaScript steps with safe skips when their directories do not exist.
 Mechanical Rust fixes preserve arithmetic and replace redundant trait-object casts with typed arrays. Shared-test dead-code expectations are attached only to affected module declarations.
 The first gate caught pre-existing oracle noqa comments. Removed only comments, verified identical Python ASTs, and executed the generator manifest writer to refresh source hashes without rewriting fixture values. Full oracle packages are absent on this host.
+The complete gate now ends GATE GREEN, including both Rust feature modes, doctests, the installed embedded target, and all five lint steps. The baseline total is 28; Cargo.lock and both fixture data files match the initial checkout byte for byte.
