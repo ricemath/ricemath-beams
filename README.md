@@ -155,4 +155,10 @@ the formulas were derived for the crate and checked by route S.
 [PROVENANCE.md](PROVENANCE.md) records mpmath 1.3.0, SymPy 1.14.0 and NumPy 2.3.5 as oracle tools;
 it permits their documentation but does not assign them a citation read state.
 
+## C library
+
+The C library `capi/` gives every public item to C with the bits of the Rust result. It uses `unsafe` only at
+the C boundary; the Rust crate has no unsafe code. It is not published.
+How to build, link and call it: [docs/c-api.md](docs/c-api.md).
+
 Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml).
