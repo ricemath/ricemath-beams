@@ -6,14 +6,23 @@ use std::{
     panic::{AssertUnwindSafe, catch_unwind},
 };
 macro_rules! constants {
+    (statuses; $($name:ident = $value:literal, $text:literal;)*) => {
+        constants!(i32; $($name = $value;)*);
+        /// Return the static status name, including an unknown fallback.
+        #[unsafe(no_mangle)]
+        pub extern "C" fn rm_beams_status_name(status: i32) -> *const c_char {
+            match status { $($value => $text,)* _ => c"unknown" }.as_ptr()
+        }
+    };
     ($t:ty; $($name:ident = $value:expr;)*) => {$(
         #[doc = stringify!($name)]
         pub const $name: $t = $value;
     )*};
 }
-constants!(i32;
-    RM_BEAMS_OK = 0; RM_BEAMS_INVALID_INPUT = 1; RM_BEAMS_LENGTH_MISMATCH = 2;
-    RM_BEAMS_NO_VALUE = 3; RM_BEAMS_NULL_POINTER = 4; RM_BEAMS_PANIC = 5; RM_BEAMS_UNKNOWN_ERROR = 6;
+constants!(statuses;
+    RM_BEAMS_OK = 0, c"ok"; RM_BEAMS_INVALID_INPUT = 1, c"invalid_input";
+    RM_BEAMS_LENGTH_MISMATCH = 2, c"length_mismatch"; RM_BEAMS_NO_VALUE = 3, c"no_value";
+    RM_BEAMS_NULL_POINTER = 4, c"null_pointer"; RM_BEAMS_PANIC = 5, c"panic"; RM_BEAMS_UNKNOWN_ERROR = 6, c"unknown_error";
 );
 constants!(u32;
     RM_BEAMS_SIMPLE_POINT = 0;
@@ -37,32 +46,18 @@ constants!(u32;
 /// Required constructor argument counts, indexed by beam kind.
 pub const KIND_ARGS: [usize; 17] = [3, 2, 4, 2, 3, 3, 3, 2, 2, 4, 2, 3, 2, 3, 2, 3, 3];
 macro_rules! record {
-    ($name:ident $(<$t:ident>)? { $($field:ident: $ty:ty),* }) => {
+    ([$($derive:ident),*] $name:ident $(<$t:ident>)? { $($field:ident: $ty:ty),* }) => {
         #[doc = stringify!($name)]
         #[repr(C)]
-        #[derive(Clone, Copy, Debug, Default, PartialEq)]
+        #[derive(Clone, Copy, Debug, PartialEq, $($derive),*)]
         pub struct $name $(<$t>)? { $(#[doc = stringify!($field)] pub $field: $ty),* }
     };
 }
-record!(RmBeamsBeam<T> { kind: u32, args: [T; 4] });
-record!(RmBeamsReactions<T> { force_a: T, force_b: T, moment_a: T, moment_b: T });
-record!(RmBeamsResponse<T> { shear: T, moment: T, slope: T, deflection: T });
-record!(RmBeamsExtremes<T> { moment_value: T, moment_x: T, deflection_value: T, deflection_x: T });
-/// Error record for the calling thread, with zero-terminated byte strings.
-#[repr(C)]
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct RmBeamsError {
-    /// Required slice length.
-    pub expected: u64,
-    /// Supplied slice length.
-    pub found: u64,
-    /// Status code.
-    pub status: i32,
-    /// Argument name.
-    pub name: [c_char; 28],
-    /// Failure reason.
-    pub reason: [c_char; 80],
-}
+record!([Default] RmBeamsBeam<T> { kind: u32, args: [T; 4] });
+record!([Default] RmBeamsReactions<T> { force_a: T, force_b: T, moment_a: T, moment_b: T });
+record!([Default] RmBeamsResponse<T> { shear: T, moment: T, slope: T, deflection: T });
+record!([Default] RmBeamsExtremes<T> { moment_value: T, moment_x: T, deflection_value: T, deflection_x: T });
+record!([] RmBeamsError { expected: u64, found: u64, status: i32, name: [c_char; 28], reason: [c_char; 80] });
 const fn blank(status: i32) -> RmBeamsError {
     RmBeamsError {
         expected: 0,
@@ -179,17 +174,22 @@ beams! {
     15: OverhangPoint [0, 1, 2] closed, c"overhang_point";
     16: OverhangUniform [0, 1, 2] search, c"overhang_uniform";
 }
+enum BoundaryError {
+    Core(Error),
+    Null(&'static str),
+    Panic,
+}
 macro_rules! exports {
     (@helpers) => {
         // All pointer access stays inside these C boundary helpers.
-        unsafe fn invoke<T: Float, R>( beam: *const RmBeamsBeam<T>, out: *mut R, f: impl FnOnce(&RmBeamsBeam<T>) -> Result<R, RmBeamsError>,
-        ) -> i32 { let result = if beam.is_null() { Err(named(4, "beam")) } else if out.is_null() { Err(named(4, "out")) } else {
+        unsafe fn invoke<T: Float, R>( beam: *const RmBeamsBeam<T>, out: *mut R, f: impl FnOnce(&RmBeamsBeam<T>) -> Result<R, BoundaryError>,
+        ) -> i32 { let result = if beam.is_null() { Err(BoundaryError::Null("beam")) } else if out.is_null() { Err(BoundaryError::Null("out")) } else {
         // SAFETY: the export contract requires a readable beam; null was checked above.
-        catch_unwind(AssertUnwindSafe(|| f(unsafe { &*beam }))).unwrap_or_else(|_| Err(blank(5))) }; let record = match result { Ok(value) => {
+        catch_unwind(AssertUnwindSafe(|| f(unsafe { &*beam }))).unwrap_or(Err(BoundaryError::Panic)) }; let record = match result { Ok(value) => {
         // SAFETY: the export contract requires writable out; it is nonnull here.
-        unsafe { out.write(value); } blank(0) } Err(r) => r, }; LAST.set(record); record.status }
-        unsafe fn couple_slice<'a, T>(p: *const T, n: usize) -> Result<&'a [T], RmBeamsError> { if p.is_null() && n > 0 {
-        return Err(named(4, "couples")); } if n > isize::MAX as usize / size_of::<T>() { return Err(error_record(&Error::InvalidInput {
+        unsafe { out.write(value); } blank(0) } Err(BoundaryError::Core(e)) => error_record(&e), Err(BoundaryError::Null(n)) => named(4, n), Err(BoundaryError::Panic) => blank(5), }; LAST.set(record); record.status }
+        unsafe fn couple_slice<'a, T>(p: *const T, n: usize) -> Result<&'a [T], BoundaryError> { if p.is_null() && n > 0 {
+        return Err(BoundaryError::Null("couples")); } if n > isize::MAX as usize / size_of::<T>() { return Err(BoundaryError::Core(Error::InvalidInput {
         name: "couples", reason: "is too long", })); } if n == 0 { return Ok(&[]); }
         // SAFETY: the export contract requires n readable elements in one allocation.
         Ok(unsafe { std::slice::from_raw_parts(p, n) }) }
@@ -211,20 +211,20 @@ macro_rules! pairs {
     ($t:ty, $r:ident, $at:ident, $ex:ident, $search:ident) => {
         exports! {
             $r, $t, RmBeamsReactions, (), input, {
-                let r = AnyBeam::new(input.kind, &input.args).and_then(|b| b.reactions()).map_err(|e| error_record(&e))?;
+                let r = AnyBeam::new(input.kind, &input.args).and_then(|b| b.reactions()).map_err(BoundaryError::Core)?;
                 Ok(RmBeamsReactions { force_a: r.force_a, force_b: r.force_b, moment_a: r.moment_a, moment_b: r.moment_b })
             };
             $at, $t, RmBeamsResponse, (x: $t, e: $t, i: $t), input, {
-                let r = AnyBeam::new(input.kind, &input.args).and_then(|b| b.at(x, e, i)).map_err(|e| error_record(&e))?;
+                let r = AnyBeam::new(input.kind, &input.args).and_then(|b| b.at(x, e, i)).map_err(BoundaryError::Core)?;
                 Ok(RmBeamsResponse { shear: r.shear, moment: r.moment, slope: r.slope, deflection: r.deflection })
             };
             $ex, $t, RmBeamsExtremes, (e: $t, i: $t), input, {
-                AnyBeam::new(input.kind, &input.args).and_then(|b| b.extremes(e, i)).map(convert_extremes).map_err(|e| error_record(&e))
+                AnyBeam::new(input.kind, &input.args).and_then(|b| b.extremes(e, i)).map(convert_extremes).map_err(BoundaryError::Core)
             };
             $search, $t, RmBeamsExtremes, (e: $t, i: $t, couples: *const $t, count: usize), input, {
                 // SAFETY: caller guarantees the readable couple array; helper checks null and size first.
                 let couples = couple_slice(couples, count)?;
-                AnyBeam::new(input.kind, &input.args).and_then(|b| search_extremes(&b, e, i, couples)).map(convert_extremes).map_err(|e| error_record(&e))
+                AnyBeam::new(input.kind, &input.args).and_then(|b| search_extremes(&b, e, i, couples)).map(convert_extremes).map_err(BoundaryError::Core)
             }
         }
     };
@@ -265,21 +265,6 @@ pub unsafe extern "C" fn rm_beams_last_error(out: *mut RmBeamsError) -> i32 {
         out.write(LAST.get());
     }
     0
-}
-/// Return the static status name, including an unknown fallback.
-#[unsafe(no_mangle)]
-pub extern "C" fn rm_beams_status_name(status: i32) -> *const c_char {
-    match status {
-        0 => c"ok",
-        1 => c"invalid_input",
-        2 => c"length_mismatch",
-        3 => c"no_value",
-        4 => c"null_pointer",
-        5 => c"panic",
-        6 => c"unknown_error",
-        _ => c"unknown",
-    }
-    .as_ptr()
 }
 /// Return the core version as a static zero-terminated string.
 #[unsafe(no_mangle)]
