@@ -146,7 +146,7 @@ static int same_text(const char *got, const char *want)
                                                                                                     \
     static void error_checks##S(const char *group)                                                  \
     {                                                                                               \
-        rm_beams_beam##S beam = {0, {(T)4, (T)1, (T)3, (T)2}};                                      \
+        rm_beams_beam##S beam = {0, {(T)6, (T)10, (T)3, (T)2}};                                     \
         rm_beams_reactions##S##_t r;                                                                \
         T scalar = (T)0;                                                                            \
         const T axles[3] = {(T)8, (T)32, (T)32};                                                    \
