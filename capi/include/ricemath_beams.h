@@ -1,0 +1,168 @@
+/*
+ * ricemath_beams.h: C99 declarations of the C library of ricemath-beams (written by hand).
+ * Names with the ending _f32 use float; the other names use double.
+ *
+ * Status codes (return value; rm_beams_status_name gives the text):
+ *   0 ok             1 invalid_input  2 length_mismatch  3 no_value
+ *   4 null_pointer   5 panic          6 unknown_error
+ * Beam kinds: rm_beams_beam.kind is RM_BEAMS_SIMPLE_POINT (0) to RM_BEAMS_OVERHANG_UNIFORM (16);
+ *   args holds the constructor arguments of the Rust type in order; unused items are ignored.
+ * Load kinds, with their args: 0 point {a, p}; 1 couple {a, m}; 2 distributed {a1, a2, w1, w2}.
+ * Support codes: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple.
+ * Output rule: status 0 writes *out (rm_beams_continuous_span_ends: n items, n at most 16);
+ *   no write for another status. An output must not overlap an input.
+ * Null rule: a null array with count 0 is empty; another null pointer gives 4.
+ * Error record: rm_beams_last_error gives the record of the last call of the calling thread
+ *   that returns a status; it does not clear the record.
+ * Thread rule: the library has no state that two threads share.
+ * Sign rules (PLAN.md):
+ *   S1: x is measured from the left end of the beam, 0 <= x <= length.
+ *   S2: a positive point force p and distributed load w act downward; a positive couple m is clockwise.
+ *   S3: a support force (force_a, force_b) is positive upward.
+ *   S4: shear V sums the upward forces left of the section (dM/dx = V); see PLAN.md for the ends.
+ *   S5: a positive bending moment M is sagging; moment_a and moment_b are the moments at fixed supports.
+ *   S6: a positive deflection is upward, and E I * deflection'' = M.
+ *   S7: the slope is the derivative of the deflection (radians, positive counterclockwise).
+ * Strings returned by the library are static and must not be freed.
+ */
+#ifndef RICEMATH_BEAMS_H
+#define RICEMATH_BEAMS_H
+
+#include <stddef.h>
+#include <stdint.h>
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+#define RM_BEAMS_OK 0
+#define RM_BEAMS_INVALID_INPUT 1
+#define RM_BEAMS_LENGTH_MISMATCH 2
+#define RM_BEAMS_NO_VALUE 3
+#define RM_BEAMS_NULL_POINTER 4
+#define RM_BEAMS_PANIC 5
+#define RM_BEAMS_UNKNOWN_ERROR 6
+
+#define RM_BEAMS_SIMPLE_POINT 0
+#define RM_BEAMS_SIMPLE_UNIFORM 1
+#define RM_BEAMS_SIMPLE_PARTIAL_UNIFORM 2
+#define RM_BEAMS_SIMPLE_TRIANGULAR 3
+#define RM_BEAMS_SIMPLE_COUPLE 4
+#define RM_BEAMS_SIMPLE_END_MOMENTS 5
+#define RM_BEAMS_CANTILEVER_POINT 6
+#define RM_BEAMS_CANTILEVER_UNIFORM 7
+#define RM_BEAMS_CANTILEVER_END_COUPLE 8
+#define RM_BEAMS_CANTILEVER_PARTIAL_UNIFORM 9
+#define RM_BEAMS_CANTILEVER_TRIANGULAR 10
+#define RM_BEAMS_FIXED_POINT 11
+#define RM_BEAMS_FIXED_UNIFORM 12
+#define RM_BEAMS_PROPPED_POINT 13
+#define RM_BEAMS_PROPPED_UNIFORM 14
+#define RM_BEAMS_OVERHANG_POINT 15
+#define RM_BEAMS_OVERHANG_UNIFORM 16
+
+#define RM_BEAMS_LOAD_POINT 0
+#define RM_BEAMS_LOAD_COUPLE 1
+#define RM_BEAMS_LOAD_DISTRIBUTED 2
+
+#define RM_BEAMS_SIMPLE_SIMPLE 0
+#define RM_BEAMS_FIXED_FREE 1
+#define RM_BEAMS_FIXED_FIXED 2
+#define RM_BEAMS_FIXED_SIMPLE 3
+
+typedef struct rm_beams_error {
+    uint64_t expected;
+    uint64_t found;
+    int32_t status;
+    char name[28];
+    char reason[80];
+} rm_beams_error;
+
+typedef struct rm_beams_beam { uint32_t kind; double args[4]; } rm_beams_beam;
+typedef struct rm_beams_beam_f32 { uint32_t kind; float args[4]; } rm_beams_beam_f32;
+
+typedef struct rm_beams_reactions { double force_a, force_b, moment_a, moment_b; } rm_beams_reactions;
+typedef struct rm_beams_reactions_f32 { float force_a, force_b, moment_a, moment_b; } rm_beams_reactions_f32;
+
+typedef struct rm_beams_response { double shear, moment, slope, deflection; } rm_beams_response;
+typedef struct rm_beams_response_f32 { float shear, moment, slope, deflection; } rm_beams_response_f32;
+
+typedef struct rm_beams_extremes { double moment_value, moment_x, deflection_value, deflection_x; } rm_beams_extremes;
+typedef struct rm_beams_extremes_f32 { float moment_value, moment_x, deflection_value, deflection_x; } rm_beams_extremes_f32;
+
+typedef struct rm_beams_load { uint32_t kind; double args[4]; } rm_beams_load;
+typedef struct rm_beams_load_f32 { uint32_t kind; float args[4]; } rm_beams_load_f32;
+
+typedef struct rm_beams_loaded_beam {
+    double length;
+    uint32_t supports;
+    const rm_beams_load *loads;
+    size_t count;
+} rm_beams_loaded_beam;
+typedef struct rm_beams_loaded_beam_f32 {
+    float length;
+    uint32_t supports;
+    const rm_beams_load_f32 *loads;
+    size_t count;
+} rm_beams_loaded_beam_f32;
+
+typedef struct rm_beams_moving_moment { double value, section, front; } rm_beams_moving_moment;
+typedef struct rm_beams_moving_moment_f32 { float value, section, front; } rm_beams_moving_moment_f32;
+
+typedef struct rm_beams_span_load { double length, w, p, a; } rm_beams_span_load;
+typedef struct rm_beams_span_load_f32 { float length, w, p, a; } rm_beams_span_load_f32;
+
+typedef struct rm_beams_span_ends { double moment_left, moment_right, shear_left, shear_right; } rm_beams_span_ends;
+typedef struct rm_beams_span_ends_f32 { float moment_left, moment_right, shear_left, shear_right; } rm_beams_span_ends_f32;
+
+/* Beam types. */
+int32_t rm_beams_reactions(const rm_beams_beam *beam, rm_beams_reactions *out);
+int32_t rm_beams_at(const rm_beams_beam *beam, double x, double e, double i, rm_beams_response *out);
+int32_t rm_beams_extremes(const rm_beams_beam *beam, double e, double i, rm_beams_extremes *out);
+int32_t rm_beams_search_extremes(const rm_beams_beam *beam, double e, double i, const double *couples, size_t count, rm_beams_extremes *out);
+int32_t rm_beams_reactions_f32(const rm_beams_beam_f32 *beam, rm_beams_reactions_f32 *out);
+int32_t rm_beams_at_f32(const rm_beams_beam_f32 *beam, float x, float e, float i, rm_beams_response_f32 *out);
+int32_t rm_beams_extremes_f32(const rm_beams_beam_f32 *beam, float e, float i, rm_beams_extremes_f32 *out);
+int32_t rm_beams_search_extremes_f32(const rm_beams_beam_f32 *beam, float e, float i, const float *couples, size_t count, rm_beams_extremes_f32 *out);
+
+/* Superposition engine. */
+int32_t rm_beams_loaded_reactions(const rm_beams_loaded_beam *beam, rm_beams_reactions *out);
+int32_t rm_beams_loaded_at(const rm_beams_loaded_beam *beam, double x, double e, double i, rm_beams_response *out);
+int32_t rm_beams_loaded_extremes(const rm_beams_loaded_beam *beam, double e, double i, rm_beams_extremes *out);
+int32_t rm_beams_loaded_reactions_f32(const rm_beams_loaded_beam_f32 *beam, rm_beams_reactions_f32 *out);
+int32_t rm_beams_loaded_at_f32(const rm_beams_loaded_beam_f32 *beam, float x, float e, float i, rm_beams_response_f32 *out);
+int32_t rm_beams_loaded_extremes_f32(const rm_beams_loaded_beam_f32 *beam, float e, float i, rm_beams_extremes_f32 *out);
+
+/* Influence lines. */
+int32_t rm_beams_influence_reaction_a(double span, double load_x, double *out);
+int32_t rm_beams_influence_reaction_b(double span, double load_x, double *out);
+int32_t rm_beams_influence_shear(double span, double section, double load_x, double *out);
+int32_t rm_beams_influence_moment(double span, double section, double load_x, double *out);
+int32_t rm_beams_influence_reaction_a_f32(float span, float load_x, float *out);
+int32_t rm_beams_influence_reaction_b_f32(float span, float load_x, float *out);
+int32_t rm_beams_influence_shear_f32(float span, float section, float load_x, float *out);
+int32_t rm_beams_influence_moment_f32(float span, float section, float load_x, float *out);
+
+/* Moving loads. */
+int32_t rm_beams_moving_max_moment_at(double span, double section, const double *axles, size_t axle_count, const double *spacings, size_t spacing_count, rm_beams_moving_moment *out);
+int32_t rm_beams_moving_max_moment(double span, const double *axles, size_t axle_count, const double *spacings, size_t spacing_count, rm_beams_moving_moment *out);
+int32_t rm_beams_moving_max_moment_at_f32(float span, float section, const float *axles, size_t axle_count, const float *spacings, size_t spacing_count, rm_beams_moving_moment_f32 *out);
+int32_t rm_beams_moving_max_moment_f32(float span, const float *axles, size_t axle_count, const float *spacings, size_t spacing_count, rm_beams_moving_moment_f32 *out);
+
+/* Continuous beam. */
+int32_t rm_beams_continuous_span_ends(const rm_beams_span_load *spans, size_t n, rm_beams_span_ends *out);
+int32_t rm_beams_continuous_at(const rm_beams_span_load *spans, size_t n, size_t span, double x, double e, double i, rm_beams_response *out);
+int32_t rm_beams_continuous_span_ends_f32(const rm_beams_span_load_f32 *spans, size_t n, rm_beams_span_ends_f32 *out);
+int32_t rm_beams_continuous_at_f32(const rm_beams_span_load_f32 *spans, size_t n, size_t span, float x, float e, float i, rm_beams_response_f32 *out);
+
+/* Records and names. */
+int32_t rm_beams_last_error(rm_beams_error *out);
+const char *rm_beams_status_name(int32_t status);
+const char *rm_beams_kind_name(uint32_t kind);
+const char *rm_beams_version(void);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* RICEMATH_BEAMS_H */
