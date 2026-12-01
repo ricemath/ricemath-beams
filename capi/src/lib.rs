@@ -53,8 +53,8 @@ const fn blank(status: i32) -> RmBeamsError {
     }
 }
 fn copy_text<const N: usize>(out: &mut [c_char; N], s: &str) {
-    for (dst, src) in out[..N - 1].iter_mut().zip(s.bytes()) {
-        *dst = src as c_char;
+    for (dst, src) in out.iter_mut().take(N - 1).zip(s.bytes()) {
+        *dst = c_char::from_ne_bytes([src]);
     }
 }
 fn named(status: i32, name: &str) -> RmBeamsError {
@@ -63,6 +63,7 @@ fn named(status: i32, name: &str) -> RmBeamsError {
     r
 }
 /// Convert a core error into a stable C status.
+#[must_use]
 pub fn error_status(e: &Error) -> i32 {
     match e {
         Error::InvalidInput { .. } => 1,
