@@ -90,7 +90,7 @@ pub fn search_extremes<T: Float, B: Beam<T>>(
     for &c in couples {
         check_position("couples", c, length)?;
     }
-    let left_x = panel_x(length, 0);
+    let mut left_x = panel_x(length, 0);
     let mut left = beam.at(left_x, e, i)?;
     let mut best = Best::from_response(left, left_x);
     for j in 1..=PANELS {
@@ -113,6 +113,7 @@ pub fn search_extremes<T: Float, B: Beam<T>>(
                 quantity,
             )?;
         }
+        left_x = right_x;
         left = right;
     }
     for &c in couples {
