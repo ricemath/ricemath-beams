@@ -1,3 +1,4 @@
+//! Fixture replays (routes O, S and X) and route P properties for distributed simple loads.
 mod common;
 use ricemath_beams::simple_distributed::{SimplePartialUniform, SimpleTriangular};
 use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};
@@ -18,20 +19,29 @@ fn replay_partial<T: Float>(at: usize) {
 fn replay_triangular<T: Float>(at: usize) {
     let r = common::replay_beam::<T, _, _>("simple_triangular", simple_triangular);
     assert_eq!(r.counts(), [(6, 6), (12, 0), (at, 9)]);
-    let x = common::replay_extremes::<T, _, _, _>(
-        "simple_triangular", simple_triangular, |b, e, i| b.extremes(e, i),
-    );
+    let x =
+        common::replay_extremes::<T, _, _, _>("simple_triangular", simple_triangular, |b, e, i| {
+            b.extremes(e, i)
+        });
     assert_eq!((x.rows, x.errors), (14, 2));
     equilibrium(&r.reactions, T::EPSILON.to_f64(), false);
 }
 #[test]
-fn simple_partial_uniform_f64() { replay_partial::<f64>(331); }
+fn simple_partial_uniform_f64() {
+    replay_partial::<f64>(331);
+}
 #[test]
-fn simple_partial_uniform_f32() { replay_partial::<f32>(322); }
+fn simple_partial_uniform_f32() {
+    replay_partial::<f32>(322);
+}
 #[test]
-fn simple_triangular_f64() { replay_triangular::<f64>(141); }
+fn simple_triangular_f64() {
+    replay_triangular::<f64>(141);
+}
 #[test]
-fn simple_triangular_f32() { replay_triangular::<f32>(140); }
+fn simple_triangular_f32() {
+    replay_triangular::<f32>(140);
+}
 
 // Route P: force and moment equilibrium for every reaction fixture, for both precisions.
 fn equilibrium(r: &common::Report, eps: f64, partial: bool) {
@@ -57,7 +67,11 @@ fn fields<T: Float>(r: Response<T>) -> [T; 4] {
 fn p_derivatives() {
     fn check<B: Beam<f64>>(b: B) {
         let h = b.length() / 1024.0;
-        let max_v = b.at(0.0, 3.0, 0.5).unwrap().shear.abs()
+        let max_v = b
+            .at(0.0, 3.0, 0.5)
+            .unwrap()
+            .shear
+            .abs()
             .max(b.at(8.0, 3.0, 0.5).unwrap().shear.abs());
         for x in [0.5, 2.5, 4.0, 5.5, 7.5] {
             let left = b.at(x - h, 3.0, 0.5).unwrap();
@@ -74,25 +88,41 @@ fn p_derivatives() {
 fn doubling<T: Float, B: Beam<T>>(a: B, b: B) {
     let two = T::from_f64(2.0);
     let (r, s) = (a.reactions().unwrap(), b.reactions().unwrap());
-    assert_eq!([s.force_a, s.force_b, s.moment_a, s.moment_b],
-        [r.force_a * two, r.force_b * two, r.moment_a * two, r.moment_b * two]);
+    assert_eq!(
+        [s.force_a, s.force_b, s.moment_a, s.moment_b],
+        [
+            r.force_a * two,
+            r.force_b * two,
+            r.moment_a * two,
+            r.moment_b * two
+        ]
+    );
     for x in [0.0, 0.5, 2.0, 2.5, 4.0, 6.0, 7.5, 8.0] {
         let r = fields(a.at(T::from_f64(x), two, two).unwrap());
         let s = fields(b.at(T::from_f64(x), two, two).unwrap());
-        for j in 0..4 { assert_eq!(s[j], r[j] * two); }
+        for j in 0..4 {
+            assert_eq!(s[j], r[j] * two);
+        }
     }
 }
 fn linearity<T: Float>() {
     let n = T::from_f64;
     for w in [-3.0, 0.0, 3.0] {
-        doubling(SimplePartialUniform::new(n(8.0), n(2.0), n(6.0), n(w)).unwrap(),
-            SimplePartialUniform::new(n(8.0), n(2.0), n(6.0), n(2.0 * w)).unwrap());
-        doubling(SimpleTriangular::new(n(8.0), n(w)).unwrap(),
-            SimpleTriangular::new(n(8.0), n(2.0 * w)).unwrap());
+        doubling(
+            SimplePartialUniform::new(n(8.0), n(2.0), n(6.0), n(w)).unwrap(),
+            SimplePartialUniform::new(n(8.0), n(2.0), n(6.0), n(2.0 * w)).unwrap(),
+        );
+        doubling(
+            SimpleTriangular::new(n(8.0), n(w)).unwrap(),
+            SimpleTriangular::new(n(8.0), n(2.0 * w)).unwrap(),
+        );
     }
 }
 #[test]
-fn p_linearity() { linearity::<f64>(); linearity::<f32>(); }
+fn p_linearity() {
+    linearity::<f64>();
+    linearity::<f32>();
+}
 
 // Route P: full partial load and reflected triangular loads recover the uniform load.
 fn uniform_limits<T: Float>() {
@@ -105,10 +135,14 @@ fn uniform_limits<T: Float>() {
         // Sample all fields to supply absolute bounds when a comparison is near zero.
         for j in 0..=128 {
             let x = n(f64::from(j) / 16.0);
-            for b in [fields(u.at(x, n(3.0), n(0.5)).unwrap()),
+            for b in [
+                fields(u.at(x, n(3.0), n(0.5)).unwrap()),
                 fields(p.at(x, n(3.0), n(0.5)).unwrap()),
-                fields(t.at(x, n(3.0), n(0.5)).unwrap())] {
-                for k in 0..4 { scale[k] = scale[k].max(b[k].to_f64().abs()); }
+                fields(t.at(x, n(3.0), n(0.5)).unwrap()),
+            ] {
+                for k in 0..4 {
+                    scale[k] = scale[k].max(b[k].to_f64().abs());
+                }
             }
         }
         for x in [0.0, 0.5, 2.0, 4.0, 6.0, 7.5, 8.0] {
@@ -129,4 +163,7 @@ fn uniform_limits<T: Float>() {
     }
 }
 #[test]
-fn p_uniform_limits() { uniform_limits::<f64>(); uniform_limits::<f32>(); }
+fn p_uniform_limits() {
+    uniform_limits::<f64>();
+    uniform_limits::<f32>();
+}
