@@ -1,0 +1,13 @@
+BEAMS-C-LIBRARY-6-C-API-DOCUMENT-AND-EXAMPLE: docs/c-api.md, example and gate step
+
+- capi/examples/example.c (54 lines, C99); docs/c-api.md with the expected output copied from a run.
+- tools/gate.sh: one new step after the C++11 header step; it builds the example with the static and the
+  shared library and diffs each output with the block after the marker line.
+- README.md (## C library), CHANGELOG.md (## Unreleased), PLAN.md (row C-LIBRARY-1 to -6, later work).
+- Failure try: one number of the expected block was changed (moving 80 -> 81); the step failed with diff -u.
+  The correct text was put back; the gate ends with GATE GREEN.
+- Gate seconds added: about 1 (two cc compiles and two runs).
+- README.md has no "## Licence" heading (the licence is a plain line), so the section is placed before
+  that line and no other line changed.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
