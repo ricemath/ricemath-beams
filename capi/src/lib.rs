@@ -324,7 +324,7 @@ mod tests {
         let r = error_record(&e); same(&(r.status, r.expected, r.found), &(2, 4, 1)); same(&r.reason, &[0; 80]); same(&AnyBeam::<f64>::new(2, &[4.0]).err(), &Some(e));
         let r = error_record(&Error::InvalidInput { name: "abcdefghijklmnopqrstuvwxyz012345", reason: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" });
         same(&r.name[27], &0); same(&r.name[..27], &b"abcdefghijklmnopqrstuvwxyz0".map(|v| c_char::from_ne_bytes([v])));
-        same(&r.reason[..79], &[c_char::from_ne_bytes([b'x']); 79]); same(&r.reason[79], &0); let beam = RmBeamsBeam { kind: 1, args: [4.0, 1.0, 0.0, 0.0] }; let mut out = 42;
+        same(&r.reason[..79], &[c_char::from_ne_bytes(*b"x"); 79]); same(&r.reason[79], &0); let beam = RmBeamsBeam { kind: 1, args: [4.0, 1.0, 0.0, 0.0] }; let mut out = 42;
         ffi!(5, invoke(&raw const beam, &raw mut out, |_| panic!("boundary test"))); same(&out, &42); same(&last(), &blank(5));
         ffi!(4, rm_beams_last_error(ptr::null_mut())); same(&last(), &named(4, "out")); }
         // Given every beam kind, when called in both precisions, then the core bits are preserved.
