@@ -1,13 +1,27 @@
 # Changelog
 
-## Unreleased
+## 0.1.0 (not yet published)
 
-- Repository seeded from the ricemath-finite-math seed (gate, rules, licences).
-- Shared API: the sealed `Float` trait (f32, f64, libm), `Error`, the input checks, the result types
-  (`Response`, `Reactions`, `Extremes`), the traits `Beam` and `ClosedFormExtremes`, the load and support types
-  of the superposition engine, the singularity function helper, the sign rules.
-- `SimplePoint` and `SimpleUniform` (a simply supported span with a point force, and with a full uniform load):
-  reactions, shear, moment, slope and deflection at a position, and the extreme values, with the replay of
-  every fixture row (f64 and f32) and the property tests.
-- Stub modules and specs for the other 26 items; fixtures for all of them with an mpmath oracle, an exact
-  rational route and a coarse numpy check; fixture and spec checks in the gate.
+- Shared API: sealed `Float` for f32 and f64 with libm, checked inputs and `Error`, `Beam` and
+  `ClosedFormExtremes`, `Response`, `Reactions`, `Extreme`, `Extremes`, `Load`, `Supports`, `MovingMoment`,
+  `SpanLoad` and `SpanEnds`; consistent sign rules, no allocation, no unsafe code and optional `no_std`.
+- Simple spans: `SimplePoint`, `SimpleUniform`, `SimplePartialUniform`, `SimpleTriangular`, `SimpleCouple`
+  and `SimpleEndMoments`.
+- Cantilevers: `CantileverPoint`, `CantileverUniform`, `CantileverEndCouple`, `CantileverPartialUniform`
+  and `CantileverTriangular`.
+- Other supports: `FixedPoint`, `FixedUniform`, `ProppedPoint`, `ProppedUniform`, `OverhangPoint` and
+  `OverhangUniform` (one right overhang).
+- `LoadedBeam` superposes point forces, couples and linear distributed loads on simple-simple,
+  fixed-free, fixed-fixed and fixed-simple spans. `search_extremes` finds bounded extreme values;
+  applicable beam types also provide closed-form extremes.
+- Simple-span influence lines: `influence_reaction_a`, `influence_reaction_b`, `influence_shear` and
+  `influence_moment`. Moving axle trains: `moving_max_moment_at` and `moving_max_moment`.
+- Continuous beams by the three-moment equation: `continuous_span_ends` and `continuous_at`, with a
+  uniform load and one point force per span. Continuous-beam extremes are outside this release.
+- All public beam types and functions are re-exported at the crate root.
+- Generated f64/f32 fixtures checked against an 80-digit mpmath oracle (O), independent exact rational
+  integration/statics (S), coarse numpy finite differences (X, beam types) and Rust properties (P).
+  [The validation report](docs/validation-report.json) records route O errors; the gate reproduces and
+  compares it, verifies fixture hashes and specs, and checks default and no-default-feature builds.
+- Version 0.1.0 and the [owner release checklist](docs/release-checklist-0.1.md); `publish = false` remains
+  in place. Nothing has been published.

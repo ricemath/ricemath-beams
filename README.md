@@ -29,7 +29,7 @@ The rules are the same in every function (`PLAN.md`, S1 to S7).
 ## Example
 
 ```rust
-use ricemath_beams::{Beam, ClosedFormExtremes, SimplePoint};
+use ricemath_beams::{Beam, ClosedFormExtremes, Load, LoadedBeam, SimplePoint, Supports};
 
 // A span of 4 with a force of 10 at x = 1; E I = 1.
 let beam = SimplePoint::new(4.0_f64, 1.0, 10.0).unwrap();
@@ -40,13 +40,18 @@ assert_eq!((at.shear, at.moment), (-2.5, 7.5)); // the shear on the right side o
 let ext = beam.extremes(1.0, 1.0).unwrap();
 assert_eq!((ext.moment.value, ext.moment.x), (7.5, 1.0));
 assert!(ext.deflection.value < 0.0); // downward
+
+// The same load through the superposition engine.
+let loads = [Load::Point { a: 1.0, p: 10.0 }];
+let loaded = LoadedBeam::new(4.0_f64, Supports::SimpleSimple, &loads).unwrap();
+assert_eq!(loaded.reactions().unwrap(), r);
+assert_eq!(loaded.at(1.0, 1.0, 1.0).unwrap().moment, at.moment);
 ```
 
-## Status: started, nothing published
+## Status: release 0.1 ready for the owner
 
-The repository is seeded: the shared API, `SimplePoint` and `SimpleUniform`, the fixtures of every planned
-item and the gate. The SkyBuild factory writes the other items row by row (`PLAN.md`). Nothing is on
-crates.io; the crate has `publish = false`.
+All release 0.1 items are implemented and validated. Nothing is on crates.io yet; version 0.1.0 keeps
+`publish = false`. The owner performs the first publish using [the release checklist](docs/release-checklist-0.1.md).
 
 Every item is checked against its closed form at 80 digits (mpmath), against an independent calculation that
 does not use the closed form (exact piecewise integration of the load with rational numbers), by a coarse
@@ -55,7 +60,42 @@ Maxwell-Betti). No other beam library was read or run, so there is no independen
 
 ## Items
 
-The release row fills this table (item, load case, measured agreement).
+The 17 beam types, `LoadedBeam` and nine public functions are listed below. Load cases and extreme-value
+methods follow `spec/`. Errors are the largest measured route O errors in units of `eps * scale`, from
+[the validation report](docs/validation-report.json), field `max_o_err`; they are measured fixture results,
+not error bounds. `LoadedBeam` takes the maximum of `loaded_beam` and `loaded_beam_supports`.
+`search_extremes` takes the maximum of all non-null `search_max_o_err` fields. Search requires the caller
+to supply the positions of applied couples. Continuous-beam extremes are outside release 0.1.
+
+| Item | Module | Load case | Extremes | f64 route O | f32 route O |
+|---|---|---|---|---|---|
+| `SimplePoint` | `simple` | Simple span; point force at a | closed form | 4.156e-01 | 3.910e-01 |
+| `SimpleUniform` | `simple` | Simple span; full uniform load | closed form | 3.116e-01 | 3.457e-01 |
+| `SimplePartialUniform` | `simple_distributed` | Simple span; uniform load from a1 to a2 | search | 4.272e-01 | 4.252e-01 |
+| `SimpleTriangular` | `simple_distributed` | Simple span; triangular load, zero left, w right | closed form | 3.796e-01 | 2.872e-01 |
+| `SimpleCouple` | `simple_moments` | Simple span; clockwise couple at a | search | 4.562e-01 | 3.764e-01 |
+| `SimpleEndMoments` | `simple_moments` | Simple span; prescribed end bending moments | search | 5.728e-01 | 5.394e-01 |
+| `CantileverPoint` | `cantilever` | Cantilever; point force at a | closed form | 3.620e-01 | 3.151e-01 |
+| `CantileverUniform` | `cantilever` | Cantilever; full uniform load | closed form | 3.974e-01 | 3.457e-01 |
+| `CantileverEndCouple` | `cantilever_couple` | Cantilever; clockwise couple at free end | closed form | 2.823e-01 | 2.108e-01 |
+| `CantileverPartialUniform` | `cantilever_distributed` | Cantilever; uniform load from a1 to a2 | closed form | 5.194e-01 | 3.724e-01 |
+| `CantileverTriangular` | `cantilever_distributed` | Cantilever; triangular load, w fixed, zero free | closed form | 4.617e-01 | 4.329e-01 |
+| `FixedPoint` | `fixed` | Fixed at both ends; point force at a | closed form | 7.111e-01 | 4.530e-01 |
+| `FixedUniform` | `fixed` | Fixed at both ends; full uniform load | closed form | 7.731e-01 | 1.123e+00 |
+| `ProppedPoint` | `propped` | Fixed left, simple right; point force at a | search | 4.914e-01 | 5.373e-01 |
+| `ProppedUniform` | `propped` | Fixed left, simple right; full uniform load | closed form | 4.968e-01 | 7.665e-01 |
+| `OverhangPoint` | `overhang` | Right overhang; point force at free end | closed form | 3.333e-01 | 3.408e-01 |
+| `OverhangUniform` | `overhang` | Right overhang; uniform load on full length | search | 1.135e+00 | 6.485e-01 |
+| `LoadedBeam` | `superposition` | Caller slice of point, couple and linear distributed loads; four support pairs | search | 9.111e-01 | 8.290e-01 |
+| `influence_reaction_a` | `influence` | Simple span; left reaction for moving unit force | none | 0.000e+00 | 1.875e-01 |
+| `influence_reaction_b` | `influence` | Simple span; right reaction for moving unit force | none | 0.000e+00 | 8.333e-02 |
+| `influence_shear` | `influence` | Simple span; section shear for moving unit force | none | 0.000e+00 | 1.875e-01 |
+| `influence_moment` | `influence` | Simple span; section moment for moving unit force | none | 3.378e-01 | 1.280e-01 |
+| `search_extremes` | `search` | Any beam; largest absolute moment and deflection | search | 9.167e-01 | 5.009e-01 |
+| `moving_max_moment_at` | `moving` | Simple span; axle train, largest moment at section | none | 2.778e-01 | 1.620e-01 |
+| `moving_max_moment` | `moving` | Simple span; axle train, absolute largest span moment | none | 2.883e-01 | 2.976e-01 |
+| `continuous_span_ends` | `continuous` | N simple spans; uniform load and point force per span, end actions | none | 2.638e-01 | 2.382e-01 |
+| `continuous_at` | `continuous` | Same continuous beam; response within selected span | none | 4.493e-01 | 2.593e-01 |
 
 ## Licence
 

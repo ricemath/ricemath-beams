@@ -1,8 +1,7 @@
 # PLAN: ricemath-beams
 
-Status 2026-11-30: repository seeded (shared API, the module `simple` with `SimplePoint` and `SimpleUniform`,
-oracle and fixtures of every planned item, stubs and specs, gate). The rows below are drafted for the SkyBuild
-project of this repository; a row key is written here by its tail (the service adds the project prefix).
+Status 2026-12-01: all rows of release 0.1 are done. Version 0.1.0 is ready for the owner, who performs
+the first publish using `docs/release-checklist-0.1.md`.
 Nothing is published. Plan source: the owner's `ricemathplan` directory
 (domains/struct-structural-architectural.md row STRUCT-2, 08-owner-decisions.md,
 14-citations-and-validation.md).
