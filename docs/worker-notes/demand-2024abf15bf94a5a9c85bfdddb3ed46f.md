@@ -8,3 +8,5 @@ Type-check initially used an expired temporary interpreter; created a persistent
 Default regeneration matched row counts. Folded engine refinement into engine_rows to meet eight-function budget; focused test still passes (0.06s). MANIFEST source hash refreshed; starting gate and final default/dense runs.
 Review caught the error-row support prefix must remain 2; restored exact default selection. Targeted complexity scan clears engine/main; beam_rows complexity was pre-existing. Pyright resolves dependencies and optional derivative, revealing existing SymPy typing diagnostics.
 Gate caught Rust test length 81/80 after updating CLI extraction. Removed two redundant assertions and restarted gate; default/density generation continues.
+Gate now stops on exact Ruff baseline synchronization because fixed diagnostics remain listed. Checking stale entries; dense generation still runs, with default rows unchanged.
+Removed only stale RUF007 exemption from Ruff baseline, required by gate exact-match check. No new lint allowances. Default f64 body is byte-identical; finishing f32 and density-10 checks.
