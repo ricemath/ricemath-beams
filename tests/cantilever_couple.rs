@@ -1,9 +1,10 @@
 //! Fixture replay (routes O, S and X) and route P properties for the end couple.
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_beams::cantilever_couple::CantileverEndCouple;
-use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};
+use ricemath_beams::{Beam, Error, Float};
 
 fn cantilever_end_couple<T: Float>(c: &[T]) -> Result<CantileverEndCouple<T>, Error> {
     CantileverEndCouple::new(c[0], c[1])
@@ -15,7 +16,7 @@ fn replay<T: Float>(at_count: usize) {
     let x = common::replay_extremes::<T, _, _, _>(
         "cantilever_end_couple",
         cantilever_end_couple,
-        |b, e, i| b.extremes(e, i),
+        ricemath_beams::ClosedFormExtremes::extremes,
     );
     assert_eq!((x.rows, x.errors), (14, 2));
 
