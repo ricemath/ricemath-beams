@@ -1,0 +1,205 @@
+// JavaScript wrapper of the ricemath-beams WebAssembly module. See docs/wasm.md.
+// It computes nothing: every number comes from the module.
+
+/** Status codes of the module. */
+export const STATUS = Object.freeze({
+  OK: 0,
+  INVALID_INPUT: 1,
+  LENGTH_MISMATCH: 2,
+  NO_VALUE: 3,
+  NULL_POINTER: 4,
+  PANIC: 5,
+  UNKNOWN_ERROR: 6,
+  BAD_CALL: 100,
+});
+
+/** A failed call: the status of the module and its error record. */
+export class BeamsError extends Error {
+  /**
+   * @param {{status: number, code: string, input?: string, reason?: string,
+   *   expected?: number, found?: number}} record
+   */
+  constructor({ status, code, input = "", reason = "", expected = 0, found = 0 }) {
+    const detail = [input, reason].filter((text) => text !== "").join(" ");
+    super(`${code} (status ${status})${detail === "" ? "" : `: ${detail}`}`);
+    /** @type {string} */
+    this.name = "BeamsError";
+    /** @type {number} */
+    this.status = status;
+    /** @type {string} */
+    this.code = code;
+    /** @type {string} */
+    this.input = input;
+    /** @type {string} */
+    this.reason = reason;
+    /** @type {number} */
+    this.expected = expected;
+    /** @type {number} */
+    this.found = found;
+  }
+}
+
+// The index of a name in these lists is its code in the module.
+const WHATS = ["new", "reactions", "at", "extremes", "value"];
+const SUPPORTS = ["simple-simple", "fixed-free", "fixed-fixed", "fixed-simple"];
+const LOADS = ["point", "couple", "distributed"];
+
+// Bytes up to the first 0 byte, as text.
+function text(bytes) {
+  const end = bytes.indexOf(0);
+  return new TextDecoder().decode(bytes.slice(0, end < 0 ? bytes.length : end));
+}
+
+/**
+ * Instantiate the module.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source the `.wasm` bytes or module
+ * @returns {Promise<Beams>} the type `Beams` of beams.d.ts
+ */
+export async function load(source) {
+  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const instance = await WebAssembly.instantiate(module, {});
+  const wasm = instance.exports;
+
+  // A nul-terminated text of the module.
+  const cstring = (address) => {
+    const start = address >>> 0;
+    return text(new Uint8Array(wasm.memory.buffer).subarray(start));
+  };
+  const statusName = (status) => cstring(wasm.rm_beams_wasm_status_name(status));
+  const version = cstring(wasm.rm_beams_wasm_version());
+  const functionNames = Object.freeze(
+    Array.from({ length: wasm.rm_beams_wasm_function_count() }, (_, number) =>
+      cstring(wasm.rm_beams_wasm_function_name(number)),
+    ),
+  );
+  const kinds = Object.freeze(functionNames.slice(0, 17));
+  const badCallName = statusName(STATUS.BAD_CALL);
+
+  const badCall = (reason) =>
+    new BeamsError({ status: STATUS.BAD_CALL, code: badCallName, reason });
+
+  // The error record of the last call.
+  const failure = (status) => {
+    const code = statusName(status);
+    const address = wasm.rm_beams_wasm_error_ptr() >>> 0;
+    const view = new DataView(wasm.memory.buffer, address, 128);
+    const bytes = new Uint8Array(wasm.memory.buffer, address, 128);
+    return new BeamsError({
+      status: view.getInt32(16, true),
+      code,
+      input: text(bytes.subarray(20, 48)),
+      reason: text(bytes.subarray(48, 128)),
+      expected: Number(view.getBigUint64(0, true)),
+      found: Number(view.getBigUint64(8, true)),
+    });
+  };
+
+  // The index of `value` in `list`, or a bad call.
+  const codeOf = (list, value, label) => {
+    const code = list.indexOf(value);
+    if (code < 0) throw badCall(`unknown ${label}`);
+    return code;
+  };
+
+  // The named members for one precision; `run` is the name of the call export.
+  const precision = (run) => {
+    const call = (name, what, args) => {
+      const number = codeOf(functionNames, name, "function");
+      const operation = codeOf(WHATS, what, "operation");
+      const address = wasm.rm_beams_wasm_args(args.length) >>> 0;
+      if (address === 0) throw badCall("too many arguments");
+      new Float64Array(wasm.memory.buffer, address, args.length).set(args);
+      const status = wasm[run](number, operation);
+      if (status !== STATUS.OK) throw failure(status);
+      const length = wasm.rm_beams_wasm_result_len() >>> 0;
+      const result = wasm.rm_beams_wasm_result_ptr() >>> 0;
+      return new Float64Array(wasm.memory.buffer, result, length).slice();
+    };
+
+    const kindCall = (kind, what, args) => {
+      codeOf(kinds, kind, "beam kind");
+      return call(kind, what, args);
+    };
+    const reactionsOf = ([forceA, forceB, momentA, momentB]) => ({
+      forceA,
+      forceB,
+      momentA,
+      momentB,
+    });
+    const responseOf = ([shear, moment, slope, deflection]) => ({
+      shear,
+      moment,
+      slope,
+      deflection,
+    });
+    const extremesOf = ([moment, momentX, deflection, deflectionX]) => ({
+      moment: { value: moment, x: momentX },
+      deflection: { value: deflection, x: deflectionX },
+    });
+    const movingOf = ([value, section, front]) => ({ value, section, front });
+
+    // The five numbers of one load.
+    const loadValues = (item) => {
+      const code = codeOf(LOADS, item.kind, "load kind");
+      if (item.kind === "point") return [code, item.a, item.p, 0, 0];
+      if (item.kind === "couple") return [code, item.a, item.m, 0, 0];
+      return [code, item.a1, item.a2, item.w1, item.w2];
+    };
+    const loaded = (what, length, supports, loads, extra) =>
+      call("loaded_beam_supports", what, [
+        codeOf(SUPPORTS, supports, "supports"),
+        length,
+        loads.length,
+        ...Array.from(loads, loadValues).flat(),
+        ...extra,
+      ]);
+
+    const value = (name, args) => call(name, "value", args);
+    const train = (axles, spacings) => [axles.length, spacings.length, ...axles, ...spacings];
+    const spanValues = (spans) => [
+      spans.length,
+      ...Array.from(spans, ({ length, w, p, a }) => [length, w, p, a]).flat(),
+    ];
+
+    return {
+      call,
+      reactions: (kind, args) => reactionsOf(kindCall(kind, "reactions", args)),
+      at: (kind, args, x, e, i) => responseOf(kindCall(kind, "at", [...args, x, e, i])),
+      extremes: (kind, args, e, i) => extremesOf(kindCall(kind, "extremes", [...args, e, i])),
+      loadedReactions: (length, supports, loads) =>
+        reactionsOf(loaded("reactions", length, supports, loads, [])),
+      loadedAt: (length, supports, loads, x, e, i) =>
+        responseOf(loaded("at", length, supports, loads, [x, e, i])),
+      loadedExtremes: (length, supports, loads, e, i) =>
+        extremesOf(loaded("extremes", length, supports, loads, [e, i])),
+      influenceReactionA: (span, loadX) => value("influence_reaction_a", [span, loadX])[0],
+      influenceReactionB: (span, loadX) => value("influence_reaction_b", [span, loadX])[0],
+      influenceShear: (span, section, loadX) =>
+        value("influence_shear", [span, section, loadX])[0],
+      influenceMoment: (span, section, loadX) =>
+        value("influence_moment", [span, section, loadX])[0],
+      movingMaxMomentAt: (span, section, axles, spacings) =>
+        movingOf(value("moving_max_moment_at", [span, section, ...train(axles, spacings)])),
+      movingMaxMoment: (span, axles, spacings) =>
+        movingOf(value("moving_max_moment", [span, ...train(axles, spacings)])),
+      continuousSpanEnds: (spans) => {
+        const ends = value("continuous_span_ends", spanValues(spans));
+        return Array.from({ length: ends.length / 4 }, (_, k) => {
+          const [momentLeft, momentRight, shearLeft, shearRight] = ends.subarray(4 * k, 4 * k + 4);
+          return { momentLeft, momentRight, shearLeft, shearRight };
+        });
+      },
+      continuousAt: (spans, span, x, e, i) =>
+        responseOf(value("continuous_at", [...spanValues(spans), span, x, e, i])),
+    };
+  };
+
+  return {
+    version,
+    exports: wasm,
+    functionNames,
+    kinds,
+    f64: precision("rm_beams_wasm_call"),
+    f32: precision("rm_beams_wasm_call_f32"),
+  };
+}

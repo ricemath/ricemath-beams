@@ -1,0 +1,107 @@
+// Hand-written declarations of beams.js. See docs/wasm.md.
+
+export declare const STATUS: {
+  readonly OK: 0;
+  readonly INVALID_INPUT: 1;
+  readonly LENGTH_MISMATCH: 2;
+  readonly NO_VALUE: 3;
+  readonly NULL_POINTER: 4;
+  readonly PANIC: 5;
+  readonly UNKNOWN_ERROR: 6;
+  readonly BAD_CALL: 100;
+};
+
+export declare class BeamsError extends Error {
+  constructor(record: {
+    status: number;
+    code: string;
+    input?: string;
+    reason?: string;
+    expected?: number;
+    found?: number;
+  });
+  name: string;
+  status: number;
+  code: string;
+  input: string;
+  reason: string;
+  expected: number;
+  found: number;
+}
+
+export declare function load(source: BufferSource | WebAssembly.Module): Promise<Beams>;
+
+export type What = "new" | "reactions" | "at" | "extremes" | "value";
+
+export type SupportName = "simple-simple" | "fixed-free" | "fixed-fixed" | "fixed-simple";
+
+export type LoadSpec =
+  | { kind: "point"; a: number; p: number }
+  | { kind: "couple"; a: number; m: number }
+  | { kind: "distributed"; a1: number; a2: number; w1: number; w2: number };
+
+export interface SpanLoad {
+  length: number;
+  w: number;
+  p: number;
+  a: number;
+}
+
+export interface Reactions {
+  forceA: number;
+  forceB: number;
+  momentA: number;
+  momentB: number;
+}
+
+export interface Response {
+  shear: number;
+  moment: number;
+  slope: number;
+  deflection: number;
+}
+
+export interface Extremes {
+  moment: { value: number; x: number };
+  deflection: { value: number; x: number };
+}
+
+export interface MovingMoment {
+  value: number;
+  section: number;
+  front: number;
+}
+
+export interface SpanEnds {
+  momentLeft: number;
+  momentRight: number;
+  shearLeft: number;
+  shearRight: number;
+}
+
+export interface Functions {
+  call(name: string, what: What, args: ArrayLike<number>): Float64Array;
+  reactions(kind: string, args: ArrayLike<number>): Reactions;
+  at(kind: string, args: ArrayLike<number>, x: number, e: number, i: number): Response;
+  extremes(kind: string, args: ArrayLike<number>, e: number, i: number): Extremes;
+  loadedReactions(length: number, supports: SupportName, loads: LoadSpec[]): Reactions;
+  loadedAt(length: number, supports: SupportName, loads: LoadSpec[], x: number, e: number, i: number): Response;
+  loadedExtremes(length: number, supports: SupportName, loads: LoadSpec[], e: number, i: number): Extremes;
+  influenceReactionA(span: number, loadX: number): number;
+  influenceReactionB(span: number, loadX: number): number;
+  influenceShear(span: number, section: number, loadX: number): number;
+  influenceMoment(span: number, section: number, loadX: number): number;
+  movingMaxMomentAt(span: number, section: number, axles: ArrayLike<number>, spacings: ArrayLike<number>): MovingMoment;
+  movingMaxMoment(span: number, axles: ArrayLike<number>, spacings: ArrayLike<number>): MovingMoment;
+  continuousSpanEnds(spans: SpanLoad[]): SpanEnds[];
+  continuousAt(spans: SpanLoad[], span: number, x: number, e: number, i: number): Response;
+}
+
+export interface Beams {
+  version: string;
+  exports: WebAssembly.Exports;
+  functionNames: readonly string[];
+  kinds: readonly string[];
+  f64: Functions;
+  f32: Functions;
+}

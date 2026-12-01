@@ -8,7 +8,7 @@ The module is a thin layer over the Rust crate, with no import. It is not publis
 |---|---|---|
 | 1 | Crate `wasm/`: call exports, the 17 beam types | done |
 | 2 | The engine, the influence lines, the moving loads, the continuous beam | done |
-| 3 | JavaScript wrapper `wasm/js/` with types | planned |
+| 3 | JavaScript wrapper `wasm/js/` with types | done |
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 5 | Document, Node example, README | planned |
 
@@ -68,3 +68,44 @@ A count or a code (`n`, `ns`, `N`, `kind`, `support code`, `span index`) is a wh
 | 24 | moving_max_moment | span, n, ns, n axle loads, ns spacings | value, section, front |
 | 25 | continuous_span_ends | N, then N × (length, w, p, a) | N × (moment_left, moment_right, shear_left, shear_right) |
 | 26 | continuous_at | N, then N × (length, w, p, a), span index, x, e, i | shear, moment, slope, deflection |
+
+## JavaScript wrapper
+
+`wasm/js/beams.js` is an ES module for Node 22 and browsers, with hand-written types in `wasm/js/beams.d.ts`. It computes nothing: every number comes from the module. The package is private and not published. Its exports are `STATUS`, `BeamsError` and `load`.
+
+`load(source)` takes the `.wasm` bytes (an `ArrayBuffer` or typed array) or a `WebAssembly.Module`. It returns `version`, `exports` (the instance exports), `functionNames` (the 27 names), `kinds` (the first 17 names: the beam kinds), `f64` and `f32`.
+
+`f64` and `f32` have the same members. `kind` is a name of `kinds`; for `reactions`, `at` and `extremes`, `args` holds the constructor arguments in the table above.
+
+| Member | Arguments | Result |
+|---|---|---|
+| `call` | name, what, args | `Float64Array` copy of the result list |
+| `reactions` | kind, args | `{ forceA, forceB, momentA, momentB }` |
+| `at` | kind, args, x, e, i | `{ shear, moment, slope, deflection }` |
+| `extremes` | kind, args, e, i | `{ moment: { value, x }, deflection: { value, x } }` |
+| `loadedReactions` | length, supports, loads | as `reactions` |
+| `loadedAt` | length, supports, loads, x, e, i | as `at` |
+| `loadedExtremes` | length, supports, loads, e, i | as `extremes` |
+| `influenceReactionA` | span, loadX | number |
+| `influenceReactionB` | span, loadX | number |
+| `influenceShear` | span, section, loadX | number |
+| `influenceMoment` | span, section, loadX | number |
+| `movingMaxMomentAt` | span, section, axles, spacings | `{ value, section, front }` |
+| `movingMaxMoment` | span, axles, spacings | `{ value, section, front }` |
+| `continuousSpanEnds` | spans | array of `{ momentLeft, momentRight, shearLeft, shearRight }` |
+| `continuousAt` | spans, span, x, e, i | as `at` |
+
+`what` is `"new"`, `"reactions"`, `"at"`, `"extremes"` or `"value"`. `supports` is `"simple-simple"`, `"fixed-free"`, `"fixed-fixed"` or `"fixed-simple"`. Each load is `{ kind: "point", a, p }`, `{ kind: "couple", a, m }` or `{ kind: "distributed", a1, a2, w1, w2 }`. `spans` is an array of `{ length, w, p, a }`.
+
+A failed call throws `BeamsError` with `name`, `status` (a value of `STATUS`), `code` (the status name), `input`, `reason`, `expected` and `found`. An unknown function name, `what`, beam kind, support name or load kind throws status 100 without a call of the module.
+
+With `f32`, each argument is rounded to f32 and each result is an f32 value (held in a JavaScript number).
+
+```js
+import { readFileSync } from "node:fs";
+import { load } from "./wasm/js/beams.js";
+
+const beams = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_beams_wasm.wasm"));
+const { forceA, forceB } = beams.f64.reactions("simple_uniform", [6, 10]);
+console.log(forceA, forceB); // 30 30
+```
