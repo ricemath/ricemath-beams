@@ -1,0 +1,157 @@
+//! Replay C calls concurrently and compare each thread's results and error record.
+use ricemath_beams_capi::*;
+use std::thread;
+
+struct Row {
+    kind: usize,
+    label: String,
+    ctor: Vec<f64>,
+    call: Vec<f64>,
+}
+
+fn count(v: f64) -> usize {
+    v.to_string().parse().unwrap()
+}
+
+fn numbers(s: &str) -> Vec<f64> {
+    if s == "-" {
+        return Vec::new();
+    }
+    s.split(',').map(|v| v.parse().unwrap()).collect()
+}
+
+fn rows() -> Vec<Row> {
+    include_str!("../../tests/fixtures/beams.tsv")
+        .lines()
+        .filter_map(|line| {
+            if line.starts_with('#') || line.starts_with("function\t") {
+                return None;
+            }
+            let f: Vec<_> = line.split('\t').take(4).collect();
+            let kind = match (f[0], f[1]) {
+                ("simple_point", "at") => 0,
+                ("loaded_beam_supports", "at") => 1,
+                ("moving_max_moment", "value") => 2,
+                _ => return None,
+            };
+            let (ctor, call) = f[3].split_once(';').unwrap();
+            Some(Row {
+                kind,
+                label: format!("{} {} case {}", f[0], f[1], f[2]),
+                ctor: numbers(ctor),
+                call: numbers(call),
+            })
+        })
+        .collect()
+}
+
+fn evaluate(row: &Row) -> (i32, Vec<u64>, RmBeamsError) {
+    let (c, call) = (&row.ctor, &row.call);
+    let mut response = RmBeamsResponse {
+        shear: 1.0,
+        moment: 2.0,
+        slope: 3.0,
+        deflection: 4.0,
+    };
+    let (status, bits) = if row.kind == 2 {
+        let (n, ns) = (count(c[1]), count(c[2]));
+        assert_eq!(c.len(), 3 + n + ns);
+        let (axles, spacings) = c[3..].split_at(n);
+        let mut out = RmBeamsMovingMoment {
+            value: 1.0,
+            section: 2.0,
+            front: 3.0,
+        };
+        // SAFETY: slices have their stated counts and out is separate and writable.
+        let status = unsafe {
+            rm_beams_moving_max_moment(c[0], axles.as_ptr(), n, spacings.as_ptr(), ns, &raw mut out)
+        };
+        (
+            status,
+            vec![
+                out.value.to_bits(),
+                out.section.to_bits(),
+                out.front.to_bits(),
+            ],
+        )
+    } else {
+        let status = if row.kind == 0 {
+            let raw = RmBeamsBeam {
+                kind: RM_BEAMS_SIMPLE_POINT,
+                args: [c[0], c[1], c[2], 0.0],
+            };
+            // SAFETY: raw and response are separate live records of the expected types.
+            unsafe { rm_beams_at(&raw, call[0], call[1], call[2], &raw mut response) }
+        } else {
+            let loads: Vec<_> = c[3..]
+                .chunks_exact(5)
+                .map(|v| RmBeamsLoad {
+                    kind: u32::try_from(count(v[0])).unwrap(),
+                    args: [v[1], v[2], v[3], v[4]],
+                })
+                .collect();
+            assert_eq!(loads.len(), count(c[2]));
+            let raw = RmBeamsLoadedBeam {
+                length: c[1],
+                supports: u32::try_from(count(c[0])).unwrap(),
+                loads: loads.as_ptr(),
+                count: loads.len(),
+            };
+            // SAFETY: raw borrows live loads; response is separate, aligned and writable.
+            unsafe { rm_beams_loaded_at(&raw, call[0], call[1], call[2], &raw mut response) }
+        };
+        (
+            status,
+            [
+                response.shear,
+                response.moment,
+                response.slope,
+                response.deflection,
+            ]
+            .map(f64::to_bits)
+            .to_vec(),
+        )
+    };
+    // Give other callers a chance to update their own records before reading ours.
+    thread::yield_now();
+    let mut record = error_record(&ricemath_beams::Error::NoValue { reason: "marker" });
+    // SAFETY: record is aligned and writable for one error record.
+    assert_eq!(unsafe { rm_beams_last_error(&raw mut record) }, 0);
+    (status, bits, record)
+}
+
+// Given a sequential baseline, when four threads replay shifted rows five times, then all records and bits agree.
+#[test]
+fn concurrent_fixture_calls_match_sequential_results() {
+    let rows = rows();
+    for kind in 0..3 {
+        assert!(rows.iter().any(|r| r.kind == kind));
+    }
+    let baseline = thread::scope(|scope| {
+        scope
+            .spawn(|| rows.iter().map(|r| evaluate(r)).collect::<Vec<_>>())
+            .join()
+            .unwrap()
+    });
+    assert!(baseline.iter().any(|r| r.0 == 0));
+    assert!(baseline.iter().any(|r| r.0 != 0));
+    thread::scope(|scope| {
+        for worker in 0..4 {
+            let (rows, baseline) = (&rows, &baseline);
+            scope.spawn(move || {
+                for round in 0..5 {
+                    for step in 0..rows.len() {
+                        let index = (step + worker * rows.len() / 4) % rows.len();
+                        let got = evaluate(&rows[index]);
+                        assert_eq!(
+                            got, baseline[index],
+                            "worker {worker} round {round} {}",
+                            rows[index].label
+                        );
+                    }
+                }
+            });
+        }
+    });
+    println!("{} rows, 4 threads, 5 repeats each", rows.len());
+}
