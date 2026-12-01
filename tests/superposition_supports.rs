@@ -1,5 +1,9 @@
 //! Support-pair fixture replay (routes O/S) and equilibrium constraints (route P).
 
+#[expect(
+    dead_code,
+    reason = "shared fixture helpers include replay routes unused by these support tests"
+)]
 mod common;
 
 use ricemath_beams::superposition::LoadedBeam;
@@ -93,7 +97,7 @@ fn p_support_constraints() {
                 assert!(values[4].deflection.abs() <= 1e-12 * deflection_scale);
                 assert_eq!(r.moment_b, 0.0);
             }
-            Supports::SimpleSimple => unreachable!(),
+            Supports::SimpleSimple => panic!("fixed-support test received simple supports"),
         }
     }
 }

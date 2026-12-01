@@ -1,5 +1,6 @@
 //! Fixture replays and route P properties for a span fixed at each end.
 
+#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_beams::fixed::{FixedPoint, FixedUniform};
@@ -21,7 +22,7 @@ where
 {
     let r = common::replay_beam(name, make);
     assert_eq!(r.counts(), [counts[0], counts[1], counts[2]]);
-    let x = common::replay_extremes(name, make, |b, e, i| b.extremes(e, i));
+    let x = common::replay_extremes(name, make, ClosedFormExtremes::extremes);
     assert_eq!((x.rows, x.errors), counts[3]);
 }
 
@@ -103,7 +104,8 @@ fn p_dm_dx_is_shear() {
     let (e, i) = (3.0, 0.5);
     let point = FixedPoint::new(8.0, 3.0, 7.0).unwrap();
     let uniform = FixedUniform::new(8.0, 2.5).unwrap();
-    for beam in [&point as &dyn Beam<f64>, &uniform] {
+    let beams: [&dyn Beam<f64>; 2] = [&point, &uniform];
+    for beam in beams {
         let scale = peak(beam, e, i, |r| r.shear);
         for x in [1.0, 2.0, 4.5, 6.0, 7.0] {
             let lo = beam.at(x - h, e, i).unwrap();
@@ -121,7 +123,8 @@ fn p_load_times_two() {
     let p2 = FixedPoint::new(8.0, 3.0, 8.0).unwrap();
     let u1 = FixedUniform::new(8.0, 1.25).unwrap();
     let u2 = FixedUniform::new(8.0, 2.5).unwrap();
-    for (one, two) in [(&p1 as &dyn Beam<f64>, &p2 as &dyn Beam<f64>), (&u1, &u2)] {
+    let beams: [(&dyn Beam<f64>, &dyn Beam<f64>); 2] = [(&p1, &p2), (&u1, &u2)];
+    for (one, two) in beams {
         let (r, s) = (one.reactions().unwrap(), two.reactions().unwrap());
         doubled(
             [s.force_a, s.force_b, s.moment_a, s.moment_b],

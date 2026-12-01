@@ -22,6 +22,9 @@ pub struct OverhangPoint<T> {
 impl<T: Float> OverhangPoint<T> {
     /// Positive finite `span` and `overhang`, finite downward force `p`.
     /// Returns [`Error::InvalidInput`] for the first invalid argument, in that order.
+    ///
+    /// # Errors
+    /// Returns [`Error::InvalidInput`] for the first invalid argument.
     pub fn new(span: T, overhang: T, p: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_positive("overhang", overhang)?;
@@ -126,6 +129,9 @@ pub struct OverhangUniform<T> {
 impl<T: Float> OverhangUniform<T> {
     /// Positive finite `span` and `overhang`, finite downward load per length `w`.
     /// Returns [`Error::InvalidInput`] for the first invalid argument, in that order.
+    ///
+    /// # Errors
+    /// Returns [`Error::InvalidInput`] for the first invalid argument.
     pub fn new(span: T, overhang: T, w: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_positive("overhang", overhang)?;

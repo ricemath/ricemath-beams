@@ -23,13 +23,13 @@ import warnings
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-import mpmath  # noqa: E402
-import numpy  # noqa: E402
-import sympy  # noqa: E402
-from mpmath import mpf  # noqa: E402
+import mpmath
+import numpy
+import sympy
+from mpmath import mpf
 
-import exact  # noqa: E402
-import formulas as fm  # noqa: E402
+import exact
+import formulas as fm
 
 GENERATOR_VERSION = "1.0"
 DPS = 80
@@ -348,7 +348,7 @@ def xcheck_beam(case, ctor, e, i, stats):
     length = case.length(ctor)
     brk = sorted(set([0.0, length] + [float(b) for b in case.breaks(ctor)]))
     n = 0
-    f = lambda x: np_eval(case.at, ctor + [x, e, i], "f64")  # noqa: E731
+    f = lambda x: np_eval(case.at, ctor + [x, e, i], "f64")
     for lo, hi in zip(brk, brk[1:]):
         if hi - lo < 1e-3 * length:
             continue
