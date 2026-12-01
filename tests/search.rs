@@ -51,9 +51,15 @@ fn simple_uniform_f32() {
 #[test]
 fn mirror_deflection() {
     for a in [1.0_f64, 2.5, 4.0] {
-        let left = search_extremes(&SimplePoint::new(10.0, a, 3.0).unwrap(), 1.0, 1.0, &[]).unwrap();
-        let right =
-            search_extremes(&SimplePoint::new(10.0, 10.0 - a, 3.0).unwrap(), 1.0, 1.0, &[]).unwrap();
+        let left =
+            search_extremes(&SimplePoint::new(10.0, a, 3.0).unwrap(), 1.0, 1.0, &[]).unwrap();
+        let right = search_extremes(
+            &SimplePoint::new(10.0, 10.0 - a, 3.0).unwrap(),
+            1.0,
+            1.0,
+            &[],
+        )
+        .unwrap();
         assert!(
             (left.deflection.x + right.deflection.x - 10.0).abs() <= 1e-12,
             "a = {a}"
@@ -82,7 +88,10 @@ fn rejects_bad_inputs() {
         assert!(
             matches!(
                 search_extremes(&beam, 1.0, 1.0, &[c]),
-                Err(Error::InvalidInput { name: "couples", .. })
+                Err(Error::InvalidInput {
+                    name: "couples",
+                    ..
+                })
             ),
             "couple {c}"
         );
