@@ -1,7 +1,7 @@
 # Spec of one public item; checked by tools/check_specs.py.
 name: influence_moment
 module: influence
-status: planned
+status: implemented
 row: INFLUENCE-LINES
 item: "pub fn influence_moment<"
 signature: "pub fn influence_moment<T: Float>(span: T, section: T, load_x: T) -> Result<T, Error>"
