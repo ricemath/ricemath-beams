@@ -2,5 +2,7 @@
 
 - 2026-12-01T04:37:00Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
 - 2026-12-01T04:38:00Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-38d97b9e14ef4c45bdec4b3429adaa65.md.
+- Plan: write the four influence functions from the spec formulas (same operation order as tools/oracle/formulas.py), with input checks in argument order and `input::value`. Tests in tests/influence.rs replay fixture rows and check route P against SimplePoint. Set the four spec statuses to implemented. No other files.
+- Next: write tests/influence.rs, confirm it fails to compile, then implement src/influence.rs.
 - 2026-12-01T04:39:00Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-38d97b9e14ef4c45bdec4b3429adaa65.md.
 - 2026-12-01T04:40:00Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-38d97b9e14ef4c45bdec4b3429adaa65.md.
