@@ -2,9 +2,7 @@
 //!
 //! Design point B3 and the input rules I1 to I7 (`PLAN.md`). The checks are crate-internal: a
 //! constructor or a function calls the checks of its inputs first, in the order of its
-//! arguments. Some checks are used only by the rows of `PLAN.md`; until those rows exist
-//! they are unused in the library, so this module allows dead code (the report row removes
-//! that line).
+//! arguments. The implemented beam modules use these shared checks.
 
 use core::fmt;
 

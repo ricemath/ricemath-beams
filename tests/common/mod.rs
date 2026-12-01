@@ -24,8 +24,8 @@
 //!
 //! A helper panics at the end with the list of every failed row, and returns the rows with
 //! their computed values, so that a test can check the route P property of its spec. Items
-//! here are used by some test files and not by others, so dead-code warnings are switched off
-//! for this module only.
+//! here are used by some test files and not by others. Each affected test module declares
+//! its own reasoned dead-code expectation.
 
 use std::fs;
 use std::path::PathBuf;

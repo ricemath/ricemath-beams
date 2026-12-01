@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 import argparse
+import io
 import json
 import re
 import shutil
 import subprocess
 import tempfile
+import tokenize
 import tomllib
 from pathlib import Path
 
@@ -248,13 +250,21 @@ def check(root: Path, *, quiet: bool = False) -> bool:
                 ".mjs",
                 ".ts",
                 ".go",
+                ".sh",
             }:
                 continue
             text = path.read_text(encoding="utf-8")
             count = rust_exceptions(text, fault, rel) if path.suffix == ".rs" else 0
             # Only source comments carry suppression markers; Python strings documenting
             # these markers (including this checker) are not suppressions.
-            if path.suffix != ".py":
+            if path.suffix == ".py":
+                comments = (
+                    token.string
+                    for token in tokenize.generate_tokens(io.StringIO(text).readline)
+                    if token.type == tokenize.COMMENT
+                )
+                count += sum(len(MARKER.findall(comment)) for comment in comments)
+            else:
                 count += len(MARKER.findall(text))
             if path.suffix == ".py" and re.search(r"#\s*noqa\b", text):
                 fault(rel, "noqa comment is forbidden")
@@ -296,6 +306,21 @@ def self_test(root: Path) -> bool:
                     text + '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn lint_probe() {}\n'
                 ),
             ),
+            (
+                "src/lib.rs",
+                lambda text: text + "\n#[cfg_attr(any(), allow(dead_code))]\nfn lint_probe() {}\n",
+            ),
+            (
+                "src/lib.rs",
+                lambda text: text + "\n#[expect(dead_code)]\nfn lint_probe() {}\n",
+            ),
+            ("tools/lint/clippy.toml", lambda text: text.replace("= 20", "= 21")),
+            ("tools/lint/baseline.txt", lambda text: text + "src/lib.rs 1\n"),
+            ("tools/lint/ruff-baseline.toml", lambda text: text + '\n"extra.py" = ["E501"]\n'),
+            ("src/lib.rs", lambda text: text + "\n// NOLINTNEXTLINE\n"),
+            ("src/lib.rs", lambda text: text + "\n// NOLINT\n"),
+            ("src/lib.rs", lambda text: text + "\n// cppcheck-suppress example\n"),
+            ("src/lib.rs", lambda text: text + "\n//nolint:example\n"),
         ]
         for rel, mutate in mutations:
             path = copy / rel
@@ -306,7 +331,7 @@ def self_test(root: Path) -> bool:
             if not rejected:
                 print(f"check_lints: self-test: accepted mutation in {rel}")
                 return False
-    print("check_lints: self-test: ok (clean copy and 3 rejected mutations)")
+    print(f"check_lints: self-test: ok (clean copy and {len(mutations)} rejected mutations)")
     return True
 
 
