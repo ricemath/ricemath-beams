@@ -383,6 +383,15 @@ macro_rules! continuous_core {
     };
 }
 
+macro_rules! influence {
+                        ($out:ident, $core:ident, $ffi:ident; $($arg:expr),*) => {{
+                            let want = ricemath_beams::$core($($arg),*).map(|v| vec![v]);
+                            // SAFETY: out is aligned and writable for one scalar.
+                            let status = unsafe { $ffi($($arg,)* &raw mut $out) };
+                            (want, status, vec![$out])
+                        }};
+                    }
+
 macro_rules! engine_precision {
     ($module:ident, $t:ty, $file:literal, $total:literal, $engine:literal,
      $r:ident, $at:ident, $ex:ident, $ia:ident, $ib:ident, $is:ident, $im:ident,
@@ -440,19 +449,11 @@ macro_rules! engine_precision {
             fn plain(kind: usize, c: &[$t]) -> (Result<Vec<$t>, Error>, i32, Vec<$t>) {
                 if kind <= 5 {
                     let mut out = 1.0;
-                    macro_rules! influence {
-                        ($core:ident, $ffi:ident; $($arg:expr),*) => {{
-                            let want = ricemath_beams::$core($($arg),*).map(|v| vec![v]);
-                            // SAFETY: out is aligned and writable for one scalar.
-                            let status = unsafe { $ffi($($arg,)* &raw mut out) };
-                            (want, status, vec![out])
-                        }};
-                    }
                     return match kind {
-                        2 => influence!(influence_reaction_a, $ia; c[0], c[1]),
-                        3 => influence!(influence_reaction_b, $ib; c[0], c[1]),
-                        4 => influence!(influence_shear, $is; c[0], c[1], c[2]),
-                        5 => influence!(influence_moment, $im; c[0], c[1], c[2]),
+                        2 => influence!(out, influence_reaction_a, $ia; c[0], c[1]),
+                        3 => influence!(out, influence_reaction_b, $ib; c[0], c[1]),
+                        4 => influence!(out, influence_shear, $is; c[0], c[1], c[2]),
+                        5 => influence!(out, influence_moment, $im; c[0], c[1], c[2]),
                         _ => unreachable!(),
                     };
                 }
