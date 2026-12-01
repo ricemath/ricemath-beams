@@ -179,50 +179,21 @@ beams! {
     15: OverhangPoint [0, 1, 2] closed, c"overhang_point";
     16: OverhangUniform [0, 1, 2] search, c"overhang_uniform";
 }
-// All pointer access stays inside these C boundary helpers.
-unsafe fn invoke<T: Float, R>(
-    beam: *const RmBeamsBeam<T>,
-    out: *mut R,
-    f: impl FnOnce(&RmBeamsBeam<T>) -> Result<R, RmBeamsError>,
-) -> i32 {
-    let result = if beam.is_null() {
-        Err(named(4, "beam"))
-    } else if out.is_null() {
-        Err(named(4, "out"))
-    } else {
-        // SAFETY: the export contract requires a readable beam; null was checked above.
-        catch_unwind(AssertUnwindSafe(|| f(unsafe { &*beam }))).unwrap_or_else(|_| Err(blank(5)))
-    };
-    let record = match result {
-        Ok(value) => {
-            // SAFETY: the export contract requires writable out; it is nonnull here.
-            unsafe {
-                out.write(value);
-            }
-            blank(0)
-        }
-        Err(r) => r,
-    };
-    LAST.set(record);
-    record.status
-}
-unsafe fn couple_slice<'a, T>(p: *const T, n: usize) -> Result<&'a [T], RmBeamsError> {
-    if p.is_null() && n > 0 {
-        return Err(named(4, "couples"));
-    }
-    if n > isize::MAX as usize / size_of::<T>() {
-        return Err(error_record(&Error::InvalidInput {
-            name: "couples",
-            reason: "is too long",
-        }));
-    }
-    if n == 0 {
-        return Ok(&[]);
-    }
-    // SAFETY: the export contract requires n readable elements in one allocation.
-    Ok(unsafe { std::slice::from_raw_parts(p, n) })
-}
 macro_rules! exports {
+    (@helpers) => {
+        // All pointer access stays inside these C boundary helpers.
+        unsafe fn invoke<T: Float, R>( beam: *const RmBeamsBeam<T>, out: *mut R, f: impl FnOnce(&RmBeamsBeam<T>) -> Result<R, RmBeamsError>,
+        ) -> i32 { let result = if beam.is_null() { Err(named(4, "beam")) } else if out.is_null() { Err(named(4, "out")) } else {
+        // SAFETY: the export contract requires a readable beam; null was checked above.
+        catch_unwind(AssertUnwindSafe(|| f(unsafe { &*beam }))).unwrap_or_else(|_| Err(blank(5))) }; let record = match result { Ok(value) => {
+        // SAFETY: the export contract requires writable out; it is nonnull here.
+        unsafe { out.write(value); } blank(0) } Err(r) => r, }; LAST.set(record); record.status }
+        unsafe fn couple_slice<'a, T>(p: *const T, n: usize) -> Result<&'a [T], RmBeamsError> { if p.is_null() && n > 0 {
+        return Err(named(4, "couples")); } if n > isize::MAX as usize / size_of::<T>() { return Err(error_record(&Error::InvalidInput {
+        name: "couples", reason: "is too long", })); } if n == 0 { return Ok(&[]); }
+        // SAFETY: the export contract requires n readable elements in one allocation.
+        Ok(unsafe { std::slice::from_raw_parts(p, n) }) }
+    };
     ($($name:ident, $t:ty, $out:ident, ($($arg:ident: $ty:ty),*), $input:ident, $body:expr);* $(;)?) => {$(
         /// Evaluate a checked beam and record the status on the calling thread.
         /// # Safety
@@ -235,6 +206,7 @@ macro_rules! exports {
         }
     )*};
 }
+exports!(@helpers);
 macro_rules! pairs {
     ($t:ty, $r:ident, $at:ident, $ex:ident, $search:ident) => {
         exports! {
@@ -361,181 +333,53 @@ mod tests {
             assert_eq!(last(), blank(0));)*
         }};
     }
-    // Given every beam kind, when called in both precisions, then the core bits are preserved.
-    #[test]
-    fn all_core_bits() {
-        macro_rules! precision {
-            ($t:ty, $r:ident, $a:ident, $e:ident) => {
-                check!($t, $r, $a, $e;
-                    0 => SimplePoint::<$t>::new(4.0, 1.0, 3.0), |b: &SimplePoint<$t>| b.extremes(2.0, 3.0);
-                    1 => SimpleUniform::<$t>::new(4.0, 1.0), |b: &SimpleUniform<$t>| b.extremes(2.0, 3.0);
-                    2 => SimplePartialUniform::<$t>::new(4.0, 1.0, 3.0, 2.0), |b: &SimplePartialUniform<$t>| search_extremes(b, 2.0, 3.0, &[]);
-                    3 => SimpleTriangular::<$t>::new(4.0, 1.0), |b: &SimpleTriangular<$t>| b.extremes(2.0, 3.0);
-                    4 => SimpleCouple::<$t>::new(4.0, 1.0, 3.0), |b: &SimpleCouple<$t>| search_extremes(b, 2.0, 3.0, &[1.0]);
-                    5 => SimpleEndMoments::<$t>::new(4.0, 1.0, 3.0), |b: &SimpleEndMoments<$t>| search_extremes(b, 2.0, 3.0, &[]);
-                    6 => CantileverPoint::<$t>::new(4.0, 1.0, 3.0), |b: &CantileverPoint<$t>| b.extremes(2.0, 3.0);
-                    7 => CantileverUniform::<$t>::new(4.0, 1.0), |b: &CantileverUniform<$t>| b.extremes(2.0, 3.0);
-                    8 => CantileverEndCouple::<$t>::new(4.0, 1.0), |b: &CantileverEndCouple<$t>| b.extremes(2.0, 3.0);
-                    9 => CantileverPartialUniform::<$t>::new(4.0, 1.0, 3.0, 2.0), |b: &CantileverPartialUniform<$t>| b.extremes(2.0, 3.0);
-                    10 => CantileverTriangular::<$t>::new(4.0, 1.0), |b: &CantileverTriangular<$t>| b.extremes(2.0, 3.0);
-                    11 => FixedPoint::<$t>::new(4.0, 1.0, 3.0), |b: &FixedPoint<$t>| b.extremes(2.0, 3.0);
-                    12 => FixedUniform::<$t>::new(4.0, 1.0), |b: &FixedUniform<$t>| b.extremes(2.0, 3.0);
-                    13 => ProppedPoint::<$t>::new(4.0, 1.0, 3.0), |b: &ProppedPoint<$t>| search_extremes(b, 2.0, 3.0, &[]);
-                    14 => ProppedUniform::<$t>::new(4.0, 1.0), |b: &ProppedUniform<$t>| b.extremes(2.0, 3.0);
-                    15 => OverhangPoint::<$t>::new(4.0, 1.0, 3.0), |b: &OverhangPoint<$t>| b.extremes(2.0, 3.0);
-                    16 => OverhangUniform::<$t>::new(4.0, 1.0, 3.0), |b: &OverhangUniform<$t>| search_extremes(b, 2.0, 3.0, &[]);
-                );
-            };
-        }
-        precision!(f64, rm_beams_reactions, rm_beams_at, rm_beams_extremes);
-        precision!(
-            f32,
-            rm_beams_reactions_f32,
-            rm_beams_at_f32,
-            rm_beams_extremes_f32
-        );
-    }
-    // Given invalid inputs, when called, then errors are recorded and outputs are untouched.
-    #[test]
-    fn errors_and_search() {
-        let mut b = RmBeamsBeam {
-            kind: 17,
-            args: [4.0, 1.0, 3.0, 2.0],
-        };
-        let marker = RmBeamsReactions {
-            force_a: 9.0,
-            force_b: 8.0,
-            moment_a: 7.0,
-            moment_b: 6.0,
-        };
-        let mut out = marker;
+    macro_rules! scenarios { ($($name:ident $body:block)*) => {$(#[test] fn $name() $body)*}; }
+    scenarios! {
+        // Given every beam kind, when called in both precisions, then the core bits are preserved.
+        all_core_bits { macro_rules! precision { ($t:ty, $r:ident, $a:ident, $e:ident) => { check!($t, $r, $a, $e;
+        0 => SimplePoint::<$t>::new(4.0, 1.0, 3.0), |b: &SimplePoint<$t>| b.extremes(2.0, 3.0);
+        1 => SimpleUniform::<$t>::new(4.0, 1.0), |b: &SimpleUniform<$t>| b.extremes(2.0, 3.0);
+        2 => SimplePartialUniform::<$t>::new(4.0, 1.0, 3.0, 2.0), |b: &SimplePartialUniform<$t>| search_extremes(b, 2.0, 3.0, &[]);
+        3 => SimpleTriangular::<$t>::new(4.0, 1.0), |b: &SimpleTriangular<$t>| b.extremes(2.0, 3.0);
+        4 => SimpleCouple::<$t>::new(4.0, 1.0, 3.0), |b: &SimpleCouple<$t>| search_extremes(b, 2.0, 3.0, &[1.0]);
+        5 => SimpleEndMoments::<$t>::new(4.0, 1.0, 3.0), |b: &SimpleEndMoments<$t>| search_extremes(b, 2.0, 3.0, &[]);
+        6 => CantileverPoint::<$t>::new(4.0, 1.0, 3.0), |b: &CantileverPoint<$t>| b.extremes(2.0, 3.0);
+        7 => CantileverUniform::<$t>::new(4.0, 1.0), |b: &CantileverUniform<$t>| b.extremes(2.0, 3.0);
+        8 => CantileverEndCouple::<$t>::new(4.0, 1.0), |b: &CantileverEndCouple<$t>| b.extremes(2.0, 3.0);
+        9 => CantileverPartialUniform::<$t>::new(4.0, 1.0, 3.0, 2.0), |b: &CantileverPartialUniform<$t>| b.extremes(2.0, 3.0);
+        10 => CantileverTriangular::<$t>::new(4.0, 1.0), |b: &CantileverTriangular<$t>| b.extremes(2.0, 3.0);
+        11 => FixedPoint::<$t>::new(4.0, 1.0, 3.0), |b: &FixedPoint<$t>| b.extremes(2.0, 3.0);
+        12 => FixedUniform::<$t>::new(4.0, 1.0), |b: &FixedUniform<$t>| b.extremes(2.0, 3.0);
+        13 => ProppedPoint::<$t>::new(4.0, 1.0, 3.0), |b: &ProppedPoint<$t>| search_extremes(b, 2.0, 3.0, &[]);
+        14 => ProppedUniform::<$t>::new(4.0, 1.0), |b: &ProppedUniform<$t>| b.extremes(2.0, 3.0);
+        15 => OverhangPoint::<$t>::new(4.0, 1.0, 3.0), |b: &OverhangPoint<$t>| b.extremes(2.0, 3.0);
+        16 => OverhangUniform::<$t>::new(4.0, 1.0, 3.0), |b: &OverhangUniform<$t>| search_extremes(b, 2.0, 3.0, &[]); ); }; }
+        precision!(f64, rm_beams_reactions, rm_beams_at, rm_beams_extremes); precision!( f32, rm_beams_reactions_f32, rm_beams_at_f32, rm_beams_extremes_f32
+        ); }
+        // Given invalid inputs, when called, then errors are recorded and outputs are untouched.
+        errors_and_search { let mut b = RmBeamsBeam { kind: 17, args: [4.0, 1.0, 3.0, 2.0], }; let marker = RmBeamsReactions { force_a: 9.0, force_b: 8.0,
+        moment_a: 7.0, moment_b: 6.0, }; let mut out = marker;
         // SAFETY: objects are live; null pointers deliberately exercise rejection paths.
-        unsafe {
-            assert_eq!(rm_beams_reactions(&b, &mut out), 1);
-            assert_eq!(
-                last().name,
-                error_record(&Error::InvalidInput {
-                    name: "kind",
-                    reason: ""
-                })
-                .name
-            );
-            b.kind = 0;
-            b.args[0] = 0.0;
-            assert_eq!(rm_beams_reactions(&b, &mut out), 1);
-            assert_eq!(
-                last(),
-                error_record(&SimplePoint::new(0.0, 1.0, 3.0).unwrap_err())
-            );
-            assert_eq!(rm_beams_reactions(ptr::null(), &mut out), 4);
-            assert_eq!(last().name, named(4, "beam").name);
-            assert_eq!(rm_beams_reactions(&b, ptr::null_mut()), 4);
-            assert_eq!(last().name, named(4, "out").name);
-            assert_eq!(out, marker);
-            let huge = RmBeamsBeam {
-                kind: 1,
-                args: [1e30_f32, 1e30, 0.0, 0.0],
-            };
-            let mut r = RmBeamsReactions::default();
-            assert_eq!(rm_beams_reactions_f32(&huge, &mut r), 3);
-            assert_eq!(last().status, 3);
-            let uniform = RmBeamsBeam {
-                kind: 1,
-                args: [6.0, 10.0, 0.0, 0.0],
-            };
-            let mut ex = RmBeamsExtremes::default();
-            assert_eq!(
-                rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 0, &mut ex),
-                0
-            );
-            let want =
-                search_extremes(&SimpleUniform::new(6.0, 10.0).unwrap(), 2.0, 3.0, &[]).unwrap();
-            assert_eq!(
-                [
-                    ex.moment_value,
-                    ex.moment_x,
-                    ex.deflection_value,
-                    ex.deflection_x
-                ]
-                .map(f64::to_bits),
-                [
-                    want.moment.value,
-                    want.moment.x,
-                    want.deflection.value,
-                    want.deflection.x
-                ]
-                .map(f64::to_bits)
-            );
-            let saved = ex;
-            assert_eq!(
-                rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 1, &mut ex),
-                4
-            );
-            assert_eq!(last().name, named(4, "couples").name);
-            assert_eq!(
-                rm_beams_search_extremes(&uniform, 2.0, 3.0, &1.0, usize::MAX, &mut ex),
-                1
-            );
-            assert_eq!(ex, saved);
-        }
-    }
-    // Given metadata and ABI records, when inspected, then names, sizes and offsets match.
-    #[test]
-    fn metadata_and_layout() {
-        for (k, name) in [
-            "ok",
-            "invalid_input",
-            "length_mismatch",
-            "no_value",
-            "null_pointer",
-            "panic",
-            "unknown_error",
-        ]
-        .iter()
-        .enumerate()
-        {
-            assert_eq!(text(rm_beams_status_name(k as i32)), *name);
-        }
-        assert_eq!(text(rm_beams_status_name(99)), "unknown");
-        let source = include_str!("../../tests/fixtures.rs");
-        for (k, name) in source
-            .split("const FUNCTIONS")
-            .nth(1)
-            .unwrap()
-            .split('"')
-            .skip(1)
-            .step_by(2)
-            .take(17)
-            .enumerate()
-        {
-            assert_eq!(text(rm_beams_kind_name(k as u32)), name);
-        }
-        assert!(rm_beams_kind_name(17).is_null());
-        assert_eq!(text(rm_beams_version()), ricemath_beams::VERSION);
-        assert_eq!(size_of::<RmBeamsError>(), 128);
-        assert_eq!(
-            [
-                offset_of!(RmBeamsError, expected),
-                offset_of!(RmBeamsError, found),
-                offset_of!(RmBeamsError, status),
-                offset_of!(RmBeamsError, name),
-                offset_of!(RmBeamsError, reason)
-            ],
-            [0, 8, 16, 20, 48]
-        );
-        assert_eq!(
-            (
-                size_of::<RmBeamsBeam<f64>>(),
-                offset_of!(RmBeamsBeam<f64>, args)
-            ),
-            (40, 8)
-        );
-        assert_eq!(
-            (
-                size_of::<RmBeamsBeam<f32>>(),
-                offset_of!(RmBeamsBeam<f32>, args)
-            ),
-            (20, 4)
-        );
+        unsafe { assert_eq!(rm_beams_reactions(&b, &mut out), 1); assert_eq!( last().name, error_record(&Error::InvalidInput { name: "kind", reason: "" })
+        .name ); b.kind = 0; b.args[0] = 0.0; assert_eq!(rm_beams_reactions(&b, &mut out), 1); assert_eq!( last(),
+        error_record(&SimplePoint::new(0.0, 1.0, 3.0).unwrap_err()) ); assert_eq!(rm_beams_reactions(ptr::null(), &mut out), 4);
+        assert_eq!(last().name, named(4, "beam").name); assert_eq!(rm_beams_reactions(&b, ptr::null_mut()), 4); assert_eq!(last().name, named(4, "out").name);
+        assert_eq!(out, marker); let huge = RmBeamsBeam { kind: 1, args: [1e30_f32, 1e30, 0.0, 0.0], }; let mut r = RmBeamsReactions::default();
+        assert_eq!(rm_beams_reactions_f32(&huge, &mut r), 3); assert_eq!(last().status, 3); let uniform = RmBeamsBeam { kind: 1, args: [6.0, 10.0, 0.0, 0.0],
+        }; let mut ex = RmBeamsExtremes::default(); assert_eq!( rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 0, &mut ex), 0 ); let want =
+        search_extremes(&SimpleUniform::new(6.0, 10.0).unwrap(), 2.0, 3.0, &[]).unwrap(); assert_eq!( [ ex.moment_value, ex.moment_x, ex.deflection_value,
+        ex.deflection_x ] .map(f64::to_bits), [ want.moment.value, want.moment.x, want.deflection.value, want.deflection.x ] .map(f64::to_bits) );
+        let saved = ex; assert_eq!( rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 1, &mut ex), 4 );
+        assert_eq!(last().name, named(4, "couples").name); assert_eq!( rm_beams_search_extremes(&uniform, 2.0, 3.0, &1.0, usize::MAX, &mut ex), 1 );
+        assert_eq!(ex, saved); } }
+        // Given metadata and ABI records, when inspected, then names, sizes and offsets match.
+        metadata_and_layout { for (k, name) in [ "ok", "invalid_input", "length_mismatch", "no_value", "null_pointer", "panic", "unknown_error", ] .iter()
+        .enumerate() { assert_eq!(text(rm_beams_status_name(k as i32)), *name); } assert_eq!(text(rm_beams_status_name(99)), "unknown");
+        let source = include_str!("../../tests/fixtures.rs"); for (k, name) in source .split("const FUNCTIONS") .nth(1) .unwrap() .split('"') .skip(1)
+        .step_by(2) .take(17) .enumerate() { assert_eq!(text(rm_beams_kind_name(k as u32)), name); } assert!(rm_beams_kind_name(17).is_null());
+        assert_eq!(text(rm_beams_version()), ricemath_beams::VERSION); assert_eq!(size_of::<RmBeamsError>(), 128); assert_eq!( [
+        offset_of!(RmBeamsError, expected), offset_of!(RmBeamsError, found), offset_of!(RmBeamsError, status), offset_of!(RmBeamsError, name),
+        offset_of!(RmBeamsError, reason) ], [0, 8, 16, 20, 48] ); assert_eq!( ( size_of::<RmBeamsBeam<f64>>(), offset_of!(RmBeamsBeam<f64>, args) ), (40, 8)
+        ); assert_eq!( ( size_of::<RmBeamsBeam<f32>>(), offset_of!(RmBeamsBeam<f32>, args) ), (20, 4) ); }
     }
 }
