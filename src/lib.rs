@@ -15,10 +15,9 @@
 //! - A positive deflection is upward, so a downward load on a simple span gives a negative
 //!   deflection. The slope is the derivative of the deflection.
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the module [`simple`] is written: [`SimplePoint`] and [`SimpleUniform`], with the
-//! traits [`Beam`] and [`ClosedFormExtremes`]. Each other module holds the description of the
-//! items that a row writes.
+//! Standard load cases, superposition, influence lines, moving loads and continuous beams
+//! are available through the modules and crate root. Use [`search_extremes`] for bounded
+//! extreme-value searches, or [`ClosedFormExtremes`] where a closed form is available.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. The square
 //! root goes through `libm`, so results are the same bits on every platform.
@@ -75,9 +74,20 @@ pub use types::{
     SpanLoad, Supports,
 };
 
-// Root-level re-exports of the beam types and functions. A function row adds nothing here: the
-// report row of release 0.1 adds the re-exports of the items that the other rows wrote.
+pub use cantilever::{CantileverPoint, CantileverUniform};
+pub use cantilever_couple::CantileverEndCouple;
+pub use cantilever_distributed::{CantileverPartialUniform, CantileverTriangular};
+pub use continuous::{continuous_at, continuous_span_ends};
+pub use fixed::{FixedPoint, FixedUniform};
+pub use influence::{influence_moment, influence_reaction_a, influence_reaction_b, influence_shear};
+pub use moving::{moving_max_moment, moving_max_moment_at};
+pub use overhang::{OverhangPoint, OverhangUniform};
+pub use propped::{ProppedPoint, ProppedUniform};
+pub use search::search_extremes;
 pub use simple::{SimplePoint, SimpleUniform};
+pub use simple_distributed::{SimplePartialUniform, SimpleTriangular};
+pub use simple_moments::{SimpleCouple, SimpleEndMoments};
+pub use superposition::LoadedBeam;
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
