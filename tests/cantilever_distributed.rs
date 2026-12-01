@@ -1,3 +1,5 @@
+//! Fixture replay and route P checks for distributed cantilever loads.
+
 mod common;
 use ricemath_beams::cantilever_distributed::{CantileverPartialUniform, CantileverTriangular};
 use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};
