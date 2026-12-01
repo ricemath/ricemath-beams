@@ -9,8 +9,25 @@ The module is a thin layer over the Rust crate, with no import. It is not publis
 | 1 | Crate `wasm/`: call exports, the 17 beam types | done |
 | 2 | The engine, the influence lines, the moving loads, the continuous beam | done |
 | 3 | JavaScript wrapper `wasm/js/` with types | done |
-| 4 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
-| 5 | Document, Node example, README | planned |
+| 4 | Gate step: build, types check, fixture replay under Node with equal bits | done |
+| 5 | Document, Node example, README | done |
+
+## Build
+
+From the repository root, the owner installs the Rust target once:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+The gate does not install the target. Build the module with:
+
+```sh
+cargo build --release --target wasm32-unknown-unknown -p ricemath-beams-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_beams_wasm.wasm`.
+There is no wasm-bindgen, wasm-pack or npm step.
 
 ## Module ABI
 
@@ -101,11 +118,52 @@ A failed call throws `BeamsError` with `name`, `status` (a value of `STATUS`), `
 
 With `f32`, each argument is rounded to f32 and each result is an f32 value (held in a JavaScript number).
 
+## Use from Node
+
+Run this ES module from the repository root with Node 22. `readFileSync` supplies the module bytes to
+`load`; the returned object gives access to both precisions.
+
 ```js
 import { readFileSync } from "node:fs";
 import { load } from "./wasm/js/beams.js";
 
 const beams = await load(readFileSync("target/wasm32-unknown-unknown/release/ricemath_beams_wasm.wasm"));
 const { forceA, forceB } = beams.f64.reactions("simple_uniform", [6, 10]);
-console.log(forceA, forceB); // 30 30
+console.log(forceA, forceB);
+```
+
+## Rules
+
+- One instance is for one thread. Use a separate instance in each worker.
+- The module has no import.
+- The `f32` object rounds each argument to f32 and returns f32 values held in JavaScript numbers.
+- A count or code must be a whole number from 0 to 4294967295.
+- An argument list has at most 16777216 values. A continuous beam has at most 16 spans.
+- A Rust panic is a `WebAssembly.RuntimeError` (a trap).
+- The crate has no units. Use one consistent unit system; sign rules S1 to S7 of [PLAN.md](../PLAN.md) hold.
+- `@ricemath/beams` in `wasm/js/package.json` is private and not published.
+- A browser example page is not made yet.
+
+## Tests and proof of equal bits
+
+`tools/gate.sh` builds the module when Node and the Rust target are installed. It runs
+`wasm/tests/check-types.mjs` to check the declared names, then `wasm/tests/replay.mjs` to replay every
+fixture row under Node against native results from `wasm/examples/fixture_results.rs`, for f64 and f32.
+The replay compares the bits of successful results and checks expected errors. The gate also runs the
+example below and compares its output with this document. Without Node or the target, it prints
+`SKIPPED:` lines for the WebAssembly checks and example.
+
+## Example
+
+The ES module [wasm/js/example.mjs](../wasm/js/example.mjs) prints reactions, extremes, responses in
+both precisions, combined loads, a moving train, continuous span ends and a `BeamsError` record.
+Numbers use `toPrecision(15)` for f64 and `toPrecision(6)` for f32; the error status is an integer.
+The gate copies the built module to `target/wasm/` and runs:
+
+```sh
+node wasm/js/example.mjs target/wasm/ricemath_beams_wasm.wasm
+```
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
 ```

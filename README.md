@@ -161,4 +161,12 @@ The C library `capi/` gives every public item to C with the bits of the Rust res
 the C boundary; the Rust crate has no unsafe code. It is not published.
 How to build, link and call it: [docs/c-api.md](docs/c-api.md).
 
+## JavaScript and WebAssembly
+
+The WebAssembly module and JavaScript wrapper expose the beam APIs in f64 and f32.
+See [docs/wasm.md](docs/wasm.md) for build commands and a Node example.
+The JavaScript wrapper is private and not published.
+
+## Licence
+
 Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml).
