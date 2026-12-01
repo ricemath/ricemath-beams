@@ -1,30 +1,195 @@
-//! Moving loads on a simply supported span: the largest moment at a given section and the
-//! absolute largest moment of the span, for a train of axle loads.
-//!
-//! Status: planned. Row `MOVING-LOADS` writes this module, its test file
-//! `tests/moving.rs`, and sets `status: implemented` in the spec files named below. Nothing
-//! else is in this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the load case, the input
-//! rules, the fixture argument order and the routes):
-//!
-//! ```text
-//! pub fn moving_max_moment_at<T: Float>(span: T, section: T, axles: &[T], spacings: &[T]) -> Result<MovingMoment<T>, Error>
-//! pub fn moving_max_moment<T: Float>(span: T, axles: &[T], spacings: &[T]) -> Result<MovingMoment<T>, Error>
-//! ```
-//!
-//! | Function | Spec |
-//! |---|---|
-//! | `moving_max_moment_at` | `spec/moving_max_moment_at.yaml` |
-//! | `moving_max_moment` | `spec/moving_max_moment.yaml` |
-//!
-//! Axle 0 is the front axle, at the position `front`. Axle `k` is at `front` minus the sum of the
-//! first `k` spacings. An axle outside the span carries no load. The functions check their inputs
-//! in this order: `span`, `section`, the axle loads (at least one; each finite and at least 0;
-//! error name `"axles"`), the length of `spacings` (`axles.len() - 1`; `Error::LengthMismatch`
-//! with the name `"spacings"`), the spacings (each finite and greater than 0; error name
-//! `"spacings"`). They allocate nothing: every sum is a loop over the two slices. Each function
-//! mirrors the candidate rule of its checked form in `tools/oracle/formulas.py`
-//! (`moving_at_candidates`, `moving_abs_candidates`, `_best`) and uses
-//! `crate::influence::influence_moment` for the moment of one axle. A tie of two fronts gives the
-//! smaller front.
+//! Moving loads on a simply supported span. Axle 0 is at `front`; each later axle
+//! trails it by the sum of the preceding spacings. Axles outside the span carry no load.
+
+use crate::input::{check_len, check_non_negative, check_position, check_positive, value};
+use crate::{Error, Float, MovingMoment};
+
+fn check_train<T: Float>(axles: &[T], spacings: &[T]) -> Result<(), Error> {
+    if axles.is_empty() {
+        return Err(Error::InvalidInput {
+            name: "axles",
+            reason: "must contain at least one axle",
+        });
+    }
+    for &p in axles {
+        check_non_negative("axles", p)?;
+    }
+    check_len("spacings", spacings, axles.len() - 1)?;
+    for &s in spacings {
+        check_positive("spacings", s)?;
+    }
+    Ok(())
+}
+
+fn unit_moment<T: Float>(span: T, section: T, load_x: T) -> T {
+    if load_x <= section {
+        load_x * ((span - section) / span)
+    } else {
+        section * ((span - load_x) / span)
+    }
+}
+
+fn offset<T: Float>(spacings: &[T], k: usize) -> T {
+    let mut sum = T::ZERO;
+    for &s in &spacings[..k] {
+        sum = sum + s;
+    }
+    sum
+}
+
+fn keep_best<T: Float>(best: &mut Option<MovingMoment<T>>, candidate: MovingMoment<T>) {
+    let replace = match best {
+        None => true,
+        Some(b) => {
+            candidate.value > b.value || (candidate.value == b.value && candidate.front < b.front)
+        }
+    };
+    if replace {
+        *best = Some(candidate);
+    }
+}
+
+fn checked<T: Float>(m: MovingMoment<T>) -> Result<MovingMoment<T>, Error> {
+    Ok(MovingMoment {
+        value: value(m.value)?,
+        section: value(m.section)?,
+        front: value(m.front)?,
+    })
+}
+
+/// Largest bending moment at `section` as the train crosses the span.
+///
+/// The train needs at least one finite, nonnegative axle load and one finite,
+/// positive spacing between each pair. Candidates put each axle at the section;
+/// equal moments keep the smaller front position.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for an invalid span, section, axle or spacing,
+/// [`Error::LengthMismatch`] for the spacing count, or [`Error::NoValue`] for
+/// a nonfinite result. Inputs are checked in argument order.
+///
+/// ```
+/// use ricemath_beams::moving::moving_max_moment_at;
+/// let m = moving_max_moment_at(30.0, 15.0, &[10.0], &[])?;
+/// assert_eq!((m.value, m.section, m.front), (75.0, 15.0, 15.0));
+/// # Ok::<(), ricemath_beams::Error>(())
+/// ```
+pub fn moving_max_moment_at<T: Float>(
+    span: T,
+    section: T,
+    axles: &[T],
+    spacings: &[T],
+) -> Result<MovingMoment<T>, Error> {
+    check_positive("span", span)?;
+    check_position("section", section, span)?;
+    check_train(axles, spacings)?;
+    let mut best = None;
+    for k in 0..axles.len() {
+        let front = section + offset(spacings, k);
+        let mut moment = T::ZERO;
+        for (q, &p) in axles.iter().enumerate() {
+            let x = front - offset(spacings, q);
+            if x >= T::ZERO && x <= span {
+                moment = moment + p * unit_moment(span, section, x);
+            }
+        }
+        keep_best(
+            &mut best,
+            MovingMoment {
+                value: moment,
+                section,
+                front,
+            },
+        );
+    }
+    // The train check guarantees at least one candidate.
+    checked(best.unwrap())
+}
+
+/// Largest bending moment anywhere on the span as the train crosses it.
+///
+/// The train needs at least one finite, nonnegative axle load and finite,
+/// positive spacings between axles. For each consecutive group on the span,
+/// candidates center each axle and the group resultant about midspan, clamped
+/// to the group's feasible fronts. Equal moments keep the smaller front;
+/// an all-zero train returns zero in every field.
+///
+/// # Errors
+/// Returns [`Error::InvalidInput`] for an invalid span, axle or spacing,
+/// [`Error::LengthMismatch`] for the spacing count, or [`Error::NoValue`] for
+/// a nonfinite result. Inputs are checked in argument order.
+///
+/// ```
+/// use ricemath_beams::moving::moving_max_moment;
+/// let m = moving_max_moment(30.0, &[10.0], &[])?;
+/// assert_eq!((m.value, m.section, m.front), (75.0, 15.0, 15.0));
+/// # Ok::<(), ricemath_beams::Error>(())
+/// ```
+pub fn moving_max_moment<T: Float>(
+    span: T,
+    axles: &[T],
+    spacings: &[T],
+) -> Result<MovingMoment<T>, Error> {
+    check_positive("span", span)?;
+    check_train(axles, spacings)?;
+    let mut best = None;
+    for i in 0..axles.len() {
+        for j in i..axles.len() {
+            let mut lo = offset(spacings, j);
+            if i > 0 {
+                let bound = span + offset(spacings, i - 1);
+                if bound > lo {
+                    lo = bound;
+                }
+            }
+            let mut hi = span + offset(spacings, i);
+            if j < axles.len() - 1 {
+                let bound = offset(spacings, j + 1);
+                if bound < hi {
+                    hi = bound;
+                }
+            }
+            if lo > hi {
+                continue;
+            }
+            let mut w = T::ZERO;
+            let mut wo = T::ZERO;
+            for (q, &p) in axles.iter().enumerate().take(j + 1).skip(i) {
+                w = w + p;
+                wo = wo + p * offset(spacings, q);
+            }
+            if w <= T::ZERO {
+                continue;
+            }
+            let cg = wo / w;
+            for k in i..=j {
+                let mut front = (span + offset(spacings, k) + cg) / T::from_f64(2.0);
+                front = if front < lo {
+                    lo
+                } else if front > hi {
+                    hi
+                } else {
+                    front
+                };
+                let section = front - offset(spacings, k);
+                let mut moment = T::ZERO;
+                for (q, &p) in axles.iter().enumerate().take(j + 1).skip(i) {
+                    moment = moment + p * unit_moment(span, section, front - offset(spacings, q));
+                }
+                keep_best(
+                    &mut best,
+                    MovingMoment {
+                        value: moment,
+                        section,
+                        front,
+                    },
+                );
+            }
+        }
+    }
+    checked(best.unwrap_or(MovingMoment {
+        value: T::ZERO,
+        section: T::ZERO,
+        front: T::ZERO,
+    }))
+}
