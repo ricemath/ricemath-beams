@@ -125,6 +125,7 @@ element of a slice gives `InvalidInput` with the name of the slice (`loads`, `sp
 | CONTINUOUS-BEAM-THREE-MOMENT | `continuous`: continuous_span_ends, continuous_at | couple and end moments row |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, the three dead-code lines, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | the fourteen rows above |
 | RELEASE-0-1-DRY-RUN | README item table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -6 | C library `capi/`: C functions for every public item in f64 and f32, header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 
 Each function row edits only its own module file and spec files and creates its own test file, so the eleven
 rows with no dependency run in parallel without conflicts. A row may not change a fixture: see `AGENTS.md`
@@ -136,7 +137,7 @@ Timoshenko shear deformation; a stiffness `E I` that changes along the span; ela
 settlements; frames and trusses (plan rows STRUCT-3 and after); the general stiffness method (release 0.2,
 with continuous beams on other supports and loads); the extreme values of a continuous beam; an overhang at
 the left end or at both ends; design code checks (plan row STRUCT-7, owner decision D13); units; the Python
-package; calculator pages; C ABI and other languages; the platform matrix of the owner decision of 2026-11-28
+package; calculator pages; other languages; the platform matrix of the owner decision of 2026-11-28
 (a row of its own after 0.1).
 
 ## Not measured or not done in the seed
