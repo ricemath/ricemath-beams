@@ -1,23 +1,5 @@
-# Worker notes: demand-2024abf15bf94a5a9c85bfdddb3ed46f
-
-- 2026-12-01T07:54:30Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: none.
-- 2026-12-01T07:55:30Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T07:56:30Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T07:57:30Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T07:58:30Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T07:59:31Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T08:00:31Z launcher: no commit for 60 s; 450 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T08:01:31Z launcher: no commit for 60 s; 510 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T08:02:31Z launcher: no commit for 60 s; 571 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T08:03:31Z launcher: no commit for 60 s; 631 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T08:04:31Z launcher: no commit for 60 s; 691 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T08:05:32Z launcher: no commit for 60 s; 751 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T08:06:32Z launcher: no commit for 60 s; 811 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T08:07:32Z launcher: no commit for 60 s; 871 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T08:08:32Z launcher: no commit for 60 s; 931 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T08:09:32Z launcher: no commit for 60 s; 991 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T08:10:32Z launcher: no commit for 60 s; 1052 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T08:11:32Z launcher: no commit for 60 s; 1112 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T08:12:32Z launcher: no commit for 60 s; 1172 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T08:13:33Z launcher: no commit for 60 s; 1232 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
-- 2026-12-01T08:14:33Z launcher: no commit for 60 s; 1292 s elapsed. Files changed so far: docs/worker-notes/demand-2024abf15bf94a5a9c85bfdddb3ed46f.md.
+Implement density sampling in the oracle generator while preserving density-one bytes.
+Inspect generator grids and independent validation routes before editing.
+Check dense row growth, output protection, and unchanged tolerance headers.
+Run focused checks and the declared project gate; update only the generator manifest hash.
+CodeGraph reports an empty current-checkout index; direct inspection found beam, engine, and plain-function sampling. Default Python lacks oracle dependencies; checking installed interpreters before validation.
