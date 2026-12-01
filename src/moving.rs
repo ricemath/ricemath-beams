@@ -134,17 +134,27 @@ pub fn moving_max_moment_at<T: Float>(
 /// to the group's feasible fronts. Equal moments keep the smaller front;
 /// an all-zero train returns zero in every field.
 ///
+/// # Usage
+/// For the largest moment anywhere; for a chosen section use [`moving_max_moment_at`].
+/// `span > 0`; `axles` are forces at least 0, front first; `spacings` are lengths above 0, one
+/// fewer than the axles. The answer is not always at midspan: read `section`.
+///
 /// # Errors
-/// Returns [`Error::InvalidInput`] for an invalid span, axle or spacing,
+/// Returns [`Error::InvalidInput`] for an invalid span, axle (also an empty train) or spacing,
 /// [`Error::LengthMismatch`] for the spacing count, or [`Error::NoValue`] for
 /// a nonfinite result. Inputs are checked in argument order.
 ///
+/// # Examples
 /// ```
-/// use ricemath_beams::moving::moving_max_moment;
+/// use ricemath_beams::moving_max_moment;
 /// let m = moving_max_moment(30.0, &[10.0], &[])?;
 /// assert_eq!((m.value, m.section, m.front), (75.0, 15.0, 15.0));
 /// # Ok::<(), ricemath_beams::Error>(())
 /// ```
+///
+/// # See also
+/// - [`moving_max_moment_at`]: largest moment at one section.
+/// - [`influence_moment`](crate::influence_moment): the influence ordinate used for each axle.
 pub fn moving_max_moment<T: Float>(
     span: T,
     axles: &[T],
