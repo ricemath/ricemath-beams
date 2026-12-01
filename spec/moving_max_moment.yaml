@@ -1,7 +1,7 @@
 # Spec of one public item; checked by tools/check_specs.py.
 name: moving_max_moment
 module: moving
-status: planned
+status: implemented
 row: MOVING-LOADS
 item: "pub fn moving_max_moment<"
 signature: "pub fn moving_max_moment<T: Float>(span: T, axles: &[T], spacings: &[T]) -> Result<MovingMoment<T>, Error>"

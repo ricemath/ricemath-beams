@@ -6,8 +6,7 @@ use ricemath_beams::{Error, Float};
 fn replay_at<T: Float>() -> common::Report {
     common::replay::<T, _>("moving_max_moment_at", "value", |c, _| {
         let (ax, sp) = common::train(&c[2..]);
-        moving_max_moment_at(c[0], c[1], &ax, &sp)
-            .map(|m| vec![m.value, m.section, m.front])
+        moving_max_moment_at(c[0], c[1], &ax, &sp).map(|m| vec![m.value, m.section, m.front])
     })
 }
 
@@ -56,8 +55,7 @@ fn train_moment(span: f64, section: f64, front: f64) -> Result<f64, Error> {
 #[test]
 fn p_at_matches_influence_and_bounds_front_grid() {
     for section in [15.0, 30.0, 36.0] {
-        let m = moving_max_moment_at(60.0, section, &[8.0, 32.0, 32.0], &[14.0, 14.0])
-            .unwrap();
+        let m = moving_max_moment_at(60.0, section, &[8.0, 32.0, 32.0], &[14.0, 14.0]).unwrap();
         let tolerance = 1e-12 * m.value;
         assert!((m.value - train_moment(60.0, section, m.front).unwrap()).abs() <= tolerance);
         for j in 0..=2000 {
@@ -95,8 +93,7 @@ fn p_zero_train() {
     let m = moving_max_moment(60.0, &[0.0, 0.0, 0.0], &[14.0, 14.0]).unwrap();
     assert_eq!((m.value, m.section, m.front), (0.0, 0.0, 0.0));
     for section in [0.0, 15.0, 30.0, 60.0] {
-        let at = moving_max_moment_at(60.0, section, &[0.0, 0.0, 0.0], &[14.0, 14.0])
-            .unwrap();
+        let at = moving_max_moment_at(60.0, section, &[0.0, 0.0, 0.0], &[14.0, 14.0]).unwrap();
         assert_eq!(at.value, 0.0);
     }
 }
