@@ -27,38 +27,26 @@ where
 
 #[test]
 fn fixed_point_f64() {
-    replay(
-        "fixed_point",
-        fixed_point::<f64>,
-        [(9, 9), (23, 0), (318, 9), (21, 2)],
-    );
+    let c = [(9, 9), (23, 0), (318, 9), (21, 2)];
+    replay("fixed_point", fixed_point::<f64>, c);
 }
 
 #[test]
 fn fixed_point_f32() {
-    replay(
-        "fixed_point",
-        fixed_point::<f32>,
-        [(9, 9), (23, 0), (304, 9), (20, 2)],
-    );
+    let c = [(9, 9), (23, 0), (304, 9), (20, 2)];
+    replay("fixed_point", fixed_point::<f32>, c);
 }
 
 #[test]
 fn fixed_uniform_f64() {
-    replay(
-        "fixed_uniform",
-        fixed_uniform::<f64>,
-        [(6, 6), (12, 0), (141, 9), (14, 2)],
-    );
+    let c = [(6, 6), (12, 0), (141, 9), (14, 2)];
+    replay("fixed_uniform", fixed_uniform::<f64>, c);
 }
 
 #[test]
 fn fixed_uniform_f32() {
-    replay(
-        "fixed_uniform",
-        fixed_uniform::<f32>,
-        [(6, 6), (12, 0), (139, 9), (14, 2)],
-    );
+    let c = [(6, 6), (12, 0), (139, 9), (14, 2)];
+    replay("fixed_uniform", fixed_uniform::<f32>, c);
 }
 
 fn zero(value: f64, scale: f64) {
@@ -88,15 +76,14 @@ fn mirror(a: &Response<f64>, b: &Response<f64>, scale: [f64; 4]) {
     zero(a.deflection - b.deflection, scale[3]);
 }
 
-// Route P: forces and moments balance the load, within `16 * EPSILON` times the term sum.
 #[test]
 fn p_equilibrium() {
+    let tol = |s: f64| 16.0 * f64::EPSILON * s;
     let point = common::replay_beam::<f64, _, _>("fixed_point", fixed_point);
     for (row, y) in &point.reactions.values {
         let (span, a, p) = (row.ctor[0], row.ctor[1], row.ctor[2]);
         let (fa, fb, ma, mb) = (y[0], y[1], y[2], y[3]);
         let (arm, load) = (fa * span, p * (span - a));
-        let tol = |s: f64| 16.0 * f64::EPSILON * s;
         assert!((fa + fb - p).abs() <= tol(fa.abs() + fb.abs() + p.abs()));
         assert!((ma + arm - load - mb).abs() <= tol(ma.abs() + arm.abs() + load.abs() + mb.abs()));
     }
@@ -104,14 +91,12 @@ fn p_equilibrium() {
     for (row, y) in &uniform.reactions.values {
         let total = row.ctor[1] * row.ctor[0];
         let (fa, fb, ma, mb) = (y[0], y[1], y[2], y[3]);
-        let tol = |s: f64| 16.0 * f64::EPSILON * s;
         assert!((fa + fb - total).abs() <= tol(fa.abs() + fb.abs() + total.abs()));
         assert!((fa - fb).abs() <= tol(fa.abs() + fb.abs()));
         assert!((ma - mb).abs() <= tol(ma.abs() + mb.abs()));
     }
 }
 
-// Route P: `(M(x + h) - M(x - h)) / (2 h) = V(x)` away from a load point and the supports.
 #[test]
 fn p_dm_dx_is_shear() {
     let h = 8.0 / 1024.0;
@@ -129,7 +114,6 @@ fn p_dm_dx_is_shear() {
     }
 }
 
-// Route P: a load times 2 gives each reaction and each `at` field times 2 exactly.
 #[test]
 fn p_load_times_two() {
     let (e, i) = (5.0, 2.0);
@@ -165,7 +149,6 @@ fn field_scale(beams: &[&dyn Beam<f64>], e: f64, i: f64) -> [f64; 4] {
     scale
 }
 
-// Route P: zero end displacement, the mirror force, and Maxwell-Betti for two unit forces.
 #[test]
 fn p_point_ends_mirror_betti() {
     let (span, e, i) = (8.0, 4.0, 2.0);
@@ -199,14 +182,11 @@ fn p_point_ends_mirror_betti() {
     for (a, b) in [(1.0, 6.5), (2.0, 3.5), (0.25, 7.75), (4.0, 4.0)] {
         let ab = FixedPoint::new(span, a, 1.0).unwrap().at(b, e, i).unwrap();
         let ba = FixedPoint::new(span, b, 1.0).unwrap().at(a, e, i).unwrap();
-        zero(
-            ab.deflection - ba.deflection,
-            ab.deflection.abs().max(ba.deflection.abs()),
-        );
+        let (ad, bd) = (ab.deflection, ba.deflection);
+        zero(ad - bd, ad.abs().max(bd.abs()));
     }
 }
 
-// Route P: zero end displacement, and symmetry about the middle.
 #[test]
 fn p_uniform_ends_and_symmetry() {
     let (span, e, i) = (8.0, 4.0, 2.0);

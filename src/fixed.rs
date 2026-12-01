@@ -177,15 +177,13 @@ impl<T: Float> ClosedFormExtremes<T> for FixedUniform<T> {
         check_stiffness(e, i)?;
         let l = self.span;
         let factors = Factors::from_force(self.w * l, l, e, i);
-        let mv = -factors.moment / T::from_f64(12.0);
-        let dv = -factors.deflection / T::from_f64(384.0);
         Extremes {
             moment: Extreme {
-                value: mv,
+                value: -factors.moment / T::from_f64(12.0),
                 x: T::ZERO,
             },
             deflection: Extreme {
-                value: dv,
+                value: -factors.deflection / T::from_f64(384.0),
                 x: l / T::from_f64(2.0),
             },
         }
