@@ -163,12 +163,9 @@ fn run<T: Float>(function: u32, what: u32) -> i32 {
         error.status
     })
 }
-#[expect(
-    clippy::cast_possible_truncation,
-    reason = "WASM32 addresses fit in u32; native tests compare the same address conversion"
-)]
+// Keep the low 32 address bits, matching WASM32 offsets and native pointer comparisons.
 fn address<T>(ptr: *const T) -> u32 {
-    ptr as usize as u32
+    u32::try_from(ptr as usize & 0xffff_ffff).unwrap_or_default()
 }
 macro_rules! exports {
     ($($(#[$doc:meta])* fn $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty $body:block)*) => {$(
