@@ -283,7 +283,7 @@ def beam_rows(case, kind, rows, xcheck, stats, density=1):
         rows.value(name, "reactions", ctor, [], o, sc, np_eval(case.react, ctor, kind))
         # at
         me, mi = mpf(e), mpf(i)
-        for x in dense_grid(xs_for(case, ctor, kind), density):
+        for x in sorted({to_type(x, kind) for x in dense_grid(xs_for(case, ctor, kind), density)}):
             vals = mc + [mpf(x), me, mi]
             o, sc, _ = cond_scale(lambda v: case.at(fm.MP, v), vals)
             s = sol.at(sympy.Rational(x), sympy.Rational(e) * sympy.Rational(i))
@@ -415,31 +415,20 @@ def xcheck_beam(case, ctor, e, i, stats, density=1):
 # ---- the engine -----------------------------------------------------------------------------
 
 
-def engine_configs(density):
-    """Refine span lengths while preserving each engine load topology."""
-    lengths = sorted({c[0] for c in fm.ENGINE_CONFIGS})
-    for length, loads, ei in fm.ENGINE_CONFIGS:
-        yield length, loads, ei
-        j = lengths.index(length)
-        neighbor = lengths[j + 1] if j + 1 < len(lengths) else lengths[j - 1]
-        for q in range(1, density):
-            span = length + (neighbor - length) * q / density
-            refined = []
-            for ld in loads:
-                new = list(ld)
-                for p in ((1, 2) if ld[0] == 2 else (1,)):
-                    new[p] = (ld[p] / length) * span
-                refined.append(new)
-            yield span, refined, ei
-
-
 def engine_rows(kind, rows, stats, density=1):
+    lengths = sorted({c[0] for c in fm.ENGINE_CONFIGS})
+    neighbors = dict(itertools.pairwise(lengths))
+    neighbors[lengths[-1]] = lengths[-2]
     for name, sups in (("loaded_beam", [0]), ("loaded_beam_supports", [1, 2, 3])):
         prefix = [[], [1.0], [2.0], [3.0]]
         for sup in sups:
-            for length, loads, ei in engine_configs(density):
-                length = to_type(length, kind)
-                loads = [[ld[0]] + [to_type(v, kind) for v in ld[1:]] for ld in loads]
+            for (length, loads, ei), q in itertools.product(fm.ENGINE_CONFIGS, range(density)):
+                span = length + (neighbors[length] - length) * q / density
+                ratio = span / length
+                factors = ((ratio, 1, 1, 1), (ratio, 1, 1, 1), (ratio, ratio, 1, 1))
+                loads = [[ld[0]] + [to_type(v * factor, kind)
+                                   for v, factor in zip(ld[1:], factors[ld[0]])] for ld in loads]
+                length = to_type(span, kind)
                 e, i = (to_type(v, kind) for v in ei)
                 flat = [float(len(loads))] + [float(v) for ld in loads for v in ld]
                 ctor = prefix[sup] + [length] + flat
