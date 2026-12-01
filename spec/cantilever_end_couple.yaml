@@ -1,7 +1,7 @@
 # Spec of one public item; checked by tools/check_specs.py.
 name: cantilever_end_couple
 module: cantilever_couple
-status: planned
+status: implemented
 row: CANTILEVER-END-COUPLE
 item: "pub struct CantileverEndCouple<"
 signature: "pub fn new(length: T, m: T) -> Result<Self, Error>"
