@@ -79,7 +79,9 @@ pub use cantilever_couple::CantileverEndCouple;
 pub use cantilever_distributed::{CantileverPartialUniform, CantileverTriangular};
 pub use continuous::{continuous_at, continuous_span_ends};
 pub use fixed::{FixedPoint, FixedUniform};
-pub use influence::{influence_moment, influence_reaction_a, influence_reaction_b, influence_shear};
+pub use influence::{
+    influence_moment, influence_reaction_a, influence_reaction_b, influence_shear,
+};
 pub use moving::{moving_max_moment, moving_max_moment_at};
 pub use overhang::{OverhangPoint, OverhangUniform};
 pub use propped::{ProppedPoint, ProppedUniform};
