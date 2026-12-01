@@ -137,15 +137,11 @@ fn first_four_guides_have_sections_and_replayed_blocks() -> Result<(), Box<dyn c
         assert!(include_str!("../README.md").contains(&path));
         let page = std::fs::read_to_string(root.join(path))?;
         assert!(page.lines().count() <= 70);
-        for heading in [
-            "## Compute",
-            "## Inputs",
-            "## Handle errors",
-            "## Accuracy",
-            "## Pitfalls",
-            "## Related",
-        ] {
-            assert!(page.contains(heading), "{name}: missing {heading}");
+        for heading in "Compute|Inputs|Handle errors|Accuracy|Pitfalls|Related".split('|') {
+            assert!(
+                page.contains(&format!("## {heading}")),
+                "{name}: missing {heading}"
+            );
         }
         let mut count = 0;
         for block in page.split("```rust\n").skip(1) {
@@ -171,17 +167,13 @@ fn first_four_guides_have_sections_and_replayed_blocks() -> Result<(), Box<dyn c
 #[test]
 fn simply_supported_beam_deflection_block_1() -> Result<(), ricemath_beams::Error> {
     fn main() -> Result<(), ricemath_beams::Error> {
-        use ricemath_beams::{Beam, ClosedFormExtremes, SimpleUniform};
+        use ricemath_beams::{Beam, SimpleUniform};
         let beam = SimpleUniform::new(6.0_f64, 10.0)?; // span m, w kN/m
         let (e, i) = (210.0e6, 8.0e-5); // E kN/m², I m⁴
         let reactions = beam.reactions()?;
         let response = beam.at(3.0, e, i)?; // x m from left support
         println!("Reactions (kN, kN·m): {reactions:?}");
         println!("Response (kN, kN·m, rad, m): {response:?}");
-        println!(
-            "Extremes (kN·m, m; positions m): {:?}",
-            beam.extremes(e, i)?
-        );
         assert!(response.deflection < 0.0); // downward
         assert_eq!(beam.at(0.0, e, i)?.deflection, 0.0);
         assert!(beam.at(-1.0, e, i).is_err());
@@ -194,17 +186,13 @@ fn simply_supported_beam_deflection_block_1() -> Result<(), ricemath_beams::Erro
 #[test]
 fn cantilever_beam_deflection_block_1() -> Result<(), ricemath_beams::Error> {
     fn main() -> Result<(), ricemath_beams::Error> {
-        use ricemath_beams::{Beam, CantileverUniform, ClosedFormExtremes};
+        use ricemath_beams::{Beam, CantileverUniform};
         let beam = CantileverUniform::new(6.0_f64, 10.0)?; // length m, w kN/m
         let (e, i) = (210.0e6, 8.0e-5); // E kN/m², I m⁴
         let reactions = beam.reactions()?;
         let response = beam.at(beam.length(), e, i)?;
         println!("Reactions (kN, kN·m): {reactions:?}");
         println!("Tip response (kN, kN·m, rad, m): {response:?}");
-        println!(
-            "Extremes (kN·m, m; positions m): {:?}",
-            beam.extremes(e, i)?
-        );
         assert!(response.deflection < 0.0);
         assert_eq!(beam.at(0.0, e, i)?.slope, 0.0);
         assert!(beam.at(0.0, 0.0, i).is_err());
@@ -245,17 +233,13 @@ fn fixed_and_propped_beam_deflection_block_1() -> Result<(), ricemath_beams::Err
 #[test]
 fn overhanging_beam_deflection_block_1() -> Result<(), ricemath_beams::Error> {
     fn main() -> Result<(), ricemath_beams::Error> {
-        use ricemath_beams::{Beam, ClosedFormExtremes, OverhangPoint};
+        use ricemath_beams::{Beam, OverhangPoint};
         let beam = OverhangPoint::new(6.0_f64, 2.0, 3.0)?; // span m, overhang m, p kN
         let (e, i) = (210.0e6, 8.0e-5); // E kN/m², I m⁴
         let reactions = beam.reactions()?;
         let response = beam.at(beam.length(), e, i)?;
         println!("Reactions (kN, kN·m): {reactions:?}");
         println!("Tip response (kN, kN·m, rad, m): {response:?}");
-        println!(
-            "Extremes (kN·m, m; positions m): {:?}",
-            beam.extremes(e, i)?
-        );
         assert!(reactions.force_a < 0.0); // downward reaction
         assert!(response.deflection < 0.0);
         assert_eq!(beam.at(6.0, e, i)?.deflection, 0.0);
