@@ -1,3 +1,5 @@
+//! Fixture replay and route P checks for continuous beams.
+
 mod common;
 
 use ricemath_beams::continuous::{continuous_at, continuous_span_ends};
@@ -25,7 +27,13 @@ fn ends<T: Float>(s: Vec<SpanLoad<T>>) -> Result<Vec<T>, Error> {
 
 fn at_n<T: Float, const N: usize>(s: Vec<SpanLoad<T>>, rest: &[T]) -> Result<Vec<T>, Error> {
     let a: [SpanLoad<T>; N] = s.try_into().expect("N spans");
-    let r = continuous_at(&a, common::size(rest[0].to_f64()), rest[1], rest[2], rest[3])?;
+    let r = continuous_at(
+        &a,
+        common::size(rest[0].to_f64()),
+        rest[1],
+        rest[2],
+        rest[3],
+    )?;
     Ok(vec![r.shear, r.moment, r.slope, r.deflection])
 }
 
@@ -76,16 +84,36 @@ fn continuous_at_f32() {
 
 fn beam() -> [SpanLoad<f64>; 3] {
     [
-        SpanLoad { length: 3.0, w: 2.0, p: 4.0, a: 1.0 },
-        SpanLoad { length: 5.0, w: 1.0, p: 3.0, a: 4.0 },
-        SpanLoad { length: 4.0, w: 3.0, p: 2.0, a: 2.5 },
+        SpanLoad {
+            length: 3.0,
+            w: 2.0,
+            p: 4.0,
+            a: 1.0,
+        },
+        SpanLoad {
+            length: 5.0,
+            w: 1.0,
+            p: 3.0,
+            a: 4.0,
+        },
+        SpanLoad {
+            length: 4.0,
+            w: 3.0,
+            p: 2.0,
+            a: 2.5,
+        },
     ]
 }
 
 // Given one span or two equal loaded spans, when solved, then known moments and shears agree.
 #[test]
 fn p_known_spans() {
-    let s = SpanLoad { length: 5.0_f64, w: 2.0, p: 3.0, a: 2.0 };
+    let s = SpanLoad {
+        length: 5.0_f64,
+        w: 2.0,
+        p: 3.0,
+        a: 2.0,
+    };
     let r = continuous_span_ends(&[s]).unwrap()[0];
     assert_eq!(r.moment_left, 0.0);
     assert_eq!(r.moment_right, 0.0);
@@ -93,7 +121,12 @@ fn p_known_spans() {
     let right = -(s.w * s.length / 2.0 + s.p * s.a / s.length);
     assert!((r.shear_left - left).abs() <= 4.0 * f64::EPSILON * left.abs());
     assert!((r.shear_right - right).abs() <= 4.0 * f64::EPSILON * right.abs());
-    let s = SpanLoad { length: 4.0_f64, w: 3.0, p: 0.0, a: 0.0 };
+    let s = SpanLoad {
+        length: 4.0_f64,
+        w: 3.0,
+        p: 0.0,
+        a: 0.0,
+    };
     let r = continuous_span_ends(&[s; 2]).unwrap();
     assert!((r[0].moment_right + 6.0).abs() <= 1e-12);
 }
@@ -117,10 +150,16 @@ fn p_equilibrium() {
 fn p_support_conditions() {
     let s = beam();
     let ends = continuous_span_ends(&s).unwrap();
-    let responses: Vec<_> = s.iter().enumerate().map(|(q, s)| {
-        [continuous_at(&beam(), q, 0.0, 3.0, 0.5).unwrap(),
-         continuous_at(&beam(), q, s.length, 3.0, 0.5).unwrap()]
-    }).collect();
+    let responses: Vec<_> = s
+        .iter()
+        .enumerate()
+        .map(|(q, span)| {
+            [
+                continuous_at(&s, q, 0.0, 3.0, 0.5).unwrap(),
+                continuous_at(&s, q, span.length, 3.0, 0.5).unwrap(),
+            ]
+        })
+        .collect();
     let mut scales = [0.0_f64; 3];
     for (q, span) in s.iter().enumerate() {
         for k in 0..=64 {
