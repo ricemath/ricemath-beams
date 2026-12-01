@@ -1,3 +1,5 @@
+//! Support-pair fixture replay (routes O/S) and equilibrium constraints (route P).
+
 mod common;
 
 use ricemath_beams::superposition::LoadedBeam;
@@ -6,21 +8,19 @@ use ricemath_beams::{Beam, Error, Float, Load, Supports};
 fn replay<T: Float>(at_rows: usize) {
     let r = common::replay::<T, _>("loaded_beam_supports", "new", |c, _| {
         let loads = common::loads(&c[2..]);
-        LoadedBeam::new(c[1], common::supports(c[0].to_f64()), &loads)
-            .map(|_| Vec::new())
+        LoadedBeam::new(c[1], common::supports(c[0].to_f64()), &loads).map(|_| Vec::new())
     });
     assert_eq!((r.rows, r.errors), (9, 9));
     let r = common::replay::<T, _>("loaded_beam_supports", "reactions", |c, _| {
         let loads = common::loads(&c[2..]);
-        let r = LoadedBeam::new(c[1], common::supports(c[0].to_f64()), &loads)?
-            .reactions()?;
+        let r = LoadedBeam::new(c[1], common::supports(c[0].to_f64()), &loads)?.reactions()?;
         Ok(vec![r.force_a, r.force_b, r.moment_a, r.moment_b])
     });
     assert_eq!((r.rows, r.errors), (33, 0));
     let r = common::replay::<T, _>("loaded_beam_supports", "at", |c, a| {
         let loads = common::loads(&c[2..]);
-        let r = LoadedBeam::new(c[1], common::supports(c[0].to_f64()), &loads)?
-            .at(a[0], a[1], a[2])?;
+        let r =
+            LoadedBeam::new(c[1], common::supports(c[0].to_f64()), &loads)?.at(a[0], a[1], a[2])?;
         Ok(vec![r.shear, r.moment, r.slope, r.deflection])
     });
     assert_eq!((r.rows, r.errors), (at_rows, 4));
@@ -43,7 +43,12 @@ fn mixed_loads() -> [Load<f64>; 3] {
     [
         Load::Point { a: 2.0, p: 7.0 },
         Load::Couple { a: 2.5, m: 4.0 },
-        Load::Distributed { a1: 1.0, a2: 4.0, w1: 2.0, w2: 5.0 },
+        Load::Distributed {
+            a1: 1.0,
+            a2: 4.0,
+            w1: 2.0,
+            w2: 5.0,
+        },
     ]
 }
 
@@ -51,18 +56,28 @@ fn mixed_loads() -> [Load<f64>; 3] {
 #[test]
 fn p_support_constraints() {
     let loads = mixed_loads();
-    let total: f64 = loads.iter().map(|load| match *load {
-        Load::Point { p, .. } => p,
-        Load::Couple { .. } => 0.0,
-        Load::Distributed { a1, a2, w1, w2 } => (a2 - a1) * (w1 + w2) / 2.0,
-    }).sum();
-    for supports in [Supports::FixedFree, Supports::FixedFixed, Supports::FixedSimple] {
+    let total: f64 = loads
+        .iter()
+        .map(|load| match *load {
+            Load::Point { p, .. } => p,
+            Load::Couple { .. } => 0.0,
+            Load::Distributed { a1, a2, w1, w2 } => (a2 - a1) * (w1 + w2) / 2.0,
+        })
+        .sum();
+    for supports in [
+        Supports::FixedFree,
+        Supports::FixedFixed,
+        Supports::FixedSimple,
+    ] {
         let beam = LoadedBeam::new(6.0, supports, &loads).unwrap();
         let r = beam.reactions().unwrap();
         assert!((r.force_a + r.force_b - total).abs() <= 1e-12 * total.abs());
         let values = XS.map(|x| beam.at(x, 3.0, 0.5).unwrap());
         let slope_scale = values.iter().map(|r| r.slope.abs()).fold(0.0, f64::max);
-        let deflection_scale = values.iter().map(|r| r.deflection.abs()).fold(0.0, f64::max);
+        let deflection_scale = values
+            .iter()
+            .map(|r| r.deflection.abs())
+            .fold(0.0, f64::max);
         assert!(values[0].slope.abs() <= 1e-12 * slope_scale);
         assert!(values[0].deflection.abs() <= 1e-12 * deflection_scale);
         match supports {
@@ -109,16 +124,26 @@ fn p_simple_constructor_equivalence() {
 #[test]
 fn p_fixed_fixed_symmetry() {
     let loads = [Load::Point { a: 3.0, p: 7.0 }];
-    let r = LoadedBeam::new(6.0, Supports::FixedFixed, &loads).unwrap().reactions().unwrap();
+    let r = LoadedBeam::new(6.0, Supports::FixedFixed, &loads)
+        .unwrap()
+        .reactions()
+        .unwrap();
     assert!((r.moment_a - r.moment_b).abs() <= 1e-12 * r.moment_a.abs());
 }
 
 // Given invalid length and loads, when constructed, then length is checked first.
 #[test]
 fn new_check_order() {
-    let loads = [Load::Point { a: -1.0, p: f64::NAN }];
-    assert!(matches!(LoadedBeam::new(0.0, Supports::FixedFree, &loads),
-        Err(Error::InvalidInput { name: "length", .. })));
-    assert!(matches!(LoadedBeam::new(6.0, Supports::FixedFree, &loads),
-        Err(Error::InvalidInput { name: "loads", .. })));
+    let loads = [Load::Point {
+        a: -1.0,
+        p: f64::NAN,
+    }];
+    assert!(matches!(
+        LoadedBeam::new(0.0, Supports::FixedFree, &loads),
+        Err(Error::InvalidInput { name: "length", .. })
+    ));
+    assert!(matches!(
+        LoadedBeam::new(6.0, Supports::FixedFree, &loads),
+        Err(Error::InvalidInput { name: "loads", .. })
+    ));
 }

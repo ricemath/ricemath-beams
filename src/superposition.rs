@@ -1,13 +1,13 @@
 //! Superposition of caller-owned point forces, couples and linear distributed loads.
-//! The simple-span engine follows design point B7 and the checked `load_terms`, `_start`,
+//! The engine follows design point B7 and the checked `load_terms`, `_start`,
 //! `engine_react` and `engine_at` forms in `tools/oracle/formulas.py`.
 
 use crate::float::Float;
 use crate::input::{Error, check_at, check_finite, check_position, check_positive};
 use crate::singularity::bracket;
-use crate::types::{Beam, Load, Reactions, Response};
+use crate::types::{Beam, Load, Reactions, Response, Supports};
 
-/// A simply supported span borrowing a slice of loads; an empty slice is valid.
+/// A span with a named support pair borrowing loads; an empty slice is valid.
 ///
 /// ```
 /// use ricemath_beams::{Beam, Load, superposition::LoadedBeam};
@@ -19,6 +19,7 @@ use crate::types::{Beam, Load, Reactions, Response};
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct LoadedBeam<'a, T> {
     length: T,
+    supports: Supports,
     loads: &'a [Load<T>],
 }
 
@@ -29,6 +30,31 @@ impl<'a, T: Float> LoadedBeam<'a, T> {
     /// [`Error::InvalidInput`]: `length` must be finite and positive; `loads` must have
     /// finite values, positions in the span, and `a2 > a1` for each distributed load.
     pub fn simple(length: T, loads: &'a [Load<T>]) -> Result<Self, Error> {
+        Self::new(length, Supports::SimpleSimple, loads)
+    }
+
+    /// Creates a span; fixed-free and fixed-simple have their fixed end at the left.
+    ///
+    /// ```
+    /// use ricemath_beams::{Beam, Load, Supports, superposition::LoadedBeam};
+    /// let loads = [Load::Point { a: 2.0, p: 10.0 }];
+    /// let beam = LoadedBeam::new(4.0_f64, Supports::FixedFree, &loads).unwrap();
+    /// assert_eq!(beam.reactions().unwrap().moment_a, -20.0);
+    /// assert_eq!(beam.at(0.0, 1.0, 1.0).unwrap().deflection, 0.0);
+    /// ```
+    ///
+    /// # Errors
+    /// [`Error::InvalidInput`] for invalid length or loads, as in [`Self::simple`].
+    pub fn new(length: T, supports: Supports, loads: &'a [Load<T>]) -> Result<Self, Error> {
+        Self::check_loads(length, loads)?;
+        Ok(Self {
+            length,
+            supports,
+            loads,
+        })
+    }
+
+    fn check_loads(length: T, loads: &[Load<T>]) -> Result<(), Error> {
         check_positive("length", length)?;
         for load in loads {
             match *load {
@@ -54,7 +80,7 @@ impl<'a, T: Float> LoadedBeam<'a, T> {
                 }
             }
         }
-        Ok(Self { length, loads })
+        Ok(())
     }
 
     fn terms(load: Load<T>, x: T) -> [T; 4] {
@@ -119,14 +145,25 @@ impl<'a, T: Float> LoadedBeam<'a, T> {
     }
 
     fn start(&self) -> (T, T, T) {
-        let [_, lm, _, ld] = self.sums(self.length);
+        let [lv, lm, lt, ld] = self.sums(self.length);
         let l = self.length;
-        let ra = lm / l;
-        (
-            ra,
-            T::ZERO,
-            (ld + -T::ONE * ra * l * l * l / T::from_f64(6.0)) / l,
-        )
+        let two = T::from_f64(2.0);
+        let six = T::from_f64(6.0);
+        match self.supports {
+            Supports::SimpleSimple => {
+                let ra = lm / l;
+                (ra, T::ZERO, (ld + -T::ONE * ra * l * l * l / six) / l)
+            }
+            Supports::FixedFree => (lv, lm - lv * l, T::ZERO),
+            Supports::FixedFixed => {
+                let ra = (six * lt * l - T::from_f64(12.0) * ld) / (l * l * l);
+                (ra, lt / l - ra * l / two, T::ZERO)
+            }
+            Supports::FixedSimple => {
+                let ra = T::from_f64(3.0) * (lm * l * l / two - ld) / (l * l * l);
+                (ra, lm - ra * l, T::ZERO)
+            }
+        }
     }
 }
 
@@ -136,14 +173,19 @@ impl<T: Float> Beam<T> for LoadedBeam<'_, T> {
         self.length
     }
 
-    /// Upward support forces, with zero end moments; nonfinite results give `NoValue`.
+    /// Upward support forces and end moments; nonfinite results give `NoValue`.
     fn reactions(&self) -> Result<Reactions<T>, Error> {
-        let (ra, _, _) = self.start();
+        let (ra, ma, _) = self.start();
+        let [lv, lm, _, _] = self.sums(self.length);
         Reactions {
             force_a: ra,
-            force_b: self.sums(self.length)[0] - ra,
-            moment_a: T::ZERO,
-            moment_b: T::ZERO,
+            force_b: lv - ra,
+            moment_a: ma,
+            moment_b: if self.supports == Supports::FixedFixed {
+                ma + ra * self.length - lm
+            } else {
+                T::ZERO
+            },
         }
         .checked()
     }
