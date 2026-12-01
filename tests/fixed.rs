@@ -227,13 +227,19 @@ fn p_point_ends_mirror_betti() {
             assert_zero(r.deflection, defl);
         }
     }
-    for x in [0.0, 0.5, 1.25, 2.5, 4.0, 6.0, 7.5, span] {
+    // Off the force, shear changes sign under the mirror. At the force, shear is the value on
+    // the right (S4); the mirror of that side is the left of the mirror force.
+    for x in [0.0, 0.5, 1.25, 3.0, 4.0, 6.0, 7.5, span] {
         let (a, b) = (left.at(x, e, i).unwrap(), right.at(span - x, e, i).unwrap());
         assert_zero(a.shear + b.shear, shear);
         assert_zero(a.moment - b.moment, moment);
         assert_zero(a.slope + b.slope, slope);
         assert_zero(a.deflection - b.deflection, defl);
     }
+    let (at_force, at_mirror) = (left.at(2.5, e, i).unwrap(), right.at(span - 2.5, e, i).unwrap());
+    assert_zero(at_force.moment - at_mirror.moment, moment);
+    assert_zero(at_force.slope + at_mirror.slope, slope);
+    assert_zero(at_force.deflection - at_mirror.deflection, defl);
     let (ra, rb) = (left.reactions().unwrap(), right.reactions().unwrap());
     assert_zero(
         ra.force_a - rb.force_b,
