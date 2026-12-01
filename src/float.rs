@@ -56,7 +56,7 @@ pub trait Float:
 }
 
 macro_rules! impl_float {
-    ($t:ty, $bits:ty, $sqrt:path, $v:ident, $from:expr, $this:ident, $to:expr) => {
+    ($t:ty, $bits:ty, $sqrt:path, $from:item, $this:ident, $to:expr) => {
         impl Float for $t {
             const ZERO: Self = 0.0;
             const ONE: Self = 1.0;
@@ -64,11 +64,7 @@ macro_rules! impl_float {
             const MAX: Self = <$t>::MAX;
             const MANTISSA_DIGITS: u32 = <$t>::MANTISSA_DIGITS;
 
-            #[inline]
-            #[expect(clippy::cast_possible_truncation, reason = "lint standard v1 baseline: refactory clears it")]
-            fn from_f64($v: f64) -> Self {
-                $from
-            }
+            $from
             #[inline]
             fn to_f64($this) -> f64 {
                 $to
@@ -93,8 +89,13 @@ macro_rules! impl_float {
     };
 }
 
-impl_float!(f32, u32, libm::sqrtf, v, v as f32, self, f64::from(self));
-impl_float!(f64, u64, libm::sqrt, v, v, self, self);
+impl_float!(f32, u32, libm::sqrtf,
+    #[inline]
+    #[expect(clippy::cast_possible_truncation, reason = "lint standard v1 baseline: refactory clears it")]
+    fn from_f64(v: f64) -> Self { v as f32 }, self, f64::from(self));
+impl_float!(f64, u64, libm::sqrt,
+    #[inline]
+    fn from_f64(v: f64) -> Self { v }, self, self);
 
 #[cfg(test)]
 mod tests {

@@ -15,7 +15,7 @@ fn replay<T: Float>(at_count: usize) {
     let x = common::replay_extremes::<T, _, _, _>(
         "cantilever_end_couple",
         cantilever_end_couple,
-        ClosedFormExtremes::extremes,
+        ricemath_beams::ClosedFormExtremes::extremes,
     );
     assert_eq!((x.rows, x.errors), (14, 2));
 
