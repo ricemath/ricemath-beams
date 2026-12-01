@@ -69,6 +69,9 @@ if have ruff; then ruff check --config tools/lint/ruff-baseline.toml $(find tool
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+step "every public function has Usage, Examples, See also (and Errors) rustdoc sections"
+python3 -I tools/lint/check_fn_docs.py
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 

@@ -12,7 +12,7 @@ PUB_FN = re.compile(r"^\s*pub\s+(?:const\s+)?(?:unsafe\s+)?fn\s+(\w+)")
 HEADING = re.compile(r"^\s*///\s*#\s+(.+?)\s*$")
 
 
-def doc_block(lines, index):
+def doc_block(lines: list[str], index: int) -> list[str]:
     """Return the /// lines above lines[index], skipping attributes."""
     out = []
     i = index - 1
@@ -33,7 +33,7 @@ def doc_block(lines, index):
     return out
 
 
-def signature(lines, index):
+def signature(lines: list[str], index: int) -> str:
     """Return the signature text from `pub fn` up to the opening brace or semicolon."""
     parts = []
     for line in lines[index:index + 40]:
@@ -43,7 +43,8 @@ def signature(lines, index):
     return " ".join(parts)
 
 
-def check_file(path):
+def check_file(path: Path) -> list[str]:
+    """Return one problem line per public function with missing sections."""
     problems = []
     lines = path.read_text(encoding="utf-8").splitlines()
     in_tests = False
@@ -67,8 +68,12 @@ def check_file(path):
     return problems
 
 
-def main():
-    root = Path(__file__).resolve().parent.parent.parent
+def main() -> int:
+    """Check every source file; return the exit code."""
+    if len(sys.argv) > 1:
+        root = Path(sys.argv[1]).resolve()
+    else:
+        root = Path(__file__).resolve().parent.parent.parent
     problems = []
     for path in sorted((root / "src").rglob("*.rs")):
         problems.extend(check_file(path))
