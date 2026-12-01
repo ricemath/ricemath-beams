@@ -14,12 +14,10 @@ fn propped_uniform<T: Float>(c: &[T]) -> Result<ProppedUniform<T>, Error> {
     ProppedUniform::new(c[0], c[1])
 }
 
-/// `counts`: (rows, error rows) of new, reactions and at. No `extremes` replay: the report
-/// row replays those through `search_extremes`.
+/// `(rows, error rows)` of `new`, `reactions` and `at`. This row does not replay `extremes`.
 fn replay_point<T: Float>(counts: [(usize, usize); 3]) {
     let r = common::replay_beam::<T, _, _>("propped_point", propped_point);
     assert_eq!(r.counts(), counts);
-    eprintln!("propped_point: max O error {:.2} eps*scale", r.max_o_err());
     assert!(r.max_o_err() < 4.0);
 }
 
@@ -30,11 +28,6 @@ fn replay_uniform<T: Float>(counts: [(usize, usize); 3], extremes: (usize, usize
         b.extremes(e, i)
     });
     assert_eq!((x.rows, x.errors), extremes);
-    eprintln!(
-        "propped_uniform: max O error {:.2} (new, reactions, at), {:.2} (extremes) eps*scale",
-        r.max_o_err(),
-        x.max_o_err
-    );
     assert!(r.max_o_err() < 4.0 && x.max_o_err < 4.0);
 }
 
@@ -108,7 +101,7 @@ fn peaks(beam: &dyn Beam<f64>, e: f64, i: f64) -> [f64; 4] {
             .iter_mut()
             .zip([r.shear, r.moment, r.slope, r.deflection])
         {
-            *p = p.max(y.abs());
+            *p = f64::max(*p, y.abs());
         }
     }
     peak
