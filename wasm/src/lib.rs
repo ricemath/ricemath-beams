@@ -526,6 +526,13 @@ mod tests {
                     &[2.0],
                     LoadedBeam::new(6.0, Supports::FixedFixed, &loads).unwrap(),
                 );
+            }
+            // Given the numbers 19 to 24, when called, then the bits are those of the core.
+            #[test]
+            fn $lines() {
+                let check = |function: u32, what: u32, args: &[f64], want: &[$t]| {
+                    check_bits($run, function, what, args, want);
+                };
                 check(
                     19,
                     WHAT_VALUE,
@@ -565,6 +572,13 @@ mod tests {
                     &[10.0, 3.0, 2.0, 8.0, 32.0, 32.0, 14.0, 14.0],
                     &[m.value, m.section, m.front],
                 );
+            }
+            // Given the numbers 25 and 26, when called, then the bits are those of the core.
+            #[test]
+            fn $continuous() {
+                let check = |function: u32, what: u32, args: &[f64], want: &[$t]| {
+                    check_bits($run, function, what, args, want);
+                };
                 let spans: [SpanLoad<$t>; 2] = [
                     SpanLoad {
                         length: 4.0,
@@ -650,11 +664,20 @@ mod tests {
             }
         };
     }
-    part2!(f64, rm_beams_wasm_call, engine_bits_f64, engine_errors_f64);
+    part2!(
+        f64,
+        rm_beams_wasm_call,
+        engine_bits_f64,
+        line_bits_f64,
+        continuous_bits_f64,
+        engine_errors_f64
+    );
     part2!(
         f32,
         rm_beams_wasm_call_f32,
         engine_bits_f32,
+        line_bits_f32,
+        continuous_bits_f32,
         engine_errors_f32
     );
     macro_rules! scenarios { ($($name:ident $body:block)*) => {$(#[test] fn $name() $body)*}; }
