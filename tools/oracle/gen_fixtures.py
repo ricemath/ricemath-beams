@@ -410,10 +410,21 @@ def xcheck_beam(case, ctor, e, i, stats, density=1):
 # ---- the engine -----------------------------------------------------------------------------
 
 
+def engine_configs(density):
+    """Interpolate engine records without changing load counts or load types."""
+    flat = [[length] + [v for ld in loads for v in ld] + list(ei)
+            for length, loads, ei in fm.ENGINE_CONFIGS]
+    # Each load has five fields; the first is its discrete kind.
+    discrete = range(1, max(len(c) for c in flat) - 2, 5)
+    for config in dense_configs(flat, density, discrete):
+        loads = [config[q:q + 5] for q in range(1, len(config) - 2, 5)]
+        yield config[0], loads, config[-2:]
+
+
 def engine_rows(kind, rows, stats, density=1):
     for name, sups in (("loaded_beam", [0]), ("loaded_beam_supports", [1, 2, 3])):
         for sup in sups:
-            for ci, (length, loads, ei) in enumerate(fm.ENGINE_CONFIGS):
+            for ci, (length, loads, ei) in enumerate(engine_configs(density)):
                 length = to_type(length, kind)
                 loads = [[ld[0]] + [to_type(v, kind) for v in ld[1:]] for ld in loads]
                 e, i = (to_type(v, kind) for v in ei)

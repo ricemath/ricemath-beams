@@ -4,3 +4,4 @@ Check dense row growth, output protection, and unchanged tolerance headers.
 Run focused checks and the declared project gate; update only the generator manifest hash.
 CodeGraph reports an empty current-checkout index; direct inspection found beam, engine, and plain-function sampling. Default Python lacks oracle dependencies; checking installed interpreters before validation.
 Added a Rust sampling regression test and confirmed it fails before implementation. The oracle folder has no Python tests, so the test uses standard-library AST extraction without optional dependencies.
+Sampling regression now passes. Added positive integer density, protected separate output, interpolation of beam/function/engine configurations and evaluation grids, and two-sentence documentation. Preparing full oracle comparisons with isolated optional dependencies.
