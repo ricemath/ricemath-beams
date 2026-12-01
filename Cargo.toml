@@ -3,10 +3,10 @@ name = "ricemath-beams"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Closed-form beam analysis for f32 and f64: shear, bending moment, slope and deflection for standard supports and loads, a superposition engine, influence lines, moving loads and continuous beams; no_std, no allocation, bit-identical on every platform through libm."
+description = "Euler-Bernoulli beam analysis: shear force, bending moment, slope and deflection; superposition, influence lines, moving loads and continuous beams by the three-moment equation. Supports no_std."
 license = "MIT OR Apache-2.0"
 readme = "README.md"
-keywords = ["beam", "structural", "deflection", "engineering", "no-std"]
+keywords = ["beam", "bending-moment", "deflection", "structural", "no-std"]
 categories = ["mathematics", "science", "no-std"]
 repository = "https://github.com/ricemath/ricemath-beams-rust"
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
