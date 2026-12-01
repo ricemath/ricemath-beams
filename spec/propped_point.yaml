@@ -1,7 +1,7 @@
 # Spec of one public item; checked by tools/check_specs.py.
 name: propped_point
 module: propped
-status: planned
+status: implemented
 row: PROPPED-POINT-AND-UNIFORM
 item: "pub struct ProppedPoint<"
 signature: "pub fn new(span: T, a: T, p: T) -> Result<Self, Error>"
