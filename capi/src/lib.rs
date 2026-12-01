@@ -3,9 +3,9 @@ use core::{cell::Cell, ffi::c_char, panic::AssertUnwindSafe};
 use ricemath_beams::{
     Beam, CantileverEndCouple, CantileverPartialUniform, CantileverPoint, CantileverTriangular,
     CantileverUniform, ClosedFormExtremes, Error, Extremes, FixedPoint, FixedUniform, Float,
-    OverhangPoint, OverhangUniform, ProppedPoint, ProppedUniform, Reactions, Response, SimpleCouple,
-    SimpleEndMoments, SimplePartialUniform, SimplePoint, SimpleTriangular, SimpleUniform,
-    search_extremes,
+    OverhangPoint, OverhangUniform, ProppedPoint, ProppedUniform, Reactions, Response,
+    SimpleCouple, SimpleEndMoments, SimplePartialUniform, SimplePoint, SimpleTriangular,
+    SimpleUniform, search_extremes,
 };
 use std::panic::catch_unwind;
 macro_rules! constants {
