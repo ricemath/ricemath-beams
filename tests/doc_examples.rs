@@ -21,9 +21,14 @@ fn readme_sections_and_root_functions() {
     let readme = include_str!("../README.md");
     let mut rest = readme;
     for heading in [
-        "# ricemath-beams", "## What you can compute", "## Install",
-        "## Function index", "## Errors and input rules", "## Accuracy and validation",
-        "## Other languages", "## Citations",
+        "# ricemath-beams",
+        "## What you can compute",
+        "## Install",
+        "## Function index",
+        "## Errors and input rules",
+        "## Accuracy and validation",
+        "## Other languages",
+        "## Citations",
     ] {
         let (_, after) = rest.split_once(heading).expect("required section in order");
         rest = after;
@@ -49,8 +54,14 @@ fn readme_rust_blocks_are_replayed() {
     for block in readme.split("```rust\n").skip(1) {
         count += 1;
         let body = block.split("```").next().expect("closed Rust block");
-        let indented = body.lines().map(|line| format!("    {line}\n")).collect::<String>();
-        assert!(source.contains(&indented), "README block must match executable test");
+        let indented = body
+            .lines()
+            .map(|line| format!("    {line}\n"))
+            .collect::<String>();
+        assert!(
+            source.contains(&indented),
+            "README block must match executable test"
+        );
     }
     assert_eq!(count, 1);
 }
