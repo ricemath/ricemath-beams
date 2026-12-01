@@ -73,6 +73,7 @@ pub fn error_status(e: &Error) -> i32 {
     }
 }
 /// Convert a core error into the C error record.
+#[must_use]
 pub fn error_record(e: &Error) -> RmBeamsError {
     let mut r = blank(error_status(e));
     match e {
@@ -120,13 +121,22 @@ macro_rules! beams {
         }
         impl<T: Float> AnyBeam<T> {
             /// Check the kind and arguments, then call the core constructor.
+            ///
+            /// # Errors
+            /// An unknown kind, too few arguments, or an error of the core constructor.
             pub fn new(kind: u32, args: &[T]) -> Result<Self, Error> {
-                let count = *KIND_ARGS.get(kind as usize).ok_or(Error::InvalidInput { name: "kind", reason: "is not a beam kind (0 to 16)" })?;
-                if args.len() < count { return Err(Error::LengthMismatch { name: "args", expected: count, found: args.len() }); }
-                match kind { 4 => Ok(Self::SimpleCouple(SimpleCouple::new(args[0], args[1], args[2])?, args[1])),
-                    $($k => Ok(Self::$v($v::new($(args[$a]),*)?)),)* _ => unreachable!() }
+                let unknown = Error::InvalidInput { name: "kind", reason: "is not a beam kind (0 to 16)" };
+                let count = *KIND_ARGS.get(kind as usize).ok_or(unknown)?;
+                let short = Error::LengthMismatch { name: "args", expected: count, found: args.len() };
+                if args.len() < count { return Err(short); }
+                let arg = |k: usize| args.get(k).copied().ok_or(short);
+                match kind { 4 => Ok(Self::SimpleCouple(SimpleCouple::new(arg(0)?, arg(1)?, arg(2)?)?, arg(1)?)),
+                    $($k => Ok(Self::$v($v::new($(arg($a)?),*)?)),)* _ => Err(unknown) }
             }
             /// Use the core closed form or the specified bounded search.
+            ///
+            /// # Errors
+            /// An error of the core closed form or of the search.
             pub fn extremes(&self, e: T, i: T) -> Result<Extremes<T>, Error> {
                 match self { Self::SimpleCouple(b, a) => search_extremes(b, e, i, &[*a]),
                     $(Self::$v(b) => peak!(b, e, i, $mode)),* }
@@ -177,7 +187,7 @@ macro_rules! exports {
         // SAFETY: the export contract requires writable out; it is nonnull here.
         unsafe { out.write(value); } blank(0) } Err(BoundaryError::Core(e)) => error_record(&e), Err(BoundaryError::Null(n)) => named(4, n), Err(BoundaryError::Panic) => blank(5), }; LAST.set(record); record.status }
         unsafe fn couple_slice<'a, T>(p: *const T, n: usize) -> Result<&'a [T], BoundaryError> { if p.is_null() && n > 0 {
-        return Err(BoundaryError::Null("couples")); } if n > isize::MAX as usize / size_of::<T>() { return Err(BoundaryError::Core(Error::InvalidInput {
+        return Err(BoundaryError::Null("couples")); } if n > isize::MAX.unsigned_abs() / size_of::<T>() { return Err(BoundaryError::Core(Error::InvalidInput {
         name: "couples", reason: "is too long", })); } if n == 0 { return Ok(&[]); }
         // SAFETY: the export contract requires n readable elements in one allocation.
         Ok(unsafe { core::slice::from_raw_parts(p, n) }) }
@@ -189,8 +199,9 @@ macro_rules! exports {
         /// Output must be writable and must not overlap any input; inputs must not be mutated during the call.
         #[unsafe(no_mangle)]
         pub unsafe extern "C" fn $name(beam: *const RmBeamsBeam<$t>, $($arg: $ty,)* out: *mut $out<$t>) -> i32 {
+            let call = |$input: &RmBeamsBeam<$t>| -> Result<$out<$t>, BoundaryError> { $body };
             // SAFETY: caller guarantees validity and separation of nonnull pointers.
-            unsafe { invoke(beam, out, |$input| $body) }
+            unsafe { invoke(beam, out, call) }
         }
     )*};
 }
@@ -211,7 +222,7 @@ macro_rules! pairs {
             };
             $search, $t, RmBeamsExtremes, (e: $t, i: $t, couples: *const $t, count: usize), input, {
                 // SAFETY: caller guarantees the readable couple array; helper checks null and size first.
-                let couples = couple_slice(couples, count)?;
+                let couples = unsafe { couple_slice(couples, count) }?;
                 AnyBeam::new(input.kind, &input.args).and_then(|b| search_extremes(&b, e, i, couples)).map(convert_extremes).map_err(BoundaryError::Core)
             }
         }
@@ -246,12 +257,13 @@ pub unsafe extern "C" fn rm_beams_last_error(out: *mut RmBeamsError) -> i32 {
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_beams_version() -> *const c_char {
     static VERSION: [u8; ricemath_beams::VERSION.len() + 1] = {
-        let source = ricemath_beams::VERSION.as_bytes();
         let mut out = [0; ricemath_beams::VERSION.len() + 1];
-        let mut k = 0;
-        while k < source.len() {
-            out[k] = source[k];
-            k += 1;
+        let mut source = ricemath_beams::VERSION.as_bytes();
+        let mut rest: &mut [u8] = &mut out;
+        while let ([from, next @ ..], [to, tail @ ..]) = (source, rest) {
+            *to = *from;
+            source = next;
+            rest = tail;
         }
         out
     };
@@ -281,9 +293,12 @@ mod tests {
             let input = RmBeamsBeam::<$t> { kind: $kind, args: [4.0, 1.0, 3.0, 2.0] };
             let mut r = RmBeamsReactions::default(); let mut a = RmBeamsResponse::default();
             let mut ex = RmBeamsExtremes::default();
-            // SAFETY: inputs and outputs are live, aligned, separate objects.
-            unsafe { assert_eq!($r(&input, &mut r), 0); assert_eq!($at(&input, 1.5, 2.0, 3.0, &mut a), 0);
-                assert_eq!($ext(&input, 2.0, 3.0, &mut ex), 0); }
+            // SAFETY: input and r are live, aligned, separate objects.
+            assert_eq!(unsafe { $r(&input, &mut r) }, 0);
+            // SAFETY: input and a are live, aligned, separate objects.
+            assert_eq!(unsafe { $at(&input, 1.5, 2.0, 3.0, &mut a) }, 0);
+            // SAFETY: input and ex are live, aligned, separate objects.
+            assert_eq!(unsafe { $ext(&input, 2.0, 3.0, &mut ex) }, 0);
             let want = b.reactions().unwrap(); let at = b.at(1.5, 2.0, 3.0).unwrap(); let ext = ($ex)(&b).unwrap();
             assert_eq!([r.force_a, r.force_b, r.moment_a, r.moment_b].map(<$t>::to_bits),
                 [want.force_a, want.force_b, want.moment_a, want.moment_b].map(<$t>::to_bits));
@@ -300,8 +315,8 @@ mod tests {
         error_record_edges { let e = Error::LengthMismatch { name: "args", expected: 4, found: 1 };
         let r = error_record(&e); assert_eq!((r.status, r.expected, r.found), (2, 4, 1)); assert_eq!(r.reason, [0; 80]); assert_eq!(AnyBeam::<f64>::new(2, &[4.0]).err(), Some(e));
         let r = error_record(&Error::InvalidInput { name: "abcdefghijklmnopqrstuvwxyz012345", reason: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" });
-        assert_eq!(r.name[27], 0); assert_eq!(r.name[..27], b"abcdefghijklmnopqrstuvwxyz0".map(|v| v as c_char));
-        assert_eq!(r.reason[..79], [b'x' as c_char; 79]); assert_eq!(r.reason[79], 0); let beam = RmBeamsBeam { kind: 1, args: [4.0, 1.0, 0.0, 0.0] }; let mut out = 42;
+        assert_eq!(r.name[27], 0); assert_eq!(r.name[..27], b"abcdefghijklmnopqrstuvwxyz0".map(|v| c_char::from_ne_bytes([v])));
+        assert_eq!(r.reason[..79], [c_char::from_ne_bytes([b'x']); 79]); assert_eq!(r.reason[79], 0); let beam = RmBeamsBeam { kind: 1, args: [4.0, 1.0, 0.0, 0.0] }; let mut out = 42;
         // SAFETY: beam and out are live, aligned, separate objects.
         unsafe { assert_eq!(invoke(&beam, &mut out, |_| panic!("boundary test")), 5); }
         assert_eq!(out, 42); assert_eq!(last(), blank(5));
@@ -331,22 +346,39 @@ mod tests {
         // Given invalid inputs, when called, then errors are recorded and outputs are untouched.
         errors_and_search { let mut b = RmBeamsBeam { kind: 17, args: [4.0, 1.0, 3.0, 2.0], }; let marker = RmBeamsReactions { force_a: 9.0, force_b: 8.0,
         moment_a: 7.0, moment_b: 6.0, }; let mut out = marker;
-        // SAFETY: objects are live; null pointers deliberately exercise rejection paths.
-        unsafe { assert_eq!(rm_beams_reactions(&b, &mut out), 1); assert_eq!( last().name, error_record(&Error::InvalidInput { name: "kind", reason: "" })
-        .name ); b.kind = 0; b.args[0] = 0.0; assert_eq!(rm_beams_reactions(&b, &mut out), 1); assert_eq!( last(),
-        error_record(&SimplePoint::new(0.0, 1.0, 3.0).unwrap_err()) ); assert_eq!(rm_beams_reactions(ptr::null(), &mut out), 4);
-        assert_eq!(last().name, named(4, "beam").name); assert_eq!(rm_beams_reactions(&b, ptr::null_mut()), 4); assert_eq!(last().name, named(4, "out").name);
+        // SAFETY: b and out are live, aligned, separate objects.
+        assert_eq!(unsafe { rm_beams_reactions(&b, &mut out) }, 1);
+        assert_eq!(last().name, error_record(&Error::InvalidInput { name: "kind", reason: "" }).name);
+        b.kind = 0; b.args[0] = 0.0;
+        // SAFETY: b and out are live, aligned, separate objects.
+        assert_eq!(unsafe { rm_beams_reactions(&b, &mut out) }, 1);
+        assert_eq!(last(), error_record(&SimplePoint::new(0.0, 1.0, 3.0).unwrap_err()));
+        // SAFETY: a null beam is rejected without dereferencing it; out is live.
+        assert_eq!(unsafe { rm_beams_reactions(ptr::null(), &mut out) }, 4);
+        assert_eq!(last().name, named(4, "beam").name);
+        // SAFETY: b is live; a null out is rejected without dereferencing it.
+        assert_eq!(unsafe { rm_beams_reactions(&b, ptr::null_mut()) }, 4);
+        assert_eq!(last().name, named(4, "out").name);
         assert_eq!(out, marker); let huge = RmBeamsBeam { kind: 1, args: [1e30_f32, 1e30, 0.0, 0.0], }; let mut r = RmBeamsReactions { force_a: 9.0_f32, force_b: 8.0, moment_a: 7.0, moment_b: 6.0 }; let saved_r = r;
-        assert_eq!(rm_beams_reactions_f32(&huge, &mut r), 3); assert_eq!(last().status, 3); assert_eq!(r, saved_r); let uniform = RmBeamsBeam { kind: 1, args: [6.0, 10.0, 0.0, 0.0],
-        }; let mut ex = RmBeamsExtremes::default(); assert_eq!( rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 0, &mut ex), 0 ); let want =
+        // SAFETY: huge and r are live, aligned, separate objects.
+        assert_eq!(unsafe { rm_beams_reactions_f32(&huge, &mut r) }, 3);
+        assert_eq!(last().status, 3); assert_eq!(r, saved_r); let uniform = RmBeamsBeam { kind: 1, args: [6.0, 10.0, 0.0, 0.0],
+        }; let mut ex = RmBeamsExtremes::default();
+        // SAFETY: uniform and ex are live; a null couple array of count 0 is accepted.
+        assert_eq!(unsafe { rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 0, &mut ex) }, 0);
+        let want =
         search_extremes(&SimpleUniform::new(6.0, 10.0).unwrap(), 2.0, 3.0, &[]).unwrap(); assert_eq!( [ ex.moment_value, ex.moment_x, ex.deflection_value,
         ex.deflection_x ] .map(f64::to_bits), [ want.moment.value, want.moment.x, want.deflection.value, want.deflection.x ] .map(f64::to_bits) );
-        let saved = ex; assert_eq!( rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 1, &mut ex), 4 );
-        assert_eq!(last().name, named(4, "couples").name); assert_eq!( rm_beams_search_extremes(&uniform, 2.0, 3.0, &1.0, usize::MAX, &mut ex), 1 );
-        assert_eq!(ex, saved); } }
+        let saved = ex;
+        // SAFETY: a null couple array of nonzero count is rejected without dereferencing it.
+        assert_eq!(unsafe { rm_beams_search_extremes(&uniform, 2.0, 3.0, ptr::null(), 1, &mut ex) }, 4);
+        assert_eq!(last().name, named(4, "couples").name);
+        // SAFETY: an oversized count is rejected before the couple array is read.
+        assert_eq!(unsafe { rm_beams_search_extremes(&uniform, 2.0, 3.0, &1.0, usize::MAX, &mut ex) }, 1);
+        assert_eq!(ex, saved); }
         // Given metadata and ABI records, when inspected, then names, sizes and offsets match.
-        metadata_and_layout { for (k, name) in [ "ok", "invalid_input", "length_mismatch", "no_value", "null_pointer", "panic", "unknown_error", ] .iter()
-        .enumerate() { assert_eq!(text(rm_beams_status_name(k as i32)), *name); } assert_eq!(text(rm_beams_status_name(99)), "unknown");
+        metadata_and_layout { for (status, name) in (0..).zip([ "ok", "invalid_input", "length_mismatch", "no_value", "null_pointer", "panic", "unknown_error", ])
+        { assert_eq!(text(rm_beams_status_name(status)), name); } assert_eq!(text(rm_beams_status_name(99)), "unknown");
         let source = include_str!("../../tests/fixtures.rs"); for (k, name) in source .split("const FUNCTIONS") .nth(1) .unwrap() .split('"') .skip(1)
         .step_by(2) .take(17) .enumerate() { assert_eq!(text(rm_beams_kind_name(k as u32)), name); } assert!(rm_beams_kind_name(17).is_null());
         assert_eq!(text(rm_beams_version()), ricemath_beams::VERSION); assert_eq!(size_of::<RmBeamsError>(), 128); assert_eq!( [
