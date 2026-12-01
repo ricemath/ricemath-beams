@@ -57,10 +57,12 @@ fn readme_rust_blocks_are_replayed() -> Result<(), &'static str> {
     for block in readme.split("```rust\n").skip(1) {
         count += 1;
         let body = block.split("```").next().ok_or("closed Rust block")?;
-        let indented = body
-            .lines()
-            .map(|line| format!("    {line}\n"))
-            .collect::<String>();
+        let mut indented = String::new();
+        for line in body.lines() {
+            indented.push_str("    ");
+            indented.push_str(line);
+            indented.push('\n');
+        }
         assert!(
             source.contains(&indented),
             "README block must match executable test"
