@@ -3,9 +3,7 @@
 mod common;
 
 use ricemath_beams::search::search_extremes;
-use ricemath_beams::{
-    Beam, Error, Extremes, Float, Reactions, Response, SimplePoint, SimpleUniform,
-};
+use ricemath_beams::{Beam, Error, Extremes, Reactions, Response, SimplePoint, SimpleUniform};
 
 #[test]
 fn simple_point_f64() {
