@@ -120,3 +120,33 @@ fn package_and_repository_metadata_limits() -> Result<(), &'static str> {
     assert!((10..=20).contains(&phrases.len()));
     Ok(())
 }
+
+// Given the first four README topics, when read, then each guide has sections and executable blocks.
+#[test]
+fn first_four_guides_have_sections_and_replayed_blocks() -> Result<(), Box<dyn std::error::Error>> {
+    let source = include_str!("doc_examples.rs");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for name in [
+        "simply-supported-beam-deflection",
+        "cantilever-beam-deflection",
+        "fixed-and-propped-beam-deflection",
+        "overhanging-beam-deflection",
+    ] {
+        let path = format!("docs/guide/{name}.md");
+        assert!(include_str!("../README.md").contains(&path));
+        let page = std::fs::read_to_string(root.join(path))?;
+        assert!(page.lines().count() <= 70);
+        for heading in ["## Compute", "## Inputs", "## Handle errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(page.contains(heading), "{name}: missing {heading}");
+        }
+        let mut count = 0;
+        for block in page.split("```rust\n").skip(1) {
+            count += 1;
+            let body = block.split_once("```").ok_or("closed Rust block")?.0;
+            let indented: String = body.lines().map(|line| format!("    {line}\n")).collect();
+            assert!(source.contains(&indented), "{name}: block must match executable test");
+        }
+        assert_eq!(count, 1, "{name}: complete example required");
+    }
+    Ok(())
+}
