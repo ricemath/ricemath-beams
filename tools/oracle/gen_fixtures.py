@@ -468,7 +468,7 @@ def engine_rows(kind, rows, stats, density=1):
                     rows.track(name, "extremes", ctor, [e, i], ex[0], ex[1], ys)
                     stats["search"] = stats.get("search", 0) + 1
         # error rows
-        pre = prefix[sups[-1]]
+        pre = {"loaded_beam": [], "loaded_beam_supports": [2.0]}[name]
         ok = [1.0, 0.0, 2.0, 5.0, 0.0, 0.0]
         for ctor, tag in [
             (pre + [0.0] + ok, "InvalidInput:length"),
