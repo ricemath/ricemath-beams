@@ -11,9 +11,10 @@ import io
 import math
 import os
 import sys
+import types
 from pathlib import Path
 tree = ast.parse(Path('tools/oracle/gen_fixtures.py').read_text())
-names = {'dense_grid', 'dense_configs', 'parse_args'}
+names = {'dense_grid', 'dense_configs', 'engine_configs', 'parse_args'}
 nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
 assert len(nodes) == len(names), 'density helper missing'
 exec(compile(ast.Module(body=nodes, type_ignores=[]), '<sampling>', 'exec'))
@@ -34,6 +35,21 @@ assert all(row[0] in (0, 1) for row in result)
 assert all(0 <= row[1] <= 1 for row in result)
 assert all(row in result for row in seed)
 assert dense_configs([[math.nan], [math.inf]], 10) == [[math.nan], [math.inf]]
+fm = types.SimpleNamespace(ENGINE_CONFIGS=[
+    (2.0, [[0, 1.0, 3.0, 0.0, 0.0]], (1.0, 1.0)),
+    (4.0, [[2, 0.0, 4.0, 3.0, 3.0]], (1.0, 1.0))])
+assert list(engine_configs(1)) == fm.ENGINE_CONFIGS
+configs = list(engine_configs(10))
+assert len(configs) == 20
+assert all(seed in configs for seed in fm.ENGINE_CONFIGS)
+for length, loads, ei in configs:
+    assert 2 <= length <= 4
+    assert ei == (1.0, 1.0)
+    for load in loads:
+        assert load[0] in (0, 2)
+        assert 0 <= load[1] <= length
+        if load[0] == 2:
+            assert load[1] < load[2] <= length
 __file__ = str(Path('tools/oracle/gen_fixtures.py').resolve())
 for flags in (['--density', '0'], ['--density', '-1'], ['--density', '1.5'],
               ['--density', '10'], ['--density', '10', '--out', 'tests/fixtures'],
