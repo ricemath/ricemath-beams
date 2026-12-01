@@ -29,16 +29,26 @@ pub struct CantileverEndCouple<T> {
 impl<T: Float> CantileverEndCouple<T> {
     /// A cantilever of `length` with a clockwise-positive end couple `m`.
     ///
+    /// # Usage
+    /// For a couple at the free end only; for a couple elsewhere use
+    /// [`LoadedBeam::new`](crate::LoadedBeam::new). `length > 0`; `m` is a finite moment
+    /// (force times length), clockwise positive. The moment of the beam is `-m`, so check the
+    /// sign. Do not mix length units between `m`, `length` and the later `e` and `i`.
+    ///
     /// # Errors
+    /// [`Error::InvalidInput`], checked in this order: `length` not finite or not above 0; `m`
+    /// not finite.
     ///
-    /// [`Error::InvalidInput`] if `length` is not finite and positive, or `m` is
-    /// not finite; checked in that order.
-    ///
+    /// # Examples
     /// ```
-    /// use ricemath_beams::cantilever_couple::CantileverEndCouple;
+    /// use ricemath_beams::CantileverEndCouple;
     /// assert!(CantileverEndCouple::new(8.0_f32, -3.0).is_ok());
     /// assert!(CantileverEndCouple::new(0.0_f32, 3.0).is_err());
     /// ```
+    ///
+    /// # See also
+    /// - [`CantileverPoint::new`](crate::CantileverPoint::new): a force, not a couple.
+    /// - [`SimpleCouple::new`](crate::SimpleCouple::new): a couple on a simple span.
     pub fn new(length: T, m: T) -> Result<Self, Error> {
         check_positive("length", length)?;
         check_finite("m", m)?;
