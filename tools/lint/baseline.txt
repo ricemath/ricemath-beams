@@ -20,3 +20,4 @@ tests/simple.rs 2
 tests/simple_distributed.rs 2
 tests/simple_moments.rs 1
 tests/superposition.rs 1
+tests/superposition_supports.rs 1
