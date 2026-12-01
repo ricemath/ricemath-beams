@@ -1,31 +1,150 @@
-//! A simply supported span with an applied couple at any position, and with end moments.
+//! Simply supported spans with an applied couple or prescribed end moments.
 //!
-//! Status: planned. Row `SIMPLE-COUPLE-AND-END-MOMENTS` writes this module, its test file
-//! `tests/simple_moments.rs`, and sets `status: implemented` in the spec files named below. Nothing
-//! else is in this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the load case, the input
-//! rules, the fixture argument order and the routes):
-//!
-//! ```text
-//! pub struct SimpleCouple<T> { /* private fields: span, a, m */ }
-//! impl<T: Float> SimpleCouple<T> { pub fn new(span: T, a: T, m: T) -> Result<Self, Error> }
-//! impl<T: Float> Beam<T> for SimpleCouple<T>
-//! pub struct SimpleEndMoments<T> { /* private fields: span, ma, mb */ }
-//! impl<T: Float> SimpleEndMoments<T> { pub fn new(span: T, ma: T, mb: T) -> Result<Self, Error> }
-//! impl<T: Float> Beam<T> for SimpleEndMoments<T>
-//! ```
-//!
-//! | Item | Spec | Checked form (`tools/oracle/formulas.py`) | Extreme values |
-//! |---|---|---|---|
-//! | `SimpleCouple` | `spec/simple_couple.yaml` | `simple_couple_react`, `simple_couple_at` | `search_extremes` (no closed form in 0.1) |
-//! | `SimpleEndMoments` | `spec/simple_end_moments.yaml` | `simple_end_moments_react`, `simple_end_moments_at` | `search_extremes` (no closed form in 0.1) |
-//!
-//! Each type has private fields and derives `Clone, Copy, Debug, PartialEq`. Each constructor
-//! checks its inputs first, in the order of its arguments, with the helpers of `crate::input`
-//! (input rules I1 to I7 of `PLAN.md`). `at` calls `crate::input::check_at` first. Each formula
-//! mirrors the operations of its checked form in `tools/oracle/formulas.py` (`fac_force` and
-//! `fac_moment` there are `Factors::from_force` and `Factors::from_moment` of `crate::types`;
-//! `M.sqrt` is `Float::sqrt`; `M.num(3)` is `T::from_f64(3.0)`), allocates nothing, and returns
-//! through `Factors::response` or `.checked()`, so that a result that is not finite gives
-//! `Error::NoValue`. `src/simple.rs` is the model.
+//! Checked forms: `simple_couple_react`, `simple_couple_at`,
+//! `simple_end_moments_react`, and `simple_end_moments_at` in `tools/oracle/formulas.py`.
+//! Extreme values use `search_extremes`; neither type has a closed form in release 0.1.
+
+use crate::float::Float;
+use crate::input::{Error, check_at, check_finite, check_position, check_positive};
+use crate::types::{Beam, Factors, Reactions, Response};
+
+/// A simply supported span with a clockwise-positive couple at `a`.
+///
+/// ```
+/// use ricemath_beams::{Beam, simple_moments::SimpleCouple};
+/// let beam = SimpleCouple::new(8.0_f64, 3.0, 16.0).unwrap();
+/// assert_eq!(beam.reactions().unwrap().force_b, 2.0);
+/// assert_eq!(beam.at(3.0, 1.0, 1.0).unwrap().moment, 10.0);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SimpleCouple<T> {
+    span: T,
+    a: T,
+    m: T,
+}
+
+impl<T: Float> SimpleCouple<T> {
+    /// Creates a span with a finite couple `m` at `0 <= a <= span`.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::InvalidInput`] for a nonfinite or nonpositive `span`,
+    /// a nonfinite or out-of-span `a`, or a nonfinite `m`, checked in that order.
+    pub fn new(span: T, a: T, m: T) -> Result<Self, Error> {
+        check_positive("span", span)?;
+        check_position("a", a, span)?;
+        check_finite("m", m)?;
+        Ok(Self { span, a, m })
+    }
+}
+
+impl<T: Float> Beam<T> for SimpleCouple<T> {
+    fn length(&self) -> T {
+        self.span
+    }
+
+    /// Opposite support forces balance the couple; overflow gives [`Error::NoValue`].
+    fn reactions(&self) -> Result<Reactions<T>, Error> {
+        let r = self.m / self.span;
+        Reactions {
+            force_a: -r,
+            force_b: r,
+            moment_a: r * T::ZERO,
+            moment_b: r * T::ZERO,
+        }
+        .checked()
+    }
+
+    /// Returns the right-side moment at the couple. Invalid `x`, `e`, `i` give
+    /// [`Error::InvalidInput`] in that order; nonfinite results give [`Error::NoValue`].
+    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+        let l = self.span;
+        check_at(x, self.length(), e, i)?;
+        let (al, be, xi, xr) = (self.a / l, (l - self.a) / l, x / l, (l - x) / l);
+        let three = T::from_f64(3.0);
+        let six = T::from_f64(6.0);
+        let (m, t, d) = if x < self.a {
+            (
+                -xi,
+                (T::ONE - three * be * be - three * xi * xi) / six,
+                xi * (xr * (T::ONE + xi) - three * be * be) / six,
+            )
+        } else {
+            (
+                xr,
+                (T::ONE - three * al * al - three * xr * xr) / six,
+                -xr * (xi * (T::ONE + xr) - three * al * al) / six,
+            )
+        };
+        Factors::from_moment(self.m, l, e, i).response(-T::ONE, m, t, d)
+    }
+}
+
+/// A simply supported span with sagging-positive bending moments `ma` and `mb` at its ends.
+///
+/// ```
+/// use ricemath_beams::{Beam, simple_moments::SimpleEndMoments};
+/// let beam = SimpleEndMoments::new(8.0_f64, -2.0, 6.0).unwrap();
+/// assert_eq!(beam.at(0.0, 1.0, 1.0).unwrap().moment, -2.0);
+/// assert_eq!(beam.at(8.0, 1.0, 1.0).unwrap().moment, 6.0);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SimpleEndMoments<T> {
+    span: T,
+    ma: T,
+    mb: T,
+}
+
+impl<T: Float> SimpleEndMoments<T> {
+    /// Creates a span with finite end moments and no other load.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`Error::InvalidInput`] for a nonfinite or nonpositive `span`,
+    /// a nonfinite `ma`, or a nonfinite `mb`, checked in that order.
+    pub fn new(span: T, ma: T, mb: T) -> Result<Self, Error> {
+        check_positive("span", span)?;
+        check_finite("ma", ma)?;
+        check_finite("mb", mb)?;
+        Ok(Self { span, ma, mb })
+    }
+}
+
+impl<T: Float> Beam<T> for SimpleEndMoments<T> {
+    fn length(&self) -> T {
+        self.span
+    }
+
+    /// Opposite forces balance the end moments; overflow gives [`Error::NoValue`].
+    fn reactions(&self) -> Result<Reactions<T>, Error> {
+        let r = (self.mb - self.ma) / self.span;
+        Reactions {
+            force_a: r,
+            force_b: -r,
+            moment_a: r * T::ZERO,
+            moment_b: r * T::ZERO,
+        }
+        .checked()
+    }
+
+    /// Interpolates the end moments. Invalid `x`, `e`, `i` give
+    /// [`Error::InvalidInput`] in that order; nonfinite results give [`Error::NoValue`].
+    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+        let l = self.span;
+        check_at(x, self.length(), e, i)?;
+        let (xi, xr) = (x / l, (l - x) / l);
+        let (sa, sb) = ((self.ma / e) * (l / i), (self.mb / e) * (l / i));
+        let two = T::from_f64(2.0);
+        let three = T::from_f64(3.0);
+        let six = T::from_f64(6.0);
+        Response {
+            shear: (self.mb - self.ma) / l,
+            moment: self.ma * xr + self.mb * xi,
+            slope: sa * (-(two - six * xi + three * xi * xi) / six)
+                + sb * (-(T::ONE - three * xi * xi) / six),
+            deflection: (sa * l) * (-xi * xr * (T::ONE + xr) / six)
+                + (sb * l) * (-xi * xr * (T::ONE + xi) / six),
+        }
+        .checked()
+    }
+}
