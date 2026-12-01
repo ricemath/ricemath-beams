@@ -26,10 +26,29 @@ pub struct SimpleCouple<T> {
 impl<T: Float> SimpleCouple<T> {
     /// Creates a span with a finite couple `m` at `0 <= a <= span`.
     ///
-    /// # Errors
+    /// # Usage
+    /// Use for one applied couple on a simply supported span;
+    /// use [`SimpleEndMoments::new`] for prescribed end bending moments.
+    /// `span` is a finite positive length; `a` is finite in `0..=span`, measured from the left.
+    /// Finite `m` has units of force times length and is positive clockwise.
+    /// Use consistent length units. At `a`, the returned moment is the right-side value.
     ///
-    /// Returns [`Error::InvalidInput`] for a nonfinite or nonpositive `span`,
+    /// # Errors
+    /// [`Error::InvalidInput`] for a nonfinite or nonpositive `span`,
     /// a nonfinite or out-of-span `a`, or a nonfinite `m`, checked in that order.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, SimpleCouple};
+    /// // Lengths in m, couple in kN m.
+    /// let beam = SimpleCouple::new(8.0_f64, 3.0, 16.0).unwrap();
+    /// assert_eq!(beam.reactions().unwrap().force_b, 2.0);
+    /// ```
+    ///
+    /// # See also
+    /// [`SimpleEndMoments::new`] for prescribed end moments;
+    /// [`crate::LoadedBeam::simple`] for combined loads;
+    /// [`crate::search_extremes`] with `a` in the couple-position slice.
     pub fn new(span: T, a: T, m: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_position("a", a, span)?;
@@ -98,10 +117,29 @@ pub struct SimpleEndMoments<T> {
 impl<T: Float> SimpleEndMoments<T> {
     /// Creates a span with finite end moments and no other load.
     ///
-    /// # Errors
+    /// # Usage
+    /// Use for prescribed end bending moments on a simply supported span with no other load;
+    /// use [`SimpleCouple::new`] for an applied clockwise-positive couple.
+    /// `span` is a finite positive length; `ma` and `mb` are finite moments
+    /// (force times length) at the left and right ends, both positive for sagging.
+    /// Keep units consistent. Do not interpret these signs as applied clockwise couples.
     ///
-    /// Returns [`Error::InvalidInput`] for a nonfinite or nonpositive `span`,
+    /// # Errors
+    /// [`Error::InvalidInput`] for a nonfinite or nonpositive `span`,
     /// a nonfinite `ma`, or a nonfinite `mb`, checked in that order.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, SimpleEndMoments};
+    /// // Span in m, end bending moments in kN m.
+    /// let beam = SimpleEndMoments::new(8.0_f64, -2.0, 6.0).unwrap();
+    /// assert_eq!(beam.reactions().unwrap().force_a, 1.0);
+    /// ```
+    ///
+    /// # See also
+    /// [`SimpleCouple::new`] for one applied couple;
+    /// [`crate::continuous_span_ends`] for moments from adjacent spans;
+    /// [`crate::search_extremes`] for bounded extreme values.
     pub fn new(span: T, ma: T, mb: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_finite("ma", ma)?;

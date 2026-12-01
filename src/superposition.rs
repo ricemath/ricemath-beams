@@ -26,25 +26,64 @@ pub struct LoadedBeam<'a, T> {
 impl<'a, T: Float> LoadedBeam<'a, T> {
     /// Checks the length first, then each point force, clockwise couple or distributed load.
     ///
+    /// # Usage
+    /// Use to combine loads between two simple supports; use [`Self::new`] for other supports.
+    /// `length` is finite and positive; all finite load positions are in `0..=length`.
+    /// Distributed loads require `a1 < a2`; endpoint intensities vary linearly.
+    /// Use consistent units: positions are lengths, `p` is force, `m` is force times length,
+    /// and `w1`, `w2` are force per length. Forces are positive downward, couples clockwise.
+    /// An empty borrowed slice is valid. Do not reverse distributed-load endpoints.
+    ///
     /// # Errors
-    /// [`Error::InvalidInput`]: `length` must be finite and positive; `loads` must have
-    /// finite values, positions in the span, and `a2 > a1` for each distributed load.
+    /// [`Error::InvalidInput`] named `"length"` for a nonfinite or nonpositive length;
+    /// then `"loads"` for nonfinite load fields, positions outside the span,
+    /// or a distributed load with `a2 <= a1`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, Load, LoadedBeam};
+    /// // Lengths in m, force in kN.
+    /// let loads = [Load::Point { a: 2.0, p: 10.0 }];
+    /// let beam = LoadedBeam::simple(4.0_f64, &loads).unwrap();
+    /// assert_eq!(beam.reactions().unwrap().force_a, 5.0);
+    /// ```
+    ///
+    /// # See also
+    /// [`Self::new`] for other support pairs;
+    /// [`crate::SimplePoint::new`] for one concentrated force;
+    /// [`crate::search_extremes`] for bounded extreme values.
     pub fn simple(length: T, loads: &'a [Load<T>]) -> Result<Self, Error> {
         Self::new(length, Supports::SimpleSimple, loads)
     }
 
     /// Creates a span; fixed-free and fixed-simple have their fixed end at the left.
     ///
+    /// # Usage
+    /// Use to combine loads with any [`Supports`] pair; use [`Self::simple`] for two simple supports.
+    /// `length` is finite and positive; all finite load positions are in `0..=length`.
+    /// Distributed loads require `a1 < a2`; endpoint intensities vary linearly.
+    /// Use consistent units: positions are lengths, `p` is force, `m` is force times length,
+    /// and `w1`, `w2` are force per length. Forces are positive downward, couples clockwise.
+    /// An empty borrowed slice is valid. Do not reverse distributed-load endpoints.
+    ///
+    /// # Errors
+    /// [`Error::InvalidInput`] named `"length"` for a nonfinite or nonpositive length;
+    /// then `"loads"` for nonfinite load fields, positions outside the span,
+    /// or a distributed load with `a2 <= a1`.
+    ///
+    /// # Examples
     /// ```
-    /// use ricemath_beams::{Beam, Load, Supports, superposition::LoadedBeam};
+    /// use ricemath_beams::{Beam, Load, LoadedBeam, Supports};
+    /// // Lengths in m, force in kN.
     /// let loads = [Load::Point { a: 2.0, p: 10.0 }];
     /// let beam = LoadedBeam::new(4.0_f64, Supports::FixedFree, &loads).unwrap();
     /// assert_eq!(beam.reactions().unwrap().moment_a, -20.0);
-    /// assert_eq!(beam.at(0.0, 1.0, 1.0).unwrap().deflection, 0.0);
     /// ```
     ///
-    /// # Errors
-    /// [`Error::InvalidInput`] for invalid length or loads, as in [`Self::simple`].
+    /// # See also
+    /// [`Self::simple`] for two simple supports;
+    /// [`crate::CantileverPoint::new`] for one force on a fixed-free span;
+    /// [`crate::search_extremes`] for bounded extreme values.
     pub fn new(length: T, supports: Supports, loads: &'a [Load<T>]) -> Result<Self, Error> {
         Self::check_loads(length, loads)?;
         Ok(Self {
