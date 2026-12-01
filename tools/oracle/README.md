@@ -17,6 +17,8 @@ python3 -I tools/check_fixtures.py
 ```
 
 The option `--summary PATH` writes the row counts and the k values as JSON.
+The option `--density K` (a positive integer, default 1) adds points between the existing samples while keeping the original points and the same oracle checks and tolerance rules.
+For `K > 1`, `--out DIR` is required and must point outside `tests/fixtures/`, for example `nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD --density 10 --out target/dense-fixtures`.
 
 A change of one of the three Python files changes its sha256 in `MANIFEST`, so the gate fails until the
 generator is run again. Function rows do not run it and do not edit this directory.
