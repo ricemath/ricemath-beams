@@ -30,10 +30,7 @@ impl<T: Float> ProppedPoint<T> {
     /// A span `span` with the force `p` at `a`.
     ///
     /// Checks in order: `span` finite and `> 0` (I2), `0 <= a <= span` (I3), `p` finite (I1).
-    ///
-    /// # Errors
-    ///
-    /// [`Error::InvalidInput`] named `"span"`, `"a"` or `"p"`, for the first check that fails.
+    /// The first failure is [`Error::InvalidInput`] named `"span"`, `"a"` or `"p"`.
     pub fn new(span: T, a: T, p: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_position("a", a, span)?;
@@ -62,10 +59,7 @@ impl<T: Float> Beam<T> for ProppedPoint<T> {
     }
 
     /// `propped_point_at`. At the force, shear is the right-side value (sign rule S4).
-    ///
-    /// # Errors
-    ///
-    /// [`Error::InvalidInput`] for `"x"`, `"e"`, `"i"` in that order, then [`Error::NoValue`].
+    /// [`Error::InvalidInput`] names `"x"`, `"e"`, `"i"`; [`Error::NoValue`] if not finite.
     fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
         let l = self.span;
         check_at(x, l, e, i)?;
@@ -121,11 +115,8 @@ pub struct ProppedUniform<T> {
 impl<T: Float> ProppedUniform<T> {
     /// A span `span` with the load `w` (force for each unit of length) on the full span.
     ///
-    /// Checks in order: `span` finite and `> 0` (I2), `w` finite (I1).
-    ///
-    /// # Errors
-    ///
-    /// [`Error::InvalidInput`] named `"span"` or `"w"`, for the first check that fails.
+    /// Checks in order: `span` finite and `> 0` (I2), `w` finite (I1). The first failure is
+    /// [`Error::InvalidInput`] named `"span"` or `"w"`.
     pub fn new(span: T, w: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_finite("w", w)?;
@@ -139,9 +130,6 @@ impl<T: Float> Beam<T> for ProppedUniform<T> {
     }
 
     /// `propped_uniform_react`: `5/8` and `3/8` of `w L`, fixed-end moment `-w L^2 / 8`.
-    ///
-    /// # Errors
-    ///
     /// [`Error::NoValue`] when a reaction is not finite.
     fn reactions(&self) -> Result<Reactions<T>, Error> {
         let f = self.w * self.span;
@@ -156,10 +144,7 @@ impl<T: Float> Beam<T> for ProppedUniform<T> {
     }
 
     /// `propped_uniform_at` from the ratios `x / L` and `(L - x) / L`.
-    ///
-    /// # Errors
-    ///
-    /// [`Error::InvalidInput`] for `"x"`, `"e"`, `"i"` in that order, then [`Error::NoValue`].
+    /// [`Error::InvalidInput`] names `"x"`, `"e"`, `"i"`; [`Error::NoValue`] if not finite.
     fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
         let l = self.span;
         check_at(x, l, e, i)?;
@@ -177,9 +162,6 @@ impl<T: Float> Beam<T> for ProppedUniform<T> {
 
 impl<T: Float> ClosedFormExtremes<T> for ProppedUniform<T> {
     /// Largest moment `-w L^2 / 8` at `x = 0`; largest deflection at `x = L (15 - sqrt(33)) / 16`.
-    ///
-    /// # Errors
-    ///
     /// [`Error::InvalidInput`] for `"e"` then `"i"`. [`Error::NoValue`] when a result is not finite.
     fn extremes(&self, e: T, i: T) -> Result<Extremes<T>, Error> {
         check_stiffness(e, i)?;
