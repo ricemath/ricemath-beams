@@ -48,7 +48,7 @@ fn equilibrium(r: &common::Report, eps: f64, partial: bool) {
     for (row, y) in &r.values {
         let c = &row.ctor;
         let (total, center) = if partial {
-            (c[3] * (c[2] - c[1]), (c[1] + c[2]) / 2.0)
+            (c[3] * (c[2] - c[1]), f64::midpoint(c[1], c[2]))
         } else {
             (c[1] * c[0] / 2.0, 2.0 * c[0] / 3.0)
         };

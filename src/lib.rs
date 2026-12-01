@@ -33,6 +33,7 @@
 //! assert_eq!((ext.moment.value, ext.moment.x), (45.0, 3.0)); // w L^2 / 8 at the middle
 //! assert!((ext.deflection.value + 0.010044642857142857).abs() < 1e-15); // 10 mm downward
 //! ```
+#![forbid(unsafe_code)]
 #![cfg_attr(not(feature = "std"), no_std)]
 
 mod float;
@@ -73,6 +74,6 @@ pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 mod tests {
     #[test]
     fn version_is_set() {
-        assert!(!super::VERSION.is_empty());
+        assert_ne!(super::VERSION, "");
     }
 }

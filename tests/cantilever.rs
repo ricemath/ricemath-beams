@@ -47,7 +47,7 @@ fn replay_uniform<T: Float>(counts: [(usize, usize); 4]) {
     let x = common::replay_extremes::<T, _, _, _>(
         "cantilever_uniform",
         cantilever_uniform,
-        |b, e, i| b.extremes(e, i),
+        ricemath_beams::ClosedFormExtremes::extremes,
     );
     assert_eq!((x.rows, x.errors), counts[3]);
     equilibrium::<T>(&r, false);
@@ -131,7 +131,7 @@ fn p_boundaries() {
         let tip = point.at(8.0, 3.0, 0.5).unwrap();
         assert!(fixed.slope.abs() <= 64.0 * f64::EPSILON * tip.slope.abs());
         assert!(fixed.deflection.abs() <= 64.0 * f64::EPSILON * tip.deflection.abs());
-        for x in [a, (a + 8.0) / 2.0, 8.0] {
+        for x in [a, f64::midpoint(a, 8.0), 8.0] {
             let r = point.at(x, 3.0, 0.5).unwrap();
             assert!(r.shear.abs() <= 64.0 * f64::EPSILON * 7.0);
             assert!(r.moment.abs() <= 64.0 * f64::EPSILON * (7.0 * a));

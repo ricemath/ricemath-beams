@@ -260,7 +260,7 @@ impl<T: Float> Factors<T> {
 
     /// The factors from a moment `m` (a couple, an end moment).
     // Used by the rows of `PLAN.md` (the report row removes this line).
-    #[allow(dead_code)]
+    #[expect(dead_code)]
     pub(crate) fn from_moment(m: T, length: T, e: T, i: T) -> Self {
         let slope = (m / e) * (length / i);
         Self {

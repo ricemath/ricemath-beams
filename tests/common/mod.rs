@@ -35,7 +35,7 @@ use ricemath_beams::{Beam, Error, Extremes, Float, Load, SpanLoad, Supports};
 
 /// One data row of a fixture file.
 #[derive(Clone, Debug, PartialEq)]
-pub struct Row {
+pub(crate) struct Row {
     pub function: String,
     pub what: String,
     pub case: u32,
@@ -64,7 +64,7 @@ fn list(field: &str, line: &str) -> Vec<f64> {
 }
 
 /// The fixture file of the type `T`.
-pub fn fixture_file<T: Float>() -> &'static str {
+pub(crate) fn fixture_file<T: Float>() -> &'static str {
     if T::MANTISSA_DIGITS == 53 {
         "beams.tsv"
     } else {
@@ -73,7 +73,7 @@ pub fn fixture_file<T: Float>() -> &'static str {
 }
 
 /// Reads a fixture file of `tests/fixtures/` (lines starting with `#` are the header).
-pub fn read(name: &str) -> Vec<Row> {
+pub(crate) fn read(name: &str) -> Vec<Row> {
     let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
         .iter()
         .collect();
@@ -107,7 +107,7 @@ pub fn read(name: &str) -> Vec<Row> {
 }
 
 /// The rows of `function` with the `what` value in the fixture file of `T`.
-pub fn rows<T: Float>(function: &str, what: &str) -> Vec<Row> {
+pub(crate) fn rows<T: Float>(function: &str, what: &str) -> Vec<Row> {
     let file = fixture_file::<T>();
     let rows: Vec<Row> = read(file)
         .into_iter()
@@ -118,7 +118,7 @@ pub fn rows<T: Float>(function: &str, what: &str) -> Vec<Row> {
 }
 
 /// The fixture tag of an error: `InvalidInput:<name>`, `LengthMismatch:<name>`, `NoValue`.
-pub fn tag(e: &Error) -> String {
+pub(crate) fn tag(e: &Error) -> String {
     match e {
         Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
         Error::LengthMismatch { name, .. } => format!("LengthMismatch:{name}"),
@@ -128,7 +128,7 @@ pub fn tag(e: &Error) -> String {
 }
 
 /// A fixture argument that is a `usize` input (a count, a span index).
-pub fn size(v: f64) -> usize {
+pub(crate) fn size(v: f64) -> usize {
     assert!(v >= 0.0 && v.fract() == 0.0 && v <= 1e9, "not a count: {v}");
     v as usize
 }
@@ -136,7 +136,7 @@ pub fn size(v: f64) -> usize {
 /// The loads of an engine row (`loaded_beam`, `loaded_beam_supports`): `v` is the number of
 /// loads, then for each load its kind (0 point, 1 couple, 2 distributed) and 4 numbers (point:
 /// a, p, 0, 0; couple: a, m, 0, 0; distributed: a1, a2, w1, w2).
-pub fn loads<T: Float>(v: &[T]) -> Vec<Load<T>> {
+pub(crate) fn loads<T: Float>(v: &[T]) -> Vec<Load<T>> {
     let n = size(v[0].to_f64());
     assert_eq!(v.len(), 1 + 5 * n, "engine row: bad number of values");
     (0..n)
@@ -159,7 +159,7 @@ pub fn loads<T: Float>(v: &[T]) -> Vec<Load<T>> {
 
 /// The support pair of a fixture support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed,
 /// 3 fixed-simple.
-pub fn supports(code: f64) -> Supports {
+pub(crate) fn supports(code: f64) -> Supports {
     match size(code) {
         0 => Supports::SimpleSimple,
         1 => Supports::FixedFree,
@@ -171,7 +171,7 @@ pub fn supports(code: f64) -> Supports {
 
 /// The train of a moving load row: `v` is the number of axles, the number of spacings, the
 /// axle loads, the spacings. Returns the axle loads and the spacings.
-pub fn train<T: Float>(v: &[T]) -> (Vec<T>, Vec<T>) {
+pub(crate) fn train<T: Float>(v: &[T]) -> (Vec<T>, Vec<T>) {
     let (n, ns) = (size(v[0].to_f64()), size(v[1].to_f64()));
     assert_eq!(v.len(), 2 + n + ns, "moving load row: bad number of values");
     (v[2..2 + n].to_vec(), v[2 + n..].to_vec())
@@ -179,7 +179,7 @@ pub fn train<T: Float>(v: &[T]) -> (Vec<T>, Vec<T>) {
 
 /// The spans of a continuous beam row: `v` is N, then for each span its length, w, p and a.
 /// Returns the spans and the values after them (none, or the span index, x, e, i).
-pub fn spans<T: Float>(v: &[T]) -> (Vec<SpanLoad<T>>, Vec<T>) {
+pub(crate) fn spans<T: Float>(v: &[T]) -> (Vec<SpanLoad<T>>, Vec<T>) {
     let n = size(v[0].to_f64());
     assert!(v.len() > 4 * n, "continuous beam row: bad number of values");
     let spans = (0..n)
@@ -195,7 +195,7 @@ pub fn spans<T: Float>(v: &[T]) -> (Vec<SpanLoad<T>>, Vec<T>) {
 
 /// The result of a replay.
 #[derive(Debug, Default)]
-pub struct Report {
+pub(crate) struct Report {
     /// Rows replayed.
     pub rows: usize,
     /// Error rows.
@@ -208,7 +208,7 @@ pub struct Report {
 
 /// Replays every row of `function` with the `what` value in the fixture file of `T` through
 /// `f(ctor, call)`.
-pub fn replay<T: Float, F: Fn(&[T], &[T]) -> Result<Vec<T>, Error>>(
+pub(crate) fn replay<T: Float, F: Fn(&[T], &[T]) -> Result<Vec<T>, Error>>(
     function: &str,
     what: &str,
     f: F,
@@ -285,7 +285,7 @@ pub fn replay<T: Float, F: Fn(&[T], &[T]) -> Result<Vec<T>, Error>>(
 
 /// The reports of the rows `new`, `reactions` and `at` of a beam type.
 #[derive(Debug)]
-pub struct BeamReport {
+pub(crate) struct BeamReport {
     pub new: Report,
     pub reactions: Report,
     pub at: Report,
@@ -293,7 +293,7 @@ pub struct BeamReport {
 
 impl BeamReport {
     /// `(rows, error rows)` of `new`, `reactions` and `at`.
-    pub fn counts(&self) -> [(usize, usize); 3] {
+    pub(crate) fn counts(&self) -> [(usize, usize); 3] {
         [
             (self.new.rows, self.new.errors),
             (self.reactions.rows, self.reactions.errors),
@@ -302,7 +302,7 @@ impl BeamReport {
     }
 
     /// The largest route O error of the three reports.
-    pub fn max_o_err(&self) -> f64 {
+    pub(crate) fn max_o_err(&self) -> f64 {
         self.new
             .max_o_err
             .max(self.reactions.max_o_err)
@@ -312,7 +312,7 @@ impl BeamReport {
 
 /// Replays the rows `new`, `reactions` and `at` of a beam type. `make` makes the beam from
 /// the constructor inputs of a row. A `new` row is an error row: `make` must give its error.
-pub fn replay_beam<T: Float, B: Beam<T>, M: Fn(&[T]) -> Result<B, Error>>(
+pub(crate) fn replay_beam<T: Float, B: Beam<T>, M: Fn(&[T]) -> Result<B, Error>>(
     function: &str,
     make: M,
 ) -> BeamReport {
@@ -331,7 +331,7 @@ pub fn replay_beam<T: Float, B: Beam<T>, M: Fn(&[T]) -> Result<B, Error>>(
 
 /// Replays the rows `extremes` of a beam type. `ext(beam, e, i)` gives the extreme values:
 /// the closed form of the type, or the search.
-pub fn replay_extremes<T, B, M, X>(function: &str, make: M, ext: X) -> Report
+pub(crate) fn replay_extremes<T, B, M, X>(function: &str, make: M, ext: X) -> Report
 where
     T: Float,
     B: Beam<T>,

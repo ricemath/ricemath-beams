@@ -19,7 +19,7 @@ fn replay_point<T: Float>(counts: [(usize, usize); 4]) {
     let r = common::replay_beam::<T, _, _>("simple_point", point);
     assert_eq!(r.counts(), [counts[0], counts[1], counts[2]]);
     let x =
-        common::replay_extremes::<T, _, _, _>("simple_point", point, |b, e, i| b.extremes(e, i));
+        common::replay_extremes::<T, _, _, _>("simple_point", point, ricemath_beams::ClosedFormExtremes::extremes);
     assert_eq!((x.rows, x.errors), counts[3]);
     eprintln!(
         "simple_point: max O error {:.2} (new, reactions, at), {:.2} (extremes) eps*scale",
