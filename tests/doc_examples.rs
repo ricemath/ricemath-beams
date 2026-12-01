@@ -389,7 +389,12 @@ fn all_guide_links_resolve_and_blocks_are_replayed() -> Result<(), Box<dyn core:
             assert!(index.contains(&format!("]({name})")), "{page} not in index");
             for block in text.split("```rust\n").skip(1) {
                 let body = block.split_once("```").ok_or("closed block")?.0;
-                let indented: String = body.lines().map(|l| format!("    {l}\n")).collect();
+                let mut indented = String::new();
+                for line in body.lines() {
+                    indented.push_str("    ");
+                    indented.push_str(line);
+                    indented.push('\n');
+                }
                 assert!(source.contains(&indented), "{page}: block not replayed");
             }
         }
