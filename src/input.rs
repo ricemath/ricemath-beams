@@ -2,7 +2,11 @@
 //!
 //! Design point B3 and the input rules I1 to I7 (`PLAN.md`). The checks are crate-internal: a
 //! constructor or a function calls the checks of its inputs first, in the order of its
+<<<<<<< HEAD
 //! arguments. The implemented beam modules use these shared checks.
+=======
+//! arguments.
+>>>>>>> origin/dev-001
 
 use core::fmt;
 
