@@ -1,5 +1,0 @@
-BEAMS-C-LINT-CLANG-TIDY-FINDINGS: record gate check of merged head
-
-The merged head has no conflict in capi/tests/smoke.c and tools/gate.sh ends with GATE GREEN.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
