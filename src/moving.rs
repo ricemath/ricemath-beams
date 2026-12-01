@@ -1,11 +1,5 @@
 //! Moving loads on a simply supported span. Axle 0 is at `front`; each later axle
 //! trails it by the sum of the preceding spacings. Axles outside the span carry no load.
-#![expect(
-    clippy::indexing_slicing,
-    clippy::missing_panics_doc,
-    clippy::unwrap_used,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use crate::input::{check_len, check_non_negative, check_position, check_positive, value};
 use crate::{Error, Float, MovingMoment};
@@ -35,6 +29,10 @@ fn unit_moment<T: Float>(span: T, section: T, load_x: T) -> T {
     }
 }
 
+#[expect(
+    clippy::indexing_slicing,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 fn offset<T: Float>(spacings: &[T], k: usize) -> T {
     let mut sum = T::ZERO;
     for &s in &spacings[..k] {
@@ -80,6 +78,11 @@ fn checked<T: Float>(m: MovingMoment<T>) -> Result<MovingMoment<T>, Error> {
 /// assert_eq!((m.value, m.section, m.front), (75.0, 15.0, 15.0));
 /// # Ok::<(), ricemath_beams::Error>(())
 /// ```
+#[expect(
+    clippy::missing_panics_doc,
+    clippy::unwrap_used,
+    reason = "lint standard v1 baseline: refactory clears it"
+)]
 pub fn moving_max_moment_at<T: Float>(
     span: T,
     section: T,
