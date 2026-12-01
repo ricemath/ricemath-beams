@@ -15,7 +15,7 @@ fn equilibrium<T: Float>(r: &common::BeamReport, partial: bool) {
     for (row, y) in &r.reactions.values {
         let c = &row.ctor;
         let (force, arm) = if partial {
-            (c[3] * (c[2] - c[1]), (c[1] + c[2]) / 2.0)
+            (c[3] * (c[2] - c[1]), f64::midpoint(c[1], c[2]))
         } else {
             (c[1] * c[0] / 2.0, c[0] / 3.0)
         };
@@ -33,7 +33,7 @@ fn replay_partial<T: Float>(counts: [(usize, usize); 4]) {
     let x = common::replay_extremes::<T, _, _, _>(
         "cantilever_partial_uniform",
         cantilever_partial_uniform,
-        |b, e, i| b.extremes(e, i),
+        ricemath_beams::ClosedFormExtremes::extremes,
     );
     assert_eq!((x.rows, x.errors), counts[3]);
     equilibrium::<T>(&r, true);
@@ -44,7 +44,7 @@ fn replay_triangular<T: Float>(counts: [(usize, usize); 4]) {
     let x = common::replay_extremes::<T, _, _, _>(
         "cantilever_triangular",
         cantilever_triangular,
-        |b, e, i| b.extremes(e, i),
+        ricemath_beams::ClosedFormExtremes::extremes,
     );
     assert_eq!((x.rows, x.errors), counts[3]);
     equilibrium::<T>(&r, false);

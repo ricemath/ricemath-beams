@@ -1,4 +1,4 @@
-//! LoadedBeam fixture replay (routes O/S) and superposition properties (route P).
+//! `LoadedBeam` fixture replay (routes O/S) and superposition properties (route P).
 
 mod common;
 

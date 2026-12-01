@@ -60,7 +60,7 @@ fn p_at_matches_influence_and_bounds_front_grid() {
         let tolerance = 1e-12 * m.value;
         assert!((m.value - train_moment(60.0, section, m.front).unwrap()).abs() <= tolerance);
         for j in 0..=2000 {
-            let front = j as f64 * 88.0 / 2000.0;
+            let front = f64::from(j) * 88.0 / 2000.0;
             assert!(train_moment(60.0, section, front).unwrap() <= m.value + tolerance);
         }
     }
@@ -80,7 +80,7 @@ fn p_absolute_bounds_section_grid_and_is_attained() {
         let m = moving_max_moment(span, &axles, &spacings).unwrap();
         let tolerance = 1e-12 * m.value;
         for j in 0..=200 {
-            let section = j as f64 * span / 200.0;
+            let section = f64::from(j) * span / 200.0;
             let at = moving_max_moment_at(span, section, &axles, &spacings).unwrap();
             assert!(at.value <= m.value + tolerance);
         }

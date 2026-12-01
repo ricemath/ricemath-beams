@@ -21,7 +21,7 @@ where
 {
     let r = common::replay_beam(name, make);
     assert_eq!(r.counts(), [counts[0], counts[1], counts[2]]);
-    let x = common::replay_extremes(name, make, |b, e, i| b.extremes(e, i));
+    let x = common::replay_extremes(name, make, ricemath_beams::ClosedFormExtremes::extremes);
     assert_eq!((x.rows, x.errors), counts[3]);
 }
 
