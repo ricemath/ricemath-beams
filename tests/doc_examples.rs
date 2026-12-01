@@ -120,3 +120,131 @@ fn package_and_repository_metadata_limits() -> Result<(), &'static str> {
     assert!((10..=20).contains(&phrases.len()));
     Ok(())
 }
+
+// Given the first four README topics, when read, then each guide has sections and executable blocks.
+#[test]
+fn first_four_guides_have_sections_and_replayed_blocks() -> Result<(), Box<dyn core::error::Error>>
+{
+    let source = include_str!("doc_examples.rs");
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    for name in [
+        "simply-supported-beam-deflection",
+        "cantilever-beam-deflection",
+        "fixed-and-propped-beam-deflection",
+        "overhanging-beam-deflection",
+    ] {
+        let path = format!("docs/guide/{name}.md");
+        assert!(include_str!("../README.md").contains(&path));
+        let page = std::fs::read_to_string(root.join(path))?;
+        assert!(page.lines().count() <= 70);
+        for heading in "Compute|Inputs|Handle errors|Accuracy|Pitfalls|Related".split('|') {
+            assert!(
+                page.contains(&format!("## {heading}")),
+                "{name}: missing {heading}"
+            );
+        }
+        let mut count = 0;
+        for block in page.split("```rust\n").skip(1) {
+            count += 1;
+            let body = block.split_once("```").ok_or("closed Rust block")?.0;
+            let mut indented = String::new();
+            for line in body.lines() {
+                indented.push_str("    ");
+                indented.push_str(line);
+                indented.push('\n');
+            }
+            assert!(
+                source.contains(&indented),
+                "{name}: block must match executable test"
+            );
+        }
+        assert_eq!(count, 1, "{name}: complete example required");
+    }
+    Ok(())
+}
+
+// Given valid beam inputs, when the guide runs, then results and edge checks succeed.
+#[test]
+fn simply_supported_beam_deflection_block_1() -> Result<(), ricemath_beams::Error> {
+    fn main() -> Result<(), ricemath_beams::Error> {
+        use ricemath_beams::{Beam, SimpleUniform};
+        let beam = SimpleUniform::new(6.0_f64, 10.0)?; // span m, w kN/m
+        let (e, i) = (210.0e6, 8.0e-5); // E kN/m², I m⁴
+        let reactions = beam.reactions()?;
+        let response = beam.at(3.0, e, i)?; // x m from left support
+        println!("Reactions (kN, kN·m): {reactions:?}");
+        println!("Response (kN, kN·m, rad, m): {response:?}");
+        assert!(response.deflection < 0.0); // downward
+        assert_eq!(beam.at(0.0, e, i)?.deflection, 0.0);
+        assert!(beam.at(-1.0, e, i).is_err());
+        Ok(())
+    }
+    main()
+}
+
+// Given valid beam inputs, when the guide runs, then results and edge checks succeed.
+#[test]
+fn cantilever_beam_deflection_block_1() -> Result<(), ricemath_beams::Error> {
+    fn main() -> Result<(), ricemath_beams::Error> {
+        use ricemath_beams::{Beam, CantileverUniform};
+        let beam = CantileverUniform::new(6.0_f64, 10.0)?; // length m, w kN/m
+        let (e, i) = (210.0e6, 8.0e-5); // E kN/m², I m⁴
+        let reactions = beam.reactions()?;
+        let response = beam.at(beam.length(), e, i)?;
+        println!("Reactions (kN, kN·m): {reactions:?}");
+        println!("Tip response (kN, kN·m, rad, m): {response:?}");
+        assert!(response.deflection < 0.0);
+        assert_eq!(beam.at(0.0, e, i)?.slope, 0.0);
+        assert!(beam.at(0.0, 0.0, i).is_err());
+        Ok(())
+    }
+    main()
+}
+
+// Given valid beam inputs, when the guide runs, then results and edge checks succeed.
+#[test]
+fn fixed_and_propped_beam_deflection_block_1() -> Result<(), ricemath_beams::Error> {
+    fn main() -> Result<(), ricemath_beams::Error> {
+        use ricemath_beams::{Beam, FixedUniform, ProppedUniform};
+        let fixed = FixedUniform::new(6.0_f64, 10.0)?; // span m, w kN/m
+        let propped = ProppedUniform::new(6.0_f64, 10.0)?;
+        let (e, i) = (210.0e6, 8.0e-5); // E kN/m², I m⁴
+        println!("Fixed reactions (kN, kN·m): {:?}", fixed.reactions()?);
+        println!("Propped reactions (kN, kN·m): {:?}", propped.reactions()?);
+        println!(
+            "Fixed at 3 m (kN, kN·m, rad, m): {:?}",
+            fixed.at(3.0, e, i)?
+        );
+        println!(
+            "Propped at 3 m (kN, kN·m, rad, m): {:?}",
+            propped.at(3.0, e, i)?
+        );
+        assert!(fixed.at(3.0, e, i)?.deflection < 0.0);
+        assert!(propped.at(3.0, e, i)?.deflection < 0.0);
+        assert_eq!(fixed.at(0.0, e, i)?.slope, 0.0);
+        assert_eq!(propped.at(propped.length(), e, i)?.deflection, 0.0);
+        assert!(FixedUniform::new(0.0_f64, 10.0).is_err());
+        Ok(())
+    }
+    main()
+}
+
+// Given valid beam inputs, when the guide runs, then results and edge checks succeed.
+#[test]
+fn overhanging_beam_deflection_block_1() -> Result<(), ricemath_beams::Error> {
+    fn main() -> Result<(), ricemath_beams::Error> {
+        use ricemath_beams::{Beam, OverhangPoint};
+        let beam = OverhangPoint::new(6.0_f64, 2.0, 3.0)?; // span m, overhang m, p kN
+        let (e, i) = (210.0e6, 8.0e-5); // E kN/m², I m⁴
+        let reactions = beam.reactions()?;
+        let response = beam.at(beam.length(), e, i)?;
+        println!("Reactions (kN, kN·m): {reactions:?}");
+        println!("Tip response (kN, kN·m, rad, m): {response:?}");
+        assert!(reactions.force_a < 0.0); // downward reaction
+        assert!(response.deflection < 0.0);
+        assert_eq!(beam.at(6.0, e, i)?.deflection, 0.0);
+        assert!(OverhangPoint::new(6.0_f64, 0.0, 3.0).is_err());
+        Ok(())
+    }
+    main()
+}

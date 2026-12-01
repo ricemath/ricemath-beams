@@ -23,8 +23,27 @@ impl<T: Float> OverhangPoint<T> {
     /// Positive finite `span` and `overhang`, finite downward force `p`.
     /// Returns [`Error::InvalidInput`] for the first invalid argument, in that order.
     ///
+    /// # Usage
+    /// For a force at the tip of a right overhang; for a uniform load use
+    /// [`OverhangUniform::new`]. Supports are at 0 and `span`; `overhang` is the length beyond
+    /// the second support, not the total length. `p` is a force, downward positive; a downward
+    /// `p` gives a negative `force_a` (uplift).
+    ///
     /// # Errors
-    /// Returns [`Error::InvalidInput`] for the first invalid argument.
+    /// [`Error::InvalidInput`], checked in this order: `span` or `overhang` not finite or not
+    /// above 0; `p` not finite.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, OverhangPoint};
+    /// let beam = OverhangPoint::new(6.0_f64, 2.0, 3.0)?;
+    /// assert_eq!(beam.reactions()?.force_a, -1.0);
+    /// # Ok::<(), ricemath_beams::Error>(())
+    /// ```
+    ///
+    /// # See also
+    /// - [`OverhangUniform::new`]: uniform load on the full length.
+    /// - [`CantileverPoint::new`](crate::CantileverPoint::new): fixed support, no back span.
     pub fn new(span: T, overhang: T, p: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_positive("overhang", overhang)?;
@@ -130,8 +149,28 @@ impl<T: Float> OverhangUniform<T> {
     /// Positive finite `span` and `overhang`, finite downward load per length `w`.
     /// Returns [`Error::InvalidInput`] for the first invalid argument, in that order.
     ///
+    /// # Usage
+    /// For a uniform load on span plus overhang; for a tip force use [`OverhangPoint::new`].
+    /// `overhang` is the length beyond the second support. `w` is a force per unit length, not
+    /// the total load. There is no closed-form extreme: use
+    /// [`search_extremes`](crate::search_extremes).
+    ///
     /// # Errors
-    /// Returns [`Error::InvalidInput`] for the first invalid argument.
+    /// [`Error::InvalidInput`], checked in this order: `span` or `overhang` not finite or not
+    /// above 0; `w` not finite.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, OverhangUniform};
+    /// let beam = OverhangUniform::new(6.0_f64, 2.0, 3.0)?;
+    /// assert!((beam.reactions()?.force_b - 16.0).abs() < 1e-12);
+    /// # Ok::<(), ricemath_beams::Error>(())
+    /// ```
+    ///
+    /// # See also
+    /// - [`OverhangPoint::new`]: point force at the free end.
+    /// - [`search_extremes`](crate::search_extremes): largest moment and deflection.
+    /// - [`SimpleUniform::new`](crate::SimpleUniform::new): no overhang.
     pub fn new(span: T, overhang: T, w: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_positive("overhang", overhang)?;

@@ -24,8 +24,27 @@ pub struct CantileverPartialUniform<T> {
 impl<T: Float> CantileverPartialUniform<T> {
     /// Requires positive finite length, `0 <= a1 < a2 <= length`, and finite `w`.
     ///
+    /// # Usage
+    /// For a uniform load on a part of the cantilever; for the full length use
+    /// [`CantileverUniform::new`](crate::CantileverUniform::new). `w` is a force per unit
+    /// length, downward positive. `a1` and `a2` are positions from the fixed end: `a2` is the
+    /// end of the load, not its length. An empty load (`a1 == a2`) is rejected.
+    ///
     /// # Errors
-    /// Returns [`Error::InvalidInput`] for the first invalid argument.
+    /// [`Error::InvalidInput`], checked in this order: `length` not finite or not above 0; `a1`
+    /// or `a2` not finite or outside `0..=length`; `a2 <= a1` (names `a2`); `w` not finite.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, CantileverPartialUniform};
+    /// let beam = CantileverPartialUniform::new(8.0_f64, 2.0, 6.0, 3.0)?;
+    /// assert_eq!(beam.reactions()?.moment_a, -48.0);
+    /// # Ok::<(), ricemath_beams::Error>(())
+    /// ```
+    ///
+    /// # See also
+    /// - [`CantileverUniform::new`](crate::CantileverUniform::new): load on the full length.
+    /// - [`SimplePartialUniform::new`](crate::SimplePartialUniform::new): on a simple span.
     pub fn new(length: T, a1: T, a2: T, w: T) -> Result<Self, Error> {
         check_positive("length", length)?;
         check_position("a1", a1, length)?;
@@ -134,8 +153,27 @@ pub struct CantileverTriangular<T> {
 impl<T: Float> CantileverTriangular<T> {
     /// Requires positive finite length and finite `w` (downward positive).
     ///
+    /// # Usage
+    /// For a load that falls in a straight line from `w` at the fixed end to 0 at the free end;
+    /// for a constant load use [`CantileverUniform::new`](crate::CantileverUniform::new).
+    /// `length > 0`; `w` is the peak force per unit length, not the total load (`w * length / 2`).
+    /// A load that rises towards the free end is not this case.
+    ///
     /// # Errors
-    /// Returns [`Error::InvalidInput`] for the first invalid argument.
+    /// [`Error::InvalidInput`], checked in this order: `length` not finite or not above 0; `w`
+    /// not finite.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, CantileverTriangular};
+    /// let beam = CantileverTriangular::new(8.0_f64, 3.0)?;
+    /// assert_eq!(beam.reactions()?.force_a, 12.0);
+    /// # Ok::<(), ricemath_beams::Error>(())
+    /// ```
+    ///
+    /// # See also
+    /// - [`CantileverUniform::new`](crate::CantileverUniform::new): constant intensity.
+    /// - [`LoadedBeam::new`](crate::LoadedBeam::new): any straight-line distributed load.
     pub fn new(length: T, w: T) -> Result<Self, Error> {
         check_positive("length", length)?;
         check_finite("w", w)?;
