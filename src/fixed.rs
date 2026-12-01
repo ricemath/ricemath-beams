@@ -1,34 +1,192 @@
-//! A span that is fixed at each end, with a point force at any position, and with a full uniform
-//! load.
-//!
-//! Status: planned. Row `FIXED-FIXED-POINT-AND-UNIFORM` writes this module, its test file
-//! `tests/fixed.rs`, and sets `status: implemented` in the spec files named below. Nothing
-//! else is in this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the load case, the input
-//! rules, the fixture argument order and the routes):
-//!
-//! ```text
-//! pub struct FixedPoint<T> { /* private fields: span, a, p */ }
-//! impl<T: Float> FixedPoint<T> { pub fn new(span: T, a: T, p: T) -> Result<Self, Error> }
-//! impl<T: Float> Beam<T> for FixedPoint<T>
-//! impl<T: Float> ClosedFormExtremes<T> for FixedPoint<T>
-//! pub struct FixedUniform<T> { /* private fields: span, w */ }
-//! impl<T: Float> FixedUniform<T> { pub fn new(span: T, w: T) -> Result<Self, Error> }
-//! impl<T: Float> Beam<T> for FixedUniform<T>
-//! impl<T: Float> ClosedFormExtremes<T> for FixedUniform<T>
-//! ```
-//!
-//! | Item | Spec | Checked form (`tools/oracle/formulas.py`) | Extreme values |
-//! |---|---|---|---|
-//! | `FixedPoint` | `spec/fixed_point.yaml` | `fixed_point_react`, `fixed_point_at`, `fixed_point_ext` | closed form |
-//! | `FixedUniform` | `spec/fixed_uniform.yaml` | `fixed_uniform_react`, `fixed_uniform_at`, `fixed_uniform_ext` | closed form |
-//!
-//! Each type has private fields and derives `Clone, Copy, Debug, PartialEq`. Each constructor
-//! checks its inputs first, in the order of its arguments, with the helpers of `crate::input`
-//! (input rules I1 to I7 of `PLAN.md`). `at` calls `crate::input::check_at` first. Each formula
-//! mirrors the operations of its checked form in `tools/oracle/formulas.py` (`fac_force` and
-//! `fac_moment` there are `Factors::from_force` and `Factors::from_moment` of `crate::types`;
-//! `M.sqrt` is `Float::sqrt`; `M.num(3)` is `T::from_f64(3.0)`), allocates nothing, and returns
-//! through `Factors::response` or `.checked()`, so that a result that is not finite gives
-//! `Error::NoValue`. `src/simple.rs` is the model.
+//! A span fixed at each end: a point force, or a full uniform load (design point B5).
+
+use crate::float::Float;
+use crate::input::{
+    Error, check_at, check_finite, check_position, check_positive, check_stiffness,
+};
+use crate::types::{Beam, ClosedFormExtremes, Extreme, Extremes, Factors, Reactions, Response};
+
+/// A span fixed at `x = 0` and at `x = span`, with a downward-positive point force `p` at `a`.
+///
+/// ```
+/// use ricemath_beams::{Beam, fixed::FixedPoint};
+/// let beam = FixedPoint::new(4.0_f64, 2.0, 8.0).unwrap();
+/// assert_eq!(beam.reactions().unwrap().force_a, 4.0);
+/// assert_eq!(beam.at(2.0, 1.0, 1.0).unwrap().moment, 4.0);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FixedPoint<T> {
+    span: T,
+    a: T,
+    p: T,
+}
+
+impl<T: Float> FixedPoint<T> {
+    /// Positive finite `span`, position `a` in `0 <= a <= span`, and finite `p`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] for `"span"`, `"a"` or `"p"`, checked in that order.
+    pub fn new(span: T, a: T, p: T) -> Result<Self, Error> {
+        check_positive("span", span)?;
+        check_position("a", a, span)?;
+        check_finite("p", p)?;
+        Ok(Self { span, a, p })
+    }
+}
+
+impl<T: Float> Beam<T> for FixedPoint<T> {
+    fn length(&self) -> T {
+        self.span
+    }
+
+    fn reactions(&self) -> Result<Reactions<T>, Error> {
+        let (al, be) = (self.a / self.span, (self.span - self.a) / self.span);
+        let m = self.p * self.span;
+        let two = T::from_f64(2.0);
+        Reactions {
+            force_a: self.p * (be * be * (T::ONE + two * al)),
+            force_b: self.p * (al * al * (T::ONE + two * be)),
+            moment_a: m * (-al * be * be),
+            moment_b: m * (-al * al * be),
+        }
+        .checked()
+    }
+
+    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+        let l = self.span;
+        check_at(x, l, e, i)?;
+        let (al, be) = (self.a / l, (l - self.a) / l);
+        let (xi, xr) = (x / l, (l - x) / l);
+        let two = T::from_f64(2.0);
+        let six = T::from_f64(6.0);
+        let (v, m, t, d) = if x < self.a {
+            let (dl, b2) = ((self.a - x) / l, be * be);
+            (
+                b2 * (T::ONE + two * al),
+                -b2 * (dl - two * al * xi),
+                -b2 * xi * (two * al * xr - xi) / two,
+                -b2 * xi * xi * (two * al * xr + dl) / six,
+            )
+        } else {
+            let (dr, a2) = ((x - self.a) / l, al * al);
+            (
+                -a2 * (T::ONE + two * be),
+                -a2 * (dr - two * be * xr),
+                a2 * xr * (two * be * xi - xr) / two,
+                -a2 * xr * xr * (two * be * xi + dr) / six,
+            )
+        };
+        Factors::from_force(self.p, l, e, i).response(v, m, t, d)
+    }
+}
+
+impl<T: Float> ClosedFormExtremes<T> for FixedPoint<T> {
+    fn extremes(&self, e: T, i: T) -> Result<Extremes<T>, Error> {
+        check_stiffness(e, i)?;
+        let l = self.span;
+        let factors = Factors::from_force(self.p, l, e, i);
+        let (al, be) = (self.a / l, (l - self.a) / l);
+        let two = T::from_f64(2.0);
+        let six = T::from_f64(6.0);
+        let (mv, mx) = if al <= be {
+            (factors.moment * (-al * be * be), T::ZERO)
+        } else {
+            (factors.moment * (-al * al * be), l)
+        };
+        let (dv, dx) = if al >= be {
+            let q = two * al / (T::ONE + two * al);
+            (factors.deflection * (-al * be * be * q * q / six), l * q)
+        } else {
+            let q = two * be / (T::ONE + two * be);
+            (
+                factors.deflection * (-al * al * be * q * q / six),
+                l * (T::ONE - q),
+            )
+        };
+        Extremes {
+            moment: Extreme { value: mv, x: mx },
+            deflection: Extreme { value: dv, x: dx },
+        }
+        .checked()
+    }
+}
+
+/// A span fixed at `x = 0` and at `x = span`, with a downward-positive uniform load `w`.
+///
+/// ```
+/// use ricemath_beams::{Beam, ClosedFormExtremes, fixed::FixedUniform};
+/// let beam = FixedUniform::new(6.0_f64, 2.0).unwrap();
+/// assert_eq!(beam.reactions().unwrap().force_a, 6.0);
+/// assert_eq!(beam.extremes(1.0, 1.0).unwrap().moment.value, -6.0);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FixedUniform<T> {
+    span: T,
+    w: T,
+}
+
+impl<T: Float> FixedUniform<T> {
+    /// Positive finite `span` and finite load `w`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] for `"span"` or `"w"`, checked in that order.
+    pub fn new(span: T, w: T) -> Result<Self, Error> {
+        check_positive("span", span)?;
+        check_finite("w", w)?;
+        Ok(Self { span, w })
+    }
+}
+
+impl<T: Float> Beam<T> for FixedUniform<T> {
+    fn length(&self) -> T {
+        self.span
+    }
+
+    fn reactions(&self) -> Result<Reactions<T>, Error> {
+        let f = self.w * self.span;
+        let half = f / T::from_f64(2.0);
+        let end = -(f * self.span) / T::from_f64(12.0);
+        Reactions {
+            force_a: half,
+            force_b: half,
+            moment_a: end,
+            moment_b: end,
+        }
+        .checked()
+    }
+
+    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+        let l = self.span;
+        check_at(x, l, e, i)?;
+        let (xi, xr) = (x / l, (l - x) / l);
+        let q = xi * xr;
+        let twelve = T::from_f64(12.0);
+        Factors::from_force(self.w * l, l, e, i).response(
+            (xr - xi) / T::from_f64(2.0),
+            -(T::ONE - T::from_f64(6.0) * q) / twelve,
+            -q * (xr - xi) / twelve,
+            -q * q / T::from_f64(24.0),
+        )
+    }
+}
+
+impl<T: Float> ClosedFormExtremes<T> for FixedUniform<T> {
+    fn extremes(&self, e: T, i: T) -> Result<Extremes<T>, Error> {
+        check_stiffness(e, i)?;
+        let l = self.span;
+        let factors = Factors::from_force(self.w * l, l, e, i);
+        Extremes {
+            moment: Extreme {
+                value: -factors.moment / T::from_f64(12.0),
+                x: T::ZERO,
+            },
+            deflection: Extreme {
+                value: -factors.deflection / T::from_f64(384.0),
+                x: l / T::from_f64(2.0),
+            },
+        }
+        .checked()
+    }
+}
