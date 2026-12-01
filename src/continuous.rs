@@ -55,7 +55,7 @@ fn check_spans<T: Float, const N: usize>(spans: &[SpanLoad<T>; N]) -> Result<(),
 ///
 /// # See also
 /// - [`continuous_at`]: shear, moment, slope and deflection at a position.
-/// - [`SimpleEndMoments`](crate::SimpleEndMoments): one span with known end moments.
+/// - [`SimpleEndMoments`]: one span with known end moments.
 pub fn continuous_span_ends<T: Float, const N: usize>(
     spans: &[SpanLoad<T>; N],
 ) -> Result<[SpanEnds<T>; N], Error> {
@@ -146,7 +146,7 @@ pub fn continuous_span_ends<T: Float, const N: usize>(
 ///
 /// # See also
 /// - [`continuous_span_ends`]: end moments and shears of all spans.
-/// - [`SimpleUniform`](crate::SimpleUniform): a single span without continuity.
+/// - [`SimpleUniform`]: a single span without continuity.
 pub fn continuous_at<T: Float, const N: usize>(
     spans: &[SpanLoad<T>; N],
     span: usize,
