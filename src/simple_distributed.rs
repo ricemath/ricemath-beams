@@ -1,32 +1,201 @@
-//! A simply supported span with a partial uniform load, and with a triangular load.
-//!
-//! Status: planned. Row `SIMPLE-PARTIAL-UNIFORM-AND-TRIANGULAR` writes this module, its test file
-//! `tests/simple_distributed.rs`, and sets `status: implemented` in the spec files named below. Nothing
-//! else is in this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the load case, the input
-//! rules, the fixture argument order and the routes):
-//!
-//! ```text
-//! pub struct SimplePartialUniform<T> { /* private fields: span, a1, a2, w */ }
-//! impl<T: Float> SimplePartialUniform<T> { pub fn new(span: T, a1: T, a2: T, w: T) -> Result<Self, Error> }
-//! impl<T: Float> Beam<T> for SimplePartialUniform<T>
-//! pub struct SimpleTriangular<T> { /* private fields: span, w */ }
-//! impl<T: Float> SimpleTriangular<T> { pub fn new(span: T, w: T) -> Result<Self, Error> }
-//! impl<T: Float> Beam<T> for SimpleTriangular<T>
-//! impl<T: Float> ClosedFormExtremes<T> for SimpleTriangular<T>
-//! ```
-//!
-//! | Item | Spec | Checked form (`tools/oracle/formulas.py`) | Extreme values |
-//! |---|---|---|---|
-//! | `SimplePartialUniform` | `spec/simple_partial_uniform.yaml` | `simple_partial_uniform_react`, `simple_partial_uniform_at` | `search_extremes` (no closed form in 0.1) |
-//! | `SimpleTriangular` | `spec/simple_triangular.yaml` | `simple_triangular_react`, `simple_triangular_at`, `simple_triangular_ext` | closed form |
-//!
-//! Each type has private fields and derives `Clone, Copy, Debug, PartialEq`. Each constructor
-//! checks its inputs first, in the order of its arguments, with the helpers of `crate::input`
-//! (input rules I1 to I7 of `PLAN.md`). `at` calls `crate::input::check_at` first. Each formula
-//! mirrors the operations of its checked form in `tools/oracle/formulas.py` (`fac_force` and
-//! `fac_moment` there are `Factors::from_force` and `Factors::from_moment` of `crate::types`;
-//! `M.sqrt` is `Float::sqrt`; `M.num(3)` is `T::from_f64(3.0)`), allocates nothing, and returns
-//! through `Factors::response` or `.checked()`, so that a result that is not finite gives
-//! `Error::NoValue`. `src/simple.rs` is the model.
+//! Simply supported spans with partial uniform or triangular distributed loads.
+
+use crate::float::Float;
+use crate::input::{
+    Error, check_at, check_finite, check_position, check_positive, check_stiffness,
+};
+use crate::types::{Beam, ClosedFormExtremes, Extreme, Extremes, Factors, Reactions, Response};
+
+/// Supports at 0 and `span`, with downward-positive uniform load `w` on `[a1, a2]`.
+///
+/// ```
+/// use ricemath_beams::{Beam, simple_distributed::SimplePartialUniform};
+/// let b = SimplePartialUniform::new(8.0_f64, 2.0, 6.0, 3.0).unwrap();
+/// assert_eq!(b.reactions().unwrap().force_a, 6.0);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SimplePartialUniform<T> {
+    span: T,
+    a1: T,
+    a2: T,
+    w: T,
+}
+
+impl<T: Float> SimplePartialUniform<T> {
+    /// Creates a partial uniform load on a positive finite span.
+    ///
+    /// # Errors
+    /// Returns [`Error::InvalidInput`] for nonfinite inputs, a nonpositive span,
+    /// positions outside the span, or `a2 <= a1`, checked in argument order.
+    pub fn new(span: T, a1: T, a2: T, w: T) -> Result<Self, Error> {
+        check_positive("span", span)?;
+        check_position("a1", a1, span)?;
+        check_position("a2", a2, span)?;
+        if a2 <= a1 {
+            return Err(Error::InvalidInput {
+                name: "a2",
+                reason: "must be greater than a1",
+            });
+        }
+        check_finite("w", w)?;
+        Ok(Self { span, a1, a2, w })
+    }
+}
+
+impl<T: Float> Beam<T> for SimplePartialUniform<T> {
+    fn length(&self) -> T {
+        self.span
+    }
+
+    fn reactions(&self) -> Result<Reactions<T>, Error> {
+        let f = self.w * (self.a2 - self.a1);
+        let two = T::from_f64(2.0);
+        Reactions {
+            force_a: f * (((self.span - self.a1) + (self.span - self.a2)) / (two * self.span)),
+            force_b: f * ((self.a1 + self.a2) / (two * self.span)),
+            moment_a: T::ZERO,
+            moment_b: T::ZERO,
+        }
+        .checked()
+    }
+
+    /// Evaluates the three load regions; invalid inputs or nonfinite results give an error.
+    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+        check_at(x, self.length(), e, i)?;
+        let l = self.span;
+        let (a1, a2) = (self.a1, self.a2);
+        let c = a2 - a1;
+        let (al1, al2, be1, be2) = (a1 / l, a2 / l, (l - a1) / l, (l - a2) / l);
+        let two = T::from_f64(2.0);
+        let six = T::from_f64(6.0);
+        let twelve = T::from_f64(12.0);
+        let (kap, kapr, xi, xr, g) = (
+            (al1 + al2) / two,
+            (be1 + be2) / two,
+            x / l,
+            (l - x) / l,
+            c / l,
+        );
+        let (v, m, t, d) = if x < a1 {
+            let aa = al1 * (T::ONE + be1) + al2 * (T::ONE + be2);
+            let br = ((a1 - x) / l) * (al1 + xi)
+                + two * al1 * be1
+                + ((a2 - x) / l) * (al2 + xi)
+                + two * al2 * be2;
+            (
+                kapr,
+                kapr * xi,
+                -kapr * (aa - six * xi * xi) / twelve,
+                -kapr * xi * br / twelve,
+            )
+        } else if x < a2 {
+            let aa = al1 * (T::ONE + be1) + al2 * (T::ONE + be2);
+            let u = (x - a1) / l;
+            (
+                kapr - u / g,
+                kapr * xi - u * u / (two * g),
+                -kapr * (aa - six * xi * xi) / twelve - u * u * u / (six * g),
+                -kapr * xi * (aa - two * xi * xi) / twelve
+                    - u * u * u * u / (T::from_f64(24.0) * g),
+            )
+        } else {
+            let bb = be1 * (T::ONE + al1) + be2 * (T::ONE + al2);
+            let br = ((x - a1) / l) * (be1 + xr)
+                + two * al1 * be1
+                + ((x - a2) / l) * (be2 + xr)
+                + two * al2 * be2;
+            (
+                -kap,
+                kap * xr,
+                kap * (bb - six * xr * xr) / twelve,
+                -kap * xr * br / twelve,
+            )
+        };
+        Factors::from_force(self.w * c, l, e, i).response(v, m, t, d)
+    }
+}
+
+/// Supports at 0 and `span`, with load increasing linearly from 0 to `w`.
+/// Positive `w` acts downward.
+///
+/// ```
+/// use ricemath_beams::{Beam, simple_distributed::SimpleTriangular};
+/// let b = SimpleTriangular::new(6.0_f64, 3.0).unwrap();
+/// assert_eq!(b.reactions().unwrap().force_b, 6.0);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct SimpleTriangular<T> {
+    span: T,
+    w: T,
+}
+
+impl<T: Float> SimpleTriangular<T> {
+    /// Creates a triangular load on a positive finite span, with finite `w`.
+    ///
+    /// # Errors
+    /// Returns [`Error::InvalidInput`] for an invalid `span`, then for nonfinite `w`.
+    pub fn new(span: T, w: T) -> Result<Self, Error> {
+        check_positive("span", span)?;
+        check_finite("w", w)?;
+        Ok(Self { span, w })
+    }
+}
+
+impl<T: Float> Beam<T> for SimpleTriangular<T> {
+    fn length(&self) -> T {
+        self.span
+    }
+
+    fn reactions(&self) -> Result<Reactions<T>, Error> {
+        let f = self.w * self.span;
+        Reactions {
+            force_a: f / T::from_f64(6.0),
+            force_b: f / T::from_f64(3.0),
+            moment_a: T::ZERO,
+            moment_b: T::ZERO,
+        }
+        .checked()
+    }
+
+    /// Evaluates the span; invalid inputs or nonfinite results give an error.
+    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+        check_at(x, self.length(), e, i)?;
+        let l = self.span;
+        let (xi, xr) = (x / l, (l - x) / l);
+        let x2 = xi * xi;
+        let three = T::from_f64(3.0);
+        let seven = T::from_f64(7.0);
+        let c360 = T::from_f64(360.0);
+        Factors::from_force(self.w * l, l, e, i).response(
+            (T::ONE - three * x2) / T::from_f64(6.0),
+            xi * xr * (T::ONE + xi) / T::from_f64(6.0),
+            -(seven - T::from_f64(30.0) * x2 + T::from_f64(15.0) * x2 * x2) / c360,
+            -xi * xr * (T::ONE + xi) * (seven - three * x2) / c360,
+        )
+    }
+}
+
+impl<T: Float> ClosedFormExtremes<T> for SimpleTriangular<T> {
+    /// Gives signed extrema; invalid stiffness or nonfinite results give an error.
+    fn extremes(&self, e: T, i: T) -> Result<Extremes<T>, Error> {
+        check_stiffness(e, i)?;
+        let l = self.span;
+        let f = Factors::from_force(self.w * l, l, e, i);
+        let three = T::from_f64(3.0);
+        let r3 = three.sqrt();
+        let q = (T::ONE - (T::from_f64(8.0) / T::from_f64(15.0)).sqrt()).sqrt();
+        Extremes {
+            moment: Extreme {
+                value: f.moment / (T::from_f64(9.0) * r3),
+                x: l / r3,
+            },
+            deflection: Extreme {
+                value: f.deflection
+                    * (-q * (T::ONE - q) * (T::ONE + q) * (T::from_f64(7.0) - three * q * q)
+                        / T::from_f64(360.0)),
+                x: l * q,
+            },
+        }
+        .checked()
+    }
+}

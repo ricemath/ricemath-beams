@@ -1,28 +1,95 @@
-//! A cantilever (fixed at `x = 0`, free at `x = length`) with a couple at the free end.
-//!
-//! Status: planned. Row `CANTILEVER-END-COUPLE` writes this module, its test file
-//! `tests/cantilever_couple.rs`, and sets `status: implemented` in the spec files named below. Nothing
-//! else is in this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the load case, the input
-//! rules, the fixture argument order and the routes):
-//!
-//! ```text
-//! pub struct CantileverEndCouple<T> { /* private fields: length, m */ }
-//! impl<T: Float> CantileverEndCouple<T> { pub fn new(length: T, m: T) -> Result<Self, Error> }
-//! impl<T: Float> Beam<T> for CantileverEndCouple<T>
-//! impl<T: Float> ClosedFormExtremes<T> for CantileverEndCouple<T>
-//! ```
-//!
-//! | Item | Spec | Checked form (`tools/oracle/formulas.py`) | Extreme values |
-//! |---|---|---|---|
-//! | `CantileverEndCouple` | `spec/cantilever_end_couple.yaml` | `cantilever_end_couple_react`, `cantilever_end_couple_at`, `cantilever_end_couple_ext` | closed form |
-//!
-//! Each type has private fields and derives `Clone, Copy, Debug, PartialEq`. Each constructor
-//! checks its inputs first, in the order of its arguments, with the helpers of `crate::input`
-//! (input rules I1 to I7 of `PLAN.md`). `at` calls `crate::input::check_at` first. Each formula
-//! mirrors the operations of its checked form in `tools/oracle/formulas.py` (`fac_force` and
-//! `fac_moment` there are `Factors::from_force` and `Factors::from_moment` of `crate::types`;
-//! `M.sqrt` is `Float::sqrt`; `M.num(3)` is `T::from_f64(3.0)`), allocates nothing, and returns
-//! through `Factors::response` or `.checked()`, so that a result that is not finite gives
-//! `Error::NoValue`. `src/simple.rs` is the model.
+//! A cantilever fixed at `x = 0`, with a clockwise-positive couple at its free end.
+//! The moment is `-m` everywhere, including `x = length` (sign rule S5).
+//! Formulas use the ratios and moment factors of design point B5.
+
+use crate::float::Float;
+use crate::input::{Error, check_at, check_finite, check_positive, check_stiffness};
+use crate::types::{Beam, ClosedFormExtremes, Extreme, Extremes, Factors, Reactions, Response};
+
+/// A cantilever with a couple `m` at the free end.
+///
+/// The length must be finite and positive; the couple must be finite.
+/// Evaluation rejects invalid positions or stiffness and nonfinite results.
+///
+/// ```
+/// use ricemath_beams::cantilever_couple::CantileverEndCouple;
+/// use ricemath_beams::{Beam, ClosedFormExtremes};
+/// let beam = CantileverEndCouple::new(4.0_f64, 2.0).unwrap();
+/// assert_eq!(beam.reactions().unwrap().moment_a, -2.0);
+/// assert_eq!(beam.at(4.0, 1.0, 1.0).unwrap().moment, -2.0);
+/// let ext = beam.extremes(1.0, 1.0).unwrap();
+/// assert_eq!((ext.deflection.value, ext.deflection.x), (-16.0, 4.0));
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct CantileverEndCouple<T> {
+    length: T,
+    m: T,
+}
+
+impl<T: Float> CantileverEndCouple<T> {
+    /// A cantilever of `length` with a clockwise-positive end couple `m`.
+    ///
+    /// # Errors
+    ///
+    /// [`Error::InvalidInput`] if `length` is not finite and positive, or `m` is
+    /// not finite; checked in that order.
+    ///
+    /// ```
+    /// use ricemath_beams::cantilever_couple::CantileverEndCouple;
+    /// assert!(CantileverEndCouple::new(8.0_f32, -3.0).is_ok());
+    /// assert!(CantileverEndCouple::new(0.0_f32, 3.0).is_err());
+    /// ```
+    pub fn new(length: T, m: T) -> Result<Self, Error> {
+        check_positive("length", length)?;
+        check_finite("m", m)?;
+        Ok(Self { length, m })
+    }
+}
+
+impl<T: Float> Beam<T> for CantileverEndCouple<T> {
+    fn length(&self) -> T {
+        self.length
+    }
+
+    /// Only the fixed-end moment is nonzero: `moment_a = -m`.
+    fn reactions(&self) -> Result<Reactions<T>, Error> {
+        Reactions {
+            force_a: T::ZERO,
+            force_b: T::ZERO,
+            moment_a: -self.m,
+            moment_b: T::ZERO,
+        }
+        .checked()
+    }
+
+    /// Zero shear and constant moment, with slope and deflection fixed to zero at the root.
+    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+        check_at(x, self.length(), e, i)?;
+        let xi = x / self.length;
+        Factors::from_moment(self.m, self.length, e, i).response(
+            T::ZERO,
+            -T::ONE,
+            -xi,
+            -xi * xi / T::from_f64(2.0),
+        )
+    }
+}
+
+impl<T: Float> ClosedFormExtremes<T> for CantileverEndCouple<T> {
+    /// The constant moment is reported at the root; the largest deflection is at the tip.
+    fn extremes(&self, e: T, i: T) -> Result<Extremes<T>, Error> {
+        check_stiffness(e, i)?;
+        let f = Factors::from_moment(self.m, self.length, e, i);
+        Extremes {
+            moment: Extreme {
+                value: -f.moment,
+                x: T::ZERO,
+            },
+            deflection: Extreme {
+                value: -f.deflection / T::from_f64(2.0),
+                x: self.length,
+            },
+        }
+        .checked()
+    }
+}

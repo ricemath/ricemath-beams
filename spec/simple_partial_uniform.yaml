@@ -1,7 +1,7 @@
 # Spec of one public item; checked by tools/check_specs.py.
 name: simple_partial_uniform
 module: simple_distributed
-status: planned
+status: implemented
 row: SIMPLE-PARTIAL-UNIFORM-AND-TRIANGULAR
 item: "pub struct SimplePartialUniform<"
 signature: "pub fn new(span: T, a1: T, a2: T, w: T) -> Result<Self, Error>"

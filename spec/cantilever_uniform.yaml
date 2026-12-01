@@ -1,7 +1,7 @@
 # Spec of one public item; checked by tools/check_specs.py.
 name: cantilever_uniform
 module: cantilever
-status: planned
+status: implemented
 row: CANTILEVER-POINT-AND-UNIFORM
 item: "pub struct CantileverUniform<"
 signature: "pub fn new(length: T, w: T) -> Result<Self, Error>"
