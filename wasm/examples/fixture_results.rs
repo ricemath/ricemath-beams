@@ -9,7 +9,7 @@ use std::process::ExitCode;
 
 use ricemath_beams::{Error, Float};
 use ricemath_beams_capi::error_status;
-use ricemath_beams_wasm::{Fault, FUNCTION_NAMES, call};
+use ricemath_beams_wasm::{FUNCTION_NAMES, Fault, call};
 
 const F64_TEXT: &str = include_str!("../../tests/fixtures/beams.tsv");
 const F32_TEXT: &str = include_str!("../../tests/fixtures/beams_f32.tsv");
@@ -21,7 +21,10 @@ fn numbers(field: &str) -> Vec<f64> {
     }
     field
         .split(',')
-        .map(|v| v.parse::<f64>().unwrap_or_else(|e| panic!("bad number {v:?}: {e}")))
+        .map(|v| {
+            v.parse::<f64>()
+                .unwrap_or_else(|e| panic!("bad number {v:?}: {e}"))
+        })
         .collect()
 }
 
@@ -87,14 +90,28 @@ fn run<T: Float>(label: &str, text: &str, expected: usize, failed: &mut usize) -
                     Error::InvalidInput { name, .. } | Error::LengthMismatch { name, .. } => *name,
                     _ => "-",
                 };
-                (error_status(e), "-".to_string(), name.to_string(), Some(format!("error {e}")))
+                (
+                    error_status(e),
+                    "-".to_string(),
+                    name.to_string(),
+                    Some(format!("error {e}")),
+                )
             }
-            (Err(Fault::BadCall(why)), _) => (100, "-".to_string(), "-".to_string(), Some(format!("bad call: {why}"))),
+            (Err(Fault::BadCall(why)), _) => (
+                100,
+                "-".to_string(),
+                "-".to_string(),
+                Some(format!("bad call: {why}")),
+            ),
             (Ok(()), want) => {
                 let bad = if let Some(tag) = want {
                     Some(format!("expected err:{tag}, got values"))
                 } else if out.len() != numbers(f[4]).len() {
-                    Some(format!("{} values, the fixture has {}", out.len(), numbers(f[4]).len()))
+                    Some(format!(
+                        "{} values, the fixture has {}",
+                        out.len(),
+                        numbers(f[4]).len()
+                    ))
                 } else if out.iter().any(|v| !v.is_finite()) {
                     Some("a value is not finite".to_string())
                 } else {
@@ -122,7 +139,8 @@ fn run<T: Float>(label: &str, text: &str, expected: usize, failed: &mut usize) -
 
 fn main() -> ExitCode {
     let mut failed = 0;
-    let total = run::<f64>("f64", F64_TEXT, 5489, &mut failed) + run::<f32>("f32", F32_TEXT, 5374, &mut failed);
+    let total = run::<f64>("f64", F64_TEXT, 5489, &mut failed)
+        + run::<f32>("f32", F32_TEXT, 5374, &mut failed);
     println!("END {total}");
     if failed > 0 {
         eprintln!("{failed} rows failed");
