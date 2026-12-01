@@ -1,7 +1,7 @@
 # Spec of one public item; checked by tools/check_specs.py.
 name: simple_triangular
 module: simple_distributed
-status: planned
+status: implemented
 row: SIMPLE-PARTIAL-UNIFORM-AND-TRIANGULAR
 item: "pub struct SimpleTriangular<"
 signature: "pub fn new(span: T, w: T) -> Result<Self, Error>"
