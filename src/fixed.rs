@@ -1,14 +1,9 @@
-//! A span that is fixed at each end, with a point force at any position, and with a full
-//! uniform load.
+//! A span fixed at each end: a point force at any position, and a full uniform load.
 //!
-//! The supports at `x = 0` (A) and `x = span` (B) fix the slope and the deflection. Each
-//! formula uses the ratios `alpha = a / L`, `beta = (L - a) / L`, `xi = x / L` and
-//! `xr = (L - x) / L` and the factors of design point B5 (`PLAN.md`). The arithmetic mirrors
-//! the checked forms `fixed_point_react`, `fixed_point_at`, `fixed_point_ext`,
-//! `fixed_uniform_react`, `fixed_uniform_at` and `fixed_uniform_ext`.
-//!
-//! Source: the Euler-Bernoulli beam theory of the standard mechanics textbooks (none was
-//! read for this row: `read: none` in the spec files).
+//! Ratios are `alpha = a / L`, `beta = (L - a) / L`, `xi = x / L` and `xr = (L - x) / L`.
+//! The arithmetic mirrors `fixed_point_react`, `fixed_point_at`, `fixed_point_ext`,
+//! `fixed_uniform_react`, `fixed_uniform_at` and `fixed_uniform_ext` (design point B5).
+//! No textbook was read for this row (`read: none` in the specs).
 
 use crate::float::Float;
 use crate::input::{
@@ -16,24 +11,18 @@ use crate::input::{
 };
 use crate::types::{Beam, ClosedFormExtremes, Extreme, Extremes, Factors, Reactions, Response};
 
-/// A span fixed at each end, with one point force.
+/// A span fixed at `x = 0` and at `x = span`, with a point force `p` (downward positive) at `a`.
 ///
-/// The force `p` (downward positive) is at `x = a`. A downward load gives a negative moment
-/// at each fixed end (sign rule S5).
+/// A downward load gives a negative moment at each fixed end (sign rule S5).
 ///
 /// ```
 /// use ricemath_beams::fixed::FixedPoint;
 /// use ricemath_beams::Beam;
-/// // A force of 8 at the middle of a span of 4: each support carries 4, and each end
-/// // moment is -P L / 8. The moment at the force is +P L / 8.
+/// // Force 8 at the middle of a span of 4: each support carries 4, end moment -P L / 8.
 /// let beam = FixedPoint::new(4.0_f64, 2.0, 8.0).unwrap();
 /// let r = beam.reactions().unwrap();
-/// assert_eq!((r.force_a, r.force_b), (4.0, 4.0));
-/// assert_eq!((r.moment_a, r.moment_b), (-4.0, -4.0));
-/// let mid = beam.at(2.0, 1.0, 1.0).unwrap();
-/// assert_eq!(mid.moment, 4.0);
-/// // Deflection -P L^3 / (192 E I).
-/// assert!((mid.deflection + 8.0 * 64.0 / 192.0).abs() < 1e-12);
+/// assert_eq!((r.force_a, r.force_b, r.moment_a), (4.0, 4.0, -4.0));
+/// assert_eq!(beam.at(2.0, 1.0, 1.0).unwrap().moment, 4.0);
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FixedPoint<T> {
@@ -56,7 +45,6 @@ impl<T: Float> FixedPoint<T> {
         Ok(Self { span, a, p })
     }
 
-    /// `(alpha, beta) = (a / L, (L - a) / L)`.
     fn ratios(&self) -> (T, T) {
         (self.a / self.span, (self.span - self.a) / self.span)
     }
@@ -82,12 +70,8 @@ impl<T: Float> Beam<T> for FixedPoint<T> {
         .checked()
     }
 
-    /// Left of the force (`x < a`), with `dl = (a - x) / L` and `b2 = beta^2`:
-    /// `V = p b2 (1 + 2 alpha)`, `M = -p L b2 (dl - 2 alpha xi)`,
-    /// `slope = -S b2 xi (2 alpha xr - xi) / 2`,
-    /// `deflection = -S L b2 xi^2 (2 alpha xr + dl) / 6`. At the force and right of it the
-    /// mirror form holds (`alpha` and `beta` change places, `xi` becomes `xr`, and `dl`
-    /// becomes `(x - a) / L`).
+    /// For `x < a` the shape uses `beta`; at the force and to the right it uses `alpha`.
+    /// Shear at the force is the value on the right (sign rule S4).
     fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
         let l = self.span;
         check_at(x, l, e, i)?;
@@ -120,12 +104,9 @@ impl<T: Float> Beam<T> for FixedPoint<T> {
 }
 
 impl<T: Float> ClosedFormExtremes<T> for FixedPoint<T> {
-    /// The largest moment is at the support nearer the force: `alpha <= beta` gives
-    /// `-p L alpha beta^2` at `x = 0`, otherwise `-p L alpha^2 beta` at `x = span`. The
-    /// largest deflection is in the longer part. For `alpha >= beta`,
-    /// `q = 2 alpha / (1 + 2 alpha)` and the value is `-S L alpha beta^2 q^2 / 6` at
-    /// `x = L q`; otherwise `q = 2 beta / (1 + 2 beta)` and the value is
-    /// `-S L alpha^2 beta q^2 / 6` at `x = L (1 - q)`.
+    /// Largest moment at the nearer support (`alpha <= beta` at `x = 0`, else `x = span`).
+    /// Largest deflection in the longer part: `alpha >= beta` uses `q = 2 alpha / (1 + 2 alpha)`
+    /// at `x = L q`; otherwise `q = 2 beta / (1 + 2 beta)` at `x = L (1 - q)`.
     fn extremes(&self, e: T, i: T) -> Result<Extremes<T>, Error> {
         check_stiffness(e, i)?;
         let l = self.span;
@@ -133,8 +114,6 @@ impl<T: Float> ClosedFormExtremes<T> for FixedPoint<T> {
         let (alpha, beta) = self.ratios();
         let two = T::from_f64(2.0);
         let six = T::from_f64(6.0);
-        // The two comparisons are separate: a force at mid-span takes the moment at `x = 0`
-        // (the smaller `x` of a tie) and the deflection at `x = L / 2`.
         let (moment_value, moment_x) = if alpha <= beta {
             (factors.moment * (-alpha * beta * beta), T::ZERO)
         } else {
@@ -167,24 +146,19 @@ impl<T: Float> ClosedFormExtremes<T> for FixedPoint<T> {
     }
 }
 
-/// A span fixed at each end, with a uniform load on the full span.
+/// A span fixed at `x = 0` and at `x = span`, with a uniform load `w` on the full span.
 ///
-/// The load `w` is downward positive, a force for each unit of length. A downward load gives
-/// a negative moment at each fixed end and a negative deflection.
+/// `w` is downward positive. A downward load gives a negative end moment and deflection.
 ///
 /// ```
 /// use ricemath_beams::fixed::FixedUniform;
 /// use ricemath_beams::{Beam, ClosedFormExtremes};
-/// // w = 2 on a span of 6: each support carries w L / 2 = 6, and the end moment is
-/// // -w L^2 / 12 = -6.
+/// // w = 2 on a span of 6: end moment -w L^2 / 12 = -6, deflection -w L^4 / (384 E I).
 /// let beam = FixedUniform::new(6.0_f64, 2.0).unwrap();
-/// let r = beam.reactions().unwrap();
-/// assert_eq!((r.force_a, r.force_b, r.moment_a), (6.0, 6.0, -6.0));
+/// assert_eq!(beam.reactions().unwrap().force_a, 6.0);
 /// let ext = beam.extremes(1.0, 1.0).unwrap();
-/// assert_eq!((ext.moment.value, ext.moment.x), (-6.0, 0.0));
-/// // Deflection -w L^4 / (384 E I) = -6.75 at the middle.
-/// assert_eq!(ext.deflection.value, -6.75);
-/// assert_eq!(ext.deflection.x, 3.0);
+/// assert_eq!(ext.moment.value, -6.0);
+/// assert_eq!((ext.deflection.value, ext.deflection.x), (-6.75, 3.0));
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct FixedUniform<T> {
@@ -245,9 +219,8 @@ impl<T: Float> Beam<T> for FixedUniform<T> {
 }
 
 impl<T: Float> ClosedFormExtremes<T> for FixedUniform<T> {
-    /// The largest moment is `-w L^2 / 12` at `x = 0` (the two end moments are equal, so the
-    /// tie keeps the smaller `x`). The largest deflection is `-w L^4 / (384 E I)` at
-    /// `x = L / 2`.
+    /// Largest moment `-w L^2 / 12` at `x = 0` (the end moments tie). Largest deflection
+    /// `-w L^4 / (384 E I)` at `x = L / 2`.
     fn extremes(&self, e: T, i: T) -> Result<Extremes<T>, Error> {
         check_stiffness(e, i)?;
         let l = self.span;

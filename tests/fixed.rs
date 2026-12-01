@@ -22,17 +22,7 @@ fn replay_point<T: Float>(counts: [(usize, usize); 4]) {
         b.extremes(e, i)
     });
     assert_eq!((x.rows, x.errors), counts[3]);
-    eprintln!(
-        "fixed_point: max O error {:.2} (new, reactions, at), {:.2} (extremes) eps*scale",
-        r.max_o_err(),
-        x.max_o_err
-    );
-    assert!(
-        r.max_o_err() < 4.0 && x.max_o_err < 4.0,
-        "max O error {} {}",
-        r.max_o_err(),
-        x.max_o_err
-    );
+    assert!(r.max_o_err() < 4.0 && x.max_o_err < 4.0);
 }
 
 fn replay_uniform<T: Float>(counts: [(usize, usize); 4]) {
@@ -42,17 +32,7 @@ fn replay_uniform<T: Float>(counts: [(usize, usize); 4]) {
         b.extremes(e, i)
     });
     assert_eq!((x.rows, x.errors), counts[3]);
-    eprintln!(
-        "fixed_uniform: max O error {:.2} (new, reactions, at), {:.2} (extremes) eps*scale",
-        r.max_o_err(),
-        x.max_o_err
-    );
-    assert!(
-        r.max_o_err() < 4.0 && x.max_o_err < 4.0,
-        "max O error {} {}",
-        r.max_o_err(),
-        x.max_o_err
-    );
+    assert!(r.max_o_err() < 4.0 && x.max_o_err < 4.0);
 }
 
 #[test]
@@ -241,33 +221,13 @@ fn p_point_ends_mirror_betti() {
     assert_zero(at_force.slope + at_mirror.slope, slope);
     assert_zero(at_force.deflection - at_mirror.deflection, defl);
     let (ra, rb) = (left.reactions().unwrap(), right.reactions().unwrap());
-    assert_zero(
-        ra.force_a - rb.force_b,
-        ra.force_a.abs().max(rb.force_b.abs()),
-    );
-    assert_zero(
-        ra.force_b - rb.force_a,
-        ra.force_b.abs().max(rb.force_a.abs()),
-    );
-    assert_zero(
-        ra.moment_a - rb.moment_b,
-        ra.moment_a.abs().max(rb.moment_b.abs()),
-    );
-    assert_zero(
-        ra.moment_b - rb.moment_a,
-        ra.moment_b.abs().max(rb.moment_a.abs()),
-    );
+    assert_zero(ra.force_a - rb.force_b, ra.force_a.abs().max(rb.force_b.abs()));
+    assert_zero(ra.force_b - rb.force_a, ra.force_b.abs().max(rb.force_a.abs()));
+    assert_zero(ra.moment_a - rb.moment_b, ra.moment_a.abs().max(rb.moment_b.abs()));
+    assert_zero(ra.moment_b - rb.moment_a, ra.moment_b.abs().max(rb.moment_a.abs()));
     for (a, b) in [(1.0, 6.5), (2.0, 3.5), (0.25, 7.75), (4.0, 4.0)] {
-        let ab = FixedPoint::new(span, a, 1.0)
-            .unwrap()
-            .at(b, e, i)
-            .unwrap()
-            .deflection;
-        let ba = FixedPoint::new(span, b, 1.0)
-            .unwrap()
-            .at(a, e, i)
-            .unwrap()
-            .deflection;
+        let ab = FixedPoint::new(span, a, 1.0).unwrap().at(b, e, i).unwrap().deflection;
+        let ba = FixedPoint::new(span, b, 1.0).unwrap().at(a, e, i).unwrap().deflection;
         assert_zero(ab - ba, ab.abs().max(ba.abs()));
     }
 }
