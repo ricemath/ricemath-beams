@@ -11,8 +11,16 @@ fn main() -> Result<(), ricemath_beams::Error> {
     use ricemath_beams::{Beam, Load, LoadedBeam};
     // Lengths in m, forces in kN, w in kN/m.
     let loads = [
-        Load::Point { a: 2.0_f64, p: 12.0 },
-        Load::Distributed { a1: 0.0, a2: 6.0, w1: 2.0, w2: 2.0 },
+        Load::Point {
+            a: 2.0_f64,
+            p: 12.0,
+        },
+        Load::Distributed {
+            a1: 0.0,
+            a2: 6.0,
+            w1: 2.0,
+            w2: 2.0,
+        },
     ];
     let beam = LoadedBeam::simple(6.0, &loads)?;
     let reactions = beam.reactions()?;

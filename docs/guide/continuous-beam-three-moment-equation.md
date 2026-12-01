@@ -10,7 +10,12 @@ This complete example uses m and kN. Run `cargo test --test doc_examples continu
 fn main() -> Result<(), ricemath_beams::Error> {
     use ricemath_beams::{SpanLoad, continuous_at, continuous_span_ends};
     // Two 4 m spans, w = 3 kN/m, no point force.
-    let spans = [SpanLoad { length: 4.0_f64, w: 3.0, p: 0.0, a: 0.0 }; 2];
+    let spans = [SpanLoad {
+        length: 4.0_f64,
+        w: 3.0,
+        p: 0.0,
+        a: 0.0,
+    }; 2];
     let ends = continuous_span_ends(&spans)?;
     assert!((ends[0].moment_right + 6.0).abs() < 1e-12); // kN·m, hogging
     assert!((ends[0].shear_left - 4.5).abs() < 1e-12); // kN
