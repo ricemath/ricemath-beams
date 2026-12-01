@@ -49,21 +49,12 @@ macro_rules! thread_helpers {
 
         fn evaluate(row: &Row) -> (i32, Vec<u64>, RmBeamsError) {
             let (c, call) = (&row.ctor, &row.call);
-            let mut response = RmBeamsResponse {
-                shear: 1.0,
-                moment: 2.0,
-                slope: 3.0,
-                deflection: 4.0,
-            };
+            let mut response = RmBeamsResponse::default();
             let (status, bits) = if row.kind == 2 {
                 let (n, ns) = (count(c[1]), count(c[2]));
                 assert_eq!(c.len(), 3 + n + ns);
                 let (axles, spacings) = c[3..].split_at(n);
-                let mut out = RmBeamsMovingMoment {
-                    value: 1.0,
-                    section: 2.0,
-                    front: 3.0,
-                };
+                let mut out = RmBeamsMovingMoment::default();
                 // SAFETY: slices have their stated counts and out is separate and writable.
                 let status = unsafe {
                     rm_beams_moving_max_moment(
