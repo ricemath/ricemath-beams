@@ -1,33 +1,185 @@
-//! A propped cantilever (fixed at `x = 0`, simple support at `x = span`) with a point force at
-//! any position, and with a full uniform load.
-//!
-//! Status: planned. Row `PROPPED-POINT-AND-UNIFORM` writes this module, its test file
-//! `tests/propped.rs`, and sets `status: implemented` in the spec files named below. Nothing
-//! else is in this file yet.
-//!
-//! Items to write (keep each signature exactly; the spec file holds the load case, the input
-//! rules, the fixture argument order and the routes):
-//!
-//! ```text
-//! pub struct ProppedPoint<T> { /* private fields: span, a, p */ }
-//! impl<T: Float> ProppedPoint<T> { pub fn new(span: T, a: T, p: T) -> Result<Self, Error> }
-//! impl<T: Float> Beam<T> for ProppedPoint<T>
-//! pub struct ProppedUniform<T> { /* private fields: span, w */ }
-//! impl<T: Float> ProppedUniform<T> { pub fn new(span: T, w: T) -> Result<Self, Error> }
-//! impl<T: Float> Beam<T> for ProppedUniform<T>
-//! impl<T: Float> ClosedFormExtremes<T> for ProppedUniform<T>
-//! ```
-//!
-//! | Item | Spec | Checked form (`tools/oracle/formulas.py`) | Extreme values |
-//! |---|---|---|---|
-//! | `ProppedPoint` | `spec/propped_point.yaml` | `propped_point_react`, `propped_point_at` | `search_extremes` (no closed form in 0.1) |
-//! | `ProppedUniform` | `spec/propped_uniform.yaml` | `propped_uniform_react`, `propped_uniform_at`, `propped_uniform_ext` | closed form |
-//!
-//! Each type has private fields and derives `Clone, Copy, Debug, PartialEq`. Each constructor
-//! checks its inputs first, in the order of its arguments, with the helpers of `crate::input`
-//! (input rules I1 to I7 of `PLAN.md`). `at` calls `crate::input::check_at` first. Each formula
-//! mirrors the operations of its checked form in `tools/oracle/formulas.py` (`fac_force` and
-//! `fac_moment` there are `Factors::from_force` and `Factors::from_moment` of `crate::types`;
-//! `M.sqrt` is `Float::sqrt`; `M.num(3)` is `T::from_f64(3.0)`), allocates nothing, and returns
-//! through `Factors::response` or `.checked()`, so that a result that is not finite gives
-//! `Error::NoValue`. `src/simple.rs` is the model.
+//! A propped cantilever: fixed at `x = 0`, simple support at `x = span`, with one point force
+//! or a full uniform load. Formulas follow design point B5 and `tools/oracle/formulas.py`.
+
+use crate::float::Float;
+use crate::input::{
+    Error, check_at, check_finite, check_position, check_positive, check_stiffness,
+};
+use crate::types::{Beam, ClosedFormExtremes, Extreme, Extremes, Factors, Reactions, Response};
+
+/// A propped cantilever (fixed at `x = 0`, simple support at `x = span`) with a point force.
+///
+/// A positive `p` acts downward.
+///
+/// ```
+/// use ricemath_beams::propped::ProppedPoint;
+/// use ricemath_beams::Beam;
+/// let beam = ProppedPoint::new(4.0_f64, 2.0, 10.0).unwrap();
+/// let r = beam.reactions().unwrap();
+/// assert_eq!((r.force_a, r.force_b, r.moment_a), (6.875, 3.125, -7.5));
+/// assert_eq!(beam.at(2.0, 1.0, 1.0).unwrap().moment, 6.25);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ProppedPoint<T> {
+    span: T,
+    a: T,
+    p: T,
+}
+
+impl<T: Float> ProppedPoint<T> {
+    /// A span `span` with the force `p` at `a`.
+    ///
+    /// Checks in order: `span` finite and `> 0` (I2), `0 <= a <= span` (I3), `p` finite (I1).
+    /// The first failure is [`Error::InvalidInput`] named `"span"`, `"a"` or `"p"`.
+    pub fn new(span: T, a: T, p: T) -> Result<Self, Error> {
+        check_positive("span", span)?;
+        check_position("a", a, span)?;
+        check_finite("p", p)?;
+        Ok(Self { span, a, p })
+    }
+}
+
+impl<T: Float> Beam<T> for ProppedPoint<T> {
+    fn length(&self) -> T {
+        self.span
+    }
+
+    /// `propped_point_react`. `moment_b` is 0. A non-finite field is [`Error::NoValue`].
+    fn reactions(&self) -> Result<Reactions<T>, Error> {
+        let l = self.span;
+        let (alpha, beta) = (self.a / l, (l - self.a) / l);
+        let two = T::from_f64(2.0);
+        Reactions {
+            force_a: self.p * (beta * (two + alpha * (T::ONE + beta)) / two),
+            force_b: self.p * (alpha * alpha * (two + beta) / two),
+            moment_a: (self.p * l) * (-alpha * beta * (T::ONE + beta) / two),
+            moment_b: self.p * T::ZERO,
+        }
+        .checked()
+    }
+
+    /// `propped_point_at`. At the force, shear is the right-side value (sign rule S4).
+    /// [`Error::InvalidInput`] names `"x"`, `"e"`, `"i"`; [`Error::NoValue`] if not finite.
+    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+        let l = self.span;
+        check_at(x, l, e, i)?;
+        let (alpha, beta) = (self.a / l, (l - self.a) / l);
+        let (xi, xr) = (x / l, (l - x) / l);
+        let two = T::from_f64(2.0);
+        let three = T::from_f64(3.0);
+        let four = T::from_f64(4.0);
+        let twelve = T::from_f64(12.0);
+        let (v, m, t, d) = if x < self.a {
+            let dl = (self.a - x) / l;
+            let c3 = two + alpha * (T::ONE + beta);
+            (
+                beta * c3 / two,
+                -beta * (alpha * (T::ONE + beta) - c3 * xi) / two,
+                -beta * xi * (two * alpha * (T::ONE + beta) - c3 * xi) / four,
+                -beta * xi * xi * (three * (T::ONE + beta) * dl + beta * (three + beta) * xi)
+                    / twelve,
+            )
+        } else {
+            let dr = (x - self.a) / l;
+            let a2 = alpha * alpha;
+            (
+                -a2 * (two + beta) / two,
+                a2 * (two + beta) * xr / two,
+                a2 * (beta - (two + beta) * xr * xr) / four,
+                -a2 * xr * ((two + beta) * dr * (beta + xr) + alpha * beta * (three + beta))
+                    / twelve,
+            )
+        };
+        Factors::from_force(self.p, l, e, i).response(v, m, t, d)
+    }
+}
+
+/// A propped cantilever (fixed at `x = 0`, simple support at `x = span`) with a uniform load.
+///
+/// A positive `w` acts downward. Extreme values have a closed form.
+///
+/// ```
+/// use ricemath_beams::propped::ProppedUniform;
+/// use ricemath_beams::{Beam, ClosedFormExtremes};
+/// let beam = ProppedUniform::new(4.0_f64, 2.0).unwrap();
+/// assert_eq!(beam.reactions().unwrap().force_a, 5.0);
+/// assert_eq!(beam.at(2.0, 1.0, 1.0).unwrap().moment, 2.0);
+/// assert_eq!(beam.extremes(1.0, 1.0).unwrap().moment.value, -4.0);
+/// ```
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ProppedUniform<T> {
+    span: T,
+    w: T,
+}
+
+impl<T: Float> ProppedUniform<T> {
+    /// A span `span` with the load `w` (force for each unit of length) on the full span.
+    ///
+    /// Checks in order: `span` finite and `> 0` (I2), `w` finite (I1). The first failure is
+    /// [`Error::InvalidInput`] named `"span"` or `"w"`.
+    pub fn new(span: T, w: T) -> Result<Self, Error> {
+        check_positive("span", span)?;
+        check_finite("w", w)?;
+        Ok(Self { span, w })
+    }
+}
+
+impl<T: Float> Beam<T> for ProppedUniform<T> {
+    fn length(&self) -> T {
+        self.span
+    }
+
+    /// `propped_uniform_react`: `5/8` and `3/8` of `w L`, fixed-end moment `-w L^2 / 8`.
+    /// [`Error::NoValue`] when a reaction is not finite.
+    fn reactions(&self) -> Result<Reactions<T>, Error> {
+        let f = self.w * self.span;
+        let eight = T::from_f64(8.0);
+        Reactions {
+            force_a: T::from_f64(5.0) * f / eight,
+            force_b: T::from_f64(3.0) * f / eight,
+            moment_a: -(f * self.span) / eight,
+            moment_b: f * T::ZERO,
+        }
+        .checked()
+    }
+
+    /// `propped_uniform_at` from the ratios `x / L` and `(L - x) / L`.
+    /// [`Error::InvalidInput`] names `"x"`, `"e"`, `"i"`; [`Error::NoValue`] if not finite.
+    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+        let l = self.span;
+        check_at(x, l, e, i)?;
+        let (xi, xr) = (x / l, (l - x) / l);
+        let eight = T::from_f64(8.0);
+        let c48 = T::from_f64(48.0);
+        Factors::from_force(self.w * l, l, e, i).response(
+            (T::from_f64(5.0) - eight * xi) / eight,
+            xr * (T::from_f64(4.0) * xi - T::ONE) / eight,
+            -xi * (T::from_f64(6.0) - T::from_f64(15.0) * xi + eight * xi * xi) / c48,
+            -xi * xi * xr * (T::ONE + T::from_f64(2.0) * xr) / c48,
+        )
+    }
+}
+
+impl<T: Float> ClosedFormExtremes<T> for ProppedUniform<T> {
+    /// Largest moment `-w L^2 / 8` at `x = 0`; largest deflection at `x = L (15 - sqrt(33)) / 16`.
+    /// [`Error::InvalidInput`] for `"e"` then `"i"`. [`Error::NoValue`] when a result is not finite.
+    fn extremes(&self, e: T, i: T) -> Result<Extremes<T>, Error> {
+        check_stiffness(e, i)?;
+        let l = self.span;
+        let f = Factors::from_force(self.w * l, l, e, i);
+        let q = (T::from_f64(15.0) - T::from_f64(33.0).sqrt()) / T::from_f64(16.0);
+        let r = T::ONE - q;
+        Extremes {
+            moment: Extreme {
+                value: -f.moment / T::from_f64(8.0),
+                x: l * T::ZERO,
+            },
+            deflection: Extreme {
+                value: f.deflection
+                    * (-q * q * r * (T::ONE + T::from_f64(2.0) * r) / T::from_f64(48.0)),
+                x: l * q,
+            },
+        }
+        .checked()
+    }
+}
