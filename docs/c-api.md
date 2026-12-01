@@ -137,5 +137,15 @@ both, and compares each output with the block below.
 
 <!-- expected output of capi/examples/example.c -->
 ```text
-PLACEHOLDER
+reactions 30 30
+extremes 45 3 -0.0100446428571429 3
+at -3.33333333333333 10 0.000165343915343915 -0.00228174603174603
+at_f32 -3.33333 10 0.000165344 -0.00228175
+loaded reactions 19.4074074074074 14.5925925925926 -20.8888888888889 -16.4444444444444
+loaded extremes -20.8888888888889 0 -0.00130832882560196 2.82528716463913
+moving 81 5 19
+span 0 ends 0 -6 4.5 -7.5
+span 1 ends -6 0 7.5 -4.5
+status 1 invalid_input
+error span: must be finite and greater than 0
 ```
