@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (static and shared library, header `capi/include/ricemath_beams.h`, every public item in f64 and f32, not published).
+
 ## 0.1.0 (not yet published)
 
 - Shared API: sealed `Float` for f32 and f64 with libm, checked inputs and `Error`, `Beam` and

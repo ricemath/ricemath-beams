@@ -1,0 +1,26 @@
+description = "Rust Euler-Bernoulli beam analysis for shear force, bending moment, slope, deflection and support reactions. Closed forms, Macaulay superposition, influence lines, moving axle loads and continuous beams by Clapeyron's three-moment equation. Supports f32, f64 and no_std without allocation."
+topics = [
+  "beam-analysis", "euler-bernoulli", "structural-analysis", "beam-deflection",
+  "bending-moment", "shear-force", "support-reactions", "cantilever",
+  "simply-supported-beam", "continuous-beam", "influence-lines", "moving-loads",
+  "macaulay-method", "superposition", "three-moment-equation", "clapeyron",
+  "rust", "no-std", "engineering", "mechanics-of-materials",
+]
+search_phrases = [
+  "Rust beam deflection calculator",
+  "Euler Bernoulli beam analysis Rust",
+  "simply supported beam bending moment",
+  "cantilever beam deflection uniform load",
+  "beam shear force and support reactions",
+  "fixed beam point load deflection",
+  "propped cantilever uniform load",
+  "overhanging beam reactions",
+  "beam slope and deflection f32 f64",
+  "Macaulay singularity functions Rust",
+  "beam load superposition",
+  "simply supported beam influence lines",
+  "moving axle loads maximum bending moment",
+  "continuous beam three moment equation",
+  "Clapeyron three moment equation Rust",
+  "no_std structural analysis without allocation",
+]

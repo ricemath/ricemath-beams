@@ -12,16 +12,27 @@ use crate::input::{Error, check_position, check_positive, value};
 ///
 /// `(span - load_x) / span`. A support force is positive upward (sign rule S3).
 ///
+/// # Usage
+/// For the left support of a simple span; for the right one use [`influence_reaction_b`].
+/// `span > 0` and `0 <= load_x <= span`, in one length unit, `load_x` from support A. The result
+/// is per unit force: multiply it by the force.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"span"` is not finite or not greater than 0; `"load_x"` is not
 /// finite or not in `0 <= load_x <= span`. [`Error::NoValue`]: the result is not finite (I7).
 ///
+/// # Examples
 /// ```
-/// use ricemath_beams::influence::influence_reaction_a;
+/// use ricemath_beams::influence_reaction_a;
 /// // A unit force at midspan: support A carries one half.
-/// assert_eq!(influence_reaction_a(4.0_f64, 2.0).unwrap(), 0.5);
+/// assert_eq!(influence_reaction_a(4.0_f64, 2.0)?, 0.5);
+/// # Ok::<(), ricemath_beams::Error>(())
 /// ```
+///
+/// # See also
+/// - [`influence_reaction_b`]: the other support.
+/// - [`influence_shear`]: shear at a section.
 pub fn influence_reaction_a<T: Float>(span: T, load_x: T) -> Result<T, Error> {
     check_positive("span", span)?;
     check_position("load_x", load_x, span)?;
@@ -32,16 +43,27 @@ pub fn influence_reaction_a<T: Float>(span: T, load_x: T) -> Result<T, Error> {
 ///
 /// `load_x / span`. A support force is positive upward (sign rule S3).
 ///
+/// # Usage
+/// For the right support of a simple span; for the left one use [`influence_reaction_a`].
+/// `span > 0` and `0 <= load_x <= span`, in one length unit, `load_x` from support A (not from
+/// B). The result is per unit force: multiply it by the force.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"span"` is not finite or not greater than 0; `"load_x"` is not
 /// finite or not in `0 <= load_x <= span`. [`Error::NoValue`]: the result is not finite (I7).
 ///
+/// # Examples
 /// ```
-/// use ricemath_beams::influence::influence_reaction_b;
+/// use ricemath_beams::influence_reaction_b;
 /// // A unit force at midspan: support B carries one half.
-/// assert_eq!(influence_reaction_b(4.0_f64, 2.0).unwrap(), 0.5);
+/// assert_eq!(influence_reaction_b(4.0_f64, 2.0)?, 0.5);
+/// # Ok::<(), ricemath_beams::Error>(())
 /// ```
+///
+/// # See also
+/// - [`influence_reaction_a`]: the other support.
+/// - [`influence_moment`]: moment at a section.
 pub fn influence_reaction_b<T: Float>(span: T, load_x: T) -> Result<T, Error> {
     check_positive("span", span)?;
     check_position("load_x", load_x, span)?;
@@ -53,17 +75,28 @@ pub fn influence_reaction_b<T: Float>(span: T, load_x: T) -> Result<T, Error> {
 /// `load_x <= section`: `-(load_x / span)`; otherwise `(span - load_x) / span`. Sign rule S4:
 /// the force at the section counts, so the shear there is the value on the right side.
 ///
+/// # Usage
+/// For the shear influence line; for the moment use [`influence_moment`]. `span > 0`;
+/// `section` and `load_x` are in `0..=span`, in one length unit, from support A. The order is
+/// `section`, then `load_x`: do not swap them. The result is per unit force.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"span"` is not finite or not greater than 0; `"section"` or
 /// `"load_x"` is not finite or not in `0` to `span`. [`Error::NoValue`]: the result is not
 /// finite (I7).
 ///
+/// # Examples
 /// ```
-/// use ricemath_beams::influence::influence_shear;
+/// use ricemath_beams::influence_shear;
 /// // The unit force is at the section, so the shear is the right-side value.
-/// assert_eq!(influence_shear(4.0_f64, 2.0, 2.0).unwrap(), -0.5);
+/// assert_eq!(influence_shear(4.0_f64, 2.0, 2.0)?, -0.5);
+/// # Ok::<(), ricemath_beams::Error>(())
 /// ```
+///
+/// # See also
+/// - [`influence_moment`]: moment at the same section.
+/// - [`influence_reaction_a`]: support force.
 pub fn influence_shear<T: Float>(span: T, section: T, load_x: T) -> Result<T, Error> {
     check_positive("span", span)?;
     check_position("section", section, span)?;
@@ -81,17 +114,29 @@ pub fn influence_shear<T: Float>(span: T, section: T, load_x: T) -> Result<T, Er
 /// `load_x <= section`: `load_x * ((span - section) / span)`; otherwise
 /// `section * ((span - load_x) / span)`. A positive moment sags (sign rule S5).
 ///
+/// # Usage
+/// For the moment influence line of one unit force; for a train of axles use
+/// [`moving_max_moment_at`](crate::moving_max_moment_at). `span > 0`; `section` and `load_x`
+/// are in `0..=span`, from support A. The result is a length (moment per unit force).
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`]: `"span"` is not finite or not greater than 0; `"section"` or
 /// `"load_x"` is not finite or not in `0` to `span`. [`Error::NoValue`]: the result is not
 /// finite (I7).
 ///
+/// # Examples
 /// ```
-/// use ricemath_beams::influence::influence_moment;
+/// use ricemath_beams::influence_moment;
 /// // A unit force at midspan: the moment there is `span / 4`.
-/// assert_eq!(influence_moment(4.0_f64, 2.0, 2.0).unwrap(), 1.0);
+/// assert_eq!(influence_moment(4.0_f64, 2.0, 2.0)?, 1.0);
+/// # Ok::<(), ricemath_beams::Error>(())
 /// ```
+///
+/// # See also
+/// - [`influence_shear`]: shear at the same section.
+/// - [`moving_max_moment_at`](crate::moving_max_moment_at): axle train, largest at a section.
+/// - [`SimplePoint`](crate::SimplePoint): the full response to a point force.
 pub fn influence_moment<T: Float>(span: T, section: T, load_x: T) -> Result<T, Error> {
     check_positive("span", span)?;
     check_position("section", section, span)?;
