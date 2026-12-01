@@ -3,7 +3,7 @@
 #[test]
 fn density_grids_preserve_points_and_add_interior_samples() {
     // Given the generator, when its sampling helpers run, then grids retain the seed points.
-    let script = r#"
+    let script = r"
 import argparse
 import ast
 import contextlib
@@ -52,7 +52,7 @@ args = parse_args()
 assert args.density == 1 and args.out == 'tests/fixtures'
 sys.argv += ['--density', '10', '--out', 'target/dense']
 assert parse_args().out == 'target/dense'
-"#;
+";
     let output = std::process::Command::new("python3")
         .args(["-I", "-c", script])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
