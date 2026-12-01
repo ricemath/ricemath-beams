@@ -1,3 +1,4 @@
+//! Replay and property checks for moving axle loads.
 mod common;
 use ricemath_beams::influence::influence_moment;
 use ricemath_beams::moving::{moving_max_moment, moving_max_moment_at};
