@@ -8,6 +8,9 @@ use ricemath_beams::{
     SimpleUniform, search_extremes,
 };
 use std::panic::catch_unwind;
+use ricemath_beams::{Load, LoadedBeam, MovingMoment, SpanLoad, SpanEnds, Supports,
+    continuous_at, continuous_span_ends, influence_reaction_a, influence_reaction_b,
+    influence_shear, influence_moment, moving_max_moment_at, moving_max_moment};
 macro_rules! constants {
     (statuses; $($name:ident = $value:literal, $text:literal;)*) => {
         constants!(i32; $($name = $value;)*);
@@ -170,6 +173,148 @@ beams! {
     RM_BEAMS_OVERHANG_POINT = 15: OverhangPoint [0, 1, 2] closed, c"overhang_point";
     RM_BEAMS_OVERHANG_UNIFORM = 16: OverhangUniform [0, 1, 2] search, c"overhang_uniform";
 }
+constants!(u32; RM_BEAMS_LOAD_POINT = 0; RM_BEAMS_LOAD_COUPLE = 1; RM_BEAMS_LOAD_DISTRIBUTED = 2;
+    RM_BEAMS_SIMPLE_SIMPLE = 0; RM_BEAMS_FIXED_FREE = 1; RM_BEAMS_FIXED_FIXED = 2; RM_BEAMS_FIXED_SIMPLE = 3;);
+record!([Default] RmBeamsLoad<T> { kind: u32, args: [T; 4] });
+record!([] RmBeamsLoadedBeam<T> { length: T, supports: u32, loads: *const RmBeamsLoad<T>, count: usize });
+record!([Default] RmBeamsMovingMoment<T> { value: T, section: T, front: T });
+record!([Default] RmBeamsSpanLoad<T> { length: T, w: T, p: T, a: T });
+record!([Default] RmBeamsSpanEnds<T> { moment_left: T, moment_right: T, shear_left: T, shear_right: T });
+/// Largest continuous beam supported by the C boundary.
+pub const MAX_SPANS: usize = 16;
+/// Decode the C support code.
+/// # Errors
+/// Returns `InvalidInput` named `supports` for an unknown code.
+pub fn supports_from_code(code: u32) -> Result<Supports, Error> {
+    match code { 0 => Ok(Supports::SimpleSimple), 1 => Ok(Supports::FixedFree), 2 => Ok(Supports::FixedFixed), 3 => Ok(Supports::FixedSimple),
+        _ => Err(Error::InvalidInput { name: "supports", reason: "is not a support code (0 to 3)" }) }
+}
+/// Decode a C load. The core constructor checks its numeric values.
+/// # Errors
+/// Returns `InvalidInput` named `loads` for an unknown kind.
+pub fn load_from_c<T: Float>(l: &RmBeamsLoad<T>) -> Result<Load<T>, Error> {
+    let [a, b, c, d] = l.args;
+    match l.kind { 0 => Ok(Load::Point { a, p: b }), 1 => Ok(Load::Couple { a, m: b }), 2 => Ok(Load::Distributed { a1: a, a2: b, w1: c, w2: d }),
+        _ => Err(Error::InvalidInput { name: "loads", reason: "has a load kind that is not 0, 1 or 2" }) }
+}
+/// Collect applied couple positions in load order for the core search.
+pub fn couple_positions<T: Float>(loads: &[Load<T>]) -> Vec<T> {
+    loads.iter().filter_map(|l| match l { Load::Couple { a, .. } => Some(*a), _ => None }).collect()
+}
+fn span_limit() -> Error {
+    Error::InvalidInput { name: "spans", reason: "has more than 16 spans (C library limit)" }
+}
+macro_rules! span_dispatch {
+    ($spans:ident, $array:ident, $call:expr; $($n:literal),*) => {
+        match $spans.len() { $($n => { let $array = <&[SpanLoad<T>; $n]>::try_from($spans).map_err(|_| span_limit())?; $call }),*, _ => Err(span_limit()) }
+    };
+}
+/// Dispatch continuous span ends to the const generic core.
+/// # Errors
+/// Returns core validation errors, a span limit error, or an output length mismatch.
+pub fn span_ends_dyn<T: Float>(spans: &[SpanLoad<T>], out: &mut [SpanEnds<T>]) -> Result<(), Error> {
+    if spans.len() > MAX_SPANS { return Err(span_limit()); }
+    if out.len() != spans.len() { return Err(Error::LengthMismatch { name: "out", expected: spans.len(), found: out.len() }); }
+    span_dispatch!(spans, a, { let ends = continuous_span_ends(a)?; out.copy_from_slice(&ends); Ok(()) }; 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16)
+}
+/// Dispatch a continuous response to the const generic core.
+/// # Errors
+/// Returns the core validation error or an error for more than 16 spans.
+pub fn continuous_at_dyn<T: Float>(spans: &[SpanLoad<T>], span: usize, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+    span_dispatch!(spans, a, continuous_at(a, span, x, e, i); 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16)
+}
+impl From<Error> for BoundaryError { fn from(e: Error) -> Self { Self::Core(e) } }
+// C boundary array access: null and byte limits are checked before making a slice.
+unsafe fn array_slice<'a, T>(p: *const T, n: usize, name: &'static str) -> Result<&'a [T], BoundaryError> {
+    if p.is_null() && n > 0 { return Err(BoundaryError::Null(name)); }
+    if n > isize::MAX.unsigned_abs() / size_of::<T>() { return Err(Error::InvalidInput { name, reason: "is too long" }.into()); }
+    if n == 0 { return Ok(&[]); }
+    // SAFETY: the C caller supplies n aligned readable items in one allocation, checked for null and size.
+    Ok(unsafe { core::slice::from_raw_parts(p, n) })
+}
+fn convert_response<T>(r: Response<T>) -> RmBeamsResponse<T> {
+    RmBeamsResponse { shear: r.shear, moment: r.moment, slope: r.slope, deflection: r.deflection }
+}
+fn convert_moving<T>(m: MovingMoment<T>) -> RmBeamsMovingMoment<T> {
+    RmBeamsMovingMoment { value: m.value, section: m.section, front: m.front }
+}
+macro_rules! boundary {
+    ($name:ident, ($($arg:ident: $ty:ty),*), $out:ty, $doc:literal, $body:expr) => {
+        /// Evaluate the core function and record its status on the calling thread.
+        /// # Safety
+        #[doc = $doc]
+        /// All nonnull pointers must be aligned and valid; inputs must remain unchanged during the call.
+        /// `out` must be writable and must not overlap an input.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: $ty,)* out: *mut $out) -> i32 {
+            // SAFETY: the caller supplies valid separate inputs and output; invoke checks output for null.
+            unsafe { invoke(&(), out, |_| $body) }
+        }
+    };
+}
+macro_rules! engine_exports {
+    ($t:ty, $r:ident, $at:ident, $ex:ident, $ia:ident, $ib:ident, $is:ident, $im:ident, $ma:ident, $mm:ident, $ce:ident, $ca:ident) => {
+        engine_exports!(@loaded $r, $t, (), RmBeamsReactions<$t>, b, loads, { let r = b.reactions()?; Ok(RmBeamsReactions { force_a: r.force_a, force_b: r.force_b, moment_a: r.moment_a, moment_b: r.moment_b }) });
+        engine_exports!(@loaded $at, $t, (x: $t, e: $t, i: $t), RmBeamsResponse<$t>, b, loads, { Ok(convert_response(b.at(x, e, i)?)) });
+        engine_exports!(@loaded $ex, $t, (e: $t, i: $t), RmBeamsExtremes<$t>, b, loads, { Ok(convert_extremes(search_extremes(&b, e, i, &couple_positions(&loads))?)) });
+        boundary!($ia, (span: $t, load_x: $t), $t, "`out` points to one item.", { Ok(influence_reaction_a(span, load_x)?) });
+        boundary!($ib, (span: $t, load_x: $t), $t, "`out` points to one item.", { Ok(influence_reaction_b(span, load_x)?) });
+        boundary!($is, (span: $t, section: $t, load_x: $t), $t, "`out` points to one item.", { Ok(influence_shear(span, section, load_x)?) });
+        boundary!($im, (span: $t, section: $t, load_x: $t), $t, "`out` points to one item.", { Ok(influence_moment(span, section, load_x)?) });
+        engine_exports!(@moving $ma, $t, (section: $t), span, axles, spacings, moving_max_moment_at(span, section, axles, spacings));
+        engine_exports!(@moving $mm, $t, (), span, axles, spacings, moving_max_moment(span, axles, spacings));
+        boundary!($ce, (spans: *const RmBeamsSpanLoad<$t>, n: usize), RmBeamsSpanEnds<$t>, "`spans` and `out` each point to n items; a null spans pointer is allowed for n = 0.", {
+            // SAFETY: the caller supplies n readable span records; the helper checks null and size.
+            let spans = unsafe { array_slice(spans, n, "spans") }?;
+            let spans = engine_exports!(@spans spans);
+            let zero = SpanEnds { moment_left: 0.0, moment_right: 0.0, shear_left: 0.0, shear_right: 0.0 };
+            let mut ends = vec![zero; spans.len()]; span_ends_dyn(&spans, &mut ends)?;
+            let mut converted = ends.into_iter().map(|v| RmBeamsSpanEnds { moment_left: v.moment_left, moment_right: v.moment_right, shear_left: v.shear_left, shear_right: v.shear_right });
+            let first = converted.next().ok_or_else(span_limit)?;
+            for (k, item) in (1..).zip(converted) {
+                // SAFETY: all validation succeeded and the caller supplies n writable items, separate from inputs.
+                let dst = unsafe { out.add(k) };
+                // SAFETY: dst is one of the validated output items; invoke checked out for null.
+                unsafe { dst.write(item); }
+            }
+            Ok(first)
+        });
+        boundary!($ca, (spans: *const RmBeamsSpanLoad<$t>, n: usize, span: usize, x: $t, e: $t, i: $t), RmBeamsResponse<$t>, "`spans` points to n items, `out` to one; null spans is allowed for n = 0.", {
+            // SAFETY: the caller supplies n readable span records; the helper checks null and size.
+            let spans = unsafe { array_slice(spans, n, "spans") }?;
+            let spans = engine_exports!(@spans spans); Ok(convert_response(continuous_at_dyn(&spans, span, x, e, i)?))
+        });
+    };
+    (@spans $spans:ident) => { $spans.iter().map(|s| SpanLoad { length: s.length, w: s.w, p: s.p, a: s.a }).collect::<Vec<_>>() };
+    (@loaded $name:ident, $t:ty, ($($arg:ident: $ty:ty),*), $out:ty, $b:ident, $loads:ident, $body:expr) => {
+        /// Evaluate a loaded beam through the core superposition engine.
+        /// # Safety
+        /// `beam` points to one record, its loads pointer to count items (null allowed for zero), and `out` to one item.
+        /// Nonnull pointers must be aligned and valid; inputs must remain unchanged and `out` must not overlap an input.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(beam: *const RmBeamsLoadedBeam<$t>, $($arg: $ty,)* out: *mut $out) -> i32 {
+            // SAFETY: the caller supplies one beam and one separate output; invoke checks both for null.
+            unsafe { invoke(beam, out, |input| {
+                let supports = supports_from_code(input.supports)?;
+                // SAFETY: caller supplies count readable loads; helper checks null and size.
+                let raw = array_slice(input.loads, input.count, "loads")?;
+                let $loads = raw.iter().map(load_from_c).collect::<Result<Vec<_>, _>>()?;
+                let $b = LoadedBeam::new(input.length, supports, &$loads)?; $body
+            }) }
+        }
+    };
+    (@moving $name:ident, $t:ty, ($($arg:ident: $ty:ty),*), $span:ident, $axles:ident, $spacings:ident, $call:expr) => {
+        boundary!($name, ($span: $t, $($arg: $ty,)* axles: *const $t, axle_count: usize, spacings: *const $t, spacing_count: usize), RmBeamsMovingMoment<$t>, "`axles` points to axle_count items, `spacings` to spacing_count, `out` to one. Null arrays are allowed for zero counts.", {
+            // SAFETY: the caller supplies axle_count readable items; helper checks null and size.
+            let $axles = unsafe { array_slice(axles, axle_count, "axles") }?;
+            // SAFETY: the caller supplies spacing_count readable items; helper checks null and size.
+            let $spacings = unsafe { array_slice(spacings, spacing_count, "spacings") }?;
+            Ok(convert_moving($call?))
+        });
+    };
+}
+engine_exports!(f64, rm_beams_loaded_reactions, rm_beams_loaded_at, rm_beams_loaded_extremes, rm_beams_influence_reaction_a, rm_beams_influence_reaction_b, rm_beams_influence_shear, rm_beams_influence_moment, rm_beams_moving_max_moment_at, rm_beams_moving_max_moment, rm_beams_continuous_span_ends, rm_beams_continuous_at);
+engine_exports!(f32, rm_beams_loaded_reactions_f32, rm_beams_loaded_at_f32, rm_beams_loaded_extremes_f32, rm_beams_influence_reaction_a_f32, rm_beams_influence_reaction_b_f32, rm_beams_influence_shear_f32, rm_beams_influence_moment_f32, rm_beams_moving_max_moment_at_f32, rm_beams_moving_max_moment_f32, rm_beams_continuous_span_ends_f32, rm_beams_continuous_at_f32);
 enum BoundaryError {
     Core(Error),
     Null(&'static str),
@@ -178,7 +323,7 @@ enum BoundaryError {
 macro_rules! exports {
     (@helpers) => {
         // All pointer access stays inside these C boundary helpers.
-        unsafe fn invoke<T: Float, R>( beam: *const RmBeamsBeam<T>, out: *mut R, f: impl FnOnce(&RmBeamsBeam<T>) -> Result<R, BoundaryError>,
+        unsafe fn invoke<B, R>( beam: *const B, out: *mut R, f: impl FnOnce(&B) -> Result<R, BoundaryError>,
         ) -> i32 { let result = if beam.is_null() { Err(BoundaryError::Null("beam")) } else if out.is_null() { Err(BoundaryError::Null("out")) } else {
         // SAFETY: the export contract requires a readable beam; null was checked above.
         catch_unwind(AssertUnwindSafe(|| f(unsafe { &*beam }))).unwrap_or(Err(BoundaryError::Panic)) }; let record = match result { Ok(value) => {
