@@ -1,5 +1,10 @@
 //! Executable README examples and documentation acceptance checks.
 
+/// Indent a doc block the way it appears inside a test function body.
+fn indent(body: &str) -> String {
+    body.lines().map(|line| format!("    {line}\n")).collect()
+}
+
 #[test]
 fn readme_quick_start_block_1() -> Result<(), ricemath_beams::Error> {
     use ricemath_beams::{Beam, ClosedFormExtremes, SimpleUniform};
@@ -57,16 +62,7 @@ fn readme_rust_blocks_are_replayed() -> Result<(), &'static str> {
     for block in readme.split("```rust\n").skip(1) {
         count += 1;
         let body = block.split("```").next().ok_or("closed Rust block")?;
-        let mut indented = String::new();
-        for line in body.lines() {
-            indented.push_str("    ");
-            indented.push_str(line);
-            indented.push('\n');
-        }
-        assert!(
-            source.contains(&indented),
-            "README block must match executable test"
-        );
+        assert!(source.contains(&indent(body)), "README block not replayed");
     }
     assert_eq!(count, 1);
     Ok(())
@@ -125,7 +121,6 @@ fn package_and_repository_metadata_limits() -> Result<(), &'static str> {
 #[test]
 fn first_four_guides_have_sections_and_replayed_blocks() -> Result<(), Box<dyn core::error::Error>>
 {
-    let source = include_str!("doc_examples.rs");
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
     for name in [
         "simply-supported-beam-deflection",
@@ -143,22 +138,7 @@ fn first_four_guides_have_sections_and_replayed_blocks() -> Result<(), Box<dyn c
                 "{name}: missing {heading}"
             );
         }
-        let mut count = 0;
-        for block in page.split("```rust\n").skip(1) {
-            count += 1;
-            let body = block.split_once("```").ok_or("closed Rust block")?.0;
-            let mut indented = String::new();
-            for line in body.lines() {
-                indented.push_str("    ");
-                indented.push_str(line);
-                indented.push('\n');
-            }
-            assert!(
-                source.contains(&indented),
-                "{name}: block must match executable test"
-            );
-        }
-        assert_eq!(count, 1, "{name}: complete example required");
+        assert_eq!(page.matches("```rust\n").count(), 1, "{name}: one example");
     }
     Ok(())
 }
@@ -389,13 +369,7 @@ fn all_guide_links_resolve_and_blocks_are_replayed() -> Result<(), Box<dyn core:
             assert!(index.contains(&format!("]({name})")), "{page} not in index");
             for block in text.split("```rust\n").skip(1) {
                 let body = block.split_once("```").ok_or("closed block")?.0;
-                let mut indented = String::new();
-                for line in body.lines() {
-                    indented.push_str("    ");
-                    indented.push_str(line);
-                    indented.push('\n');
-                }
-                assert!(source.contains(&indented), "{page}: block not replayed");
+                assert!(source.contains(&indent(body)), "{page}: block not replayed");
             }
         }
     }
