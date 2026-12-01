@@ -54,7 +54,7 @@ fn zero(value: f64, scale: f64) {
 }
 
 fn peak(beam: &dyn Beam<f64>, e: f64, i: f64, field: fn(&Response<f64>) -> f64) -> f64 {
-    let mut max = 0.0;
+    let mut max = 0.0_f64;
     for j in 0..=256 {
         let x = beam.length() * f64::from(j) / 256.0;
         max = max.max(field(&beam.at(x, e, i).unwrap()).abs());
@@ -138,7 +138,7 @@ fn p_load_times_two() {
 }
 
 fn field_scale(beams: &[&dyn Beam<f64>], e: f64, i: f64) -> [f64; 4] {
-    let mut scale = [0.0; 4];
+    let mut scale = [0.0_f64; 4];
     let fields: [fn(&Response<f64>) -> f64; 4] =
         [|r| r.shear, |r| r.moment, |r| r.slope, |r| r.deflection];
     for beam in beams {
