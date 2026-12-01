@@ -7,7 +7,7 @@ The module is a thin layer over the Rust crate, with no import. It is not publis
 | Part | Content | Status |
 |---|---|---|
 | 1 | Crate `wasm/`: call exports, the 17 beam types | done |
-| 2 | The engine, the influence lines, the moving loads, the continuous beam | planned |
+| 2 | The engine, the influence lines, the moving loads, the continuous beam | done |
 | 3 | JavaScript wrapper `wasm/js/` with types | planned |
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 5 | Document, Node example, README | planned |
@@ -33,7 +33,11 @@ Call `rm_beams_wasm_args`, write the arguments, call `rm_beams_wasm_call` (or it
 
 The 128-byte error record is little-endian: `expected` u64 at 0, `found` u64 at 8, `status` i32 at 16, `name` nul-terminated bytes[28] at 20, `reason` nul-terminated bytes[80] at 48. Success zeros the record; failures empty the result list. Status codes are 0 `ok`, 1 `invalid_input`, 2 `length_mismatch`, 3 `no_value`, 4 `null_pointer`, 5 `panic`, 6 `unknown_error` (shared with `capi/`), and 100 `bad_call`; unknown status names are `unknown`. A WASM panic traps rather than returning 5.
 
-The `what` codes are 0 `new`, 1 `reactions`, 2 `at`, 3 `extremes`, 4 `value`. For functions 0–16, append no values for `new` or `reactions`, `x, e, i` for `at`, and `e, i` for `extremes` to the constructor list below. Results are: `new`: empty; `reactions`: `force_a, force_b, moment_a, moment_b`; `at`: `shear, moment, slope, deflection`; `extremes`: `moment value, moment x, deflection value, deflection x`. Every argument count must match exactly. `value` is reserved and returns 100.
+The `what` codes are 0 `new`, 1 `reactions`, 2 `at`, 3 `extremes`, 4 `value`. For functions 0–16, append no values for `new` or `reactions`, `x, e, i` for `at`, and `e, i` for `extremes` to the constructor list below. Results are: `new`: empty; `reactions`: `force_a, force_b, moment_a, moment_b`; `at`: `shear, moment, slope, deflection`; `extremes`: `moment value, moment x, deflection value, deflection x`. Every argument count must match exactly. For functions 0–16, `value` returns 100.
+
+Functions 17 and 18 take the same `what` codes 0–3, with the same values appended after their argument list and the same results. Functions 19–26 take only `what = 4` (`value`). Any other `what` returns 100.
+
+A count or a code (`n`, `ns`, `N`, `kind`, `support code`, `span index`) is a whole number from 0 to 4294967295; anything else returns 100, as does a list that is shorter or longer than its counts say. Each load is 5 values, `kind` and 4 numbers: kind 0 point `a, p, 0, 0`; kind 1 couple `a, m, 0, 0`; kind 2 distributed `a1, a2, w1, w2`. Support codes are 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple. An unknown load kind or support code returns status 1 with the name `loads` or `supports`. A continuous beam has at most 16 spans; a larger `N` (with a complete list) returns status 1 with the name `spans`. The argument list holds at most 16777216 values.
 
 | Number | Function | Constructor arguments | Results |
 |---|---|---|---|
@@ -54,13 +58,13 @@ The `what` codes are 0 `new`, 1 `reactions`, 2 `at`, 3 `extremes`, 4 `value`. Fo
 | 14 | propped_uniform | span, w | by `what`, as above |
 | 15 | overhang_point | span, overhang, p | by `what`, as above |
 | 16 | overhang_uniform | span, overhang, w | by `what`, as above |
-| 17 | loaded_beam | reserved | bad_call |
-| 18 | loaded_beam_supports | reserved | bad_call |
-| 19 | influence_reaction_a | reserved | bad_call |
-| 20 | influence_reaction_b | reserved | bad_call |
-| 21 | influence_shear | reserved | bad_call |
-| 22 | influence_moment | reserved | bad_call |
-| 23 | moving_max_moment_at | reserved | bad_call |
-| 24 | moving_max_moment | reserved | bad_call |
-| 25 | continuous_span_ends | reserved | bad_call |
-| 26 | continuous_at | reserved | bad_call |
+| 17 | loaded_beam | length, n, then n × (kind, 4 numbers) | by `what`, as above |
+| 18 | loaded_beam_supports | support code, length, n, then n × (kind, 4 numbers) | by `what`, as above |
+| 19 | influence_reaction_a | span, load_x | value |
+| 20 | influence_reaction_b | span, load_x | value |
+| 21 | influence_shear | span, section, load_x | value |
+| 22 | influence_moment | span, section, load_x | value |
+| 23 | moving_max_moment_at | span, section, n, ns, n axle loads, ns spacings | value, section, front |
+| 24 | moving_max_moment | span, n, ns, n axle loads, ns spacings | value, section, front |
+| 25 | continuous_span_ends | N, then N × (length, w, p, a) | N × (moment_left, moment_right, shear_left, shear_right) |
+| 26 | continuous_at | N, then N × (length, w, p, a), span index, x, e, i | shear, moment, slope, deflection |
