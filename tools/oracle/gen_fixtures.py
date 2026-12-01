@@ -412,14 +412,21 @@ def xcheck_beam(case, ctor, e, i, stats, density=1):
 
 
 def engine_configs(density):
-    """Interpolate engine records without changing load counts or load types."""
-    flat = [[length] + [v for ld in loads for v in ld] + list(ei)
-            for length, loads, ei in fm.ENGINE_CONFIGS]
-    # Each load has five fields; the first is its discrete kind.
-    discrete = range(1, max(len(c) for c in flat) - 2, 5)
-    for config in dense_configs(flat, density, discrete):
-        loads = [config[q:q + 5] for q in range(1, len(config) - 2, 5)]
-        yield config[0], loads, config[-2:]
+    """Refine span lengths while preserving each engine load topology."""
+    lengths = sorted({c[0] for c in fm.ENGINE_CONFIGS})
+    for length, loads, ei in fm.ENGINE_CONFIGS:
+        yield length, loads, ei
+        j = lengths.index(length)
+        neighbor = lengths[j + 1] if j + 1 < len(lengths) else lengths[j - 1]
+        for q in range(1, density):
+            span = length + (neighbor - length) * q / density
+            refined = []
+            for ld in loads:
+                new = list(ld)
+                for p in ((1, 2) if ld[0] == 2 else (1,)):
+                    new[p] = (ld[p] / length) * span
+                refined.append(new)
+            yield span, refined, ei
 
 
 def engine_rows(kind, rows, stats, density=1):
@@ -432,6 +439,8 @@ def engine_rows(kind, rows, stats, density=1):
                 flat = [float(len(loads))] + [float(v) for ld in loads for v in ld]
                 ctor = ([length] if name == "loaded_beam" else [float(sup), length]) + flat
                 if fm.engine_check(length, loads) is not None:
+                    if density > 1:
+                        continue
                     raise SystemExit(f"engine config {ci} is not valid in {kind}")
                 sol = exact.solve(fm.engine_model(sup, length, loads))
                 o, sc = fm.engine_react_scale(sup, mpf(length), loads)
