@@ -77,11 +77,9 @@ macro_rules! thread_helpers {
                 };
                 (
                     status,
-                    vec![
-                        out.value.to_bits(),
-                        out.section.to_bits(),
-                        out.front.to_bits(),
-                    ],
+                    [out.value, out.section, out.front]
+                        .map(f64::to_bits)
+                        .to_vec(),
                 )
             } else {
                 let status = if row.kind == 0 {

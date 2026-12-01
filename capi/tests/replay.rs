@@ -380,13 +380,13 @@ macro_rules! continuous_core {
 }
 
 macro_rules! influence {
-                        ($out:ident, $core:ident, $ffi:ident; $($arg:expr),*) => {{
-                            let want = ricemath_beams::$core($($arg),*).map(|v| vec![v]);
-                            // SAFETY: out is aligned and writable for one scalar.
-                            let status = unsafe { $ffi($($arg,)* &raw mut $out) };
-                            (want, status, vec![$out])
-                        }};
-                    }
+    ($out:ident, $core:ident, $ffi:ident; $($arg:expr),*) => {{
+        let want = ricemath_beams::$core($($arg),*).map(|v| vec![v]);
+        // SAFETY: out is aligned and writable for one scalar.
+        let status = unsafe { $ffi($($arg,)* &raw mut $out) };
+        (want, status, vec![$out])
+    }};
+}
 
 macro_rules! engine_helpers {
     ($t:ty, $r:ident, $at:ident, $ex:ident, $ia:ident, $ib:ident, $is:ident, $im:ident, $ma:ident, $mm:ident, $ce:ident, $ca:ident) => {
@@ -486,7 +486,6 @@ macro_rules! engine_helpers {
                     (want, status, vec![out.shear, out.moment, out.slope, out.deflection])
                 }
             }
-
 
     };
 }
