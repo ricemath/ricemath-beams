@@ -1,8 +1,5 @@
-//! A propped cantilever: fixed at `x = 0`, simple support at `x = span`.
-//!
-//! `ProppedPoint` carries one point force. `ProppedUniform` carries a uniform load on the
-//! full span and has a closed form for its extreme values. Each formula uses the ratios of
-//! design point B5 and the checked form in `tools/oracle/formulas.py`. Sign rules S1 to S7.
+//! A propped cantilever: fixed at `x = 0`, simple support at `x = span`, with one point force
+//! or a full uniform load. Formulas follow design point B5 and `tools/oracle/formulas.py`.
 
 use crate::float::Float;
 use crate::input::{
@@ -34,15 +31,13 @@ pub struct ProppedPoint<T> {
 }
 
 impl<T: Float> ProppedPoint<T> {
-    /// A span `span` with the force `p` at the position `a`.
+    /// A span `span` with the force `p` at `a`.
     ///
-    /// Checks, in order: `span` finite and greater than 0 (rule I2), `a` finite and
-    /// `0 <= a <= span` (rule I3), `p` finite (rule I1).
+    /// Checks in order: `span` finite and `> 0` (I2), `0 <= a <= span` (I3), `p` finite (I1).
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`]: the name is `"span"`, `"a"` or `"p"`, for the first check
-    /// that fails.
+    /// [`Error::InvalidInput`] named `"span"`, `"a"` or `"p"`, for the first check that fails.
     pub fn new(span: T, a: T, p: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_position("a", a, span)?;
@@ -56,13 +51,11 @@ impl<T: Float> Beam<T> for ProppedPoint<T> {
         self.span
     }
 
-    /// `propped_point_react`: `force_a = p be (2 + al (1 + be)) / 2`,
-    /// `force_b = p al^2 (2 + be) / 2`, `moment_a = p L (-al be (1 + be) / 2)`,
-    /// `moment_b = 0`.
+    /// Support forces and the fixed-end moment (`propped_point_react`). `moment_b` is 0.
     ///
     /// # Errors
     ///
-    /// [`Error::NoValue`]: a reaction is not finite (rule I7).
+    /// [`Error::NoValue`] when a reaction is not finite (rule I7).
     fn reactions(&self) -> Result<Reactions<T>, Error> {
         let l = self.span;
         let (alpha, beta) = (self.a / l, (l - self.a) / l);
@@ -76,14 +69,13 @@ impl<T: Float> Beam<T> for ProppedPoint<T> {
         .checked()
     }
 
-    /// `propped_point_at`. Left of the force (`x < a`): shapes from `be`, `dl = (a - x) / L`
-    /// and `c3 = 2 + al (1 + be)`. At the force and right of it, the shear is the right-side
-    /// value (sign rule S4), from `al^2` and `dr = (x - a) / L`.
+    /// Shear, moment, slope and deflection (`propped_point_at`). For `x >= a` the shear is
+    /// the value on the right of the force (sign rule S4).
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`]: rule I4, names `"x"`, `"e"`, `"i"`, in that order.
-    /// [`Error::NoValue`]: a result is not finite (rule I7).
+    /// [`Error::InvalidInput`] for `"x"`, `"e"`, `"i"` (rule I4). [`Error::NoValue`] when a
+    /// result is not finite (rule I7).
     fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
         let l = self.span;
         check_at(x, l, e, i)?;
@@ -143,11 +135,11 @@ pub struct ProppedUniform<T> {
 impl<T: Float> ProppedUniform<T> {
     /// A span `span` with the load `w` (force for each unit of length) on the full span.
     ///
-    /// Checks, in order: `span` finite and greater than 0 (rule I2), `w` finite (rule I1).
+    /// Checks in order: `span` finite and `> 0` (I2), `w` finite (I1).
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`]: the name is `"span"` or `"w"`, for the first check that fails.
+    /// [`Error::InvalidInput`] named `"span"` or `"w"`, for the first check that fails.
     pub fn new(span: T, w: T) -> Result<Self, Error> {
         check_positive("span", span)?;
         check_finite("w", w)?;
@@ -160,12 +152,11 @@ impl<T: Float> Beam<T> for ProppedUniform<T> {
         self.span
     }
 
-    /// `propped_uniform_react`: with `f = w L`, `force_a = 5 f / 8`, `force_b = 3 f / 8`,
-    /// `moment_a = -(f L) / 8`, `moment_b = 0`.
+    /// `force_a = 5 w L / 8`, `force_b = 3 w L / 8`, `moment_a = -w L^2 / 8`, `moment_b = 0`.
     ///
     /// # Errors
     ///
-    /// [`Error::NoValue`]: a reaction is not finite (rule I7).
+    /// [`Error::NoValue`] when a reaction is not finite (rule I7).
     fn reactions(&self) -> Result<Reactions<T>, Error> {
         let f = self.w * self.span;
         let eight = T::from_f64(8.0);
@@ -178,12 +169,12 @@ impl<T: Float> Beam<T> for ProppedUniform<T> {
         .checked()
     }
 
-    /// `propped_uniform_at`, with `xi = x / L` and `xr = (L - x) / L`.
+    /// Shear, moment, slope and deflection (`propped_uniform_at`).
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`]: rule I4, names `"x"`, `"e"`, `"i"`, in that order.
-    /// [`Error::NoValue`]: a result is not finite (rule I7).
+    /// [`Error::InvalidInput`] for `"x"`, `"e"`, `"i"` (rule I4). [`Error::NoValue`] when a
+    /// result is not finite (rule I7).
     fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
         let l = self.span;
         check_at(x, l, e, i)?;
@@ -200,13 +191,12 @@ impl<T: Float> Beam<T> for ProppedUniform<T> {
 }
 
 impl<T: Float> ClosedFormExtremes<T> for ProppedUniform<T> {
-    /// `propped_uniform_ext`: the largest moment is `-w L^2 / 8` at `x = 0`. The largest
-    /// deflection is at `x = L q` with `q = (15 - sqrt(33)) / 16`.
+    /// Largest moment `-w L^2 / 8` at `x = 0`. Largest deflection at `x = L (15 - sqrt(33)) / 16`.
     ///
     /// # Errors
     ///
-    /// [`Error::InvalidInput`]: rule I4, names `"e"` then `"i"`.
-    /// [`Error::NoValue`]: a result is not finite (rule I7).
+    /// [`Error::InvalidInput`] for `"e"` then `"i"`. [`Error::NoValue`] when a result is not
+    /// finite (rule I7).
     fn extremes(&self, e: T, i: T) -> Result<Extremes<T>, Error> {
         check_stiffness(e, i)?;
         let l = self.span;
