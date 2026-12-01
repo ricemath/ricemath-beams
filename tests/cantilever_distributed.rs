@@ -25,10 +25,14 @@ fn equilibrium<T: Float>(r: &common::BeamReport, partial: bool) {
     }
 }
 fn replay_partial<T: Float>(counts: [(usize, usize); 4]) {
-    let r = common::replay_beam::<T, _, _>("cantilever_partial_uniform", cantilever_partial_uniform);
+    let r =
+        common::replay_beam::<T, _, _>("cantilever_partial_uniform", cantilever_partial_uniform);
     assert_eq!(r.counts(), [counts[0], counts[1], counts[2]]);
     let x = common::replay_extremes::<T, _, _, _>(
-        "cantilever_partial_uniform", cantilever_partial_uniform, |b, e, i| b.extremes(e, i));
+        "cantilever_partial_uniform",
+        cantilever_partial_uniform,
+        |b, e, i| b.extremes(e, i),
+    );
     assert_eq!((x.rows, x.errors), counts[3]);
     equilibrium::<T>(&r, true);
 }
@@ -36,7 +40,10 @@ fn replay_triangular<T: Float>(counts: [(usize, usize); 4]) {
     let r = common::replay_beam::<T, _, _>("cantilever_triangular", cantilever_triangular);
     assert_eq!(r.counts(), [counts[0], counts[1], counts[2]]);
     let x = common::replay_extremes::<T, _, _, _>(
-        "cantilever_triangular", cantilever_triangular, |b, e, i| b.extremes(e, i));
+        "cantilever_triangular",
+        cantilever_triangular,
+        |b, e, i| b.extremes(e, i),
+    );
     assert_eq!((x.rows, x.errors), counts[3]);
     equilibrium::<T>(&r, false);
 }
@@ -79,26 +86,39 @@ fn scaling_and_boundaries<T: Float>() {
     let partial2 = CantileverPartialUniform::new(n(8.0), n(2.0), n(6.0), n(5.0)).unwrap();
     let triangular = CantileverTriangular::new(n(8.0), n(2.5)).unwrap();
     let triangular2 = CantileverTriangular::new(n(8.0), n(5.0)).unwrap();
-    let pairs: [(&dyn Beam<T>, &dyn Beam<T>); 2] = [(&partial, &partial2), (&triangular, &triangular2)];
-    for (b, twice) in pairs {
+    let pairs: [(&dyn Beam<T>, &dyn Beam<T>); 2] =
+        [(&partial, &partial2), (&triangular, &triangular2)];
+    for (index, (b, twice)) in pairs.into_iter().enumerate() {
         let (r, r2) = (b.reactions().unwrap(), twice.reactions().unwrap());
-        assert_eq!([r2.force_a, r2.force_b, r2.moment_a, r2.moment_b],
-            [r.force_a, r.force_b, r.moment_a, r.moment_b].map(|v| n(2.0) * v));
-        let samples: Vec<_> = [0.0, 1.0, 2.0, 4.0, 6.0, 7.0, 8.0].map(|x| {
-            let (r, r2) = (b.at(n(x), n(3.0), n(0.5)).unwrap(), twice.at(n(x), n(3.0), n(0.5)).unwrap());
-            assert_eq!([r2.shear, r2.moment, r2.slope, r2.deflection],
-                [r.shear, r.moment, r.slope, r.deflection].map(|v| n(2.0) * v));
-            [r.shear, r.moment, r.slope, r.deflection]
-        }).into_iter().collect();
-        let scales: [T; 4] = core::array::from_fn(|j| samples.iter().fold(T::ZERO, |a, r| {
-            if r[j].abs() > a { r[j].abs() } else { a }
-        }));
+        assert_eq!(
+            [r2.force_a, r2.force_b, r2.moment_a, r2.moment_b],
+            [r.force_a, r.force_b, r.moment_a, r.moment_b].map(|v| n(2.0) * v)
+        );
+        let samples: Vec<_> = [0.0, 1.0, 2.0, 4.0, 6.0, 7.0, 8.0]
+            .map(|x| {
+                let (r, r2) = (
+                    b.at(n(x), n(3.0), n(0.5)).unwrap(),
+                    twice.at(n(x), n(3.0), n(0.5)).unwrap(),
+                );
+                assert_eq!(
+                    [r2.shear, r2.moment, r2.slope, r2.deflection],
+                    [r.shear, r.moment, r.slope, r.deflection].map(|v| n(2.0) * v)
+                );
+                [r.shear, r.moment, r.slope, r.deflection]
+            })
+            .into_iter()
+            .collect();
+        let scales: [T; 4] = core::array::from_fn(|j| {
+            samples
+                .iter()
+                .fold(T::ZERO, |a, r| if r[j].abs() > a { r[j].abs() } else { a })
+        });
         let zero = |v: T, j: usize| assert!(v.abs() <= n(64.0) * T::EPSILON * scales[j]);
         zero(samples[0][2], 2);
         zero(samples[0][3], 3);
         zero(samples[6][0], 0);
         zero(samples[6][1], 1);
-        if core::ptr::eq(b, &partial as &dyn Beam<T>) {
+        if index == 0 {
             for r in &samples[5..] {
                 zero(r[0], 0);
                 zero(r[1], 1);
