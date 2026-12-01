@@ -1,7 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-The module is a thin layer over the Rust crate, with no import.
-It is not published.
+The module is a thin layer over the Rust crate, with no import. It is not published.
 
 ## Status
 
@@ -15,9 +14,7 @@ It is not published.
 
 ## Module ABI
 
-All addresses are unsigned 32-bit offsets into exported `memory`. Lists contain f64
-values; the f32 call rounds every argument to f32 before calculation and widens results
-to f64. One instance is for one thread. Rust panics trap (`WebAssembly.RuntimeError`).
+All addresses are unsigned 32-bit offsets into exported `memory`. Lists contain f64 values; the f32 call rounds every argument to f32 before calculation and widens results to f64. One instance is for one thread. Rust panics trap (`WebAssembly.RuntimeError`).
 
 | Export | Arguments | Return |
 |---|---|---|
@@ -32,25 +29,11 @@ to f64. One instance is for one thread. Rust panics trap (`WebAssembly.RuntimeEr
 | `rm_beams_wasm_status_name` | status: i32 | nul-terminated name address: u32 |
 | `rm_beams_wasm_version` | none | nul-terminated core version address: u32 |
 
-Call `rm_beams_wasm_args`, write the arguments, call `rm_beams_wasm_call` (or its f32
-form), then read the results on status 0 or the error record otherwise. Argument
-allocation zeros the list. Reacquire JavaScript memory views after an allocating call:
-memory growth detaches old views. The next allocation may invalidate argument addresses;
-the next call may invalidate result addresses. Copy results before another call.
+Call `rm_beams_wasm_args`, write the arguments, call `rm_beams_wasm_call` (or its f32 form), then read the results on status 0 or the error record otherwise. Argument allocation zeros the list. Reacquire JavaScript memory views after an allocating call: memory growth detaches old views. The next allocation may invalidate argument addresses; the next call may invalidate result addresses. Copy results before another call.
 
-The 128-byte error record is little-endian: `expected` u64 at 0, `found` u64 at 8,
-`status` i32 at 16, `name` nul-terminated bytes[28] at 20, `reason` nul-terminated
-bytes[80] at 48. Success zeros the record; failures empty the result list.
-Status codes are 0 `ok`, 1 `invalid_input`, 2 `length_mismatch`, 3 `no_value`,
-4 `null_pointer`, 5 `panic`, 6 `unknown_error` (shared with `capi/`), and 100
-`bad_call`; unknown status names are `unknown`. A WASM panic traps rather than returning 5.
+The 128-byte error record is little-endian: `expected` u64 at 0, `found` u64 at 8, `status` i32 at 16, `name` nul-terminated bytes[28] at 20, `reason` nul-terminated bytes[80] at 48. Success zeros the record; failures empty the result list. Status codes are 0 `ok`, 1 `invalid_input`, 2 `length_mismatch`, 3 `no_value`, 4 `null_pointer`, 5 `panic`, 6 `unknown_error` (shared with `capi/`), and 100 `bad_call`; unknown status names are `unknown`. A WASM panic traps rather than returning 5.
 
-The `what` codes are 0 `new`, 1 `reactions`, 2 `at`, 3 `extremes`, 4 `value`.
-For functions 0–16, append no values for `new` or `reactions`, `x, e, i` for `at`,
-and `e, i` for `extremes` to the constructor list below. Results are: `new`: empty;
-`reactions`: `force_a, force_b, moment_a, moment_b`; `at`: `shear, moment, slope,
-deflection`; `extremes`: `moment value, moment x, deflection value, deflection x`.
-Every argument count must match exactly. `value` is reserved and returns 100.
+The `what` codes are 0 `new`, 1 `reactions`, 2 `at`, 3 `extremes`, 4 `value`. For functions 0–16, append no values for `new` or `reactions`, `x, e, i` for `at`, and `e, i` for `extremes` to the constructor list below. Results are: `new`: empty; `reactions`: `force_a, force_b, moment_a, moment_b`; `at`: `shear, moment, slope, deflection`; `extremes`: `moment value, moment x, deflection value, deflection x`. Every argument count must match exactly. `value` is reserved and returns 100.
 
 | Number | Function | Constructor arguments | Results |
 |---|---|---|---|
