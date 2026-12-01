@@ -1,7 +1,10 @@
 // JavaScript wrapper of the ricemath-beams WebAssembly module. See docs/wasm.md.
 // It computes nothing: every number comes from the module.
 
-/** Status codes of the module. */
+/**
+ * Status codes of the module.
+ * @type {Readonly<Record<string, number>>}
+ */
 export const STATUS = Object.freeze({
   OK: 0,
   INVALID_INPUT: 1,
@@ -53,7 +56,9 @@ function text(bytes) {
 /**
  * Instantiate the module.
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source the `.wasm` bytes or module
- * @returns {Promise<Beams>} the type `Beams` of beams.d.ts
+ * @returns {Promise<{version: string, exports: WebAssembly.Exports,
+ *   functionNames: readonly string[], kinds: readonly string[], f64: object, f32: object}>}
+ *   the type `Beams` of beams.d.ts
  */
 export async function load(source) {
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
