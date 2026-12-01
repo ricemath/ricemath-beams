@@ -20,7 +20,7 @@ struct Row<T> {
 
 fn numbers<T: Float>(s: &str) -> Vec<T> {
     if s == "-" { return Vec::new(); }
-    s.split(,).map(|v| T::from_f64(v.parse::<f64>().unwrap())).collect()
+    s.split(',').map(|v| T::from_f64(v.parse::<f64>().unwrap())).collect()
 }
 
 fn extreme_fields<T>(v: Extremes<T>) -> [T; 4] {
@@ -112,8 +112,66 @@ macro_rules! precision {
                 let mut coverage = [[0; 4]; 17];
                 let (mut rows, mut errors) = (0, 0);
                 for line in include_str!(concat!("../../tests/fixtures/", $file)).lines() {
-                    if line.starts_with(#) || line.starts_with("function\t") { continue; }
-                    let fields: Vec<_> = line.split(t).take(4).collect();
+                    if line.starts_with('#') || line.starts_with("function\t") { continue; }
+                    let fields: Vec<_> = line.split('\t').take(4).collect();
                     let Some(kind) = FUNCTIONS.iter().position(|f| *f == fields[0]) else { continue; };
                     let what = WHAT.iter().position(|w| *w == fields[1]).unwrap();
-                    let (ctor, call) = fields[3].split_once(
+                    let (ctor, call) = fields[3].split_once(';').unwrap();
+                    let ctor = numbers::<$t>(ctor);
+                    let mut args = [0.0; 4];
+                    args[..ctor.len()].copy_from_slice(&ctor);
+                    let row = Row {
+                        label: format!("{} {} {} case {}", $file, fields[0], fields[1], fields[2]),
+                        what, raw: RmBeamsBeam { kind: u32::try_from(kind).unwrap(), args },
+                        call: numbers(call),
+                    };
+                    macro_rules! beam {
+                        ($path:path, $k:literal, [$($arg:literal),+], $mode:ident) => {{
+                            assert_eq!(kind, $k);
+                            let core = <$path>::new($(args[$arg]),+);
+                            replay(&row, core, |b, e, i| peak!(b, e, i, $mode), &mut failures)
+                        }};
+                    }
+                    macro_rules! peak {
+                        ($b:ident, $e:ident, $i:ident, closed) => { $b.extremes($e, $i) };
+                        ($b:ident, $e:ident, $i:ident, search) => { search_extremes($b, $e, $i, &[]) };
+                        ($b:ident, $e:ident, $i:ident, couple) => { search_extremes($b, $e, $i, &[args[1]]) };
+                    }
+                    let error = match kind {
+                        0 => beam!(ricemath_beams::SimplePoint<$t>, 0, [0, 1, 2], closed),
+                        1 => beam!(ricemath_beams::SimpleUniform<$t>, 1, [0, 1], closed),
+                        2 => beam!(ricemath_beams::SimplePartialUniform<$t>, 2, [0, 1, 2, 3], search),
+                        3 => beam!(ricemath_beams::SimpleTriangular<$t>, 3, [0, 1], closed),
+                        4 => beam!(ricemath_beams::SimpleCouple<$t>, 4, [0, 1, 2], couple),
+                        5 => beam!(ricemath_beams::SimpleEndMoments<$t>, 5, [0, 1, 2], search),
+                        6 => beam!(ricemath_beams::CantileverPoint<$t>, 6, [0, 1, 2], closed),
+                        7 => beam!(ricemath_beams::CantileverUniform<$t>, 7, [0, 1], closed),
+                        8 => beam!(ricemath_beams::CantileverEndCouple<$t>, 8, [0, 1], closed),
+                        9 => beam!(ricemath_beams::CantileverPartialUniform<$t>, 9, [0, 1, 2, 3], closed),
+                        10 => beam!(ricemath_beams::CantileverTriangular<$t>, 10, [0, 1], closed),
+                        11 => beam!(ricemath_beams::FixedPoint<$t>, 11, [0, 1, 2], closed),
+                        12 => beam!(ricemath_beams::FixedUniform<$t>, 12, [0, 1], closed),
+                        13 => beam!(ricemath_beams::ProppedPoint<$t>, 13, [0, 1, 2], search),
+                        14 => beam!(ricemath_beams::ProppedUniform<$t>, 14, [0, 1], closed),
+                        15 => beam!(ricemath_beams::OverhangPoint<$t>, 15, [0, 1, 2], closed),
+                        16 => beam!(ricemath_beams::OverhangUniform<$t>, 16, [0, 1, 2], search),
+                        _ => unreachable!(),
+                    };
+                    rows += 1;
+                    errors += usize::from(error);
+                    coverage[kind][what] += 1;
+                }
+                println!("{}: {rows} replayed rows, {errors} error rows, {:.3} seconds", $file, started.elapsed().as_secs_f64());
+                for (kind, counts) in coverage.iter().enumerate() {
+                    for (what, count) in counts.iter().enumerate() {
+                        assert!(*count > 0, "{} {} {} missing", $file, FUNCTIONS[kind], WHAT[what]);
+                    }
+                }
+                assert_eq!((rows, errors), ($rows, 326), "{}", $file);
+                assert!(failures.is_empty(), "{}", failures.join("\n"));
+            }
+        }
+    };
+}
+precision!(double, f64, "beams.tsv", 4591, rm_beams_reactions, rm_beams_at, rm_beams_extremes, rm_beams_search_extremes);
+precision!(single, f32, "beams_f32.tsv", 4498, rm_beams_reactions_f32, rm_beams_at_f32, rm_beams_extremes_f32, rm_beams_search_extremes_f32);
