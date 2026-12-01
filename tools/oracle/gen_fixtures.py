@@ -463,13 +463,11 @@ def engine_rows(kind, rows, stats, density=1):
                 def term_scale(vals, sup=sup, length=length, loads=loads):
                     x, me, mi = vals[-3], vals[-2], vals[-1]
                     o, sc = fm.engine_at_scale(sup, mpf(length), loads, x, me, mi)
-                    h = (abs(x) if x != 0 else mpf(1)) * H
-                    ds = []
-                    mloads = fm.typed(loads, mpf(length))
-                    for sgn in (1, -1):
-                        r = fm.engine_at(fm.MP, sup, mpf(length), mloads, x + sgn * h, me, mi)
-                        ds.append([(rv - ov) / (sgn * h) for rv, ov in zip(r, o)])
-                    return o, sc, [min(ds[0][q], ds[1][q], key=abs) for q in range(4)]
+                    _, _, dx = cond_scale(
+                        lambda v: fm.engine_at(fm.MP, sup, mpf(length),
+                                               fm.typed(loads, mpf(length)), *v),
+                        [x, me, mi], want_d=0)
+                    return o, sc, dx
 
                 ex = extreme_row(fm.ENGINE, sol, [length], e, i, None, term_scale)
                 if ex is None:
