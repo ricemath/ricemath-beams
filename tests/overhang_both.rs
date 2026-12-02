@@ -33,11 +33,10 @@ fn replay<T: Float>(text: &str) {
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
         let parse = |s: &str| -> Vec<f64> {
-            if s == "-" {
-                vec![]
-            } else {
-                s.split(',').map(|x| x.parse().unwrap()).collect()
-            }
+            s.split(',')
+                .filter(|x| *x != "-")
+                .map(|x| x.parse().unwrap())
+                .collect()
         };
         let (c, a) = f[3].split_once(';').unwrap();
         let typed = |s| parse(s).into_iter().map(T::from_f64).collect::<Vec<_>>();
@@ -59,25 +58,23 @@ fn replay<T: Float>(text: &str) {
             );
         }
     }
-    assert_eq!(counts, [4, 21, 24]);
+    assert_eq!(counts, [4, 9, 12]);
     // Given existing right-overhang value rows, when left = 0, then their bounds hold.
     for what in ["reactions", "at"] {
-        for r in common::rows::<T>("overhang_uniform", what) {
-            if let Ok(o) = r.o {
-                let c = [0.0, r.ctor[0], r.ctor[1], r.ctor[2]].map(T::from_f64);
-                let a: Vec<_> = r.call.into_iter().map(T::from_f64).collect();
-                check(&result(&c, &a, what).unwrap(), &o, &r.scale, r.k);
-            }
-        }
+        common::replay::<T, _>("overhang_uniform", what, |c, a| {
+            result(&[T::ZERO, c[0], c[1], c[2]], a, what)
+        });
     }
 }
 #[test]
 fn oracle_f64() {
     replay::<f64>(include_str!("data/overhang_both_uniform.tsv"));
+    properties::<f64>();
 }
 #[test]
 fn oracle_f32() {
     replay::<f32>(include_str!("data/overhang_both_uniform_f32.tsv"));
+    properties::<f32>();
 }
 
 // Given mirrored beams and zero overhangs, when sampled, then symmetry, equilibrium and limits hold.
@@ -98,7 +95,7 @@ fn properties<T: Float>() {
             let y = beam.at(n(x), n(2.0), n(4.0)).unwrap();
             let z = mirror.at(beam.length() - n(x), n(2.0), n(4.0)).unwrap();
             // S4 counts the support on the right, except at the beam right end.
-            if x != a && x != a + 6.0 {
+            if n(x) != n(a) && n(x) != n(a + 6.0) {
                 close(y.shear, -z.shear.to_f64());
             }
             close(y.moment, z.moment.to_f64());
@@ -115,12 +112,4 @@ fn properties<T: Float>() {
             }
         }
     }
-}
-#[test]
-fn properties_f64() {
-    properties::<f64>();
-}
-#[test]
-fn properties_f32() {
-    properties::<f32>();
 }

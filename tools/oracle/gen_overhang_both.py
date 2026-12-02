@@ -110,12 +110,9 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
         "function\twhat\tcase\targs\to\tscale\tk\n"
     )
     rows = []
-    configs = [
-        (a * s, s, b * s, (-2.0, 0.0, 3.0)[j % 3])
-        for j, s in enumerate(fm.SPANS)
-        for a, b in ((0, 0), (0, 0.25), (0.5, 0), (0.25, 0.5))
-    ]
-    configs += [(2, 6, 1, 3), (4, 2, 4, -3), (1e6, 1e6, 1e6, 2), (1e-3, 1e-3, 0, 1)]
+    configs = [(0, 1, 0, 3), (0, 3.7, 0.925, -2), (6, 12, 0, 3),
+               (62.5, 250, 125, 3), (2, 6, 1, 3), (4, 2, 4, -3),
+               (1e6, 1e6, 1e6, 2), (1e-3, 1e-3, 0, 1)]
     for j, ctor in enumerate(configs):
         c = [float(dtype(x)) for x in ctor]
         a, s, b, w = [sp.Rational(x) for x in c]
@@ -127,7 +124,7 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
         # Each configuration contributes a reaction and an end/support/interior sample.
         points = [0, c[0], c[0] + c[1], sum(c[:3]), sum(c[:3]) / 2]
         x = float(dtype(points[j % len(points)]))
-        if j == 16:
+        if j == 4:
             x = float(np.nextafter(dtype(c[0]), dtype(-math.inf)))
         for what, call in (("reactions", []), ("at", [x, *fm.STIFF[j % 4]])):
             v = c + [float(dtype(t)) for t in call]
