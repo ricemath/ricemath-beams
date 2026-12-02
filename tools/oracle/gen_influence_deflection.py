@@ -6,10 +6,9 @@ import platform
 import sys
 from pathlib import Path
 from types import ModuleType
+from typing import Protocol
 
-import mpmath as mp
 import numpy as np
-import sympy as sp
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -28,9 +27,18 @@ def load(name: str) -> ModuleType:
 EXACT = load("exact")
 FM = load("formulas")
 GEN = load("gen_fixtures")
+mp, sp = GEN.mpmath, GEN.sympy
 
 
-def evaluate(v: list, number: object, index: int) -> object:
+class Number(Protocol):
+    """Scalar conversion shared by the checked arithmetic adapters."""
+
+    def num(self, value: int) -> object:
+        """Convert an integer to the adapter's scalar type."""
+        ...
+
+
+def evaluate(v: list, number: Number, index: int) -> object:
     """Evaluate the checked product form with the requested scalar arithmetic."""
     span, section, load_x, e, i = v
     return FM.simple_point_at(number, [span, load_x, number.num(1), section, e, i])[index]
@@ -45,7 +53,7 @@ def generate(kind: str, date: str) -> None:
                 *FM.STIFF[j % 4]] for j, (x, a) in enumerate(pairs)]
     configs += [[1e10, 3e9, 7e9, 1e15, 1e15]]
     writer = GEN.Rows(kind)
-    for name, index in [("influence_deflection", 3), ("influence_slope", 2)]:
+    for name, index in (("influence_deflection", 3), ("influence_slope", 2)):
         for raw in configs:
             v = [float(scalar(n)) for n in raw]
             o, scale, _ = GEN.cond_scale(lambda vals, q=index: [evaluate(vals, FM.MP, q)],
@@ -89,6 +97,6 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 80
-    for kind in ("f64", "f32"):
-        generate(kind, args.date)
+    with mp.workdps(80):
+        for kind in ("f64", "f32"):
+            generate(kind, args.date)
