@@ -29,13 +29,9 @@ fn unit_moment<T: Float>(span: T, section: T, load_x: T) -> T {
     }
 }
 
-#[expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 fn offset<T: Float>(spacings: &[T], k: usize) -> T {
     let mut sum = T::ZERO;
-    for &s in &spacings[..k] {
+    for &s in spacings.iter().take(k) {
         sum = sum + s;
     }
     sum
@@ -89,11 +85,6 @@ fn checked<T: Float>(m: MovingMoment<T>) -> Result<MovingMoment<T>, Error> {
 /// # See also
 /// - [`moving_max_moment`]: absolute largest moment of the span.
 /// - [`influence_moment`](crate::influence_moment): one unit force at a given position.
-#[expect(
-    clippy::missing_panics_doc,
-    clippy::unwrap_used,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 pub fn moving_max_moment_at<T: Float>(
     span: T,
     section: T,
@@ -123,7 +114,9 @@ pub fn moving_max_moment_at<T: Float>(
         );
     }
     // The train check guarantees at least one candidate.
-    checked(best.unwrap())
+    checked(best.ok_or(Error::NoValue {
+        reason: "no candidate front",
+    })?)
 }
 
 /// Largest bending moment anywhere on the span as the train crosses it.
