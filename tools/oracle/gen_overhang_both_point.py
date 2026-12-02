@@ -25,8 +25,10 @@ def load(name: str) -> ModuleType:
     return module
 exact = load("exact")
 fm = load("formulas")
-def overhang(x, left, end, a, s, p):
+def overhang(v: list[Any]) -> tuple[Any, ...]:
     """Integrate an overhang point load from the supports outward."""
+    left, s, _, a, p, x = v[:6]
+    end = left + s
     flip = a < left
     xx, aa, bb, load = (-x, -end, -left, -a) if flip else (x, left, end, a)
     g, u, r = (load - bb) / s, (xx - aa) / s, (bb - xx) / s
@@ -75,7 +77,7 @@ def form(v: list[Any], what: str) -> tuple[Any, ...]:
             m, t = alpha * r, alpha * (beta * (1 + alpha) - 3 * r * r) / 6
             d = -alpha * r * (((x - a) / s) * (beta + r) + 2 * alpha * beta) / 6
     else:
-        m, t, d = overhang(x, left, end, a, s, p)
+        m, t, d = overhang(v)
     return tuple(t * f for t, f in zip((shear, m, t, d), fm.fac_force(p, s, e, i), strict=True))
 def values(v: list[float], what: str) -> tuple[list[Any], list[Any]]:
     """Compute O and the B11 componentwise one-sided condition scale."""
