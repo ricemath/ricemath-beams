@@ -23,8 +23,7 @@ func (b FixedPoint[T]) At(x, e, i T) (Response[T], error) {
 	if err := checkAt(x, l, e, i); err != nil {
 		return Response[T]{}, err
 	}
-	al, be := b.a/l, (l-b.a)/l
-	xi, xr := x/l, (l-x)/l
+	al, be, xi, xr := b.a/l, (l-b.a)/l, x/l, (l-x)/l
 	var v, m, t, d T
 	if x < b.a {
 		dl, b2 := (b.a-x)/l, be*be
