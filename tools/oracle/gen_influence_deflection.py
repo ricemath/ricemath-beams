@@ -60,7 +60,7 @@ def generate(kind: str, date: str) -> None:
             assert writer.value(name, "value", v, [], [o], [scale], [y])
         for j, field in enumerate(["span", "section", "load_x", "e", "i"]):
             v = [4.0, 2.0, 2.0, 1.0, 1.0]
-            v[j] = float("nan")
+            v[j] = [0.0, 5.0, float("inf"), -1.0, float("nan")][j]
             writer.error(name, "value", v, [], f"InvalidInput:{field}")
         huge = 1e30 if kind == "f32" else 1e200
         writer.error(name, "value", [huge, huge / 2, huge / 2, 1.0, 1.0], [], "NoValue")
@@ -71,7 +71,7 @@ def generate(kind: str, date: str) -> None:
             f"Python {platform.python_version()}; mpmath {mp.__version__}; "
             f"sympy {sp.__version__}; numpy {np.__version__}"
         ),
-        "O=S exact integration; f32 inputs rounded first; scale=|O|+sum |v| min(|dO/dv|).",
+        "O=S; f32 inputs rounded; scale=|O|+sum |v| min(|dO/dv| +/-); bound=k eps scale.",
         "k is a power of two >= 16 and >= 4 times worst numpy error / (eps scale).",
     ]
     suffix = "_f32" if kind == "f32" else ""
