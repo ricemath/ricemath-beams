@@ -18,20 +18,11 @@ func part7Spans[T Float](c []T) ([]SpanLoad[T], []T) {
 
 func part7ContinuousReplay[T Float](t *testing.T) {
 	fixture, extremes := "../tests/fixtures/"+fixtureFile[T](), "../tests/data/continuous_extremes"+strings.TrimPrefix(fixtureFile[T](), "beams")
-	for _, tc := range []struct {
-		name, what, path string
-	}{
-		{"continuous_span_ends", "value", fixture},
-		{"continuous_at", "value", fixture},
-		{"continuous_extremes", "uniform", extremes},
-		{"continuous_extremes", "point", extremes},
-		{"continuous_extremes", "uplift", extremes},
-		{"continuous_extremes", "error", extremes},
-	} {
-		replayFile(t, tc.path, tc.name, tc.what, func(c, a []T) ([]T, error) {
+	for _, tc := range [][3]string{{"continuous_span_ends", "value", fixture}, {"continuous_at", "value", fixture}, {"continuous_extremes", "uniform", extremes}, {"continuous_extremes", "point", extremes}, {"continuous_extremes", "uplift", extremes}, {"continuous_extremes", "error", extremes}} {
+		replayFile(t, tc[2], tc[0], tc[1], func(c, a []T) ([]T, error) {
 			s, tail := part7Spans(c)
 			var out []T
-			switch tc.name {
+			switch tc[0] {
 			case "continuous_at":
 				r, err := ContinuousAt(s, fixtureSize(tail[0]), tail[1], tail[2], tail[3])
 				return []T{r.Shear, r.Moment, r.Slope, r.Deflection}, err
@@ -61,20 +52,16 @@ func TestContinuousSpanEndsContinuousAtContinuousExtremesReplay(t *testing.T) {
 // Given Rust public free functions, when compared to the Go map, then their sets match exactly.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
-		"influence_reaction_a": InfluenceReactionA[float64], "influence_reaction_b": InfluenceReactionB[float64],
-		"influence_deflection": InfluenceDeflection[float64], "influence_slope": InfluenceSlope[float64],
-		"influence_shear": InfluenceShear[float64], "influence_moment": InfluenceMoment[float64],
+		"influence_reaction_a": InfluenceReactionA[float64], "influence_reaction_b": InfluenceReactionB[float64], "influence_deflection": InfluenceDeflection[float64], "influence_slope": InfluenceSlope[float64], "influence_shear": InfluenceShear[float64], "influence_moment": InfluenceMoment[float64],
 		"moving_max_moment_at": MovingMaxMomentAt[float64], "moving_max_moment": MovingMaxMoment[float64],
-		"search_extremes": SearchExtremes[float64], "continuous_span_ends": ContinuousSpanEnds[float64],
-		"continuous_at": ContinuousAt[float64], "continuous_extremes": ContinuousExtremes[float64],
+		"search_extremes": SearchExtremes[float64], "continuous_span_ends": ContinuousSpanEnds[float64], "continuous_at": ContinuousAt[float64], "continuous_extremes": ContinuousExtremes[float64],
 	}
-	re := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
 	for _, path := range []string{"continuous", "influence", "moving", "search"} {
 		b, err := os.ReadFile("../src/" + path + ".rs")
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, m := range re.FindAllStringSubmatch(strings.SplitN(string(b), "#[cfg(test)]", 2)[0], -1) {
+		for _, m := range regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`).FindAllStringSubmatch(strings.SplitN(string(b), "#[cfg(test)]", 2)[0], -1) {
 			if _, ok := ports[m[1]]; !ok {
 				t.Error("missing Go function", m[1])
 			}
@@ -109,13 +96,11 @@ func part7BeamReplay[T Float](t *testing.T) {
 	}, [4][2]int{{9, 9}, {33, 0}, {supports, 4}, {}})
 }
 
-// Given generated fixtures, when both precisions run, then values and typed error names match.
 func TestSimpleCoupleSimpleEndMomentsLoadedBeamReplay(t *testing.T) {
 	part7BeamReplay[float64](t)
 	part7BeamReplay[float32](t)
 }
 
-// Given Macaulay brackets, when evaluated before, at and after a load, then the right-side convention holds.
 func TestLoadedBeamSingularityValues(t *testing.T) {
 	for _, c := range [][3]float64{{1, 0, 0}, {1, 3, 0}, {2, 0, 1}, {2, 1, 0}, {3.5, 0, 1}, {3.5, 1, 1.5}, {math.NaN(), 2, 0}, {4, 3, 8}} {
 		if bracket(c[0], 2, uint32(c[1])) != c[2] || bracket(float32(c[0]), 2, uint32(c[1])) != float32(c[2]) {
