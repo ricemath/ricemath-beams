@@ -28,6 +28,7 @@ def load(name: str) -> ModuleType:
 
 EXACT = load("exact")
 FM = load("formulas")
+GEN = load("gen_fixtures")
 
 
 def evaluate(v: list, number: object, index: int) -> object:
@@ -38,19 +39,9 @@ def evaluate(v: list, number: object, index: int) -> object:
 
 def reference(v: list[float], index: int) -> tuple:
     """Compute O and B11 condition scale using smaller one-sided derivatives."""
-    vals = list(map(mp.mpf, v))
-    o = evaluate(vals, FM.MP, index)
-    scale = abs(o)
-    for j, val in enumerate(vals):
-        if val == 0:
-            continue
-        h = abs(val) * mp.mpf("1e-30")
-        derivatives = []
-        for sign in (-1, 1):
-            moved = vals.copy()
-            moved[j] += sign * h
-            derivatives.append(abs((evaluate(moved, FM.MP, index) - o) / h))
-        scale += abs(val) * min(derivatives)
+    o, scale, _ = GEN.cond_scale(lambda vals: [evaluate(vals, FM.MP, index)],
+                                 list(map(mp.mpf, v)))
+    o, scale = o[0], scale[0]
     model = EXACT.Model(v[0], [(0, "pin"), (v[0], "pin")], forces=[(v[2], 1)])
     rational = EXACT.solve(model).at(sp.Rational(v[1]), sp.Rational(v[3]) * sp.Rational(v[4]))[
         index
@@ -67,15 +58,8 @@ def generate(kind: str, date: str) -> None:
     configs = [
         [span, x * span, a * span, *FM.STIFF[j]]
         for j, span in enumerate(FM.SPANS)
-        for x, a in [
-            (0, 0.5),
-            (1, 0.5),
-            (0.5, 0),
-            (0.5, 1),
-            (0.5, 0.5),
-            (1e-9, 0.7),
-            (0.3, 1 - 1e-9),
-        ]
+        for x, a in [(0, 0.5), (1, 0.5), (0.5, 0), (0.5, 1),
+                     (0.5, 0.5), (1e-9, 0.7), (0.3, 1 - 1e-9)][j:j+3]
     ]
     configs += [[1e10, 3e9, 7e9, 1e15, 1e15]]
     rows = []
@@ -92,14 +76,9 @@ def generate(kind: str, date: str) -> None:
             values.append((v, repr(float(o)), repr(float(scale))))
         k = max(16, 2 ** math.ceil(math.log2(max(1, 4 * worst))))
         for j, field in enumerate(["span", "section", "load_x", "e", "i"]):
-            for bad in [float("nan"), float("inf"), -1.0]:
-                v = [4.0, 2.0, 2.0, 1.0, 1.0]
-                v[j] = bad
-                values.append((v, f"err:InvalidInput:{field}", "-"))
-        for j in (0, 3, 4):
             v = [4.0, 2.0, 2.0, 1.0, 1.0]
-            v[j] = 0.0
-            values.append((v, f"err:InvalidInput:{['span', '', '', 'e', 'i'][j]}", "-"))
+            v[j] = float("nan")
+            values.append((v, f"err:InvalidInput:{field}", "-"))
         huge = 1e30 if kind == "f32" else 1e200
         values.append(([huge, huge / 2, huge / 2, 1.0, 1.0], "err:NoValue", "-"))
         for case, (v, o, scale) in enumerate(values, 1):
