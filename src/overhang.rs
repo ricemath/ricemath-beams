@@ -1,4 +1,4 @@
-//! A span supported at zero and `span`, with a free end at `span + overhang`.
+//! Simply supported spans with a free overhang at one or both ends.
 
 use crate::float::Float;
 use crate::input::{Error, check_at, check_finite, check_positive, check_stiffness};
