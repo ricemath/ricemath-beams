@@ -15,6 +15,7 @@ import importlib.util
 import math
 import sys
 from collections.abc import Callable
+from itertools import chain
 from pathlib import Path
 from types import ModuleType
 
@@ -34,6 +35,9 @@ HERE = Path(__file__).resolve().parent
 def load(name: str) -> ModuleType:
     """Load an authorized oracle module by its local path."""
     spec = importlib.util.spec_from_file_location(name, HERE / (name + ".py"))
+    if spec is None or spec.loader is None:
+        msg = f"Cannot load oracle module {name}"
+        raise ImportError(msg)
     mod = importlib.util.module_from_spec(spec)
     sys.modules[name] = mod
     spec.loader.exec_module(mod)
@@ -52,7 +56,7 @@ FRAC = [0.0, 0.25, 0.5, 1.0 / 3.0, 0.8, 1.0]
 
 def at_o(spans: list[Span], k: int, x: mpf, e: mpf, i: mpf) -> tuple[mpf, ...]:
     """Route O value at x of span k (mpmath inputs)."""
-    args = [mpf(c) for c in [len(spans)] + [c for s in spans for c in s] + [k, x, e, i]]
+    args = [mpf(c) for c in [len(spans), *chain.from_iterable(spans), k, x, e, i]]
     return fm.continuous_at_value(fm.MP, args)
 
 
@@ -122,7 +126,7 @@ def reference(spans: list[Span], e: mpf, i: mpf) -> list[list[Candidate]] | None
                 s_q = mpf(sv[q].p) / mpf(sv[q].q)
                 args = [
                     mpf(c)
-                    for c in [len(spans)] + [c for s in spans for c in s] + [k, x, e, i]
+                    for c in [len(spans), *chain.from_iterable(spans), k, x, e, i]
                 ]
                 scale = fm.continuous_at_scale(args, o, [mpf(0)] * 4)[q]
                 if abs(o[q] - s_q) > mpf(10) ** -40 * (scale + 1):
