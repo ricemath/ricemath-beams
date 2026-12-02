@@ -242,3 +242,13 @@ func TestLoadConstructorsAndSupports(t *testing.T) {
 		t.Fatal("invalid support name")
 	}
 }
+
+// Given scalar results, when checked, then finite values survive and overflow returns NoValue.
+func TestBeamScalarValue(t *testing.T) {
+	if got, err := value(-0.5); err != nil || got != -0.5 {
+		t.Fatal(got, err)
+	}
+	if _, err := value(float32(math.Inf(1))); !errors.Is(err, ErrNoValue) {
+		t.Fatal(err)
+	}
+}
