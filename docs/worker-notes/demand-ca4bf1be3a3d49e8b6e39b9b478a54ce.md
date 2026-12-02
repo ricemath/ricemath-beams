@@ -14,3 +14,4 @@ Gate passed Rust, C and WebAssembly checks, then detected formatting after the l
 Final formatting applied. Only the four assigned Go files and the required worker notes differ from the dependency head; total added lines remain below 800.
 The second gate run is progressing through the cached Rust test suites; source scope and whitespace checks are clean.
 Gate reached Go staticcheck, which failed because its default cache is read-only in this sandbox. Restarting with XDG_CACHE_HOME and lint caches under /tmp; no project configuration change is needed.
+Gate rerun continues with writable temporary caches; all source changes are complete and lint checks are clean.
