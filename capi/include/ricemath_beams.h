@@ -2,7 +2,11 @@
  * ricemath_beams.h: C99 declarations of the C library of ricemath-beams (written by hand).
  * Names with the ending _f32 use float; the other names use double.
  *
- * Status codes (return value; rm_beams_status_name gives the text):
+ * Return codes: 0 is success; otherwise kind + 256 * (argument position + 1).
+ * Positions are zero-based among all C arguments, including output pointers.
+ * With no applicable argument the code is the kind alone (panic: 5, unknown error: 6).
+ * rm_beams_error_kind(code) gives code & 255; rm_beams_error_kind_name(code) gives its text.
+ * Kinds (rm_beams_status_name takes a kind):
  *   0 ok             1 invalid_input  2 length_mismatch  3 no_value
  *   4 null_pointer   5 panic          6 unknown_error
  * Beam kinds: rm_beams_beam.kind is RM_BEAMS_SIMPLE_POINT (0) to RM_BEAMS_OVERHANG_UNIFORM (16);
@@ -11,10 +15,13 @@
  * Support codes: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple.
  * Output rule: status 0 writes *out (rm_beams_continuous_span_ends: n items, n at most 16);
  *   no write for another status. An output must not overlap an input.
- * Null rule: a null array with count 0 is empty; another null pointer gives 4.
- * Error record: rm_beams_last_error gives the record of the last evaluation call of the calling
- *   thread; it does not clear the record (with a null out it records and returns 4).
- * Thread rule: the library has no state that two threads share.
+ * Null rule: a null array with count 0 is empty; another null pointer gives kind 4
+ *   with its argument position. A null beam is checked before a null out.
+ * Alias rule: in a function with beam, an error name absent from the C argument list
+ *   refers to *beam (kind, args, span, w, p, a, a1, a2, m, ma, mb, overhang,
+ *   length, supports, loads, or couples when no couples argument exists), position 0.
+ *   This includes null beam->loads. Without beam, an unmatched name has no position.
+ * Thread rule: the library has no state; a returned code can be decoded on any thread.
  * Sign rules (PLAN.md):
  *   S1: x is measured from the left end of the beam, 0 <= x <= length.
  *   S2: a positive point force p and distributed load w act downward; a positive couple m is clockwise.
@@ -69,14 +76,6 @@ extern "C" {
 #define RM_BEAMS_FIXED_FREE 1
 #define RM_BEAMS_FIXED_FIXED 2
 #define RM_BEAMS_FIXED_SIMPLE 3
-
-typedef struct rm_beams_error {
-    uint64_t expected;
-    uint64_t found;
-    int32_t status;
-    char name[28];
-    char reason[80];
-} rm_beams_error;
 
 typedef struct rm_beams_beam { uint32_t kind; double args[4]; } rm_beams_beam;
 typedef struct rm_beams_beam_f32 { uint32_t kind; float args[4]; } rm_beams_beam_f32;
@@ -157,7 +156,8 @@ int32_t rm_beams_continuous_span_ends_f32(const rm_beams_span_load_f32 *spans, s
 int32_t rm_beams_continuous_at_f32(const rm_beams_span_load_f32 *spans, size_t n, size_t span, float x, float e, float i, rm_beams_response_f32 *out);
 
 /* Records and names. */
-int32_t rm_beams_last_error(rm_beams_error *out);
+int32_t rm_beams_error_kind(int32_t code);
+const char *rm_beams_error_kind_name(int32_t code);
 const char *rm_beams_status_name(int32_t status);
 const char *rm_beams_kind_name(uint32_t kind);
 const char *rm_beams_version(void);
