@@ -2,7 +2,6 @@
 import argparse
 import importlib.util
 import math
-import platform
 import sys
 from pathlib import Path
 from types import ModuleType
@@ -55,7 +54,7 @@ oracle = load("gen_fixtures")
 def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
     """Check O against S and select k from the numpy mirror."""
     header = (
-        f"# gen_propped_partial_uniform.py 1.0; date {date}; Python {platform.python_version()}; "
+        f"# gen_propped_partial_uniform.py 1.0; date {date}; Python {sys.version.split()[0]}; "
         f"mpmath {mp.__version__}; sympy {sp.__version__}; numpy {np.__version__}; 80 digits\n"
         "# bound k*eps*scale; scale=|O|+sum|input*dO/dinput|, min one-sided slope; "
         "k=power of two >=max(16,4*numpy error/(eps*scale)); eps=dtype epsilon\n"

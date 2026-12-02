@@ -269,10 +269,7 @@ impl<T: Float> ProppedPartialUniform<T> {
         Ok(Self { span, a1, a2, w })
     }
 
-    // The point Green kernels are cubic in load position on each side of x.
-    // Their exact integral mean is (K(lo) + 4 K(mid) + K(hi))/6.
-    // Split at x; the shear kernel uses the side of the whole interval at its endpoints.
-    // Checked form: tools/oracle/gen_propped_partial_uniform.py, form.
+    // Exact cubic Green integral, split at x; see gen_propped_partial_uniform.py: form.
     fn shapes(&self, x: T) -> [T; 4] {
         let mut y = [T::ZERO; 4];
         let cut = if x < self.a1 {
