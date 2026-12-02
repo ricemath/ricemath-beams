@@ -54,21 +54,8 @@ def form(v: list[Any], what: str) -> tuple[Any, ...]:
         return f * y[0], f * rb, (f * length) * y[1], f * 0
     return tuple(t * f for t, f in zip(y, fm.fac_force(w * (a2-a1), length, e, i), strict=True))
 
-def values(v: list[float], what: str) -> tuple[list[Any], list[Any]]:
-    """Compute O and the B11 componentwise one-sided condition scale."""
-    args = [mp.mpf(x) for x in v]
-    o = list(form(args, what))
-    scale = [abs(x) for x in o]
-    for j, x in enumerate(args):
-        if x == 0:
-            continue
-        h = abs(x) * mp.mpf("1e-30")
-        ds = []
-        for sign in (-1, 1):
-            shifted = form([*args[:j], x + sign * h, *args[j + 1:]], what)
-            ds.append([(y - z) / (sign * h) for y, z in zip(shifted, o, strict=True)])
-        scale = [s + abs(x) * min(abs(a), abs(b)) for s, a, b in zip(scale, *ds, strict=True)]
-    return o, scale
+oracle = load("gen_fixtures")
+
 def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
     """Check O against S and select k from the numpy mirror."""
     header = (
@@ -77,7 +64,7 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
         "# bound k*eps*scale; scale=|O|+sum|input*dO/dinput|, min one-sided slope; "
         "k=power of two >=max(16,4*numpy error/(eps*scale)); eps=dtype epsilon\n"
         "function\twhat\tcase\targs\to\tscale\tk\n" )
-    rows = []
+    rows = oracle.Rows("f64" if dtype is np.float64 else "f32")
     configs = [(length, length / 4, length * 3 / 4, 3) for length in fm.SPANS]
     configs += [(1e6, 0, 1e6, -2), (1e-3, 0.0002, 0.001, 0), (12, 6, 6.00001, 1e6)]
     for j, ctor in enumerate(configs):
@@ -88,19 +75,13 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
         x = float(dtype([0, c[1], c[2], c[0], c[0] / 2, c[1], c[2]][j]))
         for what, call in (("reactions", []), ("at", [x, *fm.STIFF[j % 4]])):
             v = c + [float(dtype(t)) for t in call]
-            o, scale = values(v, what)
+            o, scale, _ = oracle.cond_scale(lambda args: form(args, what), [mp.mpf(t) for t in v])
             sy = ( sol.reactions() if not call
                 else sol.at(sp.Rational(v[4]), sp.Rational(v[5]) * sp.Rational(v[6])) )
             assert all( abs(ov - mp.mpf(str(sp.N(sv, 85)))) <= mp.mpf("1e-45") * sc
                 for ov, sv, sc in zip(o, sy, scale, strict=True) ), (v, o, sy)
             y = form([dtype(t) for t in v], what)
-            error = max( ( float(abs(mp.mpf(float(t)) - ov) / sc) / np.finfo(dtype).eps
-                    for t, ov, sc in zip(y, o, scale, strict=True) if sc ), default=0 )
-            k = 2 ** math.ceil(math.log2(max(16, 4 * error)))
-            fields = [ what, ",".join(map(repr, c)) + ";" + (",".join(map(repr, v[4:])) or "-"),
-                ",".join(repr(float(t)) for t in o), ",".join(repr(float(t)) for t in scale),
-                str(k) ]
-            rows.append(fields)
+            rows.value("propped_partial_uniform", what, c, v[4:], o, scale, y)
     maximum = float(np.finfo(dtype).max)
     errors = [("new", [0, -1, -1, math.nan], [], "InvalidInput:span"),
         ("new", [1, -1, -1, math.nan], [], "InvalidInput:a1"),
@@ -111,10 +92,11 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
         ("at", [2, 0.5, 1.5, 3], [1, 1, math.nan], "InvalidInput:i"),
         ("reactions", [4, 0, 4, maximum], [], "NoValue"),
         ("at", [4, 0, 4, maximum], [1, 1, 1], "NoValue")]
-    rows.extend( [ what, ",".join(map(repr, c)) + ";" + (",".join(map(repr, call)) or "-"),
-            "err:" + tag, "-", "-" ] for what, c, call, tag in errors )
-    return header + "".join( f"propped_partial_uniform\t{r[0]}\t{j}\t" + "\t".join(r[1:]) + "\n"
-        for j, r in enumerate(rows, 1) )
+    for what, c, call, tag in errors:
+        rows.error("propped_partial_uniform", what, c, call, tag)
+    data, _ = rows.finish()
+    return header + "".join("\t".join(row) + "\n" for row in data)
+
 def main() -> None:
     """Write only the two data files of this row."""
     parser = argparse.ArgumentParser(description=__doc__)

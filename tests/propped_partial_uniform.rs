@@ -1,8 +1,4 @@
 //! Partial propped uniform load: oracle replay and properties.
-#[expect(
-    dead_code,
-    reason = "this row uses the shared error tag, not all replay adapters"
-)]
 mod common;
 use ricemath_beams::{Beam, Error, Float, propped::ProppedPartialUniform};
 type B<T> = ProppedPartialUniform<T>;
@@ -46,7 +42,7 @@ fn replay<T: Float>(text: &str) {
         common::replay_extremes::<T, B<T>, Make<T>, Ext<T>>,
     );
 
-    let mut counts = [0; 3];
+    let mut counts = [0; 2];
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
         let parse = |s: &str| -> Vec<f64> {
@@ -58,13 +54,9 @@ fn replay<T: Float>(text: &str) {
         let (c, a) = f[3].split_once(';').unwrap();
         let typed = |s| parse(s).into_iter().map(T::from_f64).collect::<Vec<_>>();
         let got = result(&typed(c), &typed(a), f[1]);
-        counts[match f[1] {
-            "new" => 0,
-            "reactions" => 1,
-            "at" => 2,
-            _ => panic!(),
-        }] += 1;
+        counts[0] += 1;
         if let Some(tag) = f[4].strip_prefix("err:") {
+            counts[1] += 1;
             assert_eq!(common::tag(&got.unwrap_err()), tag, "{line}");
         } else {
             check(
@@ -75,7 +67,7 @@ fn replay<T: Float>(text: &str) {
             );
         }
     }
-    assert_eq!(counts, [4, 8, 11]);
+    assert_eq!(counts, [23, 9]);
     for what in ["reactions", "at"] {
         common::replay::<T, _>("propped_uniform", what, |c, a| {
             result(&[c[0], T::ZERO, c[0], c[1]], a, what)
@@ -99,17 +91,7 @@ fn properties<T: Float>() {
     for (a, b) in [(0.0, 8.0), (2.0, 6.0), (0.0, 1.0), (7.0, 8.0)] {
         let beam = B::new(n(8.0), n(a), n(b), n(3.0)).unwrap();
         let c = n(a + (b - a) / 2.0);
-        let left = B::new(n(8.0), n(a), c, n(3.0)).unwrap();
-        let right = B::new(n(8.0), c, n(b), n(3.0)).unwrap();
         let r = beam.reactions().unwrap();
-        let (u, v) = (left.reactions().unwrap(), right.reactions().unwrap());
-        for (all, l, r) in [
-            (r.force_a, u.force_a, v.force_a),
-            (r.force_b, u.force_b, v.force_b),
-            (r.moment_a, u.moment_a, v.moment_a),
-        ] {
-            close(all, l + r);
-        }
         close(r.force_a + r.force_b, n(3.0 * (b - a)));
         close(
             r.force_b * n(8.0) - r.moment_a,
@@ -121,13 +103,20 @@ fn properties<T: Float>() {
             (start.slope, start.deflection, end.moment, end.deflection),
             (T::ZERO, T::ZERO, T::ZERO, T::ZERO)
         );
-        for x in [0.0, a, a + (b - a) / 2.0, b, 8.0] {
+        for (what, x) in [
+            ("reactions", 0.0),
+            ("at", 0.0),
+            ("at", a),
+            ("at", a + (b - a) / 2.0),
+            ("at", b),
+            ("at", 8.0),
+        ] {
             let call = [n(x), n(2.0), n(4.0)];
-            let all = result(&[n(8.0), n(a), n(b), n(3.0)], &call, "at").unwrap();
-            let l = result(&[n(8.0), n(a), c, n(3.0)], &call, "at").unwrap();
-            let rr = result(&[n(8.0), c, n(b), n(3.0)], &call, "at").unwrap();
-            for j in 0..4 {
-                close(all[j], l[j] + rr[j]);
+            let all = result(&[n(8.0), n(a), n(b), n(3.0)], &call, what).unwrap();
+            let l = result(&[n(8.0), n(a), c, n(3.0)], &call, what).unwrap();
+            let rr = result(&[n(8.0), c, n(b), n(3.0)], &call, what).unwrap();
+            for ((v, l), r) in all.into_iter().zip(l).zip(rr) {
+                close(v, l + r);
             }
         }
     }

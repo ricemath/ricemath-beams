@@ -14,9 +14,17 @@ rules: "new: I2 span, I3 a1, I3 a2 > a1, I1 w, in order; at: I4 x, e, i; I7 over
 extremes: "search_extremes; no ClosedFormExtremes implementation"
 k_min: 16
 citations:
-  - {source: "Euler-Bernoulli beam theory; no textbook read.", locator: missing, read: none}
+  - source: "Euler-Bernoulli beam theory; no textbook read."
+    locator: missing
+    read: none
 validation:
-  - {route: O, what: "80-digit mpmath; tests/data/propped_partial_uniform.tsv and propped_partial_uniform_f32.tsv; B11 condition scale and numpy mirror k >= 16", test: tests/propped_partial_uniform.rs}
-  - {route: S, what: "Generator stops on disagreement with exact.solve rational integration with fixed and pin supports.", test: tests/propped_partial_uniform.rs}
-  - {route: P, what: "Full-load limit, interval additivity, support conditions and force/moment equilibrium.", test: tests/propped_partial_uniform.rs}
+  - route: O
+    what: "80-digit mpmath; tests/data/propped_partial_uniform.tsv and propped_partial_uniform_f32.tsv; B11 scale and numpy mirror k >= 16"
+    test: tests/propped_partial_uniform.rs
+  - route: S
+    what: "Generator stops on disagreement with exact.solve rational integration with fixed and pin supports."
+    test: tests/propped_partial_uniform.rs
+  - route: P
+    what: "Full-load limit, interval additivity, support conditions and force/moment equilibrium."
+    test: tests/propped_partial_uniform.rs
 types: [f32, f64]
