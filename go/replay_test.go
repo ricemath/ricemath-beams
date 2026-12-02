@@ -101,11 +101,6 @@ func replayFile[T Float](t *testing.T, path, function string, f func([]T, []T) (
 			var worst float64
 			failure, worst = fixtureCheck(y, parseList(t, r[4]), parseList(t, r[5]), k)
 			report.maxErr = max(report.maxErr, worst)
-			values := make([]float64, len(y))
-			for i, v := range y {
-				values[i] = float64(v)
-			}
-			report.values = append(report.values, replayValue{ctor, values})
 		}
 		if failure != "" {
 			failures = append(failures, function+" case "+r[2]+": "+failure)
@@ -119,16 +114,4 @@ func replayFile[T Float](t *testing.T, path, function string, f func([]T, []T) (
 	}
 	t.Logf("%s %s: rows=%d errors=%d worst=%g eps*scale", path, function, report.rows, report.errors, report.maxErr)
 	return report
-}
-
-func scalar2[T Float](f func(T, T) (T, error)) func([]T, []T) ([]T, error) {
-	return func(c, _ []T) ([]T, error) { v, err := f(c[0], c[1]); return []T{v}, err }
-}
-
-func scalar3[T Float](f func(T, T, T) (T, error)) func([]T, []T) ([]T, error) {
-	return func(c, _ []T) ([]T, error) { v, err := f(c[0], c[1], c[2]); return []T{v}, err }
-}
-
-func scalar5[T Float](f func(T, T, T, T, T) (T, error)) func([]T, []T) ([]T, error) {
-	return func(c, _ []T) ([]T, error) { v, err := f(c[0], c[1], c[2], c[3], c[4]); return []T{v}, err }
 }

@@ -12,12 +12,15 @@ func influenceReplays[T Float](t *testing.T) {
 		rows, errors int
 		f            func([]T, []T) ([]T, error)
 	}{
-		{"influence_reaction_a", 23, 5, scalar2(InfluenceReactionA[T])},
-		{"influence_reaction_b", 23, 5, scalar2(InfluenceReactionB[T])},
-		{"influence_shear", 72, 6, scalar3(InfluenceShear[T])},
-		{"influence_moment", 72, 6, scalar3(InfluenceMoment[T])},
-		{"influence_deflection", 14, 6, scalar5(InfluenceDeflection[T])},
-		{"influence_slope", 14, 6, scalar5(InfluenceSlope[T])},
+		{"influence_reaction_a", 23, 5, func(c, _ []T) ([]T, error) { v, e := InfluenceReactionA(c[0], c[1]); return []T{v}, e }},
+		{"influence_reaction_b", 23, 5, func(c, _ []T) ([]T, error) { v, e := InfluenceReactionB(c[0], c[1]); return []T{v}, e }},
+		{"influence_shear", 72, 6, func(c, _ []T) ([]T, error) { v, e := InfluenceShear(c[0], c[1], c[2]); return []T{v}, e }},
+		{"influence_moment", 72, 6, func(c, _ []T) ([]T, error) { v, e := InfluenceMoment(c[0], c[1], c[2]); return []T{v}, e }},
+		{"influence_deflection", 14, 6, func(c, _ []T) ([]T, error) {
+			v, e := InfluenceDeflection(c[0], c[1], c[2], c[3], c[4])
+			return []T{v}, e
+		}},
+		{"influence_slope", 14, 6, func(c, _ []T) ([]T, error) { v, e := InfluenceSlope(c[0], c[1], c[2], c[3], c[4]); return []T{v}, e }},
 	} {
 		path := "../tests/fixtures/" + fixtureFile[T]()
 		if tc.rows == 14 {
