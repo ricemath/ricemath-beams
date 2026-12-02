@@ -16,7 +16,6 @@ func fixtureFile[T Float]() string {
 	return "beams.tsv"
 }
 
-// fixtureSize accepts finite integer counts in [0,1e9], including negative zero.
 func fixtureSize[T Float](v T) int {
 	n := float64(v)
 	if n < 0 || n > 1e9 || math.Trunc(n) != n || !isFinite(v) {
@@ -25,7 +24,6 @@ func fixtureSize[T Float](v T) int {
 	return int(n)
 }
 
-// fixtureTrain decodes axle count, spacing count, axle loads, then spacings.
 func fixtureTrain[T Float](v []T) ([]T, []T) {
 	n, ns := fixtureSize(v[0]), fixtureSize(v[1])
 	if len(v) != 2+n+ns {

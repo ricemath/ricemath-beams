@@ -1,7 +1,6 @@
 package beams
 
-// InfluenceReactionA returns (span-loadX)/span, dimensionless upward force per force.
-// Errors: InvalidInput for span then load_x; NoValue for nonfinite output.
+// InfluenceReactionA returns (span-loadX)/span, dimensionless upward force per force. Errors: InvalidInput for span then load_x; NoValue for nonfinite output.
 func InfluenceReactionA[T Float](span, loadX T) (T, error) {
 	if err := checkPositive("span", span); err != nil {
 		return 0, err
@@ -12,8 +11,7 @@ func InfluenceReactionA[T Float](span, loadX T) (T, error) {
 	return value((span - loadX) / span)
 }
 
-// InfluenceReactionB returns loadX/span, dimensionless upward force per force.
-// Errors: InvalidInput for span then load_x; NoValue for nonfinite output.
+// InfluenceReactionB returns loadX/span, dimensionless upward force per force. Errors: InvalidInput for span then load_x; NoValue for nonfinite output.
 func InfluenceReactionB[T Float](span, loadX T) (T, error) {
 	if err := checkPositive("span", span); err != nil {
 		return 0, err
@@ -34,8 +32,7 @@ func checkInfluence[T Float](span, section, loadX T) error {
 	return checkPosition("load_x", loadX, span)
 }
 
-// InfluenceShear returns -loadX/span if loadX<=section, else (span-loadX)/span.
-// Units: force/force; section forces count. Errors: InvalidInput for span, section, load_x in order; NoValue.
+// InfluenceShear returns -loadX/span if loadX<=section, else (span-loadX)/span. Units: force/force; section forces count. Errors: InvalidInput for span, section, load_x in order; NoValue.
 func InfluenceShear[T Float](span, section, loadX T) (T, error) {
 	if err := checkInfluence(span, section, loadX); err != nil {
 		return 0, err
@@ -46,8 +43,7 @@ func InfluenceShear[T Float](span, section, loadX T) (T, error) {
 	return value((span - loadX) / span)
 }
 
-// InfluenceMoment returns loadX*((span-section)/span) if loadX<=section, else section*((span-loadX)/span).
-// Units: length (sagging moment/force). Errors: InvalidInput for span, section, load_x in order; NoValue.
+// InfluenceMoment returns loadX*((span-section)/span) if loadX<=section, else section*((span-loadX)/span). Units: length (sagging moment/force). Errors: InvalidInput for span, section, load_x in order; NoValue.
 func InfluenceMoment[T Float](span, section, loadX T) (T, error) {
 	if err := checkInfluence(span, section, loadX); err != nil {
 		return 0, err
@@ -55,8 +51,7 @@ func InfluenceMoment[T Float](span, section, loadX T) (T, error) {
 	return value(unitMoment(span, section, loadX))
 }
 
-// InfluenceDeflection returns ((span/e)*(span/i)*span)*(-a*x*(d*(b+x)+2*a*b)/6), using nearer-end ratios.
-// Units: upward length/force. Errors: InvalidInput for span, section, load_x, e, i in order; NoValue.
+// InfluenceDeflection returns ((span/e)*(span/i)*span)*(-a*x*(d*(b+x)+2*a*b)/6), using nearer-end ratios. Units: upward length/force. Errors: InvalidInput for span, section, load_x, e, i in order; NoValue.
 func InfluenceDeflection[T Float](span, section, loadX, e, i T) (T, error) {
 	a, b, x, d, err := influenceRatios(span, section, loadX, e, i)
 	if err != nil {
@@ -66,8 +61,7 @@ func InfluenceDeflection[T Float](span, section, loadX, e, i T) (T, error) {
 	return value(((span / e) * (span / i) * span) * shape)
 }
 
-// InfluenceSlope returns ((span/e)*(span/i))*(sign*a*(b*(1+a)-3*x*x)/6), using nearer-end ratios.
-// Sign is negative before loadX, positive otherwise; units: counterclockwise radians/force.
+// InfluenceSlope returns ((span/e)*(span/i))*(sign*a*(b*(1+a)-3*x*x)/6), using nearer-end ratios. Sign is negative before loadX, positive otherwise; units: counterclockwise radians/force.
 // Errors: InvalidInput for span, section, load_x, e, i in order; NoValue.
 func InfluenceSlope[T Float](span, section, loadX, e, i T) (T, error) {
 	a, b, x, _, err := influenceRatios(span, section, loadX, e, i)
