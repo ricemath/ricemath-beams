@@ -8,3 +8,4 @@ Generator now uses typed deterministic cases and direct exact.solve; malformed r
 Ruff passes for the generator. The existing virtual environment lacks SymPy; installing only approved oracle dependencies into /tmp for fixture generation.
 Approved dependencies installed, but uv selected Python 3.13 while available commands use 3.12 and 3.14. Installing matching Python 3.12 wheels; generation and focused tests follow.
 The generator is running with Python 3.12 and the pinned approved dependencies. Ruff and spec checks pass; waiting for independently verified data before Rust replay.
+Generation exposed unsupported mpf-to-Rational conversion and a shear jump at a right-end point force. Fixed conversion and isolated the jump; root refinement now uses bounded bisection.
