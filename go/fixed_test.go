@@ -2,6 +2,9 @@ package beams
 
 import (
 	"math"
+ "strings"
+
+ "github.com/ricemath/ricemath-beams-rust/go/internal/fixture"
 	"testing"
 )
 
@@ -23,22 +26,30 @@ func TestFixedPartialUniformReplay(t *testing.T) {
 	fixedPartialReplay[float64](t)
 	fixedPartialReplay[float32](t)
 }
+func fixedPartialResult[T Float](c,a []T,what string)([]T,error) {
+ b,err := NewFixedPartialUniform(c[0],c[1],c[2],c[3])
+ if err!=nil || what=="new" { return nil,err }
+ if what=="reactions" { r,err := b.Reactions(); return []T{r.ForceA,r.ForceB,r.MomentA,r.MomentB},err }
+ r,err := b.At(a[0],a[1],a[2]); return []T{r.Shear,r.Moment,r.Slope,r.Deflection},err
+}
 func fixedPartialReplay[T Float](t *testing.T) {
-	t.Helper()
-	for _, what := range []string{"new", "reactions", "at"} {
-		replay(t, "fixed_partial_uniform", what, func(c, a []T) ([]T, error) {
-			b, err := NewFixedPartialUniform(c[0], c[1], c[2], c[3])
-			if err != nil || what == "new" {
-				return nil, err
-			}
-			if what == "reactions" {
-				r, err := b.Reactions()
-				return []T{r.ForceA, r.ForceB, r.MomentA, r.MomentB}, err
-			}
-			r, err := b.At(a[0], a[1], a[2])
-			return []T{r.Shear, r.Moment, r.Slope, r.Deflection}, err
-		})
-	}
+ t.Helper()
+ file := "fixed_partial_uniform.tsv"; if is32[T]() { file="fixed_partial_uniform_f32.tsv" }
+ table,err := fixture.Read("../tests/data/"+file); if err!=nil { t.Fatal(err) }
+ counts:=[3]int{}
+ for _,r := range table.Rows {
+  c,a,_ := strings.Cut(r[3],";")
+  y,err := fixedPartialResult(toT[T](parseList(t,c)),toT[T](parseList(t,a)),r[1])
+  for j,what := range []string{"new","reactions","at"} { if r[1]==what { counts[j]++ } }
+  if tag,ok := strings.CutPrefix(r[4],"err:"); ok {
+   if err==nil || errTag(err)!=tag { t.Fatal(r,err) }; continue
+  }
+  o,scale := parseList(t,r[4]),parseList(t,r[5]); k,_,errK := fixture.Float(r[6])
+  if err!=nil || errK!=nil || len(y)!=len(o) { t.Fatal(r,err,errK) }
+  for j,v := range y { if !isFinite(v) || math.Abs(float64(v)-o[j])>k*float64(epsilon[T]())*scale[j] { t.Fatal(r,v) } }
+ }
+ if counts!=[3]int{5,8,11} { t.Fatal(counts) }
+ t.Logf("%s: new=%d reactions=%d at=%d",file,counts[0],counts[1],counts[2])
 }
 
 // Given fixed beams, when differentiated and doubled, then shear, scaling and fixed ends hold.
