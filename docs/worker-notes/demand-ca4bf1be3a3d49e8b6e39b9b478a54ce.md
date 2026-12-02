@@ -5,3 +5,4 @@ Keep changes within the four Go files plus this required worker note.
 Checked the six implementations and replay helper; reducing duplicate validation and test scaffolding to meet 400 lines.
 Reduced four Go files from 755 to 390 lines using existing validation/replay helpers and simpler delegation; initial focused race replays passed.
 Omitted property ports for budget: properties_f64, properties_f32, moment_derivative, p_derivatives, p_linearity, p_uniform_limits, plus extra both-overhang properties and limits.
+Final focused race tests passed; gate reached Go lint but staticcheck cache was read-only, so rerunning with writable temporary caches.
