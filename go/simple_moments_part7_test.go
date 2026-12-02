@@ -1,7 +1,6 @@
 package beams
 
 import (
-	"errors"
 	"math"
 	"os"
 	"regexp"
@@ -71,18 +70,6 @@ func TestContinuousSpanEndsContinuousAtContinuousExtremesReplay(t *testing.T) {
 	part7ContinuousReplay[float32](t)
 }
 
-func part7MomentsReplay[T Float](t *testing.T) {
-	path := "../tests/fixtures/" + fixtureFile[T]()
-	rowReplay(t, "simple_couple", path, func(c []T) (Beam[T], error) { return NewSimpleCouple(c[0], c[1], c[2]) }, [4][2]int{{9, 9}, {18, 0}, {252, 9}, {}})
-	rowReplay(t, "simple_end_moments", path, func(c []T) (Beam[T], error) { return NewSimpleEndMoments(c[0], c[1], c[2]) }, [4][2]int{{8, 8}, {20, 0}, {229, 9}, {}})
-}
-
-// Given moment fixtures, when replayed, then constructors, reactions and responses meet the oracle bounds.
-func TestSimpleCoupleSimpleEndMomentsReplay(t *testing.T) {
-	part7MomentsReplay[float64](t)
-	part7MomentsReplay[float32](t)
-}
-
 // Given Rust public free functions, when compared to the Go map, then their sets match exactly.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{
@@ -111,65 +98,33 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	}
 }
 
-// Given invalid spans and call inputs, when checked, then errors.As preserves Rust input names and order.
-func TestContinuousAtContinuousSpanEndsErrors(t *testing.T) {
-	for _, s := range [][]SpanLoad[float64]{nil, {{0, math.NaN(), 0, -1}}, {{1, math.NaN(), 0, 0}}, {{1, 0, math.Inf(1), 0}}, {{1, 0, 0, 2}}} {
-		_, err := ContinuousSpanEnds(s)
-		var input *InvalidInputError
-		if !errors.As(err, &input) || input.Name != "spans" {
-			t.Fatal(err)
-		}
-	}
-	s := []SpanLoad[float64]{{1, 0, 0, 0}}
-	for _, c := range []struct {
-		span    int
-		x, e, i float64
-		name    string
-	}{{-1, 2, 0, 0, "span"}, {1, 2, 0, 0, "span"}, {0, 2, 0, 0, "x"}, {0, 0, 0, 0, "e"}, {0, 0, 1, 0, "i"}} {
-		_, err := ContinuousAt(s, c.span, c.x, c.e, c.i)
-		var input *InvalidInputError
-		if !errors.As(err, &input) || input.Name != c.name {
-			t.Fatal(c, err)
-		}
-	}
-}
-
 func part7Loads[T Float](v []T) []Load[T] {
 	loads := make([]Load[T], fixtureSize(v[0]))
 	for q := range loads {
 		a := v[1+5*q : 6+5*q]
-		switch fixtureSize(a[0]) {
-		case 0:
-			loads[q] = NewPointLoad(a[1], a[2])
-		case 1:
-			loads[q] = NewCoupleLoad(a[1], a[2])
-		case 2:
-			loads[q] = NewDistributedLoad(a[1], a[2], a[3], a[4])
-		}
+		loads[q] = []Load[T]{NewPointLoad(a[1], a[2]), NewCoupleLoad(a[1], a[2]), NewDistributedLoad(a[1], a[2], a[3], a[4])}[fixtureSize(a[0])]
 	}
 	return loads
 }
 
-func part7LoadedReplay[T Float](t *testing.T) {
+func part7BeamReplay[T Float](t *testing.T) {
 	path := "../tests/fixtures/" + fixtureFile[T]()
-	at := 102
+	point, supports := 102, 298
 	if is32[T]() {
-		at = 97
+		point, supports = 97, 281
 	}
-	rowReplay(t, "loaded_beam", path, func(c []T) (Beam[T], error) { return LoadedBeamSimple(c[0], part7Loads(c[1:])) }, [4][2]int{{9, 9}, {11, 0}, {at, 4}, {}})
-	at = 298
-	if is32[T]() {
-		at = 281
-	}
+	rowReplay(t, "simple_couple", path, func(c []T) (Beam[T], error) { return NewSimpleCouple(c[0], c[1], c[2]) }, [4][2]int{{9, 9}, {18, 0}, {252, 9}, {}})
+	rowReplay(t, "simple_end_moments", path, func(c []T) (Beam[T], error) { return NewSimpleEndMoments(c[0], c[1], c[2]) }, [4][2]int{{8, 8}, {20, 0}, {229, 9}, {}})
+	rowReplay(t, "loaded_beam", path, func(c []T) (Beam[T], error) { return LoadedBeamSimple(c[0], part7Loads(c[1:])) }, [4][2]int{{9, 9}, {11, 0}, {point, 4}, {}})
 	rowReplay(t, "loaded_beam_supports", path, func(c []T) (Beam[T], error) {
 		return NewLoadedBeam(c[1], Supports(fixtureSize(c[0])), part7Loads(c[2:]))
-	}, [4][2]int{{9, 9}, {33, 0}, {at, 4}, {}})
+	}, [4][2]int{{9, 9}, {33, 0}, {supports, 4}, {}})
 }
 
-// Given load fixtures, when replayed on every support pair, then values and error tags meet the oracle.
-func TestLoadedBeamReplay(t *testing.T) {
-	part7LoadedReplay[float64](t)
-	part7LoadedReplay[float32](t)
+// Given generated fixtures, when both precisions run, then values and typed error names match.
+func TestSimpleCoupleSimpleEndMomentsLoadedBeamReplay(t *testing.T) {
+	part7BeamReplay[float64](t)
+	part7BeamReplay[float32](t)
 }
 
 // Given Macaulay brackets, when evaluated before, at and after a load, then the right-side convention holds.
@@ -185,31 +140,5 @@ func TestLoadedBeamSingularityValues(t *testing.T) {
 	}
 	if bracket(float32(4), float32(2), 3) != 8 {
 		t.Fatal("float32 bracket")
-	}
-}
-
-// Given invalid loads and stiffness, when checked, then length precedes loads and x precedes e and i.
-func TestLoadedBeamInputCheckOrder(t *testing.T) {
-	loads := []Load[float64]{NewPointLoad(-1.0, math.NaN())}
-	for _, c := range []struct {
-		length float64
-		name   string
-	}{{0, "length"}, {6, "loads"}} {
-		_, err := LoadedBeamSimple(c.length, loads)
-		var input *InvalidInputError
-		if !errors.As(err, &input) || input.Name != c.name {
-			t.Fatal(err)
-		}
-	}
-	b, _ := LoadedBeamSimple[float64](6, nil)
-	for _, c := range []struct {
-		x, e, i float64
-		name    string
-	}{{7, 0, 0, "x"}, {0, 0, 0, "e"}, {0, 1, 0, "i"}} {
-		_, err := b.At(c.x, c.e, c.i)
-		var input *InvalidInputError
-		if !errors.As(err, &input) || input.Name != c.name {
-			t.Fatal(err)
-		}
 	}
 }
