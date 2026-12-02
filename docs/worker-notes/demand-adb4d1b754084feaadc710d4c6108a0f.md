@@ -13,3 +13,4 @@ Fixed lint by using a switch for the partial-load regions; removed optional vali
 Go lint fixes are complete. Gate has passed Rust tests, doctests, fixture integrity and validation-report checks; no fixtures or shared files changed.
 Full gate passed Rust/no_std, C and WebAssembly checks, then staticcheck failed because its default cache is read-only. Rerunning with writable temporary caches.
 Final focused race run passes all ten row tests; Go lint reports zero issues. Only the six assigned Go files and required worker notes differ from the dependency head.
+Final review preserves operation order, validation order and all named Rust property tests. No property-test ports were omitted; fixed-partial extremes remain for the search-port row.
