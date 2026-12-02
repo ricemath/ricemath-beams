@@ -43,7 +43,7 @@ rules I1 to I7, rows).
    `src/singularity.rs`, `src/simple.rs`, `tests/common/`, `tools/`, `README.md`, `PLAN.md` or `Cargo.toml`.
 2. The stub module doc gives the signatures to write. Keep them exactly.
 3. When an item exists, set `status: implemented` in its spec. `tools/check_specs.py` checks this.
-4. A row adds at most 400 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no new
+4. A row adds at most 800 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no new
    `allow` of a lint, no `todo!()`, no `unimplemented!()`. Exception: the crates `capi/` (the C library) and `wasm/` (the WebAssembly module) use `unsafe` only at the C boundary or the WebAssembly boundary, each time with a `// SAFETY:` comment.
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`, `examples/`). A new file in the
    repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
