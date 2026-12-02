@@ -1,6 +1,6 @@
 # gen_influence_deflection.py version 1; date 2026-12-01; mpmath precision 80 digits
 # Python 3.14.4; mpmath 1.3.0; sympy 1.14.0; numpy 2.5.5
-# O=S exact integration; f32 inputs rounded first; scale=|O|+sum |v| min(|dO/dv|).
+# O=S; f32 inputs rounded; scale=|O|+sum |v| min(|dO/dv| +/-); bound=k eps scale.
 # k is a power of two >= 16 and >= 4 times worst numpy error / (eps scale).
 function	what	case	args	o	scale	k
 influence_deflection	value	1	1.0,0.0,0.5,1.0,1.0;-	0.0	0.0	16
@@ -11,10 +11,10 @@ influence_deflection	value	5	1.0,0.5,0.5,1.0,1.0;-	-0.020833333333333332	0.125	1
 influence_deflection	value	6	3.700000047683716,3.7000000840947678e-09,2.5899999141693115,210000.0,85000000.0;-	-1.2911550758224577e-22	1.2580484331277093e-21	16
 influence_deflection	value	7	12.0,3.5999999046325684,12.0,210000003072.0,3.199999991920777e-05;-	0.0	2.339999921949772e-05	16
 influence_deflection	value	8	10000000000.0,3000000000.0,7000000000.0,999999986991104.0,999999986991104.0;-	-0.012300000320018848	0.1186000030857102	16
-influence_deflection	value	9	nan,2.0,2.0,1.0,1.0;-	err:InvalidInput:span	-	-
-influence_deflection	value	10	4.0,nan,2.0,1.0,1.0;-	err:InvalidInput:section	-	-
-influence_deflection	value	11	4.0,2.0,nan,1.0,1.0;-	err:InvalidInput:load_x	-	-
-influence_deflection	value	12	4.0,2.0,2.0,nan,1.0;-	err:InvalidInput:e	-	-
+influence_deflection	value	9	0.0,2.0,2.0,1.0,1.0;-	err:InvalidInput:span	-	-
+influence_deflection	value	10	4.0,5.0,2.0,1.0,1.0;-	err:InvalidInput:section	-	-
+influence_deflection	value	11	4.0,2.0,inf,1.0,1.0;-	err:InvalidInput:load_x	-	-
+influence_deflection	value	12	4.0,2.0,2.0,-1.0,1.0;-	err:InvalidInput:e	-	-
 influence_deflection	value	13	4.0,2.0,2.0,1.0,nan;-	err:InvalidInput:i	-	-
 influence_deflection	value	14	1e+30,5e+29,5e+29,1.0,1.0;-	err:NoValue	-	-
 influence_slope	value	1	1.0,0.0,0.5,1.0,1.0;-	-0.0625	0.3541666666666667	16
@@ -25,9 +25,9 @@ influence_slope	value	5	1.0,0.5,0.5,1.0,1.0;-	0.0	0.25	16
 influence_slope	value	6	3.700000047683716,3.7000000840947678e-09,2.5899999141693115,210000.0,85000000.0;-	-3.4896082337207524e-14	3.051169999693838e-13	16
 influence_slope	value	7	12.0,3.5999999046325684,12.0,210000003072.0,3.199999991920777e-05;-	0.0	5.214285753352359e-06	16
 influence_slope	value	8	10000000000.0,3000000000.0,7000000000.0,999999986991104.0,999999986991104.0;-	-3.200000083256936e-12	3.2133334169371733e-11	16
-influence_slope	value	9	nan,2.0,2.0,1.0,1.0;-	err:InvalidInput:span	-	-
-influence_slope	value	10	4.0,nan,2.0,1.0,1.0;-	err:InvalidInput:section	-	-
-influence_slope	value	11	4.0,2.0,nan,1.0,1.0;-	err:InvalidInput:load_x	-	-
-influence_slope	value	12	4.0,2.0,2.0,nan,1.0;-	err:InvalidInput:e	-	-
+influence_slope	value	9	0.0,2.0,2.0,1.0,1.0;-	err:InvalidInput:span	-	-
+influence_slope	value	10	4.0,5.0,2.0,1.0,1.0;-	err:InvalidInput:section	-	-
+influence_slope	value	11	4.0,2.0,inf,1.0,1.0;-	err:InvalidInput:load_x	-	-
+influence_slope	value	12	4.0,2.0,2.0,-1.0,1.0;-	err:InvalidInput:e	-	-
 influence_slope	value	13	4.0,2.0,2.0,1.0,nan;-	err:InvalidInput:i	-	-
 influence_slope	value	14	1e+30,5e+29,5e+29,1.0,1.0;-	err:NoValue	-	-
