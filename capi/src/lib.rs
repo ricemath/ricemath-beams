@@ -875,7 +875,9 @@ mod tests {
         same(&text(rm_beams_error_kind_name(kind)), &name.to_owned()); same( &text(rm_beams_error_kind_name(kind + 256)), &name.to_owned(), ); }
         same(&text(rm_beams_error_kind_name(99)), &"unknown".to_owned()); }
         // Given a panic, when caught at the boundary, then its code has no position and output survives.
-        panic_code { let beam = 1; let mut out = 42;
+        panic_code { let beam = 1; let mut out = 42; let mut d = dirty_detail();
+        ffi!(5, finish(invoke(&raw const beam, &raw mut out, &["beam", "out"], |_| panic!("boundary test")), &raw mut d));
+        detail_is(&d, 5, "", "the library had an internal error", None); same(&out, &42);
         ffi!(5, finish(invoke(&raw const beam, &raw mut out, &["beam", "out"], |_| panic!("boundary test")), ptr::null_mut())); same(&out, &42); }
         // Given every beam kind, when called in both precisions, then the core bits are preserved.
         all_core_bits { macro_rules! precision { ($t:ty, $r:ident, $a:ident, $e:ident) => { check!($t, $r, $a, $e;
