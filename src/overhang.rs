@@ -1,4 +1,4 @@
-//! A span supported at zero and `span`, with a free end at `span + overhang`.
+//! Simply supported spans with a free overhang at one or both ends.
 
 use crate::float::Float;
 use crate::input::{Error, check_at, check_finite, check_positive, check_stiffness};
@@ -223,5 +223,105 @@ impl<T: Float> Beam<T> for OverhangUniform<T> {
             )
         };
         Factors::from_force(self.w * l, l, e, i).response(v, m, t, d)
+    }
+}
+
+/// A uniformly loaded beam with a free overhang beyond each simple support.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OverhangBothUniform<T> {
+    left: T,
+    span: T,
+    right: T,
+    w: T,
+}
+
+impl<T: Float> OverhangBothUniform<T> {
+    /// Construct a beam with supports at `left` and `left + span`.
+    ///
+    /// # Usage
+    /// `left` and `right` are overhang lengths, including zero; `w` is downward positive.
+    /// # Errors
+    /// Returns [`Error::InvalidInput`] for the first invalid argument: nonfinite or
+    /// negative `left`, nonpositive or nonfinite `span`, nonfinite or negative `right`,
+    /// then nonfinite `w`.
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, overhang::OverhangBothUniform};
+    /// let b = OverhangBothUniform::new(2.0_f64, 6.0, 1.0, 3.0)?;
+    /// assert_eq!(b.length(), 9.0);
+    /// # Ok::<(), ricemath_beams::Error>(())
+    /// ```
+    /// # See also
+    /// [`OverhangUniform`] for a right overhang; [`crate::search_extremes`] for extrema.
+    pub fn new(left: T, span: T, right: T, w: T) -> Result<Self, Error> {
+        crate::input::check_non_negative("left", left)?;
+        check_positive("span", span)?;
+        crate::input::check_non_negative("right", right)?;
+        check_finite("w", w)?;
+        Ok(Self {
+            left,
+            span,
+            right,
+            w,
+        })
+    }
+}
+
+impl<T: Float> Beam<T> for OverhangBothUniform<T> {
+    fn length(&self) -> T {
+        self.left + self.span + self.right
+    }
+
+    fn reactions(&self) -> Result<Reactions<T>, Error> {
+        let total = self.w * self.length();
+        let a = total * ((self.span + (self.left - self.right)) / self.span / T::from_f64(2.0));
+        Reactions {
+            force_a: a,
+            force_b: total - a,
+            moment_a: T::ZERO,
+            moment_b: T::ZERO,
+        }
+        .checked()
+    }
+
+    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+        check_at(x, self.length(), e, i)?;
+        let (a, b) = (self.left / self.span, self.right / self.span);
+        let (a2, b2) = (a * a, b * b);
+        let (two, three, four) = (T::from_f64(2.0), T::from_f64(3.0), T::from_f64(4.0));
+        let (six, c24) = (T::from_f64(6.0), T::from_f64(24.0));
+        let end = self.left + self.span;
+        let (v, m, t, d) = if x < self.left {
+            let (z, q) = ((self.left - x) / self.span, x / self.span);
+            let ta = (-T::ONE + four * a2 + two * b2) / c24;
+            (
+                -q,
+                -q * q / two,
+                ta + z * (a2 + a * q + q * q) / six,
+                -z * ta - z * z * (three * a2 + two * a * q + q * q) / c24,
+            )
+        } else if x < end || (self.right == T::ZERO && x == self.length()) {
+            let (u, r) = ((x - self.left) / self.span, (end - x) / self.span);
+            let q = u * r;
+            (
+                (r - u + (a - b) * (a + b)) / two,
+                (q - a2 * r - b2 * u) / two,
+                (-(r - u) * (T::ONE + two * q)
+                    + two * a2 * (three * r * r - T::ONE)
+                    + two * b2 * (T::ONE - three * u * u))
+                    / c24,
+                -q * (T::ONE + q - two * a2 * (T::ONE + r) - two * b2 * (T::ONE + u)) / c24,
+            )
+        } else {
+            let (z, q) = ((x - end) / self.span, (self.right - (x - end)) / self.span);
+            let tb = (T::ONE - two * a2 - four * b2) / c24;
+            (
+                q,
+                -q * q / two,
+                tb - z * (b2 + b * q + q * q) / six,
+                z * tb - z * z * (three * b2 + two * b * q + q * q) / c24,
+            )
+        };
+        Factors::from_force(self.w * self.span, self.span, e, i).response(v, m, t, d)
     }
 }
