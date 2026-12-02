@@ -114,12 +114,12 @@ func replay[T Float](t *testing.T, function, what string, f func(ctor, call []T)
 type beamReports struct{ new, reactions, at, extremes replayReport }
 
 // replayBeam replays new, reactions, at and extremes rows of a closed-form beam type.
-func replayBeam[T Float, B ClosedFormExtremes[T]](t *testing.T, function string, make func(c []T) (B, error)) beamReports {
+func replayBeam[T Float, B ClosedFormExtremes[T]](t *testing.T, function string, build func(c []T) (B, error)) beamReports {
 	t.Helper()
 	var r beamReports
-	r.new = replay(t, function, "new", func(c, _ []T) ([]T, error) { _, err := make(c); return nil, err })
+	r.new = replay(t, function, "new", func(c, _ []T) ([]T, error) { _, err := build(c); return nil, err })
 	r.reactions = replay(t, function, "reactions", func(c, _ []T) ([]T, error) {
-		b, err := make(c)
+		b, err := build(c)
 		if err != nil {
 			return nil, err
 		}
@@ -127,7 +127,7 @@ func replayBeam[T Float, B ClosedFormExtremes[T]](t *testing.T, function string,
 		return []T{x.ForceA, x.ForceB, x.MomentA, x.MomentB}, err
 	})
 	r.at = replay(t, function, "at", func(c, a []T) ([]T, error) {
-		b, err := make(c)
+		b, err := build(c)
 		if err != nil {
 			return nil, err
 		}
@@ -135,7 +135,7 @@ func replayBeam[T Float, B ClosedFormExtremes[T]](t *testing.T, function string,
 		return []T{x.Shear, x.Moment, x.Slope, x.Deflection}, err
 	})
 	r.extremes = replay(t, function, "extremes", func(c, a []T) ([]T, error) {
-		b, err := make(c)
+		b, err := build(c)
 		if err != nil {
 			return nil, err
 		}
@@ -210,7 +210,7 @@ func TestBeamChecks(t *testing.T) {
 			t.Errorf("got %v, want %q", tc.err, tc.want)
 		}
 	}
-	if sqrt(4.0) != 2 || sqrt(float32(9)) != 3 || math.Signbit(abs(-0.0*1)) || abs(float32(-2.5)) != 2.5 {
+	if sqrt(4.0) != 2 || sqrt(float32(9)) != 3 || math.Signbit(abs(math.Copysign(0, -1))) || abs(float32(-2.5)) != 2.5 {
 		t.Fatal("abs or sqrt")
 	}
 	if !is32[float32]() || is32[float64]() || epsilon[float32]() != 0x1p-23 || epsilon[float64]() != 0x1p-52 {
