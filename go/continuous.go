@@ -83,6 +83,7 @@ func (b spanBeam[T]) Reactions() (Reactions[T], error) {
 	}
 	return r, err
 }
+
 func (b spanBeam[T]) At(x, e, i T) (Response[T], error) {
 	r, err := b[0].At(x, e, i)
 	for _, part := range b[1:] {
