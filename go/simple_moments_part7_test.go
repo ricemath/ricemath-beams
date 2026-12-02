@@ -18,53 +18,46 @@ func part7Spans[T Float](c []T) ([]SpanLoad[T], []T) {
 }
 
 func part7ContinuousReplay[T Float](t *testing.T) {
-	path := "../tests/fixtures/" + fixtureFile[T]()
-	for _, name := range []string{"continuous_span_ends", "continuous_at"} {
-		r := replayFile(t, path, name, "value", func(c, _ []T) ([]T, error) {
-			s, a := part7Spans(c)
-			if name == "continuous_at" {
-				r, err := ContinuousAt(s, fixtureSize(a[0]), a[1], a[2], a[3])
-				return []T{r.Shear, r.Moment, r.Slope, r.Deflection}, err
-			}
-			ends, err := ContinuousSpanEnds(s)
+	fixture, extremes := "../tests/fixtures/"+fixtureFile[T](), "../tests/data/continuous_extremes"+strings.TrimPrefix(fixtureFile[T](), "beams")
+	for _, tc := range []struct {
+		name, what, path string
+		rows, errors     int
+	}{
+		{"continuous_span_ends", "value", fixture, 12, 4},
+		{"continuous_at", "value", fixture, 115, 5},
+		{"continuous_extremes", "uniform", extremes, 26, 0},
+		{"continuous_extremes", "point", extremes, 23, 0},
+		{"continuous_extremes", "uplift", extremes, 25, 0},
+		{"continuous_extremes", "error", extremes, 6, 6},
+	} {
+		r := replayFile(t, tc.path, tc.name, tc.what, func(c, a []T) ([]T, error) {
+			s, tail := part7Spans(c)
 			var out []T
-			for _, r := range ends {
-				out = append(out, r.MomentLeft, r.MomentRight, r.ShearLeft, r.ShearRight)
+			switch tc.name {
+			case "continuous_at":
+				r, err := ContinuousAt(s, fixtureSize(tail[0]), tail[1], tail[2], tail[3])
+				return []T{r.Shear, r.Moment, r.Slope, r.Deflection}, err
+			case "continuous_span_ends":
+				r, err := ContinuousSpanEnds(s)
+				for _, x := range r {
+					out = append(out, x.MomentLeft, x.MomentRight, x.ShearLeft, x.ShearRight)
+				}
+				return out, err
+			default:
+				r, err := ContinuousExtremes(s, a[0], a[1])
+				for _, x := range r {
+					out = append(out, x.Moment.Value, x.Moment.X, x.Deflection.Value, x.Deflection.X)
+				}
+				return out, err
 			}
-			return out, err
 		})
-		want, errs := 12, 4
-		if name == "continuous_at" {
-			want, errs = 115, 5
+		if r.rows != tc.rows || r.errors != tc.errors {
+			t.Fatal(tc.name, tc.what, r)
 		}
-		if r.rows != want || r.errors != errs {
-			t.Fatal(name, r)
-		}
-	}
-	suffix := ".tsv"
-	if is32[T]() {
-		suffix = "_f32.tsv"
-	}
-	rows, errs := 0, 0
-	for _, what := range []string{"uniform", "point", "uplift", "error"} {
-		r := replayFile(t, "../tests/data/continuous_extremes"+suffix, "continuous_extremes", what, func(c, a []T) ([]T, error) {
-			s, _ := part7Spans(c)
-			r, err := ContinuousExtremes(s, a[0], a[1])
-			out := make([]T, 0, 4*len(r))
-			for _, x := range r {
-				out = append(out, x.Moment.Value, x.Moment.X, x.Deflection.Value, x.Deflection.X)
-			}
-			return out, err
-		})
-		rows += r.rows
-		errs += r.errors
-	}
-	if rows != 80 || errs != 6 {
-		t.Fatal(rows, errs)
 	}
 }
 
-// Given generated fixtures, when all continuous APIs run, then values and error names match in both precisions.
+// Given generated fixtures, when both precisions run, then all 127 continuous and 80 extremes rows match, including errors.As input names.
 func TestContinuousSpanEndsContinuousAtContinuousExtremesReplay(t *testing.T) {
 	part7ContinuousReplay[float64](t)
 	part7ContinuousReplay[float32](t)
@@ -129,16 +122,9 @@ func TestSimpleCoupleSimpleEndMomentsLoadedBeamReplay(t *testing.T) {
 
 // Given Macaulay brackets, when evaluated before, at and after a load, then the right-side convention holds.
 func TestLoadedBeamSingularityValues(t *testing.T) {
-	for _, c := range []struct {
-		x, a float64
-		n    uint32
-		want float64
-	}{{1, 2, 0, 0}, {1, 2, 3, 0}, {2, 2, 0, 1}, {2, 2, 1, 0}, {3.5, 2, 0, 1}, {3.5, 2, 1, 1.5}, {math.NaN(), 2, 2, 0}} {
-		if got := bracket(c.x, c.a, c.n); got != c.want {
-			t.Fatal(c, got)
+	for _, c := range [][3]float64{{1, 0, 0}, {1, 3, 0}, {2, 0, 1}, {2, 1, 0}, {3.5, 0, 1}, {3.5, 1, 1.5}, {math.NaN(), 2, 0}, {4, 3, 8}} {
+		if bracket(c[0], 2, uint32(c[1])) != c[2] || bracket(float32(c[0]), 2, uint32(c[1])) != float32(c[2]) {
+			t.Fatal(c)
 		}
-	}
-	if bracket(float32(4), float32(2), 3) != 8 {
-		t.Fatal("float32 bracket")
 	}
 }

@@ -18,20 +18,18 @@ func ContinuousSpanEnds[T Float](spans []SpanLoad[T]) ([]SpanEnds[T], error) {
 		return nil, err
 	}
 	n := len(spans)
-	tl, tr, ms := make([]T, n), make([]T, n), make([]T, n+1)
+	tl, tr, ms, diag, rhs := make([]T, n), make([]T, n), make([]T, n+1), make([]T, n), make([]T, n)
 	for q, s := range spans {
 		l, w, p, a := s.Length, s.W, s.P, s.A
 		b := l - a
 		u := w * l * l * l / 4
 		tl[q] = u + T(p*a*b*(l+b)/l)
 		tr[q] = u + T(p*a*b*(l+a)/l)
+		if q > 0 {
+			diag[q-1], rhs[q-1] = 2*(spans[q-1].Length+l), -(tr[q-1] + tl[q])
+		}
 	}
 	if n > 1 {
-		diag, rhs := make([]T, n), make([]T, n)
-		for q := 1; q < n; q++ {
-			diag[q-1] = 2 * (spans[q-1].Length + spans[q].Length)
-			rhs[q-1] = -(tr[q-1] + tl[q])
-		}
 		for q := 1; q < n-1; q++ {
 			f := spans[q].Length / diag[q-1]
 			diag[q] -= T(f * spans[q].Length)
@@ -64,30 +62,18 @@ func newSpanBeam[T Float](s SpanLoad[T], end SpanEnds[T]) spanBeam[T] {
 }
 func (b spanBeam[T]) Length() T { return b[0].Length() }
 func (b spanBeam[T]) Reactions() (Reactions[T], error) {
-	r, err := b[0].Reactions()
-	for _, part := range b[1:] {
-		if err != nil {
-			return Reactions[T]{}, err
-		}
-		p, next := part.Reactions()
-		r = Reactions[T]{r.ForceA + p.ForceA, r.ForceB + p.ForceB, r.MomentA + p.MomentA, r.MomentB + p.MomentB}
-		err = next
-	}
-	return r, err
+	u, ue := b[0].Reactions()
+	p, pe := b[1].Reactions()
+	m, me := b[2].Reactions()
+	return checkedBeam(Reactions[T]{u.ForceA + p.ForceA + m.ForceA, u.ForceB + p.ForceB + m.ForceB, u.MomentA + p.MomentA + m.MomentA, u.MomentB + p.MomentB + m.MomentB}, ue, pe, me)
 }
 
 func (b spanBeam[T]) At(x, e, i T) (Response[T], error) {
-	r, err := b[0].At(x, e, i)
-	for _, part := range b[1:] {
-		if err != nil {
-			return Response[T]{}, err
-		}
-		p, next := part.At(x, e, i)
-		r = Response[T]{r.Shear + p.Shear, r.Moment + p.Moment, r.Slope + p.Slope, r.Deflection + p.Deflection}
-		err = next
-	}
-	v, overflow := r.checked()
-	return checkedBeam(v, err, overflow)
+	u, ue := b[0].At(x, e, i)
+	p, pe := b[1].At(x, e, i)
+	m, me := b[2].At(x, e, i)
+	r, err := (Response[T]{u.Shear + p.Shear + m.Shear, u.Moment + p.Moment + m.Moment, u.Slope + p.Slope + m.Slope, u.Deflection + p.Deflection + m.Deflection}).checked()
+	return checkedBeam(r, ue, pe, me, err)
 }
 
 // ContinuousAt adds uniform, point and end-moment solutions of EI*y"=M. x is local to span. Units: e force/length², i length⁴; response force, moment, radians, length. Errors: InvalidInputError for spans, span, x, e, i in order; NoValueError for overflow.
