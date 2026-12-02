@@ -728,6 +728,74 @@ mod tests {
         same(&[RM_BEAMS_DETAIL_EXPECTED, RM_BEAMS_DETAIL_FOUND, RM_BEAMS_DETAIL_INDEX,
         RM_BEAMS_DETAIL_EXPECTED_VALUE, RM_BEAMS_DETAIL_FOUND_VALUE], &[1, 2, 4, 8, 16]); }
     }
+    // Given boundary-sized texts, when fault_of copies them, then UTF-8 and zero tails survive.
+    #[test]
+    fn detail_text_boundaries() {
+        for field in ["abcdefghijklmnopqrstuvwxyzabcde", "abcdefghijklmnopqrstuvwxyzabcdef",
+            "abcdefghijklmnopqrstuvwxyzabcdefghijklmn"] {
+            let e = Error::InvalidInput { name: field, reason: "" };
+            let d = fault_of(&e, &[]).detail();
+            detail_is(&d, 1, &field[..31], "", None);
+            same(&text(d.field.as_ptr()).len(), &31);
+        }
+        let reason = concat!("abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyz",
+            "abcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuvwxyzabcdefghijklmnopqrstuv", "é");
+        same(&reason.len(), &128);
+        let e = Error::InvalidInput { name: "x", reason };
+        let d = fault_of(&e, &["x"]).detail();
+        detail_is(&d, 257, "x", &reason[..126], None);
+        same(&text(d.reason.as_ptr()).len(), &126);
+    }
+    // Given a panic in invoke, when finish handles it, then detail reports the internal error.
+    #[test]
+    fn panic_detail() {
+        let beam = 0;
+        let mut out = 17;
+        let mut d = dirty_detail();
+        // SAFETY: beam and out are live, aligned, separate records.
+        let result = unsafe { invoke(&raw const beam, &raw mut out, &["beam", "out"],
+            |_| -> Result<i32, BoundaryError> { panic!("test panic") }) };
+        status_is(5, finish(result, &raw mut d));
+        detail_is(&d, 5, "", "the library had an internal error", None);
+        same(&out, &17);
+    }
+    // Given four concurrent failures, when calls repeat, then each caller retains its own detail.
+    #[test]
+    fn four_thread_details() {
+        std::thread::scope(|scope| {
+            for worker in 0..4 {
+                scope.spawn(move || {
+                    let beam = RmBeamsBeam::<f64> { kind: if worker == 0 { 99 } else { 0 },
+                        args: [4.0, 1.0, 3.0, 0.0] };
+                    let axles = [8.0, 32.0, 32.0];
+                    let spacings = [14.0];
+                    let mut out = RmBeamsResponse::default();
+                    let mut moving = RmBeamsMovingMoment::default();
+                    let mut d = dirty_detail();
+                    for _ in 0..20 {
+                        match worker {
+                            0 | 1 => {
+                                ffi!(if worker == 0 { 257 } else { 513 }, rm_beams_at(
+                                    &raw const beam, -1.0, 2.0, 3.0, &raw mut out, &raw mut d));
+                                if worker == 0 { detail_is(&d, 257, "kind", "is not a beam kind (0 to 16)", None); }
+                                else { detail_is(&d, 513, "x", "must be finite and inside the beam", None); }
+                            }
+                            2 => {
+                                ffi!(1026, rm_beams_moving_max_moment(10.0, axles.as_ptr(), 3,
+                                    spacings.as_ptr(), 1, &raw mut moving, &raw mut d));
+                                detail_is(&d, 1026, "spacings", "", Some((2, 1)));
+                            }
+                            _ => {
+                                ffi!(260, rm_beams_at(ptr::null(), 1.0, 2.0, 3.0, &raw mut out, &raw mut d));
+                                detail_is(&d, 260, "beam", "the pointer is null", None);
+                            }
+                        }
+                        std::thread::yield_now();
+                    }
+                });
+            }
+        });
+    }
     macro_rules! check {
         ($t:ty, $r:ident, $at:ident, $ext:ident; $($kind:literal => $b:expr, $ex:expr);* $(;)?) => {{
             $(let b = $b.unwrap();
