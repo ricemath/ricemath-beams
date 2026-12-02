@@ -5,6 +5,7 @@ import importlib.util
 import math
 import platform
 import sys
+from functools import partial
 from pathlib import Path
 from types import ModuleType
 from typing import Any
@@ -28,6 +29,8 @@ def load(name: str) -> ModuleType:
 
 exact = load("exact")
 fm = load("formulas")
+gen = load("gen_fixtures")
+NAME = "fixed_partial_uniform"
 
 
 def right(v: list[Any], side: str) -> tuple[Any, ...]:
@@ -66,26 +69,9 @@ def form(v: list[Any], what: str) -> tuple[Any, ...]:
     return tuple( t * factor for t, factor in zip(y, fm.fac_force(f, span, e, i), strict=True) )
 
 
-def values(v: list[float], what: str) -> tuple[list[Any], list[Any]]:
-    """Compute route O and B11 one-sided condition scales."""
-    args = [mp.mpf(x) for x in v]
-    o = list(form(args, what))
-    scale = [abs(x) for x in o]
-    for j, x in enumerate(args):
-        if x == 0:
-            continue
-        h = abs(x) * mp.mpf("1e-30")
-        ds = []
-        for sign in (-1, 1):
-            shifted = form([*args[:j], x + sign * h, *args[j + 1 :]], what)
-            ds.append([(y - z) / (sign * h) for y, z in zip(shifted, o, strict=True)])
-        scale = [ s + abs(x) * min(abs(a), abs(b)) for s, a, b in zip(scale, *ds, strict=True) ]
-    return o, scale
-
-
 def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
     """Cross-check O/S and derive k from the numpy mirror in each precision."""
-    rows = []
+    rows = gen.Rows("f64" if dtype is np.float64 else "f32")
     configs = [ (span, span / 4, 3 * span / 4, (-1) ** j * 3) for j, span in enumerate(fm.SPANS) ]
     configs += [(1e6, 0, 1e6, 2), (1e-3, 0, 5e-4, 1), (8, 7, 8, 0), (8, 2, 2.0001, 3)]
     for j, ctor in enumerate(configs):
@@ -95,17 +81,11 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
         x = [0, c[1], c[2], c[0], c[0] / 2][j % 5]
         for what, call in (("reactions", []), ("at", [x, *fm.STIFF[j % 4]])):
             v = c + [float(dtype(t)) for t in call]
-            o, scale = values(v, what)
+            o, scale, _ = gen.cond_scale(partial(form, what=what), list(map(mp.mpf, v)))
             sy = ( sol.reactions() if not call
                 else sol.at(sp.Rational(v[4]), sp.Rational(v[5]) * sp.Rational(v[6])) )
-            assert all( abs(ov - mp.mpf(str(sp.N(sv, 85)))) <= mp.mpf("1e-45") * sc
-                for ov, sv, sc in zip(o, sy, scale, strict=True) ), (v, o, sy)
-            y = form([dtype(t) for t in v], what)
-            error = max( ( float(abs(mp.mpf(float(t)) - ov) / sc) / np.finfo(dtype).eps
-                for t, ov, sc in zip(y, o, scale, strict=True) if sc ), default=0 )
-            k = 2 ** math.ceil(math.log2(max(16, 4 * error)))
-            rows.append( ( what, c, v[4:], ",".join(repr(float(t)) for t in o),
-                ",".join(repr(float(t)) for t in scale), str(k) ) )
+            gen.agree(what, o, [gen.rat_mpf(t) for t in sy], scale, repr(v))
+            rows.value(NAME, what, c, v[4:], o, scale, form([dtype(t) for t in v], what))
     maximum = float(np.finfo(dtype).max)
     errors = [ ("new", [0, -1, 0, math.nan], [], "InvalidInput:span"),
         ("new", [1, math.nan, 0, math.nan], [], "InvalidInput:a1"),
@@ -117,16 +97,18 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
         ("at", [1, 0, 1, 3], [0, 1, math.nan], "InvalidInput:i"),
         ("reactions", [2, 0, 2, maximum], [], "NoValue"),
         ("at", [2, 0, 2, maximum], [1, 1, 1], "NoValue") ]
-    rows.extend( (what, c, call, "err:" + tag, "-", "-") for what, c, call, tag in errors )
+    for what, c, call, tag in errors:
+        rows.error(NAME, what, c, call, tag)
     header = (
         f"# gen_fixed_partial_uniform.py 1.0; date {date}; Python {platform.python_version()}; "
         f"mpmath {mp.__version__}; sympy {sp.__version__}; numpy {np.__version__}; 80 digits\n"
         "# bound k*eps*scale; scale=|O|+sum|input*dO/dinput|, min one-sided slope; "
         "k=power of two >=max(16,4*numpy error/(eps*scale)); eps=dtype epsilon\n"
         "function\twhat\tcase\targs\to\tscale\tk\n" )
-    return header + "".join( f"fixed_partial_uniform\t{what}\t{j}\t" + ",".join(map(repr, c)) + ";"
-        + (",".join(map(repr, call)) or "-") + f"\t{o}\t{sc}\t{k}\n"
-        for j, (what, c, call, o, sc, k) in enumerate(rows, 1) )
+    assert rows.dropped == 0
+    data, _ = rows.finish()
+    return header + "".join("\t".join(row) + "\n" for row in data)
+
 
 
 def main() -> None:
