@@ -118,7 +118,7 @@ def reference(spans: list[Span], e: mpf, i: mpf) -> list[list[Candidate]] | None
     model = exact.Model(pos[-1], [(x, "pin") for x in pos], forces=forces, dists=dists)
     sol = exact.solve(model)
     Q = sympy.Rational
-    ei = Q(e) * Q(i)
+    ei = Q(float(e)) * Q(float(i))
     for k, s in enumerate(spans):
         mx, dx = candidates(spans, k, e, i)
         best = []
