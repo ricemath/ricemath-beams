@@ -433,6 +433,9 @@ impl<T: Float> OverhangBothPoint<T> {
             };
             (beam.at(u, e, i)?, z - u)
         };
+        if (flip && x <= self.a) || (self.a > end && x >= self.a) {
+            y.moment = T::ZERO;
+        }
         if distance != T::ZERO {
             y.deflection = y.deflection + distance * y.slope;
         }

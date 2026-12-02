@@ -60,6 +60,8 @@ def form(v: list[Any], what: str) -> tuple[Any, ...]:
         c = left - a if flip else (right if a == total else a - end)
         u = min(span + c, max(p * 0, z))
         _, m, t, d = fm.overhang_point_at(None, [span, c, p, u, e, i])
+    if a < left or a > end:
+        m = p * 0 if (x <= a if flip else x >= a) else m
     return p * shear, m, -t if flip else t, d + (z - u) * t
 def values(v: list[float], what: str) -> tuple[list[Any], list[Any]]:
     """Compute O and the B11 componentwise one-sided condition scale."""
@@ -103,9 +105,8 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
             assert all( abs(ov - mp.mpf(str(sp.N(sv, 85)))) <= mp.mpf("1e-45") * sc
                 for ov, sv, sc in zip(o, sy, scale, strict=True) ), (v, o, sy)
             y = form([dtype(t) for t in v], what)
-            error = max( ( float(abs(mp.mpf(float(t)) - ov) / sc) / np.finfo(dtype).eps
+            error = max( ( float(abs(mp.mpf(float(t)) - ov) / sc) / float(np.finfo(dtype).eps)
                     for t, ov, sc in zip(y, o, scale, strict=True) if sc ), default=0 )
-            print(j, what, o, scale, y, error) if not math.isfinite(error) else None
             k = 2 ** math.ceil(math.log2(max(16, 4 * error)))
             fields = [ what, ",".join(map(repr, c)) + ";" + (",".join(map(repr, v[5:])) or "-"),
                 ",".join(repr(float(t)) for t in o), ",".join(repr(float(t)) for t in scale),
