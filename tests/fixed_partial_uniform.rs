@@ -1,3 +1,4 @@
+//! Generated oracle replay and properties for partial loads on fixed spans.
 use ricemath_beams::{Beam, fixed::FixedPartialUniform};
 
 #[test]
