@@ -30,12 +30,10 @@ fn check<T: Float>(got: &[T], want: &[f64], scale: &[f64], k: f64) {
 fn replay<T: Float>(text: &str) {
     type Make<T> = fn(&[T]) -> Result<B<T>, Error>;
     type Ext<T> = fn(&B<T>, T, T) -> Result<ricemath_beams::Extremes<T>, Error>;
-    let _ = (
-        common::loads::<T>,
-        common::supports,
-        common::train::<T>,
-        common::spans::<T>,
-    );
+    let _ = common::loads::<T>;
+    let _ = common::supports;
+    let _ = common::train::<T>;
+    let _ = common::spans::<T>;
     let _ = (common::BeamReport::counts, common::BeamReport::max_o_err);
     let _ = (
         common::replay_beam::<T, B<T>, Make<T>>,
@@ -59,12 +57,8 @@ fn replay<T: Float>(text: &str) {
             counts[1] += 1;
             assert_eq!(common::tag(&got.unwrap_err()), tag, "{line}");
         } else {
-            check(
-                &got.unwrap(),
-                &parse(f[4]),
-                &parse(f[5]),
-                f[6].parse().unwrap(),
-            );
+            let (want, scale) = (parse(f[4]), parse(f[5]));
+            check(&got.unwrap(), &want, &scale, f[6].parse().unwrap());
         }
     }
     assert_eq!(counts, [23, 9]);
@@ -99,10 +93,9 @@ fn properties<T: Float>() {
         );
         let start = beam.at(T::ZERO, n(2.0), n(4.0)).unwrap();
         let end = beam.at(n(8.0), n(2.0), n(4.0)).unwrap();
-        assert_eq!(
-            (start.slope, start.deflection, end.moment, end.deflection),
-            (T::ZERO, T::ZERO, T::ZERO, T::ZERO)
-        );
+        for value in [start.slope, start.deflection, end.moment, end.deflection] {
+            assert_eq!(value, T::ZERO);
+        }
         for (what, x) in [
             ("reactions", 0.0),
             ("at", 0.0),
