@@ -43,9 +43,8 @@ The Go module itself has no `require` and no `go.sum`. It needs no third-party G
 
 ## API
 
-Names below are relative to `beams`. Exported struct fields use Go capitalization: for example,
-`force_a` becomes `ForceA`, `moment_left` becomes `MomentLeft`, and `load_x` arguments become `loadX`.
-`Version` names the Rust crate version ported by this module.
+Names are relative to `beams`; fields use Go capitalization (`force_a` becomes `ForceA`).
+`Version` identifies the Rust version ported.
 
 | Rust function | Go function |
 |---|---|
@@ -61,17 +60,6 @@ Names below are relative to `beams`. Exported struct fields use Go capitalizatio
 | `continuous_span_ends` | `ContinuousSpanEnds` |
 | `continuous_at` | `ContinuousAt` |
 | `continuous_extremes` | `ContinuousExtremes` |
-
-Influence reactions and shear are dimensionless per unit force; influence moment has length units.
-Influence deflection and slope include `e` and `i` and give displacement and rotation per unit force.
-Moving functions take axle-force and spacing slices and return `MovingMoment`.
-`SearchExtremes` takes a `Beam`, `e`, `i`, and every applied couple position. It uses 64 panels and up to
-200 bisection steps; two roots in one panel can be missed. Extreme values keep their sign, maximize
-absolute value, and choose the smaller position on a tie.
-
-Continuous functions take `[]SpanLoad[T]`. `ContinuousSpanEnds` returns `[]SpanEnds[T]`, `ContinuousAt`
-takes a zero-based span index and local `x`, and `ContinuousExtremes` returns `[]Extremes[T]` with local
-positions. End supports are simple, with zero outer moments; stiffness is constant.
 
 | Rust type or trait | Go type or interface |
 |---|---|
@@ -130,19 +118,14 @@ positions. End supports are simple, with zero outer moments; stiffness is consta
 | `Error::LengthMismatch` | `ErrLengthMismatch`, `*LengthMismatchError` |
 | `Error::NoValue` | `ErrNoValue`, `*NoValueError` |
 
-Load constructors make unchecked values. `NewLoadedBeam` validates them for the chosen support pair;
-`LoadedBeamSimple` selects two simple supports. Result structs and `SpanLoad` are containers; continuous
-functions validate their span inputs. Use checked constructors for beam types before calling their methods.
+Load constructors are unchecked; `NewLoadedBeam` validates loads. `LoadedBeamSimple` selects simple supports.
+Continuous functions validate `[]SpanLoad[T]`; span indices are zero-based and positions are local.
+Construct beam types with their checked constructors before calling methods.
 
-There are no built-in units. Give every input in one consistent unit system. With length L and force F,
-positions and deflection use L, loads `p` use F, intensities `w` use F/L, moments use F·L, `e` uses F/L²,
-and `i` uses L⁴. Slope is in radians. For example, use m, N, N/m, N/m² and m⁴ together.
-
-Sign rules S1 to S7 of `PLAN.md` apply: positions run from the left end; downward loads and clockwise
-couples are positive; reactions are upward positive; shear is dM/dx and uses the right side at a point
-force; sagging moment is positive and uses the right side at a couple. Deflection is upward positive,
-`E I * deflection'' = M`, and slope is its derivative, positive counterclockwise. See `PLAN.md` for the
-endpoint conventions. A downward simple-span load gives negative deflection.
+Use consistent caller-defined units: length L, force F, intensity F/L, moment F·L, `e` F/L², `i` L⁴,
+deflection L and slope radians. Influence results are per unit force; reactions and shear are dimensionless.
+Sign rules and endpoint conventions are those of `PLAN.md` S1 to S7: loads downward, couples clockwise,
+reactions upward, moment sagging and deflection upward are positive; slope is positive counterclockwise.
 
 ## Errors
 
@@ -163,41 +146,28 @@ slice {name} has length {found}, needed is {expected}
 no value: {reason}
 ```
 
-Inputs are checked in argument order: loads must be finite; lengths, `e` and `i` must be finite and
-positive; positions must be finite and inside the beam. `At` checks `x`, `e`, `i` in that order.
-An invalid slice element names the slice. A nonfinite computed result gives `ErrNoValue`.
-The error example below uses a zero span, which Rust also refuses.
+Inputs are checked in argument order; `At` checks `x`, `e`, then `i`. Loads must be finite; lengths,
+`e` and `i` positive and finite; positions inside the beam. Invalid slice elements name the slice;
+nonfinite results give `ErrNoValue`. The example's zero span is also refused by Rust.
 
 ## Results and bits
 
-Go functions take the steps of the Rust code. Go's `math` transcendental functions do not use the Rust
-`libm` algorithms, and Go evaluates the `float32` ones in `float64` before rounding back. A Go result can
-therefore differ from a Rust result in the last bits: the two ports are not guaranteed bit-identical.
-The Go tests hold every result within each fixture row's tolerance, using the same bounds as the Rust
-tests: `abs(result - oracle) <= k * eps * scale`, with `eps = 2^-52` for `float64` and `2^-23` for `float32`.
-The row defines `k` and `scale`; a zero scale requires an exact zero.
-
-Products that feed a sum are written `T(x*y) + z`. That explicit conversion rounds the product so no
-architecture fuses the multiply and add into an FMA. Closed-form beam types use ratios and stiffness
-factors to avoid forming `L^3`, `L^4` or `E * I`.
+Go functions follow the Rust steps, but Go's `math` transcendental functions are not the `libm`
+algorithms, and Go computes the `float32` ones in `float64`. Results can differ in the last bits;
+they are not guaranteed bit-identical to Rust. Go tests enforce each fixture row's Rust tolerance:
+`abs(result - oracle) <= k * eps * scale` (`eps = 2^-52` for `float64`, `2^-23` for `float32`).
+Products feeding sums use `T(x*y) + z` so explicit rounding prevents an architecture from fusing an FMA.
+Closed-form types avoid forming `L^3`, `L^4` or `E * I`.
 
 ## Tests
 
-The Go tests replay `tests/fixtures/beams.tsv` and `tests/fixtures/beams_f32.tsv`, including error rows.
-They also replay the supplementary `tests/data/*` pairs for `fixed_partial_uniform`,
-`propped_partial_uniform`, `overhang_both_uniform`, `overhang_both_point`, `influence_deflection`,
-and `continuous_extremes` (each `.tsv` and `_f32.tsv`); the `influence_deflection` files also hold
-`influence_slope` rows. Fixtures come from the oracle
-scripts; no fixture value is entered by hand.
+Tests replay `tests/fixtures/beams.tsv` and `tests/fixtures/beams_f32.tsv`, including errors, plus
+`tests/data/*` `.tsv`/`_f32.tsv` pairs for `fixed_partial_uniform`, `propped_partial_uniform`,
+`overhang_both_uniform`, `overhang_both_point`, `influence_deflection` (also `influence_slope`),
+and `continuous_extremes`. All fixture values come from the oracle generators.
 
-Run the full gate from the repository root:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The Go steps run the following from `go/` (formatters print nothing on success; the gate checks this).
-`golangci-lint` reads `go/.golangci.yml` from that directory:
+Run `nice -n 10 tools/gate.sh` from the repository root. Its Go steps run these commands from `go/`;
+formatters must print nothing, and `golangci-lint` reads `go/.golangci.yml`:
 
 ```sh
 go build ./...
@@ -214,19 +184,16 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-The race detector needs a C compiler; the package itself does not. Without one, the gate runs tests and
-benchmarks with `CGO_ENABLED=0` instead. Cross builds include big-endian linux/s390x. The gate skips
-unavailable tools and reports each skip; it uses the local Go toolchain and disables module downloads.
-To check only the examples and document tests, run `go test -race -run 'Example|Docs' -v ./...` in `go/`.
+The race detector needs a C compiler; without one the gate uses `CGO_ENABLED=0` tests and benchmarks.
+Cross builds include big-endian linux/s390x. The gate reports unavailable tools as skipped and disables
+module downloads. Focused check: `cd go && go test -race -run 'Example|Docs' -v ./...`.
 
 ## Example
 
-`go/example_test.go` contains four executable examples, using the first successful fixture inputs for
-influence reaction A, a simple point beam's extreme-value search, and continuous span ends, plus an error
-case. They print values to 10 significant digits with `fmt.Printf`; `go test` checks their `Output` comments.
-The two marked example bodies below run inside functions after importing `fmt`, `errors` and `beams` as
-needed. `TestDocsGoHoldsTheExample` checks these bodies and their combined output against this document.
-`TestDocsGoNamesEveryFunction` checks the 12-function Rust-to-Go map.
+The four examples in `go/example_test.go` use the first good fixture inputs or a Rust-rejected error.
+They print 10 significant digits with `fmt.Printf`; Go checks their `Output` comments.
+The marked bodies below need imports `fmt`, `errors` and `beams`. `TestDocsGoHoldsTheExample` checks
+code and combined output; `TestDocsGoNamesEveryFunction` checks the 12-function map.
 
 ```go
 reaction, err := beams.InfluenceReactionA[float64](1, 0)
