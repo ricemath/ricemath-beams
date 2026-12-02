@@ -162,7 +162,7 @@ func part7LoadedReplay[T Float](t *testing.T) {
 		at = 281
 	}
 	rowReplay(t, "loaded_beam_supports", path, func(c []T) (Beam[T], error) {
-		return NewLoadedBeam(c[0], Supports(fixtureSize(c[1])), part7Loads(c[2:]))
+		return NewLoadedBeam(c[1], Supports(fixtureSize(c[0])), part7Loads(c[2:]))
 	}, [4][2]int{{9, 9}, {33, 0}, {at, 12}, {}})
 }
 
@@ -328,5 +328,58 @@ func TestContinuousAtContinuousSpanEndsProperties(t *testing.T) {
 	known, _ := ContinuousSpanEnds([]SpanLoad[float64]{{4, 3, 0, 0}, {4, 3, 0, 0}})
 	if math.Abs(known[0].MomentRight+6) > 1e-12 {
 		t.Fatal(known)
+	}
+}
+
+func part7Scaling[T Float](t *testing.T) {
+	c, _ := NewSimpleCouple(T(8), T(3), T(7))
+	c2, _ := NewSimpleCouple(T(8), T(3), T(14))
+	e, _ := NewSimpleEndMoments(T(8), T(-2), T(5))
+	e2, _ := NewSimpleEndMoments(T(8), T(-4), T(10))
+	for _, pair := range [][2]Beam[T]{{c, c2}, {e, e2}} {
+		r, _ := pair[0].Reactions()
+		s, _ := pair[1].Reactions()
+		if s != (Reactions[T]{2 * r.ForceA, 2 * r.ForceB, 2 * r.MomentA, 2 * r.MomentB}) {
+			t.Fatal("reaction scaling")
+		}
+		for _, x := range []T{0, 0.5, 2.5, 3, 3.5, 5, 8} {
+			r, err := pair[0].At(x, 3, 0.5)
+			s, err2 := pair[1].At(x, 3, 0.5)
+			if err != nil || err2 != nil || s != (Response[T]{2 * r.Shear, 2 * r.Moment, 2 * r.Slope, 2 * r.Deflection}) {
+				t.Fatal("response scaling", err, err2)
+			}
+		}
+	}
+}
+
+// Given doubled moments, when evaluated in either precision, then reactions and responses double exactly.
+func TestSimpleCoupleSimpleEndMomentsScaling(t *testing.T) {
+	part7Scaling[float64](t)
+	part7Scaling[float32](t)
+}
+
+// Given invalid loads and stiffness, when checked, then length precedes loads and x precedes e and i.
+func TestLoadedBeamInputCheckOrder(t *testing.T) {
+	loads := []Load[float64]{NewPointLoad(-1.0, math.NaN())}
+	for _, c := range []struct {
+		length float64
+		name   string
+	}{{0, "length"}, {6, "loads"}} {
+		_, err := LoadedBeamSimple(c.length, loads)
+		var input *InvalidInputError
+		if !errors.As(err, &input) || input.Name != c.name {
+			t.Fatal(err)
+		}
+	}
+	b, _ := LoadedBeamSimple[float64](6, nil)
+	for _, c := range []struct {
+		x, e, i float64
+		name    string
+	}{{7, 0, 0, "x"}, {0, 0, 0, "e"}, {0, 1, 0, "i"}} {
+		_, err := b.At(c.x, c.e, c.i)
+		var input *InvalidInputError
+		if !errors.As(err, &input) || input.Name != c.name {
+			t.Fatal(err)
+		}
 	}
 }
