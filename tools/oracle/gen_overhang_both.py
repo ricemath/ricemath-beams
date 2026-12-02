@@ -61,18 +61,14 @@ def values(v: list[float], what: str) -> tuple[list[mp.mpf], list[mp.mpf]]:
         h = abs(x) * mp.mpf("1e-30")
         ds = []
         for sign in (-1, 1):
-            perturbed = args.copy()
-            perturbed[j] += sign * h
-            ds.append([(y - z) / (sign * h) for y, z in zip(form(perturbed, what), o, strict=True)])
+            ds.append([(y - z) / (sign * h) for y, z in zip(form(args[:j] + [x + sign * h] + args[j + 1:], what), o, strict=True)])
         scale = [s + abs(x) * min(abs(a), abs(b)) for s, a, b in zip(scale, *ds, strict=True)]
     return o, scale
 def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
     """Check O against S and select k from the numpy mirror."""
     header = (
         f"# gen_overhang_both.py 1.0; date {date}; Python {platform.python_version()}; "
-        f"mpmath {mp.__version__}; sympy {sp.__version__}; numpy {np.__version__}; 80 digits\n"
-        "# bound: k * eps * scale; scale = |O| + sum |input*dO/dinput|, min one-sided slope\n"
-        "# k = power of two >= max(16, 4 * numpy error/(eps*scale)); eps = dtype epsilon\n"
+        f"mpmath {mp.__version__}; sympy {sp.__version__}; numpy {np.__version__}; 80 digits; bound k*eps*scale\n"
         "function\twhat\tcase\targs\to\tscale\tk\n" )
     rows = []
     configs = [ (0, 1, 0, 3), (0, 3.7, 0.925, -2), (6, 12, 0, 3), (62.5, 250, 125, 3), (2, 6, 1, 3),
