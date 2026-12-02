@@ -81,15 +81,15 @@ func distributedTerms[T Float](l Load[T], x T) [4]T {
 	if x <= l.A2 {
 		u = x - l.A1
 	}
-	v := T(l.W1*u) + k*u*u/2
-	m := T(l.W1*u*u/2) + k*u*u*u/6
-	t := T(l.W1*u*u*u/6) + k*u*u*u*u/24
-	d := T(l.W1*u*u*u*u/24) + k*u*u*u*u*u/120
+	v := T(l.W1*u) + T(k*u*u/2)
+	m := T(l.W1*u*u/2) + T(k*u*u*u/6)
+	t := T(l.W1*u*u*u/6) + T(k*u*u*u*u/24)
+	d := T(l.W1*u*u*u*u/24) + T(k*u*u*u*u*u/120)
 	if x <= l.A2 {
 		return [4]T{v, m, t, d}
 	}
 	s := x - l.A2
-	return [4]T{v, m + T(v*s), T(t+T(m*s)) + v*s*s/2, T(T(d+T(t*s))+m*s*s/2) + v*s*s*s/6}
+	return [4]T{v, m + T(v*s), T(t+T(m*s)) + T(v*s*s/2), T(T(d+T(t*s))+T(m*s*s/2)) + T(v*s*s*s/6)}
 }
 
 func (b LoadedBeam[T]) sums(x T) [4]T {
@@ -142,5 +142,5 @@ func (b LoadedBeam[T]) At(x, e, i T) (Response[T], error) {
 	}
 	ra, ma, t0 := b.start()
 	s := b.sums(x)
-	return Response[T]{ra - s[0], ma + T(ra*x) - s[1], (T(t0+T(ma*x)) + ra*x*x/2 - s[2]) / e / i, (T(T(t0*x)+ma*x*x/2) + ra*x*x*x/6 - s[3]) / e / i}.checked()
+	return Response[T]{ra - s[0], ma + T(ra*x) - s[1], (T(t0+T(ma*x)) + T(ra*x*x/2) - s[2]) / e / i, (T(T(t0*x)+T(ma*x*x/2)) + T(ra*x*x*x/6) - s[3]) / e / i}.checked()
 }

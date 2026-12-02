@@ -25,16 +25,16 @@ func ContinuousSpanEnds[T Float](spans []SpanLoad[T]) ([]SpanEnds[T], error) {
 		l, w, p, a := s.Length, s.W, s.P, s.A
 		b := l - a
 		u := w * l * l * l / 4
-		tl[q] = u + p*a*b*(l+b)/l
-		tr[q] = u + p*a*b*(l+a)/l
+		tl[q] = u + T(p*a*b*(l+b)/l)
+		tr[q] = u + T(p*a*b*(l+a)/l)
 	}
 	continuousMoments(spans, tl, tr, ms)
 	ends := make([]SpanEnds[T], n)
 	for q, s := range spans {
 		ml, mr := ms[q], ms[q+1]
 		g := (mr - ml) / s.Length
-		sl := T(T(s.W*s.Length/2)+s.P*((s.Length-s.A)/s.Length)) + g
-		sr := -(T(s.W*s.Length/2) + s.P*(s.A/s.Length)) + g
+		sl := T(T(s.W*s.Length/2)+T(s.P*((s.Length-s.A)/s.Length))) + g
+		sr := -(T(s.W*s.Length/2) + T(s.P*(s.A/s.Length))) + g
 		if !isFinite(ml) || !isFinite(mr) || !isFinite(sl) || !isFinite(sr) {
 			return nil, &NoValueError{Reason: "nonfinite span end result"}
 		}
