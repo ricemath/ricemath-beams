@@ -21,16 +21,13 @@ func movingReplays[T Float](t *testing.T) {
 
 func movingShape[T Float](at bool) func([]T, []T) ([]T, error) {
 	return func(c, _ []T) ([]T, error) {
-		start := 1
-		if at {
-			start = 2
-		}
-		ax, sp := fixtureTrain(c[start:])
 		var m MovingMoment[T]
 		var err error
 		if at {
+			ax, sp := fixtureTrain(c[2:])
 			m, err = MovingMaxMomentAt(c[0], c[1], ax, sp)
 		} else {
+			ax, sp := fixtureTrain(c[1:])
 			m, err = MovingMaxMoment(c[0], ax, sp)
 		}
 		return []T{m.Value, m.Section, m.Front}, err
