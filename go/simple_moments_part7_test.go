@@ -1,6 +1,7 @@
 package beams
 
 import (
+	"io/fs"
 	"math"
 	"os"
 	"regexp"
@@ -57,7 +58,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"search_extremes": SearchExtremes[float64], "continuous_span_ends": ContinuousSpanEnds[float64], "continuous_at": ContinuousAt[float64], "continuous_extremes": ContinuousExtremes[float64],
 	}
 	for _, path := range []string{"continuous", "influence", "moving", "search"} {
-		b, err := os.ReadFile("../src/" + path + ".rs")
+		b, err := fs.ReadFile(os.DirFS("../src"), path+".rs")
 		if err != nil {
 			t.Fatal(err)
 		}

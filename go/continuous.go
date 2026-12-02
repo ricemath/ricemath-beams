@@ -50,7 +50,6 @@ func ContinuousSpanEnds[T Float](spans []SpanLoad[T]) ([]SpanEnds[T], error) {
 	return ends, nil
 }
 
-// spanBeam adds already-validated parts in uniform, point, end-moment order.
 type spanBeam[T Float] [3]Beam[T]
 
 func newSpanBeam[T Float](s SpanLoad[T], end SpanEnds[T]) spanBeam[T] {
