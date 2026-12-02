@@ -135,6 +135,13 @@ func TestFixedPointAndFixedUniformMirrorBetti(t *testing.T) {
 			}
 		}
 	}
+	force, err := p.At(2.5, 4, 2)
+	force = must(t, force, err)
+	mirror, err := q.At(5.5, 4, 2)
+	mirror = must(t, mirror, err)
+	for _, v := range [][2]float64{{force.Moment, mirror.Moment}, {force.Slope, -mirror.Slope}, {force.Deflection, mirror.Deflection}} {
+		fixedZero(t, v[0]-v[1], max(math.Abs(v[0]), math.Abs(v[1])))
+	}
 	ra, _ := p.Reactions()
 	rb, _ := q.Reactions()
 	for _, v := range [][2]float64{{ra.ForceA, rb.ForceB}, {ra.ForceB, rb.ForceA}, {ra.MomentA, rb.MomentB}, {ra.MomentB, rb.MomentA}} {
