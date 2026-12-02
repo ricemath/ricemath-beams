@@ -1,9 +1,6 @@
 //! Both-overhang oracle replay and limiting-case, mirror and equilibrium properties.
 mod common;
-use ricemath_beams::{
-    Beam, Error, Float, SimplePoint,
-    overhang::{OverhangBothPoint, OverhangPoint},
-};
+use ricemath_beams::{Beam, Error, Float, overhang::OverhangBothPoint};
 type B<T> = OverhangBothPoint<T>;
 type Make<T> = fn(&[T]) -> Result<B<T>, Error>;
 type Ext<T> = fn(&B<T>, T, T) -> Result<ricemath_beams::Extremes<T>, Error>;
@@ -80,6 +77,9 @@ fn replay<T: Float>(text: &str) {
         common::replay::<T, _>("overhang_point", what, |c, a| {
             result(&[T::ZERO, c[0], c[1], c[0] + c[1], c[2]], a, what)
         });
+        common::replay::<T, _>("simple_point", what, |c, a| {
+            result(&[T::ZERO, c[0], T::ZERO, c[1], c[2]], a, what)
+        });
     }
 }
 #[test]
@@ -119,36 +119,6 @@ fn properties<T: Float>() {
                     &[100.0, 100.0, 1000.0],
                     16.0,
                 );
-                let want = if l == 0.0 && r == 0.0 {
-                    Some(
-                        SimplePoint::new(n(6.0), n(a), n(3.0))
-                            .unwrap()
-                            .at(n(x), n(2.0), n(4.0))
-                            .unwrap(),
-                    )
-                } else if l == 0.0 && n(a) == n(length) {
-                    Some(
-                        OverhangPoint::new(n(6.0), n(r), n(3.0))
-                            .unwrap()
-                            .at(n(x), n(2.0), n(4.0))
-                            .unwrap(),
-                    )
-                } else {
-                    None
-                };
-                if let Some(w) = want {
-                    check(
-                        &[y.shear, y.moment, y.slope, y.deflection],
-                        &[
-                            w.shear.to_f64(),
-                            w.moment.to_f64(),
-                            w.slope.to_f64(),
-                            w.deflection.to_f64(),
-                        ],
-                        &[30.0, 100.0, 100.0, 1000.0],
-                        16.0,
-                    );
-                }
             }
         }
     }

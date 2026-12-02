@@ -25,60 +25,38 @@ def load(name: str) -> ModuleType:
     return module
 exact = load("exact")
 fm = load("formulas")
-def overhang(v: list[Any]) -> tuple[Any, ...]:
-    """Integrate an overhang point load from the supports outward."""
-    left, s, _, a, p, x = v[:6]
-    end = left + s
-    flip = a < left
-    xx, aa, bb, load = (-x, -end, -left, -a) if flip else (x, left, end, a)
-    g, u, r = (load - bb) / s, (xx - aa) / s, (bb - xx) / s
-    if xx < aa:
-        m, t = p * 0, g / 6
-        d = u * t
-    elif xx < bb:
-        m, t = -g * u, g * (1 - 3 * u * u) / 6
-        d = g * u * r * (1 + u) / 6
-    elif xx <= load:
-        z, q = (xx - bb) / s, (load - xx) / s
-        m, t = -q, -g / 3 - z * (g + q) / 2
-        d = -z * (2 * g + z * (2 * g + q)) / 6
-    else:
-        m, t = p * 0, -g / 3 - g * g / 2
-        d = -g * g * (1 + g) / 3 + ((xx - load) / s) * t
-    if flip:
-        t = -t
-    return m, t, d
 def form(v: list[Any], what: str) -> tuple[Any, ...]:
-    """Evaluate support-relative products without dimensional length powers."""
-    left, s, right, a, p = v[:5]
-    end, total = left + s, left + s + right
-    ra, rb = (end - a) / s, (a - left) / s
+    """Compose checked point-load region forms and unloaded linear extensions."""
+    left, span, right, a, p = v[:5]
+    end, total = left + span, left + span + right
+    alpha, beta = (a - left) / span, (end - a) / span
+    if a > end:
+        g = right / span if a == total else (a - end) / span
+        alpha, beta = 1 + g, -g
+    elif a < left:
+        alpha = -(left - a) / span
+        beta = 1 - alpha
     if what == "reactions":
-        return p * ra, p * rb, p * 0, p * 0
+        return p * beta, p * alpha, p * 0, p * 0
     x, e, i = v[5:]
-    shear = (ra if x >= left else 0) - (1 if x >= a else 0)
-    if x >= end:
-        shear = 0 if x >= a else 1
-    if x == total and end == total:
-        shear = -rb
-    if left <= a <= end:
-        alpha, beta = (a - left) / s, (end - a) / s
-        u, r = (x - left) / s, (end - x) / s
-        if x < left:
-            m, t = p * 0, -beta * alpha * (1 + beta) / 6
-            d = u * t
-        elif x > end:
-            m, t = p * 0, alpha * beta * (1 + alpha) / 6
-            d = -r * t
-        elif x < a:
-            m, t = beta * u, -beta * (alpha * (1 + beta) - 3 * u * u) / 6
-            d = -beta * u * (((a - x) / s) * (alpha + u) + 2 * alpha * beta) / 6
-        else:
-            m, t = alpha * r, alpha * (beta * (1 + alpha) - 3 * r * r) / 6
-            d = -alpha * r * (((x - a) / s) * (beta + r) + 2 * alpha * beta) / 6
+    if x < left:
+        shear = -1 if x >= a else 0
+    elif x < end:
+        shear = beta if x < a else -alpha
     else:
-        m, t, d = overhang(v)
-    return tuple(t * f for t, f in zip((shear, m, t, d), fm.fac_force(p, s, e, i), strict=True))
+        shear = 1 if x < a else 0
+    if x == total and end == total:
+        shear = -alpha
+    flip = a < left
+    z = end - x if flip else x - left
+    if left <= a <= end:
+        u = min(span, max(p * 0, z))
+        _, m, t, d = fm.simple_point_at(None, [span, a - left, p, u, e, i])
+    else:
+        c = left - a if flip else (right if a == total else a - end)
+        u = min(span + c, max(p * 0, z))
+        _, m, t, d = fm.overhang_point_at(None, [span, c, p, u, e, i])
+    return p * shear, m, -t if flip else t, d + (z - u) * t
 def values(v: list[float], what: str) -> tuple[list[Any], list[Any]]:
     """Compute O and the B11 componentwise one-sided condition scale."""
     args = [mp.mpf(x) for x in v]

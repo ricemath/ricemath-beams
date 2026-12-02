@@ -384,57 +384,46 @@ impl<T: Float> OverhangBothPoint<T> {
         }
     }
 
-    // Integrate M twice with zero displacement at the supports. Negated coordinates
-    // handle a left-overhang load without subtracting positions from the total length.
-    fn overhang_shape(&self, x: T) -> (T, T, T) {
+    // Use the checked point-load region forms, extending unloaded regions linearly.
+    fn response(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
         let end = self.left + self.span;
         let flip = self.a < self.left;
-        let (x, first, second, a) = if flip {
-            (-x, -end, -self.left, -self.a)
-        } else {
-            (x, self.left, end, self.a)
-        };
-        let (g, u, r) = (
-            if !flip && self.a == self.length() {
-                self.right / self.span
-            } else {
-                (a - second) / self.span
-            },
-            (x - first) / self.span,
-            (second - x) / self.span,
-        );
-        let (two, three, six) = (T::from_f64(2.0), T::from_f64(3.0), T::from_f64(6.0));
-        let (m, t, d) = if x < first {
-            (T::ZERO, g / six, u * g / six)
-        } else if x < second {
-            (
-                -g * u,
-                g * (T::ONE - three * u * u) / six,
-                g * u * r * (T::ONE + u) / six,
-            )
-        } else if x <= a {
-            let z = (x - second) / self.span;
-            let q = if x == a {
+        let z = if flip { end - x } else { x - self.left };
+        let (mut y, distance) = if self.a >= self.left && self.a <= end {
+            let beam = crate::simple::SimplePoint::new(self.span, self.a - self.left, self.p)?;
+            let u = if x <= self.left {
                 T::ZERO
-            } else if !flip && self.a == self.length() {
-                (self.right - (x - second)) / self.span
+            } else if x >= end {
+                self.span
             } else {
-                (a - x) / self.span
+                z
             };
-            (
-                -q,
-                -g / three - z * (g + q) / two,
-                -z * (two * g + z * (two * g + q)) / six,
-            )
+            (beam.at(u, e, i)?, z - u)
         } else {
-            let t = -g / three - g * g / two;
-            (
-                T::ZERO,
-                t,
-                -g * g * (T::ONE + g) / three + ((x - a) / self.span) * t,
-            )
+            let c = if flip {
+                self.left - self.a
+            } else if self.a == self.length() {
+                self.right
+            } else {
+                self.a - end
+            };
+            let beam = OverhangPoint::new(self.span, c, self.p)?;
+            let u = if z < T::ZERO {
+                T::ZERO
+            } else if z > beam.length() {
+                beam.length()
+            } else {
+                z
+            };
+            (beam.at(u, e, i)?, z - u)
         };
-        (m, if flip { -t } else { t }, d)
+        if distance != T::ZERO {
+            y.deflection = y.deflection + distance * y.slope;
+        }
+        if flip {
+            y.slope = -y.slope;
+        }
+        Ok(y)
     }
 }
 
@@ -469,33 +458,8 @@ impl<T: Float> Beam<T> for OverhangBothPoint<T> {
         } else {
             T::ZERO
         };
-        let (m, t, d) = if self.a < self.left || self.a > end {
-            self.overhang_shape(x)
-        } else {
-            let (u, r) = ((x - self.left) / self.span, (end - x) / self.span);
-            let (two, three, six) = (T::from_f64(2.0), T::from_f64(3.0), T::from_f64(6.0));
-            if x < self.left {
-                let t = -beta * alpha * (T::ONE + beta) / six;
-                (T::ZERO, t, u * t)
-            } else if x > end {
-                let t = alpha * beta * (T::ONE + alpha) / six;
-                (T::ZERO, t, -r * t)
-            } else if x < self.a {
-                (
-                    beta * u,
-                    -beta * (alpha * (T::ONE + beta) - three * u * u) / six,
-                    -beta * u * (((self.a - x) / self.span) * (alpha + u) + two * alpha * beta)
-                        / six,
-                )
-            } else {
-                (
-                    alpha * r,
-                    alpha * (beta * (T::ONE + alpha) - three * r * r) / six,
-                    -alpha * r * (((x - self.a) / self.span) * (beta + r) + two * alpha * beta)
-                        / six,
-                )
-            }
-        };
-        Factors::from_force(self.p, self.span, e, i).response(v, m, t, d)
+        let mut y = self.response(x, e, i)?;
+        y.shear = self.p * v;
+        y.checked()
     }
 }
