@@ -121,7 +121,7 @@ func TestReaderEdges(t *testing.T) {
 }
 
 // Given scalar and list fields, when parsed, then missing, nonfinite and invalid values stay distinct.
-func TestNumbers(t *testing.T) {
+func TestFloat(t *testing.T) {
 	for _, text := range []string{"nan", "inf", "-inf", "1.25"} {
 		v, ok, err := fixture.Float(text)
 		if err != nil || !ok {
@@ -137,6 +137,10 @@ func TestNumbers(t *testing.T) {
 	if _, _, err := fixture.Float("invalid"); err == nil {
 		t.Fatal("invalid scalar accepted")
 	}
+}
+
+// Given list fields, when parsed, then absent and malformed lists remain distinct.
+func TestFloats(t *testing.T) {
 	values, err := fixture.Floats("1.25;2.5", ";")
 	if err != nil || !slices.Equal(values, []float64{1.25, 2.5}) {
 		t.Fatal(values, err)
