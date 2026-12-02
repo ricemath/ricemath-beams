@@ -240,24 +240,19 @@ pub struct ProppedPartialUniform<T> {
     w: T,
 }
 impl<T: Float> ProppedPartialUniform<T> {
-    /// Creates a partial uniform load on a propped cantilever.
-    ///
+    /// Creates a uniform load over part of a propped cantilever.
     /// # Usage
-    /// Finite lengths satisfy `span > 0` and `0 <= a1 < a2 <= span`.
-    /// Finite `w` is force per unit length, positive downward; zero and negative loads are valid.
-    /// Use consistent units for lengths, loads and stiffness.
-    ///
+    /// Finite lengths satisfy `span > 0`, `0 <= a1 < a2 <= span`; finite `w` is force
+    /// per unit length, positive downward. Zero and negative loads use the same units.
     /// # Errors
-    /// [`Error::InvalidInput`] names `span`, `a1`, `a2`, or `w`, checked in that order.
-    /// A zero or reversed load interval names `a2`.
-    ///
+    /// [`Error::InvalidInput`] names `span`, `a1`, `a2`, or `w`, checked in order.
+    /// An empty or reversed interval names `a2`.
     /// # Examples
     /// ```
     /// use ricemath_beams::{Beam, propped::ProppedPartialUniform};
     /// let b = ProppedPartialUniform::new(8.0_f64, 2.0, 6.0, 3.0).unwrap();
     /// assert_eq!(b.at(8.0, 1.0, 1.0).unwrap().deflection, 0.0);
     /// ```
-    ///
     /// # See also
     /// [`ProppedUniform::new`] for a full load; [`crate::search_extremes`] for extremes.
     pub fn new(span: T, a1: T, a2: T, w: T) -> Result<Self, Error> {

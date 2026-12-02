@@ -4,10 +4,7 @@
     reason = "this row uses the shared error tag, not all replay adapters"
 )]
 mod common;
-use ricemath_beams::{
-    Beam, Error, Float,
-    propped::{ProppedPartialUniform, ProppedUniform},
-};
+use ricemath_beams::{Beam, Error, Float, propped::ProppedPartialUniform};
 type B<T> = ProppedPartialUniform<T>;
 fn result<T: Float>(c: &[T], call: &[T], what: &str) -> Result<Vec<T>, Error> {
     let b = ProppedPartialUniform::new(c[0], c[1], c[2], c[3])?;
@@ -35,6 +32,20 @@ fn check<T: Float>(got: &[T], want: &[f64], scale: &[f64], k: f64) {
 }
 // Given generated O/S data, when replayed, then values and error tags match in both types.
 fn replay<T: Float>(text: &str) {
+    type Make<T> = fn(&[T]) -> Result<B<T>, Error>;
+    type Ext<T> = fn(&B<T>, T, T) -> Result<ricemath_beams::Extremes<T>, Error>;
+    let _ = (
+        common::loads::<T>,
+        common::supports,
+        common::train::<T>,
+        common::spans::<T>,
+    );
+    let _ = (common::BeamReport::counts, common::BeamReport::max_o_err);
+    let _ = (
+        common::replay_beam::<T, B<T>, Make<T>>,
+        common::replay_extremes::<T, B<T>, Make<T>, Ext<T>>,
+    );
+
     let mut counts = [0; 3];
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
@@ -65,6 +76,11 @@ fn replay<T: Float>(text: &str) {
         }
     }
     assert_eq!(counts, [4, 8, 11]);
+    for what in ["reactions", "at"] {
+        common::replay::<T, _>("propped_uniform", what, |c, a| {
+            result(&[c[0], T::ZERO, c[0], c[1]], a, what)
+        });
+    }
 }
 #[test]
 fn oracle_both_types() {
@@ -77,12 +93,8 @@ fn oracle_both_types() {
 fn properties<T: Float>() {
     let n = T::from_f64;
     let close = |x: T, y: T| {
-        check(
-            &[x],
-            &[y.to_f64()],
-            &[x.abs().to_f64() + y.abs().to_f64() + 1.0],
-            16.0,
-        );
+        let (x, y) = (x.to_f64(), y.to_f64());
+        assert!((x - y).abs() <= 16.0 * T::EPSILON.to_f64() * (x.abs() + y.abs() + 1.0));
     };
     for (a, b) in [(0.0, 8.0), (2.0, 6.0), (0.0, 1.0), (7.0, 8.0)] {
         let beam = B::new(n(8.0), n(a), n(b), n(3.0)).unwrap();
@@ -116,21 +128,6 @@ fn properties<T: Float>() {
             let rr = result(&[n(8.0), c, n(b), n(3.0)], &call, "at").unwrap();
             for j in 0..4 {
                 close(all[j], l[j] + rr[j]);
-            }
-            if a == 0.0 && b > 7.0 {
-                let u = ProppedUniform::new(n(8.0), n(3.0)).unwrap();
-                let y = u.at(call[0], call[1], call[2]).unwrap();
-                for (v, w) in all.iter().zip([y.shear, y.moment, y.slope, y.deflection]) {
-                    close(*v, w);
-                }
-                let q = u.reactions().unwrap();
-                for (v, w) in [
-                    (r.force_a, q.force_a),
-                    (r.force_b, q.force_b),
-                    (r.moment_a, q.moment_a),
-                ] {
-                    close(v, w);
-                }
             }
         }
     }
