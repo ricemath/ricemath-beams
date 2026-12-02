@@ -14,18 +14,14 @@ func LoadedBeamSimple[T Float](length T, loads []Load[T]) (LoadedBeam[T], error)
 
 // NewLoadedBeam constructs a span for the named supports using EI*y"=M. Units: length, force, force/length and force*length. InvalidInputError checks length, supports, then loads. Loads are copied so later caller changes cannot invalidate the beam.
 func NewLoadedBeam[T Float](length T, supports Supports, loads []Load[T]) (LoadedBeam[T], error) {
-	if err := checkPositive("length", length); err != nil {
-		return LoadedBeam[T]{}, err
-	}
+	checks := []error{checkPositive("length", length)}
 	if supports < SupportsSimpleSimple || supports > SupportsFixedSimple {
-		return LoadedBeam[T]{}, invalid("supports", "unknown support pair")
+		checks = append(checks, invalid("supports", "unknown support pair"))
 	}
 	for _, load := range loads {
-		if err := checkLoad(length, load); err != nil {
-			return LoadedBeam[T]{}, err
-		}
+		checks = append(checks, checkLoad(length, load))
 	}
-	return LoadedBeam[T]{length, supports, append([]Load[T](nil), loads...)}, nil
+	return checkedBeam(LoadedBeam[T]{length, supports, append([]Load[T](nil), loads...)}, checks...)
 }
 
 func checkLoad[T Float](length T, l Load[T]) error {
@@ -109,10 +105,8 @@ func (b LoadedBeam[T]) Reactions() (Reactions[T], error) {
 
 // At subtracts integrated load terms from the support solution of EI*y"=M. Units: force, moment, radians, length; e force/length², i length⁴. InvalidInputError checks x,e,i; NoValueError reports overflow. Loads at x count on the right.
 func (b LoadedBeam[T]) At(x, e, i T) (Response[T], error) {
-	if err := checkAt(x, b.length, e, i); err != nil {
-		return Response[T]{}, err
-	}
 	ra, ma, t0 := b.start()
 	s := b.sums(x)
-	return Response[T]{ra - s[0], ma + T(ra*x) - s[1], (T(t0+T(ma*x)) + T(ra*x*x/2) - s[2]) / e / i, (T(T(t0*x)+T(ma*x*x/2)) + T(ra*x*x*x/6) - s[3]) / e / i}.checked()
+	r, err := (Response[T]{ra - s[0], ma + T(ra*x) - s[1], (T(t0+T(ma*x)) + T(ra*x*x/2) - s[2]) / e / i, (T(T(t0*x)+T(ma*x*x/2)) + T(ra*x*x*x/6) - s[3]) / e / i}).checked()
+	return checkedBeam(r, checkAt(x, b.length, e, i), err)
 }

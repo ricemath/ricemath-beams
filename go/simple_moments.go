@@ -49,15 +49,13 @@ func (b SimpleEndMoments[T]) Reactions() (Reactions[T], error) {
 
 // At integrates EI*y"=ma*(1-x/L)+mb*x/L. Units: force, moment, radians, length; e force/length², i length⁴. Errors: InvalidInputError for x,e,i in order; NoValueError for overflow.
 func (b SimpleEndMoments[T]) At(x, e, i T) (Response[T], error) {
-	if err := checkAt(x, b.span, e, i); err != nil {
-		return Response[T]{}, err
-	}
 	l := b.span
 	xi, xr := x/l, (l-x)/l
 	sa, sb := (b.ma/e)*(l/i), (b.mb/e)*(l/i)
-	return Response[T]{
+	r, err := (Response[T]{
 		(b.mb - b.ma) / l, T(b.ma*xr) + T(b.mb*xi),
 		T(sa*(-(2-T(6*xi)+T(3*xi*xi))/6)) + T(sb*(-(1-T(3*xi*xi))/6)),
 		T((sa*l)*(-xi*xr*(1+xr)/6)) + T((sb*l)*(-xi*xr*(1+xi)/6)),
-	}.checked()
+	}).checked()
+	return checkedBeam(r, checkAt(x, l, e, i), err)
 }

@@ -21,10 +21,8 @@ func ContinuousSpanEnds[T Float](spans []SpanLoad[T]) ([]SpanEnds[T], error) {
 	tl, tr, ms, diag, rhs := make([]T, n), make([]T, n), make([]T, n+1), make([]T, n), make([]T, n)
 	for q, s := range spans {
 		l, w, p, a := s.Length, s.W, s.P, s.A
-		b := l - a
-		u := w * l * l * l / 4
-		tl[q] = u + T(p*a*b*(l+b)/l)
-		tr[q] = u + T(p*a*b*(l+a)/l)
+		b, u := l-a, w*l*l*l/4
+		tl[q], tr[q] = u+T(p*a*b*(l+b)/l), u+T(p*a*b*(l+a)/l)
 		if q > 0 {
 			diag[q-1], rhs[q-1] = 2*(spans[q-1].Length+l), -(tr[q-1] + tl[q])
 		}
@@ -32,8 +30,7 @@ func ContinuousSpanEnds[T Float](spans []SpanLoad[T]) ([]SpanEnds[T], error) {
 	if n > 1 {
 		for q := 1; q < n-1; q++ {
 			f := spans[q].Length / diag[q-1]
-			diag[q] -= T(f * spans[q].Length)
-			rhs[q] -= T(f * rhs[q-1])
+			diag[q], rhs[q] = diag[q]-T(f*spans[q].Length), rhs[q]-T(f*rhs[q-1])
 		}
 		ms[n-1] = rhs[n-2] / diag[n-2]
 		for q := n - 3; q >= 0; q-- {
@@ -44,8 +41,7 @@ func ContinuousSpanEnds[T Float](spans []SpanLoad[T]) ([]SpanEnds[T], error) {
 	for q, s := range spans {
 		ml, mr := ms[q], ms[q+1]
 		g := (mr - ml) / s.Length
-		sl := T(T(s.W*s.Length/2)+T(s.P*((s.Length-s.A)/s.Length))) + g
-		sr := -(T(s.W*s.Length/2) + T(s.P*(s.A/s.Length))) + g
+		sl, sr := T(T(s.W*s.Length/2)+T(s.P*((s.Length-s.A)/s.Length)))+g, -(T(s.W*s.Length/2)+T(s.P*(s.A/s.Length)))+g
 		if !isFinite(ml) || !isFinite(mr) || !isFinite(sl) || !isFinite(sr) {
 			return nil, &NoValueError{Reason: "nonfinite span end result"}
 		}
