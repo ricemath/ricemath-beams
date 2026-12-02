@@ -94,7 +94,7 @@ func (b OverhangUniform[T]) At(x, e, i T) (Response[T], error) {
 	} else {
 		sg, rho := (x-l)/l, (b.overhang-(x-l))/l
 		v, m = rho, -rho*rho/2
-		t = (1-T(4*g2))/24 - T(sg*(T(T(g2+T(g*rho))+T(rho*rho)))/6)
+		t = (1-T(4*g2))/24 - T(sg*T(T(g2+T(g*rho))+T(rho*rho))/6)
 		d = sg * ((1 - T(4*g2)) - T(sg*(T(T(3*g2)+T(2*g*rho))+T(rho*rho)))) / 24
 	}
 	return factorsFromForce(b.w*l, l, e, i).response(v, m, t, d)
@@ -132,7 +132,7 @@ func (b OverhangBothUniform[T]) At(x, e, i T) (Response[T], error) {
 		z, q := (b.left-x)/b.span, x/b.span
 		ta := T(T(-1+T(4*a2))+T(2*b2)) / 24
 		v, m = -q, -q*q/2
-		t = ta + T(z*(T(T(a2+T(a*q))+T(q*q)))/6)
+		t = ta + T(z*T(T(a2+T(a*q))+T(q*q))/6)
 		d = T(-z*ta) - T(z*z*(T(T(3*a2)+T(2*a*q))+T(q*q))/24)
 	case x < end || (b.right == 0 && x == b.Length()):
 		u, r := (x-b.left)/b.span, (end-x)/b.span
@@ -146,7 +146,7 @@ func (b OverhangBothUniform[T]) At(x, e, i T) (Response[T], error) {
 		z, q := (x-end)/b.span, (b.right-(x-end))/b.span
 		tb := T(T(1-T(2*a2))-T(4*b2)) / 24
 		v, m = q, -q*q/2
-		t = tb - T(z*(T(T(b2+T(bb*q))+T(q*q)))/6)
+		t = tb - T(z*T(T(b2+T(bb*q))+T(q*q))/6)
 		d = T(z*tb) - T(z*z*(T(T(3*b2)+T(2*bb*q))+T(q*q))/24)
 	}
 	return factorsFromForce(b.w*b.span, b.span, e, i).response(v, m, t, d)
