@@ -508,93 +508,6 @@ mod tests {
             status_is($status, unsafe { $call });
         };
     }
-    // Given failures in either precision, when called, then exact codes preserve every output field.
-    #[test]
-    fn stateless_codes() {
-        macro_rules! precision {
-            ($t:ty, $r:ident, $at:ident, $mm:ident) => {{
-                let mut beam = RmBeamsBeam::<$t> {
-                    kind: 99,
-                    args: [4.0, 1.0, 3.0, 0.0],
-                };
-                let mut r = RmBeamsReactions {
-                    force_a: 41.0,
-                    force_b: 42.0,
-                    moment_a: 43.0,
-                    moment_b: 44.0,
-                };
-                let marker = r;
-                ffi!(257, $r(&raw const beam, &raw mut r));
-                same(&r, &marker);
-                ffi!(260, $r(ptr::null(), &raw mut r));
-                same(&r, &marker);
-                ffi!(516, $r(&raw const beam, ptr::null_mut()));
-                beam.kind = 0;
-                let mut a = RmBeamsResponse {
-                    shear: 41.0,
-                    moment: 42.0,
-                    slope: 43.0,
-                    deflection: 44.0,
-                };
-                let marker = a;
-                ffi!(513, $at(&raw const beam, -1.0, 2.0, 3.0, &raw mut a));
-                same(&a, &marker);
-                let axles: [$t; 3] = [8.0, 32.0, 32.0];
-                let spacings = [14.0];
-                let mut m = RmBeamsMovingMoment {
-                    value: 41.0,
-                    section: 42.0,
-                    front: 43.0,
-                };
-                let marker = m;
-                ffi!(
-                    1026,
-                    $mm(10.0, axles.as_ptr(), 3, spacings.as_ptr(), 1, &raw mut m)
-                );
-                same(&m, &marker);
-                ffi!(
-                    1540,
-                    $mm(
-                        10.0,
-                        axles.as_ptr(),
-                        3,
-                        spacings.as_ptr(),
-                        1,
-                        ptr::null_mut()
-                    )
-                );
-            }};
-        }
-        precision!(
-            f64,
-            rm_beams_reactions,
-            rm_beams_at,
-            rm_beams_moving_max_moment
-        );
-        precision!(
-            f32,
-            rm_beams_reactions_f32,
-            rm_beams_at_f32,
-            rm_beams_moving_max_moment_f32
-        );
-        same(&rm_beams_error_kind(513), &1);
-        for (kind, name) in (0..=6).zip([
-            "ok",
-            "invalid_input",
-            "length_mismatch",
-            "no_value",
-            "null_pointer",
-            "panic",
-            "unknown_error",
-        ]) {
-            same(&text(rm_beams_error_kind_name(kind)), &name.to_owned());
-            same(
-                &text(rm_beams_error_kind_name(kind + 256)),
-                &name.to_owned(),
-            );
-        }
-        same(&text(rm_beams_error_kind_name(99)), &"unknown".to_owned());
-    }
     macro_rules! check {
         ($t:ty, $r:ident, $at:ident, $ext:ident; $($kind:literal => $b:expr, $ex:expr);* $(;)?) => {{
             $(let b = $b.unwrap();
@@ -729,6 +642,19 @@ mod tests {
         same(&size_of::<RmBeamsSpanLoad<f32>>(), &16);
     }
     scenarios! {
+    // Given failures in either precision, when called, then exact codes preserve every output field.
+        stateless_codes { macro_rules! precision { ($t:ty, $r:ident, $at:ident, $mm:ident) => {{ let mut beam = RmBeamsBeam::<$t> { kind: 99,
+        args: [4.0, 1.0, 3.0, 0.0], }; let mut r = RmBeamsReactions { force_a: 41.0, force_b: 42.0, moment_a: 43.0, moment_b: 44.0, }; let marker = r;
+        ffi!(257, $r(&raw const beam, &raw mut r)); same(&r, &marker); ffi!(260, $r(ptr::null(), &raw mut r)); same(&r, &marker);
+        ffi!(516, $r(&raw const beam, ptr::null_mut())); beam.kind = 0; let mut a = RmBeamsResponse { shear: 41.0, moment: 42.0, slope: 43.0,
+        deflection: 44.0, }; let marker = a; ffi!(513, $at(&raw const beam, -1.0, 2.0, 3.0, &raw mut a)); same(&a, &marker);
+        let axles: [$t; 3] = [8.0, 32.0, 32.0]; let spacings = [14.0]; let mut m = RmBeamsMovingMoment { value: 41.0, section: 42.0, front: 43.0, };
+        let marker = m; ffi!( 1026, $mm(10.0, axles.as_ptr(), 3, spacings.as_ptr(), 1, &raw mut m) ); same(&m, &marker); ffi!( 1540, $mm( 10.0,
+        axles.as_ptr(), 3, spacings.as_ptr(), 1, ptr::null_mut() ) ); }}; } precision!( f64, rm_beams_reactions, rm_beams_at, rm_beams_moving_max_moment );
+        precision!( f32, rm_beams_reactions_f32, rm_beams_at_f32, rm_beams_moving_max_moment_f32 ); same(&rm_beams_error_kind(513), &1);
+        for (kind, name) in (0..=6).zip([ "ok", "invalid_input", "length_mismatch", "no_value", "null_pointer", "panic", "unknown_error", ]) {
+        same(&text(rm_beams_error_kind_name(kind)), &name.to_owned()); same( &text(rm_beams_error_kind_name(kind + 256)), &name.to_owned(), ); }
+        same(&text(rm_beams_error_kind_name(99)), &"unknown".to_owned()); }
         // Given a panic, when caught at the boundary, then its code has no position and output survives.
         panic_code { let beam = 1; let mut out = 42;
         ffi!(5, invoke(&raw const beam, &raw mut out, &["beam", "out"], |_| panic!("boundary test"))); same(&out, &42); }

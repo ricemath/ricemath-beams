@@ -56,12 +56,13 @@ fn expected_code(e: &Error, args: &[&str]) -> i32 {
         Error::NoValue { .. } => (3, None),
         _ => (6, None),
     };
-    let position = name.and_then(|n| {
+    let argument = name.and_then(|n| {
         args.iter()
-            .position(|a| *a == n)
-            .or_else(|| args.iter().position(|a| *a == "beam"))
+            .zip(1..)
+            .find_map(|(a, p)| (*a == n).then_some(p))
+            .or_else(|| args.first().filter(|a| **a == "beam").map(|_| 1))
     });
-    kind + position.map_or(0, |p| 256 * (i32::try_from(p).unwrap() + 1))
+    kind + 256 * argument.unwrap_or(0)
 }
 fn beam_args(operation: &str) -> &'static [&'static str] {
     match operation {
