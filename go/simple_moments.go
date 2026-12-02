@@ -19,22 +19,15 @@ func (b SimpleCouple[T]) Reactions() (Reactions[T], error) {
 
 // At integrates EI*y"=M with a right-side jump m at a. Units: force, moment, radians, length; e force/length², i length⁴. Errors: InvalidInputError for x,e,i in order; NoValueError for overflow.
 func (b SimpleCouple[T]) At(x, e, i T) (Response[T], error) {
-	if err := checkAt(x, b.span, e, i); err != nil {
-		return Response[T]{}, err
-	}
 	l := b.span
 	al, be, xi, xr := b.a/l, (l-b.a)/l, x/l, (l-x)/l
 	var m, t, d T
 	if x < b.a {
-		m = -xi
-		t = (1 - T(3*be*be) - T(3*xi*xi)) / 6
-		d = xi * (T(xr*(1+xi)) - T(3*be*be)) / 6
+		m, t, d = -xi, (1-T(3*be*be)-T(3*xi*xi))/6, xi*(T(xr*(1+xi))-T(3*be*be))/6
 	} else {
-		m = xr
-		t = (1 - T(3*al*al) - T(3*xr*xr)) / 6
-		d = -xr * (T(xi*(1+xr)) - T(3*al*al)) / 6
+		m, t, d = xr, (1-T(3*al*al)-T(3*xr*xr))/6, -xr*(T(xi*(1+xr))-T(3*al*al))/6
 	}
-	return factorsFromMoment(b.m, l, e, i).response(-1, m, t, d)
+	return forceResponse(checkAt(x, l, e, i), factorsFromMoment(b.m, l, e, i), [4]T{-1, m, t, d})
 }
 
 // SimpleEndMoments has M=ma*(1-x/L)+mb*x/L with sagging-positive end moments. Units: length, force*length. Constructor validates inputs.
