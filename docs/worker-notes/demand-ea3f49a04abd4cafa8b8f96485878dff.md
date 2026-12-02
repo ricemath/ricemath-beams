@@ -8,3 +8,4 @@ Tests written first: both precision fixtures, typed errors, eight callers and fo
 Initial test fails with missing wrapper symbols as intended. C static library build started; implementing a shared precision bridge and checked beam descriptors.
 Both fixture precisions pass under race detector: 5489/5374 rows, all 5093/4978 successful rows bit-identical. Next lint, explicit search and boundary tests, benchmark and full gate.
 Focused lint found four style/complexity findings; corrected them without exceptions. Benchmark run recorded; full gate running. Constructor validation now preserves successful construction when only reactions overflow.
+Gate passed Rust/C/Wasm stages, then staticcheck cache writes failed because the default cache is read-only. Rerun uses writable temporary lint caches; no repository config changes.
