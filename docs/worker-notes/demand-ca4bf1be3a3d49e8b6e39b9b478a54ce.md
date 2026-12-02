@@ -11,3 +11,5 @@ Reviewed the helper split and fixed a missing local support-end variable; reran 
 Focused race tests passed again after the helper refactor. Rust workspace tests and fixture checks have passed in the gate; remaining gate checks continue.
 Go lint found one assignOp suggestion in the unloaded-end extension; applied += while retaining the explicit product rounding. No baseline or lint exceptions changed.
 Gate passed Rust, C and WebAssembly checks, then detected formatting after the last edit. Reformatted and restarted the gate with a writable temporary lint cache.
+Final formatting applied. Only the four assigned Go files and the required worker notes differ from the dependency head; total added lines remain below 800.
+The second gate run is progressing through the cached Rust test suites; source scope and whitespace checks are clean.
