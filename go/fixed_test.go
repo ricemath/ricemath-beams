@@ -114,7 +114,7 @@ func TestFixedPointAndFixedUniformMirrorBetti(t *testing.T) {
 	p, _ := NewFixedPoint(8.0, 2.5, 5)
 	q, _ := NewFixedPoint(8.0, 5.5, 5)
 	u, _ := NewFixedUniform(8.0, 3)
-	for _, pair := range [][2]Beam[float64]{{p, q}, {u, u}} {
+	for index, pair := range [][2]Beam[float64]{{p, q}, {u, u}} {
 		var scales [4]float64
 		for _, b := range pair {
 			for j := 0; j <= 256; j++ {
@@ -130,7 +130,7 @@ func TestFixedPointAndFixedUniformMirrorBetti(t *testing.T) {
 			a = must(t, a, err)
 			b, err := pair[1].At(8-x, 4, 2)
 			b = must(t, b, err)
-			if x != 2.5 {
+			if index == 1 || x != 2.5 {
 				fixedMirror(t, a, b, scales)
 			}
 			if x == 0 || x == 8 {

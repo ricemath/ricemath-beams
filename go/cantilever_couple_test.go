@@ -124,8 +124,9 @@ func rowEquilibrium[T Float](t *testing.T, r replayReport, kind string) {
 			t.Fatal("equilibrium", c, y)
 		}
 		if kind == "fixed_uniform" {
-			fixedZero(t, y[0]-y[1], math.Abs(y[0])+math.Abs(y[1]))
-			fixedZero(t, y[2]-y[3], math.Abs(y[2])+math.Abs(y[3]))
+			if math.Abs(y[0]-y[1]) > tol*(math.Abs(y[0])+math.Abs(y[1])) || math.Abs(y[2]-y[3]) > tol*(math.Abs(y[2])+math.Abs(y[3])) {
+				t.Fatal(c, y)
+			}
 		}
 		if kind == "cantilever_partial_uniform" || kind == "cantilever_triangular" {
 			if y[1] != 0 || y[3] != 0 {
