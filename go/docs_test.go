@@ -4,6 +4,7 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
 	"strings"
 	"testing"
@@ -11,7 +12,7 @@ import (
 
 func docsRead(t *testing.T, path string) string {
 	t.Helper()
-	b, err := os.ReadFile(path)
+	b, err := fs.ReadFile(os.DirFS(".."), path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -33,8 +34,8 @@ func docsBlock(t *testing.T, doc, marker, language string) string {
 
 // Given marked examples, when read, then the document holds their code and output exactly.
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	doc := docsRead(t, "../docs/go.md")
-	source := docsRead(t, "example_test.go")
+	doc := docsRead(t, "docs/go.md")
+	source := docsRead(t, "go/example_test.go")
 	parts := strings.Split(source, "\t// docs:start\n")
 	if len(parts) != 3 {
 		t.Fatalf("example_test.go: got %d marked examples, want 2", len(parts)-1)
@@ -74,7 +75,7 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 
 // Given the Rust-to-Go function map, when read, then every mapped function is named in the document.
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	doc := docsRead(t, "../docs/go.md")
+	doc := docsRead(t, "docs/go.md")
 	file, err := parser.ParseFile(token.NewFileSet(), "simple_moments_part7_test.go", nil, 0)
 	if err != nil {
 		t.Fatal(err)
