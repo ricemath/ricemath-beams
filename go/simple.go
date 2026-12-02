@@ -38,9 +38,6 @@ func (b SimplePoint[T]) At(x, e, i T) (Response[T], error) {
 
 // Extremes returns p*L*alpha*beta at a and stationary deflection from slope=0. Units: moment and length. Errors: *InvalidInputError for e,i or *NoValueError.
 func (b SimplePoint[T]) Extremes(e, i T) (Extremes[T], error) {
-	if err := checkStiffness(e, i); err != nil {
-		return Extremes[T]{}, err
-	}
 	l := b.span
 	al, be := b.a/l, (l-b.a)/l
 	f := factorsFromForce(b.p, l, e, i)
@@ -52,7 +49,7 @@ func (b SimplePoint[T]) Extremes(e, i T) (Extremes[T], error) {
 		q := sqrt(be * (1 + al) / 3)
 		d = Extreme[T]{f.deflection * (-al * q * q * q / 3), l * (1 - q)}
 	}
-	return Extremes[T]{Extreme[T]{f.moment * (al * be), b.a}, d}.checked()
+	return stiffnessExtremes(checkStiffness(e, i), Extremes[T]{Extreme[T]{f.moment * (al * be), b.a}, d})
 }
 
 // SimpleUniform has M=w*L²*xi*(1-xi)/2 on a simple span. w uses force/length units. Constructor validates inputs.
@@ -82,12 +79,9 @@ func (b SimpleUniform[T]) At(x, e, i T) (Response[T], error) {
 
 // Extremes returns w*L²/8 and -5*w*L⁴/(384*e*i) at L/2 using ratio factors. Units: moment and length. Errors: *InvalidInputError for e,i or *NoValueError.
 func (b SimpleUniform[T]) Extremes(e, i T) (Extremes[T], error) {
-	if err := checkStiffness(e, i); err != nil {
-		return Extremes[T]{}, err
-	}
 	f := factorsFromForce(b.w*b.span, b.span, e, i)
 	mid := b.span / 2
-	return Extremes[T]{Extreme[T]{f.moment / 8, mid}, Extreme[T]{f.deflection * (-5) / 384, mid}}.checked()
+	return stiffnessExtremes(checkStiffness(e, i), Extremes[T]{Extreme[T]{f.moment / 8, mid}, Extreme[T]{f.deflection * (-5) / 384, mid}})
 }
 
 func forceResponse[T Float](err error, f factors[T], y [4]T) (Response[T], error) {
@@ -95,4 +89,11 @@ func forceResponse[T Float](err error, f factors[T], y [4]T) (Response[T], error
 		return Response[T]{}, err
 	}
 	return f.response(y[0], y[1], y[2], y[3])
+}
+
+func stiffnessExtremes[T Float](err error, r Extremes[T]) (Extremes[T], error) {
+	if err != nil {
+		return Extremes[T]{}, err
+	}
+	return r.checked()
 }

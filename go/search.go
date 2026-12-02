@@ -19,9 +19,6 @@ func SearchExtremes[T Float](beam Beam[T], e, i T, couples []T) (Extremes[T], er
 	lx := T(0)
 	for j := 1; j <= 64; j++ {
 		rx := length * (T(j) / 64)
-		if j == 64 {
-			rx = length
-		}
 		right, err := beam.At(rx, e, i)
 		if err != nil {
 			return Extremes[T]{}, err
@@ -68,23 +65,16 @@ func consider[T Float](best *Extremes[T], r Response[T], x T) {
 	offer(&best.Deflection, r.Deflection, x)
 }
 
-func searchComponent[T Float](r Response[T], component int) T {
-	return [2]T{r.Shear, r.Slope}[component]
-}
-
 func strictSign[T Float](v, reference T) bool {
 	return (reference > 0 && v > 0) || (!(reference > 0) && v < 0)
 }
 
 func bisectExtreme[T Float](beam Beam[T], e, i T, best *Extremes[T], left, right searchSide[T], slope int) error {
-	fa, fb := searchComponent(left.response, slope), searchComponent(right.response, slope)
+	fa, fb := [2]T{left.response.Shear, left.response.Slope}[slope], [2]T{right.response.Shear, right.response.Slope}[slope]
 	keepLeft, reference := true, fa
-	switch {
-	case fa != 0 && !strictSign(fb, fa):
-		keepLeft = true
-	case fa == 0 && fb != 0:
+	if fa == 0 && fb != 0 {
 		keepLeft, reference = false, fb
-	default:
+	} else if fa == 0 || strictSign(fb, fa) {
 		return nil
 	}
 	for step := 0; step < 200; step++ {
@@ -96,7 +86,7 @@ func bisectExtreme[T Float](beam Beam[T], e, i T, best *Extremes[T], left, right
 		if err != nil {
 			return err
 		}
-		if strictSign(searchComponent(response, slope), reference) == keepLeft {
+		if strictSign([2]T{response.Shear, response.Slope}[slope], reference) == keepLeft {
 			left = searchSide[T]{mid, response}
 		} else {
 			right = searchSide[T]{mid, response}
