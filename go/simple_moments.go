@@ -52,10 +52,6 @@ func (b SimpleEndMoments[T]) At(x, e, i T) (Response[T], error) {
 	l := b.span
 	xi, xr := x/l, (l-x)/l
 	sa, sb := (b.ma/e)*(l/i), (b.mb/e)*(l/i)
-	r, err := (Response[T]{
-		(b.mb - b.ma) / l, T(b.ma*xr) + T(b.mb*xi),
-		T(sa*(-(2-T(6*xi)+T(3*xi*xi))/6)) + T(sb*(-(1-T(3*xi*xi))/6)),
-		T((sa*l)*(-xi*xr*(1+xr)/6)) + T((sb*l)*(-xi*xr*(1+xi)/6)),
-	}).checked()
+	r, err := (Response[T]{(b.mb - b.ma) / l, T(b.ma*xr) + T(b.mb*xi), T(sa*(-(2-T(6*xi)+T(3*xi*xi))/6)) + T(sb*(-(1-T(3*xi*xi))/6)), T((sa*l)*(-xi*xr*(1+xr)/6)) + T((sb*l)*(-xi*xr*(1+xi)/6))}).checked()
 	return checkedBeam(r, checkAt(x, l, e, i), err)
 }
