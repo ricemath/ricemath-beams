@@ -11,4 +11,3 @@ func TestCantileverEndCoupleReplay(t *testing.T) {
 	replayCounts(t, replayBeam(t, "cantilever_end_couple", endCoupleOf[float64]), [4][2]int{{6, 6}, {12, 0}, {141, 9}, {14, 2}})
 	replayCounts(t, replayBeam(t, "cantilever_end_couple", endCoupleOf[float32]), [4][2]int{{6, 6}, {12, 0}, {140, 9}, {14, 2}})
 }
-

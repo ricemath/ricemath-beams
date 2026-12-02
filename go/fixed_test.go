@@ -82,4 +82,3 @@ func fixedPartialReplay[T Float](t *testing.T) {
 	}
 	t.Logf("%s: new=%d reactions=%d at=%d", file, counts[0], counts[1], counts[2])
 }
-
