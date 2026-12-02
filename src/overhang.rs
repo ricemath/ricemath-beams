@@ -258,7 +258,12 @@ impl<T: Float> OverhangBothUniform<T> {
         check_positive("span", span)?;
         crate::input::check_non_negative("right", right)?;
         check_finite("w", w)?;
-        Ok(Self { left, span, right, w })
+        Ok(Self {
+            left,
+            span,
+            right,
+            w,
+        })
     }
 }
 
@@ -270,7 +275,13 @@ impl<T: Float> Beam<T> for OverhangBothUniform<T> {
     fn reactions(&self) -> Result<Reactions<T>, Error> {
         let total = self.w * self.length();
         let a = total * ((self.span + (self.left - self.right)) / self.span / T::from_f64(2.0));
-        Reactions { force_a: a, force_b: total - a, moment_a: T::ZERO, moment_b: T::ZERO }.checked()
+        Reactions {
+            force_a: a,
+            force_b: total - a,
+            moment_a: T::ZERO,
+            moment_b: T::ZERO,
+        }
+        .checked()
     }
 
     fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
@@ -283,21 +294,33 @@ impl<T: Float> Beam<T> for OverhangBothUniform<T> {
         let (v, m, t, d) = if x < self.left {
             let (z, q) = ((self.left - x) / self.span, x / self.span);
             let ta = (-T::ONE + four * a2 + two * b2) / c24;
-            (-q, -q * q / two, ta + z * (a2 + a * q + q * q) / six,
-                -z * ta - z * z * (three * a2 + two * a * q + q * q) / c24)
+            (
+                -q,
+                -q * q / two,
+                ta + z * (a2 + a * q + q * q) / six,
+                -z * ta - z * z * (three * a2 + two * a * q + q * q) / c24,
+            )
         } else if x < end || (self.right == T::ZERO && x == self.length()) {
             let (u, r) = ((x - self.left) / self.span, (end - x) / self.span);
             let q = u * r;
-            ((r - u + (a - b) * (a + b)) / two,
+            (
+                (r - u + (a - b) * (a + b)) / two,
                 (q - a2 * r - b2 * u) / two,
-                (-(r - u) * (T::ONE + two * q) + two * a2 * (three * r * r - T::ONE)
-                    + two * b2 * (T::ONE - three * u * u)) / c24,
-                -q * (T::ONE + q - two * a2 * (T::ONE + r) - two * b2 * (T::ONE + u)) / c24)
+                (-(r - u) * (T::ONE + two * q)
+                    + two * a2 * (three * r * r - T::ONE)
+                    + two * b2 * (T::ONE - three * u * u))
+                    / c24,
+                -q * (T::ONE + q - two * a2 * (T::ONE + r) - two * b2 * (T::ONE + u)) / c24,
+            )
         } else {
             let (z, q) = ((x - end) / self.span, (self.right - (x - end)) / self.span);
             let tb = (T::ONE - two * a2 - four * b2) / c24;
-            (q, -q * q / two, tb - z * (b2 + b * q + q * q) / six,
-                z * tb - z * z * (three * b2 + two * b * q + q * q) / c24)
+            (
+                q,
+                -q * q / two,
+                tb - z * (b2 + b * q + q * q) / six,
+                z * tb - z * z * (three * b2 + two * b * q + q * q) / c24,
+            )
         };
         Factors::from_force(self.w * self.span, self.span, e, i).response(v, m, t, d)
     }
