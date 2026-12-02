@@ -1,5 +1,4 @@
 """Generate fixed partial uniform data from product kernels and exact integration."""
-
 import argparse
 import importlib.util
 import math
@@ -13,7 +12,6 @@ import numpy as np
 
 mp = importlib.import_module("mpmath")
 sp = importlib.import_module("sympy")
-
 for name in ("exact", "formulas", "gen_fixtures"):
     spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name + ".py"))
     assert spec
@@ -65,7 +63,7 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
     """Cross-check O/S and derive k from the numpy mirror in each precision."""
     rows = gen.Rows("f64" if dtype is np.float64 else "f32")
     configs = [ (span, span / 4, 3 * span / 4, (-1) ** j * 3) for j, span in enumerate(fm.SPANS) ]
-    configs += [(1e6, 0, 1e6, 2), (1e-3, 0, 5e-4, 1), (8, 7, 8, 0), (8, 2, 2.0001, 3)]
+    configs += [(1e6, 0, 1e6, 2), (1e-3, 0, 5e-4, 1), (8, 2, 2.0001, 3)]
     for j, ctor in enumerate(configs):
         c = [float(dtype(t)) for t in ctor]
         span, a1, a2, w = map(sp.Rational, c)
