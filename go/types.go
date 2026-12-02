@@ -70,7 +70,7 @@ const (
 // and M (clockwise positive); Distributed uses A1 < A2 and the intensities W1 at A1 and W2
 // at A2 (force per length, downward positive). The constructors do not check inputs.
 type Load[T Float] struct {
-	Kind                   LoadKind
+	Kind                    LoadKind
 	A, P, M, A1, A2, W1, W2 T
 }
 
