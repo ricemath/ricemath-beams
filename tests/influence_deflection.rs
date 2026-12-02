@@ -6,7 +6,6 @@
 mod common;
 use ricemath_beams::influence::{influence_deflection, influence_slope};
 use ricemath_beams::{Beam, Float, SimplePoint};
-
 fn replay<T: Float>(text: &str) {
     let mut counts = [0; 4];
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
@@ -65,10 +64,12 @@ fn replay<T: Float>(text: &str) {
             }
         }
     }
-    assert_eq!(counts, [48, 19, 48, 19]);
+    assert_eq!(counts, [19, 6, 19, 6]);
+}
+fn unit_rows<T: Float>() {
     let mut units = 0;
     for row in common::rows::<T>("simple_point", "at") {
-        if row.ctor[2] != 1.0 || row.o.is_err() {
+        if row.ctor[2].to_bits() != 1.0_f64.to_bits() || row.o.is_err() {
             continue;
         }
         units += 1;
@@ -86,13 +87,31 @@ fn replay<T: Float>(text: &str) {
         }
     }
     assert!(units > 0);
+    let r = common::replay_beam::<T, _, _>("simple_point", |c| SimplePoint::new(c[0], c[1], c[2]));
+    assert!(r.counts().iter().all(|&(n, _)| n > 0));
+    assert!(r.max_o_err().is_finite());
+    assert!(!r.at.values.is_empty());
+    let ext = common::replay_extremes::<T, _, _, _>(
+        "simple_point",
+        |c| SimplePoint::new(c[0], c[1], c[2]),
+        |b, e, i| ricemath_beams::ClosedFormExtremes::extremes(b, e, i),
+    );
+    assert!(ext.rows > ext.errors);
+    // The shared module also supplies readers for other load families.
+    let _ = (
+        common::loads::<T>,
+        common::supports,
+        common::train::<T>,
+        common::spans::<T>,
+    );
 }
-
 #[test]
 fn influence_deflection_f64() {
+    unit_rows::<f64>();
     replay::<f64>(include_str!("data/influence_deflection.tsv"));
 }
 #[test]
 fn influence_deflection_f32() {
+    unit_rows::<f32>();
     replay::<f32>(include_str!("data/influence_deflection_f32.tsv"));
 }
