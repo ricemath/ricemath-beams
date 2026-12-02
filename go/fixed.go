@@ -5,16 +5,7 @@ type FixedPoint[T Float] struct{ span, a, p T }
 
 // NewFixedPoint constructs a fixed span with a point load p at a. *InvalidInputError checks positive finite span, a in [0,span], then finite p. Positions have length units; p has force units.
 func NewFixedPoint[T Float](span, a, p T) (FixedPoint[T], error) {
-	if err := checkPositive("span", span); err != nil {
-		return FixedPoint[T]{}, err
-	}
-	if err := checkPosition("a", a, span); err != nil {
-		return FixedPoint[T]{}, err
-	}
-	if err := checkFinite("p", p); err != nil {
-		return FixedPoint[T]{}, err
-	}
-	return FixedPoint[T]{span, a, p}, nil
+	return checkedBeam(FixedPoint[T]{span, a, p}, checkPositive("span", span), checkPosition("a", a, span), checkFinite("p", p))
 }
 
 // Length returns L=span in length units; no errors.
@@ -77,13 +68,7 @@ type FixedUniform[T Float] struct{ span, w T }
 
 // NewFixedUniform constructs load w on the entire span (length units; w force/length). *InvalidInputError checks positive finite span, then finite w.
 func NewFixedUniform[T Float](span, w T) (FixedUniform[T], error) {
-	if err := checkPositive("span", span); err != nil {
-		return FixedUniform[T]{}, err
-	}
-	if err := checkFinite("w", w); err != nil {
-		return FixedUniform[T]{}, err
-	}
-	return FixedUniform[T]{span, w}, nil
+	return checkedBeam(FixedUniform[T]{span, w}, checkPositive("span", span), checkFinite("w", w))
 }
 
 // Length returns L=span in length units; no errors.
@@ -121,10 +106,7 @@ type FixedPartialUniform[T Float] struct{ span, a1, a2, w T }
 
 // NewFixedPartialUniform constructs total load w*(a2-a1). Positions have length units, w force/length. *InvalidInputError checks span,a1,a2,a2>a1, then finite w.
 func NewFixedPartialUniform[T Float](span, a1, a2, w T) (FixedPartialUniform[T], error) {
-	if err := checkPartial("span", span, a1, a2, w); err != nil {
-		return FixedPartialUniform[T]{}, err
-	}
-	return FixedPartialUniform[T]{span, a1, a2, w}, nil
+	return checkedBeam(FixedPartialUniform[T]{span, a1, a2, w}, checkPartial("span", span, a1, a2, w))
 }
 
 func (b FixedPartialUniform[T]) right(p, q, x T, mirrored bool) [4]T {
@@ -165,10 +147,7 @@ func (b FixedPartialUniform[T]) At(x, e, i T) (Response[T], error) {
 	width := b.a2 - b.a1
 	var shape [4]T
 	if x < b.a2 {
-		p := b.a1
-		if x > b.a1 {
-			p = x
-		}
+		p := max(x, b.a1)
 		y := b.right(p, b.a2, x, false)
 		fraction := (b.a2 - p) / width
 		for j, v := range y {
@@ -176,17 +155,11 @@ func (b FixedPartialUniform[T]) At(x, e, i T) (Response[T], error) {
 		}
 	}
 	if x > b.a1 {
-		q := b.a2
-		if x < b.a2 {
-			q = x
-		}
+		q := min(x, b.a2)
 		y := b.right(b.a1, q, x, true)
 		fraction := (q - b.a1) / width
 		for j, v := range y {
-			sign := T(1)
-			if j == 0 || j == 2 {
-				sign = -1
-			}
+			sign := [4]T{-1, 1, -1, 1}[j]
 			shape[j] += T(sign * fraction * v)
 		}
 	}
