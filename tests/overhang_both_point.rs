@@ -8,14 +8,12 @@ fn result<T: Float>(c: &[T], call: &[T], what: &str) -> Result<Vec<T>, Error> {
     let b = OverhangBothPoint::new(c[0], c[1], c[2], c[3], c[4])?;
     match what {
         "new" => Ok(vec![]),
-        "reactions" => {
-            let r = b.reactions()?;
-            Ok(vec![r.force_a, r.force_b, r.moment_a, r.moment_b])
-        }
-        "at" => {
-            let r = b.at(call[0], call[1], call[2])?;
-            Ok(vec![r.shear, r.moment, r.slope, r.deflection])
-        }
+        "reactions" => b
+            .reactions()
+            .map(|r| vec![r.force_a, r.force_b, r.moment_a, r.moment_b]),
+        "at" => b
+            .at(call[0], call[1], call[2])
+            .map(|r| vec![r.shear, r.moment, r.slope, r.deflection]),
         _ => panic!("unknown operation"),
     }
 }
@@ -54,12 +52,11 @@ fn replay<T: Float>(text: &str) {
         let (c, a) = f[3].split_once(';').unwrap();
         let typed = |s| parse(s).into_iter().map(T::from_f64).collect::<Vec<_>>();
         let got = result(&typed(c), &typed(a), f[1]);
-        counts[match f[1] {
-            "new" => 0,
-            "reactions" => 1,
-            "at" => 2,
-            _ => panic!(),
-        }] += 1;
+        let operation = ["new", "reactions", "at"]
+            .iter()
+            .position(|&w| w == f[1])
+            .unwrap();
+        counts[operation] += 1;
         if let Some(tag) = f[4].strip_prefix("err:") {
             assert_eq!(common::tag(&got.unwrap_err()), tag, "{line}");
         } else {
