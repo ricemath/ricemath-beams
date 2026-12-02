@@ -86,3 +86,12 @@ rules I1 to I7, rows).
 | `tools/oracle/` | The fixture generator: `gen_fixtures.py`, the checked forms `formulas.py`, the exact solver `exact.py` |
 | `spec/` | One spec per public item |
 | `docs/` | Generated reports and the release checklist (made by rows) |
+
+## C library error details
+
+- The 30 computing functions take caller-owned `detail` last; null is allowed and preserves the code.
+- `rm_beams_kind_name`, `rm_beams_status_name`, `rm_beams_version`, `rm_beams_error_kind` and `rm_beams_error_kind_name` have no detail argument.
+- Convert errors to `Fault`; only `finish` materializes and writes detail, including zero detail on success.
+- Finish computation, write `out` only on success, then write detail for every outcome.
+- The code names the C argument; `field` preserves the core name before aliasing to `beam`.
+- Keep no stored state; use one separate detail struct per call in progress, without overlap with another argument.
