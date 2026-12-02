@@ -142,7 +142,6 @@ macro_rules! thread_helpers {
                     .to_vec(),
                 )
             };
-            thread::yield_now();
             (status, bits, detail)
         }
     };
@@ -172,6 +171,7 @@ fn concurrent_fixture_calls_match_sequential_results() {
                     for step in 0..rows.len() {
                         let index = (step + worker * rows.len() / 4) % rows.len();
                         let got = evaluate(&rows[index]);
+                        thread::yield_now();
                         assert_eq!(
                             got, baseline[index],
                             "worker {worker} round {round} {}",
