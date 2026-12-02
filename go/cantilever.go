@@ -1,6 +1,8 @@
 package beams
 
 // CantileverPoint is a cantilever fixed at x = 0 with a downward point force P at A.
+// For x < A, V=P and M=-P*(A-x); otherwise V=M=0. EI*y”=M with y(0)=y'(0)=0.
+// Use consistent force and length units. Construct with NewCantileverPoint for input checks.
 type CantileverPoint[T Float] struct{ length, a, p T }
 
 // NewCantileverPoint returns a cantilever of length > 0 with 0 <= a <= length (from the
@@ -19,7 +21,7 @@ func NewCantileverPoint[T Float](length, a, p T) (CantileverPoint[T], error) {
 	return CantileverPoint[T]{length, a, p}, nil
 }
 
-// Length returns the length.
+// Length returns the span in length units, with no errors.
 func (b CantileverPoint[T]) Length() T { return b.length }
 
 // Reactions returns ForceA = p and MomentA = -(p*a); *NoValueError on overflow.
@@ -63,6 +65,8 @@ func (b CantileverPoint[T]) Extremes(e, i T) (Extremes[T], error) {
 
 // CantileverUniform is a cantilever fixed at x = 0 with a downward uniform load W on its
 // full length.
+// V=W*(L-x), M=-W*(L-x)^2/2, and EI*y”=M with y(0)=y'(0)=0.
+// W has force/length units. Construct with NewCantileverUniform for input checks.
 type CantileverUniform[T Float] struct{ length, w T }
 
 // NewCantileverUniform returns a cantilever of length > 0 and finite w (force per length).
@@ -77,10 +81,11 @@ func NewCantileverUniform[T Float](length, w T) (CantileverUniform[T], error) {
 	return CantileverUniform[T]{length, w}, nil
 }
 
-// Length returns the length.
+// Length returns the span in length units, with no errors.
 func (b CantileverUniform[T]) Length() T { return b.length }
 
-// Reactions returns ForceA = w*length and MomentA = -(f*length)/2; *NoValueError on overflow.
+// Reactions returns ForceA = w*length and MomentA = -(w*length)*length/2, in force and
+// force*length units; *NoValueError on overflow.
 func (b CantileverUniform[T]) Reactions() (Reactions[T], error) {
 	f := b.w * b.length
 	return Reactions[T]{ForceA: f, MomentA: -(f * b.length) / fromF64[T](2)}.checked()
@@ -88,6 +93,7 @@ func (b CantileverUniform[T]) Reactions() (Reactions[T], error) {
 
 // At returns the response at x. It returns *InvalidInputError named x, e or i, or
 // *NoValueError.
+// Response units are force, force*length, radians and length; e is force/length^2 and i is length^4.
 func (b CantileverUniform[T]) At(x, e, i T) (Response[T], error) {
 	if err := checkAt(x, b.length, e, i); err != nil {
 		return Response[T]{}, err
@@ -102,7 +108,8 @@ func (b CantileverUniform[T]) At(x, e, i T) (Response[T], error) {
 	)
 }
 
-// Extremes returns -f.moment/2 at x = 0 and -f.deflection/8 at x = length. It returns
+// Extremes returns -w*length^2/2 at x = 0 and -w*length^4/(8*e*i) at x = length,
+// evaluated through ratio factors. Value units are force*length and length. It returns
 // *InvalidInputError named e or i, or *NoValueError.
 func (b CantileverUniform[T]) Extremes(e, i T) (Extremes[T], error) {
 	if err := checkStiffness(e, i); err != nil {

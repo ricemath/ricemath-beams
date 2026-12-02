@@ -6,28 +6,34 @@ package beams
 
 // Response is the state at one x. Shear is V = dM/dx (right side at a point force), Moment
 // is M (sagging positive; right side at a couple), Slope is dy/dx in radians, Deflection is
-// upward positive. No errors.
+// upward positive. Units are force, force*length, radians and length. No errors.
 type Response[T Float] struct{ Shear, Moment, Slope, Deflection T }
 
 // Reactions holds the support reactions: forces upward positive (force unit), moments the
 // beam moment at a fixed support (force*length, sagging positive); 0 where there is none.
+// It is a result container and performs no checks.
 type Reactions[T Float] struct{ ForceA, ForceB, MomentA, MomentB T }
 
 // Extreme is the value with the largest absolute value (it keeps its sign) and its
-// position X; on a tie X is the smaller position.
+// position X in length units; on a tie X is the smaller position. Value has the units
+// of the quantity being maximized. This container returns no errors.
 type Extreme[T Float] struct{ Value, X T }
 
 // Extremes holds the largest bending moment and the largest deflection with positions.
+// Their value units are force*length and length. This container returns no errors.
 type Extremes[T Float] struct{ Moment, Deflection Extreme[T] }
 
 // MovingMoment is the largest moment of an axle train: Value, its Section position and
-// the Front axle position.
+// the Front axle position. Value has force*length units; positions have length units.
+// This container returns no errors.
 type MovingMoment[T Float] struct{ Value, Section, Front T }
 
 // SpanLoad is one span: Length > 0, uniform load W, point force P at A from the left support.
+// Length and A have length units, W force/length, and P force. This container does not validate inputs.
 type SpanLoad[T Float] struct{ Length, W, P, A T }
 
 // SpanEnds holds the end moments and end shears of one continuous-beam span.
+// Moment units are force*length and shear units are force. This container returns no errors.
 type SpanEnds[T Float] struct{ MomentLeft, MomentRight, ShearLeft, ShearRight T }
 
 // Supports is the support pair of a span: left end first, right end second.
@@ -75,12 +81,16 @@ type Load[T Float] struct {
 }
 
 // NewPointLoad returns a point force p at position a.
+// Units are length for a and force for p. Inputs are unchecked; no errors are returned.
 func NewPointLoad[T Float](a, p T) Load[T] { return Load[T]{Kind: LoadPoint, A: a, P: p} }
 
 // NewCoupleLoad returns a couple m at position a.
+// Units are length for a and force*length for m. Inputs are unchecked; no errors are returned.
 func NewCoupleLoad[T Float](a, m T) Load[T] { return Load[T]{Kind: LoadCouple, A: a, M: m} }
 
 // NewDistributedLoad returns a straight-line load from a1 (w1) to a2 (w2).
+// Intensity is w1+(w2-w1)*(x-a1)/(a2-a1), in force/length units; positions have length
+// units. Inputs are unchecked; no errors are returned.
 func NewDistributedLoad[T Float](a1, a2, w1, w2 T) Load[T] {
 	return Load[T]{Kind: LoadDistributed, A1: a1, A2: a2, W1: w1, W2: w2}
 }
