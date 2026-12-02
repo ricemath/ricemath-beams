@@ -64,53 +64,37 @@ func continuousMoments[T Float](spans []SpanLoad[T], tl, tr, ms []T) {
 	}
 }
 
-type spanBeam[T Float] struct {
-	uniform SimpleUniform[T]
-	point   SimplePoint[T]
-	moments SimpleEndMoments[T]
-}
+// spanBeam adds already-validated parts in uniform, point, end-moment order.
+type spanBeam[T Float] [3]Beam[T]
 
-func newSpanBeam[T Float](s SpanLoad[T], end SpanEnds[T]) (spanBeam[T], error) {
-	u, err := NewSimpleUniform(s.Length, s.W)
-	if err != nil {
-		return spanBeam[T]{}, err
-	}
-	p, err := NewSimplePoint(s.Length, s.A, s.P)
-	if err != nil {
-		return spanBeam[T]{}, err
-	}
-	m, err := NewSimpleEndMoments(s.Length, end.MomentLeft, end.MomentRight)
-	return spanBeam[T]{u, p, m}, err
+func newSpanBeam[T Float](s SpanLoad[T], end SpanEnds[T]) spanBeam[T] {
+	return spanBeam[T]{SimpleUniform[T]{s.Length, s.W}, SimplePoint[T]{s.Length, s.A, s.P}, SimpleEndMoments[T]{s.Length, end.MomentLeft, end.MomentRight}}
 }
-
-func (b spanBeam[T]) Length() T { return b.uniform.Length() }
+func (b spanBeam[T]) Length() T { return b[0].Length() }
 func (b spanBeam[T]) Reactions() (Reactions[T], error) {
-	u, err := b.uniform.Reactions()
-	if err != nil {
-		return Reactions[T]{}, err
+	r, err := b[0].Reactions()
+	for _, part := range b[1:] {
+		if err != nil {
+			return Reactions[T]{}, err
+		}
+		p, next := part.Reactions()
+		r = Reactions[T]{r.ForceA + p.ForceA, r.ForceB + p.ForceB, r.MomentA + p.MomentA, r.MomentB + p.MomentB}
+		err = next
 	}
-	p, err := b.point.Reactions()
-	if err != nil {
-		return Reactions[T]{}, err
-	}
-	m, err := b.moments.Reactions()
-	return Reactions[T]{u.ForceA + p.ForceA + m.ForceA, u.ForceB + p.ForceB + m.ForceB, u.MomentA + p.MomentA + m.MomentA, u.MomentB + p.MomentB + m.MomentB}, err
+	return r, err
 }
-
 func (b spanBeam[T]) At(x, e, i T) (Response[T], error) {
-	u, err := b.uniform.At(x, e, i)
-	if err != nil {
-		return Response[T]{}, err
+	r, err := b[0].At(x, e, i)
+	for _, part := range b[1:] {
+		if err != nil {
+			return Response[T]{}, err
+		}
+		p, next := part.At(x, e, i)
+		r = Response[T]{r.Shear + p.Shear, r.Moment + p.Moment, r.Slope + p.Slope, r.Deflection + p.Deflection}
+		err = next
 	}
-	p, err := b.point.At(x, e, i)
-	if err != nil {
-		return Response[T]{}, err
-	}
-	m, err := b.moments.At(x, e, i)
-	if err != nil {
-		return Response[T]{}, err
-	}
-	return Response[T]{u.Shear + p.Shear + m.Shear, u.Moment + p.Moment + m.Moment, u.Slope + p.Slope + m.Slope, u.Deflection + p.Deflection + m.Deflection}.checked()
+	v, overflow := r.checked()
+	return checkedBeam(v, err, overflow)
 }
 
 // ContinuousAt adds uniform, point and end-moment solutions of EI*y"=M. x is local to span. Units: e force/length², i length⁴; response force, moment, radians, length. Errors: InvalidInputError for spans, span, x, e, i in order; NoValueError for overflow.
@@ -129,11 +113,7 @@ func ContinuousAt[T Float](spans []SpanLoad[T], span int, x, e, i T) (Response[T
 	if err != nil {
 		return Response[T]{}, err
 	}
-	b, err := newSpanBeam(s, ends[span])
-	if err != nil {
-		return Response[T]{}, err
-	}
-	return b.At(x, e, i)
+	return newSpanBeam(s, ends[span]).At(x, e, i)
 }
 
 // ContinuousExtremes solves the three-moment equation then searches each span over 64 panels and 200-step bisections. Units: e force/length², i length⁴; results moment, deflection and local lengths. Errors: InvalidInputError for spans,e,i in order; NoValueError for overflow.
@@ -150,11 +130,7 @@ func ContinuousExtremes[T Float](spans []SpanLoad[T], e, i T) ([]Extremes[T], er
 	}
 	out := make([]Extremes[T], len(spans))
 	for q, s := range spans {
-		b, err := newSpanBeam(s, ends[q])
-		if err != nil {
-			return nil, err
-		}
-		out[q], err = SearchExtremes[T](b, e, i, nil)
+		out[q], err = SearchExtremes[T](newSpanBeam(s, ends[q]), e, i, nil)
 		if err != nil {
 			return nil, err
 		}
