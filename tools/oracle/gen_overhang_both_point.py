@@ -25,8 +25,29 @@ def load(name: str) -> ModuleType:
     return module
 exact = load("exact")
 fm = load("formulas")
+def overhang(x, left, end, a, s, p):
+    """Integrate an overhang point load from the supports outward."""
+    flip = a < left
+    xx, aa, bb, load = (-x, -end, -left, -a) if flip else (x, left, end, a)
+    g, u, r = (load - bb) / s, (xx - aa) / s, (bb - xx) / s
+    if xx < aa:
+        m, t = p * 0, g / 6
+        d = u * t
+    elif xx < bb:
+        m, t = -g * u, g * (1 - 3 * u * u) / 6
+        d = g * u * r * (1 + u) / 6
+    elif xx <= load:
+        z, q = (xx - bb) / s, (load - xx) / s
+        m, t = -q, -g / 3 - z * (g + q) / 2
+        d = -z * (2 * g + z * (2 * g + q)) / 6
+    else:
+        m, t = p * 0, -g / 3 - g * g / 2
+        d = -g * g * (1 + g) / 3 + ((xx - load) / s) * t
+    if flip:
+        t = -t
+    return m, t, d
 def form(v: list[Any], what: str) -> tuple[Any, ...]:
-    """Checked support-relative products; no powers of dimensional lengths."""
+    """Evaluate support-relative products without dimensional length powers."""
     left, s, right, a, p = v[:5]
     end, total = left + s, left + s + right
     ra, rb = (end - a) / s, (a - left) / s
@@ -54,24 +75,7 @@ def form(v: list[Any], what: str) -> tuple[Any, ...]:
             m, t = alpha * r, alpha * (beta * (1 + alpha) - 3 * r * r) / 6
             d = -alpha * r * (((x - a) / s) * (beta + r) + 2 * alpha * beta) / 6
     else:
-        flip = a < left
-        xx, aa, bb, load = (-x, -end, -left, -a) if flip else (x, left, end, a)
-        g, u, r = (load - bb) / s, (xx - aa) / s, (bb - xx) / s
-        if xx < aa:
-            m, t = p * 0, g / 6
-            d = u * t
-        elif xx < bb:
-            m, t = -g * u, g * (1 - 3 * u * u) / 6
-            d = g * u * r * (1 + u) / 6
-        elif xx <= load:
-            z, q = (xx - bb) / s, (load - xx) / s
-            m, t = -q, -g / 3 - z * (g + q) / 2
-            d = -z * (2 * g + z * (2 * g + q)) / 6
-        else:
-            m, t = p * 0, -g / 3 - g * g / 2
-            d = -g * g * (1 + g) / 3 + ((xx - load) / s) * t
-        if flip:
-            t = -t
+        m, t, d = overhang(x, left, end, a, s, p)
     return tuple(t * f for t, f in zip((shear, m, t, d), fm.fac_force(p, s, e, i), strict=True))
 def values(v: list[float], what: str) -> tuple[list[Any], list[Any]]:
     """Compute O and the B11 componentwise one-sided condition scale."""
