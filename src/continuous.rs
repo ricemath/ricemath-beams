@@ -2,10 +2,12 @@
 //! Each span carries a uniform load and one point force. End supports carry no moment.
 
 use crate::float::Float;
-use crate::input::{Error, check_at, check_finite, check_position, check_positive, check_stiffness};
+use crate::input::{
+    Error, check_at, check_finite, check_position, check_positive, check_stiffness,
+};
+use crate::search::search_extremes;
 use crate::simple::{SimplePoint, SimpleUniform};
 use crate::simple_moments::SimpleEndMoments;
-use crate::search::search_extremes;
 use crate::types::{Beam, Extreme, Extremes, Reactions, Response, SpanEnds, SpanLoad};
 
 const BAD_INDEX: Error = Error::NoValue {

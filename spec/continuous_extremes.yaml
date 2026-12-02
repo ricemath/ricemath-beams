@@ -1,0 +1,30 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: continuous_extremes
+module: continuous
+status: implemented
+row: BEAMS-CONTINUOUS-BEAM-EXTREMES
+item: "pub fn continuous_extremes<"
+signature: "pub fn continuous_extremes<T: Float, const N: usize>(spans: &[SpanLoad<T>; N], e: T, i: T) -> Result<[Extremes<T>; N], Error>"
+summary: "The largest moment and the largest deflection of each span of a continuous beam, by the bounded search of design point B8 on the sum of the simple-span responses."
+case: "for each span: moment value, moment x, deflection value, deflection x; x from the left support of the span"
+args: "N, then for each span: length, w, p, a; then e, i"
+fixture: continuous_at
+formula: "continuous_span_ends once; per span the sum of SimpleUniform, SimplePoint and SimpleEndMoments as continuous_at; then search_extremes(span beam, e, i, no couples); the checked form: tools/oracle/formulas.py, functions continuous_at_value and search_extremes"
+rules: "the rules of continuous_span_ends (InvalidInput spans), then I4 for e and i; NoValue (I7)"
+extremes: "the bounded search of spec/search_extremes.yaml"
+k_min: 16
+citations:
+  - source: "The three-moment equation (Clapeyron), as the standard textbooks of structural analysis give it. No textbook was read for the seed: the equation was derived for this crate and checked by route S."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits at the span ends, the force position and the zeros of shear and slope, tests/data/continuous_extremes.tsv and continuous_extremes_f32.tsv; |y - o| <= k * eps * scale"
+    test: tests/continuous_extremes.rs
+  - route: S
+    what: "generator check, not in the formula: "continuous_span_ends once; per span the sum of SimpleUniform, SimplePoint and SimpleEndMoments as continuous_at; then search_extremes(span beam, e, i, no couples); the checked form: tools/oracle/formulas.py, functions continuous_at_value and search_extremes"
+    test: tests/continuous_extremes.rs
+  - route: P
+    what: "one span equals search_extremes of the simple span; the value equals continuous_at at the reported x; no point of a 512 grid in a span is larger; every err: row gives its error"
+    test: tests/continuous_extremes.rs
+types: [f32, f64]
