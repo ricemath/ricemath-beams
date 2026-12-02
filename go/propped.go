@@ -65,14 +65,11 @@ func (b ProppedUniform[T]) At(x, e, i T) (Response[T], error) {
 
 // Extremes returns -w*L²/8 at zero and stationary deflection at L*(15-sqrt(33))/16. Units: moment, length. Errors: *InvalidInputError for e,i or *NoValueError.
 func (b ProppedUniform[T]) Extremes(e, i T) (Extremes[T], error) {
-	if err := checkStiffness(e, i); err != nil {
-		return Extremes[T]{}, err
-	}
 	l := b.span
 	f := factorsFromForce(b.w*l, l, e, i)
 	q := (15 - sqrt(T(33))) / 16
 	r := 1 - q
-	return Extremes[T]{Extreme[T]{-f.moment / 8, l * 0}, Extreme[T]{f.deflection * (-q * q * r * (1 + T(2*r)) / 48), l * q}}.checked()
+	return stiffnessExtremes(checkStiffness(e, i), Extremes[T]{Extreme[T]{-f.moment / 8, l * 0}, Extreme[T]{f.deflection * (-q * q * r * (1 + T(2*r)) / 48), l * q}})
 }
 
 // ProppedPartialUniform integrates point-load Green shapes over [a1,a2] with intensity w. Positions use length units, w force/length. Constructor validates inputs.
