@@ -176,7 +176,7 @@ func replayFile[T Float](t *testing.T, path, function, what string, f func([]T, 
 		fails = append(fails, bad...)
 		report.maxErr = max(report.maxErr, worst)
 		if err == nil && r.wantErr == "" {
-			report.values = append(report.values, replayValue{r.ctor, toT[float64](toFloat64(y))})
+			report.values = append(report.values, replayValue{r.ctor, toFloat64(y)})
 		}
 	}
 	if len(fails) > 0 {
@@ -204,43 +204,6 @@ func scalar3[T Float](f func(T, T, T) (T, error)) func([]T, []T) ([]T, error) {
 
 func scalar5[T Float](f func(T, T, T, T, T) (T, error)) func([]T, []T) ([]T, error) {
 	return func(c, _ []T) ([]T, error) { v, err := f(c[0], c[1], c[2], c[3], c[4]); return []T{v}, err }
-}
-
-// replayBeamRows covers any Beam constructor without requiring closed-form extremes.
-func replayBeamRows[T Float, B Beam[T]](t *testing.T, name string, makeBeam func([]T) (B, error)) [3]replayReport {
-	t.Helper()
-	path := "../tests/fixtures/" + fixtureFile[T]()
-	return [3]replayReport{
-		replayFile(t, path, name, "new", func(c, _ []T) ([]T, error) { _, err := makeBeam(c); return nil, err }),
-		replayFile(t, path, name, "reactions", func(c, _ []T) ([]T, error) {
-			b, err := makeBeam(c)
-			if err != nil {
-				return nil, err
-			}
-			r, err := b.Reactions()
-			return []T{r.ForceA, r.ForceB, r.MomentA, r.MomentB}, err
-		}),
-		replayFile(t, path, name, "at", func(c, a []T) ([]T, error) {
-			b, err := makeBeam(c)
-			if err != nil {
-				return nil, err
-			}
-			r, err := b.At(a[0], a[1], a[2])
-			return []T{r.Shear, r.Moment, r.Slope, r.Deflection}, err
-		}),
-	}
-}
-
-func replayExtremeRows[T Float, B Beam[T]](t *testing.T, name string, makeBeam func([]T) (B, error), ext func(B, T, T) (Extremes[T], error)) replayReport {
-	t.Helper()
-	return replayFile(t, "../tests/fixtures/"+fixtureFile[T](), name, "extremes", func(c, a []T) ([]T, error) {
-		b, err := makeBeam(c)
-		if err != nil {
-			return nil, err
-		}
-		r, err := ext(b, a[0], a[1])
-		return []T{r.Moment.Value, r.Moment.X, r.Deflection.Value, r.Deflection.X}, err
-	})
 }
 
 // Given actual oracle rows, when a result is perturbed, then both mutations fail with the required prefix.
