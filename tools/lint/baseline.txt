@@ -11,10 +11,10 @@ tests/influence.rs 1
 tests/moving.rs 1
 tests/overhang.rs 1
 tests/propped.rs 1
-tests/replay_guard.rs 2
+tests/replay_guard.rs 1
 tests/search.rs 1
-tests/simple.rs 2
-tests/simple_distributed.rs 2
+tests/simple.rs 1
+tests/simple_distributed.rs 1
 tests/simple_moments.rs 1
 tests/superposition.rs 1
 tests/superposition_supports.rs 1

@@ -1,7 +1,3 @@
-#![expect(
-    clippy::needless_pass_by_value,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 //! Fixture replays (routes O, S and X) and route P properties for distributed simple loads.
 #[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
@@ -70,7 +66,7 @@ fn fields<T: Float>(r: Response<T>) -> [T; 4] {
 // Route P: central differences away from supports and both partial-load boundaries.
 #[test]
 fn p_derivatives() {
-    fn check<B: Beam<f64>>(b: B) {
+    fn check<B: Beam<f64>>(b: &B) {
         let h = b.length() / 1024.0;
         let max_v = b
             .at(0.0, 3.0, 0.5)
@@ -85,12 +81,12 @@ fn p_derivatives() {
             assert!(((right.moment - left.moment) / (2.0 * h) - v).abs() <= 1e-5 * max_v);
         }
     }
-    check(SimplePartialUniform::new(8.0, 2.0, 6.0, 3.0).unwrap());
-    check(SimpleTriangular::new(8.0, 3.0).unwrap());
+    check(&SimplePartialUniform::new(8.0, 2.0, 6.0, 3.0).unwrap());
+    check(&SimpleTriangular::new(8.0, 3.0).unwrap());
 }
 
 // Route P: exact doubling of every reaction and response field, including boundary pieces.
-fn doubling<T: Float, B: Beam<T>>(a: B, b: B) {
+fn doubling<T: Float, B: Beam<T>>(a: &B, b: &B) {
     let two = T::from_f64(2.0);
     let (r, s) = (a.reactions().unwrap(), b.reactions().unwrap());
     assert_eq!(
@@ -114,12 +110,12 @@ fn linearity<T: Float>() {
     let n = T::from_f64;
     for w in [-3.0, 0.0, 3.0] {
         doubling(
-            SimplePartialUniform::new(n(8.0), n(2.0), n(6.0), n(w)).unwrap(),
-            SimplePartialUniform::new(n(8.0), n(2.0), n(6.0), n(2.0 * w)).unwrap(),
+            &SimplePartialUniform::new(n(8.0), n(2.0), n(6.0), n(w)).unwrap(),
+            &SimplePartialUniform::new(n(8.0), n(2.0), n(6.0), n(2.0 * w)).unwrap(),
         );
         doubling(
-            SimpleTriangular::new(n(8.0), n(w)).unwrap(),
-            SimpleTriangular::new(n(8.0), n(2.0 * w)).unwrap(),
+            &SimpleTriangular::new(n(8.0), n(w)).unwrap(),
+            &SimpleTriangular::new(n(8.0), n(2.0 * w)).unwrap(),
         );
     }
 }
