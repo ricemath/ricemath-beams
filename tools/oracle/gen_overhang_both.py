@@ -6,10 +6,12 @@ import platform
 import sys
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
-import mpmath as mp
 import numpy as np
-import sympy as sp
+
+mp = importlib.import_module("mpmath")
+sp = importlib.import_module("sympy")
 
 
 def load(name: str) -> ModuleType:
@@ -23,7 +25,7 @@ def load(name: str) -> ModuleType:
     return module
 exact = load("exact")
 fm = load("formulas")
-def form(v: list[mp.mpf], what: str) -> tuple[mp.mpf, ...]:
+def form(v: list[Any], what: str) -> tuple[Any, ...]:
     """Evaluate the checked ratio/product form, also with numpy scalars."""
     left, s, right, w = v[:4]
     total = left + s + right
@@ -50,7 +52,7 @@ def form(v: list[mp.mpf], what: str) -> tuple[mp.mpf, ...]:
         y = ( q, -q * q / 2, tb - z * (b2 + b * q + q * q) / 6,
             z * tb - z * z * (3 * b2 + 2 * b * q + q * q) / 24 )
     return tuple(t * f for t, f in zip(y, fm.fac_force(w * s, s, e, i), strict=True))
-def values(v: list[float], what: str) -> tuple[list[mp.mpf], list[mp.mpf]]:
+def values(v: list[float], what: str) -> tuple[list[Any], list[Any]]:
     """Compute O and the B11 componentwise one-sided condition scale."""
     args = [mp.mpf(x) for x in v]
     o = list(form(args, what))
@@ -120,10 +122,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    mp.mp.dps = 80
-    for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        path = Path(__file__).resolve().parents[2] / "tests" / "data"
-        path.mkdir(exist_ok=True)
-        (path / f"overhang_both_uniform{suffix}.tsv").write_text(generate(dtype, args.date))
+    with mp.workdps(80):
+        for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
+            path = Path(__file__).resolve().parents[2] / "tests" / "data"
+            path.mkdir(exist_ok=True)
+            (path / f"overhang_both_uniform{suffix}.tsv").write_text(generate(dtype, args.date))
 if __name__ == "__main__":
     main()
