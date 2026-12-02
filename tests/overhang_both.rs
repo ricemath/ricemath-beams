@@ -28,6 +28,25 @@ fn check<T: Float>(got: &[T], want: &[f64], scale: &[f64], k: f64) {
 }
 // Given generated O/S data, when replayed, then values and error tags match in both types.
 fn replay<T: Float>(text: &str) {
+    // Keep the shared helper API type-checked without adding lint exceptions for this row.
+    let _ = (
+        common::loads::<T>,
+        common::supports,
+        common::train::<T>,
+        common::spans::<T>,
+    );
+    let _ = (common::BeamReport::counts, common::BeamReport::max_o_err);
+    let _ = common::replay_beam::<
+        T,
+        OverhangBothUniform<T>,
+        fn(&[T]) -> Result<OverhangBothUniform<T>, Error>,
+    >;
+    let _ = common::replay_extremes::<
+        T,
+        OverhangBothUniform<T>,
+        fn(&[T]) -> Result<OverhangBothUniform<T>, Error>,
+        fn(&OverhangBothUniform<T>, T, T) -> Result<ricemath_beams::Extremes<T>, Error>,
+    >;
     let mut counts = [0; 3];
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
