@@ -1,17 +1,13 @@
 """Generate both-overhang fixtures with independent exact integration (O/S, 80 digits)."""
 import argparse
-import importlib.util
+import runpy
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
-spec = importlib.util.spec_from_file_location(
-    "both_uniform", Path(__file__).with_name("gen_overhang_both.py"))
-assert spec
-assert spec.loader
-shared = importlib.util.module_from_spec(spec)
-spec.loader.exec_module(shared)
+load = runpy.run_path(str(Path(__file__).with_name("gen_overhang_both.py")))["load"]
+shared = load("gen_overhang_both")
 exact, fm, mp, sp = shared.exact, shared.fm, shared.mp, shared.sp
 math, platform = shared.math, shared.platform
 def shear(v: list[Any], ratios: tuple[Any, ...]) -> tuple[Any, ...]:
@@ -56,7 +52,7 @@ def form(v: list[Any], what: str) -> tuple[Any, ...]:
         m = p * 0 if (x <= a if flip else x >= a) else m
     return p * shear(v, (alpha, beta))[0], m, -t if flip else t, d + (z - u) * t
 # This private module instance supplies the shared condition-scale algorithm.
-shared.form = form
+shared.__dict__["form"] = form
 values = shared.values
 def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
     """Check O against S and select k from the numpy mirror."""
