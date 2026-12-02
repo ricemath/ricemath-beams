@@ -127,8 +127,7 @@ def reference(spans: list[Span], e: mpf, i: mpf) -> list[list[Candidate]] | None
             for root in xs:
                 x = mpf(float(root))
                 o = at_o(spans, k, x, e, i)
-                sv = (sol.at_left(pos[k + 1], ei) if x == s[0]
-                      else sol.at(pos[k] + Q(float(x)), ei))
+                sv = sol.at_left(pos[k + 1], ei) if x == s[0] else sol.at(pos[k] + Q(float(x)), ei)
                 s_q = mpf(sv[q].p) / mpf(sv[q].q)
                 scale = parts_scale(spans, k, x, e, i)[0 if q == 1 else 1]
                 if abs(o[q] - s_q) > mpf(10) ** -40 * (scale + 1):
@@ -250,37 +249,32 @@ def main() -> None:
     args = ap.parse_args()
     mpmath.mp.dps = DPS
     Path(args.out).mkdir(parents=True, exist_ok=True)
-    versions = f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; sympy {sympy.__version__}; numpy {np.__version__}; date {args.date}"
+    versions = (
+        f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; "
+        f"sympy {sympy.__version__}; numpy {np.__version__}; date {args.date}"
+    )
     for kind, name in (("f64", "continuous_extremes.tsv"), ("f32", "continuous_extremes_f32.tsv")):
         rows, dropped = build(kind, make_cases())
         rows += errors()
+        header = (
+            f"# generator: tools/oracle/gen_continuous_extremes.py 1.0; {versions}\n"
+            f"# file: {kind} reference values; {len(rows)} rows; route O: "
+            f"formulas.continuous_at_value in mpmath at {DPS} digits at span ends, "
+            "force position, shear and slope zeros; route S: exact.solve of the whole beam "
+            "agrees within 1e-40 of scale\n"
+            "# args: N, then length, w, p, a of each span; then ';' and e, i\n"
+            "# o: per span: moment value, moment x, deflection value, deflection x; "
+            "local x; or err:<Kind>[:<input name>]\n"
+            "# scale: value: sum of absolute simple-span terms; x: 16 * length\n"
+            f"# k: power of two, >= 8 times numpy {kind} search error in eps scale; "
+            f"at least {K_MIN}\n"
+            f"# rows left out (tie, zero value, or search misses): {dropped}\n"
+            "function\twhat\tcase\targs\to\tscale\tk\n"
+        )
         with (Path(args.out) / name).open("w", encoding="utf-8", newline="\n") as fh:
-            fh.write(f"# generator: tools/oracle/gen_continuous_extremes.py 1.0; {versions}\n")
-            fh.write(
-                "# file: %s reference values; %d rows; route O: formulas.continuous_at_value in mpmath at "
-                "%d digits at the span ends, the force position and the zeros of shear and slope; route S: "
-                "exact.solve of the whole beam agrees within 1e-40 of the scale\n"
-                % (kind, len(rows), DPS)
-            )
-            fh.write("# args: N, then length, w, p, a of each span; then ';' and e, i\n")
-            fh.write(
-                "# o: for each span: moment value, moment x, deflection value, deflection x (x from the "
-                "left support of the span); or err:<Kind>[:<input name>]\n"
-            )
-            fh.write(
-                "# scale: value: sum of the absolute terms of the three simple-span parts; x: 16 * length\n"
-            )
-            fh.write(
-                "# k: a power of two, at least 8 times the largest error of the numpy %s search "
-                "(formulas.search_extremes), at least %d\n" % (kind, K_MIN)
-            )
-            fh.write(
-                "# rows left out (a tie, a zero value, or the numpy search does not reach it): %d\n"
-                % dropped
-            )
-            fh.write("function\twhat\tcase\targs\to\tscale\tk\n")
+            fh.write(header)
             fh.writelines(
-                "continuous_extremes\t%s\t%d\t%s\t%s\t%s\t%s\n" % (lt, n, a, o, sc, k)
+                f"continuous_extremes\t{lt}\t{n}\t{a}\t{o}\t{sc}\t{k}\n"
                 for n, (lt, a, o, sc, k) in enumerate(rows, 1)
             )
 
