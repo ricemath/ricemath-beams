@@ -61,7 +61,7 @@ def values(v: list[float], what: str) -> tuple[list[mp.mpf], list[mp.mpf]]:
         h = abs(x) * mp.mpf("1e-30")
         ds = []
         for sign in (-1, 1):
-            shifted = form(args[:j] + [x + sign * h] + args[j + 1:], what)
+            shifted = form([*args[:j], x + sign * h, *args[j + 1:]], what)
             ds.append([(y - z) / (sign * h) for y, z in zip(shifted, o, strict=True)])
         scale = [s + abs(x) * min(abs(a), abs(b)) for s, a, b in zip(scale, *ds, strict=True)]
     return o, scale
