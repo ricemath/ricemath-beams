@@ -71,7 +71,7 @@ func (b SimpleTriangular[T]) At(x, e, i T) (Response[T], error) {
 	l := b.span
 	xi, xr := x/l, (l-x)/l
 	x2 := xi * xi
-	return forceResponse(checkAt(x, b.Length(), e, i), factorsFromForce(b.w*l, l, e, i), [4]T{(1-T(3*x2))/6, xi*xr*(1+xi)/6, -(T(7-T(30*x2))+T(15*x2*x2))/360, -xi*xr*(1+xi)*(7-T(3*x2))/360})
+	return forceResponse(checkAt(x, b.Length(), e, i), factorsFromForce(b.w*l, l, e, i), [4]T{(1 - T(3*x2)) / 6, xi * xr * (1 + xi) / 6, -(T(7-T(30*x2)) + T(15*x2*x2)) / 360, -xi * xr * (1 + xi) * (7 - T(3*x2)) / 360})
 }
 
 // Extremes uses moment position L/sqrt(3) and stationary deflection position L*sqrt(1-sqrt(8/15)). Units: moment and length. Errors: *InvalidInputError for e,i or *NoValueError.

@@ -199,29 +199,23 @@ func (b OverhangBothPoint[T]) At(x, e, i T) (Response[T], error) {
 
 func (b OverhangBothPoint[T]) project(x T) (z, u, c T, flip, outside bool) {
 	end := b.left + b.span
-	flip = b.a < b.left
-	z = x - b.left
-	switch {
-	case (!flip && x == b.left) || (flip && x == end):
-		z = 0
-	case (!flip && x == end) || (flip && x == b.left):
-		z = b.span
-	case flip:
-		z = end - x
-	}
-	outside = b.a < b.left || b.a > end
-	c = b.a - end
+	flip, outside = b.a < b.left, b.a < b.left || b.a > end
+	z, c = x-b.left, b.a-end
 	if flip {
-		c = b.left - b.a
+		z, c = end-x, b.left-b.a
 	} else if b.a == b.Length() {
 		c = b.right
+	}
+	if (!flip && x == b.left) || (flip && x == end) {
+		z = 0
+	} else if (!flip && x == end) || (flip && x == b.left) {
+		z = b.span
 	}
 	limit := b.span
 	if outside {
 		limit = b.span + c
 	}
-	u = min(max(z, T(0)), limit)
-	return z, u, c, flip, outside
+	return z, min(max(z, T(0)), limit), c, flip, outside
 }
 
 func (b OverhangBothPoint[T]) projectedResponse(u, c, e, i T, outside bool) (Response[T], error) {
@@ -238,22 +232,20 @@ func (b OverhangBothPoint[T]) projectedResponse(u, c, e, i T, outside bool) (Res
 func (b OverhangBothPoint[T]) shearRatio(x T) T {
 	end := b.left + b.span
 	alpha, beta := b.ratios()
-	var v T
 	switch {
 	case x == b.Length() && end == b.Length():
-		v = -alpha
+		return -alpha
+	case x < b.left && x >= b.a:
+		return -1
 	case x < b.left:
-		if x >= b.a {
-			v = -1
-		}
+		return 0
+	case x < end && x < b.a:
+		return beta
 	case x < end:
-		if x < b.a {
-			v = beta
-		} else {
-			v = -alpha
-		}
+		return -alpha
 	case x < b.a:
-		v = 1
+		return 1
+	default:
+		return 0
 	}
-	return v
 }
