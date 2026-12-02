@@ -127,14 +127,14 @@ pub(crate) fn tag(e: &Error) -> String {
 }
 
 /// A fixture argument that is a `usize` input (a count, a span index).
-#[expect(
-    clippy::cast_possible_truncation,
-    clippy::cast_sign_loss,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 pub(crate) fn size(v: f64) -> usize {
     assert!(v >= 0.0 && v.fract() == 0.0 && v <= 1e9, "not a count: {v}");
-    v as usize
+    // The bound fits i32; parsing a signed integer also preserves negative zero.
+    v.to_string()
+        .parse::<i32>()
+        .ok()
+        .and_then(|n| usize::try_from(n).ok())
+        .unwrap_or_else(|| panic!("not a count: {v}"))
 }
 
 /// The loads of an engine row (`loaded_beam`, `loaded_beam_supports`): `v` is the number of
