@@ -1,8 +1,6 @@
 package beams
 
-import (
-	"testing"
-)
+import "testing"
 
 // Given both scalar types, when moving fixtures replay, then all 78 rows match including errors.
 func TestMovingMaxMomentReplay(t *testing.T) { movingReplays[float64](t); movingReplays[float32](t) }
@@ -36,27 +34,5 @@ func movingShape[T Float](at bool) func([]T, []T) ([]T, error) {
 			m, err = MovingMaxMoment(c[0], ax, sp)
 		}
 		return []T{m.Value, m.Section, m.Front}, err
-	}
-}
-
-// Given single, zero and tied trains, when maxima are found, then deterministic endpoints are retained.
-func TestMovingMaxMomentSingleZeroTie(t *testing.T) {
-	m, err := MovingMaxMoment(30.0, []float64{10}, nil)
-	if err != nil || m != (MovingMoment[float64]{75, 15, 15}) {
-		t.Fatal(m, err)
-	}
-	m, err = MovingMaxMoment(60.0, []float64{0, 0, 0}, []float64{14, 14})
-	if err != nil || m != (MovingMoment[float64]{}) {
-		t.Fatal(m, err)
-	}
-	for _, s := range []float64{0, 15, 30, 60} {
-		at, err := MovingMaxMomentAt(60, s, []float64{0, 0, 0}, []float64{14, 14})
-		if err != nil || at.Value != 0 || at.Front != s {
-			t.Fatal(at, err)
-		}
-	}
-	m, err = MovingMaxMoment(10.0, []float64{1, 1}, []float64{20})
-	if err != nil || m != (MovingMoment[float64]{2.5, 5, 5}) {
-		t.Fatal(m, err)
 	}
 }

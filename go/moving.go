@@ -49,11 +49,9 @@ func checkedMoving[T Float](m MovingMoment[T]) (MovingMoment[T], error) {
 	return m, nil
 }
 
-// MovingMaxMomentAt maximizes sum(p*InfluenceMoment(span,section,front-offset))
-// over fronts putting each axle at section. Ties retain the smaller front.
-// Value is force*length; Section and Front are lengths. Axles outside the span
-// carry no load. Errors are InvalidInput for span, section, axles or spacings,
-// LengthMismatch for spacing count, or NoValue; checks follow argument order.
+// MovingMaxMomentAt maximizes sum(p*InfluenceMoment) with each axle at section; ties keep the smaller front.
+// Units: force*length, length, length. Axles outside span carry no load.
+// Errors in argument order: InvalidInput for span, section, axles, spacings; LengthMismatch for spacings; NoValue.
 func MovingMaxMomentAt[T Float](span, section T, axles, spacings []T) (MovingMoment[T], error) {
 	if err := checkPositive("span", span); err != nil {
 		return MovingMoment[T]{}, err
@@ -80,12 +78,9 @@ func MovingMaxMomentAt[T Float](span, section T, axles, spacings []T) (MovingMom
 	return checkedMoving(best)
 }
 
-// MovingMaxMoment maximizes sum(p*InfluenceMoment) on the whole span. For each
-// consecutive group it centers each axle and the resultant about midspan:
-// front=(span+offset+cg)/2, clamped to the group's feasible fronts.
-// Value is force*length; Section and Front are lengths. Ties retain the smaller
-// front; a zero train gives zero fields. Errors are InvalidInput for span, axles
-// or spacings, LengthMismatch for spacing count, or NoValue, in argument order.
+// MovingMaxMoment maximizes sum(p*InfluenceMoment) using front=(span+offset+cg)/2 clamped to each group.
+// Units: force*length, length, length. Ties keep the smaller front; zero trains give zero fields.
+// Errors in argument order: InvalidInput for span, axles, spacings; LengthMismatch for spacings; NoValue.
 func MovingMaxMoment[T Float](span T, axles, spacings []T) (MovingMoment[T], error) {
 	if err := checkPositive("span", span); err != nil {
 		return MovingMoment[T]{}, err
