@@ -96,7 +96,7 @@ impl_float!(
     #[inline]
     #[expect(
         clippy::cast_possible_truncation,
-        reason = "lint standard v1 baseline: refactory clears it"
+        reason = "the narrowing to f32 is the defined rounding of Float::from_f64"
     )]
     fn from_f64(v: f64) -> Self {
         v as f32
@@ -129,18 +129,23 @@ mod tests {
     }
 
     #[test]
-    #[expect(
-        clippy::float_cmp_const,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )]
     fn conversions_and_flags() {
-        assert_eq!(<f32 as Float>::from_f64(0.1), 0.1_f32);
-        assert_eq!(Float::to_f64(0.5_f32), 0.5);
+        assert_eq!(
+            <f32 as Float>::from_f64(0.1).to_bits(),
+            0.1_f32.to_bits()
+        );
+        assert_eq!(Float::to_f64(0.5_f32).to_bits(), 0.5_f64.to_bits());
         assert!(Float::is_nan(f64::NAN));
         assert!(!Float::is_finite(f32::INFINITY));
         assert_eq!(<f64 as Float>::MANTISSA_DIGITS, 53);
-        assert_eq!(<f32 as Float>::MAX, f32::MAX);
-        assert_eq!(<f64 as Float>::ZERO + <f64 as Float>::ONE, 1.0);
-        assert_eq!(<f32 as Float>::EPSILON, f32::EPSILON);
+        assert_eq!(<f32 as Float>::MAX.to_bits(), f32::MAX.to_bits());
+        assert_eq!(
+            (<f64 as Float>::ZERO + <f64 as Float>::ONE).to_bits(),
+            1.0_f64.to_bits()
+        );
+        assert_eq!(
+            <f32 as Float>::EPSILON.to_bits(),
+            f32::EPSILON.to_bits()
+        );
     }
 }
