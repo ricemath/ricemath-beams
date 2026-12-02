@@ -43,7 +43,7 @@ def right(v: list[Any], side: str) -> tuple[Any, ...]:
     b = (b0 * b0 + b0 * b1 + b1 * b1) / 3
     h = (b0 * b0 + 2 * b0 * b1 + 3 * b1 * b1) / 12
     a, d = a0 * b + g * h, delta * b + g * h
-    return ( b + 2 * a, 2 * z * a - d, -z * (2 * r * a - z * b) / 2, -z * z * (2 * r * a + d) / 6, )
+    return ( b + 2 * a, 2 * z * a - d, -z * (2 * r * a - z * b) / 2, -z * z * (2 * r * a + d) / 6 )
 
 
 def form(v: list[Any], what: str) -> tuple[Any, ...]:
@@ -51,7 +51,7 @@ def form(v: list[Any], what: str) -> tuple[Any, ...]:
     span, a1, a2, w = v[:4]
     f = w * (a2 - a1)
     if what == "reactions":
-        a, b = ( right([span, a1, a2, span * 0], "right"), right([span, a1, a2, span], "left"), )
+        a, b = ( right([span, a1, a2, span * 0], "right"), right([span, a1, a2, span], "left") )
         return f * a[0], f * b[0], (f * span) * a[1], (f * span) * b[1]
     x, e, i = v[4:]
     y = [span * 0] * 4
@@ -102,10 +102,10 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
                 for ov, sv, sc in zip(o, sy, scale, strict=True) ), (v, o, sy)
             y = form([dtype(t) for t in v], what)
             error = max( ( float(abs(mp.mpf(float(t)) - ov) / sc) / np.finfo(dtype).eps
-                for t, ov, sc in zip(y, o, scale, strict=True) if sc ), default=0, )
+                for t, ov, sc in zip(y, o, scale, strict=True) if sc ), default=0 )
             k = 2 ** math.ceil(math.log2(max(16, 4 * error)))
             rows.append( ( what, c, v[4:], ",".join(repr(float(t)) for t in o),
-                ",".join(repr(float(t)) for t in scale), str(k), ) )
+                ",".join(repr(float(t)) for t in scale), str(k) ) )
     maximum = float(np.finfo(dtype).max)
     errors = [ ("new", [0, -1, 0, math.nan], [], "InvalidInput:span"),
         ("new", [1, math.nan, 0, math.nan], [], "InvalidInput:a1"),
@@ -116,7 +116,7 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
         ("at", [1, 0, 1, 3], [0, 0, 0], "InvalidInput:e"),
         ("at", [1, 0, 1, 3], [0, 1, math.nan], "InvalidInput:i"),
         ("reactions", [2, 0, 2, maximum], [], "NoValue"),
-        ("at", [2, 0, 2, maximum], [1, 1, 1], "NoValue"), ]
+        ("at", [2, 0, 2, maximum], [1, 1, 1], "NoValue") ]
     rows.extend( (what, c, call, "err:" + tag, "-", "-") for what, c, call, tag in errors )
     header = (
         f"# gen_fixed_partial_uniform.py 1.0; date {date}; Python {platform.python_version()}; "
