@@ -14,18 +14,10 @@ func (b ProppedPoint[T]) shapes(x T, before bool) [4]T {
 	if before {
 		dl := (b.a - x) / l
 		c3 := 2 + T(al*(1+be))
-		return [4]T{
-			be * c3 / 2, -be * (T(al*(1+be)) - T(c3*xi)) / 2,
-			-be * xi * (T(2*al*(1+be)) - T(c3*xi)) / 4,
-			-be * xi * xi * (T(3*(1+be)*dl) + T(be*(3+be)*xi)) / 12,
-		}
+		return [4]T{be * c3 / 2, -be * (T(al*(1+be)) - T(c3*xi)) / 2, -be * xi * (T(2*al*(1+be)) - T(c3*xi)) / 4, -be * xi * xi * (T(3*(1+be)*dl) + T(be*(3+be)*xi)) / 12}
 	}
 	dr, a2 := (x-b.a)/l, al*al
-	return [4]T{
-		-a2 * (2 + be) / 2, a2 * (2 + be) * xr / 2,
-		a2 * (be - T((2+be)*xr*xr)) / 4,
-		-a2 * xr * (T((2+be)*dr*(be+xr)) + T(al*be*(3+be))) / 12,
-	}
+	return [4]T{-a2 * (2 + be) / 2, a2 * (2 + be) * xr / 2, a2 * (be - T((2+be)*xr*xr)) / 4, -a2 * xr * (T((2+be)*dr*(be+xr)) + T(al*be*(3+be))) / 12}
 }
 
 // Length returns L=span in length units; no errors.
@@ -40,11 +32,8 @@ func (b ProppedPoint[T]) Reactions() (Reactions[T], error) {
 
 // At integrates EI*y"=M using ratio shapes, with right-side shear at a. Units: force, moment, radians, length; e force/length², i length⁴. Errors: *InvalidInputError for x,e,i in order, or *NoValueError.
 func (b ProppedPoint[T]) At(x, e, i T) (Response[T], error) {
-	if err := checkAt(x, b.span, e, i); err != nil {
-		return Response[T]{}, err
-	}
 	y := b.shapes(x, x < b.a)
-	return factorsFromForce(b.p, b.span, e, i).response(y[0], y[1], y[2], y[3])
+	return forceResponse(checkAt(x, b.span, e, i), factorsFromForce(b.p, b.span, e, i), y)
 }
 
 // ProppedUniform has M=w*L²*(1-xi)*(4*xi-1)/8, fixed at zero and propped at L. w uses force/length units. Constructor validates inputs.
@@ -67,12 +56,11 @@ func (b ProppedUniform[T]) Reactions() (Reactions[T], error) {
 // At integrates EI*y"=M with ratio shapes. Units: force, moment, radians, length; e force/length², i length⁴. Errors: *InvalidInputError for x,e,i in order, or *NoValueError.
 func (b ProppedUniform[T]) At(x, e, i T) (Response[T], error) {
 	l := b.span
-	if err := checkAt(x, l, e, i); err != nil {
-		return Response[T]{}, err
-	}
 	xi, xr := x/l, (l-x)/l
-	return factorsFromForce(b.w*l, l, e, i).response((5-T(8*xi))/8, xr*(T(4*xi)-1)/8,
-		-xi*(T(6-T(15*xi))+T(8*xi*xi))/48, -xi*xi*xr*(1+T(2*xr))/48)
+	return forceResponse(checkAt(x, l, e, i), factorsFromForce(b.w*l, l, e, i), [4]T{
+		(5 - T(8*xi)) / 8, xr * (T(4*xi) - 1) / 8,
+		-xi * (T(6-T(15*xi)) + T(8*xi*xi)) / 48, -xi * xi * xr * (1 + T(2*xr)) / 48,
+	})
 }
 
 // Extremes returns -w*L²/8 at zero and stationary deflection at L*(15-sqrt(33))/16. Units: moment, length. Errors: *InvalidInputError for e,i or *NoValueError.
@@ -127,9 +115,6 @@ func (b ProppedPartialUniform[T]) Reactions() (Reactions[T], error) {
 
 // At integrates EI*y"=M by exact cubic Simpson integration split at x. Units: force, moment, radians, length; e force/length², i length⁴. Errors: *InvalidInputError for x,e,i in order, or *NoValueError.
 func (b ProppedPartialUniform[T]) At(x, e, i T) (Response[T], error) {
-	if err := checkAt(x, b.span, e, i); err != nil {
-		return Response[T]{}, err
-	}
 	y := b.shapes(x)
-	return factorsFromForce(b.w*(b.a2-b.a1), b.span, e, i).response(y[0], y[1], y[2], y[3])
+	return forceResponse(checkAt(x, b.span, e, i), factorsFromForce(b.w*(b.a2-b.a1), b.span, e, i), y)
 }
