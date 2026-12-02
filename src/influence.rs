@@ -1,5 +1,5 @@
 //! Influence lines of a simply supported span: the two reactions, the shear at a section and the
-//! moment at a section, for a unit downward force at `load_x`.
+//! moment, deflection and slope at a section, for a unit downward force at `load_x`.
 //!
 //! The supports are at `x = 0` (A) and `x = span` (B). A support force is positive upward. The
 //! shear follows sign rule S4 of `PLAN.md`: a force at the section counts, so the shear is the
@@ -147,4 +147,82 @@ pub fn influence_moment<T: Float>(span: T, section: T, load_x: T) -> Result<T, E
         section * ((span - load_x) / span)
     };
     value(v)
+}
+
+/// Influence value of upward deflection at `section` for a unit downward force at `load_x`.
+///
+/// Uses the product form of [`SimplePoint`](crate::SimplePoint), with unit force (S6).
+///
+/// # Usage
+/// `span`, `e` and `i` are finite and positive; `section` and `load_x` are in `0..=span`,
+/// measured from support A. Use consistent units. Multiply the result by the force.
+///
+/// # Errors
+/// [`Error::InvalidInput`]: invalid `span`, `section`, `load_x`, `e` or `i`, checked in
+/// argument order. [`Error::NoValue`]: the result is not finite (I7).
+///
+/// # Examples
+/// ```
+/// use ricemath_beams::influence::influence_deflection;
+/// assert!(influence_deflection(4.0_f64, 2.0, 2.0, 1.0, 1.0)? < 0.0);
+/// # Ok::<(), ricemath_beams::Error>(())
+/// ```
+///
+/// # See also
+/// [`influence_slope`] for the derivative with respect to the section position.
+pub fn influence_deflection<T: Float>(
+    span: T, section: T, load_x: T, e: T, i: T,
+) -> Result<T, Error> {
+    let (alpha, beta, xi, distance) = deformation_inputs(span, section, load_x, e, i)?;
+    let shape = -alpha * xi
+        * (distance * (beta + xi) + T::from_f64(2.0) * alpha * beta)
+        / T::from_f64(6.0);
+    value(((span / e) * (span / i) * span) * shape)
+}
+
+/// Influence value of slope at `section` for a unit downward force at `load_x`.
+///
+/// Slope is the derivative of upward deflection, positive counterclockwise (S7).
+///
+/// # Usage
+/// `span`, `e` and `i` are finite and positive; `section` and `load_x` are in `0..=span`,
+/// measured from support A. Use consistent units. Multiply the result by the force.
+///
+/// # Errors
+/// [`Error::InvalidInput`]: invalid `span`, `section`, `load_x`, `e` or `i`, checked in
+/// argument order. [`Error::NoValue`]: the result is not finite (I7).
+///
+/// # Examples
+/// ```
+/// use ricemath_beams::influence::influence_slope;
+/// assert_eq!(influence_slope(4.0_f64, 2.0, 2.0, 1.0, 1.0)?, 0.0);
+/// # Ok::<(), ricemath_beams::Error>(())
+/// ```
+///
+/// # See also
+/// [`influence_deflection`] for displacement; [`influence_moment`] for bending moment.
+pub fn influence_slope<T: Float>(
+    span: T, section: T, load_x: T, e: T, i: T,
+) -> Result<T, Error> {
+    let (alpha, beta, xi, _) = deformation_inputs(span, section, load_x, e, i)?;
+    let shape = alpha * (beta * (T::ONE + alpha) - T::from_f64(3.0) * xi * xi)
+        / T::from_f64(6.0);
+    let sign = if section < load_x { -T::ONE } else { T::ONE };
+    value(((span / e) * (span / i)) * (sign * shape))
+}
+
+fn deformation_inputs<T: Float>(
+    span: T, section: T, load_x: T, e: T, i: T,
+) -> Result<(T, T, T, T), Error> {
+    check_positive("span", span)?;
+    check_position("section", section, span)?;
+    check_position("load_x", load_x, span)?;
+    check_positive("e", e)?;
+    check_positive("i", i)?;
+    let (alpha, beta) = (load_x / span, (span - load_x) / span);
+    if section < load_x {
+        Ok((beta, alpha, section / span, (load_x - section) / span))
+    } else {
+        Ok((alpha, beta, (span - section) / span, (section - load_x) / span))
+    }
 }
