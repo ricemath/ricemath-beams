@@ -64,6 +64,7 @@ macro_rules! thread_helpers {
                         spacings.as_ptr(),
                         ns,
                         &raw mut out,
+                        core::ptr::null_mut(),
                     )
                 };
                 (
@@ -80,7 +81,14 @@ macro_rules! thread_helpers {
                     };
                     // SAFETY: raw and response are separate live records of the expected types.
                     unsafe {
-                        rm_beams_at(&raw const raw, call[0], call[1], call[2], &raw mut response)
+                        rm_beams_at(
+                            &raw const raw,
+                            call[0],
+                            call[1],
+                            call[2],
+                            &raw mut response,
+                            core::ptr::null_mut(),
+                        )
                     }
                 } else {
                     let loads: Vec<_> = c[3..]
@@ -105,6 +113,7 @@ macro_rules! thread_helpers {
                             call[1],
                             call[2],
                             &raw mut response,
+                            core::ptr::null_mut(),
                         )
                     }
                 };
@@ -173,14 +182,30 @@ fn error_code_moves_between_threads() {
         };
         let mut out = RmBeamsResponse::default();
         // SAFETY: beam and out are live, aligned, separate records.
-        unsafe { rm_beams_at(&raw const beam, -1.0, 2.0, 3.0, &raw mut out) }
+        unsafe {
+            rm_beams_at(
+                &raw const beam,
+                -1.0,
+                2.0,
+                3.0,
+                &raw mut out,
+                core::ptr::null_mut(),
+            )
+        }
     })
     .join()
     .unwrap();
     thread::spawn(move || {
         assert_eq!(
             // SAFETY: null output is rejected before access.
-            unsafe { rm_beams_influence_reaction_a(4.0, 1.0, core::ptr::null_mut()) },
+            unsafe {
+                rm_beams_influence_reaction_a(
+                    4.0,
+                    1.0,
+                    core::ptr::null_mut(),
+                    core::ptr::null_mut(),
+                )
+            },
             772
         );
         assert_eq!(rm_beams_error_kind(code), 1);

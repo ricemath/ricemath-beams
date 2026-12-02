@@ -2,6 +2,10 @@
  * ricemath_beams.h: C99 declarations of the C library of ricemath-beams (written by hand).
  * Names with the ending _f32 use float; the other names use double.
  *
+ * Computing functions take caller-owned error detail as the last argument.
+ * A null detail pointer is allowed; nonnull detail must be writable and separate from all arguments.
+ * Use one detail struct per call in progress.
+ * The library stores no error state between calls.
  * Return codes: 0 is success; otherwise kind + 256 * (argument position + 1).
  * Positions are zero-based among all C arguments, including output pointers.
  * With no applicable argument the code is the kind alone (panic: 5, unknown error: 6).
@@ -49,6 +53,22 @@ extern "C" {
 #define RM_BEAMS_NULL_POINTER 4
 #define RM_BEAMS_PANIC 5
 #define RM_BEAMS_UNKNOWN_ERROR 6
+
+#define RM_BEAMS_DETAIL_EXPECTED 1u
+#define RM_BEAMS_DETAIL_FOUND 2u
+#define RM_BEAMS_DETAIL_INDEX 4u
+#define RM_BEAMS_DETAIL_EXPECTED_VALUE 8u
+#define RM_BEAMS_DETAIL_FOUND_VALUE 16u
+
+/* Numeric fields are valid only when their bit is set; otherwise they are zero. */
+typedef struct rm_beams_error_detail {
+    int32_t code;
+    uint32_t set;
+    uint64_t expected, found, index;
+    double expected_value, found_value;
+    char field[32];
+    char reason[128];
+} rm_beams_error_detail;
 
 #define RM_BEAMS_SIMPLE_POINT 0
 #define RM_BEAMS_SIMPLE_UNIFORM 1
@@ -116,44 +136,44 @@ typedef struct rm_beams_span_ends { double moment_left, moment_right, shear_left
 typedef struct rm_beams_span_ends_f32 { float moment_left, moment_right, shear_left, shear_right; } rm_beams_span_ends_f32;
 
 /* Beam types. */
-int32_t rm_beams_reactions(const rm_beams_beam *beam, rm_beams_reactions_t *out);
-int32_t rm_beams_at(const rm_beams_beam *beam, double x, double e, double i, rm_beams_response *out);
-int32_t rm_beams_extremes(const rm_beams_beam *beam, double e, double i, rm_beams_extremes_t *out);
-int32_t rm_beams_search_extremes(const rm_beams_beam *beam, double e, double i, const double *couples, size_t count, rm_beams_extremes_t *out);
-int32_t rm_beams_reactions_f32(const rm_beams_beam_f32 *beam, rm_beams_reactions_f32_t *out);
-int32_t rm_beams_at_f32(const rm_beams_beam_f32 *beam, float x, float e, float i, rm_beams_response_f32 *out);
-int32_t rm_beams_extremes_f32(const rm_beams_beam_f32 *beam, float e, float i, rm_beams_extremes_f32_t *out);
-int32_t rm_beams_search_extremes_f32(const rm_beams_beam_f32 *beam, float e, float i, const float *couples, size_t count, rm_beams_extremes_f32_t *out);
+int32_t rm_beams_reactions(const rm_beams_beam *beam, rm_beams_reactions_t *out, rm_beams_error_detail *detail);
+int32_t rm_beams_at(const rm_beams_beam *beam, double x, double e, double i, rm_beams_response *out, rm_beams_error_detail *detail);
+int32_t rm_beams_extremes(const rm_beams_beam *beam, double e, double i, rm_beams_extremes_t *out, rm_beams_error_detail *detail);
+int32_t rm_beams_search_extremes(const rm_beams_beam *beam, double e, double i, const double *couples, size_t count, rm_beams_extremes_t *out, rm_beams_error_detail *detail);
+int32_t rm_beams_reactions_f32(const rm_beams_beam_f32 *beam, rm_beams_reactions_f32_t *out, rm_beams_error_detail *detail);
+int32_t rm_beams_at_f32(const rm_beams_beam_f32 *beam, float x, float e, float i, rm_beams_response_f32 *out, rm_beams_error_detail *detail);
+int32_t rm_beams_extremes_f32(const rm_beams_beam_f32 *beam, float e, float i, rm_beams_extremes_f32_t *out, rm_beams_error_detail *detail);
+int32_t rm_beams_search_extremes_f32(const rm_beams_beam_f32 *beam, float e, float i, const float *couples, size_t count, rm_beams_extremes_f32_t *out, rm_beams_error_detail *detail);
 
 /* Superposition engine. */
-int32_t rm_beams_loaded_reactions(const rm_beams_loaded_beam *beam, rm_beams_reactions_t *out);
-int32_t rm_beams_loaded_at(const rm_beams_loaded_beam *beam, double x, double e, double i, rm_beams_response *out);
-int32_t rm_beams_loaded_extremes(const rm_beams_loaded_beam *beam, double e, double i, rm_beams_extremes_t *out);
-int32_t rm_beams_loaded_reactions_f32(const rm_beams_loaded_beam_f32 *beam, rm_beams_reactions_f32_t *out);
-int32_t rm_beams_loaded_at_f32(const rm_beams_loaded_beam_f32 *beam, float x, float e, float i, rm_beams_response_f32 *out);
-int32_t rm_beams_loaded_extremes_f32(const rm_beams_loaded_beam_f32 *beam, float e, float i, rm_beams_extremes_f32_t *out);
+int32_t rm_beams_loaded_reactions(const rm_beams_loaded_beam *beam, rm_beams_reactions_t *out, rm_beams_error_detail *detail);
+int32_t rm_beams_loaded_at(const rm_beams_loaded_beam *beam, double x, double e, double i, rm_beams_response *out, rm_beams_error_detail *detail);
+int32_t rm_beams_loaded_extremes(const rm_beams_loaded_beam *beam, double e, double i, rm_beams_extremes_t *out, rm_beams_error_detail *detail);
+int32_t rm_beams_loaded_reactions_f32(const rm_beams_loaded_beam_f32 *beam, rm_beams_reactions_f32_t *out, rm_beams_error_detail *detail);
+int32_t rm_beams_loaded_at_f32(const rm_beams_loaded_beam_f32 *beam, float x, float e, float i, rm_beams_response_f32 *out, rm_beams_error_detail *detail);
+int32_t rm_beams_loaded_extremes_f32(const rm_beams_loaded_beam_f32 *beam, float e, float i, rm_beams_extremes_f32_t *out, rm_beams_error_detail *detail);
 
 /* Influence lines. */
-int32_t rm_beams_influence_reaction_a(double span, double load_x, double *out);
-int32_t rm_beams_influence_reaction_b(double span, double load_x, double *out);
-int32_t rm_beams_influence_shear(double span, double section, double load_x, double *out);
-int32_t rm_beams_influence_moment(double span, double section, double load_x, double *out);
-int32_t rm_beams_influence_reaction_a_f32(float span, float load_x, float *out);
-int32_t rm_beams_influence_reaction_b_f32(float span, float load_x, float *out);
-int32_t rm_beams_influence_shear_f32(float span, float section, float load_x, float *out);
-int32_t rm_beams_influence_moment_f32(float span, float section, float load_x, float *out);
+int32_t rm_beams_influence_reaction_a(double span, double load_x, double *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_reaction_b(double span, double load_x, double *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_shear(double span, double section, double load_x, double *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_moment(double span, double section, double load_x, double *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_reaction_a_f32(float span, float load_x, float *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_reaction_b_f32(float span, float load_x, float *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_shear_f32(float span, float section, float load_x, float *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_moment_f32(float span, float section, float load_x, float *out, rm_beams_error_detail *detail);
 
 /* Moving loads. */
-int32_t rm_beams_moving_max_moment_at(double span, double section, const double *axles, size_t axle_count, const double *spacings, size_t spacing_count, rm_beams_moving_moment *out);
-int32_t rm_beams_moving_max_moment(double span, const double *axles, size_t axle_count, const double *spacings, size_t spacing_count, rm_beams_moving_moment *out);
-int32_t rm_beams_moving_max_moment_at_f32(float span, float section, const float *axles, size_t axle_count, const float *spacings, size_t spacing_count, rm_beams_moving_moment_f32 *out);
-int32_t rm_beams_moving_max_moment_f32(float span, const float *axles, size_t axle_count, const float *spacings, size_t spacing_count, rm_beams_moving_moment_f32 *out);
+int32_t rm_beams_moving_max_moment_at(double span, double section, const double *axles, size_t axle_count, const double *spacings, size_t spacing_count, rm_beams_moving_moment *out, rm_beams_error_detail *detail);
+int32_t rm_beams_moving_max_moment(double span, const double *axles, size_t axle_count, const double *spacings, size_t spacing_count, rm_beams_moving_moment *out, rm_beams_error_detail *detail);
+int32_t rm_beams_moving_max_moment_at_f32(float span, float section, const float *axles, size_t axle_count, const float *spacings, size_t spacing_count, rm_beams_moving_moment_f32 *out, rm_beams_error_detail *detail);
+int32_t rm_beams_moving_max_moment_f32(float span, const float *axles, size_t axle_count, const float *spacings, size_t spacing_count, rm_beams_moving_moment_f32 *out, rm_beams_error_detail *detail);
 
 /* Continuous beam. */
-int32_t rm_beams_continuous_span_ends(const rm_beams_span_load *spans, size_t n, rm_beams_span_ends *out);
-int32_t rm_beams_continuous_at(const rm_beams_span_load *spans, size_t n, size_t span, double x, double e, double i, rm_beams_response *out);
-int32_t rm_beams_continuous_span_ends_f32(const rm_beams_span_load_f32 *spans, size_t n, rm_beams_span_ends_f32 *out);
-int32_t rm_beams_continuous_at_f32(const rm_beams_span_load_f32 *spans, size_t n, size_t span, float x, float e, float i, rm_beams_response_f32 *out);
+int32_t rm_beams_continuous_span_ends(const rm_beams_span_load *spans, size_t n, rm_beams_span_ends *out, rm_beams_error_detail *detail);
+int32_t rm_beams_continuous_at(const rm_beams_span_load *spans, size_t n, size_t span, double x, double e, double i, rm_beams_response *out, rm_beams_error_detail *detail);
+int32_t rm_beams_continuous_span_ends_f32(const rm_beams_span_load_f32 *spans, size_t n, rm_beams_span_ends_f32 *out, rm_beams_error_detail *detail);
+int32_t rm_beams_continuous_at_f32(const rm_beams_span_load_f32 *spans, size_t n, size_t span, float x, float e, float i, rm_beams_response_f32 *out, rm_beams_error_detail *detail);
 
 /* Records and names. */
 int32_t rm_beams_error_kind(int32_t code);
