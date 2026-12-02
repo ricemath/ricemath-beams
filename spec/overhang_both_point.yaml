@@ -1,0 +1,30 @@
+name: overhang_both_point
+module: overhang
+status: implemented
+row: BEAMS-OVERHANG-BOTH-ENDS-POINT
+item: "pub struct OverhangBothPoint<"
+signature: "pub fn new(left: T, span: T, right: T, a: T, p: T) -> Result<Self, Error>"
+traits: "Beam"
+summary: "Point force on a span with a free overhang at each end."
+case: "supports at left and left + span; total length left + span + right"
+args: "left, span, right, a, p"
+fixture: overhang_point
+formula: "B5 ratios and fac_force(p, span, e, i); checked form in tools/oracle/gen_overhang_both_point.py: form; three support-relative regions with product forms"
+rules: "new: finite nonnegative left, I2 span, finite nonnegative right, I3 a, I1 p, in order; at: I4 x, e, i; I7 overflow"
+extremes: "search_extremes; no ClosedFormExtremes implementation"
+k_min: 16
+citations:
+  - source: "Euler-Bernoulli beam theory; no textbook read."
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "80-digit mpmath, tests/data/overhang_both_point.tsv and overhang_both_point_f32.tsv; k eps condition scale, numpy mirror k >= 16"
+    test: tests/overhang_both_point.rs
+  - route: S
+    what: "Generator stops on disagreement with exact.solve rational piecewise integration with two pin supports."
+    test: tests/overhang_both_point.rs
+  - route: P
+    what: "Existing overhang_point value rows at left zero; SimplePoint limit; mirror shear/slope signs; support deflection and equilibrium."
+    test: tests/overhang_both_point.rs
+types: [f32, f64]

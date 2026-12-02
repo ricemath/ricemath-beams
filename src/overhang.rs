@@ -325,3 +325,132 @@ impl<T: Float> Beam<T> for OverhangBothUniform<T> {
         Factors::from_force(self.w * self.span, self.span, e, i).response(v, m, t, d)
     }
 }
+
+/// A point force anywhere on a beam with two simple supports and two free overhangs.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OverhangBothPoint<T> {
+    left: T,
+    span: T,
+    right: T,
+    a: T,
+    p: T,
+}
+impl<T: Float> OverhangBothPoint<T> {
+    /// Construct a beam with supports at `left` and `left + span`.
+    /// # Usage
+    /// Overhang lengths may be zero; `a` is measured from the beam left end; `p` is downward positive.
+    /// # Errors
+    /// Returns [`Error::InvalidInput`] for nonfinite inputs, negative overhangs, nonpositive span,
+    /// or out-of-beam `a`, checking arguments in order.
+    /// # Examples
+    /// ```
+    /// ricemath_beams::overhang::OverhangBothPoint::new(2.0_f64, 6.0, 1.0, 4.0, 3.0)?;
+    /// # Ok::<(), ricemath_beams::Error>(())
+    /// ```
+    /// # See also
+    /// [`OverhangBothUniform`] for uniform load; [`crate::search_extremes`] for extrema.
+    pub fn new(left: T, span: T, right: T, a: T, p: T) -> Result<Self, Error> {
+        crate::input::check_non_negative("left", left)?;
+        check_positive("span", span)?;
+        crate::input::check_non_negative("right", right)?;
+        crate::input::check_position("a", a, left + span + right)?;
+        check_finite("p", p)?;
+        Ok(Self {
+            left,
+            span,
+            right,
+            a,
+            p,
+        })
+    }
+    fn ratios(&self) -> (T, T) {
+        let end = self.left + self.span;
+        if self.a > end {
+            let distance = if self.a == self.length() {
+                self.right
+            } else {
+                self.a - end
+            };
+            let g = distance / self.span;
+            (T::ONE + g, -g)
+        } else if self.a < self.left {
+            let g = (self.left - self.a) / self.span;
+            (-g, T::ONE + g)
+        } else {
+            ((self.a - self.left) / self.span, (end - self.a) / self.span)
+        }
+    }
+}
+impl<T: Float> Beam<T> for OverhangBothPoint<T> {
+    fn length(&self) -> T {
+        self.left + self.span + self.right
+    }
+    fn reactions(&self) -> Result<Reactions<T>, Error> {
+        let (alpha, beta) = self.ratios();
+        Reactions {
+            force_a: self.p * beta,
+            force_b: self.p * alpha,
+            moment_a: T::ZERO,
+            moment_b: T::ZERO,
+        }
+        .checked()
+    }
+    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+        check_at(x, self.length(), e, i)?;
+        let end = self.left + self.span;
+        let flip = self.a < self.left;
+        let z = match (flip, x == self.left, x == end) {
+            (false, true, _) | (true, _, true) => T::ZERO,
+            (false, _, true) | (true, true, _) => self.span,
+            (true, _, _) => end - x,
+            _ => x - self.left,
+        };
+        let outside = self.a < self.left || self.a > end;
+        let c = if flip {
+            self.left - self.a
+        } else if self.a == self.length() {
+            self.right
+        } else {
+            self.a - end
+        };
+        let limit = if outside { self.span + c } else { self.span };
+        let u = match z {
+            _ if z < T::ZERO => T::ZERO,
+            _ if z > limit => limit,
+            _ => z,
+        };
+        let mut y = if outside {
+            OverhangPoint::new(self.span, c, self.p)?.at(u, e, i)?
+        } else {
+            let a = if self.a == end {
+                self.span
+            } else {
+                self.a - self.left
+            };
+            crate::simple::SimplePoint::new(self.span, a, self.p)?.at(u, e, i)?
+        };
+        if (flip && x <= self.a) || (self.a > end && x >= self.a) {
+            y.moment = T::ZERO;
+        }
+        if z != u {
+            y.deflection = y.deflection + (z - u) * y.slope;
+        }
+        if flip {
+            y.slope = -y.slope;
+        }
+        let (alpha, beta) = self.ratios();
+        let v = if x == self.length() && end == self.length() {
+            -alpha
+        } else if x < self.left {
+            if x >= self.a { -T::ONE } else { T::ZERO }
+        } else if x < end {
+            if x < self.a { beta } else { -alpha }
+        } else if x < self.a {
+            T::ONE
+        } else {
+            T::ZERO
+        };
+        y.shear = self.p * v;
+        y.checked()
+    }
+}
