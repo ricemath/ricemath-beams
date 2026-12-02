@@ -10,3 +10,4 @@ Gate completed with GATE GREEN; focused tests pass 5/5. Local dependency directo
 Oracle generation is running with local mpmath, sympy and numpy packages. Dependency-aware Pyright found additional existing annotation issues; switched mpf annotations to its concrete class and typed symbolic positions as expressions.
 Generator refactor retains seven definitions and reuses the checked response scale. Full replay continues; exact rational cross-checks are expensive. Final static checks use the actual installed oracle dependencies.
 Second gate run ends GATE GREEN. Preserved concrete high-precision annotations using mpmath scalar base; normalize root-search arithmetic through the active context to avoid incomplete dynamic-operator typing.
+Pyright reports zero errors and warnings; strict Ruff and refurb pass. Oracle regeneration matches both retained data files byte-for-byte, 80 rows each. Final gate and replay of the final root-search normalization are running.
