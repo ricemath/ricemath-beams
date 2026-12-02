@@ -325,3 +325,147 @@ impl<T: Float> Beam<T> for OverhangBothUniform<T> {
         Factors::from_force(self.w * self.span, self.span, e, i).response(v, m, t, d)
     }
 }
+
+/// A point force anywhere on a beam with two simple supports and two free overhangs.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct OverhangBothPoint<T> {
+    left: T,
+    span: T,
+    right: T,
+    a: T,
+    p: T,
+}
+
+impl<T: Float> OverhangBothPoint<T> {
+    /// Construct a beam with supports at `left` and `left + span`.
+    /// # Usage
+    /// Overhang lengths may be zero; `a` is measured from the beam left end; `p` is downward positive.
+    /// # Errors
+    /// Returns [`Error::InvalidInput`] for the first invalid argument in argument order:
+    /// nonfinite or negative overhangs, nonpositive span, out-of-beam `a`, or nonfinite `p`.
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, overhang::OverhangBothPoint};
+    /// let b = OverhangBothPoint::new(2.0_f64, 6.0, 1.0, 4.0, 3.0)?;
+    /// assert_eq!(b.length(), 9.0);
+    /// # Ok::<(), ricemath_beams::Error>(())
+    /// ```
+    /// # See also
+    /// [`OverhangBothUniform`] for uniform load; [`crate::search_extremes`] for extrema.
+    pub fn new(left: T, span: T, right: T, a: T, p: T) -> Result<Self, Error> {
+        crate::input::check_non_negative("left", left)?;
+        check_positive("span", span)?;
+        crate::input::check_non_negative("right", right)?;
+        crate::input::check_position("a", a, left + span + right)?;
+        check_finite("p", p)?;
+        Ok(Self {
+            left,
+            span,
+            right,
+            a,
+            p,
+        })
+    }
+
+    // Integrate M twice with zero displacement at the supports. Negated coordinates
+    // handle a left-overhang load without subtracting positions from the total length.
+    fn overhang_shape(&self, x: T) -> (T, T, T) {
+        let end = self.left + self.span;
+        let flip = self.a < self.left;
+        let (x, first, second, a) = if flip {
+            (-x, -end, -self.left, -self.a)
+        } else {
+            (x, self.left, end, self.a)
+        };
+        let (g, u, r) = (
+            (a - second) / self.span,
+            (x - first) / self.span,
+            (second - x) / self.span,
+        );
+        let (two, three, six) = (T::from_f64(2.0), T::from_f64(3.0), T::from_f64(6.0));
+        let (m, t, d) = if x < first {
+            (T::ZERO, g / six, u * g / six)
+        } else if x < second {
+            (
+                -g * u,
+                g * (T::ONE - three * u * u) / six,
+                g * u * r * (T::ONE + u) / six,
+            )
+        } else if x <= a {
+            let (z, q) = ((x - second) / self.span, (a - x) / self.span);
+            (
+                -q,
+                -g / three - z * (g + q) / two,
+                -z * (two * g + z * (two * g + q)) / six,
+            )
+        } else {
+            let t = -g / three - g * g / two;
+            (
+                T::ZERO,
+                t,
+                -g * g * (T::ONE + g) / three + ((x - a) / self.span) * t,
+            )
+        };
+        (m, if flip { -t } else { t }, d)
+    }
+}
+
+impl<T: Float> Beam<T> for OverhangBothPoint<T> {
+    fn length(&self) -> T {
+        self.left + self.span + self.right
+    }
+
+    fn reactions(&self) -> Result<Reactions<T>, Error> {
+        Reactions {
+            force_a: self.p * ((self.left + self.span - self.a) / self.span),
+            force_b: self.p * ((self.a - self.left) / self.span),
+            moment_a: T::ZERO,
+            moment_b: T::ZERO,
+        }
+        .checked()
+    }
+
+    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+        check_at(x, self.length(), e, i)?;
+        let end = self.left + self.span;
+        let (alpha, beta) = ((self.a - self.left) / self.span, (end - self.a) / self.span);
+        let mut v = if x >= self.left { beta } else { T::ZERO };
+        if x >= self.a {
+            v = v - T::ONE;
+        }
+        if x >= end {
+            v = if x >= self.a { T::ZERO } else { T::ONE };
+        }
+        if x == self.length() && end == self.length() {
+            v = -alpha;
+        }
+        let (m, t, d) = if self.a < self.left || self.a > end {
+            self.overhang_shape(x)
+        } else {
+            let (u, r) = ((x - self.left) / self.span, (end - x) / self.span);
+            let (two, three, six) = (T::from_f64(2.0), T::from_f64(3.0), T::from_f64(6.0));
+            if x < self.left {
+                let t = -beta * alpha * (T::ONE + beta) / six;
+                (T::ZERO, t, u * t)
+            } else if x > end {
+                let t = alpha * beta * (T::ONE + alpha) / six;
+                (T::ZERO, t, -r * t)
+            } else if x < self.a {
+                (
+                    beta * u,
+                    -beta * (alpha * (T::ONE + beta) - three * u * u) / six,
+                    -beta * u * (((self.a - x) / self.span) * (alpha + u) + two * alpha * beta)
+                        / six,
+                )
+            } else {
+                (
+                    alpha * r,
+                    alpha * (beta * (T::ONE + alpha) - three * r * r) / six,
+                    -alpha * r * (((x - self.a) / self.span) * (beta + r) + two * alpha * beta)
+                        / six,
+                )
+            }
+        };
+        Factors::from_force(self.p, self.span, e, i).response(v, m, t, d)
+    }
+}
