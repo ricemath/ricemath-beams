@@ -7,7 +7,6 @@ import platform
 import sys
 from functools import partial
 from pathlib import Path
-from types import ModuleType
 from typing import Any
 
 import numpy as np
@@ -15,21 +14,14 @@ import numpy as np
 mp = importlib.import_module("mpmath")
 sp = importlib.import_module("sympy")
 
-
-def load(name: str) -> ModuleType:
-    """Load an oracle sibling without changing the import path."""
-    spec = importlib.util.spec_from_file_location( name, Path(__file__).with_name(name + ".py") )
+for name in ("exact", "formulas", "gen_fixtures"):
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name + ".py"))
     assert spec
     assert spec.loader
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
-    return module
-
-
-exact = load("exact")
-fm = load("formulas")
-gen = load("gen_fixtures")
+exact, fm, gen = (sys.modules[name] for name in ("exact", "formulas", "gen_fixtures"))
 NAME = "fixed_partial_uniform"
 
 
@@ -111,16 +103,11 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
 
 
 
-def main() -> None:
-    """Write only this row's two generated data files."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
     with mp.workdps(80):
         for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
             path = Path(__file__).resolve().parents[2] / "tests" / "data"
-            (path / f"fixed_partial_uniform{suffix}.tsv").write_text( generate(dtype, args.date) )
-
-
-if __name__ == "__main__":
-    main()
+            (path / f"fixed_partial_uniform{suffix}.tsv").write_text(generate(dtype, args.date))
