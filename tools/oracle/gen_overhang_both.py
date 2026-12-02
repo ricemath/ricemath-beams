@@ -18,7 +18,8 @@ def load(name: str) -> ModuleType:
     spec = importlib.util.spec_from_file_location(
         name, Path(__file__).with_name(name + ".py")
     )
-    assert spec and spec.loader
+    assert spec
+    assert spec.loader
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
@@ -104,7 +105,7 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
     header = (
         f"# gen_overhang_both.py 1.0; date {date}; Python {platform.python_version()}; "
         f"mpmath {mp.__version__}; sympy {sp.__version__}; numpy {np.__version__}; 80 digits\n"
-        "# bound: k * eps * scale; scale = |O| + sum |input*dO/dinput|, smaller one-sided derivative\n"
+        "# bound: k * eps * scale; scale = |O| + sum |input*dO/dinput|, min one-sided slope\n"
         "# k = power of two >= max(16, 4 * numpy error/(eps*scale)); eps = dtype epsilon\n"
         "function\twhat\tcase\targs\to\tscale\tk\n"
     )
