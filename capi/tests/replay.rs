@@ -183,7 +183,7 @@ macro_rules! precision {
                             moment_b: 4.0,
                         };
                         // SAFETY: raw and out are separate, aligned live records of the correct precision.
-                        let status = unsafe { $reactions(raw, &raw mut out) };
+                        let status = unsafe { $reactions(raw, &raw mut out, core::ptr::null_mut()) };
                         compare(
                             want,
                             status,
@@ -204,7 +204,7 @@ macro_rules! precision {
                             deflection: 4.0,
                         };
                         // SAFETY: raw and out are separate, aligned live records of the correct precision.
-                        let status = unsafe { $at(raw, call[0], call[1], call[2], &raw mut out) };
+                        let status = unsafe { $at(raw, call[0], call[1], call[2], &raw mut out, core::ptr::null_mut()) };
                         compare(
                             want,
                             status,
@@ -245,7 +245,7 @@ macro_rules! precision {
                     deflection_x: 4.0,
                 };
                 // SAFETY: raw and out are separate, aligned live records of the correct precision.
-                let status = unsafe { $extremes(raw, call[0], call[1], &raw mut out) };
+                let status = unsafe { $extremes(raw, call[0], call[1], &raw mut out, core::ptr::null_mut()) };
                 let error = compare(
                     want,
                     status,
@@ -273,7 +273,7 @@ macro_rules! precision {
                         call[1],
                         couples.as_ptr(),
                         couples.len(),
-                        &raw mut out,
+                        &raw mut out, core::ptr::null_mut()
                     )
                 };
                 compare(
@@ -426,7 +426,7 @@ macro_rules! influence {
     ($out:ident, $core:ident, $ffi:ident; $($arg:expr),*) => {{
         let want = ricemath_beams::$core($($arg),*).map(|v| vec![v]);
         // SAFETY: out is aligned and writable for one scalar.
-        let status = unsafe { $ffi($($arg,)* &raw mut $out) };
+        let status = unsafe { $ffi($($arg,)* &raw mut $out, core::ptr::null_mut()) };
         (want, status, vec![$out])
     }};
 }
@@ -458,14 +458,14 @@ macro_rules! engine_helpers {
                         let want = core.and_then(|b| b.reactions()).map(|v| vec![v.force_a, v.force_b, v.moment_a, v.moment_b]);
                         let mut out = RmBeamsReactions { force_a: 1.0, force_b: 2.0, moment_a: 3.0, moment_b: 4.0 };
                         // SAFETY: raw borrows live load storage; out is separate and writable.
-                        let status = unsafe { $r(&raw const raw, &raw mut out) };
+                        let status = unsafe { $r(&raw const raw, &raw mut out, core::ptr::null_mut()) };
                         (want, status, vec![out.force_a, out.force_b, out.moment_a, out.moment_b])
                     }
                     "at" => {
                         let want = core.and_then(|b| b.at(call[0], call[1], call[2])).map(|v| vec![v.shear, v.moment, v.slope, v.deflection]);
                         let mut out = RmBeamsResponse { shear: 1.0, moment: 2.0, slope: 3.0, deflection: 4.0 };
                         // SAFETY: raw borrows live load storage; out is separate and writable.
-                        let status = unsafe { $at(&raw const raw, call[0], call[1], call[2], &raw mut out) };
+                        let status = unsafe { $at(&raw const raw, call[0], call[1], call[2], &raw mut out, core::ptr::null_mut()) };
                         (want, status, vec![out.shear, out.moment, out.slope, out.deflection])
                     }
                     "extremes" => {
@@ -473,7 +473,7 @@ macro_rules! engine_helpers {
                         let want = core.and_then(|b| search_extremes(&b, call[0], call[1], &couples)).map(|v| extreme_fields(v).to_vec());
                         let mut out = RmBeamsExtremes { moment_value: 1.0, moment_x: 2.0, deflection_value: 3.0, deflection_x: 4.0 };
                         // SAFETY: raw borrows live load storage; out is separate and writable.
-                        let status = unsafe { $ex(&raw const raw, call[0], call[1], &raw mut out) };
+                        let status = unsafe { $ex(&raw const raw, call[0], call[1], &raw mut out, core::ptr::null_mut()) };
                         (want, status, vec![out.moment_value, out.moment_x, out.deflection_value, out.deflection_x])
                     }
                     _ => unreachable!(),
@@ -500,11 +500,11 @@ macro_rules! engine_helpers {
                     let (want, status) = if kind == 6 {
                         let want = ricemath_beams::moving_max_moment_at(c[0], c[1], axles, spacings);
                         // SAFETY: slices are live for their given counts; out is separate and writable.
-                        (want, unsafe { $ma(c[0], c[1], axles.as_ptr(), n, spacings.as_ptr(), ns, &raw mut out) })
+                        (want, unsafe { $ma(c[0], c[1], axles.as_ptr(), n, spacings.as_ptr(), ns, &raw mut out, core::ptr::null_mut()) })
                     } else {
                         let want = ricemath_beams::moving_max_moment(c[0], axles, spacings);
                         // SAFETY: slices are live for their given counts; out is separate and writable.
-                        (want, unsafe { $mm(c[0], axles.as_ptr(), n, spacings.as_ptr(), ns, &raw mut out) })
+                        (want, unsafe { $mm(c[0], axles.as_ptr(), n, spacings.as_ptr(), ns, &raw mut out, core::ptr::null_mut()) })
                     };
                     return (want.map(|v| vec![v.value, v.section, v.front]), status, vec![out.value, out.section, out.front]);
                 }
@@ -520,12 +520,12 @@ macro_rules! engine_helpers {
                 if ends {
                     let mut out = vec![RmBeamsSpanEnds { moment_left: 1.0, moment_right: 2.0, shear_left: 3.0, shear_right: 4.0 }; n.max(1)];
                     // SAFETY: raw has n readable spans; out has at least n separate writable items.
-                    let status = unsafe { $ce(raw.as_ptr(), n, out.as_mut_ptr()) };
+                    let status = unsafe { $ce(raw.as_ptr(), n, out.as_mut_ptr(), core::ptr::null_mut()) };
                     (want, status, out.iter().flat_map(|v| [v.moment_left, v.moment_right, v.shear_left, v.shear_right]).collect())
                 } else {
                     let mut out = RmBeamsResponse { shear: 1.0, moment: 2.0, slope: 3.0, deflection: 4.0 };
                     // SAFETY: raw has n readable spans; out is separate and writable.
-                    let status = unsafe { $ca(raw.as_ptr(), n, count(rest[0]), rest[1], rest[2], rest[3], &raw mut out) };
+                    let status = unsafe { $ca(raw.as_ptr(), n, count(rest[0]), rest[1], rest[2], rest[3], &raw mut out, core::ptr::null_mut()) };
                     (want, status, vec![out.shear, out.moment, out.slope, out.deflection])
                 }
             }

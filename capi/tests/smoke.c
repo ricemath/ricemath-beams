@@ -48,13 +48,13 @@ static int same_text(const char *got, const char *want)
         /* Valid inputs: every beam kind. */                                                         \
         for (kind = RM_BEAMS_SIMPLE_POINT; kind <= RM_BEAMS_OVERHANG_UNIFORM; kind++) {              \
             beam.kind = kind;                                                                        \
-            GOOD(rm_beams_reactions##S(&beam, &r), FINITE_REACTIONS(r));                             \
-            GOOD(rm_beams_at##S(&beam, (T)1.5, e, i, &at), FINITE_RESPONSE(at));                     \
-            GOOD(rm_beams_extremes##S(&beam, e, i, &ex), FINITE_EXTREMES(ex));                       \
+            GOOD(rm_beams_reactions##S(&beam, &r, NULL), FINITE_REACTIONS(r));                             \
+            GOOD(rm_beams_at##S(&beam, (T)1.5, e, i, &at, NULL), FINITE_RESPONSE(at));                     \
+            GOOD(rm_beams_extremes##S(&beam, e, i, &ex, NULL), FINITE_EXTREMES(ex));                       \
         }                                                                                            \
         beam.kind = RM_BEAMS_SIMPLE_COUPLE;                                                          \
-        GOOD(rm_beams_search_extremes##S(&beam, e, i, couple, 1, &ex), FINITE_EXTREMES(ex));         \
-        GOOD(rm_beams_search_extremes##S(&beam, e, i, NULL, 0, &ex), FINITE_EXTREMES(ex));           \
+        GOOD(rm_beams_search_extremes##S(&beam, e, i, couple, 1, &ex, NULL), FINITE_EXTREMES(ex));         \
+        GOOD(rm_beams_search_extremes##S(&beam, e, i, NULL, 0, &ex, NULL), FINITE_EXTREMES(ex));           \
     }                                                                                                \
     static void loaded_checks##S(const char *group)                                                  \
     {                                                                                                \
@@ -73,9 +73,9 @@ static int same_text(const char *got, const char *want)
         loaded.loads = loads;                                                                        \
         loaded.count = 3;                                                                            \
         for (; loaded.supports <= RM_BEAMS_FIXED_SIMPLE; loaded.supports++) {                        \
-            GOOD(rm_beams_loaded_reactions##S(&loaded, &r), FINITE_REACTIONS(r));                    \
-            GOOD(rm_beams_loaded_at##S(&loaded, (T)2.5, e, i, &at), FINITE_RESPONSE(at));            \
-            GOOD(rm_beams_loaded_extremes##S(&loaded, e, i, &ex), FINITE_EXTREMES(ex));              \
+            GOOD(rm_beams_loaded_reactions##S(&loaded, &r, NULL), FINITE_REACTIONS(r));                    \
+            GOOD(rm_beams_loaded_at##S(&loaded, (T)2.5, e, i, &at, NULL), FINITE_RESPONSE(at));            \
+            GOOD(rm_beams_loaded_extremes##S(&loaded, e, i, &ex, NULL), FINITE_EXTREMES(ex));              \
         }                                                                                            \
     }                                                                                                \
     static void influence_and_moving_checks##S(const char *group)                                    \
@@ -84,12 +84,12 @@ static int same_text(const char *got, const char *want)
         const T axles[3] = {(T)8, (T)32, (T)32};                                                     \
         const T spacings[2] = {(T)14, (T)14};                                                        \
         rm_beams_moving_moment##S moving;                                                            \
-        GOOD(rm_beams_influence_reaction_b##S((T)10, (T)2.5, &scalar), isfinite(scalar));            \
-        GOOD(rm_beams_influence_shear##S((T)10, (T)2.5, (T)4, &scalar), isfinite(scalar));           \
-        GOOD(rm_beams_influence_moment##S((T)10, (T)2.5, (T)4, &scalar), isfinite(scalar));          \
-        GOOD(rm_beams_moving_max_moment_at##S((T)10, (T)2.5, axles, 3, spacings, 2, &moving),        \
+        GOOD(rm_beams_influence_reaction_b##S((T)10, (T)2.5, &scalar, NULL), isfinite(scalar));            \
+        GOOD(rm_beams_influence_shear##S((T)10, (T)2.5, (T)4, &scalar, NULL), isfinite(scalar));           \
+        GOOD(rm_beams_influence_moment##S((T)10, (T)2.5, (T)4, &scalar, NULL), isfinite(scalar));          \
+        GOOD(rm_beams_moving_max_moment_at##S((T)10, (T)2.5, axles, 3, spacings, 2, &moving, NULL),        \
              FINITE_MOVING(moving));                                                                 \
-        GOOD(rm_beams_moving_max_moment##S((T)10, axles, 3, spacings, 2, &moving),                   \
+        GOOD(rm_beams_moving_max_moment##S((T)10, axles, 3, spacings, 2, &moving, NULL),                   \
              FINITE_MOVING(moving));                                                                 \
     }                                                                                                \
     static void continuous_checks##S(const char *group)                                              \
@@ -99,9 +99,9 @@ static int same_text(const char *got, const char *want)
         rm_beams_response##S at;                                                                     \
         const rm_beams_span_load##S spans[2] = {{(T)4, (T)3, (T)0, (T)0}, {(T)4, (T)3, (T)2, (T)1}}; \
         rm_beams_span_ends##S ends[2];                                                               \
-        GOOD(rm_beams_continuous_span_ends##S(spans, 2, ends),                                       \
+        GOOD(rm_beams_continuous_span_ends##S(spans, 2, ends, NULL),                                       \
              FINITE_ENDS(ends[0]) && FINITE_ENDS(ends[1]));                                          \
-        GOOD(rm_beams_continuous_at##S(spans, 2, 1, (T)1.5, e, i, &at), FINITE_RESPONSE(at));        \
+        GOOD(rm_beams_continuous_at##S(spans, 2, 1, (T)1.5, e, i, &at, NULL), FINITE_RESPONSE(at));        \
     }                                                                                                \
     static void exact_checks##S(const char *group)                                                   \
     {                                                                                                \
@@ -119,17 +119,17 @@ static int same_text(const char *got, const char *want)
         beam.kind = RM_BEAMS_SIMPLE_UNIFORM;                                                         \
         beam.args[0] = (T)6;                                                                         \
         beam.args[1] = (T)10;                                                                        \
-        CHECK(rm_beams_reactions##S(&beam, &r) == RM_BEAMS_OK);                                      \
+        CHECK(rm_beams_reactions##S(&beam, &r, NULL) == RM_BEAMS_OK);                                      \
         CHECK(r.force_a == (T)30 && r.force_b == (T)30);                                             \
         CHECK(r.moment_a == (T)0 && r.moment_b == (T)0);                                             \
-        CHECK(rm_beams_extremes##S(&beam, e, i, &ex) == RM_BEAMS_OK);                                \
+        CHECK(rm_beams_extremes##S(&beam, e, i, &ex, NULL) == RM_BEAMS_OK);                                \
         CHECK(ex.moment_value == (T)45 && ex.moment_x == (T)3);                                      \
-        CHECK(rm_beams_influence_reaction_a##S((T)10, (T)2.5, &scalar) == RM_BEAMS_OK);              \
+        CHECK(rm_beams_influence_reaction_a##S((T)10, (T)2.5, &scalar, NULL) == RM_BEAMS_OK);              \
         CHECK(scalar == (T)0.75);                                                                    \
-        CHECK(rm_beams_moving_max_moment_at##S((T)10, (T)2.5, one_axle, 1, NULL, 0, &moving)         \
+        CHECK(rm_beams_moving_max_moment_at##S((T)10, (T)2.5, one_axle, 1, NULL, 0, &moving, NULL)         \
               == RM_BEAMS_OK);                                                                       \
         CHECK(moving.value == (T)18.75 && moving.section == (T)2.5);                                 \
-        CHECK(rm_beams_continuous_span_ends##S(one_span, 1, ends) == RM_BEAMS_OK);                   \
+        CHECK(rm_beams_continuous_span_ends##S(one_span, 1, ends, NULL) == RM_BEAMS_OK);                   \
         CHECK(ends[0].moment_left == (T)0 && ends[0].moment_right == (T)0);                          \
         CHECK(ends[0].shear_left == (T)5 && ends[0].shear_right == (T)-5);                           \
     }                                                                                                \
@@ -145,23 +145,23 @@ static int same_text(const char *got, const char *want)
         /* Exact codes and unchanged scalar outputs in both precisions. */                          \
         beam.kind = 99;                                                                             \
         r.force_a = (T)41; r.force_b = (T)42; r.moment_a = (T)43; r.moment_b = (T)44;               \
-        CHECK(rm_beams_reactions##S(&beam, &r) == 257);                                             \
-        CHECK(rm_beams_reactions##S(NULL, &r) == 260);                                              \
-        CHECK(rm_beams_reactions##S(&beam, NULL) == 516);                                           \
+        CHECK(rm_beams_reactions##S(&beam, &r, NULL) == 257);                                             \
+        CHECK(rm_beams_reactions##S(NULL, &r, NULL) == 260);                                              \
+        CHECK(rm_beams_reactions##S(&beam, NULL, NULL) == 516);                                           \
         CHECK(r.force_a == (T)41 && r.force_b == (T)42 && r.moment_a == (T)43 && r.moment_b == (T)44);\
         beam.kind = RM_BEAMS_SIMPLE_POINT;                                                          \
-        CHECK(rm_beams_at##S(&beam, (T)-1, (T)2, (T)3, &at) == 513);                                \
+        CHECK(rm_beams_at##S(&beam, (T)-1, (T)2, (T)3, &at, NULL) == 513);                                \
         CHECK(at.shear == (T)41 && at.moment == (T)42 && at.slope == (T)43 && at.deflection == (T)44);\
         beam.args[0] = (T)0;                                                                        \
-        CHECK(rm_beams_reactions##S(&beam, &r) == 257);                                             \
+        CHECK(rm_beams_reactions##S(&beam, &r, NULL) == 257);                                             \
         CHECK(r.force_a == (T)41 && r.force_b == (T)42 && r.moment_a == (T)43 && r.moment_b == (T)44);\
         moving.value = (T)41; moving.section = (T)42; moving.front = (T)43;                         \
-        CHECK(rm_beams_moving_max_moment##S((T)10, axles, 3, spacings, 1, &moving) == 1026);        \
+        CHECK(rm_beams_moving_max_moment##S((T)10, axles, 3, spacings, 1, &moving, NULL) == 1026);        \
         CHECK(moving.value == (T)41 && moving.section == (T)42 && moving.front == (T)43);           \
-        CHECK(rm_beams_moving_max_moment##S((T)10, axles, 3, spacings, 1, NULL) == 1540);           \
+        CHECK(rm_beams_moving_max_moment##S((T)10, axles, 3, spacings, 1, NULL, NULL) == 1540);           \
         CHECK(rm_beams_error_kind(513) == RM_BEAMS_INVALID_INPUT);                                  \
         CHECK(same_text(rm_beams_error_kind_name(513), "invalid_input"));                           \
-        CHECK(rm_beams_influence_reaction_a##S((T)10, (T)2.5, &scalar) == RM_BEAMS_OK);             \
+        CHECK(rm_beams_influence_reaction_a##S((T)10, (T)2.5, &scalar, NULL) == RM_BEAMS_OK);             \
     }                                                                                                \
     static void run_type##S(const char *group)                                                       \
     {                                                                                                \
@@ -204,7 +204,7 @@ static void name_checks(const char *group)
     CHECK(same_text(rm_beams_kind_name(0), "simple_point"));
     CHECK(rm_beams_kind_name(17) == NULL);
     CHECK(version != NULL && version[0] != '\0');
-    CHECK(rm_beams_reactions_f32(&huge, &r) == RM_BEAMS_NO_VALUE);
+    CHECK(rm_beams_reactions_f32(&huge, &r, NULL) == RM_BEAMS_NO_VALUE);
 }
 
 int main(void)
