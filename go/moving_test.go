@@ -114,3 +114,22 @@ func TestMovingMaxMomentSingleZeroTie(t *testing.T) {
 		t.Fatal(m, err)
 	}
 }
+
+// Given valid inputs whose arithmetic overflows, when evaluated, then nonfinite results return NoValue.
+func TestMovingMaxMomentOverflow(t *testing.T) {
+	for _, at := range []bool{false, true} {
+		f := movingShape[float64](at)
+		c := []float64{math.MaxFloat64, 1, 0, math.MaxFloat64}
+		if at {
+			c = []float64{math.MaxFloat64, math.MaxFloat64 / 2, 1, 0, math.MaxFloat64}
+		}
+		if _, err := f(c, nil); err == nil || errTag(err) != "NoValue" {
+			t.Fatal(at, err)
+		}
+	}
+	for _, f := range []func(float64, float64, float64, float64, float64) (float64, error){InfluenceDeflection[float64], InfluenceSlope[float64]} {
+		if _, err := f(1e200, 5e199, 6e199, 1, 1); err == nil || errTag(err) != "NoValue" {
+			t.Fatal(err)
+		}
+	}
+}
