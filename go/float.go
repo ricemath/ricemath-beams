@@ -28,9 +28,11 @@ func abs[T Float](x T) T { return T(math.Abs(float64(x))) }
 
 func sqrt[T Float](x T) T { return T(math.Sqrt(float64(x))) }
 
+func isNaN[T Float](x T) bool { return math.IsNaN(float64(x)) }
+
 func isFinite[T Float](x T) bool {
 	f := float64(x)
-	return !math.IsNaN(f) && !math.IsInf(f, 0)
+	return !isNaN(x) && !math.IsInf(f, 0)
 }
 
 func invalid(name, reason string) error { return &InvalidInputError{Name: name, Reason: reason} }
