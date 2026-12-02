@@ -28,7 +28,6 @@ fn check<T: Float>(got: &[T], want: &[f64], scale: &[f64], k: f64) {
 }
 // Given generated O/S data, when replayed, then values and error tags match in both types.
 fn replay<T: Float>(text: &str) {
-    // Keep the shared helper API type-checked without adding lint exceptions for this row.
     let _ = (
         common::loads::<T>,
         common::supports,

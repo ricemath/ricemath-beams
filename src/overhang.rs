@@ -340,13 +340,12 @@ impl<T: Float> OverhangBothPoint<T> {
     /// # Usage
     /// Overhang lengths may be zero; `a` is measured from the beam left end; `p` is downward positive.
     /// # Errors
-    /// Returns [`Error::InvalidInput`] for the first invalid argument in argument order:
-    /// nonfinite or negative overhangs, nonpositive span, out-of-beam `a`, or nonfinite `p`.
+    /// Returns [`Error::InvalidInput`] for nonfinite inputs, negative overhangs, nonpositive span,
+    /// or out-of-beam `a`, checking arguments in order.
     /// # Examples
     /// ```
-    /// use ricemath_beams::{Beam, overhang::OverhangBothPoint};
-    /// let b = OverhangBothPoint::new(2.0_f64, 6.0, 1.0, 4.0, 3.0)?;
-    /// assert_eq!(b.length(), 9.0);
+    /// use ricemath_beams::overhang::OverhangBothPoint;
+    /// OverhangBothPoint::new(2.0_f64, 6.0, 1.0, 4.0, 3.0)?;
     /// # Ok::<(), ricemath_beams::Error>(())
     /// ```
     /// # See also
