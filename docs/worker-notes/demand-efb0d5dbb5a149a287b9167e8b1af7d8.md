@@ -10,3 +10,5 @@ Approved dependencies installed, but uv selected Python 3.13 while available com
 The generator is running with Python 3.12 and the pinned approved dependencies. Ruff and spec checks pass; waiting for independently verified data before Rust replay.
 Generation exposed unsupported mpf-to-Rational conversion and a shear jump at a right-end point force. Fixed conversion and isolated the jump; root refinement now uses bounded bisection.
 Oracle generation continues with rational whole-beam checks and 80-digit roots; no data are hand-authored. Remaining work is replay and gate verification.
+Both generated data files now exist and route O/S generation completed successfully. Running focused replay/property tests and the complete project gate.
+Generated 80 rows per type. All five focused tests pass in 0.49 seconds. Gate found retained Rust test lint issues; replacing casts and redundant conversions without changing tolerance.
