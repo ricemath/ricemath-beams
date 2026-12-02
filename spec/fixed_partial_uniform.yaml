@@ -4,7 +4,6 @@ status: implemented
 row: BEAMS-FIXED-PARTIAL-UNIFORM
 item: "pub struct FixedPartialUniform<"
 signature: "pub fn new(span: T, a1: T, a2: T, w: T) -> Result<Self, Error>"
-traits: "Beam"
 summary: "Uniform load on part of a span fixed at both ends."
 case: "fixed supports at 0 and span; load on [a1, a2]"
 args: "span, a1, a2, w"
