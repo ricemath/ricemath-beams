@@ -32,15 +32,19 @@ exact = load("exact")
 fm = load("formulas")
 
 
-def right(
-    span: np.floating, p: np.floating, q: np.floating, x: np.floating
-) -> tuple[Any, ...]:
+def right(v: list[Any], side: str) -> tuple[Any, ...]:
     """Integrate the fixed-point kernel using positive endpoint products."""
-    b0, b1, g = (span - p) / span, (span - q) / span, (q - p) / span
-    z, r = x / span, (span - x) / span
+    span, p, q, x = v
+    if side == "left":
+        b0, b1, a0, delta = q / span, p / span, (span - q) / span, (x - q) / span
+        z, r = (span - x) / span, x / span
+    else:
+        b0, b1, a0, delta = (span - p) / span, (span - q) / span, p / span, (p - x) / span
+        z, r = x / span, (span - x) / span
+    g = (q - p) / span
     b = (b0 * b0 + b0 * b1 + b1 * b1) / 3
     h = (b0 * b0 + 2 * b0 * b1 + 3 * b1 * b1) / 12
-    a, d = p / span * b + g * h, (p - x) / span * b + g * h
+    a, d = a0 * b + g * h, delta * b + g * h
     return (
         b + 2 * a,
         2 * z * a - d,
@@ -55,18 +59,18 @@ def form(v: list[Any], what: str) -> tuple[Any, ...]:
     f = w * (a2 - a1)
     if what == "reactions":
         a, b = (
-            right(span, a1, a2, span * 0),
-            right(span, span - a2, span - a1, span * 0),
+            right([span, a1, a2, span * 0], "right"),
+            right([span, a1, a2, span], "left"),
         )
         return f * a[0], f * b[0], (f * span) * a[1], (f * span) * b[1]
     x, e, i = v[4:]
     y = [span * 0] * 4
     if x < a2:
         p = max(x, a1)
-        y = [(a2 - p) / (a2 - a1) * t for t in right(span, p, a2, x)]
+        y = [(a2 - p) / (a2 - a1) * t for t in right([span, p, a2, x], "right")]
     if x > a1:
         q = min(x, a2)
-        z = right(span, span - q, span - a1, span - x)
+        z = right([span, a1, q, x], "left")
         y = [
             t + sign * ((q - a1) / (a2 - a1)) * u
             for t, u, sign in zip(y, z, (-1, 1, -1, 1), strict=True)

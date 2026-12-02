@@ -273,15 +273,26 @@ impl<T: Float> FixedPartialUniform<T> {
     // Mean fixed-point kernel for a load interval wholly to the right of x.
     // B = mean(b²), A = mean(a b²), D = mean((a-x/L)b²).
     // Integrating a linear factor times b² gives these positive endpoint products.
-    fn right(&self, p: T, q: T, x: T) -> [T; 4] {
+    fn right(&self, p: T, q: T, x: T, mirrored: bool) -> [T; 4] {
         let l = self.span;
-        let (b0, b1, g) = ((l - p) / l, (l - q) / l, (q - p) / l);
-        let (z, r) = (x / l, (l - x) / l);
+        let (b0, b1, a0, delta, z, r) = if mirrored {
+            (q / l, p / l, (l - q) / l, (x - q) / l, (l - x) / l, x / l)
+        } else {
+            (
+                (l - p) / l,
+                (l - q) / l,
+                p / l,
+                (p - x) / l,
+                x / l,
+                (l - x) / l,
+            )
+        };
+        let g = (q - p) / l;
         let (two, three) = (T::from_f64(2.0), T::from_f64(3.0));
         let b = (b0 * b0 + b0 * b1 + b1 * b1) / three;
         let h = (b0 * b0 + two * b0 * b1 + three * b1 * b1) / T::from_f64(12.0);
-        let a = (p / l) * b + g * h;
-        let d = ((p - x) / l) * b + g * h;
+        let a = a0 * b + g * h;
+        let d = delta * b + g * h;
         [
             b + two * a,
             two * z * a - d,
@@ -298,8 +309,8 @@ impl<T: Float> Beam<T> for FixedPartialUniform<T> {
 
     fn reactions(&self) -> Result<Reactions<T>, Error> {
         let l = self.span;
-        let a = self.right(self.a1, self.a2, T::ZERO);
-        let b = self.right(l - self.a2, l - self.a1, T::ZERO);
+        let a = self.right(self.a1, self.a2, T::ZERO, false);
+        let b = self.right(self.a1, self.a2, l, true);
         let f = self.w * (self.a2 - self.a1);
         Reactions {
             force_a: f * a[0],
@@ -318,7 +329,7 @@ impl<T: Float> Beam<T> for FixedPartialUniform<T> {
         // Split at x, reflecting the left interval so both kernels use products.
         if x < self.a2 {
             let p = if x > self.a1 { x } else { self.a1 };
-            let y = self.right(p, self.a2, x);
+            let y = self.right(p, self.a2, x, false);
             let fraction = (self.a2 - p) / width;
             for j in 0..4 {
                 shape[j] = fraction * y[j];
@@ -326,7 +337,7 @@ impl<T: Float> Beam<T> for FixedPartialUniform<T> {
         }
         if x > self.a1 {
             let q = if x < self.a2 { x } else { self.a2 };
-            let y = self.right(l - q, l - self.a1, l - x);
+            let y = self.right(self.a1, q, x, true);
             let fraction = (q - self.a1) / width;
             for j in 0..4 {
                 let sign = if j == 0 || j == 2 { -T::ONE } else { T::ONE };
