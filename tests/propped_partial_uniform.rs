@@ -82,7 +82,7 @@ fn properties<T: Float>() {
             &[y.to_f64()],
             &[x.abs().to_f64() + y.abs().to_f64() + 1.0],
             16.0,
-        )
+        );
     };
     for (a, b) in [(0.0, 8.0), (2.0, 6.0), (0.0, 1.0), (7.0, 8.0)] {
         let beam = B::new(n(8.0), n(a), n(b), n(3.0)).unwrap();
@@ -109,7 +109,7 @@ fn properties<T: Float>() {
             (start.slope, start.deflection, end.moment, end.deflection),
             (T::ZERO, T::ZERO, T::ZERO, T::ZERO)
         );
-        for x in [0.0, a, (a + b) / 2.0, b, 8.0] {
+        for x in [0.0, a, a + (b - a) / 2.0, b, 8.0] {
             let call = [n(x), n(2.0), n(4.0)];
             let all = result(&[n(8.0), n(a), n(b), n(3.0)], &call, "at").unwrap();
             let l = result(&[n(8.0), n(a), c, n(3.0)], &call, "at").unwrap();
@@ -117,7 +117,7 @@ fn properties<T: Float>() {
             for j in 0..4 {
                 close(all[j], l[j] + rr[j]);
             }
-            if a == 0.0 && b == 8.0 {
+            if a == 0.0 && b > 7.0 {
                 let u = ProppedUniform::new(n(8.0), n(3.0)).unwrap();
                 let y = u.at(call[0], call[1], call[2]).unwrap();
                 for (v, w) in all.iter().zip([y.shear, y.moment, y.slope, y.deflection]) {
