@@ -110,7 +110,7 @@ fn properties<T: Float>() {
             for x in [0.0, 0.5, 3.0, 5.5, length] {
                 let y = beam.at(n(x), n(2.0), n(4.0)).unwrap();
                 let z = mirror.at(n(length - x), n(2.0), n(4.0)).unwrap();
-                if x != a && x != l && x != l + 6.0 {
+                if n(x) != n(a) && n(x) != n(l) && n(x) != n(l + 6.0) {
                     check(&[y.shear], &[-z.shear.to_f64()], &[30.0], 16.0);
                 }
                 check(
@@ -126,7 +126,7 @@ fn properties<T: Float>() {
                             .at(n(x), n(2.0), n(4.0))
                             .unwrap(),
                     )
-                } else if l == 0.0 && a == length {
+                } else if l == 0.0 && n(a) == n(length) {
                     Some(
                         OverhangPoint::new(n(6.0), n(r), n(3.0))
                             .unwrap()
