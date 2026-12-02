@@ -2,3 +2,4 @@ Implement optional cgo wrappers for the C API exposed in this checkout.
 Write fixture agreement, error isolation and benchmark tests before wrappers.
 Keep changes in go/cgo and docs/go.md, plus this required progress record.
 Run focused Go checks, benchmark once, then the declared tools/gate.sh gate.
+- 2026-12-02T23:53:58Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-ea3f49a04abd4cafa8b8f96485878dff.md.
