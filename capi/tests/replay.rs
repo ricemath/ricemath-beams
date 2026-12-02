@@ -48,6 +48,19 @@ fn extreme_fields<T>(v: Extremes<T>) -> [T; 4] {
     ]
 }
 
+fn dirty_detail() -> RmBeamsErrorDetail {
+    RmBeamsErrorDetail { code: -1, set: 31, expected: 99, found: 98, index: 97,
+        expected_value: 96.0, found_value: 95.0, field: [1; 32], reason: [1; 128] }
+}
+fn check_detail(error: Option<&Error>, arguments: &[&str], detail: &RmBeamsErrorDetail) {
+    let zero = RmBeamsErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0,
+        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] };
+    assert_eq!(*detail, error.map_or(zero, |e| fault_of(e, arguments).detail()));
+}
+fn detail_pointer(d: &mut RmBeamsErrorDetail, enabled: bool) -> *mut RmBeamsErrorDetail {
+    if enabled { d } else { core::ptr::null_mut() }
+}
+
 // Independent oracle: each argument list below follows the public C signature.
 fn expected_code(e: &Error, args: &[&str]) -> i32 {
     let (kind, name) = match e {
@@ -113,8 +126,13 @@ macro_rules! peak {
 macro_rules! beam {
     ($row:ident, $failures:ident, $args:ident, $kind:ident, $path:path, $k:literal, [$($arg:literal),+], $mode:ident) => {{
         assert_eq!($kind, $k);
-        let core = <$path>::new($($args[$arg]),+);
-        replay(&$row, core, |b, e, i| peak!(b, e, i, $args, $mode), &mut $failures)
+        let mut error = false;
+        for enabled in [true, false] {
+            let core = <$path>::new($($args[$arg]),+);
+            let fresh = Row { label: $row.label.clone(), what: $row.what, raw: $row.raw, call: $row.call };
+            error = replay(&fresh, core, |b, e, i| peak!(b, e, i, $args, $mode), &mut $failures, enabled);
+        }
+        error
     }};
 }
 
@@ -140,7 +158,10 @@ macro_rules! precision {
                 row: &Row<$t>,
                 operation: &str,
                 failures: &mut Vec<String>,
+                enabled: bool,
+                detail: &RmBeamsErrorDetail,
             ) -> bool {
+                if enabled { check_detail(want.as_ref().err(), beam_args(operation), detail); }
                 let bits = got.map(<$t>::to_bits);
                 let (ok, error) = match want {
                     Ok(v) => (status == 0 && bits == v.map(<$t>::to_bits), false),
@@ -164,7 +185,9 @@ macro_rules! precision {
                 core: Result<B, Error>,
                 peak: impl FnOnce(&B, $t, $t) -> Result<Extremes<$t>, Error>,
                 failures: &mut Vec<String>,
+                enabled: bool,
             ) -> bool {
+                let mut detail = dirty_detail();
                 let raw = &row.raw;
                 let call = &row.call;
                 match row.what {
@@ -183,7 +206,7 @@ macro_rules! precision {
                             moment_b: 4.0,
                         };
                         // SAFETY: raw and out are separate, aligned live records of the correct precision.
-                        let status = unsafe { $reactions(raw, &raw mut out, core::ptr::null_mut()) };
+                        let status = unsafe { $reactions(raw, &raw mut out, detail_pointer(&mut detail, enabled)) };
                         compare(
                             want,
                             status,
@@ -191,6 +214,7 @@ macro_rules! precision {
                             row,
                             "reactions",
                             failures,
+                            enabled, &detail,
                         )
                     }
                     2 => {
@@ -204,7 +228,7 @@ macro_rules! precision {
                             deflection: 4.0,
                         };
                         // SAFETY: raw and out are separate, aligned live records of the correct precision.
-                        let status = unsafe { $at(raw, call[0], call[1], call[2], &raw mut out, core::ptr::null_mut()) };
+                        let status = unsafe { $at(raw, call[0], call[1], call[2], &raw mut out, detail_pointer(&mut detail, enabled)) };
                         compare(
                             want,
                             status,
@@ -212,9 +236,10 @@ macro_rules! precision {
                             row,
                             "at",
                             failures,
+                            enabled, &detail,
                         )
                     }
-                    3 => replay_extremes(row, core, peak, failures),
+                    3 => replay_extremes(row, core, peak, failures, enabled),
                     _ => unreachable!(),
                 }
             }
@@ -224,7 +249,9 @@ macro_rules! precision {
                 core: Result<B, Error>,
                 peak: impl FnOnce(&B, $t, $t) -> Result<Extremes<$t>, Error>,
                 failures: &mut Vec<String>,
+                enabled: bool,
             ) -> bool {
+                let mut detail = dirty_detail();
                 let raw = &row.raw;
                 let call = row.call;
 
@@ -245,7 +272,7 @@ macro_rules! precision {
                     deflection_x: 4.0,
                 };
                 // SAFETY: raw and out are separate, aligned live records of the correct precision.
-                let status = unsafe { $extremes(raw, call[0], call[1], &raw mut out, core::ptr::null_mut()) };
+                let status = unsafe { $extremes(raw, call[0], call[1], &raw mut out, detail_pointer(&mut detail, enabled)) };
                 let error = compare(
                     want,
                     status,
@@ -258,6 +285,7 @@ macro_rules! precision {
                     row,
                     "extremes",
                     failures,
+                    enabled, &detail,
                 );
                 out = RmBeamsExtremes {
                     moment_value: 1.0,
@@ -265,6 +293,7 @@ macro_rules! precision {
                     deflection_value: 3.0,
                     deflection_x: 4.0,
                 };
+                detail = dirty_detail();
                 // SAFETY: couples is live for its length; raw and out are valid and separate.
                 let status = unsafe {
                     $search(
@@ -273,7 +302,7 @@ macro_rules! precision {
                         call[1],
                         couples.as_ptr(),
                         couples.len(),
-                        &raw mut out, core::ptr::null_mut()
+                        &raw mut out, detail_pointer(&mut detail, enabled)
                     )
                 };
                 compare(
@@ -288,6 +317,7 @@ macro_rules! precision {
                     row,
                     "search_extremes",
                     failures,
+                    enabled, &detail,
                 );
                 error
             }
@@ -423,10 +453,10 @@ macro_rules! continuous_core {
 }
 
 macro_rules! influence {
-    ($out:ident, $core:ident, $ffi:ident; $($arg:expr),*) => {{
+    ($out:ident, $core:ident, $ffi:ident, $detail:ident; $($arg:expr),*) => {{
         let want = ricemath_beams::$core($($arg),*).map(|v| vec![v]);
         // SAFETY: out is aligned and writable for one scalar.
-        let status = unsafe { $ffi($($arg,)* &raw mut $out, core::ptr::null_mut()) };
+        let status = unsafe { $ffi($($arg,)* &raw mut $out, $detail) };
         (want, status, vec![$out])
     }};
 }
@@ -434,7 +464,7 @@ macro_rules! influence {
 macro_rules! engine_helpers {
     ($t:ty, $r:ident, $at:ident, $ex:ident, $ia:ident, $ib:ident, $is:ident, $im:ident, $ma:ident, $mm:ident, $ce:ident, $ca:ident) => {
         fn count(v: $t) -> usize { v.to_string().parse().unwrap() }
-            fn loaded(kind: usize, what: &str, c: &[$t], call: &[$t])
+            fn loaded(kind: usize, what: &str, c: &[$t], call: &[$t], detail: *mut RmBeamsErrorDetail)
                 -> (Result<Vec<$t>, Error>, i32, Vec<$t>) {
                 let offset = usize::from(kind == 1);
                 let support = if offset == 0 { 0 } else { count(c[0]) };
@@ -458,14 +488,14 @@ macro_rules! engine_helpers {
                         let want = core.and_then(|b| b.reactions()).map(|v| vec![v.force_a, v.force_b, v.moment_a, v.moment_b]);
                         let mut out = RmBeamsReactions { force_a: 1.0, force_b: 2.0, moment_a: 3.0, moment_b: 4.0 };
                         // SAFETY: raw borrows live load storage; out is separate and writable.
-                        let status = unsafe { $r(&raw const raw, &raw mut out, core::ptr::null_mut()) };
+                        let status = unsafe { $r(&raw const raw, &raw mut out, detail) };
                         (want, status, vec![out.force_a, out.force_b, out.moment_a, out.moment_b])
                     }
                     "at" => {
                         let want = core.and_then(|b| b.at(call[0], call[1], call[2])).map(|v| vec![v.shear, v.moment, v.slope, v.deflection]);
                         let mut out = RmBeamsResponse { shear: 1.0, moment: 2.0, slope: 3.0, deflection: 4.0 };
                         // SAFETY: raw borrows live load storage; out is separate and writable.
-                        let status = unsafe { $at(&raw const raw, call[0], call[1], call[2], &raw mut out, core::ptr::null_mut()) };
+                        let status = unsafe { $at(&raw const raw, call[0], call[1], call[2], &raw mut out, detail) };
                         (want, status, vec![out.shear, out.moment, out.slope, out.deflection])
                     }
                     "extremes" => {
@@ -473,21 +503,21 @@ macro_rules! engine_helpers {
                         let want = core.and_then(|b| search_extremes(&b, call[0], call[1], &couples)).map(|v| extreme_fields(v).to_vec());
                         let mut out = RmBeamsExtremes { moment_value: 1.0, moment_x: 2.0, deflection_value: 3.0, deflection_x: 4.0 };
                         // SAFETY: raw borrows live load storage; out is separate and writable.
-                        let status = unsafe { $ex(&raw const raw, call[0], call[1], &raw mut out, core::ptr::null_mut()) };
+                        let status = unsafe { $ex(&raw const raw, call[0], call[1], &raw mut out, detail) };
                         (want, status, vec![out.moment_value, out.moment_x, out.deflection_value, out.deflection_x])
                     }
                     _ => unreachable!(),
                 }
             }
 
-            fn plain(kind: usize, c: &[$t]) -> (Result<Vec<$t>, Error>, i32, Vec<$t>) {
+            fn plain(kind: usize, c: &[$t], detail: *mut RmBeamsErrorDetail) -> (Result<Vec<$t>, Error>, i32, Vec<$t>) {
                 if kind <= 5 {
                     let mut out = 1.0;
                     return match kind {
-                        2 => influence!(out, influence_reaction_a, $ia; c[0], c[1]),
-                        3 => influence!(out, influence_reaction_b, $ib; c[0], c[1]),
-                        4 => influence!(out, influence_shear, $is; c[0], c[1], c[2]),
-                        5 => influence!(out, influence_moment, $im; c[0], c[1], c[2]),
+                        2 => influence!(out, influence_reaction_a, $ia, detail; c[0], c[1]),
+                        3 => influence!(out, influence_reaction_b, $ib, detail; c[0], c[1]),
+                        4 => influence!(out, influence_shear, $is, detail; c[0], c[1], c[2]),
+                        5 => influence!(out, influence_moment, $im, detail; c[0], c[1], c[2]),
                         _ => unreachable!(),
                     };
                 }
@@ -500,18 +530,18 @@ macro_rules! engine_helpers {
                     let (want, status) = if kind == 6 {
                         let want = ricemath_beams::moving_max_moment_at(c[0], c[1], axles, spacings);
                         // SAFETY: slices are live for their given counts; out is separate and writable.
-                        (want, unsafe { $ma(c[0], c[1], axles.as_ptr(), n, spacings.as_ptr(), ns, &raw mut out, core::ptr::null_mut()) })
+                        (want, unsafe { $ma(c[0], c[1], axles.as_ptr(), n, spacings.as_ptr(), ns, &raw mut out, detail) })
                     } else {
                         let want = ricemath_beams::moving_max_moment(c[0], axles, spacings);
                         // SAFETY: slices are live for their given counts; out is separate and writable.
-                        (want, unsafe { $mm(c[0], axles.as_ptr(), n, spacings.as_ptr(), ns, &raw mut out, core::ptr::null_mut()) })
+                        (want, unsafe { $mm(c[0], axles.as_ptr(), n, spacings.as_ptr(), ns, &raw mut out, detail) })
                     };
                     return (want.map(|v| vec![v.value, v.section, v.front]), status, vec![out.value, out.section, out.front]);
                 }
-                continuous(kind == 8, c)
+                continuous(kind == 8, c, detail)
             }
 
-            fn continuous(ends: bool, c: &[$t]) -> (Result<Vec<$t>, Error>, i32, Vec<$t>) {
+            fn continuous(ends: bool, c: &[$t], detail: *mut RmBeamsErrorDetail) -> (Result<Vec<$t>, Error>, i32, Vec<$t>) {
                 let n = count(c[0]);
                 let spans: Vec<_> = c[1..1 + 4 * n].chunks_exact(4).map(|v| SpanLoad { length: v[0], w: v[1], p: v[2], a: v[3] }).collect();
                 let raw: Vec<_> = spans.iter().map(|v| RmBeamsSpanLoad { length: v.length, w: v.w, p: v.p, a: v.a }).collect();
@@ -520,12 +550,12 @@ macro_rules! engine_helpers {
                 if ends {
                     let mut out = vec![RmBeamsSpanEnds { moment_left: 1.0, moment_right: 2.0, shear_left: 3.0, shear_right: 4.0 }; n.max(1)];
                     // SAFETY: raw has n readable spans; out has at least n separate writable items.
-                    let status = unsafe { $ce(raw.as_ptr(), n, out.as_mut_ptr(), core::ptr::null_mut()) };
+                    let status = unsafe { $ce(raw.as_ptr(), n, out.as_mut_ptr(), detail) };
                     (want, status, out.iter().flat_map(|v| [v.moment_left, v.moment_right, v.shear_left, v.shear_right]).collect())
                 } else {
                     let mut out = RmBeamsResponse { shear: 1.0, moment: 2.0, slope: 3.0, deflection: 4.0 };
                     // SAFETY: raw has n readable spans; out is separate and writable.
-                    let status = unsafe { $ca(raw.as_ptr(), n, count(rest[0]), rest[1], rest[2], rest[3], &raw mut out, core::ptr::null_mut()) };
+                    let status = unsafe { $ca(raw.as_ptr(), n, count(rest[0]), rest[1], rest[2], rest[3], &raw mut out, detail) };
                     (want, status, vec![out.shear, out.moment, out.slope, out.deflection])
                 }
             }
@@ -555,7 +585,16 @@ macro_rules! engine_precision {
                     let Some(kind) = ENGINE_FUNCTIONS.iter().position(|f| *f == fields[0]) else { continue; };
                     let (ctor, call) = fields[3].split_once(';').unwrap();
                     let (ctor, call) = (numbers::<$t>(ctor).unwrap(), numbers::<$t>(call).unwrap());
-                    let (want, status, got) = if kind < 2 { loaded(kind, fields[1], &ctor, &call) } else { plain(kind, &ctor) };
+                    let mut detail = dirty_detail();
+                    let (want, status, got) = if kind < 2 { loaded(kind, fields[1], &ctor, &call, &raw mut detail) } else { plain(kind, &ctor, &raw mut detail) };
+                    check_detail(want.as_ref().err(), engine_args(kind, fields[1]), &detail);
+                    let (fresh_ctor, fresh_call) = (ctor.clone(), call.clone());
+                    let (_, null_status, null_got) = if kind < 2 {
+                        loaded(kind, fields[1], &fresh_ctor, &fresh_call, core::ptr::null_mut())
+                    } else { plain(kind, &fresh_ctor, core::ptr::null_mut()) };
+                    assert_eq!(null_status, status);
+                    assert_eq!(null_got.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+                        got.iter().map(|v| v.to_bits()).collect::<Vec<_>>());
                     let bits: Vec<_> = got.iter().map(|v| v.to_bits()).collect();
                     let ok = match want {
                         Ok(v) => status == 0 && bits == v.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
