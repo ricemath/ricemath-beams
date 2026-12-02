@@ -22,7 +22,7 @@ from types import ModuleType
 import mpmath
 import numpy as np
 import sympy
-from mpmath import mpf
+from mpmath.ctx_mp_python import mpf
 
 Span = tuple[float, float, float, float]
 Case = tuple[str, list[Span], float, float]
@@ -89,7 +89,7 @@ def zeros(f: Callable[[mpf], mpf], lo: mpf, hi: mpf, n: int) -> list[mpf]:
 def reference(spans: list[Span], e: mpf, i: mpf) -> list[list[Candidate]] | None:
     """Per span: [(|moment|, x, moment, scale), (|deflection|, x, deflection, scale)], or None."""
     res = []
-    pos = [sympy.Rational(0)]
+    pos: list[sympy.Expr] = [sympy.Rational(0)]
     for length, _, _, _ in spans:
         pos.append(pos[-1] + sympy.Rational(length))
     forces = [
