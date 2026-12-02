@@ -22,12 +22,13 @@ from types import ModuleType
 import mpmath
 import numpy as np
 import sympy
-from mpmath.ctx_mp_python import mpf
+from mpmath import mpf
+from mpmath.ctx_mp_python import _mpf as MPFloat
 
 Span = tuple[float, float, float, float]
 Case = tuple[str, list[Span], float, float]
 Row = tuple[str, str, str, str, str]
-Candidate = tuple[mpf, mpf, mpf, mpf]
+Candidate = tuple[MPFloat, MPFloat, MPFloat, MPFloat]
 
 HERE = Path(__file__).resolve().parent
 
@@ -54,13 +55,17 @@ K_MIN = 16
 FRAC = [0.0, 0.25, 0.5, 1.0 / 3.0, 0.8, 1.0]
 
 
-def at_o(spans: list[Span], k: int, x: mpf, e: mpf, i: mpf) -> tuple[mpf, ...]:
+def at_o(
+    spans: list[Span], k: int, x: MPFloat, e: MPFloat, i: MPFloat
+) -> tuple[MPFloat, ...]:
     """Route O value at x of span k (mpmath inputs)."""
     args = [mpf(c) for c in (len(spans), *chain.from_iterable(spans), k, x, e, i)]
     return fm.continuous_at_value(fm.MP, args)
 
 
-def zeros(f: Callable[[mpf], mpf], lo: mpf, hi: mpf, n: int) -> list[mpf]:
+def zeros(
+    f: Callable[[MPFloat], MPFloat], lo: MPFloat, hi: MPFloat, n: int
+) -> list[MPFloat]:
     """Zeros of f on [lo, hi]: sign changes of n panels, refined with mpmath.findroot."""
     out = []
     if hi <= lo:
@@ -86,7 +91,9 @@ def zeros(f: Callable[[mpf], mpf], lo: mpf, hi: mpf, n: int) -> list[mpf]:
     return out
 
 
-def reference(spans: list[Span], e: mpf, i: mpf) -> list[list[Candidate]] | None:
+def reference(
+    spans: list[Span], e: MPFloat, i: MPFloat
+) -> list[list[Candidate]] | None:
     """Per span: [(|moment|, x, moment, scale), (|deflection|, x, deflection, scale)], or None."""
     res = []
     pos: list[sympy.Expr] = [sympy.Rational(0)]
