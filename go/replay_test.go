@@ -53,7 +53,7 @@ func fixtureCheck[T Float](y []T, oracle, scale []float64, k float64) (string, f
 }
 
 // replayFile collects all failed rows in one Errorf and fails for missing rows.
-func replayFile[T Float](t *testing.T, path, function string, f func([]T, []T) ([]T, error)) replayReport {
+func replayFile[T Float](t *testing.T, path, function, what string, f func([]T, []T) ([]T, error)) replayReport {
 	t.Helper()
 	table, err := fixture.Read(path)
 	if err != nil {
@@ -65,7 +65,7 @@ func replayFile[T Float](t *testing.T, path, function string, f func([]T, []T) (
 	var report replayReport
 	var failures []string
 	for _, r := range table.Rows {
-		if r[0] != function || r[1] != "value" {
+		if r[0] != function || r[1] != what {
 			continue
 		}
 		report.rows++

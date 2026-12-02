@@ -12,7 +12,7 @@ func movingReplays[T Float](t *testing.T) {
 		if at {
 			name, n, e = "moving_max_moment_at", 53, 8
 		}
-		r := replayFile(t, "../tests/fixtures/"+fixtureFile[T](), name, movingShape[T](at))
+		r := replayFile(t, "../tests/fixtures/"+fixtureFile[T](), name, "value", movingShape[T](at))
 		if r.rows != n || r.errors != e {
 			t.Fatal(name, r)
 		}
