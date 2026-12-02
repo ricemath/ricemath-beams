@@ -191,9 +191,28 @@ func (b OverhangBothPoint[T]) At(x, e, i T) (Response[T], error) {
 	if err := checkAt(x, b.Length(), e, i); err != nil {
 		return Response[T]{}, err
 	}
+	z, u, c, flip, outside := b.project(x)
+	y, err := b.projectedResponse(u, c, e, i, outside)
+	if err != nil {
+		return Response[T]{}, err
+	}
+	if (flip && x <= b.a) || (b.a > b.left+b.span && x >= b.a) {
+		y.Moment = 0
+	}
+	if z != u {
+		y.Deflection = T(y.Deflection) + T((z-u)*y.Slope)
+	}
+	if flip {
+		y.Slope = -y.Slope
+	}
+	y.Shear = b.p * b.shearRatio(x)
+	return y.checked()
+}
+
+func (b OverhangBothPoint[T]) project(x T) (z, u, c T, flip, outside bool) {
 	end := b.left + b.span
-	flip := b.a < b.left
-	z := x - b.left
+	flip = b.a < b.left
+	z = x - b.left
 	switch {
 	case (!flip && x == b.left) || (flip && x == end):
 		z = 0
@@ -202,8 +221,8 @@ func (b OverhangBothPoint[T]) At(x, e, i T) (Response[T], error) {
 	case flip:
 		z = end - x
 	}
-	outside := b.a < b.left || b.a > end
-	c := b.a - end
+	outside = b.a < b.left || b.a > end
+	c = b.a - end
 	if flip {
 		c = b.left - b.a
 	} else if b.a == b.Length() {
@@ -213,7 +232,11 @@ func (b OverhangBothPoint[T]) At(x, e, i T) (Response[T], error) {
 	if outside {
 		limit = b.span + c
 	}
-	u := min(max(z, T(0)), limit)
+	u = min(max(z, T(0)), limit)
+	return z, u, c, flip, outside
+}
+
+func (b OverhangBothPoint[T]) projectedResponse(u, c, e, i T, outside bool) (Response[T], error) {
 	var y Response[T]
 	var err error
 	if outside {
@@ -236,15 +259,11 @@ func (b OverhangBothPoint[T]) At(x, e, i T) (Response[T], error) {
 	if err != nil {
 		return Response[T]{}, err
 	}
-	if (flip && x <= b.a) || (b.a > end && x >= b.a) {
-		y.Moment = 0
-	}
-	if z != u {
-		y.Deflection = T(y.Deflection) + T((z-u)*y.Slope)
-	}
-	if flip {
-		y.Slope = -y.Slope
-	}
+	return y, err
+}
+
+func (b OverhangBothPoint[T]) shearRatio(x T) T {
+	end := b.left + b.span
 	alpha, beta := b.ratios()
 	var v T
 	switch {
@@ -263,6 +282,5 @@ func (b OverhangBothPoint[T]) At(x, e, i T) (Response[T], error) {
 	case x < b.a:
 		v = 1
 	}
-	y.Shear = b.p * v
-	return y.checked()
+	return v
 }

@@ -6,3 +6,4 @@ Read the Rust implementations and tests plus existing Go helpers. The current Co
 Added failing fixture and property tests for the six types; implementing ratio-based formulas and preserving Rust validation order.
 Confirmed tests fail on missing constructors before adding implementation. All six implementations are now written; focused race tests are running.
 First race run passed the numeric oracle checks; corrected expected error counts for the separate both-overhang data files. Added all both-overhang symmetry and limiting-case properties.
+Focused race tests now pass. Split the both-overhang point projection and shear logic into helpers to keep each function below the complexity limit; full gate is running.
