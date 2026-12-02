@@ -331,17 +331,19 @@ impl<T: Float> Beam<T> for FixedPartialUniform<T> {
             let p = if x > self.a1 { x } else { self.a1 };
             let y = self.right(p, self.a2, x, false);
             let fraction = (self.a2 - p) / width;
-            for j in 0..4 {
-                shape[j] = fraction * y[j];
-            }
+            shape = y.map(|v| fraction * v);
         }
         if x > self.a1 {
             let q = if x < self.a2 { x } else { self.a2 };
             let y = self.right(self.a1, q, x, true);
             let fraction = (q - self.a1) / width;
-            for j in 0..4 {
-                let sign = if j == 0 || j == 2 { -T::ONE } else { T::ONE };
-                shape[j] = shape[j] + sign * fraction * y[j];
+            for ((value, term), sign) in
+                shape
+                    .iter_mut()
+                    .zip(y)
+                    .zip([-T::ONE, T::ONE, -T::ONE, T::ONE])
+            {
+                *value = *value + sign * fraction * term;
             }
         }
         Factors::from_force(self.w * width, l, e, i)

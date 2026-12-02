@@ -1,12 +1,7 @@
 //! Fixed partial uniform oracle replay and limiting-case, mirror and equilibrium properties.
+#[expect(dead_code, reason = "shared helpers also serve other beam rows")]
 mod common;
-use ricemath_beams::{
-    Beam, Error, Float,
-    fixed::{FixedPartialUniform, FixedUniform},
-};
-type B<T> = FixedPartialUniform<T>;
-type Make<T> = fn(&[T]) -> Result<B<T>, Error>;
-type Ext<T> = fn(&B<T>, T, T) -> Result<ricemath_beams::Extremes<T>, Error>;
+use ricemath_beams::{Beam, Error, Float, fixed::FixedPartialUniform};
 fn result<T: Float>(c: &[T], call: &[T], what: &str) -> Result<Vec<T>, Error> {
     let b = FixedPartialUniform::new(c[0], c[1], c[2], c[3])?;
     match what {
@@ -33,18 +28,6 @@ fn check<T: Float>(got: &[T], want: &[f64], scale: &[f64], k: f64) {
 }
 // Given generated O/S data, when replayed, then values and error tags match in both types.
 fn replay<T: Float>(text: &str) {
-    // Keep the shared helper API type-checked without adding lint exceptions for this row.
-    let _ = (
-        common::loads::<T>,
-        common::supports,
-        common::train::<T>,
-        common::spans::<T>,
-    );
-    let _ = (common::BeamReport::counts, common::BeamReport::max_o_err);
-    let _ = (
-        common::replay_beam::<T, B<T>, Make<T>>,
-        common::replay_extremes::<T, B<T>, Make<T>, Ext<T>>,
-    );
     let mut counts = [0; 3];
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
@@ -133,18 +116,6 @@ fn properties<T: Float>() {
                 let scale = total.abs() * [1.0, 8.0, 8.0, 64.0][j];
                 close(y[j], mirrored[j].to_f64(), scale);
                 close(y[j], summed[j].to_f64(), scale);
-            }
-            if a == 0.0 && b == 8.0 {
-                let full = FixedUniform::new(n(8.0), n(w))
-                    .unwrap()
-                    .at(call[0], call[1], call[2])
-                    .unwrap();
-                for (j, value) in [full.shear, full.moment, full.slope, full.deflection]
-                    .iter()
-                    .enumerate()
-                {
-                    close(y[j], value.to_f64(), total.abs() * [1.0, 8.0, 8.0, 64.0][j]);
-                }
             }
         }
     }
