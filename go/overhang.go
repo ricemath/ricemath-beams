@@ -200,7 +200,7 @@ func (b OverhangBothPoint[T]) At(x, e, i T) (Response[T], error) {
 		y.Moment = 0
 	}
 	if z != u {
-		y.Deflection = T(y.Deflection) + T((z-u)*y.Slope)
+		y.Deflection = y.Deflection + T((z-u)*y.Slope)
 	}
 	if flip {
 		y.Slope = -y.Slope
@@ -237,6 +237,7 @@ func (b OverhangBothPoint[T]) project(x T) (z, u, c T, flip, outside bool) {
 }
 
 func (b OverhangBothPoint[T]) projectedResponse(u, c, e, i T, outside bool) (Response[T], error) {
+	end := b.left + b.span
 	var y Response[T]
 	var err error
 	if outside {
