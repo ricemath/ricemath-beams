@@ -3,3 +3,4 @@ Write fixture and property tests first; preserve validation and operation order.
 Change only the six assigned Go files plus these required worker notes.
 Run focused race tests and tools/gate.sh; launcher handles commits.
 - 2026-12-02T19:12:28Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-adb4d1b754084feaadc710d4c6108a0f.md.
+Read Rust formulas, fixture headers and existing Go replay helpers; wrote the three test files first.
