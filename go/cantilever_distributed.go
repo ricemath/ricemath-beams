@@ -5,10 +5,7 @@ type CantileverPartialUniform[T Float] struct{ length, a1, a2, w T }
 
 // NewCantileverPartialUniform constructs a load w on [a1,a2], with total w*(a2-a1). Positions have length units, w force/length. *InvalidInputError checks length,a1,a2, a2>a1, then finite w, in that order.
 func NewCantileverPartialUniform[T Float](length, a1, a2, w T) (CantileverPartialUniform[T], error) {
-	if err := checkPartial("length", length, a1, a2, w); err != nil {
-		return CantileverPartialUniform[T]{}, err
-	}
-	return CantileverPartialUniform[T]{length, a1, a2, w}, nil
+	return checkedBeam(CantileverPartialUniform[T]{length, a1, a2, w}, checkPartial("length", length, a1, a2, w))
 }
 
 func cpuParts[T Float](l, a1, a2 T) (g, kap, t1, d1, t2, d2 T) {
@@ -70,13 +67,7 @@ type CantileverTriangular[T Float] struct{ length, w T }
 
 // NewCantileverTriangular constructs load w*(1-x/length). Length has length units, w force/length. *InvalidInputError checks positive finite length, then finite w.
 func NewCantileverTriangular[T Float](length, w T) (CantileverTriangular[T], error) {
-	if err := checkPositive("length", length); err != nil {
-		return CantileverTriangular[T]{}, err
-	}
-	if err := checkFinite("w", w); err != nil {
-		return CantileverTriangular[T]{}, err
-	}
-	return CantileverTriangular[T]{length, w}, nil
+	return checkedBeam(CantileverTriangular[T]{length, w}, checkPositive("length", length), checkFinite("w", w))
 }
 
 // Length returns L in length units; no errors.

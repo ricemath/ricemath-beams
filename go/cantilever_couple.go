@@ -5,13 +5,7 @@ type CantileverEndCouple[T Float] struct{ length, m T }
 
 // NewCantileverEndCouple constructs M=-m. Length has length units and m moment units. It returns *InvalidInputError for nonpositive/nonfinite length, then nonfinite m.
 func NewCantileverEndCouple[T Float](length, m T) (CantileverEndCouple[T], error) {
-	if err := checkPositive("length", length); err != nil {
-		return CantileverEndCouple[T]{}, err
-	}
-	if err := checkFinite("m", m); err != nil {
-		return CantileverEndCouple[T]{}, err
-	}
-	return CantileverEndCouple[T]{length, m}, nil
+	return checkedBeam(CantileverEndCouple[T]{length, m}, checkPositive("length", length), checkFinite("m", m))
 }
 
 // Length returns L in length units; no errors.
@@ -38,4 +32,15 @@ func (b CantileverEndCouple[T]) Extremes(e, i T) (Extremes[T], error) {
 	}
 	f := factorsFromMoment(b.m, b.length, e, i)
 	return Extremes[T]{Moment: Extreme[T]{-f.moment, 0}, Deflection: Extreme[T]{-f.deflection / 2, b.length}}.checked()
+}
+
+// checkedBeam returns a zero beam on the first validation error.
+func checkedBeam[B any](b B, checks ...error) (B, error) {
+	for _, err := range checks {
+		if err != nil {
+			var zero B
+			return zero, err
+		}
+	}
+	return b, nil
 }
