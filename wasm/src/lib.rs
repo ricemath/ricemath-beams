@@ -1,15 +1,17 @@
 //! Plain C ABI WebAssembly module: one instance is for one thread.
 //! A Rust panic is a trap (`WebAssembly.RuntimeError`); the module allocates its lists.
-use core::{cell::RefCell, ffi::{CStr, c_char}};
+use core::{
+    cell::RefCell,
+    ffi::{CStr, c_char},
+};
 use ricemath_beams::{
     Beam, Error, Extremes, Float, LoadedBeam, SpanEnds, SpanLoad, influence_moment,
     influence_reaction_a, influence_reaction_b, influence_shear, moving_max_moment,
     moving_max_moment_at, search_extremes,
 };
 use ricemath_beams_capi::{
-    AnyBeam, KIND_ARGS, RmBeamsLoad, continuous_at_dyn, couple_positions,
-    error_status, load_from_c, rm_beams_status_name, rm_beams_version, span_ends_dyn,
-    supports_from_code,
+    AnyBeam, KIND_ARGS, RmBeamsLoad, continuous_at_dyn, couple_positions, error_status,
+    load_from_c, rm_beams_status_name, rm_beams_version, span_ends_dyn, supports_from_code,
 };
 
 /// `RmBeamsError`
@@ -374,7 +376,7 @@ fn run<T: Float>(function: u32, what: u32) -> i32 {
                 out.clear();
                 let mut record = blank_error(RM_BEAMS_WASM_BAD_CALL);
                 for (dst, src) in record.reason.iter_mut().take(79).zip(reason.bytes()) {
-                    *dst = core::ffi::c_char::from_ne_bytes([src]);
+                    *dst = c_char::from_ne_bytes([src]);
                 }
                 record
             }
@@ -445,6 +447,40 @@ mod tests {
                 same(&bits(&out), &bits(&want.map(f64::from)));
             }
         )*};
+    }
+    // Given the moved record, when built from core errors, then its layout, bytes and cuts stay fixed.
+    #[test]
+    fn error_record_layout_and_cuts() {
+        use core::mem::{offset_of, size_of};
+        assert_eq!(size_of::<RmBeamsError>(), 128);
+        assert_eq!(
+            [
+                offset_of!(RmBeamsError, expected),
+                offset_of!(RmBeamsError, found),
+                offset_of!(RmBeamsError, status),
+                offset_of!(RmBeamsError, name),
+                offset_of!(RmBeamsError, reason)
+            ],
+            [0, 8, 16, 20, 48]
+        );
+        let r = error_record(&Error::LengthMismatch {
+            name: "args",
+            expected: 4,
+            found: 1,
+        });
+        assert_eq!((r.status, r.expected, r.found), (2, 4, 1));
+        assert_eq!(r.reason, [0; 80]);
+        let r = error_record(&Error::InvalidInput {
+            name: "abcdefghijklmnopqrstuvwxyz012345",
+            reason: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        });
+        assert_eq!(r.name[27], 0);
+        assert_eq!(
+            r.name[..27],
+            b"abcdefghijklmnopqrstuvwxyz0".map(|v| c_char::from_ne_bytes([v]))
+        );
+        assert_eq!(r.reason[..79], [c_char::from_ne_bytes(*b"x"); 79]);
+        assert_eq!(r.reason[79], 0);
     }
     macro_rules! precision {
         ($t:ty) => { check!($t;

@@ -59,16 +59,23 @@ pub fn error_status(e: &Error) -> i32 {
 }
 /// Decode the error kind from a complete C return code.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_beams_error_kind(code: i32) -> i32 { code & 255 }
+pub extern "C" fn rm_beams_error_kind(code: i32) -> i32 {
+    code & 255
+}
 /// Return the static name of the error kind in a complete C return code.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_beams_error_kind_name(code: i32) -> *const c_char {
     rm_beams_status_name(rm_beams_error_kind(code))
 }
 fn error_code(kind: i32, name: Option<&str>, args: &[&str]) -> i32 {
-    let position = name.and_then(|name| args.iter().position(|arg| *arg == name)
-        .or_else(|| args.iter().position(|arg| *arg == "beam")));
-    kind + position.and_then(|p| i32::try_from(p).ok()).map_or(0, |p| 256 * (p + 1))
+    let position = name.and_then(|name| {
+        args.iter()
+            .position(|arg| *arg == name)
+            .or_else(|| args.iter().position(|arg| *arg == "beam"))
+    });
+    kind + position
+        .and_then(|p| i32::try_from(p).ok())
+        .map_or(0, |p| 256 * (p + 1))
 }
 macro_rules! dispatch {
     ($s:expr, $b:ident, $call:expr; $($v:ident),*) => {
@@ -506,28 +513,85 @@ mod tests {
     fn stateless_codes() {
         macro_rules! precision {
             ($t:ty, $r:ident, $at:ident, $mm:ident) => {{
-                let mut beam = RmBeamsBeam::<$t> { kind: 99, args: [4.0, 1.0, 3.0, 0.0] };
-                let mut r = RmBeamsReactions { force_a: 41.0, force_b: 42.0, moment_a: 43.0, moment_b: 44.0 };
+                let mut beam = RmBeamsBeam::<$t> {
+                    kind: 99,
+                    args: [4.0, 1.0, 3.0, 0.0],
+                };
+                let mut r = RmBeamsReactions {
+                    force_a: 41.0,
+                    force_b: 42.0,
+                    moment_a: 43.0,
+                    moment_b: 44.0,
+                };
                 let marker = r;
-                ffi!(257, $r(&raw const beam, &raw mut r)); same(&r, &marker);
-                ffi!(260, $r(ptr::null(), &raw mut r)); same(&r, &marker);
+                ffi!(257, $r(&raw const beam, &raw mut r));
+                same(&r, &marker);
+                ffi!(260, $r(ptr::null(), &raw mut r));
+                same(&r, &marker);
                 ffi!(516, $r(&raw const beam, ptr::null_mut()));
                 beam.kind = 0;
-                let mut a = RmBeamsResponse { shear: 41.0, moment: 42.0, slope: 43.0, deflection: 44.0 };
+                let mut a = RmBeamsResponse {
+                    shear: 41.0,
+                    moment: 42.0,
+                    slope: 43.0,
+                    deflection: 44.0,
+                };
                 let marker = a;
-                ffi!(513, $at(&raw const beam, -1.0, 2.0, 3.0, &raw mut a)); same(&a, &marker);
-                let axles: [$t; 3] = [8.0, 32.0, 32.0]; let spacings = [14.0];
-                let mut m = RmBeamsMovingMoment { value: 41.0, section: 42.0, front: 43.0 }; let marker = m;
-                ffi!(1026, $mm(10.0, axles.as_ptr(), 3, spacings.as_ptr(), 1, &raw mut m)); same(&m, &marker);
-                ffi!(1540, $mm(10.0, axles.as_ptr(), 3, spacings.as_ptr(), 1, ptr::null_mut()));
+                ffi!(513, $at(&raw const beam, -1.0, 2.0, 3.0, &raw mut a));
+                same(&a, &marker);
+                let axles: [$t; 3] = [8.0, 32.0, 32.0];
+                let spacings = [14.0];
+                let mut m = RmBeamsMovingMoment {
+                    value: 41.0,
+                    section: 42.0,
+                    front: 43.0,
+                };
+                let marker = m;
+                ffi!(
+                    1026,
+                    $mm(10.0, axles.as_ptr(), 3, spacings.as_ptr(), 1, &raw mut m)
+                );
+                same(&m, &marker);
+                ffi!(
+                    1540,
+                    $mm(
+                        10.0,
+                        axles.as_ptr(),
+                        3,
+                        spacings.as_ptr(),
+                        1,
+                        ptr::null_mut()
+                    )
+                );
             }};
         }
-        precision!(f64, rm_beams_reactions, rm_beams_at, rm_beams_moving_max_moment);
-        precision!(f32, rm_beams_reactions_f32, rm_beams_at_f32, rm_beams_moving_max_moment_f32);
+        precision!(
+            f64,
+            rm_beams_reactions,
+            rm_beams_at,
+            rm_beams_moving_max_moment
+        );
+        precision!(
+            f32,
+            rm_beams_reactions_f32,
+            rm_beams_at_f32,
+            rm_beams_moving_max_moment_f32
+        );
         same(&rm_beams_error_kind(513), &1);
-        for (kind, name) in (0..=6).zip(["ok", "invalid_input", "length_mismatch", "no_value", "null_pointer", "panic", "unknown_error"]) {
+        for (kind, name) in (0..=6).zip([
+            "ok",
+            "invalid_input",
+            "length_mismatch",
+            "no_value",
+            "null_pointer",
+            "panic",
+            "unknown_error",
+        ]) {
             same(&text(rm_beams_error_kind_name(kind)), &name.to_owned());
-            same(&text(rm_beams_error_kind_name(kind + 256)), &name.to_owned());
+            same(
+                &text(rm_beams_error_kind_name(kind + 256)),
+                &name.to_owned(),
+            );
         }
         same(&text(rm_beams_error_kind_name(99)), &"unknown".to_owned());
     }
@@ -592,18 +656,18 @@ mod tests {
                     let mut r = RmBeamsReactions::<$t> { force_a: 41.0, force_b: 42.0, moment_a: 43.0, moment_b: 44.0 }; let marker = r;
                     let mut input = RmBeamsLoadedBeam { length: 6.0, supports: 0, loads: ptr::null(), count: 1 };
                     ffi!(260, $r(&raw const input, &raw mut r));  same(&r, &marker);
-                    ffi!(260, $r(ptr::null(), &raw mut r)); 
+                    ffi!(260, $r(ptr::null(), &raw mut r));
                     let load = RmBeamsLoad::default(); input.loads = &raw const load; input.count = usize::MAX;
                     ffi!(257, $r(&raw const input, &raw mut r));  same(&r, &marker);
                     input.loads = ptr::null(); input.count = 0; ffi!(0, $r(&raw const input, &raw mut r)); same(&r, &RmBeamsReactions::default());
                     let one: $t = 1.0; let mut m = RmBeamsMovingMoment { value: 41.0, section: 42.0, front: 43.0 }; let marker = m;
-                    ffi!(513, $mm(10.0, &raw const one, usize::MAX, ptr::null(), 0, &raw mut m)); 
-                    ffi!(1028, $mm(10.0, &raw const one, 1, ptr::null(), 1, &raw mut m)); 
+                    ffi!(513, $mm(10.0, &raw const one, usize::MAX, ptr::null(), 0, &raw mut m));
+                    ffi!(1028, $mm(10.0, &raw const one, 1, ptr::null(), 1, &raw mut m));
                     ffi!(1025, $mm(10.0, &raw const one, 1, &raw const one, usize::MAX, &raw mut m));  same(&m, &marker);
                     let span = RmBeamsSpanLoad::<$t> { length: 4.0, w: 3.0, p: 0.0, a: 0.0 }; let mut out = RmBeamsSpanEnds { moment_left: 41.0, moment_right: 42.0, shear_left: 43.0, shear_right: 44.0 }; let marker = out;
-                    ffi!(260, $ce(ptr::null(), 1, &raw mut out)); 
+                    ffi!(260, $ce(ptr::null(), 1, &raw mut out));
                     ffi!(257, $ce(&raw const span, usize::MAX, &raw mut out));  same(&out, &marker);
-                    ffi!(772, $ce(&raw const span, 1, ptr::null_mut())); 
+                    ffi!(772, $ce(&raw const span, 1, ptr::null_mut()));
                     let many = [span; 17]; let mut response = RmBeamsResponse { shear: 41.0, moment: 42.0, slope: 43.0, deflection: 44.0 }; let marker = response;
                     ffi!(257, $ca(many.as_ptr(), 17, 0, 1.0, 2.0, 3.0, &raw mut response));  same(&response, &marker);
                     ffi!(257, $ca(ptr::null(), 0, 0, 1.0, 2.0, 3.0, &raw mut response));  same(&response, &marker);
@@ -612,12 +676,12 @@ mod tests {
                 errors {
                     let axles: [$t; 3] = [8.0, 32.0, 32.0]; let spacings = [14.0, 14.0]; let mut m = RmBeamsMovingMoment::<$t> { value: 42.0, section: 43.0, front: 44.0 };
                     let mut input = RmBeamsLoadedBeam::<$t> { length: 6.0, supports: 0, loads: ptr::null(), count: 3 }; let spans = [RmBeamsSpanLoad::<$t> { length: 4.0, w: 3.0, p: 0.0, a: 0.0 }];                let marker = m;
-                    ffi!(1026, $mm(10.0, axles.as_ptr(), 3, spacings.as_ptr(), 1, &raw mut m)); 
-                    ffi!(516, $mm(10.0, ptr::null(), 1, ptr::null(), 0, &raw mut m));  ffi!(1540, $mm( 10.0, axles.as_ptr(), 3, spacings.as_ptr(), 2, ptr::null_mut()) ); 
-                    same(&m, &marker); let mut r = RmBeamsReactions::default(); let saved = r; input.supports = 4; input.loads = ptr::null(); ffi!(257, $r(&raw const input, &raw mut r)); 
+                    ffi!(1026, $mm(10.0, axles.as_ptr(), 3, spacings.as_ptr(), 1, &raw mut m));
+                    ffi!(516, $mm(10.0, ptr::null(), 1, ptr::null(), 0, &raw mut m));  ffi!(1540, $mm( 10.0, axles.as_ptr(), 3, spacings.as_ptr(), 2, ptr::null_mut()) );
+                    same(&m, &marker); let mut r = RmBeamsReactions::default(); let saved = r; input.supports = 4; input.loads = ptr::null(); ffi!(257, $r(&raw const input, &raw mut r));
                     same(&r, &saved); let bad = RmBeamsLoad { kind: 3, args: [0.0; 4], }; input.supports = 0; input.loads = &raw const bad; input.count = 1; ffi!(257, $r(&raw const input, &raw mut r));
                      same(&r, &saved); let many = [spans[0]; 17]; let mut output = [RmBeamsSpanEnds { moment_left: 41.0, moment_right: 42.0, shear_left: 43.0, shear_right: 44.0 }; 17]; let saved = output; ffi!(257, $ce(many.as_ptr(), 17, output.as_mut_ptr()));
-                     same(&output, &saved); ffi!(257, $ce(ptr::null(), 0, output.as_mut_ptr())); 
+                     same(&output, &saved); ffi!(257, $ce(ptr::null(), 0, output.as_mut_ptr()));
                     same(&output, &saved);
                 }
             } }
@@ -692,17 +756,17 @@ mod tests {
         // Given invalid inputs, when called, then error codes identify arguments and outputs are untouched.
         errors_and_search { let mut b = RmBeamsBeam { kind: 17, args: [4.0, 1.0, 3.0, 2.0], }; let marker = RmBeamsReactions { force_a: 9.0, force_b: 8.0,
         moment_a: 7.0, moment_b: 6.0, }; let mut out = marker;
-        ffi!(257, rm_beams_reactions(&raw const b, &raw mut out)); 
-        b.kind = 0; b.args[0] = 0.0; ffi!(257, rm_beams_reactions(&raw const b, &raw mut out)); 
-        ffi!(260, rm_beams_reactions(ptr::null(), &raw mut out)); 
-        ffi!(516, rm_beams_reactions(&raw const b, ptr::null_mut())); 
+        ffi!(257, rm_beams_reactions(&raw const b, &raw mut out));
+        b.kind = 0; b.args[0] = 0.0; ffi!(257, rm_beams_reactions(&raw const b, &raw mut out));
+        ffi!(260, rm_beams_reactions(ptr::null(), &raw mut out));
+        ffi!(516, rm_beams_reactions(&raw const b, ptr::null_mut()));
         same(&out, &marker); let huge = RmBeamsBeam { kind: 1, args: [1e30_f32, 1e30, 0.0, 0.0], }; let mut r = RmBeamsReactions { force_a: 9.0_f32, force_b: 8.0, moment_a: 7.0, moment_b: 6.0 }; let saved_r = r;
         ffi!(3, rm_beams_reactions_f32(&raw const huge, &raw mut r));  same(&r, &saved_r);
         let uniform = RmBeamsBeam { kind: 1, args: [6.0, 10.0, 0.0, 0.0] }; let mut ex = RmBeamsExtremes::default();
         ffi!(0, rm_beams_search_extremes(&raw const uniform, 2.0, 3.0, ptr::null(), 0, &raw mut ex));
         let want = search_extremes(&SimpleUniform::new(6.0, 10.0).unwrap(), 2.0, 3.0, &[]).unwrap(); same( &[ ex.moment_value, ex.moment_x, ex.deflection_value,
         ex.deflection_x ] .map(f64::to_bits), &[ want.moment.value, want.moment.x, want.deflection.value, want.deflection.x ] .map(f64::to_bits) );
-        let saved = ex; ffi!(1028, rm_beams_search_extremes(&raw const uniform, 2.0, 3.0, ptr::null(), 1, &raw mut ex)); 
+        let saved = ex; ffi!(1028, rm_beams_search_extremes(&raw const uniform, 2.0, 3.0, ptr::null(), 1, &raw mut ex));
         ffi!(1025, rm_beams_search_extremes(&raw const uniform, 2.0, 3.0, &1.0, usize::MAX, &raw mut ex)); same(&ex, &saved); }
         // Given metadata and ABI records, when inspected, then names, sizes and offsets match.
         metadata_and_layout { for (status, name) in (0..).zip([ "ok", "invalid_input", "length_mismatch", "no_value", "null_pointer", "panic", "unknown_error", ])
