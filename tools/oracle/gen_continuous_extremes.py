@@ -14,7 +14,7 @@ import argparse
 import importlib.util
 import math
 import sys
-from collections.abc import Callable, Iterable
+from collections.abc import Callable
 from pathlib import Path
 from types import ModuleType
 
@@ -50,26 +50,10 @@ K_MIN = 16
 FRAC = [0.0, 0.25, 0.5, 1.0 / 3.0, 0.8, 1.0]
 
 
-def margs(spans: list[Span], k: int, x: mpf, e: mpf, i: mpf) -> list[mpf]:
-    """Pack continuous_at arguments as high-precision values."""
-    return [mpf(c) for c in [len(spans)] + [c for s in spans for c in s] + [k, x, e, i]]
-
-
 def at_o(spans: list[Span], k: int, x: mpf, e: mpf, i: mpf) -> tuple[mpf, ...]:
     """Route O value at x of span k (mpmath inputs)."""
-    return fm.continuous_at_value(fm.MP, margs(spans, k, x, e, i))
-
-
-def parts_scale(spans: list[Span], k: int, x: mpf, e: mpf, i: mpf) -> list[mpf]:
-    """Sum absolute simple-span response terms for the value scales."""
-    length, w, force, a = (mpf(c) for c in spans[k])
-    ml, mr = fm.continuous_ends([tuple(mpf(c) for c in s) for s in spans])[k][:2]
-    p = (
-        fm.simple_uniform_at(fm.MP, [length, w, x, e, i]),
-        fm.simple_point_at(fm.MP, [length, a, force, x, e, i]),
-        fm.simple_end_moments_at(fm.MP, [length, ml, mr, x, e, i]),
-    )
-    return [sum(abs(q[j]) for q in p) for j in (1, 3)]
+    args = [mpf(c) for c in [len(spans)] + [c for s in spans for c in s] + [k, x, e, i]]
+    return fm.continuous_at_value(fm.MP, args)
 
 
 def zeros(f: Callable[[mpf], mpf], lo: mpf, hi: mpf, n: int) -> list[mpf]:
@@ -86,27 +70,16 @@ def zeros(f: Callable[[mpf], mpf], lo: mpf, hi: mpf, n: int) -> list[mpf]:
         elif ya * yb < 0:
             out.append(
                 mpmath.findroot(
-                    f, (xs[j], xs[j + 1]), solver="bisect", maxsteps=300, tol=mpf(10) ** -60
+                    f,
+                    (xs[j], xs[j + 1]),
+                    solver="bisect",
+                    maxsteps=300,
+                    tol=mpf(10) ** -60,
                 )
             )
     if ys[n] == 0:
         out.append(xs[n])
     return out
-
-
-def candidates(spans: list[Span], k: int, e: mpf, i: mpf) -> tuple[list[mpf], list[mpf]]:
-    """Find candidate positions for moment and deflection in span k."""
-    L, _w, _p, a = (mpf(c) for c in spans[k])
-
-    def f(q: int) -> Callable[[mpf], mpf]:
-        return lambda x: at_o(spans, k, x, e, i)[q]
-
-    tiny = a * (1 - mpf(10) ** -70)
-    pieces = [(mpf(0), tiny), (a, L)] if 0 < a <= L else [(mpf(0), L)]
-    mx = [mpf(0), L, a]
-    for lo, hi in pieces:
-        mx += zeros(f(0), lo, hi, 8)
-    return mx, zeros(f(2), mpf(0), L, 128)
 
 
 def reference(spans: list[Span], e: mpf, i: mpf) -> list[list[Candidate]] | None:
@@ -115,23 +88,43 @@ def reference(spans: list[Span], e: mpf, i: mpf) -> list[list[Candidate]] | None
     pos = [sympy.Rational(0)]
     for length, _, _, _ in spans:
         pos.append(pos[-1] + sympy.Rational(length))
-    forces = [(pos[q] + sympy.Rational(a), p) for q, (_, _, p, a) in enumerate(spans) if p != 0]
+    forces = [
+        (pos[q] + sympy.Rational(a), p)
+        for q, (_, _, p, a) in enumerate(spans)
+        if p != 0
+    ]
     dists = [(pos[q], pos[q + 1], w, w) for q, (_, w, _, _) in enumerate(spans)]
     model = exact.Model(pos[-1], [(x, "pin") for x in pos], forces=forces, dists=dists)
     sol = exact.solve(model)
     Q = sympy.Rational
     ei = Q(float(e)) * Q(float(i))
     for k, s in enumerate(spans):
-        mx, dx = candidates(spans, k, e, i)
+        length, _, _, a = (mpf(c) for c in s)
+        tiny = a * (1 - mpf(10) ** -70)
+        pieces = (
+            [(mpf(0), tiny), (a, length)] if 0 < a <= length else [(mpf(0), length)]
+        )
+        mx = [mpf(0), length, a]
+        for lo, hi in pieces:
+            mx += zeros(lambda x, k=k: at_o(spans, k, x, e, i)[0], lo, hi, 8)
+        dx = zeros(lambda x, k=k: at_o(spans, k, x, e, i)[2], mpf(0), length, 128)
         best = []
         for q, xs in ((1, mx), (3, dx)):
             cand = []
             for root in xs:
                 x = mpf(float(root))
                 o = at_o(spans, k, x, e, i)
-                sv = sol.at_left(pos[k + 1], ei) if x == s[0] else sol.at(pos[k] + Q(float(x)), ei)
+                sv = (
+                    sol.at_left(pos[k + 1], ei)
+                    if x == s[0]
+                    else sol.at(pos[k] + Q(float(x)), ei)
+                )
                 s_q = mpf(sv[q].p) / mpf(sv[q].q)
-                scale = parts_scale(spans, k, x, e, i)[0 if q == 1 else 1]
+                args = [
+                    mpf(c)
+                    for c in [len(spans)] + [c for s in spans for c in s] + [k, x, e, i]
+                ]
+                scale = fm.continuous_at_scale(args, o, [mpf(0)] * 4)[q]
                 if abs(o[q] - s_q) > mpf(10) ** -40 * (scale + 1):
                     msg = f"route O and S differ: {spans} span {k} x {x} item {q}: {o[q]} {s_q}"
                     raise SystemExit(msg)
@@ -147,55 +140,12 @@ def reference(spans: list[Span], e: mpf, i: mpf) -> list[list[Candidate]] | None
     return res
 
 
-def make_cases() -> list[Case]:
-    """Cover span counts, load signs, force positions and all stiffness sets."""
-    cases = []
-    for load_type in ("uniform", "point", "uplift"):
-        for q in range(26):
-            spans = []
-            for j in range((1, 2, 3, 5)[q % 4]):
-                length = (2.5, 4.0, 6.0, 10.0, 7.3)[(q + j) % 5]
-                w = 1.0 + ((q * 7 + j * 3) % 19) if load_type != "point" else 0.0
-                p = 2.0 + ((q * 3 + j * 11) % 47) if load_type != "uniform" else 0.0
-                if load_type == "uplift":
-                    p = -p
-                a = length * FRAC[(q + 2 * j) % len(FRAC)]
-                spans.append((length, w, p, a))
-            e, i = fm.STIFF[q % 4]
-            cases.append((load_type, spans, e, i))
-    return cases
-
-
 def row_args(spans: list[Span], e: float, i: float) -> str:
     """Serialize span inputs and stiffness for Rust replay."""
-    inner = ",".join(repr(float(c)) for s in spans for c in s)
+    inner = ",".join(repr(c) for s in spans for c in s)
     return (
-        str(len(spans))
-        + ("," + inner if inner else "")
-        + ";"
-        + repr(float(e))
-        + ","
-        + repr(float(i))
+        str(len(spans)) + ("," + inner if inner else "") + ";" + repr(e) + "," + repr(i)
     )
-
-
-def numpy_search(spans: list[Span], e: float, i: float, kind: str) -> list:
-    """Run the independent numpy implementation of the bounded search."""
-    t = NPT[kind]
-    out = []
-    pre = [t(len(spans))] + [t(c) for sp in spans for c in sp]
-    for k, s in enumerate(spans):
-
-        def at(x: object, k: int = k) -> tuple:
-            return fm.continuous_at_value(fm.NP(t), [*pre, t(k), x, t(e), t(i)])
-
-        out.append(fm.search_extremes(t, at, t(s[0]), []))
-    return out
-
-
-def fmt(vals: Iterable[mpf]) -> str:
-    """Serialize rounded reference values."""
-    return ",".join(repr(float(v)) for v in vals)
 
 
 def build(kind: str, cases: list[Case]) -> tuple[list[Row], int]:
@@ -203,18 +153,37 @@ def build(kind: str, cases: list[Case]) -> tuple[list[Row], int]:
     t = NPT[kind]
     rows, dropped = [], 0
     for load_type, original, e0, i0 in cases:
-        spans = [tuple(float(t(c)) for c in s) for s in original]
+        spans: list[Span] = [
+            (float(t(length)), float(t(w)), float(t(p)), float(t(a)))
+            for length, w, p, a in original
+        ]
         e, i = float(t(e0)), float(t(i0))
         ref = reference(spans, mpf(e), mpf(i))
         if ref is None:
             dropped += 1
             continue
-        ys = numpy_search(spans, e, i, kind)
+        pre = [t(len(spans))] + [t(c) for sp in spans for c in sp]
+        ys = [
+            fm.search_extremes(
+                t,
+                lambda x, k=k, pre=pre, e=e, i=i: fm.continuous_at_value(
+                    fm.NP(t), [*pre, t(k), x, t(e), t(i)]
+                ),
+                t(span[0]),
+                [],
+            )
+            for k, span in enumerate(spans)
+        ]
         o, sc, worst = [], [], 0.0
         for s, r, y in zip(spans, ref, ys, strict=False):
             (_, mxx, mv, ms), (_, dxx, dv, ds) = r
             xs = 16 * mpf(s[0])
-            for ov, yv, scale in ((mv, y[0], ms), (mxx, y[1], xs), (dv, y[2], ds), (dxx, y[3], xs)):
+            for ov, yv, scale in (
+                (mv, y[0], ms),
+                (mxx, y[1], xs),
+                (dv, y[2], ds),
+                (dxx, y[3], xs),
+            ):
                 err = abs(mpf(float(yv)) - ov) / (mpf(EPS[kind]) * scale)
                 worst = max(worst, float(err))
             o += [mv, mxx, dv, dxx]
@@ -225,22 +194,9 @@ def build(kind: str, cases: list[Case]) -> tuple[list[Row], int]:
         k = K_MIN
         while k < 8 * worst:
             k *= 2
-        rows.append((load_type, row_args(spans, e, i), fmt(o), fmt(sc), str(k)))
+        values, scales = (",".join(repr(float(v)) for v in seq) for seq in (o, sc))
+        rows.append((load_type, row_args(spans, e, i), values, scales, str(k)))
     return rows, dropped
-
-
-def errors() -> list[Row]:
-    """Return invalid-input rows, including checks after the first span."""
-    ok = [(4.0, 3.0, 0.0, 0.0)]
-    bad = [
-        ([], 1.0, 1.0, "InvalidInput:spans"),
-        ([(0.0, 1.0, 0.0, 0.0)], 1.0, 1.0, "InvalidInput:spans"),
-        ([*ok, (4.0, math.nan, 0.0, 0.0)], 1.0, 1.0, "InvalidInput:spans"),
-        ([*ok, (4.0, 1.0, 2.0, 5.0)], 1.0, 1.0, "InvalidInput:spans"),
-        (ok * 2, 0.0, 1.0, "InvalidInput:e"),
-        (ok * 2, 1.0, math.nan, "InvalidInput:i"),
-    ]
-    return [("error", row_args(s, e, i), "err:" + tag, "-", "-") for s, e, i, tag in bad]
 
 
 def main() -> None:
@@ -255,9 +211,37 @@ def main() -> None:
         f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; "
         f"sympy {sympy.__version__}; numpy {np.__version__}; date {args.date}"
     )
-    for kind, name in (("f64", "continuous_extremes.tsv"), ("f32", "continuous_extremes_f32.tsv")):
-        rows, dropped = build(kind, make_cases())
-        rows += errors()
+    cases: list[Case] = []
+    for load_type in ("uniform", "point", "uplift"):
+        for q in range(26):
+            spans = []
+            for j in range((1, 2, 3, 5)[q % 4]):
+                length = (2.5, 4.0, 6.0, 10.0, 7.3)[(q + j) % 5]
+                w = 1.0 + ((q * 7 + j * 3) % 19) if load_type != "point" else 0.0
+                p = 2.0 + ((q * 3 + j * 11) % 47) if load_type != "uniform" else 0.0
+                if load_type == "uplift":
+                    p = -p
+                a = length * FRAC[(q + 2 * j) % len(FRAC)]
+                spans.append((length, w, p, a))
+            e, i = fm.STIFF[q % 4]
+            cases.append((load_type, spans, e, i))
+    ok = [(4.0, 3.0, 0.0, 0.0)]
+    bad: list[tuple[list[Span], float, float, str]] = [
+        ([], 1.0, 1.0, "InvalidInput:spans"),
+        ([(0.0, 1.0, 0.0, 0.0)], 1.0, 1.0, "InvalidInput:spans"),
+        ([*ok, (4.0, math.nan, 0.0, 0.0)], 1.0, 1.0, "InvalidInput:spans"),
+        ([*ok, (4.0, 1.0, 2.0, 5.0)], 1.0, 1.0, "InvalidInput:spans"),
+        (ok * 2, 0.0, 1.0, "InvalidInput:e"),
+        (ok * 2, 1.0, math.nan, "InvalidInput:i"),
+    ]
+    for kind, name in (
+        ("f64", "continuous_extremes.tsv"),
+        ("f32", "continuous_extremes_f32.tsv"),
+    ):
+        rows, dropped = build(kind, cases)
+        rows += [
+            ("error", row_args(s, e, i), "err:" + tag, "-", "-") for s, e, i, tag in bad
+        ]
         header = (
             f"# generator: tools/oracle/gen_continuous_extremes.py 1.0; {versions}\n"
             f"# file: {kind} reference values; {len(rows)} rows; route O: "
