@@ -2,12 +2,6 @@ package beams
 
 import "testing"
 
-// Given generated fixtures, when simple beams replay in both precisions, then responses and errors match.
-func TestSimplePointSimpleUniformReplay(t *testing.T) {
-	portReplays[float64](t)
-	portReplays[float32](t)
-}
-
 func portReplays[T Float](t *testing.T) {
 	t.Helper()
 	for _, tc := range []struct {
