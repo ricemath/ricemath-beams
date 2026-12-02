@@ -12,8 +12,6 @@ import numpy as np
 
 mp = importlib.import_module("mpmath")
 sp = importlib.import_module("sympy")
-
-
 def load(name: str) -> ModuleType:
     """Load a sibling without changing the import path."""
     spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name + ".py"))
@@ -53,9 +51,7 @@ def form(v: list[Any], what: str) -> tuple[Any, ...]:
         f = w * (a2 - a1)
         return f * y[0], f * rb, (f * length) * y[1], f * 0
     return tuple(t * f for t, f in zip(y, fm.fac_force(w * (a2-a1), length, e, i), strict=True))
-
 oracle = load("gen_fixtures")
-
 def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
     """Check O against S and select k from the numpy mirror."""
     header = (
@@ -75,7 +71,8 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
         x = float(dtype([0, c[1], c[2], c[0], c[0] / 2, c[1], c[2]][j]))
         for what, call in (("reactions", []), ("at", [x, *fm.STIFF[j % 4]])):
             v = c + [float(dtype(t)) for t in call]
-            o, scale, _ = oracle.cond_scale(lambda args: form(args, what), [mp.mpf(t) for t in v])
+            o, scale, _ = oracle.cond_scale(
+                lambda args, what=what: form(args, what), [mp.mpf(t) for t in v])
             sy = ( sol.reactions() if not call
                 else sol.at(sp.Rational(v[4]), sp.Rational(v[5]) * sp.Rational(v[6])) )
             assert all( abs(ov - mp.mpf(str(sp.N(sv, 85)))) <= mp.mpf("1e-45") * sc
@@ -96,7 +93,6 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
         rows.error("propped_partial_uniform", what, c, call, tag)
     data, _ = rows.finish()
     return header + "".join("\t".join(row) + "\n" for row in data)
-
 def main() -> None:
     """Write only the two data files of this row."""
     parser = argparse.ArgumentParser(description=__doc__)
