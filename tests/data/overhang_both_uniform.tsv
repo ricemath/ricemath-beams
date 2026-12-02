@@ -1,0 +1,26 @@
+# gen_overhang_both.py 1.0; date 2026-12-01; Python 3.13.16; mpmath 1.3.0; sympy 1.14.0; numpy 2.5.5; 80 digits
+# bound k*eps*scale; scale=|O|+sum|input*dO/dinput|, min one-sided slope; k=power of two >=max(16,4*numpy error/(eps*scale)); eps=dtype epsilon
+function	what	case	args	o	scale	k
+overhang_both_uniform	reactions	1	0.0,1.0,0.0,3.0;-	1.5,1.5,0.0,0.0	4.5,4.5,0.0,0.0	16
+overhang_both_uniform	at	2	0.0,1.0,0.0,3.0;0.0,1.0,1.0	1.5,0.0,-0.125,0.0	4.5,0.0,0.875,0.0	16
+overhang_both_uniform	reactions	3	0.0,3.7,0.925,-2.0;-	-3.46875,-5.78125,0.0,0.0	11.33125,17.34375,0.0,0.0	16
+overhang_both_uniform	at	4	0.0,3.7,0.925,-2.0;0.0,210000.0,85000000.0	-3.46875,0.0,2.0691584967320264e-13,0.0	11.33125,0.0,1.5666485760971058e-12,0.0	16
+overhang_both_uniform	reactions	5	6.0,12.0,0.0,3.0;-	40.5,13.5,0.0,0.0	121.5,58.5,0.0,0.0	16
+overhang_both_uniform	at	6	6.0,12.0,0.0,3.0;18.0,210000000000.0,3.2e-05	-13.5,0.0,1.6071428571428572e-05,0.0	121.5,7.56e-28,0.00017678571428571428,0.0005785714285714286	16
+overhang_both_uniform	reactions	7	62.5,250.0,125.0,3.0;-	492.1875,820.3125,0.0,0.0	1851.5625,2554.6875,0.0,0.0	16
+overhang_both_uniform	at	8	62.5,250.0,125.0,3.0;437.5,29000.0,428.0	0.0,0.0,-0.09834862431517886,-9.834862431517886	2625.0,4.1015625e-25,1.278532116097325,204.07339545399614	16
+overhang_both_uniform	reactions	9	2.0,6.0,1.0,3.0;-	15.75,11.25,0.0,0.0	48.25,37.75,0.0,0.0	16
+overhang_both_uniform	at	10	2.0,6.0,1.0,3.0;1.9999999999999998,1.0,1.0	-5.999999999999999,-5.999999999999999,-13.499999999999998,2.9976021664879227e-15	17.999999999999996,23.999999999999993,172.5,54.000000000000014	16
+overhang_both_uniform	reactions	11	1000000.0,1000000.0,1000000.0,2.0;-	3000000.0,3000000.0,0.0,0.0	13000000.0,13000000.0,0.0,0.0	16
+overhang_both_uniform	at	12	1000000.0,1000000.0,1000000.0,2.0;0.0,210000.0,85000000.0	0.0,0.0,42016.80672268908,-37348272642.39029	0.0,0.0,294117.64705882355,298786181139.1223	16
+overhang_both_uniform	reactions	13	0.001,0.001,0.0,1.0;-	0.002,0.0,0.0,0.0	0.006,0.002,0.0,0.0	16
+overhang_both_uniform	at	14	0.001,0.001,0.0,1.0;0.001,210000000000.0,3.2e-05	0.001,-5e-07,1.860119047619048e-17,0.0	0.005,2e-06,2.7901785714285717e-16,3.720238095238096e-20	16
+overhang_both_uniform	new	15	-1,0,-1,nan;-	err:InvalidInput:left	-	-
+overhang_both_uniform	new	16	0,0,-1,nan;-	err:InvalidInput:span	-	-
+overhang_both_uniform	new	17	0,1,-1,nan;-	err:InvalidInput:right	-	-
+overhang_both_uniform	new	18	0,1,0,inf;-	err:InvalidInput:w	-	-
+overhang_both_uniform	at	19	1,2,1,3;-1,0,0	err:InvalidInput:x	-	-
+overhang_both_uniform	at	20	1,2,1,3;1,0,0	err:InvalidInput:e	-	-
+overhang_both_uniform	at	21	1,2,1,3;1,1,nan	err:InvalidInput:i	-	-
+overhang_both_uniform	reactions	22	0,2,0,1.7976931348623157e+308;-	err:NoValue	-	-
+overhang_both_uniform	at	23	0,2,0,1.7976931348623157e+308;1,1,1	err:NoValue	-	-
