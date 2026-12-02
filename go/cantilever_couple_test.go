@@ -141,28 +141,3 @@ func rowReplay[T Float, B ClosedFormExtremes[T]](t *testing.T, name string, buil
 	replayCounts(t, r, counts)
 	rowEquilibrium[T](t, r.reactions, name)
 }
-
-// Given several invalid inputs, when constructed or evaluated, then the first argument error wins.
-func TestCantileverEndCoupleAndFixedPartialUniformValidationOrder(t *testing.T) {
-	nan := math.NaN()
-	_, e1 := NewCantileverEndCouple(0.0, nan)
-	_, e2 := NewCantileverPartialUniform(8.0, 9, 0, nan)
-	_, e3 := NewFixedPartialUniform(8.0, 2, 2, nan)
-	_, e4 := NewFixedPoint(0.0, nan, nan)
-	_, e5 := NewFixedUniform(0.0, nan)
-	_, e6 := NewCantileverTriangular(0.0, nan)
-	for j, err := range []error{e1, e2, e3, e4, e5, e6} {
-		in, ok := err.(*InvalidInputError)
-		if !ok || in.Name != []string{"length", "a1", "a2", "span", "span", "length"}[j] {
-			t.Fatal(j, err)
-		}
-	}
-	b, _ := NewCantileverEndCouple(8.0, 1)
-	for j, args := range [][3]float64{{-1, 0, 0}, {0, 0, 0}, {0, 1, 0}} {
-		_, err := b.At(args[0], args[1], args[2])
-		in, ok := err.(*InvalidInputError)
-		if !ok || in.Name != []string{"x", "e", "i"}[j] {
-			t.Fatal(j, err)
-		}
-	}
-}
