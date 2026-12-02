@@ -1,4 +1,4 @@
-//! Replay C calls concurrently and compare each thread's results and error record.
+//! Replay C calls concurrently and compare each thread's results and error codes.
 use ricemath_beams_capi::*;
 use std::thread;
 
@@ -47,7 +47,7 @@ macro_rules! thread_helpers {
                 .collect()
         }
 
-        fn evaluate(row: &Row) -> (i32, Vec<u64>, RmBeamsError) {
+        fn evaluate(row: &Row) -> (i32, Vec<u64>) {
             let (c, call) = (&row.ctor, &row.call);
             let mut response = RmBeamsResponse::default();
             let (status, bits) = if row.kind == 2 {
@@ -120,17 +120,13 @@ macro_rules! thread_helpers {
                     .to_vec(),
                 )
             };
-            // Give other callers a chance to update their own records before reading ours.
             thread::yield_now();
-            let mut record = error_record(&ricemath_beams::Error::NoValue { reason: "marker" });
-            // SAFETY: record is aligned and writable for one error record.
-            assert_eq!(unsafe { rm_beams_last_error(&raw mut record) }, 0);
-            (status, bits, record)
+            (status, bits)
         }
     };
 }
 
-// Given a sequential baseline, when four threads replay shifted rows five times, then records and bits agree.
+// Given a sequential baseline, when four threads replay shifted rows five times, then codes and bits agree.
 #[test]
 fn concurrent_fixture_calls_match_sequential_results() {
     thread_helpers!();

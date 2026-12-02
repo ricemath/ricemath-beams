@@ -1,16 +1,60 @@
 //! Plain C ABI WebAssembly module: one instance is for one thread.
 //! A Rust panic is a trap (`WebAssembly.RuntimeError`); the module allocates its lists.
-use core::{cell::RefCell, ffi::CStr};
+use core::{cell::RefCell, ffi::{CStr, c_char}};
 use ricemath_beams::{
     Beam, Error, Extremes, Float, LoadedBeam, SpanEnds, SpanLoad, influence_moment,
     influence_reaction_a, influence_reaction_b, influence_shear, moving_max_moment,
     moving_max_moment_at, search_extremes,
 };
 use ricemath_beams_capi::{
-    AnyBeam, KIND_ARGS, RmBeamsError, RmBeamsLoad, continuous_at_dyn, couple_positions,
-    error_record, error_status, load_from_c, rm_beams_status_name, rm_beams_version, span_ends_dyn,
+    AnyBeam, KIND_ARGS, RmBeamsLoad, continuous_at_dyn, couple_positions,
+    error_status, load_from_c, rm_beams_status_name, rm_beams_version, span_ends_dyn,
     supports_from_code,
 };
+
+/// `RmBeamsError`
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmBeamsError {
+    /// `expected`
+    pub expected: u64,
+    /// `found`
+    pub found: u64,
+    /// `status`
+    pub status: i32,
+    /// `name`
+    pub name: [c_char; 28],
+    /// `reason`
+    pub reason: [c_char; 80],
+}
+fn copy_text<const N: usize>(out: &mut [c_char; N], s: &str) {
+    for (dst, src) in out.iter_mut().take(N - 1).zip(s.bytes()) {
+        *dst = c_char::from_ne_bytes([src]);
+    }
+}
+/// Convert a core error into the WebAssembly error record.
+#[must_use]
+pub fn error_record(e: &Error) -> RmBeamsError {
+    let mut r = blank_error(error_status(e));
+    match e {
+        Error::InvalidInput { name, reason } => {
+            copy_text(&mut r.name, name);
+            copy_text(&mut r.reason, reason);
+        }
+        Error::LengthMismatch {
+            name,
+            expected,
+            found,
+        } => {
+            copy_text(&mut r.name, name);
+            r.expected = *expected as u64;
+            r.found = *found as u64;
+        }
+        Error::NoValue { reason } => copy_text(&mut r.reason, reason),
+        _ => {}
+    }
+    r
+}
 
 /// Fixture function names, indexed by their stable function number.
 pub const FUNCTION_NAMES: [&CStr; 27] = [
