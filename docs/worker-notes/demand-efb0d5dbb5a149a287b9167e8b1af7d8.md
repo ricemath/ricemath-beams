@@ -5,3 +5,5 @@ Focused test reproduces both missing include_str data files; graph index has no 
 The oracle environment lacks sympy, and the retained generator has lint failures. I am locating cached dependencies and fixing only the authorized generator/spec paths.
 - 2026-12-02T03:05:07Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/worker-notes/demand-efb0d5dbb5a149a287b9167e8b1af7d8.md, tools/oracle/gen_continuous_extremes.py.
 Generator now uses typed deterministic cases and direct exact.solve; malformed route S spec fixed. Resolving remaining lint and local dependency availability.
+Ruff passes for the generator. The existing virtual environment lacks SymPy; installing only approved oracle dependencies into /tmp for fixture generation.
+Approved dependencies installed, but uv selected Python 3.13 while available commands use 3.12 and 3.14. Installing matching Python 3.12 wheels; generation and focused tests follow.
