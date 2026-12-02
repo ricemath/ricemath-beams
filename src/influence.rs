@@ -201,13 +201,7 @@ pub fn influence_slope<T: Float>(span: T, section: T, load_x: T, e: T, i: T) -> 
     value(((span / e) * (span / i)) * (sign * shape))
 }
 
-fn ratios<T: Float>(
-    l: T,
-    x: T,
-    a: T,
-    e: T,
-    i: T,
-) -> Result<(T, T, T, T), Error> {
+fn ratios<T: Float>(l: T, x: T, a: T, e: T, i: T) -> Result<(T, T, T, T), Error> {
     check_positive("span", l)?;
     check_position("section", x, l)?;
     check_position("load_x", a, l)?;
@@ -217,11 +211,6 @@ fn ratios<T: Float>(
     if x < a {
         Ok((beta, alpha, x / l, (a - x) / l))
     } else {
-        Ok((
-            alpha,
-            beta,
-            (l - x) / l,
-            (x - a) / l,
-        ))
+        Ok((alpha, beta, (l - x) / l, (x - a) / l))
     }
 }
