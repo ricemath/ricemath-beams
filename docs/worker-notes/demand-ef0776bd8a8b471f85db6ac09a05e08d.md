@@ -6,3 +6,5 @@ Compared all Rust formulas and property tests. Added scalar-value regression tes
 Focused fixture replay passed (all four type/precision combinations); lint found zero issues. Added missing uniform fixed-end assertions and named-float/error-order coverage.
 Completed scalar helper after its failing compile test. Constructor now checks arguments sequentially; exported docs state formulas and units. Final race tests and full gate are running.
 Final focused race run passed, including named-float validation and scalar result checks. Gate passed fixture integrity, lint, standard Rust tests and report comparison; waiting for remaining gate steps.
+Gate stopped at staticcheck because its default cache directory is read-only. Retrying unchanged checks with XDG and lint caches under writable /tmp.
+Gate retry uses writable caches; all changes remain limited to the five Go files plus this required progress note. No fixtures or shared infrastructure changed.
