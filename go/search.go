@@ -16,8 +16,7 @@ func SearchExtremes[T Float](beam Beam[T], e, i T, couples []T) (Extremes[T], er
 		return Extremes[T]{}, err
 	}
 	best := Extremes[T]{Extreme[T]{left.Moment, 0}, Extreme[T]{left.Deflection, 0}}
-	lx := T(0)
-	for j := 1; j <= 64; j++ {
+	for j, lx := 1, T(0); j <= 64; j++ {
 		rx := length * (T(j) / 64)
 		right, err := beam.At(rx, e, i)
 		if err != nil {
