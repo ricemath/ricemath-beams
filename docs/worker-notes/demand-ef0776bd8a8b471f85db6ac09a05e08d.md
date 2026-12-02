@@ -5,3 +5,4 @@ Initial focused race run started. Existing port needs review of missing scalar r
 Compared all Rust formulas and property tests. Added scalar-value regression test before implementing the missing helper; gate is running.
 Focused fixture replay passed (all four type/precision combinations); lint found zero issues. Added missing uniform fixed-end assertions and named-float/error-order coverage.
 Completed scalar helper after its failing compile test. Constructor now checks arguments sequentially; exported docs state formulas and units. Final race tests and full gate are running.
+Final focused race run passed, including named-float validation and scalar result checks. Gate passed fixture integrity, lint, standard Rust tests and report comparison; waiting for remaining gate steps.
