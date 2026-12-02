@@ -1,0 +1,30 @@
+name: fixed_partial_uniform
+module: fixed
+status: implemented
+row: BEAMS-FIXED-PARTIAL-UNIFORM
+item: "pub struct FixedPartialUniform<"
+signature: "pub fn new(span: T, a1: T, a2: T, w: T) -> Result<Self, Error>"
+traits: "Beam"
+summary: "Uniform load on part of a span fixed at both ends."
+case: "fixed supports at 0 and span; load on [a1, a2]"
+args: "span, a1, a2, w"
+fixture: fixed_uniform
+formula: "B5 fac_force(w*(a2-a1), span, e, i); checked form in tools/oracle/gen_fixed_partial_uniform.py: form, right; integrate fixed-point kernels using positive endpoint products and reflect the left load interval"
+rules: "new: I2 span, I3 a1, I3 a2 with a2 > a1 naming a2, I1 w, in order; at: I4 x, e, i; I7 overflow"
+extremes: "search_extremes; no ClosedFormExtremes implementation"
+k_min: 16
+citations:
+  - source: "Euler-Bernoulli beam theory; no textbook read."
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "80-digit mpmath, tests/data/fixed_partial_uniform.tsv and fixed_partial_uniform_f32.tsv; k eps condition scale, numpy mirror k >= 16"
+    test: tests/fixed_partial_uniform.rs
+  - route: S
+    what: "Generator stops on disagreement with exact.solve rational piecewise integration with two fixed supports."
+    test: tests/fixed_partial_uniform.rs
+  - route: P
+    what: "FixedUniform limit; split-load linearity; mirror shear/slope signs; zero endpoint slope and deflection; equilibrium."
+    test: tests/fixed_partial_uniform.rs
+types: [f32, f64]
