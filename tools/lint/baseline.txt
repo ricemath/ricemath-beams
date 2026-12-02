@@ -7,7 +7,6 @@ src/moving.rs 3
 tests/cantilever.rs 1
 tests/cantilever_couple.rs 1
 tests/cantilever_distributed.rs 1
-tests/common/mod.rs 2
 tests/continuous.rs 1
 tests/fixed.rs 1
 tests/fixtures.rs 1
