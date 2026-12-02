@@ -15,9 +15,7 @@ import sympy as sp
 
 def load(name: str) -> ModuleType:
     """Load a sibling without changing the import path."""
-    spec = importlib.util.spec_from_file_location(
-        name, Path(__file__).with_name(name + ".py")
-    )
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name + ".py"))
     assert spec
     assert spec.loader
     module = importlib.util.module_from_spec(spec)
@@ -55,12 +53,7 @@ def form(v: list[mp.mpf], what: str) -> tuple[mp.mpf, ...]:
         y = (
             (r - u + (a - b) * (a + b)) / 2,
             (q - a2 * r - b2 * u) / 2,
-            (
-                -(r - u) * (1 + 2 * q)
-                + 2 * a2 * (3 * r * r - 1)
-                + 2 * b2 * (1 - 3 * u * u)
-            )
-            / 24,
+            (-(r - u) * (1 + 2 * q) + 2 * a2 * (3 * r * r - 1) + 2 * b2 * (1 - 3 * u * u)) / 24,
             -q * (1 + q - 2 * a2 * (1 + r) - 2 * b2 * (1 + u)) / 24,
         )
     else:
@@ -88,15 +81,8 @@ def values(v: list[float], what: str) -> tuple[list[mp.mpf], list[mp.mpf]]:
         for sign in (-1, 1):
             perturbed = args.copy()
             perturbed[j] += sign * h
-            ds.append(
-                [
-                    (y - z) / (sign * h)
-                    for y, z in zip(form(perturbed, what), o, strict=True)
-                ]
-            )
-        scale = [
-            s + abs(x) * min(abs(a), abs(b)) for s, a, b in zip(scale, *ds, strict=True)
-        ]
+            ds.append([(y - z) / (sign * h) for y, z in zip(form(perturbed, what), o, strict=True)])
+        scale = [s + abs(x) * min(abs(a), abs(b)) for s, a, b in zip(scale, *ds, strict=True)]
     return o, scale
 
 
@@ -110,16 +96,21 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
         "function\twhat\tcase\targs\to\tscale\tk\n"
     )
     rows = []
-    configs = [(0, 1, 0, 3), (0, 3.7, 0.925, -2), (6, 12, 0, 3),
-               (62.5, 250, 125, 3), (2, 6, 1, 3), (4, 2, 4, -3),
-               (1e6, 1e6, 1e6, 2), (1e-3, 1e-3, 0, 1)]
+    configs = [
+        (0, 1, 0, 3),
+        (0, 3.7, 0.925, -2),
+        (6, 12, 0, 3),
+        (62.5, 250, 125, 3),
+        (2, 6, 1, 3),
+        (4, 2, 4, -3),
+        (1e6, 1e6, 1e6, 2),
+        (1e-3, 1e-3, 0, 1),
+    ]
     for j, ctor in enumerate(configs):
         c = [float(dtype(x)) for x in ctor]
         a, s, b, w = [sp.Rational(x) for x in c]
         sol = exact.solve(
-            exact.Model(
-                a + s + b, [(a, "pin"), (a + s, "pin")], dists=[(0, a + s + b, w, w)]
-            )
+            exact.Model(a + s + b, [(a, "pin"), (a + s, "pin")], dists=[(0, a + s + b, w, w)])
         )
         # Each configuration contributes a reaction and an end/support/interior sample.
         points = [0, c[0], c[0] + c[1], sum(c[:3]), sum(c[:3]) / 2]
@@ -193,9 +184,7 @@ def main() -> None:
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         path = Path(__file__).resolve().parents[2] / "tests" / "data"
         path.mkdir(exist_ok=True)
-        (path / f"overhang_both_uniform{suffix}.tsv").write_text(
-            generate(dtype, args.date)
-        )
+        (path / f"overhang_both_uniform{suffix}.tsv").write_text(generate(dtype, args.date))
 
 
 if __name__ == "__main__":
