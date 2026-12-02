@@ -52,11 +52,7 @@ func TestContinuousSpanEndsContinuousAtContinuousExtremesReplay(t *testing.T) {
 
 // Given Rust public free functions, when compared to the Go map, then their sets match exactly.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	ports := map[string]any{
-		"influence_reaction_a": InfluenceReactionA[float64], "influence_reaction_b": InfluenceReactionB[float64], "influence_deflection": InfluenceDeflection[float64], "influence_slope": InfluenceSlope[float64], "influence_shear": InfluenceShear[float64], "influence_moment": InfluenceMoment[float64],
-		"moving_max_moment_at": MovingMaxMomentAt[float64], "moving_max_moment": MovingMaxMoment[float64],
-		"search_extremes": SearchExtremes[float64], "continuous_span_ends": ContinuousSpanEnds[float64], "continuous_at": ContinuousAt[float64], "continuous_extremes": ContinuousExtremes[float64],
-	}
+	ports := map[string]any{"influence_reaction_a": InfluenceReactionA[float64], "influence_reaction_b": InfluenceReactionB[float64], "influence_deflection": InfluenceDeflection[float64], "influence_slope": InfluenceSlope[float64], "influence_shear": InfluenceShear[float64], "influence_moment": InfluenceMoment[float64], "moving_max_moment_at": MovingMaxMomentAt[float64], "moving_max_moment": MovingMaxMoment[float64], "search_extremes": SearchExtremes[float64], "continuous_span_ends": ContinuousSpanEnds[float64], "continuous_at": ContinuousAt[float64], "continuous_extremes": ContinuousExtremes[float64]}
 	for _, path := range []string{"continuous", "influence", "moving", "search"} {
 		b, err := fs.ReadFile(os.DirFS("../src"), path+".rs")
 		if err != nil {
@@ -85,16 +81,13 @@ func part7Loads[T Float](v []T) []Load[T] {
 
 func part7BeamReplay[T Float](t *testing.T) {
 	path := "../tests/fixtures/" + fixtureFile[T]()
-	point, supports := 102, 298
-	if is32[T]() {
-		point, supports = 97, 281
-	}
+	counts := map[bool][2]int{false: {102, 298}, true: {97, 281}}[is32[T]()]
 	rowReplay(t, "simple_couple", path, func(c []T) (Beam[T], error) { return NewSimpleCouple(c[0], c[1], c[2]) }, [4][2]int{{9, 9}, {18, 0}, {252, 9}, {}})
 	rowReplay(t, "simple_end_moments", path, func(c []T) (Beam[T], error) { return NewSimpleEndMoments(c[0], c[1], c[2]) }, [4][2]int{{8, 8}, {20, 0}, {229, 9}, {}})
-	rowReplay(t, "loaded_beam", path, func(c []T) (Beam[T], error) { return LoadedBeamSimple(c[0], part7Loads(c[1:])) }, [4][2]int{{9, 9}, {11, 0}, {point, 4}, {}})
+	rowReplay(t, "loaded_beam", path, func(c []T) (Beam[T], error) { return LoadedBeamSimple(c[0], part7Loads(c[1:])) }, [4][2]int{{9, 9}, {11, 0}, {counts[0], 4}, {}})
 	rowReplay(t, "loaded_beam_supports", path, func(c []T) (Beam[T], error) {
 		return NewLoadedBeam(c[1], Supports(fixtureSize(c[0])), part7Loads(c[2:]))
-	}, [4][2]int{{9, 9}, {33, 0}, {supports, 4}, {}})
+	}, [4][2]int{{9, 9}, {33, 0}, {counts[1], 4}, {}})
 }
 
 func TestSimpleCoupleSimpleEndMomentsLoadedBeamReplay(t *testing.T) {
@@ -105,6 +98,17 @@ func TestSimpleCoupleSimpleEndMomentsLoadedBeamReplay(t *testing.T) {
 func TestLoadedBeamSingularityValues(t *testing.T) {
 	for _, c := range [][3]float64{{1, 0, 0}, {1, 3, 0}, {2, 0, 1}, {2, 1, 0}, {3.5, 0, 1}, {3.5, 1, 1.5}, {math.NaN(), 2, 0}, {4, 3, 8}} {
 		if bracket(c[0], 2, uint32(c[1])) != c[2] || bracket(float32(c[0]), 2, uint32(c[1])) != float32(c[2]) {
+			t.Fatal(c)
+		}
+	}
+}
+
+func part7Tag[T any](_ T, e error) string { return errTag(e) }
+func TestLoadedBeamInputCheckOrder(t *testing.T) {
+	loads := []Load[float64]{NewPointLoad(-1.0, math.NaN())}
+	b, _ := LoadedBeamSimple[float64](6, nil)
+	for _, c := range [][2]string{{part7Tag(LoadedBeamSimple(0, loads)), "InvalidInput:length"}, {part7Tag(LoadedBeamSimple(6, loads)), "InvalidInput:loads"}, {part7Tag(b.At(7, 0, 0)), "InvalidInput:x"}, {part7Tag(b.At(0, 0, 0)), "InvalidInput:e"}, {part7Tag(b.At(0, 1, 0)), "InvalidInput:i"}} {
+		if c[0] != c[1] {
 			t.Fatal(c)
 		}
 	}

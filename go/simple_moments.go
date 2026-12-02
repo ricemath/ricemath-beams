@@ -19,15 +19,14 @@ func (b SimpleCouple[T]) Reactions() (Reactions[T], error) {
 
 // At integrates EI*y"=M with a right-side jump m at a. Units: force, moment, radians, length; e force/length², i length⁴. Errors: InvalidInputError for x,e,i in order; NoValueError for overflow.
 func (b SimpleCouple[T]) At(x, e, i T) (Response[T], error) {
-	l := b.span
-	al, be, xi, xr := b.a/l, (l-b.a)/l, x/l, (l-x)/l
+	al, be, xi, xr := b.a/b.span, (b.span-b.a)/b.span, x/b.span, (b.span-x)/b.span
 	var m, t, d T
 	if x < b.a {
 		m, t, d = -xi, (1-T(3*be*be)-T(3*xi*xi))/6, xi*(T(xr*(1+xi))-T(3*be*be))/6
 	} else {
 		m, t, d = xr, (1-T(3*al*al)-T(3*xr*xr))/6, -xr*(T(xi*(1+xr))-T(3*al*al))/6
 	}
-	return forceResponse(checkAt(x, l, e, i), factorsFromMoment(b.m, l, e, i), [4]T{-1, m, t, d})
+	return forceResponse(checkAt(x, b.span, e, i), factorsFromMoment(b.m, b.span, e, i), [4]T{-1, m, t, d})
 }
 
 // SimpleEndMoments has M=ma*(1-x/L)+mb*x/L with sagging-positive end moments. Units: length, force*length. Constructor validates inputs.
@@ -49,9 +48,8 @@ func (b SimpleEndMoments[T]) Reactions() (Reactions[T], error) {
 
 // At integrates EI*y"=ma*(1-x/L)+mb*x/L. Units: force, moment, radians, length; e force/length², i length⁴. Errors: InvalidInputError for x,e,i in order; NoValueError for overflow.
 func (b SimpleEndMoments[T]) At(x, e, i T) (Response[T], error) {
-	l := b.span
-	xi, xr := x/l, (l-x)/l
-	sa, sb := (b.ma/e)*(l/i), (b.mb/e)*(l/i)
-	r, err := (Response[T]{(b.mb - b.ma) / l, T(b.ma*xr) + T(b.mb*xi), T(sa*(-(2-T(6*xi)+T(3*xi*xi))/6)) + T(sb*(-(1-T(3*xi*xi))/6)), T((sa*l)*(-xi*xr*(1+xr)/6)) + T((sb*l)*(-xi*xr*(1+xi)/6))}).checked()
-	return checkedBeam(r, checkAt(x, l, e, i), err)
+	xi, xr := x/b.span, (b.span-x)/b.span
+	sa, sb := (b.ma/e)*(b.span/i), (b.mb/e)*(b.span/i)
+	r, err := (Response[T]{(b.mb - b.ma) / b.span, T(b.ma*xr) + T(b.mb*xi), T(sa*(-(2-T(6*xi)+T(3*xi*xi))/6)) + T(sb*(-(1-T(3*xi*xi))/6)), T((sa*b.span)*(-xi*xr*(1+xr)/6)) + T((sb*b.span)*(-xi*xr*(1+xi)/6))}).checked()
+	return checkedBeam(r, checkAt(x, b.span, e, i), err)
 }

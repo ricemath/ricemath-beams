@@ -48,7 +48,6 @@ func loadTerms[T Float](l Load[T], x T) [4]T {
 		return [4]T{}
 	}
 	u := x - l.A
-	// Constructors restrict the remaining kinds to point and couple, in that order.
 	return [2][4]T{{l.P * bracket(x, l.A, 0), l.P * u, l.P * u * u / 2, l.P * u * u * u / 6}, {0, -l.M * bracket(x, l.A, 0), -l.M * u, -l.M * u * u / 2}}[l.Kind]
 }
 
@@ -56,8 +55,7 @@ func distributedTerms[T Float](l Load[T], x T) [4]T {
 	if x < l.A1 {
 		return [4]T{}
 	}
-	c := l.A2 - l.A1
-	k, u := (l.W2-l.W1)/c, c
+	k, u := (l.W2-l.W1)/(l.A2-l.A1), l.A2-l.A1
 	if x <= l.A2 {
 		u = x - l.A1
 	}
