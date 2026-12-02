@@ -48,11 +48,36 @@ fn extreme_fields<T>(v: Extremes<T>) -> [T; 4] {
     ]
 }
 
-fn last_error() -> RmBeamsError {
-    let mut record = error_record(&Error::NoValue { reason: "marker" });
-    // SAFETY: record is aligned, writable and valid for the entire C call.
-    assert_eq!(unsafe { rm_beams_last_error(&raw mut record) }, 0);
-    record
+// Independent oracle: each argument list below follows the public C signature.
+fn expected_code(e: &Error, args: &[&str]) -> i32 {
+    let (kind, name) = match e {
+        Error::InvalidInput { name, .. } => (1, Some(*name)),
+        Error::LengthMismatch { name, .. } => (2, Some(*name)),
+        Error::NoValue { .. } => (3, None),
+        _ => (6, None),
+    };
+    let position = name.and_then(|n| args.iter().position(|a| *a == n)
+        .or_else(|| args.iter().position(|a| *a == "beam")));
+    kind + position.map_or(0, |p| 256 * (i32::try_from(p).unwrap() + 1))
+}
+fn beam_args(operation: &str) -> &'static [&'static str] {
+    match operation {
+        "reactions" => &["beam", "out"],
+        "at" => &["beam", "x", "e", "i", "out"],
+        "extremes" => &["beam", "e", "i", "out"],
+        _ => &["beam", "e", "i", "couples", "count", "out"],
+    }
+}
+fn engine_args(kind: usize, what: &str) -> &'static [&'static str] {
+    match kind {
+        0 | 1 => beam_args(what),
+        2 | 3 => &["span", "load_x", "out"],
+        4 | 5 => &["span", "section", "load_x", "out"],
+        6 => &["span", "section", "axles", "axle_count", "spacings", "spacing_count", "out"],
+        7 => &["span", "axles", "axle_count", "spacings", "spacing_count", "out"],
+        8 => &["spans", "n", "out"],
+        _ => &["spans", "n", "span", "x", "e", "i", "out"],
+    }
 }
 
 macro_rules! peak {
@@ -101,9 +126,8 @@ macro_rules! precision {
                 let (ok, error) = match want {
                     Ok(v) => (status == 0 && bits == v.map(<$t>::to_bits), false),
                     Err(e) => (
-                        status == error_status(&e)
-                            && bits == [1.0, 2.0, 3.0, 4.0].map(<$t>::to_bits)
-                            && last_error() == error_record(&e),
+                        status == expected_code(&e, beam_args(operation))
+                            && bits == [1.0, 2.0, 3.0, 4.0].map(<$t>::to_bits),
                         true,
                     ),
                 };
@@ -520,7 +544,7 @@ macro_rules! engine_precision {
                             errors += 1;
                             mismatch_rows += usize::from(matches!(e, Error::LengthMismatch { name: "spacings", .. }));
                             let marker: Vec<$t> = (0..got.len()).map(|q| [1.0, 2.0, 3.0, 4.0][q % 4]).collect();
-                            status == error_status(&e) && bits == marker.iter().map(|v| v.to_bits()).collect::<Vec<_>>() && last_error() == error_record(&e)
+                            status == expected_code(&e, engine_args(kind, fields[1])) && bits == marker.iter().map(|v| v.to_bits()).collect::<Vec<_>>()
                         }
                     };
                     if !ok { failures.push(format!("{} {} {} case {}: status {status}, bits {bits:?}", $file, fields[0], fields[1], fields[2])); }

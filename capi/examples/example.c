@@ -22,7 +22,6 @@ int main(void)
     rm_beams_response_f32 s32 = {0.0f, 0.0f, 0.0f, 0.0f};
     rm_beams_moving_moment mm = {0.0, 0.0, 0.0};
     rm_beams_span_ends ends[2];
-    rm_beams_error err = {0, 0, 0, {0}, {0}};
     int32_t bad_status = 0;
     int32_t failed = 0;
 
@@ -44,8 +43,8 @@ int main(void)
     printf("span 0 ends %.15g %.15g %.15g %.15g\n", ends[0].moment_left, ends[0].moment_right, ends[0].shear_left, ends[0].shear_right);
     printf("span 1 ends %.15g %.15g %.15g %.15g\n", ends[1].moment_left, ends[1].moment_right, ends[1].shear_left, ends[1].shear_right);
     bad_status = rm_beams_reactions(&bad, &r);
-    printf("status %d %s\n", (int)bad_status, rm_beams_status_name(bad_status));
-    failed |= rm_beams_last_error(&err);
-    printf("error %s: %s\n", err.name, err.reason);
+    printf("status %d %s\n", (int)bad_status, rm_beams_status_name(rm_beams_error_kind(bad_status)));
+    printf("error code %d kind %s position %d\n", (int)bad_status,
+           rm_beams_error_kind_name(bad_status), (int)((bad_status >> 8) - 1));
     return failed != 0;
 }

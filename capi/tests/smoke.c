@@ -141,28 +141,27 @@ static int same_text(const char *got, const char *want)
         const T spacings[2] = {(T)14, (T)14};                                                        \
         T scalar = (T)0;                                                                             \
         rm_beams_moving_moment##S moving;                                                            \
-        rm_beams_error error;                                                                        \
-        /* Errors and the error record. */                                                           \
-        beam.kind = 17;                                                                              \
-        CHECK(rm_beams_reactions##S(&beam, &r) == RM_BEAMS_INVALID_INPUT);                           \
-        CHECK(rm_beams_last_error(&error) == RM_BEAMS_OK);                                           \
-        CHECK(error.status == RM_BEAMS_INVALID_INPUT && same_text(error.name, "kind"));              \
-        beam.kind = RM_BEAMS_SIMPLE_POINT;                                                           \
-        beam.args[0] = (T)0;                                                                         \
-        r.force_a = (T)41;                                                                           \
-        CHECK(rm_beams_reactions##S(&beam, &r) == RM_BEAMS_INVALID_INPUT);                           \
-        CHECK(r.force_a == (T)41);                                                                   \
-        CHECK(rm_beams_last_error(&error) == RM_BEAMS_OK);                                           \
-        CHECK(same_text(error.name, "span"));                                                        \
-        CHECK(rm_beams_moving_max_moment##S((T)10, axles, 3, spacings, 1, &moving)                   \
-              == RM_BEAMS_LENGTH_MISMATCH);                                                          \
-        CHECK(rm_beams_last_error(&error) == RM_BEAMS_OK);                                           \
-        CHECK(error.status == RM_BEAMS_LENGTH_MISMATCH);                                             \
-        CHECK(error.expected == 2 && error.found == 1);                                              \
-        CHECK(rm_beams_reactions##S(&beam, NULL) == RM_BEAMS_NULL_POINTER);                          \
-        CHECK(rm_beams_influence_reaction_a##S((T)10, (T)2.5, &scalar) == RM_BEAMS_OK);              \
-        CHECK(rm_beams_last_error(&error) == RM_BEAMS_OK);                                           \
-        CHECK(error.status == RM_BEAMS_OK);                                                          \
+        rm_beams_response##S at = {(T)41, (T)42, (T)43, (T)44};                                     \
+        /* Exact codes and unchanged scalar outputs in both precisions. */                          \
+        beam.kind = 99;                                                                             \
+        r.force_a = (T)41; r.force_b = (T)42; r.moment_a = (T)43; r.moment_b = (T)44;               \
+        CHECK(rm_beams_reactions##S(&beam, &r) == 257);                                             \
+        CHECK(rm_beams_reactions##S(NULL, &r) == 260);                                              \
+        CHECK(rm_beams_reactions##S(&beam, NULL) == 516);                                           \
+        CHECK(r.force_a == (T)41 && r.force_b == (T)42 && r.moment_a == (T)43 && r.moment_b == (T)44);\
+        beam.kind = RM_BEAMS_SIMPLE_POINT;                                                          \
+        CHECK(rm_beams_at##S(&beam, (T)-1, (T)2, (T)3, &at) == 513);                                \
+        CHECK(at.shear == (T)41 && at.moment == (T)42 && at.slope == (T)43 && at.deflection == (T)44);\
+        beam.args[0] = (T)0;                                                                        \
+        CHECK(rm_beams_reactions##S(&beam, &r) == 257);                                             \
+        CHECK(r.force_a == (T)41 && r.force_b == (T)42 && r.moment_a == (T)43 && r.moment_b == (T)44);\
+        moving.value = (T)41; moving.section = (T)42; moving.front = (T)43;                         \
+        CHECK(rm_beams_moving_max_moment##S((T)10, axles, 3, spacings, 1, &moving) == 1026);        \
+        CHECK(moving.value == (T)41 && moving.section == (T)42 && moving.front == (T)43);           \
+        CHECK(rm_beams_moving_max_moment##S((T)10, axles, 3, spacings, 1, NULL) == 1540);           \
+        CHECK(rm_beams_error_kind(513) == RM_BEAMS_INVALID_INPUT);                                  \
+        CHECK(same_text(rm_beams_error_kind_name(513), "invalid_input"));                           \
+        CHECK(rm_beams_influence_reaction_a##S((T)10, (T)2.5, &scalar) == RM_BEAMS_OK);             \
     }                                                                                                \
     static void run_type##S(const char *group)                                                       \
     {                                                                                                \
@@ -179,12 +178,6 @@ TYPE_CHECKS(float, _f32)
 
 static void layout_checks(const char *group)
 {
-    CHECK(sizeof(rm_beams_error) == 128);
-    CHECK(offsetof(rm_beams_error, expected) == 0);
-    CHECK(offsetof(rm_beams_error, found) == 8);
-    CHECK(offsetof(rm_beams_error, status) == 16);
-    CHECK(offsetof(rm_beams_error, name) == 20);
-    CHECK(offsetof(rm_beams_error, reason) == 48);
     CHECK(sizeof(rm_beams_beam) == 40);
     CHECK(offsetof(rm_beams_beam, args) == 8);
     CHECK(sizeof(rm_beams_beam_f32) == 20);
