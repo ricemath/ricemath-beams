@@ -9,3 +9,4 @@ Completed all six types; initial test run failed on missing symbols before imple
 Five closed-form fixture replays passed in both precisions; partial fixed fixtures live in tests/data, so adapted its replay.
 Focused race tests pass; added validation-order edge cases and the point-load mirror checks. Full gate is running.
 All fixture replays now pass, including both fixed-partial tables. Formatting and Go lint checks are in progress.
+Fixed lint by using a switch for the partial-load regions; removed optional validation-order tests already covered by fixtures to stay below 800 lines.

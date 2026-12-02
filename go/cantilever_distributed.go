@@ -57,15 +57,16 @@ func (b CantileverPartialUniform[T]) At(x, e, i T) (Response[T], error) {
 	g, kap, t1, d1, t2, d2 := cpuParts(l, b.a1, b.a2)
 	xi := x / l
 	var v, m, t, d T
-	if x < b.a1 {
+	switch {
+	case x < b.a1:
 		dk := ((b.a1 - x) + (b.a2 - x)) / (2 * l)
 		v, m, t, d = 1, -dk, -xi*(kap+dk)/2, -xi*xi*(T(2*kap)+dk)/6
-	} else if x <= b.a2 {
+	case x <= b.a2:
 		u, r := (x-b.a1)/l, (b.a2-x)/l
 		v, m = r/g, -r*r/(2*g)
 		t = t1 - u*(T(T(g*g)+T(g*r))+T(r*r))/(6*g)
 		d = T(d1+T(t1*u)) - u*u*(T(T(3*g*g)+T(2*g*r))+T(r*r))/(24*g)
-	} else {
+	default:
 		v, m, t, d = 0, 0, t2, d2+T(t2*((x-b.a2)/l))
 	}
 	return factorsFromForce(b.w*(b.a2-b.a1), l, e, i).response(v, m, t, d)
