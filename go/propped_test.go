@@ -5,10 +5,6 @@ import (
 	"testing"
 )
 
-func proppedPointOf[T Float](c []T) (ProppedPoint[T], error) {
-	return NewProppedPoint(c[0], c[1], c[2])
-}
-
 func proppedUniformOf[T Float](c []T) (ProppedUniform[T], error) {
 	return NewProppedUniform(c[0], c[1])
 }
@@ -35,7 +31,7 @@ func replayProppedPoint[T Float](t *testing.T, atRows int) {
 	t.Helper()
 	for j, what := range []string{"new", "reactions", "at"} {
 		r := replay[T](t, "propped_point", what, func(c, a []T) ([]T, error) {
-			b, err := proppedPointOf(c)
+			b, err := NewProppedPoint(c[0], c[1], c[2])
 			if err != nil {
 				return nil, err
 			}
