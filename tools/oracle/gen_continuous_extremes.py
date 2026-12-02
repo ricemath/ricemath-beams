@@ -18,18 +18,17 @@ from collections.abc import Callable
 from itertools import chain
 from pathlib import Path
 from types import ModuleType
-from typing import Any
 
 import mpmath
 import numpy as np
 import sympy
 from mpmath import mpf
+from mpmath.ctx_mp_python import _mpf
 
 Span = tuple[float, float, float, float]
 Case = tuple[str, list[Span], float, float]
 Row = tuple[str, str, str, str, str]
-# mpmath constructs its scalar class dynamically; it has no static public scalar type.
-Candidate = tuple[Any, Any, Any, Any]
+Candidate = tuple[_mpf, _mpf, _mpf, _mpf]
 
 HERE = Path(__file__).resolve().parent
 
@@ -56,21 +55,22 @@ K_MIN = 16
 FRAC = [0.0, 0.25, 0.5, 1.0 / 3.0, 0.8, 1.0]
 
 
-def at_o(spans: list[Span], k: int, x: Any, e: Any, i: Any) -> tuple[Any, ...]:
+def at_o(spans: list[Span], k: int, x: _mpf, e: _mpf, i: _mpf) -> tuple[_mpf, ...]:
     """Route O value at x of span k (mpmath inputs)."""
     args = [mpf(c) for c in (len(spans), *chain.from_iterable(spans), k, x, e, i)]
     return fm.continuous_at_value(fm.MP, args)
 
 
-def zeros(f: Callable[[Any], Any], lo: Any, hi: Any, n: int) -> list[Any]:
+def zeros(f: Callable[[_mpf], _mpf], lo: _mpf, hi: _mpf, n: int) -> list[_mpf]:
     """Zeros of f on [lo, hi]: sign changes of n panels, refined with mpmath.findroot."""
     out = []
     if hi <= lo:
         return out
-    xs = [lo + (hi - lo) * j / n for j in range(n + 1)]
+    start, end = mpf(lo), mpf(hi)
+    xs = [start + (end - start) * j / n for j in range(n + 1)]
     ys = [f(x) for x in xs]
     for j in range(n):
-        ya, yb = ys[j], ys[j + 1]
+        ya, yb = mpf(ys[j]), mpf(ys[j + 1])
         if ya == 0:
             out.append(xs[j])
         elif ya * yb < 0:
@@ -88,7 +88,7 @@ def zeros(f: Callable[[Any], Any], lo: Any, hi: Any, n: int) -> list[Any]:
     return out
 
 
-def reference(spans: list[Span], e: Any, i: Any) -> list[list[Candidate]] | None:
+def reference(spans: list[Span], e: _mpf, i: _mpf) -> list[list[Candidate]] | None:
     """Per span: [(|moment|, x, moment, scale), (|deflection|, x, deflection, scale)], or None."""
     res = []
     pos: list[sympy.Expr] = [sympy.Rational(0)]
