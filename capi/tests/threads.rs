@@ -178,8 +178,8 @@ fn error_code_moves_between_threads() {
     .join()
     .unwrap();
     thread::spawn(move || {
-        // SAFETY: null output is rejected before access.
         assert_eq!(
+            // SAFETY: null output is rejected before access.
             unsafe { rm_beams_influence_reaction_a(4.0, 1.0, core::ptr::null_mut()) },
             772
         );
