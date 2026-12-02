@@ -8,6 +8,7 @@ import (
 func proppedPointOf[T Float](c []T) (ProppedPoint[T], error) {
 	return NewProppedPoint(c[0], c[1], c[2])
 }
+
 func proppedUniformOf[T Float](c []T) (ProppedUniform[T], error) {
 	return NewProppedUniform(c[0], c[1])
 }
@@ -46,6 +47,7 @@ func replayProppedPoint[T Float](t *testing.T, atRows int) {
 		}
 	}
 }
+
 func TestProppedPointReplay(t *testing.T) {
 	replayProppedPoint[float64](t, 318)
 	replayProppedPoint[float32](t, 303)
@@ -82,6 +84,7 @@ func partialReplay[T Float](t *testing.T) {
 		})
 	}
 }
+
 func TestProppedPartialUniformReplay(t *testing.T) {
 	partialReplay[float64](t)
 	partialReplay[float32](t)
@@ -139,6 +142,7 @@ func partialProperties[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestProppedPartialUniformProperties(t *testing.T) {
 	partialProperties[float64](t)
 	partialProperties[float32](t)

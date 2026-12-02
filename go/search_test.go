@@ -14,8 +14,11 @@ func TestSearchExtremesRejectsBadInputs(t *testing.T) {
 		couples []float64
 		name    string
 	}{
-		{0, 0, []float64{-1}, "e"}, {1, math.NaN(), []float64{-1}, "i"},
-		{1, 1, []float64{math.NaN()}, "couples"}, {1, 1, []float64{-0.5}, "couples"}, {1, 1, []float64{10.5}, "couples"},
+		{0, 0, []float64{-1}, "e"},
+		{1, math.NaN(), []float64{-1}, "i"},
+		{1, 1, []float64{math.NaN()}, "couples"},
+		{1, 1, []float64{-0.5}, "couples"},
+		{1, 1, []float64{10.5}, "couples"},
 	} {
 		_, err := SearchExtremes[float64](b, tc.e, tc.i, tc.couples)
 		requireInput(t, err, tc.name)

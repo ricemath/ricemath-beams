@@ -6,7 +6,8 @@ import (
 	"testing"
 )
 
-func simplePointOf[T Float](c []T) (SimplePoint[T], error)     { return NewSimplePoint(c[0], c[1], c[2]) }
+func simplePointOf[T Float](c []T) (SimplePoint[T], error) { return NewSimplePoint(c[0], c[1], c[2]) }
+
 func simpleUniformOf[T Float](c []T) (SimpleUniform[T], error) { return NewSimpleUniform(c[0], c[1]) }
 
 // Given generated fixtures, when simple beams are replayed, then values and errors match in both precisions.
@@ -14,6 +15,7 @@ func TestSimplePointReplay(t *testing.T) {
 	replayCounts(t, replayBeam(t, "simple_point", simplePointOf[float64]), [4][2]int{{9, 9}, {23, 0}, {318, 9}, {25, 2}})
 	replayCounts(t, replayBeam(t, "simple_point", simplePointOf[float32]), [4][2]int{{9, 9}, {23, 0}, {313, 9}, {25, 2}})
 }
+
 func TestSimpleUniformReplay(t *testing.T) {
 	replayCounts(t, replayBeam(t, "simple_uniform", simpleUniformOf[float64]), [4][2]int{{6, 6}, {12, 0}, {141, 9}, {14, 2}})
 	replayCounts(t, replayBeam(t, "simple_uniform", simpleUniformOf[float32]), [4][2]int{{6, 6}, {12, 0}, {140, 9}, {14, 2}})
@@ -71,4 +73,91 @@ func TestSimplePointUniformValuesAndErrors(t *testing.T) {
 	requireInput(t, err, "w")
 	_, err = u.At(1, math.NaN(), 1)
 	requireInput(t, err, "e")
+}
+
+func simpleNear(t *testing.T, a, b, tol float64) {
+	t.Helper()
+	if math.Abs(a-b) > tol {
+		t.Fatalf("%g != %g (tol %g)", a, b, tol)
+	}
+}
+
+// Given simple beams, when sampled, then equilibrium, derivatives, symmetry and linear superposition hold.
+func TestSimplePointUniformProperties(t *testing.T) {
+	p, _ := NewSimplePoint(8.0, 3, 7)
+	u, _ := NewSimpleUniform(8.0, 2.5)
+	mirror, _ := NewSimplePoint(8.0, 5, 7)
+	p2, _ := NewSimplePoint(8.0, 3, 14)
+	u2, _ := NewSimpleUniform(8.0, 5)
+	for j, b := range []Beam[float64]{p, u} {
+		r, err := b.Reactions()
+		if err != nil {
+			t.Fatal(err)
+		}
+		simpleNear(t, r.ForceA+r.ForceB, []float64{7, 20}[j], 1e-13)
+		simpleNear(t, r.ForceB*8, []float64{21, 80}[j], 1e-13)
+		for _, x := range []float64{0.5, 1, 2.5, 3.5, 4, 5.25, 7.5} {
+			h := 8.0 / 1024
+			a, err := b.At(x-h, 3, 0.5)
+			a = must(t, a, err)
+			z, err := b.At(x+h, 3, 0.5)
+			z = must(t, z, err)
+			m, err := b.At(x, 3, 0.5)
+			m = must(t, m, err)
+			scale := []float64{21, 80}[j]
+			simpleNear(t, (z.Moment-a.Moment)/(2*h), m.Shear, 1e-10*scale)
+			simpleNear(t, (z.Slope-a.Slope)/(2*h), m.Moment/1.5, 1e-5*scale/1.5)
+			simpleNear(t, (z.Deflection-a.Deflection)/(2*h), m.Slope, 1e-5*scale*8/1.5)
+			other := []Beam[float64]{mirror, u}[j]
+			reflected, err := other.At(8-x, 3, 0.5)
+			reflected = must(t, reflected, err)
+			for k, v := range []float64{m.Shear, m.Moment, m.Slope, m.Deflection} {
+				w := []float64{-reflected.Shear, reflected.Moment, -reflected.Slope, reflected.Deflection}[k]
+				simpleNear(t, v, w, 1e-12)
+			}
+			doubled, err := []Beam[float64]{p2, u2}[j].At(x, 3, 0.5)
+			doubled = must(t, doubled, err)
+			if doubled != (Response[float64]{2 * m.Shear, 2 * m.Moment, 2 * m.Slope, 2 * m.Deflection}) {
+				t.Fatal(m, doubled)
+			}
+		}
+	}
+}
+
+// Given unit loads and closed forms, when evaluated, then reciprocity and largest-value properties hold.
+func TestSimplePointUniformReciprocityAndExtremes(t *testing.T) {
+	for _, ab := range [][2]float64{{1, 7.5}, {3, 4}, {0.25, 11.5}, {6, 2}, {5, 5}} {
+		a, _ := NewSimplePoint(12.0, ab[0], 1)
+		b, _ := NewSimplePoint(12.0, ab[1], 1)
+		x, err := a.At(ab[1], 29000, 428)
+		x = must(t, x, err)
+		y, err := b.At(ab[0], 29000, 428)
+		y = must(t, y, err)
+		simpleNear(t, x.Deflection, y.Deflection, 64*0x1p-52*math.Abs(x.Deflection))
+	}
+	u, _ := NewSimpleUniform(10.0, 4)
+	beams := []ClosedFormExtremes[float64]{u}
+	for _, a := range []float64{0.0625, 1, 2.9, 5, 6.1, 9.99} {
+		b, _ := NewSimplePoint(10.0, a, -3)
+		beams = append(beams, b)
+	}
+	for _, b := range beams {
+		ext, err := b.Extremes(2e5, 31)
+		if err != nil {
+			t.Fatal(err)
+		}
+		m, err := b.At(ext.Moment.X, 2e5, 31)
+		m = must(t, m, err)
+		d, err := b.At(ext.Deflection.X, 2e5, 31)
+		d = must(t, d, err)
+		simpleNear(t, m.Moment, ext.Moment.Value, 1e-13*math.Abs(ext.Moment.Value))
+		simpleNear(t, d.Deflection, ext.Deflection.Value, 1e-13*math.Abs(ext.Deflection.Value))
+		for j := 0; j <= 1000; j++ {
+			r, err := b.At(b.Length()*float64(j)/1000, 2e5, 31)
+			r = must(t, r, err)
+			if math.Abs(r.Moment) > math.Abs(ext.Moment.Value)*(1+1e-13) || math.Abs(r.Deflection) > math.Abs(ext.Deflection.Value)*(1+1e-13) {
+				t.Fatal(j, r, ext)
+			}
+		}
+	}
 }
