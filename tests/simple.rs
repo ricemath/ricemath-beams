@@ -1,11 +1,6 @@
 //! `SimplePoint` and `SimpleUniform` against every fixture row (routes O and P; see
 //! `tests/common/mod.rs`), for f64 and f32. Routes S and X are generator checks (the exact
 //! piecewise integration and the finite differences of `tools/oracle/`).
-#![expect(
-    clippy::cast_possible_truncation,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 #[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
@@ -184,7 +179,7 @@ fn p_linear_superposition() {
         assert!((r1.moment + ro.moment - rs.moment).abs() <= tol * rs.moment.abs());
         assert!((r1.slope + ro.slope - rs.slope).abs() <= tol * (r1.slope.abs() + ro.slope.abs()));
         assert!((r1.deflection + ro.deflection - rs.deflection).abs() <= tol * rs.deflection.abs());
-        let x = x as f32;
+        let x = <f32 as Float>::from_f64(x);
         let (s1, s2) = (
             u1.at(x, 210_000.0, 85.0).unwrap(),
             u2.at(x, 210_000.0, 85.0).unwrap(),
