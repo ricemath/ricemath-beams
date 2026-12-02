@@ -5,10 +5,8 @@ func checkSpans[T Float](spans []SpanLoad[T]) error {
 		return invalid("spans", "must contain at least one span")
 	}
 	for _, s := range spans {
-		for _, err := range []error{checkPositive("spans", s.Length), checkFinite("spans", s.W), checkFinite("spans", s.P), checkPosition("spans", s.A, s.Length)} {
-			if err != nil {
-				return err
-			}
+		if _, err := checkedBeam(s, checkPositive("spans", s.Length), checkFinite("spans", s.W), checkFinite("spans", s.P), checkPosition("spans", s.A, s.Length)); err != nil {
+			return err
 		}
 	}
 	return nil
@@ -28,7 +26,22 @@ func ContinuousSpanEnds[T Float](spans []SpanLoad[T]) ([]SpanEnds[T], error) {
 		tl[q] = u + T(p*a*b*(l+b)/l)
 		tr[q] = u + T(p*a*b*(l+a)/l)
 	}
-	continuousMoments(spans, tl, tr, ms)
+	if n > 1 {
+		diag, rhs := make([]T, n), make([]T, n)
+		for q := 1; q < n; q++ {
+			diag[q-1] = 2 * (spans[q-1].Length + spans[q].Length)
+			rhs[q-1] = -(tr[q-1] + tl[q])
+		}
+		for q := 1; q < n-1; q++ {
+			f := spans[q].Length / diag[q-1]
+			diag[q] -= T(f * spans[q].Length)
+			rhs[q] -= T(f * rhs[q-1])
+		}
+		ms[n-1] = rhs[n-2] / diag[n-2]
+		for q := n - 3; q >= 0; q-- {
+			ms[q+1] = (rhs[q] - T(spans[q+1].Length*ms[q+2])) / diag[q]
+		}
+	}
 	ends := make([]SpanEnds[T], n)
 	for q, s := range spans {
 		ml, mr := ms[q], ms[q+1]
@@ -41,27 +54,6 @@ func ContinuousSpanEnds[T Float](spans []SpanLoad[T]) ([]SpanEnds[T], error) {
 		ends[q] = SpanEnds[T]{ml, mr, sl, sr}
 	}
 	return ends, nil
-}
-
-func continuousMoments[T Float](spans []SpanLoad[T], tl, tr, ms []T) {
-	n := len(spans)
-	if n < 2 {
-		return
-	}
-	diag, rhs := make([]T, n), make([]T, n)
-	for q := 1; q < n; q++ {
-		diag[q-1] = 2 * (spans[q-1].Length + spans[q].Length)
-		rhs[q-1] = -(tr[q-1] + tl[q])
-	}
-	for q := 1; q < n-1; q++ {
-		f := spans[q].Length / diag[q-1]
-		diag[q] -= T(f * spans[q].Length)
-		rhs[q] -= T(f * rhs[q-1])
-	}
-	ms[n-1] = rhs[n-2] / diag[n-2]
-	for q := n - 3; q >= 0; q-- {
-		ms[q+1] = (rhs[q] - T(spans[q+1].Length*ms[q+2])) / diag[q]
-	}
 }
 
 // spanBeam adds already-validated parts in uniform, point, end-moment order.
@@ -119,10 +111,7 @@ func ContinuousAt[T Float](spans []SpanLoad[T], span int, x, e, i T) (Response[T
 
 // ContinuousExtremes solves the three-moment equation then searches each span over 64 panels and 200-step bisections. Units: e force/length², i length⁴; results moment, deflection and local lengths. Errors: InvalidInputError for spans,e,i in order; NoValueError for overflow.
 func ContinuousExtremes[T Float](spans []SpanLoad[T], e, i T) ([]Extremes[T], error) {
-	if err := checkSpans(spans); err != nil {
-		return nil, err
-	}
-	if err := checkStiffness(e, i); err != nil {
+	if _, err := checkedBeam(spans, checkSpans(spans), checkStiffness(e, i)); err != nil {
 		return nil, err
 	}
 	ends, err := ContinuousSpanEnds(spans)

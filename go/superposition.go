@@ -29,40 +29,36 @@ func NewLoadedBeam[T Float](length T, supports Supports, loads []Load[T]) (Loade
 }
 
 func checkLoad[T Float](length T, l Load[T]) error {
+	var checks []error
 	switch l.Kind {
 	case LoadPoint:
-		_, err := checkedBeam(l, checkPosition("loads", l.A, length), checkFinite("loads", l.P))
-		return err
+		checks = []error{checkPosition("loads", l.A, length), checkFinite("loads", l.P)}
 	case LoadCouple:
-		_, err := checkedBeam(l, checkPosition("loads", l.A, length), checkFinite("loads", l.M))
-		return err
+		checks = []error{checkPosition("loads", l.A, length), checkFinite("loads", l.M)}
 	case LoadDistributed:
-		_, err := checkedBeam(l, checkPosition("loads", l.A1, length), checkPosition("loads", l.A2, length), checkFinite("loads", l.W1), checkFinite("loads", l.W2))
-		if err != nil {
-			return err
-		}
+		checks = []error{checkPosition("loads", l.A1, length), checkPosition("loads", l.A2, length), checkFinite("loads", l.W1), checkFinite("loads", l.W2)}
 		if l.A2 <= l.A1 {
-			return invalid("loads", "a2 must be greater than a1")
+			checks = append(checks, invalid("loads", "a2 must be greater than a1"))
 		}
-		return nil
 	default:
 		return invalid("loads", "unknown load kind")
 	}
+	_, err := checkedBeam(l, checks...)
+	return err
 }
 
 func loadTerms[T Float](l Load[T], x T) [4]T {
+	if l.Kind == LoadDistributed {
+		return distributedTerms(l, x)
+	}
+	if x < l.A {
+		return [4]T{}
+	}
+	u := x - l.A
 	switch l.Kind {
 	case LoadPoint:
-		if x < l.A {
-			return [4]T{}
-		}
-		u := x - l.A
 		return [4]T{l.P * bracket(x, l.A, 0), l.P * u, l.P * u * u / 2, l.P * u * u * u / 6}
 	case LoadCouple:
-		if x < l.A {
-			return [4]T{}
-		}
-		u := x - l.A
 		return [4]T{0, -l.M * bracket(x, l.A, 0), -l.M * u, -l.M * u * u / 2}
 	case LoadDistributed:
 		return distributedTerms(l, x)
@@ -76,15 +72,11 @@ func distributedTerms[T Float](l Load[T], x T) [4]T {
 		return [4]T{}
 	}
 	c := l.A2 - l.A1
-	k := (l.W2 - l.W1) / c
-	u := c
+	k, u := (l.W2-l.W1)/c, c
 	if x <= l.A2 {
 		u = x - l.A1
 	}
-	v := T(l.W1*u) + T(k*u*u/2)
-	m := T(l.W1*u*u/2) + T(k*u*u*u/6)
-	t := T(l.W1*u*u*u/6) + T(k*u*u*u*u/24)
-	d := T(l.W1*u*u*u*u/24) + T(k*u*u*u*u*u/120)
+	v, m, t, d := T(l.W1*u)+T(k*u*u/2), T(l.W1*u*u/2)+T(k*u*u*u/6), T(l.W1*u*u*u/6)+T(k*u*u*u*u/24), T(l.W1*u*u*u*u/24)+T(k*u*u*u*u*u/120)
 	if x <= l.A2 {
 		return [4]T{v, m, t, d}
 	}
