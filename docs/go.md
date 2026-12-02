@@ -36,7 +36,7 @@ replace github.com/ricemath/ricemath-beams-rust/go => ../ricemath-beams-rust/go
 Import the package with:
 
 ```go
-import "github.com/ricemath/ricemath-beams-rust/go"
+import beams "github.com/ricemath/ricemath-beams-rust/go"
 ```
 
 The Go module itself has no `require` and no `go.sum`. It needs no third-party Go module.
@@ -186,7 +186,8 @@ factors to avoid forming `L^3`, `L^4` or `E * I`.
 The Go tests replay `tests/fixtures/beams.tsv` and `tests/fixtures/beams_f32.tsv`, including error rows.
 They also replay the supplementary `tests/data/*` pairs for `fixed_partial_uniform`,
 `propped_partial_uniform`, `overhang_both_uniform`, `overhang_both_point`, `influence_deflection`,
-`influence_slope` and `continuous_extremes` (each `.tsv` and `_f32.tsv`). Fixtures come from the oracle
+and `continuous_extremes` (each `.tsv` and `_f32.tsv`); the `influence_deflection` files also hold
+`influence_slope` rows. Fixtures come from the oracle
 scripts; no fixture value is entered by hand.
 
 Run the full gate from the repository root:
