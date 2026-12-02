@@ -15,3 +15,4 @@ Final formatting applied. Only the four assigned Go files and the required worke
 The second gate run is progressing through the cached Rust test suites; source scope and whitespace checks are clean.
 Gate reached Go staticcheck, which failed because its default cache is read-only in this sandbox. Restarting with XDG_CACHE_HOME and lint caches under /tmp; no project configuration change is needed.
 Gate rerun continues with writable temporary caches; all source changes are complete and lint checks are clean.
+Completed all six types and all requested Rust test ports. Focused race tests and Go lint pass; the full gate exits 0 with final line GATE GREEN. No property tests were omitted.
