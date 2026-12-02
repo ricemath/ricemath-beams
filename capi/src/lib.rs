@@ -635,25 +635,14 @@ mod tests {
             status_is($status, unsafe { $call });
         };
     }
+    macro_rules! scenarios { ($($name:ident $body:block)*) => {$(#[test] fn $name() $body)*}; }
     // Given the shared detail record, when laid out, then both precisions use this ABI.
-    #[test]
-    fn detail_layout() {
-        same(&size_of::<RmBeamsErrorDetail>(), &208);
-        same(
-            &[
-                offset_of!(RmBeamsErrorDetail, code),
-                offset_of!(RmBeamsErrorDetail, set),
-                offset_of!(RmBeamsErrorDetail, expected),
-                offset_of!(RmBeamsErrorDetail, found),
-                offset_of!(RmBeamsErrorDetail, index),
-                offset_of!(RmBeamsErrorDetail, expected_value),
-                offset_of!(RmBeamsErrorDetail, found_value),
-                offset_of!(RmBeamsErrorDetail, field),
-                offset_of!(RmBeamsErrorDetail, reason),
-            ],
-            &[0, 4, 8, 16, 24, 32, 40, 48, 80],
-        );
-    }
+    scenarios! { detail_layout {
+        same(&size_of::<RmBeamsErrorDetail>(), &208); same( &[ offset_of!(RmBeamsErrorDetail, code), offset_of!(RmBeamsErrorDetail, set),
+        offset_of!(RmBeamsErrorDetail, expected), offset_of!(RmBeamsErrorDetail, found), offset_of!(RmBeamsErrorDetail, index),
+        offset_of!(RmBeamsErrorDetail, expected_value), offset_of!(RmBeamsErrorDetail, found_value), offset_of!(RmBeamsErrorDetail, field),
+        offset_of!(RmBeamsErrorDetail, reason), ], &[0, 4, 8, 16, 24, 32, 40, 48, 80], );
+    } }
     fn dirty_detail() -> RmBeamsErrorDetail {
         RmBeamsErrorDetail {
             code: -1,
@@ -699,183 +688,34 @@ mod tests {
         same(d, &want);
     }
     // Given errors and reused detail, when called in either precision, then codes and outputs persist.
-    #[test]
-    fn caller_owned_details() {
-        macro_rules! precision {
-            ($t:ty, $r:ident, $at:ident, $mm:ident, $lr:ident) => {{
-                let mut b = RmBeamsBeam::<$t> {
-                    kind: 99,
-                    args: [0.0, 2.0, 10.0, 0.0],
-                };
-                let marker = RmBeamsReactions {
-                    force_a: 41.0,
-                    force_b: 42.0,
-                    moment_a: 43.0,
-                    moment_b: 44.0,
-                };
-                let mut out = marker;
-                for (kind, field, reason) in [
-                    (99, "kind", "is not a beam kind (0 to 16)"),
-                    (0, "span", "must be finite and greater than 0"),
-                ] {
-                    b.kind = kind;
-                    let mut d = dirty_detail();
-                    ffi!(257, $r(&raw const b, &raw mut out, &raw mut d));
-                    detail_is(&d, 257, field, reason, None);
-                    same(&out, &marker);
-                    ffi!(257, $r(&raw const b, &raw mut out, ptr::null_mut()));
-                    same(&out, &marker);
-                }
-                b.kind = 1;
-                b.args = [4.0, 1.0, 3.0, 2.0];
-                let marker = RmBeamsResponse {
-                    shear: 41.0,
-                    moment: 42.0,
-                    slope: 43.0,
-                    deflection: 44.0,
-                };
-                let mut out = marker;
-                let mut d = dirty_detail();
-                ffi!(
-                    513,
-                    $at(&raw const b, -1.0, 2.0, 3.0, &raw mut out, &raw mut d)
-                );
-                detail_is(&d, 513, "x", "must be finite and inside the beam", None);
-                same(&out, &marker);
-                ffi!(
-                    513,
-                    $at(&raw const b, -1.0, 2.0, 3.0, &raw mut out, ptr::null_mut())
-                );
-                same(&out, &marker);
-                let axles: [$t; 3] = [8.0, 32.0, 32.0];
-                let spacings = [14.0];
-                let marker = RmBeamsMovingMoment {
-                    value: 41.0,
-                    section: 42.0,
-                    front: 43.0,
-                };
-                let mut out = marker;
-                d = dirty_detail();
-                ffi!(
-                    1026,
-                    $mm(
-                        10.0,
-                        axles.as_ptr(),
-                        3,
-                        spacings.as_ptr(),
-                        1,
-                        &raw mut out,
-                        &raw mut d
-                    )
-                );
-                detail_is(&d, 1026, "spacings", "", Some((2, 1)));
-                same(&out, &marker);
-                ffi!(
-                    1026,
-                    $mm(
-                        10.0,
-                        axles.as_ptr(),
-                        3,
-                        spacings.as_ptr(),
-                        1,
-                        &raw mut out,
-                        ptr::null_mut()
-                    )
-                );
-                same(&out, &marker);
-                d = dirty_detail();
-                ffi!(
-                    1540,
-                    $mm(
-                        10.0,
-                        axles.as_ptr(),
-                        3,
-                        spacings.as_ptr(),
-                        1,
-                        ptr::null_mut(),
-                        &raw mut d
-                    )
-                );
-                detail_is(&d, 1540, "out", "the pointer is null", None);
-                ffi!(
-                    1540,
-                    $mm(
-                        10.0,
-                        axles.as_ptr(),
-                        3,
-                        spacings.as_ptr(),
-                        1,
-                        ptr::null_mut(),
-                        ptr::null_mut()
-                    )
-                );
-                let loaded = RmBeamsLoadedBeam::<$t> {
-                    length: 4.0,
-                    supports: 0,
-                    loads: ptr::null(),
-                    count: 3,
-                };
-                let mut out = RmBeamsReactions::default();
-                let marker = out;
-                d = dirty_detail();
-                ffi!(260, $lr(&raw const loaded, &raw mut out, &raw mut d));
-                detail_is(&d, 260, "loads", "the pointer is null", None);
-                same(&out, &marker);
-                ffi!(260, $lr(&raw const loaded, &raw mut out, ptr::null_mut()));
-                same(&out, &marker);
-                ffi!(0, $r(&raw const b, &raw mut out, &raw mut d));
-                detail_is(&d, 0, "", "", None);
-            }};
-        }
-        precision!(
-            f64,
-            rm_beams_reactions,
-            rm_beams_at,
-            rm_beams_moving_max_moment,
-            rm_beams_loaded_reactions
-        );
-        precision!(
-            f32,
-            rm_beams_reactions_f32,
-            rm_beams_at_f32,
-            rm_beams_moving_max_moment_f32,
-            rm_beams_loaded_reactions_f32
-        );
-    }
+    scenarios! { caller_owned_details {
+        macro_rules! precision { ($t:ty, $r:ident, $at:ident, $mm:ident, $lr:ident) => {{ let mut b = RmBeamsBeam::<$t> { kind: 99,
+        args: [0.0, 2.0, 10.0, 0.0], }; let marker = RmBeamsReactions { force_a: 41.0, force_b: 42.0, moment_a: 43.0, moment_b: 44.0, };
+        let mut out = marker; for (kind, field, reason) in [ (99, "kind", "is not a beam kind (0 to 16)"),
+        (0, "span", "must be finite and greater than 0"), ] { b.kind = kind; let mut d = dirty_detail();
+        ffi!(257, $r(&raw const b, &raw mut out, &raw mut d)); detail_is(&d, 257, field, reason, None); same(&out, &marker);
+        ffi!(257, $r(&raw const b, &raw mut out, ptr::null_mut())); same(&out, &marker); } b.kind = 1; b.args = [4.0, 1.0, 3.0, 2.0];
+        let marker = RmBeamsResponse { shear: 41.0, moment: 42.0, slope: 43.0, deflection: 44.0, }; let mut out = marker; let mut d = dirty_detail();
+        ffi!( 513, $at(&raw const b, -1.0, 2.0, 3.0, &raw mut out, &raw mut d) ); detail_is(&d, 513, "x", "must be finite and inside the beam", None);
+        same(&out, &marker); ffi!( 513, $at(&raw const b, -1.0, 2.0, 3.0, &raw mut out, ptr::null_mut()) ); same(&out, &marker);
+        let axles: [$t; 3] = [8.0, 32.0, 32.0]; let spacings = [14.0]; let marker = RmBeamsMovingMoment { value: 41.0, section: 42.0, front: 43.0, };
+        let mut out = marker; d = dirty_detail(); ffi!( 1026, $mm( 10.0, axles.as_ptr(), 3, spacings.as_ptr(), 1, &raw mut out, &raw mut d ) );
+        detail_is(&d, 1026, "spacings", "", Some((2, 1))); same(&out, &marker); ffi!( 1026, $mm( 10.0, axles.as_ptr(), 3, spacings.as_ptr(), 1,
+        &raw mut out, ptr::null_mut() ) ); same(&out, &marker); d = dirty_detail(); ffi!( 1540, $mm( 10.0, axles.as_ptr(), 3, spacings.as_ptr(), 1,
+        ptr::null_mut(), &raw mut d ) ); detail_is(&d, 1540, "out", "the pointer is null", None); ffi!( 1540, $mm( 10.0, axles.as_ptr(), 3,
+        spacings.as_ptr(), 1, ptr::null_mut(), ptr::null_mut() ) ); let loaded = RmBeamsLoadedBeam::<$t> { length: 4.0, supports: 0, loads: ptr::null(),
+        count: 3, }; let mut out = RmBeamsReactions::default(); let marker = out; d = dirty_detail();
+        ffi!(260, $lr(&raw const loaded, &raw mut out, &raw mut d)); detail_is(&d, 260, "loads", "the pointer is null", None); same(&out, &marker);
+        ffi!(260, $lr(&raw const loaded, &raw mut out, ptr::null_mut())); same(&out, &marker); ffi!(0, $r(&raw const b, &raw mut out, &raw mut d));
+        detail_is(&d, 0, "", "", None); }}; } precision!( f64, rm_beams_reactions, rm_beams_at, rm_beams_moving_max_moment, rm_beams_loaded_reactions );
+        precision!( f32, rm_beams_reactions_f32, rm_beams_at_f32, rm_beams_moving_max_moment_f32, rm_beams_loaded_reactions_f32 );
+    } }
     // Given core errors, when converted, then zero counts stay valid and no-value keeps its reason.
-    #[test]
-    fn core_fault_details() {
-        let inputs = [
-            "span",
-            "axles",
-            "axle_count",
-            "spacings",
-            "spacing_count",
-            "out",
-        ];
-        let e = Error::LengthMismatch {
-            name: "spacings",
-            expected: 2,
-            found: 0,
-        };
-        detail_is(
-            &fault_of(&e, &inputs).detail(),
-            1026,
-            "spacings",
-            "",
-            Some((2, 0)),
-        );
-        let e = Error::NoValue {
-            reason: "a result is not finite in the type",
-        };
-        detail_is(
-            &fault_of(&e, &inputs).detail(),
-            3,
-            "",
-            "a result is not finite in the type",
-            None,
-        );
-    }
+    scenarios! { core_fault_details {
+        let inputs = [ "span", "axles", "axle_count", "spacings", "spacing_count", "out", ]; let e = Error::LengthMismatch { name: "spacings",
+        expected: 2, found: 0, }; detail_is( &fault_of(&e, &inputs).detail(), 1026, "spacings", "", Some((2, 0)), ); let e = Error::NoValue {
+        reason: "a result is not finite in the type", }; detail_is( &fault_of(&e, &inputs).detail(), 3, "", "a result is not finite in the type", None, );
+    } }
     macro_rules! check {
         ($t:ty, $r:ident, $at:ident, $ext:ident; $($kind:literal => $b:expr, $ex:expr);* $(;)?) => {{
             $(let b = $b.unwrap();
@@ -894,7 +734,6 @@ mod tests {
             )*
         }};
     }
-    macro_rules! scenarios { ($($name:ident $body:block)*) => {$(#[test] fn $name() $body)*}; }
     macro_rules! engine_tests {
         ($test:ident, $t:ty, $r:ident, $at:ident, $ex:ident, $ia:ident, $ib:ident, $is:ident, $im:ident, $ma:ident, $mm:ident, $ce:ident, $ca:ident) => {
             mod $test { use super::*; scenarios! {
