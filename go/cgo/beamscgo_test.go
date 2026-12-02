@@ -57,42 +57,25 @@ func reactions[T beams.Float](r beams.Reactions[T], err error) ([]T, error) {
 }
 
 func pureBeam[T beams.Float](kind int, c []T) (beams.Beam[T], error) {
-	switch kind {
-	case 0:
-		return beams.NewSimplePoint(c[0], c[1], c[2])
-	case 1:
-		return beams.NewSimpleUniform(c[0], c[1])
-	case 2:
-		return beams.NewSimplePartialUniform(c[0], c[1], c[2], c[3])
-	case 3:
-		return beams.NewSimpleTriangular(c[0], c[1])
-	case 4:
-		return beams.NewSimpleCouple(c[0], c[1], c[2])
-	case 5:
-		return beams.NewSimpleEndMoments(c[0], c[1], c[2])
-	case 6:
-		return beams.NewCantileverPoint(c[0], c[1], c[2])
-	case 7:
-		return beams.NewCantileverUniform(c[0], c[1])
-	case 8:
-		return beams.NewCantileverEndCouple(c[0], c[1])
-	case 9:
-		return beams.NewCantileverPartialUniform(c[0], c[1], c[2], c[3])
-	case 10:
-		return beams.NewCantileverTriangular(c[0], c[1])
-	case 11:
-		return beams.NewFixedPoint(c[0], c[1], c[2])
-	case 12:
-		return beams.NewFixedUniform(c[0], c[1])
-	case 13:
-		return beams.NewProppedPoint(c[0], c[1], c[2])
-	case 14:
-		return beams.NewProppedUniform(c[0], c[1])
-	case 15:
-		return beams.NewOverhangPoint(c[0], c[1], c[2])
-	default:
-		return beams.NewOverhangUniform(c[0], c[1], c[2])
-	}
+	return []func() (beams.Beam[T], error){
+		func() (beams.Beam[T], error) { return beams.NewSimplePoint(c[0], c[1], c[2]) },
+		func() (beams.Beam[T], error) { return beams.NewSimpleUniform(c[0], c[1]) },
+		func() (beams.Beam[T], error) { return beams.NewSimplePartialUniform(c[0], c[1], c[2], c[3]) },
+		func() (beams.Beam[T], error) { return beams.NewSimpleTriangular(c[0], c[1]) },
+		func() (beams.Beam[T], error) { return beams.NewSimpleCouple(c[0], c[1], c[2]) },
+		func() (beams.Beam[T], error) { return beams.NewSimpleEndMoments(c[0], c[1], c[2]) },
+		func() (beams.Beam[T], error) { return beams.NewCantileverPoint(c[0], c[1], c[2]) },
+		func() (beams.Beam[T], error) { return beams.NewCantileverUniform(c[0], c[1]) },
+		func() (beams.Beam[T], error) { return beams.NewCantileverEndCouple(c[0], c[1]) },
+		func() (beams.Beam[T], error) { return beams.NewCantileverPartialUniform(c[0], c[1], c[2], c[3]) },
+		func() (beams.Beam[T], error) { return beams.NewCantileverTriangular(c[0], c[1]) },
+		func() (beams.Beam[T], error) { return beams.NewFixedPoint(c[0], c[1], c[2]) },
+		func() (beams.Beam[T], error) { return beams.NewFixedUniform(c[0], c[1]) },
+		func() (beams.Beam[T], error) { return beams.NewProppedPoint(c[0], c[1], c[2]) },
+		func() (beams.Beam[T], error) { return beams.NewProppedUniform(c[0], c[1]) },
+		func() (beams.Beam[T], error) { return beams.NewOverhangPoint(c[0], c[1], c[2]) },
+		func() (beams.Beam[T], error) { return beams.NewOverhangUniform(c[0], c[1], c[2]) },
+	}[kind]()
 }
 
 var beamNames = strings.Fields("simple_point simple_uniform simple_partial_uniform simple_triangular simple_couple simple_end_moments cantilever_point cantilever_uniform cantilever_end_couple cantilever_partial_uniform cantilever_triangular fixed_point fixed_uniform propped_point propped_uniform overhang_point overhang_uniform")
@@ -177,24 +160,7 @@ func runFree[T beams.Float](name string, c []T, cgo bool) ([]T, error) {
 		}
 	}
 	if strings.HasPrefix(name, "moving_") {
-		offset := 1
-		if name == "moving_max_moment_at" {
-			offset = 2
-		}
-		train := c[offset:]
-		n, ns := int(train[0]), int(train[1])
-		ax, sp := train[2:2+n], train[2+n:2+n+ns]
-		var r beams.MovingMoment[T]
-		var err error
-		switch {
-		case cgo:
-			r, err = moving(c[0], c[offset-1], ax, sp, offset == 2)
-		case offset == 2:
-			r, err = beams.MovingMaxMomentAt(c[0], c[1], ax, sp)
-		default:
-			r, err = beams.MovingMaxMoment(c[0], ax, sp)
-		}
-		return []T{r.Value, r.Section, r.Front}, err
+		return runMoving(name, c, cgo)
 	}
 	s, a := spansOf(c)
 	if name == "continuous_at" {
@@ -215,6 +181,27 @@ func runFree[T beams.Float](name string, c []T, cgo bool) ([]T, error) {
 		out = append(out, v.MomentLeft, v.MomentRight, v.ShearLeft, v.ShearRight)
 	}
 	return out, err
+}
+
+func runMoving[T beams.Float](name string, c []T, cgo bool) ([]T, error) {
+	offset := 1
+	if name == "moving_max_moment_at" {
+		offset = 2
+	}
+	train := c[offset:]
+	n, ns := int(train[0]), int(train[1])
+	ax, sp := train[2:2+n], train[2+n:2+n+ns]
+	var r beams.MovingMoment[T]
+	var err error
+	switch {
+	case cgo:
+		r, err = moving(c[0], c[offset-1], ax, sp, offset == 2)
+	case offset == 2:
+		r, err = beams.MovingMaxMomentAt(c[0], c[1], ax, sp)
+	default:
+		r, err = beams.MovingMaxMoment(c[0], ax, sp)
+	}
+	return []T{r.Value, r.Section, r.Front}, err
 }
 func scalarResult[T beams.Float](v T, err error) ([]T, error) { return []T{v}, err }
 
@@ -328,38 +315,70 @@ func benchmarkArgs(b *testing.B, name string) []float64 {
 	return nil
 }
 
-func benchContinuous(b *testing.B, cgo bool) {
+func benchContinuous(b *testing.B, f func([]beams.SpanLoad[float64]) ([]beams.SpanEnds[float64], error)) {
 	s, _ := spansOf(benchmarkArgs(b, "continuous_span_ends"))
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		var err error
-		if cgo {
-			_, err = ContinuousSpanEnds(s)
-		} else {
-			_, err = beams.ContinuousSpanEnds(s)
-		}
-		if err != nil {
+		if _, err := f(s); err != nil {
 			b.Fatal(err)
 		}
 	}
 }
 
-func benchInfluence(b *testing.B, cgo bool) {
+func benchInfluence(b *testing.B, f func(float64, float64) (float64, error)) {
 	c := benchmarkArgs(b, "influence_reaction_a")
 	b.ResetTimer()
 	for i := 0; i < b.N; i++ {
-		var err error
-		if cgo {
-			_, err = InfluenceReactionA(c[0], c[1])
-		} else {
-			_, err = beams.InfluenceReactionA(c[0], c[1])
-		}
-		if err != nil {
+		if _, err := f(c[0], c[1]); err != nil {
 			b.Fatal(err)
 		}
 	}
 }
-func BenchmarkContinuousSpanEndsGo(b *testing.B)  { benchContinuous(b, false) }
-func BenchmarkContinuousSpanEndsCgo(b *testing.B) { benchContinuous(b, true) }
-func BenchmarkInfluenceReactionAGo(b *testing.B)  { benchInfluence(b, false) }
-func BenchmarkInfluenceReactionACgo(b *testing.B) { benchInfluence(b, true) }
+
+func BenchmarkContinuousSpanEndsGo(b *testing.B) {
+	benchContinuous(b, beams.ContinuousSpanEnds[float64])
+}
+func BenchmarkContinuousSpanEndsCgo(b *testing.B) { benchContinuous(b, ContinuousSpanEnds) }
+func BenchmarkInfluenceReactionAGo(b *testing.B) {
+	benchInfluence(b, beams.InfluenceReactionA[float64])
+}
+func BenchmarkInfluenceReactionACgo(b *testing.B) { benchInfluence(b, InfluenceReactionA) }
+
+// Given checked beams and invalid array sizes, when C calls run, then search and detail fields remain correct.
+func TestSearchAndBoundaries(t *testing.T) {
+	b, err := NewSimplePoint(6, 2, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want, we := beams.SearchExtremes[float64](b, 1, 1, nil)
+	got, ge := SearchExtremes(b, 1, 1, nil)
+	if want != got || tag(we) != tag(ge) {
+		t.Fatal(want, got, we, ge)
+	}
+	b32, err := NewSimplePointF32(6, 2, 3)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want32, we := beams.SearchExtremes[float32](b32, 1, 1, nil)
+	got32, ge := SearchExtremesF32(b32, 1, 1, nil)
+	if want32 != got32 || tag(we) != tag(ge) {
+		t.Fatal(want32, got32, we, ge)
+	}
+	_, err = SearchExtremes(b, 1, 1, []float64{-1})
+	if tag(err) != "InvalidInput:couples" {
+		t.Fatal(err)
+	}
+	_, err = ContinuousSpanEnds(make([]beams.SpanLoad[float64], 17))
+	if tag(err) != "InvalidInput:spans" {
+		t.Fatal(err)
+	}
+	_, err = ContinuousAt([]beams.SpanLoad[float64]{{Length: 1}}, -1, 0, 1, 1)
+	if tag(err) != "InvalidInput:span" {
+		t.Fatal(err)
+	}
+	_, err = MovingMaxMoment(6, []float64{1, 2}, nil)
+	var mismatch *beams.LengthMismatchError
+	if !errors.As(err, &mismatch) || mismatch.Name != "spacings" || mismatch.Expected != 1 || mismatch.Found != 0 {
+		t.Fatal(err)
+	}
+}
