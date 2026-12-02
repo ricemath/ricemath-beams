@@ -1,4 +1,4 @@
-//! Replay C calls concurrently and compare each thread's results and error record.
+//! Replay C calls concurrently and compare each thread's results and error codes.
 use ricemath_beams_capi::*;
 use std::thread;
 
@@ -47,7 +47,7 @@ macro_rules! thread_helpers {
                 .collect()
         }
 
-        fn evaluate(row: &Row) -> (i32, Vec<u64>, RmBeamsError) {
+        fn evaluate(row: &Row) -> (i32, Vec<u64>) {
             let (c, call) = (&row.ctor, &row.call);
             let mut response = RmBeamsResponse::default();
             let (status, bits) = if row.kind == 2 {
@@ -120,17 +120,13 @@ macro_rules! thread_helpers {
                     .to_vec(),
                 )
             };
-            // Give other callers a chance to update their own records before reading ours.
             thread::yield_now();
-            let mut record = error_record(&ricemath_beams::Error::NoValue { reason: "marker" });
-            // SAFETY: record is aligned and writable for one error record.
-            assert_eq!(unsafe { rm_beams_last_error(&raw mut record) }, 0);
-            (status, bits, record)
+            (status, bits)
         }
     };
 }
 
-// Given a sequential baseline, when four threads replay shifted rows five times, then records and bits agree.
+// Given a sequential baseline, when four threads replay shifted rows five times, then codes and bits agree.
 #[test]
 fn concurrent_fixture_calls_match_sequential_results() {
     thread_helpers!();
@@ -165,4 +161,34 @@ fn concurrent_fixture_calls_match_sequential_results() {
         }
     });
     println!("{} rows, 4 threads, 5 repeats each", rows.len());
+}
+
+// Given a code from an ended thread, when another call intervenes, then decoding preserves its argument.
+#[test]
+fn error_code_moves_between_threads() {
+    let code = thread::spawn(|| {
+        let beam = RmBeamsBeam {
+            kind: 0,
+            args: [4.0, 1.0, 3.0, 0.0],
+        };
+        let mut out = RmBeamsResponse::default();
+        // SAFETY: beam and out are live, aligned, separate records.
+        unsafe { rm_beams_at(&raw const beam, -1.0, 2.0, 3.0, &raw mut out) }
+    })
+    .join()
+    .unwrap();
+    thread::spawn(move || {
+        assert_eq!(
+            // SAFETY: null output is rejected before access.
+            unsafe { rm_beams_influence_reaction_a(4.0, 1.0, core::ptr::null_mut()) },
+            772
+        );
+        assert_eq!(rm_beams_error_kind(code), 1);
+        // SAFETY: decoding returns a static nul-terminated string.
+        let name = unsafe { core::ffi::CStr::from_ptr(rm_beams_error_kind_name(code)) };
+        assert_eq!(name.to_bytes(), b"invalid_input");
+        assert_eq!((code >> 8) - 1, 1);
+    })
+    .join()
+    .unwrap();
 }
