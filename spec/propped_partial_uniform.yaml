@@ -1,0 +1,30 @@
+name: propped_partial_uniform
+module: propped
+status: implemented
+row: BEAMS-PROPPED-PARTIAL-UNIFORM
+item: "pub struct ProppedPartialUniform<"
+signature: "pub fn new(span: T, a1: T, a2: T, w: T) -> Result<Self, Error>"
+traits: "Beam"
+summary: "Partial uniform load on a propped cantilever."
+case: "fixed at zero, pinned at span; load on [a1, a2]"
+args: "span, a1, a2, w"
+fixture: propped_uniform
+formula: "B5 ratios and fac_force(w*(a2-a1), span, e, i); exact cubic Green kernel integral in tools/oracle/gen_propped_partial_uniform.py: form"
+rules: "new: I2 span, I3 a1, I3 a2 > a1, I1 w, in order; at: I4 x, e, i; I7 overflow"
+extremes: "search_extremes; no ClosedFormExtremes implementation"
+k_min: 16
+citations:
+  - source: "Euler-Bernoulli beam theory; no textbook read."
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "80-digit mpmath, tests/data/propped_partial_uniform.tsv and propped_partial_uniform_f32.tsv; k eps condition scale, numpy mirror k >= 16"
+    test: tests/propped_partial_uniform.rs
+  - route: S
+    what: "Generator stops on disagreement with exact.solve rational piecewise integration with fixed and pin supports."
+    test: tests/propped_partial_uniform.rs
+  - route: P
+    what: "ProppedUniform full-load limit; interval additivity; fixed slope/deflection; pin moment/deflection; force and moment equilibrium."
+    test: tests/propped_partial_uniform.rs
+types: [f32, f64]
