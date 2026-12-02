@@ -1,12 +1,9 @@
 package beams
 
-// FixedPoint has EI*y"=M under force p at a, with y=slope=0 at both ends.
-// p has force units; positions have length units. Constructor checks inputs.
+// FixedPoint has EI*y"=M under force p at a, with y=slope=0 at both ends. p has force units; positions have length units. Constructor checks inputs.
 type FixedPoint[T Float] struct{ span, a, p T }
 
-// NewFixedPoint constructs a fixed span with a point load p at a.
-// *InvalidInputError checks positive finite span, a in [0,span], then finite p.
-// Positions have length units; p has force units.
+// NewFixedPoint constructs a fixed span with a point load p at a. *InvalidInputError checks positive finite span, a in [0,span], then finite p. Positions have length units; p has force units.
 func NewFixedPoint[T Float](span, a, p T) (FixedPoint[T], error) {
 	if err := checkPositive("span", span); err != nil {
 		return FixedPoint[T]{}, err
@@ -23,17 +20,14 @@ func NewFixedPoint[T Float](span, a, p T) (FixedPoint[T], error) {
 // Length returns L=span in length units; no errors.
 func (b FixedPoint[T]) Length() T { return b.span }
 
-// Reactions returns Fa=p*beta²*(1+2*alpha), Ma=-p*L*alpha*beta² and mirrored B values.
-// alpha=a/L, beta=1-alpha. Units: force, moment. Errors: *NoValueError.
+// Reactions returns Fa=p*beta²*(1+2*alpha), Ma=-p*L*alpha*beta² and mirrored B values. alpha=a/L, beta=1-alpha. Units: force, moment. Errors: *NoValueError.
 func (b FixedPoint[T]) Reactions() (Reactions[T], error) {
 	al, be := b.a/b.span, (b.span-b.a)/b.span
 	m := b.p * b.span
 	return Reactions[T]{b.p * (be * be * (1 + T(2*al))), b.p * (al * al * (1 + T(2*be))), m * (-al * be * be), m * (-al * al * be)}.checked()
 }
 
-// At integrates EI*y"=M on either side of a, using ratio factors.
-// Units: force, moment, radians, length; e force/length², i length⁴.
-// Errors: *InvalidInputError for x,e,i in order, or *NoValueError.
+// At integrates EI*y"=M on either side of a, using ratio factors. Units: force, moment, radians, length; e force/length², i length⁴. Errors: *InvalidInputError for x,e,i in order, or *NoValueError.
 func (b FixedPoint[T]) At(x, e, i T) (Response[T], error) {
 	l := b.span
 	if err := checkAt(x, l, e, i); err != nil {
@@ -54,8 +48,7 @@ func (b FixedPoint[T]) At(x, e, i T) (Response[T], error) {
 	return factorsFromForce(b.p, l, e, i).response(v, m, t, d)
 }
 
-// Extremes returns the larger support moment and stationary deflection from slope=0.
-// Value units: moment and length. Errors: *InvalidInputError for e,i or *NoValueError.
+// Extremes returns the larger support moment and stationary deflection from slope=0. Value units: moment and length. Errors: *InvalidInputError for e,i or *NoValueError.
 func (b FixedPoint[T]) Extremes(e, i T) (Extremes[T], error) {
 	if err := checkStiffness(e, i); err != nil {
 		return Extremes[T]{}, err
@@ -79,12 +72,10 @@ func (b FixedPoint[T]) Extremes(e, i T) (Extremes[T], error) {
 	return Extremes[T]{Moment: Extreme[T]{mv, mx}, Deflection: Extreme[T]{dv, dx}}.checked()
 }
 
-// FixedUniform has M=w*L²*(-1+6*x/L*(1-x/L))/12, fixed at both ends.
-// w has force/length units; constructor checks inputs.
+// FixedUniform has M=w*L²*(-1+6*x/L*(1-x/L))/12, fixed at both ends. w has force/length units; constructor checks inputs.
 type FixedUniform[T Float] struct{ span, w T }
 
-// NewFixedUniform constructs load w on the entire span (length units; w force/length).
-// *InvalidInputError checks positive finite span, then finite w.
+// NewFixedUniform constructs load w on the entire span (length units; w force/length). *InvalidInputError checks positive finite span, then finite w.
 func NewFixedUniform[T Float](span, w T) (FixedUniform[T], error) {
 	if err := checkPositive("span", span); err != nil {
 		return FixedUniform[T]{}, err
@@ -98,17 +89,14 @@ func NewFixedUniform[T Float](span, w T) (FixedUniform[T], error) {
 // Length returns L=span in length units; no errors.
 func (b FixedUniform[T]) Length() T { return b.span }
 
-// Reactions returns Fa=Fb=w*L/2, Ma=Mb=-w*L²/12, in force and moment units.
-// Errors: *NoValueError for nonfinite results.
+// Reactions returns Fa=Fb=w*L/2, Ma=Mb=-w*L²/12, in force and moment units. Errors: *NoValueError for nonfinite results.
 func (b FixedUniform[T]) Reactions() (Reactions[T], error) {
 	f := b.w * b.span
 	half, end := f/2, -(f*b.span)/12
 	return Reactions[T]{half, half, end, end}.checked()
 }
 
-// At integrates EI*y"=M with fixed ends, using ratio factors.
-// Units: force, moment, radians, length; e force/length², i length⁴.
-// Errors: *InvalidInputError for x,e,i in order, or *NoValueError.
+// At integrates EI*y"=M with fixed ends, using ratio factors. Units: force, moment, radians, length; e force/length², i length⁴. Errors: *InvalidInputError for x,e,i in order, or *NoValueError.
 func (b FixedUniform[T]) At(x, e, i T) (Response[T], error) {
 	l := b.span
 	if err := checkAt(x, l, e, i); err != nil {
@@ -119,8 +107,7 @@ func (b FixedUniform[T]) At(x, e, i T) (Response[T], error) {
 	return factorsFromForce(b.w*l, l, e, i).response((xr-xi)/2, -(1-T(6*q))/12, -q*(xr-xi)/12, -q*q/24)
 }
 
-// Extremes returns -w*L²/12 at zero and -w*L⁴/(384*e*i) at L/2, using ratio factors.
-// Value units: moment and length. Errors: *InvalidInputError for e,i or *NoValueError.
+// Extremes returns -w*L²/12 at zero and -w*L⁴/(384*e*i) at L/2, using ratio factors. Value units: moment and length. Errors: *InvalidInputError for e,i or *NoValueError.
 func (b FixedUniform[T]) Extremes(e, i T) (Extremes[T], error) {
 	if err := checkStiffness(e, i); err != nil {
 		return Extremes[T]{}, err
@@ -129,26 +116,12 @@ func (b FixedUniform[T]) Extremes(e, i T) (Extremes[T], error) {
 	return Extremes[T]{Moment: Extreme[T]{-f.moment / 12, 0}, Deflection: Extreme[T]{-f.deflection / 384, b.span / 2}}.checked()
 }
 
-// FixedPartialUniform integrates point-load shapes over [a1,a2] with intensity w.
-// Both ends are fixed; w has force/length units. Constructor checks inputs.
+// FixedPartialUniform integrates point-load shapes over [a1,a2] with intensity w. Both ends are fixed; w has force/length units. Constructor checks inputs.
 type FixedPartialUniform[T Float] struct{ span, a1, a2, w T }
 
-// NewFixedPartialUniform constructs total load w*(a2-a1). Positions have length units,
-// w force/length. *InvalidInputError checks span,a1,a2,a2>a1, then finite w.
+// NewFixedPartialUniform constructs total load w*(a2-a1). Positions have length units, w force/length. *InvalidInputError checks span,a1,a2,a2>a1, then finite w.
 func NewFixedPartialUniform[T Float](span, a1, a2, w T) (FixedPartialUniform[T], error) {
-	if err := checkPositive("span", span); err != nil {
-		return FixedPartialUniform[T]{}, err
-	}
-	if err := checkPosition("a1", a1, span); err != nil {
-		return FixedPartialUniform[T]{}, err
-	}
-	if err := checkPosition("a2", a2, span); err != nil {
-		return FixedPartialUniform[T]{}, err
-	}
-	if a2 <= a1 {
-		return FixedPartialUniform[T]{}, invalid("a2", "must be greater than a1")
-	}
-	if err := checkFinite("w", w); err != nil {
+	if err := checkPartial("span", span, a1, a2, w); err != nil {
 		return FixedPartialUniform[T]{}, err
 	}
 	return FixedPartialUniform[T]{span, a1, a2, w}, nil
@@ -175,8 +148,7 @@ func (b FixedPartialUniform[T]) right(p, q, x T, mirrored bool) [4]T {
 // Length returns L=span in length units; no errors.
 func (b FixedPartialUniform[T]) Length() T { return b.span }
 
-// Reactions integrates fixed-point reactions over [a1,a2], in force and moment units.
-// Errors: *NoValueError for nonfinite results.
+// Reactions integrates fixed-point reactions over [a1,a2], in force and moment units. Errors: *NoValueError for nonfinite results.
 func (b FixedPartialUniform[T]) Reactions() (Reactions[T], error) {
 	l := b.span
 	a, c := b.right(b.a1, b.a2, 0, false), b.right(b.a1, b.a2, l, true)
@@ -184,9 +156,7 @@ func (b FixedPartialUniform[T]) Reactions() (Reactions[T], error) {
 	return Reactions[T]{f * a[0], f * c[0], (f * l) * a[1], (f * l) * c[1]}.checked()
 }
 
-// At integrates fixed-point shapes, splitting at x and reflecting the left interval.
-// Units: force, moment, radians, length; e force/length², i length⁴.
-// Errors: *InvalidInputError for x,e,i in order, or *NoValueError.
+// At integrates fixed-point shapes, splitting at x and reflecting the left interval. Units: force, moment, radians, length; e force/length², i length⁴. Errors: *InvalidInputError for x,e,i in order, or *NoValueError.
 func (b FixedPartialUniform[T]) At(x, e, i T) (Response[T], error) {
 	l := b.span
 	if err := checkAt(x, l, e, i); err != nil {
