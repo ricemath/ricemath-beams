@@ -9,3 +9,4 @@ Final focused race run passed, including named-float validation and scalar resul
 Gate stopped at staticcheck because its default cache directory is read-only. Retrying unchanged checks with XDG and lint caches under writable /tmp.
 Gate retry uses writable caches; all changes remain limited to the five Go files plus this required progress note. No fixtures or shared infrastructure changed.
 Writable-cache golangci-lint reports zero issues. Gate retry passed Rust, C smoke (372 checks), and WebAssembly fixture replay (10863 rows); now completing Go checks.
+Complete: focused race tests pass; full tools/gate.sh exits 0 with final line GATE GREEN using writable cache environment. Final diff check is clean; five Go files and required worker notes changed.
