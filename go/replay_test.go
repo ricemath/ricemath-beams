@@ -224,3 +224,35 @@ func TestReplayRejectsPerturbation(t *testing.T) {
 		}
 	}
 }
+
+// Given generated compound inputs, when decoded, then counts, variants and trailing arguments survive.
+func TestReplayCompoundReaders(t *testing.T) {
+	for _, r := range fixtureRows(t, "../tests/fixtures/beams.tsv", "loaded_beam", "reactions") {
+		v := r.ctor[1:]
+		loads := fixtureLoads(v)
+		if len(loads) != fixtureSize(v[0]) {
+			t.Fatal("loads count")
+		}
+		for q, l := range loads {
+			if int(l.Kind) != fixtureSize(v[1+5*q]) {
+				t.Fatal("load kind")
+			}
+		}
+	}
+	for code := 0; code < 4; code++ {
+		if int(fixtureSupports(float64(code))) != code {
+			t.Fatal("support code")
+		}
+	}
+	for _, r := range fixtureRows(t, "../tests/fixtures/beams.tsv", "continuous_at", "value") {
+		spans, rest := fixtureSpans(r.ctor)
+		if len(spans) != fixtureSize(r.ctor[0]) || len(rest) != 4 {
+			t.Fatal("span count or call inputs")
+		}
+		for q, s := range spans {
+			if s.Length != r.ctor[1+4*q] || s.A != r.ctor[4+4*q] {
+				t.Fatal("span fields")
+			}
+		}
+	}
+}

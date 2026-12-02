@@ -109,3 +109,30 @@ func elasticProperties[T Float](t *testing.T) {
 		}
 	}
 }
+
+// Given unit-force beam fixture rows, when elastic influences run, then they meet the original component bounds.
+func TestInfluenceDeflectionUnitRows(t *testing.T) {
+	elasticUnitRows[float64](t)
+	elasticUnitRows[float32](t)
+}
+
+func elasticUnitRows[T Float](t *testing.T) {
+	t.Helper()
+	count := 0
+	for _, r := range fixtureRows(t, "../tests/fixtures/"+fixtureFile[T](), "simple_point", "at") {
+		if r.wantErr != "" || math.Float64bits(r.ctor[2]) != math.Float64bits(1) {
+			continue
+		}
+		count++
+		c, a := toT[T](r.ctor), toT[T](r.call)
+		for index, f := range map[int]func(T, T, T, T, T) (T, error){2: InfluenceSlope[T], 3: InfluenceDeflection[T]} {
+			y, err := f(c[0], a[0], c[1], a[1], a[2])
+			if err != nil || !isFinite(y) || math.Abs(float64(y)-r.oracle[index]) > r.k*float64(epsilon[T]())*r.scale[index] {
+				t.Fatal(r, err, y)
+			}
+		}
+	}
+	if count == 0 {
+		t.Fatal("no unit rows")
+	}
+}
