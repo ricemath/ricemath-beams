@@ -96,6 +96,7 @@ func (b spanBeam[T]) Reactions() (Reactions[T], error) {
 	m, err := b.moments.Reactions()
 	return Reactions[T]{u.ForceA + p.ForceA + m.ForceA, u.ForceB + p.ForceB + m.ForceB, u.MomentA + p.MomentA + m.MomentA, u.MomentB + p.MomentB + m.MomentB}, err
 }
+
 func (b spanBeam[T]) At(x, e, i T) (Response[T], error) {
 	u, err := b.uniform.At(x, e, i)
 	if err != nil {
