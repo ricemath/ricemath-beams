@@ -166,3 +166,23 @@ fn concurrent_fixture_calls_match_sequential_results() {
     });
     println!("{} rows, 4 threads, 5 repeats each", rows.len());
 }
+
+// Given a code from an ended thread, when another call intervenes, then decoding preserves its argument.
+#[test]
+fn error_code_moves_between_threads() {
+    let code = thread::spawn(|| {
+        let beam = RmBeamsBeam { kind: 0, args: [4.0, 1.0, 3.0, 0.0] };
+        let mut out = RmBeamsResponse::default();
+        // SAFETY: beam and out are live, aligned, separate records.
+        unsafe { rm_beams_at(&raw const beam, -1.0, 2.0, 3.0, &raw mut out) }
+    }).join().unwrap();
+    thread::spawn(move || {
+        // SAFETY: null output is rejected before access.
+        assert_eq!(unsafe { rm_beams_influence_reaction_a(4.0, 1.0, core::ptr::null_mut()) }, 772);
+        assert_eq!(rm_beams_error_kind(code), 1);
+        // SAFETY: decoding returns a static nul-terminated string.
+        let name = unsafe { core::ffi::CStr::from_ptr(rm_beams_error_kind_name(code)) };
+        assert_eq!(name.to_bytes(), b"invalid_input");
+        assert_eq!((code >> 8) - 1, 1);
+    }).join().unwrap();
+}
