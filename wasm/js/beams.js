@@ -47,7 +47,10 @@ const WHATS = ["new", "reactions", "at", "extremes", "value"];
 const SUPPORTS = ["simple-simple", "fixed-free", "fixed-fixed", "fixed-simple"];
 const LOADS = ["point", "couple", "distributed"];
 
-// Bytes up to the first 0 byte, as text.
+/**
+ * Bytes up to the first 0 byte, as text.
+ * @param {Uint8Array} bytes
+ */
 function text(bytes) {
   const end = bytes.indexOf(0);
   return new TextDecoder().decode(bytes.slice(0, end < 0 ? bytes.length : end));
@@ -55,21 +58,35 @@ function text(bytes) {
 
 /**
  * Instantiate the module.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source the `.wasm` bytes or module
- * @returns {Promise<{version: string, exports: WebAssembly.Exports,
- *   functionNames: readonly string[], kinds: readonly string[], f64: object, f32: object}>}
+ * @param {BufferSource | WebAssembly.Module} source the `.wasm` bytes or module
+ * @returns {Promise<import("./beams.js").Beams>}
  *   the type `Beams` of beams.d.ts
  */
 export async function load(source) {
   const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
   const instance = await WebAssembly.instantiate(module, {});
-  const wasm = instance.exports;
+  // These exports are the ABI of the ricemath-beams module.
+  const wasm = /** @type {WebAssembly.Exports & {
+   *   memory: WebAssembly.Memory,
+   *   rm_beams_wasm_status_name: (status: number) => number,
+   *   rm_beams_wasm_version: () => number,
+   *   rm_beams_wasm_function_count: () => number,
+   *   rm_beams_wasm_function_name: (index: number) => number,
+   *   rm_beams_wasm_error_ptr: () => number,
+   *   rm_beams_wasm_args: (length: number) => number,
+   *   rm_beams_wasm_result_len: () => number,
+   *   rm_beams_wasm_result_ptr: () => number,
+   *   rm_beams_wasm_call: (index: number, operation: number) => number,
+   *   rm_beams_wasm_call_f32: (index: number, operation: number) => number
+   * }} */ (instance.exports);
 
   // A nul-terminated text of the module.
+  /** @param {number} address */
   const cstring = (address) => {
     const start = address >>> 0;
     return text(new Uint8Array(wasm.memory.buffer).subarray(start));
   };
+  /** @param {number} status */
   const statusName = (status) => cstring(wasm.rm_beams_wasm_status_name(status));
   const version = cstring(wasm.rm_beams_wasm_version());
   const functionNames = Object.freeze(
@@ -80,10 +97,12 @@ export async function load(source) {
   const kinds = Object.freeze(functionNames.slice(0, 17));
   const badCallName = statusName(STATUS.BAD_CALL);
 
+  /** @param {string} reason */
   const badCall = (reason) =>
     new BeamsError({ status: STATUS.BAD_CALL, code: badCallName, reason });
 
   // The error record of the last call.
+  /** @param {number} status */
   const failure = (status) => {
     const code = statusName(status);
     const address = wasm.rm_beams_wasm_error_ptr() >>> 0;
@@ -100,6 +119,11 @@ export async function load(source) {
   };
 
   // The index of `value` in `list`, or a bad call.
+  /**
+   * @param {readonly string[]} list
+   * @param {string} value
+   * @param {string} label
+   */
   const codeOf = (list, value, label) => {
     const code = list.indexOf(value);
     if (code < 0) throw badCall(`unknown ${label}`);
@@ -107,7 +131,12 @@ export async function load(source) {
   };
 
   // The named members for one precision; `run` is the name of the call export.
+  /**
+   * @param {"rm_beams_wasm_call" | "rm_beams_wasm_call_f32"} run
+   * @returns {import("./beams.js").Functions}
+   */
   const precision = (run) => {
+    /** @type {import("./beams.js").Functions["call"]} */
     const call = (name, what, args) => {
       const number = codeOf(functionNames, name, "function");
       const operation = codeOf(WHATS, what, "operation");
@@ -121,35 +150,48 @@ export async function load(source) {
       return new Float64Array(wasm.memory.buffer, result, length).slice();
     };
 
+    /** @type {import("./beams.js").Functions["call"]} */
     const kindCall = (kind, what, args) => {
       codeOf(kinds, kind, "beam kind");
       return call(kind, what, args);
     };
+    /** @param {Float64Array} values */
     const reactionsOf = ([forceA, forceB, momentA, momentB]) => ({
       forceA,
       forceB,
       momentA,
       momentB,
     });
+    /** @param {Float64Array} values */
     const responseOf = ([shear, moment, slope, deflection]) => ({
       shear,
       moment,
       slope,
       deflection,
     });
+    /** @param {Float64Array} values */
     const extremesOf = ([moment, momentX, deflection, deflectionX]) => ({
       moment: { value: moment, x: momentX },
       deflection: { value: deflection, x: deflectionX },
     });
+    /** @param {Float64Array} values */
     const movingOf = ([value, section, front]) => ({ value, section, front });
 
     // The five numbers of one load.
+    /** @param {import("./beams.js").LoadSpec} item */
     const loadValues = (item) => {
       const code = codeOf(LOADS, item.kind, "load kind");
       if (item.kind === "point") return [code, item.a, item.p, 0, 0];
       if (item.kind === "couple") return [code, item.a, item.m, 0, 0];
       return [code, item.a1, item.a2, item.w1, item.w2];
     };
+    /**
+     * @param {import("./beams.js").What} what
+     * @param {number} length
+     * @param {import("./beams.js").SupportName} supports
+     * @param {import("./beams.js").LoadSpec[]} loads
+     * @param {number[]} extra
+     */
     const loaded = (what, length, supports, loads, extra) =>
       call("loaded_beam_supports", what, [
         codeOf(SUPPORTS, supports, "supports"),
@@ -159,8 +201,23 @@ export async function load(source) {
         ...extra,
       ]);
 
+    /**
+     * @param {string} name
+     * @param {number[]} args
+     */
     const value = (name, args) => call(name, "value", args);
-    const train = (axles, spacings) => [axles.length, spacings.length, ...axles, ...spacings];
+    // Keep the existing iterable requirement of spreads; the public types stay ArrayLike.
+    /**
+     * @param {ArrayLike<number>} axles
+     * @param {ArrayLike<number>} spacings
+     */
+    const train = (axles, spacings) => [
+      axles.length,
+      spacings.length,
+      .../** @type {ArrayLike<number> & Iterable<number>} */ (axles),
+      .../** @type {ArrayLike<number> & Iterable<number>} */ (spacings),
+    ];
+    /** @param {import("./beams.js").SpanLoad[]} spans */
     const spanValues = (spans) => [
       spans.length,
       ...Array.from(spans, ({ length, w, p, a }) => [length, w, p, a]).flat(),
@@ -169,8 +226,14 @@ export async function load(source) {
     return {
       call,
       reactions: (kind, args) => reactionsOf(kindCall(kind, "reactions", args)),
-      at: (kind, args, x, e, i) => responseOf(kindCall(kind, "at", [...args, x, e, i])),
-      extremes: (kind, args, e, i) => extremesOf(kindCall(kind, "extremes", [...args, e, i])),
+      at: (kind, args, x, e, i) =>
+        responseOf(kindCall(kind, "at", [
+          .../** @type {ArrayLike<number> & Iterable<number>} */ (args), x, e, i,
+        ])),
+      extremes: (kind, args, e, i) =>
+        extremesOf(kindCall(kind, "extremes", [
+          .../** @type {ArrayLike<number> & Iterable<number>} */ (args), e, i,
+        ])),
       loadedReactions: (length, supports, loads) =>
         reactionsOf(loaded("reactions", length, supports, loads, [])),
       loadedAt: (length, supports, loads, x, e, i) =>
