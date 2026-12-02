@@ -3,20 +3,18 @@ package beams
 import "testing"
 
 func portReplays[T Float](t *testing.T) {
-	t.Helper()
 	for _, tc := range []struct {
-		name   string
-		build  func([]T) (Beam[T], error)
-		closed bool
+		name  string
+		build func([]T) (Beam[T], error)
 	}{
-		{"simple_point", func(c []T) (Beam[T], error) { return NewSimplePoint(c[0], c[1], c[2]) }, true},
-		{"simple_uniform", func(c []T) (Beam[T], error) { return NewSimpleUniform(c[0], c[1]) }, true},
-		{"propped_point", func(c []T) (Beam[T], error) { return NewProppedPoint(c[0], c[1], c[2]) }, false},
-		{"propped_uniform", func(c []T) (Beam[T], error) { return NewProppedUniform(c[0], c[1]) }, true},
-		{"propped_partial_uniform", func(c []T) (Beam[T], error) { return NewProppedPartialUniform(c[0], c[1], c[2], c[3]) }, false},
+		{"simple_point", func(c []T) (Beam[T], error) { return NewSimplePoint(c[0], c[1], c[2]) }},
+		{"simple_uniform", func(c []T) (Beam[T], error) { return NewSimpleUniform(c[0], c[1]) }},
+		{"propped_point", func(c []T) (Beam[T], error) { return NewProppedPoint(c[0], c[1], c[2]) }},
+		{"propped_uniform", func(c []T) (Beam[T], error) { return NewProppedUniform(c[0], c[1]) }},
+		{"propped_partial_uniform", func(c []T) (Beam[T], error) { return NewProppedPartialUniform(c[0], c[1], c[2], c[3]) }},
 	} {
 		for _, what := range []string{"new", "reactions", "at", "extremes", "search"} {
-			if (what == "extremes" && !tc.closed) || (what == "search" && tc.name != "simple_point" && tc.name != "simple_uniform") {
+			if (what == "extremes" && (tc.name == "propped_point" || tc.name == "propped_partial_uniform")) || (what == "search" && tc.name != "simple_point" && tc.name != "simple_uniform") {
 				continue
 			}
 			operation := what

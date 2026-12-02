@@ -2,8 +2,8 @@ package beams
 
 import "testing"
 
-// Given propped fixtures, when replayed, then both precisions match the oracle.
-func TestProppedPointProppedUniformProppedPartialUniformSimplePointSimpleUniformReplay(t *testing.T) {
+// Given generated fixtures, when replayed, then simple and propped beams match in both precisions.
+func TestProppedPointSimplePointReplay(t *testing.T) {
 	portReplays[float64](t)
 	portReplays[float32](t)
 }
