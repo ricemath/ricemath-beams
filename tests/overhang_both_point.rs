@@ -94,20 +94,23 @@ fn properties<T: Float>() {
     let n = T::from_f64;
     for (l, r) in [(2.0, 1.0), (0.0, 0.0), (0.0, 2.0), (4.0, 4.0)] {
         let length = l + 6.0 + r;
-        for a in [0.0, l, l + 2.0, l + 6.0, length] {
-            let beam = OverhangBothPoint::new(n(l), n(6.0), n(r), n(a), n(3.0)).unwrap();
-            let mirror = OverhangBothPoint::new(n(r), n(6.0), n(l), n(length - a), n(3.0)).unwrap();
+        for (a, p) in [0.0, l, l + 2.0, l + 6.0, length]
+            .into_iter()
+            .flat_map(|a| [-3.0, 0.0, 3.0].map(|p| (a, p)))
+        {
+            let beam = OverhangBothPoint::new(n(l), n(6.0), n(r), n(a), n(p)).unwrap();
+            let mirror = OverhangBothPoint::new(n(r), n(6.0), n(l), n(length - a), n(p)).unwrap();
             let re = beam.reactions().unwrap();
             check(
                 &[re.force_a + re.force_b, re.force_b * n(6.0)],
-                &[3.0, 3.0 * (a - l)],
+                &[p, p * (a - l)],
                 &[30.0, 300.0],
                 16.0,
             );
             for x in [l, l + 6.0] {
                 assert_eq!(beam.at(n(x), n(2.0), n(4.0)).unwrap().deflection, T::ZERO);
             }
-            for x in [0.0, 0.5, 3.0, 5.5, length] {
+            for x in [0.0, 0.5, 3.0, 5.5, length, a] {
                 let y = beam.at(n(x), n(2.0), n(4.0)).unwrap();
                 let z = mirror.at(n(length - x), n(2.0), n(4.0)).unwrap();
                 if n(x) != n(a) && n(x) != n(l) && n(x) != n(l + 6.0) {
