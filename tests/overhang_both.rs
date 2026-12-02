@@ -1,5 +1,4 @@
 //! Both-overhang oracle replay and limiting-case, mirror and equilibrium properties.
-#[expect(dead_code, reason = "shared fixture helpers cover other beam families")]
 mod common;
 use ricemath_beams::{Beam, Error, Float, SimpleUniform, overhang::OverhangBothUniform};
 
