@@ -29,7 +29,7 @@ func influenceReplays[T Float](t *testing.T) {
 				path = "../tests/data/influence_deflection_f32.tsv"
 			}
 		}
-		r := replayFile(t, path, tc.name, tc.f)
+		r := replayFile(t, path, tc.name, "value", tc.f)
 		if r.rows != tc.rows || r.errors != tc.errors {
 			t.Errorf("%s counts: %+v", tc.name, r)
 		}
