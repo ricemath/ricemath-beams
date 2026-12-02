@@ -1,58 +1,94 @@
 package beams
 
 import (
- "math"
- "testing"
+	"math"
+	"testing"
 )
 
-func endCoupleOf[T Float](c []T) (CantileverEndCouple[T], error) { return NewCantileverEndCouple(c[0], c[1]) }
+func endCoupleOf[T Float](c []T) (CantileverEndCouple[T], error) {
+	return NewCantileverEndCouple(c[0], c[1])
+}
 
 // Given generated fixtures, when replayed, then both precisions meet route O and equilibrium.
 func TestCantileverEndCoupleReplay(t *testing.T) {
- replayCounts(t, replayBeam(t, "cantilever_end_couple", endCoupleOf[float64]), [4][2]int{{6,6},{12,0},{141,9},{14,2}})
- replayCounts(t, replayBeam(t, "cantilever_end_couple", endCoupleOf[float32]), [4][2]int{{6,6},{12,0},{140,9},{14,2}})
+	replayCounts(t, replayBeam(t, "cantilever_end_couple", endCoupleOf[float64]), [4][2]int{{6, 6}, {12, 0}, {141, 9}, {14, 2}})
+	replayCounts(t, replayBeam(t, "cantilever_end_couple", endCoupleOf[float32]), [4][2]int{{6, 6}, {12, 0}, {140, 9}, {14, 2}})
 }
 
 func rowDerivative(t *testing.T, b Beam[float64], xs []float64) {
- t.Helper()
- root, err := b.At(0,3,0.5); root = must(t,root,err)
- tip, err := b.At(8,3,0.5); tip = must(t,tip,err)
- scale, h := math.Max(math.Abs(root.Shear),math.Abs(tip.Shear)), 8.0/1024
- for _, x := range xs {
-  lo, err := b.At(x-h,3,0.5); lo = must(t,lo,err)
-  hi, err := b.At(x+h,3,0.5); hi = must(t,hi,err)
-  mid, err := b.At(x,3,0.5); mid = must(t,mid,err)
-  if math.Abs((hi.Moment-lo.Moment)/(2*h)-mid.Shear)>1e-5*scale { t.Fatal("dM/dx",x) }
- }
+	t.Helper()
+	root, err := b.At(0, 3, 0.5)
+	root = must(t, root, err)
+	tip, err := b.At(8, 3, 0.5)
+	tip = must(t, tip, err)
+	scale, h := math.Max(math.Abs(root.Shear), math.Abs(tip.Shear)), 8.0/1024
+	for _, x := range xs {
+		lo, err := b.At(x-h, 3, 0.5)
+		lo = must(t, lo, err)
+		hi, err := b.At(x+h, 3, 0.5)
+		hi = must(t, hi, err)
+		mid, err := b.At(x, 3, 0.5)
+		mid = must(t, mid, err)
+		if math.Abs((hi.Moment-lo.Moment)/(2*h)-mid.Shear) > 1e-5*scale {
+			t.Fatal("dM/dx", x)
+		}
+	}
 }
 
 func rowScaling[T Float](t *testing.T, b, twice Beam[T], fixed bool) {
- t.Helper()
- r, err := b.Reactions(); if err != nil { t.Fatal(err) }
- s, err := twice.Reactions(); if err != nil { t.Fatal(err) }
- if s != (Reactions[T]{2*r.ForceA,2*r.ForceB,2*r.MomentA,2*r.MomentB}) { t.Fatal("reaction scaling") }
- for _, x := range []T{0,0.5,1,1.5,2,3,4,5.25,6,7,7.5,8} {
-  a, err := b.At(x,3,0.5); if err != nil { t.Fatal(err) }
-  c, err := twice.At(x,3,0.5); if err != nil { t.Fatal(err) }
-  if c != (Response[T]{2*a.Shear,2*a.Moment,2*a.Slope,2*a.Deflection}) { t.Fatal("response scaling",x) }
-  if (x==0 || fixed && x==8) && (a.Slope!=0 || a.Deflection!=0) { t.Fatal("fixed boundary",x,a) }
- }
+	t.Helper()
+	r, err := b.Reactions()
+	if err != nil {
+		t.Fatal(err)
+	}
+	s, err := twice.Reactions()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if s != (Reactions[T]{2 * r.ForceA, 2 * r.ForceB, 2 * r.MomentA, 2 * r.MomentB}) {
+		t.Fatal("reaction scaling")
+	}
+	for _, x := range []T{0, 0.5, 1, 1.5, 2, 3, 4, 5.25, 6, 7, 7.5, 8} {
+		a, err := b.At(x, 3, 0.5)
+		if err != nil {
+			t.Fatal(err)
+		}
+		c, err := twice.At(x, 3, 0.5)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if c != (Response[T]{2 * a.Shear, 2 * a.Moment, 2 * a.Slope, 2 * a.Deflection}) {
+			t.Fatal("response scaling", x)
+		}
+		if (x == 0 || fixed && x == 8) && (a.Slope != 0 || a.Deflection != 0) {
+			t.Fatal("fixed boundary", x, a)
+		}
+	}
 }
 
 // Given an end couple, when differentiated and doubled, then shear is zero and root is fixed.
 func TestCantileverEndCoupleProperties(t *testing.T) {
- b,_ := NewCantileverEndCouple(8.0,7); rowDerivative(t,b,[]float64{0.5,1.5,3,5.25,7.5})
- coupleProperties[float64](t); coupleProperties[float32](t)
+	b, _ := NewCantileverEndCouple(8.0, 7)
+	rowDerivative(t, b, []float64{0.5, 1.5, 3, 5.25, 7.5})
+	coupleProperties[float64](t)
+	coupleProperties[float32](t)
 }
 
 func coupleProperties[T Float](t *testing.T) {
- t.Helper()
- for _, m := range []T{0,2.75,-2.75} {
-  b,_ := NewCantileverEndCouple(T(8),m); c,_ := NewCantileverEndCouple(T(8),2*m)
-  rowScaling(t,b,c,false)
-  r,err := b.Reactions(); if err!=nil || r!=(Reactions[T]{MomentA:-m}) { t.Fatal(r,err) }
-  for _,x := range []T{0,0.5,1.5,3,5.25,7.5,8} {
-   a,err := b.At(x,3,0.5); if err!=nil || a.Shear!=0 || a.Moment != -m { t.Fatal(a,err) }
-  }
- }
+	t.Helper()
+	for _, m := range []T{0, 2.75, -2.75} {
+		b, _ := NewCantileverEndCouple(T(8), m)
+		c, _ := NewCantileverEndCouple(T(8), 2*m)
+		rowScaling(t, b, c, false)
+		r, err := b.Reactions()
+		if err != nil || r != (Reactions[T]{MomentA: -m}) {
+			t.Fatal(r, err)
+		}
+		for _, x := range []T{0, 0.5, 1.5, 3, 5.25, 7.5, 8} {
+			a, err := b.At(x, 3, 0.5)
+			if err != nil || a.Shear != 0 || a.Moment != -m {
+				t.Fatal(a, err)
+			}
+		}
+	}
 }
