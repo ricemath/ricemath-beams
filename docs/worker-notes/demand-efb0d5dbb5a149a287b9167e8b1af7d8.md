@@ -4,3 +4,5 @@ Verify generated data, run focused Rust tests, then run the project gate.
 Baseline inspection: both data files exist in this head; retained findings concern generator typing and function count. Focused tests run before edits.
 Focused Rust baseline passes all five tests. Consolidated generator helpers and reused formulas.continuous_at_scale; fixed rounded spans to retain four-element tuple types.
 Generator now has seven function definitions. Initial oracle replay cannot start: configured oracle interpreter lacks sympy. Checking available local dependencies; no network access.
+Strict Ruff and refurb now pass. Found a local oracle environment with dependencies; gate passes its lint-standard stage after fixing strict Ruff findings.
+Correction: listed temporary oracle environments have no usable interpreter here; dependency replay remains blocked. Ruff passes; final refurb suggestion changes temporary argument lists to tuples.
