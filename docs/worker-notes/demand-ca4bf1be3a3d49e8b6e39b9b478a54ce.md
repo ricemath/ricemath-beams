@@ -7,3 +7,5 @@ Added failing fixture and property tests for the six types; implementing ratio-b
 Confirmed tests fail on missing constructors before adding implementation. All six implementations are now written; focused race tests are running.
 First race run passed the numeric oracle checks; corrected expected error counts for the separate both-overhang data files. Added all both-overhang symmetry and limiting-case properties.
 Focused race tests now pass. Split the both-overhang point projection and shear logic into helpers to keep each function below the complexity limit; full gate is running.
+Reviewed the helper split and fixed a missing local support-end variable; reran the focused race tests. All requested property ports fit within the 800-line cap.
+Focused race tests passed again after the helper refactor. Rust workspace tests and fixture checks have passed in the gate; remaining gate checks continue.
