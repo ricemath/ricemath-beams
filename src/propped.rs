@@ -224,3 +224,96 @@ impl<T: Float> ClosedFormExtremes<T> for ProppedUniform<T> {
         .checked()
     }
 }
+
+/// A propped cantilever with downward-positive uniform load on `[a1, a2]`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct ProppedPartialUniform<T> {
+    span: T,
+    a1: T,
+    a2: T,
+    w: T,
+}
+impl<T: Float> ProppedPartialUniform<T> {
+    /// Creates a partial uniform load on a propped cantilever.
+    ///
+    /// # Usage
+    /// Finite lengths satisfy `span > 0` and `0 <= a1 < a2 <= span`.
+    /// Finite `w` is force per unit length, positive downward; zero and negative loads are valid.
+    /// Use consistent units for lengths, loads and stiffness.
+    ///
+    /// # Errors
+    /// [`Error::InvalidInput`] names `span`, `a1`, `a2`, or `w`, checked in that order.
+    /// A zero or reversed load interval names `a2`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, propped::ProppedPartialUniform};
+    /// let b = ProppedPartialUniform::new(8.0_f64, 2.0, 6.0, 3.0).unwrap();
+    /// assert_eq!(b.at(8.0, 1.0, 1.0).unwrap().deflection, 0.0);
+    /// ```
+    ///
+    /// # See also
+    /// [`ProppedUniform::new`] for a full load; [`crate::search_extremes`] for extremes.
+    pub fn new(span: T, a1: T, a2: T, w: T) -> Result<Self, Error> {
+        check_positive("span", span)?;
+        check_position("a1", a1, span)?;
+        check_position("a2", a2, span)?;
+        if a2 <= a1 {
+            return Err(Error::InvalidInput { name: "a2", reason: "must be greater than a1" });
+        }
+        check_finite("w", w)?;
+        Ok(Self { span, a1, a2, w })
+    }
+
+    // The point Green kernels are cubic in load position on each side of x.
+    // Their exact integral mean is (K(lo) + 4 K(mid) + K(hi))/6.
+    // Split at x; the shear kernel uses the side of the whole interval at its endpoints.
+    // Checked form: tools/oracle/gen_propped_partial_uniform.py, form.
+    fn shapes(&self, x: T) -> [T; 4] {
+        let mut y = [T::ZERO; 4];
+        let cut = if x < self.a1 { self.a1 } else if x > self.a2 { self.a2 } else { x };
+        for (lo, hi, before) in [(self.a1, cut, false), (cut, self.a2, true)] {
+            if hi == lo { continue; }
+            let weight = ((hi - lo) / (self.a2 - self.a1)) / T::from_f64(6.0);
+            let mid = lo + (hi - lo) / T::from_f64(2.0);
+            let kernels = [lo, mid, hi].map(|a| self.kernel(a, x, before));
+            for j in 0..4 {
+                y[j] = y[j] + weight * (kernels[0][j] + T::from_f64(4.0) * kernels[1][j] + kernels[2][j]);
+            }
+        }
+        y
+    }
+
+    fn kernel(&self, a: T, x: T, before: bool) -> [T; 4] {
+        let l = self.span;
+        let (al, be, xi, xr) = (a / l, (l - a) / l, x / l, (l - x) / l);
+        let (two, three, four, twelve) = (T::from_f64(2.0), T::from_f64(3.0), T::from_f64(4.0), T::from_f64(12.0));
+        if before {
+            let dl = (a - x) / l;
+            let c = two + al * (T::ONE + be);
+            [be * c / two, -be * (al * (T::ONE + be) - c * xi) / two,
+             -be * xi * (two * al * (T::ONE + be) - c * xi) / four,
+             -be * xi * xi * (three * (T::ONE + be) * dl + be * (three + be) * xi) / twelve]
+        } else {
+            let dr = (x - a) / l;
+            let aa = al * al;
+            [-aa * (two + be) / two, aa * (two + be) * xr / two,
+             aa * (be - (two + be) * xr * xr) / four,
+             -aa * xr * ((two + be) * dr * (be + xr) + al * be * (three + be)) / twelve]
+        }
+    }
+}
+impl<T: Float> Beam<T> for ProppedPartialUniform<T> {
+    fn length(&self) -> T { self.span }
+    fn reactions(&self) -> Result<Reactions<T>, Error> {
+        let f = self.w * (self.a2 - self.a1);
+        let left = self.shapes(T::ZERO);
+        Reactions { force_a: f * left[0], force_b: -f * self.shapes(self.span)[0],
+            moment_a: (f * self.span) * left[1], moment_b: T::ZERO }.checked()
+    }
+    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+        check_at(x, self.span, e, i)?;
+        let [v, m, t, d] = self.shapes(x);
+        Factors::from_force(self.w * (self.a2 - self.a1), self.span, e, i).response(v, m, t, d)
+    }
+}
