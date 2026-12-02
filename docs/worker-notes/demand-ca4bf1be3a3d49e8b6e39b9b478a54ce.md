@@ -9,3 +9,5 @@ First race run passed the numeric oracle checks; corrected expected error counts
 Focused race tests now pass. Split the both-overhang point projection and shear logic into helpers to keep each function below the complexity limit; full gate is running.
 Reviewed the helper split and fixed a missing local support-end variable; reran the focused race tests. All requested property ports fit within the 800-line cap.
 Focused race tests passed again after the helper refactor. Rust workspace tests and fixture checks have passed in the gate; remaining gate checks continue.
+Go lint found one assignOp suggestion in the unloaded-end extension; applied += while retaining the explicit product rounding. No baseline or lint exceptions changed.
+Gate passed Rust, C and WebAssembly checks, then detected formatting after the last edit. Reformatted and restarted the gate with a writable temporary lint cache.
