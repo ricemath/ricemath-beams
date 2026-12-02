@@ -48,7 +48,15 @@ macro_rules! thread_helpers {
         }
 
         fn evaluate(row: &Row) -> (i32, Vec<u64>, RmBeamsErrorDetail) {
-            let mut detail = fault_of(&ricemath_beams::Error::LengthMismatch { name: "old", expected: 9, found: 8 }, &["old"]).detail();
+            let mut detail = fault_of(
+                &ricemath_beams::Error::LengthMismatch {
+                    name: "old",
+                    expected: 9,
+                    found: 8,
+                },
+                &["old"],
+            )
+            .detail();
             let (c, call) = (&row.ctor, &row.call);
             let mut response = RmBeamsResponse::default();
             let (status, bits) = if row.kind == 2 {
@@ -204,19 +212,19 @@ fn error_code_moves_between_threads() {
         assert_eq!(
             // SAFETY: null output is rejected before access.
             unsafe {
-                rm_beams_influence_reaction_a(
-                    4.0,
-                    1.0,
-                    core::ptr::null_mut(),
-                    &raw mut own,
-                )
+                rm_beams_influence_reaction_a(4.0, 1.0, core::ptr::null_mut(), &raw mut own)
             },
             772
         );
         assert_eq!(own.code, 772);
-        let expected = fault_of(&ricemath_beams::Error::InvalidInput {
-            name: "x", reason: "must be finite and inside the beam",
-        }, &["beam", "x", "e", "i", "out"]).detail();
+        let expected = fault_of(
+            &ricemath_beams::Error::InvalidInput {
+                name: "x",
+                reason: "must be finite and inside the beam",
+            },
+            &["beam", "x", "e", "i", "out"],
+        )
+        .detail();
         assert_eq!(detail, expected);
         assert_eq!(saved, detail);
         assert_eq!((own.set, own.expected, own.found, own.index), (0, 0, 0, 0));

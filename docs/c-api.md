@@ -28,7 +28,7 @@ LD_LIBRARY_PATH=target/release ./a.out
 
 A function of f64 is named `rm_beams_<function>`. The same function in f32 has the ending `_f32`
 (`rm_beams_at_f32`). Every evaluation function returns a code (`int32_t`), takes the inputs, and has the
-output pointer `out` as its last argument.
+output pointer `out` followed by the optional error pointer `detail` as its last argument.
 
 ## Beam kinds
 
@@ -108,7 +108,7 @@ Decode with `rm_beams_error_kind(code)` (`code & 255`) and `rm_beams_error_kind_
 For an error, `(code >> 8) - 1` gives its argument position, or -1 when no argument applies.
 `rm_beams_status_name` continues to take a kind. Both name functions return `unknown` for an unknown kind.
 
-The same argument positions apply to `_f32`. Each list below includes `out` and starts at position 0:
+The same argument positions apply to `_f32`. Each list below includes `out` and starts at position 0; `detail` follows `out`:
 
 | Functions (prefix `rm_beams_`) | Arguments in position order |
 |---|---|
@@ -128,13 +128,48 @@ refers to a part of `*beam` and gives position 0: `kind`, `args`, `span`, `w`, `
 `m`, `ma`, `mb`, `overhang`, `length`, `supports`, `loads`, and `couples` when no `couples` argument exists.
 This includes a null `beam->loads`. In other functions an unmatched name has no argument position.
 The code does not carry which field of `*beam`, a `loads` item or a `spans` item is wrong, the
-`expected` and `found` counts, or the reason text.
+`expected` and `found` counts, or the reason text. The detail struct carries the core field name,
+the counts when applicable, and the reason; it does not identify an array element.
+
+## Error details
+
+All 30 computing functions take `rm_beams_error_detail *detail` after `out`, shared by f64 and f32.
+A null `detail` is allowed and never changes the return code. A nonnull struct is written for every
+outcome and is all zero on success. Its size is 208 bytes:
+
+| Type | Field | Offset (bytes) |
+|---|---|---|
+| `int32_t` | `code` | 0 |
+| `uint32_t` | `set` | 4 |
+| `uint64_t` | `expected` | 8 |
+| `uint64_t` | `found` | 16 |
+| `uint64_t` | `index` | 24 |
+| `double` | `expected_value` | 32 |
+| `double` | `found_value` | 40 |
+| `char[32]` | `field` | 48 |
+| `char[128]` | `reason` | 80 |
+
+`code` equals the returned code. `set` selects valid numeric fields: `RM_BEAMS_DETAIL_EXPECTED` (1),
+`RM_BEAMS_DETAIL_FOUND` (2), `RM_BEAMS_DETAIL_INDEX` (4), `RM_BEAMS_DETAIL_EXPECTED_VALUE` (8), and
+`RM_BEAMS_DETAIL_FOUND_VALUE` (16). `LengthMismatch` sets only `expected` and `found` (`set` is 3),
+including a valid count of zero. No other error has a number; unused numeric fields are zero.
+
+The code identifies the C argument, for example `beam`; `field` preserves the core name, for example
+`span`, `kind`, `loads` or `supports`. `field` and `reason` are zero-terminated UTF-8, cut at complete
+characters to at most 31 and 127 bytes. Null pointers use `the pointer is null`; panic uses an empty
+field and `the library had an internal error`. A length mismatch has an empty reason.
+
+Use one aligned, writable struct per call in progress. It must not overlap any other argument,
+including input arrays or `out`; overlap is not checked. Computation finishes before `out` is written
+(on success only), then detail is written. The library stores no error state. The caller may retain,
+copy or pass detail to another thread after the call returns.
 
 ## Rules
 
 - **Output rule.** With status 0 the function writes `*out` (`rm_beams_continuous_span_ends` writes n
-  items, n at most 16). With another status it writes nothing. An output must not overlap an input.
-- **Null rule.** A null array with count 0 is empty. Any other null pointer gives kind 4 with its
+  items, n at most 16). With another status it does not write `out`. Detail is written in either case.
+  An output must not overlap an input.
+- **Null rule.** A null array with count 0 is empty. Any other null pointer except `detail` gives kind 4 with its
   argument position. The order of null checks is unchanged: `beam`, then `out`, then input arrays;
   functions without `beam` check `out` before input arrays.
 - **Panic rule.** A panic does not cross the C boundary. The call catches it and returns code 5.

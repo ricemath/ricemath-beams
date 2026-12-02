@@ -49,13 +49,34 @@ fn extreme_fields<T>(v: Extremes<T>) -> [T; 4] {
 }
 
 fn dirty_detail() -> RmBeamsErrorDetail {
-    RmBeamsErrorDetail { code: -1, set: 31, expected: 99, found: 98, index: 97,
-        expected_value: 96.0, found_value: 95.0, field: [1; 32], reason: [1; 128] }
+    RmBeamsErrorDetail {
+        code: -1,
+        set: 31,
+        expected: 99,
+        found: 98,
+        index: 97,
+        expected_value: 96.0,
+        found_value: 95.0,
+        field: [1; 32],
+        reason: [1; 128],
+    }
 }
 fn check_detail(error: Option<&Error>, arguments: &[&str], detail: &RmBeamsErrorDetail) {
-    let zero = RmBeamsErrorDetail { code: 0, set: 0, expected: 0, found: 0, index: 0,
-        expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] };
-    assert_eq!(*detail, error.map_or(zero, |e| fault_of(e, arguments).detail()));
+    let zero = RmBeamsErrorDetail {
+        code: 0,
+        set: 0,
+        expected: 0,
+        found: 0,
+        index: 0,
+        expected_value: 0.0,
+        found_value: 0.0,
+        field: [0; 32],
+        reason: [0; 128],
+    };
+    assert_eq!(
+        *detail,
+        error.map_or(zero, |e| fault_of(e, arguments).detail())
+    );
 }
 fn detail_pointer(d: &mut RmBeamsErrorDetail, enabled: bool) -> *mut RmBeamsErrorDetail {
     if enabled { d } else { core::ptr::null_mut() }
