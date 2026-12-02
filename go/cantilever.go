@@ -1,7 +1,7 @@
 package beams
 
 // CantileverPoint is a cantilever fixed at x = 0 with a downward point force P at A.
-// For x < A, V=P and M=-P*(A-x); otherwise V=M=0. EI*y”=M with y(0)=y'(0)=0.
+// For x < A, V=P and M=-P*(A-x); otherwise V=M=0. EI*d2y/dx2=M with y(0)=dy/dx(0)=0.
 // Use consistent force and length units. Construct with NewCantileverPoint for input checks.
 type CantileverPoint[T Float] struct{ length, a, p T }
 
@@ -65,7 +65,7 @@ func (b CantileverPoint[T]) Extremes(e, i T) (Extremes[T], error) {
 
 // CantileverUniform is a cantilever fixed at x = 0 with a downward uniform load W on its
 // full length.
-// V=W*(L-x), M=-W*(L-x)^2/2, and EI*y”=M with y(0)=y'(0)=0.
+// V=W*(L-x), M=-W*(L-x)^2/2, and EI*d2y/dx2=M with y(0)=dy/dx(0)=0.
 // W has force/length units. Construct with NewCantileverUniform for input checks.
 type CantileverUniform[T Float] struct{ length, w T }
 
