@@ -2,7 +2,6 @@
 
 import argparse
 import importlib.util
-import math
 import platform
 import sys
 from pathlib import Path
@@ -54,38 +53,28 @@ def reference(v: list[float], index: int) -> tuple:
 def generate(kind: str, date: str) -> None:
     """Write reference rows, errors and a measured power-of-two tolerance factor."""
     scalar = np.float32 if kind == "f32" else np.float64
-    eps = float(np.finfo(scalar).eps)
     configs = [
         [span, x * span, a * span, *FM.STIFF[j]]
         for j, span in enumerate(FM.SPANS)
         for x, a in [(0, 0.5), (1, 0.5), (0.5, 0), (0.5, 1),
                      (0.5, 0.5), (1e-9, 0.7), (0.3, 1 - 1e-9)][j:j+3]
     ]
+    configs[-1][2] = (1 - 1e-9) * configs[-1][0]
     configs += [[1e10, 3e9, 7e9, 1e15, 1e15]]
-    rows = []
+    writer = GEN.Writer(kind)
     for name, index in [("influence_deflection", 3), ("influence_slope", 2)]:
-        values, worst = [], 0.0
         for raw in configs:
             v = [float(scalar(n)) for n in raw]
             o, scale = reference(v, index)
             y = evaluate(list(map(scalar, v)), FM.NP(scalar), index)
-            error = abs(mp.mpf(float(y)) - o)
-            assert math.isfinite(float(y))
-            assert scale != 0 or error == 0
-            worst = max(worst, float(error / scale) / eps if scale else 0)
-            values.append((v, repr(float(o)), repr(float(scale))))
-        k = max(16, 2 ** math.ceil(math.log2(max(1, 4 * worst))))
+            assert writer.value(name, "value", v, [], [o], [scale], [y])
         for j, field in enumerate(["span", "section", "load_x", "e", "i"]):
             v = [4.0, 2.0, 2.0, 1.0, 1.0]
             v[j] = float("nan")
-            values.append((v, f"err:InvalidInput:{field}", "-"))
+            writer.error(name, "value", v, [], f"InvalidInput:{field}")
         huge = 1e30 if kind == "f32" else 1e200
-        values.append(([huge, huge / 2, huge / 2, 1.0, 1.0], "err:NoValue", "-"))
-        for case, (v, o, scale) in enumerate(values, 1):
-            args = ",".join(map(repr, v)) + ";-"
-            rows.append(
-                f"{name}\tvalue\t{case}\t{args}\t{o}\t{scale}\t{k if scale != '-' else '-'}"
-            )
+        writer.error(name, "value", [huge, huge / 2, huge / 2, 1.0, 1.0], [], "NoValue")
+    rows, _ = writer.finish()
     header = [
         f"gen_influence_deflection.py version 1; date {date}; mpmath precision 80 digits",
         (
@@ -102,7 +91,7 @@ def generate(kind: str, date: str) -> None:
     path.write_text(
         "".join(f"# {line}\n" for line in header)
         + "function\twhat\tcase\targs\to\tscale\tk\n"
-        + "\n".join(rows)
+        + "\n".join("\t".join(row) for row in rows)
         + "\n"
     )
 
