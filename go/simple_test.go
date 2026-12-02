@@ -98,25 +98,20 @@ func TestSimplePointUniformProperties(t *testing.T) {
 		simpleNear(t, r.ForceB*8, []float64{21, 80}[j], 1e-13)
 		for _, x := range []float64{0.5, 1, 2.5, 3.5, 4, 5.25, 7.5} {
 			h := 8.0 / 1024
-			a, err := b.At(x-h, 3, 0.5)
-			a = must(t, a, err)
-			z, err := b.At(x+h, 3, 0.5)
-			z = must(t, z, err)
-			m, err := b.At(x, 3, 0.5)
-			m = must(t, m, err)
+			a := sampleBeam(t, b, x-h, 3, 0.5)
+			z := sampleBeam(t, b, x+h, 3, 0.5)
+			m := sampleBeam(t, b, x, 3, 0.5)
 			scale := []float64{21, 80}[j]
 			simpleNear(t, (z.Moment-a.Moment)/(2*h), m.Shear, 1e-10*scale)
 			simpleNear(t, (z.Slope-a.Slope)/(2*h), m.Moment/1.5, 1e-5*scale/1.5)
 			simpleNear(t, (z.Deflection-a.Deflection)/(2*h), m.Slope, 1e-5*scale*8/1.5)
 			other := []Beam[float64]{mirror, u}[j]
-			reflected, err := other.At(8-x, 3, 0.5)
-			reflected = must(t, reflected, err)
+			reflected := sampleBeam(t, other, 8-x, 3, 0.5)
 			for k, v := range []float64{m.Shear, m.Moment, m.Slope, m.Deflection} {
 				w := []float64{-reflected.Shear, reflected.Moment, -reflected.Slope, reflected.Deflection}[k]
 				simpleNear(t, v, w, 1e-12)
 			}
-			doubled, err := []Beam[float64]{p2, u2}[j].At(x, 3, 0.5)
-			doubled = must(t, doubled, err)
+			doubled := sampleBeam(t, []Beam[float64]{p2, u2}[j], x, 3, 0.5)
 			if doubled != (Response[float64]{2 * m.Shear, 2 * m.Moment, 2 * m.Slope, 2 * m.Deflection}) {
 				t.Fatal(m, doubled)
 			}
@@ -129,10 +124,8 @@ func TestSimplePointUniformReciprocityAndExtremes(t *testing.T) {
 	for _, ab := range [][2]float64{{1, 7.5}, {3, 4}, {0.25, 11.5}, {6, 2}, {5, 5}} {
 		a, _ := NewSimplePoint(12.0, ab[0], 1)
 		b, _ := NewSimplePoint(12.0, ab[1], 1)
-		x, err := a.At(ab[1], 29000, 428)
-		x = must(t, x, err)
-		y, err := b.At(ab[0], 29000, 428)
-		y = must(t, y, err)
+		x := sampleBeam(t, a, ab[1], 29000, 428)
+		y := sampleBeam(t, b, ab[0], 29000, 428)
 		simpleNear(t, x.Deflection, y.Deflection, 64*0x1p-52*math.Abs(x.Deflection))
 	}
 	u, _ := NewSimpleUniform(10.0, 4)
@@ -147,18 +140,21 @@ func TestSimplePointUniformReciprocityAndExtremes(t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		m, err := b.At(ext.Moment.X, 2e5, 31)
-		m = must(t, m, err)
-		d, err := b.At(ext.Deflection.X, 2e5, 31)
-		d = must(t, d, err)
+		m := sampleBeam(t, b, ext.Moment.X, 2e5, 31)
+		d := sampleBeam(t, b, ext.Deflection.X, 2e5, 31)
 		simpleNear(t, m.Moment, ext.Moment.Value, 1e-13*math.Abs(ext.Moment.Value))
 		simpleNear(t, d.Deflection, ext.Deflection.Value, 1e-13*math.Abs(ext.Deflection.Value))
 		for j := 0; j <= 1000; j++ {
-			r, err := b.At(b.Length()*float64(j)/1000, 2e5, 31)
-			r = must(t, r, err)
+			r := sampleBeam(t, b, b.Length()*float64(j)/1000, 2e5, 31)
 			if math.Abs(r.Moment) > math.Abs(ext.Moment.Value)*(1+1e-13) || math.Abs(r.Deflection) > math.Abs(ext.Deflection.Value)*(1+1e-13) {
 				t.Fatal(j, r, ext)
 			}
 		}
 	}
+}
+
+func sampleBeam(t *testing.T, b Beam[float64], x, e, i float64) Response[float64] {
+	t.Helper()
+	r, err := b.At(x, e, i)
+	return must(t, r, err)
 }

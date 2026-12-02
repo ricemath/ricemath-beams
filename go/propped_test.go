@@ -163,10 +163,8 @@ func TestProppedPointUniformProperties(t *testing.T) {
 		if math.Abs(r.ForceA+r.ForceB-force) > 1e-13 || math.Abs(r.MomentA+float64(r.ForceA*8)-loadMoment) > 1e-12 {
 			t.Fatal(r)
 		}
-		left, err := b.At(0, 1, 1)
-		left = must(t, left, err)
-		right, err := b.At(8, 1, 1)
-		right = must(t, right, err)
+		left := sampleBeam(t, b, 0, 1, 1)
+		right := sampleBeam(t, b, 8, 1, 1)
 		if left.Slope != 0 || left.Deflection != 0 || right.Moment != 0 || right.Deflection != 0 {
 			t.Fatal(left, right)
 		}
@@ -177,17 +175,13 @@ func TestProppedPointUniformProperties(t *testing.T) {
 		}
 		for _, x := range []float64{1, 2, 4, 5.5, 7} {
 			h := 8.0 / 1024
-			lo, err := b.At(x-h, 1, 1)
-			lo = must(t, lo, err)
-			hi, err := b.At(x+h, 1, 1)
-			hi = must(t, hi, err)
-			mid, err := b.At(x, 1, 1)
-			mid = must(t, mid, err)
+			lo := sampleBeam(t, b, x-h, 1, 1)
+			hi := sampleBeam(t, b, x+h, 1, 1)
+			mid := sampleBeam(t, b, x, 1, 1)
 			if math.Abs((hi.Moment-lo.Moment)/(2*h)-mid.Shear) > 1e-5*16 {
 				t.Fatal(x, mid)
 			}
-			two, err := doubled.At(x, 1, 1)
-			two = must(t, two, err)
+			two := sampleBeam(t, doubled, x, 1, 1)
 			if two != (Response[float64]{2 * mid.Shear, 2 * mid.Moment, 2 * mid.Slope, 2 * mid.Deflection}) {
 				t.Fatal(two, mid)
 			}
