@@ -18,7 +18,7 @@ import sys
 from pathlib import Path
 
 import mpmath
-import numpy
+import numpy as np
 import sympy
 from mpmath import mpf
 
@@ -38,7 +38,7 @@ fm = load("formulas")
 
 DPS = 80
 EPS = {"f64": 2.0**-52, "f32": 2.0**-23}
-NPT = {"f64": numpy.float64, "f32": numpy.float32}
+NPT = {"f64": np.float64, "f32": np.float32}
 K_MIN = 16
 FRAC = [0.0, 0.25, 0.5, 1.0 / 3.0, 0.8, 1.0]
 
@@ -77,7 +77,7 @@ def zeros(f, lo, hi, n):
 
 def candidates(spans, k, e, i):
     """The positions (mpf) of span k to try, for the moment and for the deflection."""
-    L, w, p, a = (mpf(c) for c in spans[k])
+    L, _w, _p, a = (mpf(c) for c in spans[k])
 
     def f(q):
         return lambda x: at_o(spans, k, x, e, i)[q]
@@ -169,7 +169,7 @@ def numpy_search(spans, e, i, kind):
     for k, s in enumerate(spans):
 
         def at(x, k=k):
-            return fm.continuous_at_value(fm.NP(t), pre + [t(k), x, t(e), t(i)])
+            return fm.continuous_at_value(fm.NP(t), [*pre, t(k), x, t(e), t(i)])
 
         out.append(fm.search_extremes(t, at, t(s[0]), []))
     return out
@@ -191,7 +191,7 @@ def build(kind, cases):
             continue
         ys = numpy_search(spans, e, i, kind)
         o, sc, worst = [], [], 0.0
-        for s, r, y in zip(spans, ref, ys):
+        for s, r, y in zip(spans, ref, ys, strict=False):
             (_, mxx, mv, ms), (_, dxx, dv, ds) = r
             xs = 16 * mpf(s[0])
             for ov, yv, scale in ((mv, y[0], ms), (mxx, y[1], xs), (dv, y[2], ds), (dxx, y[3], xs)):
@@ -214,28 +214,27 @@ def errors():
     bad = [
         ([], 1.0, 1.0, "InvalidInput:spans"),
         ([(0.0, 1.0, 0.0, 0.0)], 1.0, 1.0, "InvalidInput:spans"),
-        (ok + [(4.0, math.nan, 0.0, 0.0)], 1.0, 1.0, "InvalidInput:spans"),
-        (ok + [(4.0, 1.0, 2.0, 5.0)], 1.0, 1.0, "InvalidInput:spans"),
+        ([*ok, (4.0, math.nan, 0.0, 0.0)], 1.0, 1.0, "InvalidInput:spans"),
+        ([*ok, (4.0, 1.0, 2.0, 5.0)], 1.0, 1.0, "InvalidInput:spans"),
         (ok * 2, 0.0, 1.0, "InvalidInput:e"),
         (ok * 2, 1.0, math.nan, "InvalidInput:i"),
     ]
     return [("error", row_args(s, e, i), "err:" + tag, "-", "-") for s, e, i, tag in bad]
 
 
-def main():
+def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
     ap.add_argument("--out", default="tests/data")
     args = ap.parse_args()
     mpmath.mp.dps = DPS
     Path(args.out).mkdir(parents=True, exist_ok=True)
-    versions = "python %s; mpmath %s; sympy %s; numpy %s; date %s" % (
-        sys.version.split()[0], mpmath.__version__, sympy.__version__, numpy.__version__, args.date)
+    versions = f"python {sys.version.split()[0]}; mpmath {mpmath.__version__}; sympy {sympy.__version__}; numpy {np.__version__}; date {args.date}"
     for kind, name in (("f64", "continuous_extremes.tsv"), ("f32", "continuous_extremes_f32.tsv")):
         rows, dropped = build(kind, make_cases(random.Random(20261201)))
         rows += errors()
         with open(Path(args.out) / name, "w", encoding="utf-8", newline="\n") as fh:
-            fh.write("# generator: tools/oracle/gen_continuous_extremes.py 1.0; %s\n" % versions)
+            fh.write(f"# generator: tools/oracle/gen_continuous_extremes.py 1.0; {versions}\n")
             fh.write("# file: %s reference values; %d rows; route O: formulas.continuous_at_value in mpmath at "
                      "%d digits at the span ends, the force position and the zeros of shear and slope; route S: "
                      "exact.solve of the whole beam agrees within 1e-40 of the scale\n" % (kind, len(rows), DPS))
@@ -247,8 +246,7 @@ def main():
                      "(formulas.search_extremes), at least %d\n" % (kind, K_MIN))
             fh.write("# rows left out (a tie, a zero value, or the numpy search does not reach it): %d\n" % dropped)
             fh.write("function\twhat\tcase\targs\to\tscale\tk\n")
-            for n, (lt, a, o, sc, k) in enumerate(rows, 1):
-                fh.write("continuous_extremes\t%s\t%d\t%s\t%s\t%s\t%s\n" % (lt, n, a, o, sc, k))
+            fh.writelines("continuous_extremes\t%s\t%d\t%s\t%s\t%s\t%s\n" % (lt, n, a, o, sc, k) for n, (lt, a, o, sc, k) in enumerate(rows, 1))
 
 
 main()
