@@ -110,7 +110,10 @@ pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
         Error::NoValue { reason } => fault.reason = reason,
         _ => {}
     }
-    let name = (!fault.field.is_empty()).then_some(fault.field);
+    let name = match e {
+        Error::InvalidInput { name, .. } | Error::LengthMismatch { name, .. } => Some(*name),
+        _ => None,
+    };
     fault.code = error_code(fault.code, name, inputs);
     fault
 }
@@ -716,6 +719,15 @@ mod tests {
         expected: 2, found: 0, }; detail_is( &fault_of(&e, &inputs).detail(), 1026, "spacings", "", Some((2, 0)), ); let e = Error::NoValue {
         reason: "a result is not finite in the type", }; detail_is( &fault_of(&e, &inputs).detail(), 3, "", "a result is not finite in the type", None, );
     } }
+    scenarios! {
+        // Given long UTF-8 text, when converted, then truncation retains complete characters and zero tails.
+        detail_utf8 { let field = "abcdefghijklmnopqrstuvwxyzabcdéé";
+        let reason = "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé";
+        let fault = Fault { code: 1, field, reason, expected: None, found: None };
+        let d = fault.detail(); detail_is(&d, 1, "abcdefghijklmnopqrstuvwxyzabcd", reason.get(..126).unwrap(), None);
+        same(&[RM_BEAMS_DETAIL_EXPECTED, RM_BEAMS_DETAIL_FOUND, RM_BEAMS_DETAIL_INDEX,
+        RM_BEAMS_DETAIL_EXPECTED_VALUE, RM_BEAMS_DETAIL_FOUND_VALUE], &[1, 2, 4, 8, 16]); }
+    }
     macro_rules! check {
         ($t:ty, $r:ident, $at:ident, $ext:ident; $($kind:literal => $b:expr, $ex:expr);* $(;)?) => {{
             $(let b = $b.unwrap();
