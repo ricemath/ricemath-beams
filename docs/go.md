@@ -1,7 +1,6 @@
 # Pure Go package beams
 
-The module `go/` ports every public function of the Rust crate to pure Go. It uses the standard library
-only and has no C or Rust build step. It is not published.
+The unpublished module `go/` ports every public Rust function using only the Go standard library.
 
 ## Status
 
@@ -33,13 +32,7 @@ require github.com/ricemath/ricemath-beams-rust/go v0.0.0
 replace github.com/ricemath/ricemath-beams-rust/go => ../ricemath-beams-rust/go
 ```
 
-Import the package with:
-
-```go
-import beams "github.com/ricemath/ricemath-beams-rust/go"
-```
-
-The Go module itself has no `require` and no `go.sum`. It needs no third-party Go module.
+Import as `beams "github.com/ricemath/ricemath-beams-rust/go"`. This module has no `require` or `go.sum`.
 
 ## API
 
@@ -129,14 +122,10 @@ reactions upward, moment sagging and deflection upward are positive; slope is po
 
 ## Errors
 
-A successful call returns a nil error. Use `errors.Is` for the category and `errors.As` to read fields,
-even if an error has been wrapped with `%w`. The three sentinels and concrete pointer types are:
-
-| Sentinel | Concrete type | Fields |
-|---|---|---|
-| `ErrInvalidInput` | `*InvalidInputError` | `Name`, `Reason` |
-| `ErrLengthMismatch` | `*LengthMismatchError` | `Name`, `Expected`, `Found` |
-| `ErrNoValue` | `*NoValueError` | `Reason` |
+A successful call returns nil. Use `errors.Is` with the three sentinels in the API table for categories,
+and `errors.As` with their concrete pointer types for fields, even through `%w` wrapping.
+`InvalidInputError` has `Name`, `Reason`; `LengthMismatchError` has `Name`, `Expected`, `Found`;
+`NoValueError` has `Reason`.
 
 The concrete `Error()` texts match Rust `Display` (braces below denote substituted fields):
 
