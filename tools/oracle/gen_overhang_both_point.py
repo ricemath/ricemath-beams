@@ -49,9 +49,13 @@ def form(v: list[Any], what: str) -> tuple[Any, ...]:
         shear = -alpha
     flip = a < left
     z = end - x if flip else x - left
+    if x == left:
+        z = span if flip else p * 0
+    elif x == end:
+        z = p * 0 if flip else span
     if left <= a <= end:
         u = min(span, max(p * 0, z))
-        _, m, t, d = fm.simple_point_at(None, [span, a - left, p, u, e, i])
+        _, m, t, d = fm.simple_point_at(None, [span, span if a == end else a - left, p, u, e, i])
     else:
         c = left - a if flip else (right if a == total else a - end)
         u = min(span + c, max(p * 0, z))
@@ -101,6 +105,7 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
             y = form([dtype(t) for t in v], what)
             error = max( ( float(abs(mp.mpf(float(t)) - ov) / sc) / np.finfo(dtype).eps
                     for t, ov, sc in zip(y, o, scale, strict=True) if sc ), default=0 )
+            print(j, what, o, scale, y, error) if not math.isfinite(error) else None
             k = 2 ** math.ceil(math.log2(max(16, 4 * error)))
             fields = [ what, ",".join(map(repr, c)) + ";" + (",".join(map(repr, v[5:])) or "-"),
                 ",".join(repr(float(t)) for t in o), ",".join(repr(float(t)) for t in scale),
