@@ -22,7 +22,53 @@ fn check<T: Float>(got: &[T], want: &[f64], scale: &[f64], k: f64) {
 // Given generated O/S data, when replayed, then values and error tags match in both types.
 fn replay<T: Float>(text: &str) {
     let mut counts = [0; 3];
-    for line in text.lines().filter(|l| !l.starts_with(#)).skip(1) {
-        let f: Vec<_> = line.split(t).collect();
-        let parse = |s: &str| -> Vec<f64> { if s == "-" { vec![] } else { s.split(,).map(|x| x.parse().unwrap()).collect() } };
-        let (c, a) = f[3].split_once(
+    for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
+        let f: Vec<_> = line.split('\t').collect();
+        let parse = |s: &str| -> Vec<f64> { if s == "-" { vec![] } else { s.split(',').map(|x| x.parse().unwrap()).collect() } };
+        let (c, a) = f[3].split_once(';').unwrap();
+        let typed = |s| parse(s).into_iter().map(T::from_f64).collect::<Vec<_>>();
+        let got = result(&typed(c), &typed(a), f[1]);
+        counts[match f[1] { "new" => 0, "reactions" => 1, "at" => 2, _ => panic!() }] += 1;
+        if let Some(tag) = f[4].strip_prefix("err:") {
+            assert_eq!(common::tag(&got.unwrap_err()), tag, "{line}");
+        } else { check(&got.unwrap(), &parse(f[4]), &parse(f[5]), f[6].parse().unwrap()); }
+    }
+    assert_eq!(counts, [4, 21, 24]);
+    // Given existing right-overhang value rows, when left = 0, then their bounds hold.
+    for what in ["reactions", "at"] {
+        for r in common::rows::<T>("overhang_uniform", what) {
+            if let Ok(o) = r.o {
+                let c = [0.0, r.ctor[0], r.ctor[1], r.ctor[2]].map(T::from_f64);
+                let a: Vec<_> = r.call.into_iter().map(T::from_f64).collect();
+                check(&result(&c, &a, what).unwrap(), &o, &r.scale, r.k);
+            }
+        }
+    }
+}
+#[test] fn oracle_f64() { replay::<f64>(include_str!("data/overhang_both_uniform.tsv")); }
+#[test] fn oracle_f32() { replay::<f32>(include_str!("data/overhang_both_uniform_f32.tsv")); }
+
+// Given mirrored beams and zero overhangs, when sampled, then symmetry, equilibrium and limits hold.
+fn properties<T: Float>() {
+    let n = T::from_f64;
+    for (a, b) in [(2.0, 1.0), (0.0, 0.0), (0.0, 2.0), (4.0, 4.0)] {
+        let beam = OverhangBothUniform::new(n(a), n(6.0), n(b), n(3.0)).unwrap();
+        let mirror = OverhangBothUniform::new(n(b), n(6.0), n(a), n(3.0)).unwrap();
+        let r = beam.reactions().unwrap();
+        let total = 3.0 * (a + 6.0 + b);
+        let close = |x: T, y: f64| check(&[x], &[y], &[x.to_f64().abs() + y.abs()], 16.0);
+        close(r.force_a + r.force_b, total);
+        close(r.force_b * n(6.0), total * ((6.0 + b - a) / 2.0));
+        for x in [a, a + 6.0] { assert_eq!(beam.at(n(x), n(2.0), n(4.0)).unwrap().deflection, T::ZERO); }
+        for x in [0.0, 0.5, 3.0, 5.5, a + 6.0 + b] {
+            let y = beam.at(n(x), n(2.0), n(4.0)).unwrap();
+            let z = mirror.at(beam.length() - n(x), n(2.0), n(4.0)).unwrap();
+            // S4 counts the support on the right, except at the beam right end.
+            if x != a && x != a + 6.0 { close(y.shear, -z.shear.to_f64()); }
+            close(y.moment, z.moment.to_f64()); close(y.slope, -z.slope.to_f64()); close(y.deflection, z.deflection.to_f64());
+            if a == 0.0 && b == 0.0 { assert_eq!(y, SimpleUniform::new(n(6.0), n(3.0)).unwrap().at(n(x), n(2.0), n(4.0)).unwrap()); }
+        }
+    }
+}
+#[test] fn properties_f64() { properties::<f64>(); }
+#[test] fn properties_f32() { properties::<f32>(); }
