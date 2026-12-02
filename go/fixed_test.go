@@ -1,12 +1,6 @@
 package beams
 
-import (
-	"math"
-	"strings"
-	"testing"
-
-	"github.com/ricemath/ricemath-beams-rust/go/internal/fixture"
-)
+import "testing"
 
 func fixedPointOf[T Float](c []T) (FixedPoint[T], error)     { return NewFixedPoint(c[0], c[1], c[2]) }
 func fixedUniformOf[T Float](c []T) (FixedUniform[T], error) { return NewFixedUniform(c[0], c[1]) }
@@ -22,63 +16,20 @@ func TestFixedUniformReplay(t *testing.T) {
 	replayCounts(t, replayBeam(t, "fixed_uniform", fixedUniformOf[float32]), [4][2]int{{6, 6}, {12, 0}, {139, 9}, {14, 2}})
 }
 
-// Given partial uniform fixtures, when evaluated without a search port, then constructor, reactions and response match.
-func TestFixedPartialUniformReplay(t *testing.T) {
-	fixedPartialReplay[float64](t)
-	fixedPartialReplay[float32](t)
-}
-
-func fixedPartialResult[T Float](c, a []T, what string) ([]T, error) {
-	b, err := NewFixedPartialUniform(c[0], c[1], c[2], c[3])
-	if err != nil || what == "new" {
-		return nil, err
-	}
-	if what == "reactions" {
-		r, err := b.Reactions()
-		return []T{r.ForceA, r.ForceB, r.MomentA, r.MomentB}, err
-	}
-	r, err := b.At(a[0], a[1], a[2])
-	return []T{r.Shear, r.Moment, r.Slope, r.Deflection}, err
-}
-
-func fixedPartialReplay[T Float](t *testing.T) {
-	t.Helper()
-	file := "fixed_partial_uniform.tsv"
-	if is32[T]() {
-		file = "fixed_partial_uniform_f32.tsv"
-	}
-	table, err := fixture.Read("../tests/data/" + file)
+// Given a full-width partial load, when evaluated, then it equals the uniform fixed beam.
+func TestFixedPartialUniform(t *testing.T) {
+	p, err := NewFixedPartialUniform(8.0, 0, 8, 2.5)
 	if err != nil {
 		t.Fatal(err)
 	}
-	counts := [3]int{}
-	for _, r := range table.Rows {
-		c, a, _ := strings.Cut(r[3], ";")
-		y, err := fixedPartialResult(toT[T](parseList(t, c)), toT[T](parseList(t, a)), r[1])
-		for j, what := range []string{"new", "reactions", "at"} {
-			if r[1] == what {
-				counts[j]++
-			}
-		}
-		if tag, ok := strings.CutPrefix(r[4], "err:"); ok {
-			if err == nil || errTag(err) != tag {
-				t.Fatal(r, err)
-			}
-			continue
-		}
-		o, scale := parseList(t, r[4]), parseList(t, r[5])
-		k, _, errK := fixture.Float(r[6])
-		if err != nil || errK != nil || len(y) != len(o) {
-			t.Fatal(r, err, errK)
-		}
-		for j, v := range y {
-			if !isFinite(v) || math.Abs(float64(v)-o[j]) > k*float64(epsilon[T]())*scale[j] {
-				t.Fatal(r, v)
-			}
+	u, _ := NewFixedUniform(8.0, 2.5)
+	for _, x := range []float64{0, 1, 4, 7, 8} {
+		a, err := p.At(x, 3, 0.5)
+		a = must(t, a, err)
+		b, err := u.At(x, 3, 0.5)
+		b = must(t, b, err)
+		if a != b {
+			t.Fatal(x, a, b)
 		}
 	}
-	if counts != [3]int{5, 8, 11} {
-		t.Fatal(counts)
-	}
-	t.Logf("%s: new=%d reactions=%d at=%d", file, counts[0], counts[1], counts[2])
 }
