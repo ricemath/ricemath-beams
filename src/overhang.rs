@@ -397,42 +397,33 @@ impl<T: Float> OverhangBothPoint<T> {
         } else {
             x - self.left
         };
-        let (mut y, distance) = if self.a >= self.left && self.a <= end {
-            let beam = crate::simple::SimplePoint::new(
-                self.span,
-                if self.a == end {
-                    self.span
-                } else {
-                    self.a - self.left
-                },
-                self.p,
-            )?;
-            let u = if x <= self.left {
-                T::ZERO
-            } else if x >= end {
+        let outside = self.a < self.left || self.a > end;
+        let c = if flip {
+            self.left - self.a
+        } else if self.a == self.length() {
+            self.right
+        } else {
+            self.a - end
+        };
+        let limit = if outside { self.span + c } else { self.span };
+        let u = if z < T::ZERO {
+            T::ZERO
+        } else if z > limit {
+            limit
+        } else {
+            z
+        };
+        let mut y = if outside {
+            OverhangPoint::new(self.span, c, self.p)?.at(u, e, i)?
+        } else {
+            let a = if self.a == end {
                 self.span
             } else {
-                z
+                self.a - self.left
             };
-            (beam.at(u, e, i)?, z - u)
-        } else {
-            let c = if flip {
-                self.left - self.a
-            } else if self.a == self.length() {
-                self.right
-            } else {
-                self.a - end
-            };
-            let beam = OverhangPoint::new(self.span, c, self.p)?;
-            let u = if z < T::ZERO {
-                T::ZERO
-            } else if z > beam.length() {
-                beam.length()
-            } else {
-                z
-            };
-            (beam.at(u, e, i)?, z - u)
+            crate::simple::SimplePoint::new(self.span, a, self.p)?.at(u, e, i)?
         };
+        let distance = z - u;
         if (flip && x <= self.a) || (self.a > end && x >= self.a) {
             y.moment = T::ZERO;
         }
