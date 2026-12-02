@@ -11,3 +11,5 @@ Focused race tests pass; added validation-order edge cases and the point-load mi
 All fixture replays now pass, including both fixed-partial tables. Formatting and Go lint checks are in progress.
 Fixed lint by using a switch for the partial-load regions; removed optional validation-order tests already covered by fixtures to stay below 800 lines.
 Go lint fixes are complete. Gate has passed Rust tests, doctests, fixture integrity and validation-report checks; no fixtures or shared files changed.
+Full gate passed Rust/no_std, C and WebAssembly checks, then staticcheck failed because its default cache is read-only. Rerunning with writable temporary caches.
+Final focused race run passes all ten row tests; Go lint reports zero issues. Only the six assigned Go files and required worker notes differ from the dependency head.
