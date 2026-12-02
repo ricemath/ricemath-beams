@@ -7,3 +7,4 @@ Read Rust formulas, fixture headers and existing Go replay helpers; wrote the th
 Added cantilever implementations with explicit rounding at product-to-sum boundaries; fixed types are next.
 Completed all six types; initial test run failed on missing symbols before implementation, as expected.
 Five closed-form fixture replays passed in both precisions; partial fixed fixtures live in tests/data, so adapted its replay.
+Focused race tests pass; added validation-order edge cases and the point-load mirror checks. Full gate is running.
