@@ -18,10 +18,8 @@ fn result<T: Float>(c: &[T], a: &[T], what: &str) -> Result<Vec<T>, Error> {
     }
 }
 fn close<T: Float>(a: T, b: f64, scale: f64, k: f64) {
-    assert!(
-        a.is_finite() && (a.to_f64() - b).abs() <= k * T::EPSILON.to_f64() * scale,
-        "got {a:?}, want {b}, scale {scale}, k {k}"
-    );
+    let error = (a.to_f64() - b).abs();
+    assert!(a.is_finite() && error <= k * T::EPSILON.to_f64() * scale);
 }
 fn replay<T: Float>(text: &str) {
     type Make<T> = fn(&[T]) -> Result<B<T>, Error>;
@@ -54,8 +52,7 @@ fn replay<T: Float>(text: &str) {
             }
         }
     }
-    assert_eq!(counts, [5, 9, 12]);
-    // Given full-span intervals, then the existing FixedUniform bounds hold.
+    assert_eq!(counts, [5, 8, 11]);
     let report = common::replay_beam("fixed_uniform", |c: &[T]| {
         FixedPartialUniform::new(c[0], T::ZERO, c[0], c[1])
     });

@@ -239,17 +239,14 @@ impl<T: Float> FixedPartialUniform<T> {
     /// # Usage
     /// Use consistent units, a positive finite `span`, positions
     /// `0 <= a1 < a2 <= span`, and finite downward-positive intensity `w`.
-    ///
     /// # Errors
     /// [`Error::InvalidInput`] in argument order; `a2 <= a1` names `a2`.
-    ///
     /// # Examples
     /// ```
     /// use ricemath_beams::{Beam, fixed::FixedPartialUniform};
     /// let beam = FixedPartialUniform::new(8.0_f64, 2.0, 5.0, 3.0).unwrap();
     /// assert_eq!(beam.at(0.0, 1.0, 1.0).unwrap().deflection, 0.0);
     /// ```
-    ///
     /// # See also
     /// [`FixedUniform`] for full-span loading; [`crate::search_extremes`] for extrema.
     pub fn new(span: T, a1: T, a2: T, w: T) -> Result<Self, Error> {
@@ -265,7 +262,6 @@ impl<T: Float> FixedPartialUniform<T> {
         check_finite("w", w)?;
         Ok(Self { span, a1, a2, w })
     }
-    // Mean fixed-point kernel for a load interval wholly to the right of x.
     // B = mean(b²), A = mean(a b²), D = mean((a-x/L)b²).
     fn right(&self, p: T, q: T, x: T, mirrored: bool) -> [T; 4] {
         let l = self.span;
