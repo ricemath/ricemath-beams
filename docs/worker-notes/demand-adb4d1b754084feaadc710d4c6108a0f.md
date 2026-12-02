@@ -3,3 +3,4 @@ Preserve beam formulas, validation order, fixture replays, and useful properties
 Inspect existing helpers, consolidate repetition, then run focused tests and the project gate.
 Inspected existing 769-line port; seeking shared validation and table-driven replay reuse without changing numerical formulas.
 Retained all fixture replays; deferred property-test ports under the packet budget rule. Consolidating duplicate constructor checks next.
+Focused race tests passed. Replaced the additional FixedPartialUniform fixture reader with a full-width equivalence test; named Rust fixture replays remain.

@@ -101,20 +101,11 @@ func (b CantileverTriangular[T]) Extremes(e, i T) (Extremes[T], error) {
 
 // checkPartial preserves the shared constructor validation order and error names.
 func checkPartial[T Float](name string, length, a1, a2, w T) error {
-	if err := checkPositive(name, length); err != nil {
-		return err
-	}
-	if err := checkPosition("a1", a1, length); err != nil {
-		return err
-	}
-	if err := checkPosition("a2", a2, length); err != nil {
+	if _, err := checkedBeam(struct{}{}, checkPositive(name, length), checkPosition("a1", a1, length), checkPosition("a2", a2, length)); err != nil {
 		return err
 	}
 	if a2 <= a1 {
 		return invalid("a2", "must be greater than a1")
 	}
-	if err := checkFinite("w", w); err != nil {
-		return err
-	}
-	return nil
+	return checkFinite("w", w)
 }

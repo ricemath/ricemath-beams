@@ -13,8 +13,7 @@ func (b FixedPoint[T]) Length() T { return b.span }
 
 // Reactions returns Fa=p*beta²*(1+2*alpha), Ma=-p*L*alpha*beta² and mirrored B values. alpha=a/L, beta=1-alpha. Units: force, moment. Errors: *NoValueError.
 func (b FixedPoint[T]) Reactions() (Reactions[T], error) {
-	al, be := b.a/b.span, (b.span-b.a)/b.span
-	m := b.p * b.span
+	al, be, m := b.a/b.span, (b.span-b.a)/b.span, b.p*b.span
 	return Reactions[T]{b.p * (be * be * (1 + T(2*al))), b.p * (al * al * (1 + T(2*be))), m * (-al * be * be), m * (-al * al * be)}.checked()
 }
 
@@ -159,8 +158,7 @@ func (b FixedPartialUniform[T]) At(x, e, i T) (Response[T], error) {
 		y := b.right(b.a1, q, x, true)
 		fraction := (q - b.a1) / width
 		for j, v := range y {
-			sign := [4]T{-1, 1, -1, 1}[j]
-			shape[j] += T(sign * fraction * v)
+			shape[j] += T([4]T{-1, 1, -1, 1}[j] * fraction * v)
 		}
 	}
 	return factorsFromForce(b.w*width, l, e, i).response(shape[0], shape[1], shape[2], shape[3])
