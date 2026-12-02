@@ -61,7 +61,7 @@ def generate(kind: str, date: str) -> None:
     ]
     configs[-1][2] = (1 - 1e-9) * configs[-1][0]
     configs += [[1e10, 3e9, 7e9, 1e15, 1e15]]
-    writer = GEN.Writer(kind)
+    writer = GEN.Rows(kind)
     for name, index in [("influence_deflection", 3), ("influence_slope", 2)]:
         for raw in configs:
             v = [float(scalar(n)) for n in raw]
@@ -81,8 +81,7 @@ def generate(kind: str, date: str) -> None:
             f"Python {platform.python_version()}; mpmath {mp.__version__}; "
             f"sympy {sp.__version__}; numpy {np.__version__}"
         ),
-        "O checked against exact piecewise integration S; f32 inputs rounded before O/S.",
-        "scale = |O| + sum |input| min(|one-sided derivatives|); bound = k eps scale.",
+        "O=S exact integration; f32 inputs rounded first; scale=|O|+sum |v| min(|dO/dv|).",
         "k is a power of two >= 16 and >= 4 times worst numpy error / (eps scale).",
     ]
     suffix = "_f32" if kind == "f32" else ""
@@ -96,15 +95,10 @@ def generate(kind: str, date: str) -> None:
     )
 
 
-def main() -> None:
-    """Generate both floating-point data files with an explicit reproducible date."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
     mp.mp.dps = 80
     for kind in ("f64", "f32"):
         generate(kind, args.date)
-
-
-if __name__ == "__main__":
-    main()
