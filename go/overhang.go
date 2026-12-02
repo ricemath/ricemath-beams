@@ -200,7 +200,7 @@ func (b OverhangBothPoint[T]) At(x, e, i T) (Response[T], error) {
 		y.Moment = 0
 	}
 	if z != u {
-		y.Deflection = y.Deflection + T((z-u)*y.Slope)
+		y.Deflection += T((z - u) * y.Slope)
 	}
 	if flip {
 		y.Slope = -y.Slope
