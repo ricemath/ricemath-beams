@@ -150,7 +150,7 @@ pub fn influence_moment<T: Float>(span: T, section: T, load_x: T) -> Result<T, E
 }
 
 /// Influence value of upward deflection at `section` for a unit downward force at `load_x`.
-/// Uses the SimplePoint product form; positive deflection is upward (S6).
+/// Uses the `SimplePoint` product form; positive deflection is upward (S6).
 /// # Usage
 /// `span`, `e` and `i` are finite and positive; `section` and `load_x` are in `0..=span`,
 /// measured from support A. Use consistent units. Multiply the result by the force.
@@ -172,7 +172,7 @@ pub fn influence_deflection<T: Float>(
     e: T,
     i: T,
 ) -> Result<T, Error> {
-    let (alpha, beta, xi, distance) = deformation_inputs(span, section, load_x, e, i)?;
+    let (alpha, beta, xi, distance) = ratios(span, section, load_x, e, i)?;
     let shape =
         -alpha * xi * (distance * (beta + xi) + T::from_f64(2.0) * alpha * beta) / T::from_f64(6.0);
     value(((span / e) * (span / i) * span) * shape)
@@ -195,33 +195,33 @@ pub fn influence_deflection<T: Float>(
 /// # See also
 /// [`influence_deflection`] for displacement; [`influence_moment`] for bending moment.
 pub fn influence_slope<T: Float>(span: T, section: T, load_x: T, e: T, i: T) -> Result<T, Error> {
-    let (alpha, beta, xi, _) = deformation_inputs(span, section, load_x, e, i)?;
+    let (alpha, beta, xi, _) = ratios(span, section, load_x, e, i)?;
     let shape = alpha * (beta * (T::ONE + alpha) - T::from_f64(3.0) * xi * xi) / T::from_f64(6.0);
     let sign = if section < load_x { -T::ONE } else { T::ONE };
     value(((span / e) * (span / i)) * (sign * shape))
 }
 
-fn deformation_inputs<T: Float>(
-    span: T,
-    section: T,
-    load_x: T,
+fn ratios<T: Float>(
+    l: T,
+    x: T,
+    a: T,
     e: T,
     i: T,
 ) -> Result<(T, T, T, T), Error> {
-    check_positive("span", span)?;
-    check_position("section", section, span)?;
-    check_position("load_x", load_x, span)?;
+    check_positive("span", l)?;
+    check_position("section", x, l)?;
+    check_position("load_x", a, l)?;
     check_positive("e", e)?;
     check_positive("i", i)?;
-    let (alpha, beta) = (load_x / span, (span - load_x) / span);
-    if section < load_x {
-        Ok((beta, alpha, section / span, (load_x - section) / span))
+    let (alpha, beta) = (a / l, (l - a) / l);
+    if x < a {
+        Ok((beta, alpha, x / l, (a - x) / l))
     } else {
         Ok((
             alpha,
             beta,
-            (span - section) / span,
-            (section - load_x) / span,
+            (l - x) / l,
+            (x - a) / l,
         ))
     }
 }
