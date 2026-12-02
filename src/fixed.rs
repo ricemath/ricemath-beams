@@ -226,3 +226,114 @@ impl<T: Float> ClosedFormExtremes<T> for FixedUniform<T> {
         .checked()
     }
 }
+
+/// A span fixed at both ends, loaded uniformly downward on `[a1, a2]`.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct FixedPartialUniform<T> {
+    span: T,
+    a1: T,
+    a2: T,
+    w: T,
+}
+
+impl<T: Float> FixedPartialUniform<T> {
+    /// Creates a finite uniform load on part of a fixed span.
+    ///
+    /// # Usage
+    /// Use consistent units, a positive finite `span`, positions
+    /// `0 <= a1 < a2 <= span`, and finite downward-positive intensity `w`.
+    ///
+    /// # Errors
+    /// Returns [`Error::InvalidInput`] for invalid inputs in argument order;
+    /// an empty or reversed interval names `a2`.
+    ///
+    /// # Examples
+    /// ```
+    /// use ricemath_beams::{Beam, fixed::FixedPartialUniform};
+    /// let beam = FixedPartialUniform::new(8.0_f64, 2.0, 5.0, 3.0).unwrap();
+    /// assert_eq!(beam.at(0.0, 1.0, 1.0).unwrap().deflection, 0.0);
+    /// ```
+    ///
+    /// # See also
+    /// [`FixedUniform`] for full-span loading; [`crate::search_extremes`] for extrema.
+    pub fn new(span: T, a1: T, a2: T, w: T) -> Result<Self, Error> {
+        check_positive("span", span)?;
+        check_position("a1", a1, span)?;
+        check_position("a2", a2, span)?;
+        if a2 <= a1 {
+            return Err(Error::InvalidInput {
+                name: "a2",
+                reason: "must be greater than a1",
+            });
+        }
+        check_finite("w", w)?;
+        Ok(Self { span, a1, a2, w })
+    }
+
+    // Mean fixed-point kernel for a load interval wholly to the right of x.
+    // B = mean(b²), A = mean(a b²), D = mean((a-x/L)b²).
+    // Integrating a linear factor times b² gives these positive endpoint products.
+    fn right(&self, p: T, q: T, x: T) -> [T; 4] {
+        let l = self.span;
+        let (b0, b1, g) = ((l - p) / l, (l - q) / l, (q - p) / l);
+        let (z, r) = (x / l, (l - x) / l);
+        let (two, three) = (T::from_f64(2.0), T::from_f64(3.0));
+        let b = (b0 * b0 + b0 * b1 + b1 * b1) / three;
+        let h = (b0 * b0 + two * b0 * b1 + three * b1 * b1) / T::from_f64(12.0);
+        let a = (p / l) * b + g * h;
+        let d = ((p - x) / l) * b + g * h;
+        [
+            b + two * a,
+            two * z * a - d,
+            -z * (two * r * a - z * b) / two,
+            -z * z * (two * r * a + d) / T::from_f64(6.0),
+        ]
+    }
+}
+
+impl<T: Float> Beam<T> for FixedPartialUniform<T> {
+    fn length(&self) -> T {
+        self.span
+    }
+
+    fn reactions(&self) -> Result<Reactions<T>, Error> {
+        let l = self.span;
+        let a = self.right(self.a1, self.a2, T::ZERO);
+        let b = self.right(l - self.a2, l - self.a1, T::ZERO);
+        let f = self.w * (self.a2 - self.a1);
+        Reactions {
+            force_a: f * a[0],
+            force_b: f * b[0],
+            moment_a: (f * l) * a[1],
+            moment_b: (f * l) * b[1],
+        }
+        .checked()
+    }
+
+    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+        let l = self.span;
+        check_at(x, l, e, i)?;
+        let width = self.a2 - self.a1;
+        let mut shape = [T::ZERO; 4];
+        // Split at x, reflecting the left interval so both kernels use products.
+        if x < self.a2 {
+            let p = if x > self.a1 { x } else { self.a1 };
+            let y = self.right(p, self.a2, x);
+            let fraction = (self.a2 - p) / width;
+            for j in 0..4 {
+                shape[j] = fraction * y[j];
+            }
+        }
+        if x > self.a1 {
+            let q = if x < self.a2 { x } else { self.a2 };
+            let y = self.right(l - q, l - self.a1, l - x);
+            let fraction = (q - self.a1) / width;
+            for j in 0..4 {
+                let sign = if j == 0 || j == 2 { -T::ONE } else { T::ONE };
+                shape[j] = shape[j] + sign * fraction * y[j];
+            }
+        }
+        Factors::from_force(self.w * width, l, e, i)
+            .response(shape[0], shape[1], shape[2], shape[3])
+    }
+}
