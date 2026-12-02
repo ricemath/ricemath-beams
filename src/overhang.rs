@@ -344,8 +344,7 @@ impl<T: Float> OverhangBothPoint<T> {
     /// or out-of-beam `a`, checking arguments in order.
     /// # Examples
     /// ```
-    /// use ricemath_beams::overhang::OverhangBothPoint;
-    /// OverhangBothPoint::new(2.0_f64, 6.0, 1.0, 4.0, 3.0)?;
+    /// ricemath_beams::overhang::OverhangBothPoint::new(2.0_f64, 6.0, 1.0, 4.0, 3.0)?;
     /// # Ok::<(), ricemath_beams::Error>(())
     /// ```
     /// # See also
