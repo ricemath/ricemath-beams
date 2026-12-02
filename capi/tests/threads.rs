@@ -47,7 +47,8 @@ macro_rules! thread_helpers {
                 .collect()
         }
 
-        fn evaluate(row: &Row) -> (i32, Vec<u64>) {
+        fn evaluate(row: &Row) -> (i32, Vec<u64>, RmBeamsErrorDetail) {
+            let mut detail = fault_of(&ricemath_beams::Error::LengthMismatch { name: "old", expected: 9, found: 8 }, &["old"]).detail();
             let (c, call) = (&row.ctor, &row.call);
             let mut response = RmBeamsResponse::default();
             let (status, bits) = if row.kind == 2 {
@@ -64,7 +65,7 @@ macro_rules! thread_helpers {
                         spacings.as_ptr(),
                         ns,
                         &raw mut out,
-                        core::ptr::null_mut(),
+                        &raw mut detail,
                     )
                 };
                 (
@@ -87,7 +88,7 @@ macro_rules! thread_helpers {
                             call[1],
                             call[2],
                             &raw mut response,
-                            core::ptr::null_mut(),
+                            &raw mut detail,
                         )
                     }
                 } else {
@@ -113,7 +114,7 @@ macro_rules! thread_helpers {
                             call[1],
                             call[2],
                             &raw mut response,
-                            core::ptr::null_mut(),
+                            &raw mut detail,
                         )
                     }
                 };
@@ -130,7 +131,7 @@ macro_rules! thread_helpers {
                 )
             };
             thread::yield_now();
-            (status, bits)
+            (status, bits, detail)
         }
     };
 }
@@ -175,27 +176,31 @@ fn concurrent_fixture_calls_match_sequential_results() {
 // Given a code from an ended thread, when another call intervenes, then decoding preserves its argument.
 #[test]
 fn error_code_moves_between_threads() {
-    let code = thread::spawn(|| {
+    let (code, detail) = thread::spawn(|| {
+        let mut detail = fault_of(&ricemath_beams::Error::NoValue { reason: "old" }, &[]).detail();
         let beam = RmBeamsBeam {
             kind: 0,
             args: [4.0, 1.0, 3.0, 0.0],
         };
         let mut out = RmBeamsResponse::default();
         // SAFETY: beam and out are live, aligned, separate records.
-        unsafe {
+        let code = unsafe {
             rm_beams_at(
                 &raw const beam,
                 -1.0,
                 2.0,
                 3.0,
                 &raw mut out,
-                core::ptr::null_mut(),
+                &raw mut detail,
             )
-        }
+        };
+        (code, detail)
     })
     .join()
     .unwrap();
     thread::spawn(move || {
+        let saved = detail;
+        let mut own = detail;
         assert_eq!(
             // SAFETY: null output is rejected before access.
             unsafe {
@@ -203,11 +208,18 @@ fn error_code_moves_between_threads() {
                     4.0,
                     1.0,
                     core::ptr::null_mut(),
-                    core::ptr::null_mut(),
+                    &raw mut own,
                 )
             },
             772
         );
+        assert_eq!(own.code, 772);
+        let expected = fault_of(&ricemath_beams::Error::InvalidInput {
+            name: "x", reason: "must be finite and inside the beam",
+        }, &["beam", "x", "e", "i", "out"]).detail();
+        assert_eq!(detail, expected);
+        assert_eq!(saved, detail);
+        assert_eq!((own.set, own.expected, own.found, own.index), (0, 0, 0, 0));
         assert_eq!(rm_beams_error_kind(code), 1);
         // SAFETY: decoding returns a static nul-terminated string.
         let name = unsafe { core::ffi::CStr::from_ptr(rm_beams_error_kind_name(code)) };
