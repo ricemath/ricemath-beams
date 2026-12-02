@@ -15,6 +15,7 @@ func ExampleInfluenceReactionA() {
 	}
 	fmt.Printf("reaction A %.10g\n", reaction)
 	// docs:end
+
 	// Output:
 	// reaction A 1
 }
@@ -59,6 +60,7 @@ func Example_errors() {
 		fmt.Printf("%s: %s\n", input.Name, input.Reason)
 	}
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// span: must be finite and greater than 0
