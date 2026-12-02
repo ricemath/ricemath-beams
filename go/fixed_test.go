@@ -3,9 +3,9 @@ package beams
 import (
 	"math"
 	"strings"
+	"testing"
 
 	"github.com/ricemath/ricemath-beams-rust/go/internal/fixture"
-	"testing"
 )
 
 func fixedPointOf[T Float](c []T) (FixedPoint[T], error)     { return NewFixedPoint(c[0], c[1], c[2]) }
@@ -16,6 +16,7 @@ func TestFixedPointReplay(t *testing.T) {
 	rowReplay(t, "fixed_point", fixedPointOf[float64], [4][2]int{{9, 9}, {23, 0}, {318, 9}, {21, 2}})
 	rowReplay(t, "fixed_point", fixedPointOf[float32], [4][2]int{{9, 9}, {23, 0}, {304, 9}, {20, 2}})
 }
+
 func TestFixedUniformReplay(t *testing.T) {
 	rowReplay(t, "fixed_uniform", fixedUniformOf[float64], [4][2]int{{6, 6}, {12, 0}, {141, 9}, {14, 2}})
 	rowReplay(t, "fixed_uniform", fixedUniformOf[float32], [4][2]int{{6, 6}, {12, 0}, {139, 9}, {14, 2}})
@@ -26,6 +27,7 @@ func TestFixedPartialUniformReplay(t *testing.T) {
 	fixedPartialReplay[float64](t)
 	fixedPartialReplay[float32](t)
 }
+
 func fixedPartialResult[T Float](c, a []T, what string) ([]T, error) {
 	b, err := NewFixedPartialUniform(c[0], c[1], c[2], c[3])
 	if err != nil || what == "new" {
@@ -38,6 +40,7 @@ func fixedPartialResult[T Float](c, a []T, what string) ([]T, error) {
 	r, err := b.At(a[0], a[1], a[2])
 	return []T{r.Shear, r.Moment, r.Slope, r.Deflection}, err
 }
+
 func fixedPartialReplay[T Float](t *testing.T) {
 	t.Helper()
 	file := "fixed_partial_uniform.tsv"
@@ -98,6 +101,7 @@ func fixedZero(t *testing.T, v, scale float64) {
 		t.Fatal(v, scale)
 	}
 }
+
 func fixedMirror(t *testing.T, a, b Response[float64], scales [4]float64) {
 	t.Helper()
 	for j, v := range []float64{a.Shear + b.Shear, a.Moment - b.Moment, a.Slope + b.Slope, a.Deflection - b.Deflection} {
