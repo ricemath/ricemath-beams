@@ -173,6 +173,6 @@ loaded extremes -20.8888888888889 0 -0.00130832882560196 2.82528716463913
 moving 80 5 19
 span 0 ends 0 -6 4.5 -7.5
 span 1 ends -6 0 7.5 -4.5
-status 1 invalid_input
-error span: must be finite and greater than 0
+status 257 invalid_input
+error code 257 kind invalid_input position 0
 ```
