@@ -7,3 +7,4 @@ Generator now has seven function definitions. Initial oracle replay cannot start
 Strict Ruff and refurb now pass. Found a local oracle environment with dependencies; gate passes its lint-standard stage after fixing strict Ruff findings.
 Correction: listed temporary oracle environments have no usable interpreter here; dependency replay remains blocked. Ruff passes; final refurb suggestion changes temporary argument lists to tuples.
 Gate completed with GATE GREEN; focused tests pass 5/5. Local dependency directories work via an explicit Python import path. Oracle replay exposed mpmath treating a callback default as a second variable; made bindings keyword-only and reran generation.
+Oracle generation is running with local mpmath, sympy and numpy packages. Dependency-aware Pyright found additional existing annotation issues; switched mpf annotations to its concrete class and typed symbolic positions as expressions.
