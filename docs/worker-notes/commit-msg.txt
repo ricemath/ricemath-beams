@@ -1,0 +1,7 @@
+BEAMS-REFACTORY-3: clear three lint expects (simple, simple_distributed, replay_guard)
+
+Replace the f32 cast with Float::from_f64, pass beams by reference in
+simple_distributed, compare bits in replay_guard. Lower the baseline by 3.
+Not compiled: cargo is absent on this machine.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
