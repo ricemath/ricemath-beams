@@ -12,3 +12,4 @@ Generator refactor retains seven definitions and reuses the checked response sca
 Second gate run ends GATE GREEN. Preserved concrete high-precision annotations using mpmath scalar base; normalize root-search arithmetic through the active context to avoid incomplete dynamic-operator typing.
 Pyright reports zero errors and warnings; strict Ruff and refurb pass. Oracle regeneration matches both retained data files byte-for-byte, 80 rows each. Final gate and replay of the final root-search normalization are running.
 Final head has zero Pyright findings, no Ruff/refurb findings, and seven generator functions. Final gate and the repeated full generation remain in progress; no fixture or tolerance edits made.
+Completed: final gate ends GATE GREEN, five focused Rust tests pass, Pyright/Ruff/refurb pass, seven generator functions, and final regenerated data match both retained files byte-for-byte.
