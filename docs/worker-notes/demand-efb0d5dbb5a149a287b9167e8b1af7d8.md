@@ -9,3 +9,4 @@ Ruff passes for the generator. The existing virtual environment lacks SymPy; ins
 Approved dependencies installed, but uv selected Python 3.13 while available commands use 3.12 and 3.14. Installing matching Python 3.12 wheels; generation and focused tests follow.
 The generator is running with Python 3.12 and the pinned approved dependencies. Ruff and spec checks pass; waiting for independently verified data before Rust replay.
 Generation exposed unsupported mpf-to-Rational conversion and a shear jump at a right-end point force. Fixed conversion and isolated the jump; root refinement now uses bounded bisection.
+Oracle generation continues with rational whole-beam checks and 80-digit roots; no data are hand-authored. Remaining work is replay and gate verification.
