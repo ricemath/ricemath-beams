@@ -5,7 +5,8 @@ import "math"
 // Helpers for the Rust Float trait. abs and sqrt give the libm bits: math.Abs is exact and
 // math.Sqrt is correctly rounded, and for float32 the float64 root rounded once to float32
 // is the correctly rounded float32 root. toF64 is exact. fromF64 is the nearest value, as
-// in Rust. These are not other algorithms than libm, so results agree with the Rust.
+// in Rust. Go uses math.Sqrt rather than Rust's libm implementation; float32 inputs
+// are evaluated in float64 and rounded back. Results agree within fixture tolerances.
 
 func is32[T Float]() bool {
 	v := 1 + 0x1p-30
@@ -91,3 +92,11 @@ func checkLen[T any](name string, s []T, expected int) error {
 }
 
 func noValue() error { return &NoValueError{Reason: "a result is not finite in the type"} }
+
+// value implements rule I7 for a scalar result.
+func value[T Float](v T) (T, error) {
+	if isFinite(v) {
+		return v, nil
+	}
+	return 0, noValue()
+}
