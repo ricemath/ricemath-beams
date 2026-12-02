@@ -11,3 +11,4 @@ Oracle generation is running with local mpmath, sympy and numpy packages. Depend
 Generator refactor retains seven definitions and reuses the checked response scale. Full replay continues; exact rational cross-checks are expensive. Final static checks use the actual installed oracle dependencies.
 Second gate run ends GATE GREEN. Preserved concrete high-precision annotations using mpmath scalar base; normalize root-search arithmetic through the active context to avoid incomplete dynamic-operator typing.
 Pyright reports zero errors and warnings; strict Ruff and refurb pass. Oracle regeneration matches both retained data files byte-for-byte, 80 rows each. Final gate and replay of the final root-search normalization are running.
+Final head has zero Pyright findings, no Ruff/refurb findings, and seven generator functions. Final gate and the repeated full generation remain in progress; no fixture or tolerance edits made.
