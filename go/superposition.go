@@ -29,19 +29,16 @@ func NewLoadedBeam[T Float](length T, supports Supports, loads []Load[T]) (Loade
 }
 
 func checkLoad[T Float](length T, l Load[T]) error {
-	var checks []error
-	switch l.Kind {
-	case LoadPoint:
-		checks = []error{checkPosition("loads", l.A, length), checkFinite("loads", l.P)}
-	case LoadCouple:
-		checks = []error{checkPosition("loads", l.A, length), checkFinite("loads", l.M)}
-	case LoadDistributed:
-		checks = []error{checkPosition("loads", l.A1, length), checkPosition("loads", l.A2, length), checkFinite("loads", l.W1), checkFinite("loads", l.W2)}
-		if l.A2 <= l.A1 {
-			checks = append(checks, invalid("loads", "a2 must be greater than a1"))
-		}
-	default:
+	if l.Kind < LoadPoint || l.Kind > LoadDistributed {
 		return invalid("loads", "unknown load kind")
+	}
+	checks := [3][]error{
+		{checkPosition("loads", l.A, length), checkFinite("loads", l.P)},
+		{checkPosition("loads", l.A, length), checkFinite("loads", l.M)},
+		{checkPosition("loads", l.A1, length), checkPosition("loads", l.A2, length), checkFinite("loads", l.W1), checkFinite("loads", l.W2)},
+	}[l.Kind]
+	if l.Kind == LoadDistributed && l.A2 <= l.A1 {
+		checks = append(checks, invalid("loads", "a2 must be greater than a1"))
 	}
 	_, err := checkedBeam(l, checks...)
 	return err
@@ -55,16 +52,8 @@ func loadTerms[T Float](l Load[T], x T) [4]T {
 		return [4]T{}
 	}
 	u := x - l.A
-	switch l.Kind {
-	case LoadPoint:
-		return [4]T{l.P * bracket(x, l.A, 0), l.P * u, l.P * u * u / 2, l.P * u * u * u / 6}
-	case LoadCouple:
-		return [4]T{0, -l.M * bracket(x, l.A, 0), -l.M * u, -l.M * u * u / 2}
-	case LoadDistributed:
-		return distributedTerms(l, x)
-	default:
-		return [4]T{}
-	}
+	// Constructors restrict the remaining kinds to point and couple, in that order.
+	return [2][4]T{{l.P * bracket(x, l.A, 0), l.P * u, l.P * u * u / 2, l.P * u * u * u / 6}, {0, -l.M * bracket(x, l.A, 0), -l.M * u, -l.M * u * u / 2}}[l.Kind]
 }
 
 func distributedTerms[T Float](l Load[T], x T) [4]T {
@@ -97,20 +86,14 @@ func (b LoadedBeam[T]) sums(x T) [4]T {
 func (b LoadedBeam[T]) start() (T, T, T) {
 	s := b.sums(b.length)
 	lv, lm, lt, ld, l := s[0], s[1], s[2], s[3], b.length
-	switch b.supports {
-	case SupportsSimpleSimple:
-		ra := lm / l
-		return ra, 0, (ld + T(-1*ra*l*l*l/6)) / l
-	case SupportsFixedFree:
-		return lv, lm - T(lv*l), 0
-	case SupportsFixedFixed:
-		ra := (T(6*lt*l) - T(12*ld)) / (l * l * l)
-		return ra, lt/l - T(ra*l/2), 0
-	case SupportsFixedSimple:
-		ra := 3 * (lm*l*l/2 - ld) / (l * l * l)
-		return ra, lm - T(ra*l), 0
+	// Support enum order: simple-simple, fixed-free, fixed-fixed, fixed-simple.
+	ra := [4]T{lm / l, lv, (T(6*lt*l) - T(12*ld)) / (l * l * l), 3 * (lm*l*l/2 - ld) / (l * l * l)}[b.supports]
+	ma := [4]T{0, lm - T(lv*l), lt/l - T(ra*l/2), lm - T(ra*l)}[b.supports]
+	var t0 T
+	if b.supports == SupportsSimpleSimple {
+		t0 = (ld + T(-1*ra*l*l*l/6)) / l
 	}
-	return 0, 0, 0
+	return ra, ma, t0
 }
 
 // Length returns L in length units; no errors.
@@ -120,10 +103,7 @@ func (b LoadedBeam[T]) Length() T { return b.length }
 func (b LoadedBeam[T]) Reactions() (Reactions[T], error) {
 	ra, ma, _ := b.start()
 	s := b.sums(b.length)
-	var mb T
-	if b.supports == SupportsFixedFixed {
-		mb = ma + T(ra*b.length) - s[1]
-	}
+	mb := [4]T{0, 0, ma + T(ra*b.length) - s[1], 0}[b.supports]
 	return Reactions[T]{ra, s[0] - ra, ma, mb}.checked()
 }
 
