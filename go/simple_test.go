@@ -136,7 +136,8 @@ func TestSimplePointUniformReciprocityAndExtremes(t *testing.T) {
 		simpleNear(t, x.Deflection, y.Deflection, 64*0x1p-52*math.Abs(x.Deflection))
 	}
 	u, _ := NewSimpleUniform(10.0, 4)
-	beams := []ClosedFormExtremes[float64]{u}
+	beams := make([]ClosedFormExtremes[float64], 1, 7)
+	beams[0] = u
 	for _, a := range []float64{0.0625, 1, 2.9, 5, 6.1, 9.99} {
 		b, _ := NewSimplePoint(10.0, a, -3)
 		beams = append(beams, b)
