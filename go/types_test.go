@@ -252,3 +252,24 @@ func TestBeamScalarValue(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+// Given named float types and invalid inputs, when constructed, then precision and first errors are preserved.
+func TestCantileverPointValidationOrder(t *testing.T) {
+	type scalar32 float32
+	if !is32[scalar32]() || !isNaN(fromF64[scalar32](math.NaN())) {
+		t.Fatal("named float helpers")
+	}
+	for _, c := range [][3]float64{{0, -1, math.NaN()}, {1, -1, math.NaN()}, {1, 0, math.NaN()}} {
+		_, err := NewCantileverPoint(c[0], c[1], c[2])
+		name, reason := "p", "must be finite"
+		if c[0] == 0 {
+			name, reason = "length", "must be finite and greater than 0"
+		} else if c[1] < 0 {
+			name, reason = "a", "must be finite and inside the beam"
+		}
+		var invalid *InvalidInputError
+		if !errors.As(err, &invalid) || invalid.Name != name || invalid.Reason != reason {
+			t.Fatalf("%v: %v", c, err)
+		}
+	}
+}

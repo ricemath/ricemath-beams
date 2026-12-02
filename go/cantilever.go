@@ -7,10 +7,14 @@ type CantileverPoint[T Float] struct{ length, a, p T }
 // fixed end) and finite p (force). It returns *InvalidInputError, checked in order, named
 // length, a or p.
 func NewCantileverPoint[T Float](length, a, p T) (CantileverPoint[T], error) {
-	for _, err := range []error{checkPositive("length", length), checkPosition("a", a, length), checkFinite("p", p)} {
-		if err != nil {
-			return CantileverPoint[T]{}, err
-		}
+	if err := checkPositive("length", length); err != nil {
+		return CantileverPoint[T]{}, err
+	}
+	if err := checkPosition("a", a, length); err != nil {
+		return CantileverPoint[T]{}, err
+	}
+	if err := checkFinite("p", p); err != nil {
+		return CantileverPoint[T]{}, err
 	}
 	return CantileverPoint[T]{length, a, p}, nil
 }

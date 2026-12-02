@@ -155,6 +155,9 @@ func TestBeamPBoundaries(t *testing.T) {
 	fixed = must(t, fixed, err)
 	tip, err := u.At(8, 3, 0.5)
 	tip = must(t, tip, err)
+	if math.Abs(fixed.Slope) > tol*math.Abs(tip.Slope) || math.Abs(fixed.Deflection) > tol*math.Abs(tip.Deflection) {
+		t.Fatal("uniform fixed end", fixed)
+	}
 	if math.Abs(tip.Shear) > tol*math.Abs(fixed.Shear) || math.Abs(tip.Moment) > tol*math.Abs(fixed.Moment) {
 		t.Fatal("uniform tip", tip)
 	}
