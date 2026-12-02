@@ -267,7 +267,6 @@ impl<T: Float> FixedPartialUniform<T> {
     }
     // Mean fixed-point kernel for a load interval wholly to the right of x.
     // B = mean(b²), A = mean(a b²), D = mean((a-x/L)b²).
-    // Integrating a linear factor times b² gives these positive endpoint products.
     fn right(&self, p: T, q: T, x: T, mirrored: bool) -> [T; 4] {
         let l = self.span;
         let ratio = |left, right| if mirrored { left / l } else { right / l };
@@ -278,8 +277,7 @@ impl<T: Float> FixedPartialUniform<T> {
         let (two, three) = (T::from_f64(2.0), T::from_f64(3.0));
         let b = (b0 * b0 + b0 * b1 + b1 * b1) / three;
         let h = (b0 * b0 + two * b0 * b1 + three * b1 * b1) / T::from_f64(12.0);
-        let a = a0 * b + g * h;
-        let d = delta * b + g * h;
+        let (a, d) = (a0 * b + g * h, delta * b + g * h);
         [
             b + two * a,
             two * z * a - d,

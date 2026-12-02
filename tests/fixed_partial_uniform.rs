@@ -1,6 +1,7 @@
 //! Given generated O/S data and load symmetries, then both precisions obey the fixed-span rules.
 mod common;
 use ricemath_beams::{Beam, Error, Float, Response, fixed::FixedPartialUniform};
+type B<T> = FixedPartialUniform<T>;
 fn fields<T: Float>(r: Response<T>) -> Vec<T> {
     vec![r.shear, r.moment, r.slope, r.deflection]
 }
@@ -23,16 +24,13 @@ fn close<T: Float>(a: T, b: f64, scale: f64, k: f64) {
     );
 }
 fn replay<T: Float>(text: &str) {
-    type B<T> = FixedPartialUniform<T>;
     type Make<T> = fn(&[T]) -> Result<B<T>, Error>;
     type Ext<T> = fn(&B<T>, T, T) -> Result<ricemath_beams::Extremes<T>, Error>;
     let _ = (common::loads::<T>, common::supports);
     let _ = (common::train::<T>, common::spans::<T>);
     let _ = (common::BeamReport::counts, common::BeamReport::max_o_err);
-    let _ = (
-        common::replay_beam::<T, B<T>, Make<T>>,
-        common::replay_extremes::<T, B<T>, Make<T>, Ext<T>>,
-    );
+    let _ = common::replay_beam::<T, B<T>, Make<T>>;
+    let _ = common::replay_extremes::<T, B<T>, Make<T>, Ext<T>>;
     let mut counts = [0; 3];
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
@@ -45,10 +43,8 @@ fn replay<T: Float>(text: &str) {
         let (c, a) = f[3].split_once(';').unwrap();
         let typed = |s| parse(s).into_iter().map(T::from_f64).collect::<Vec<_>>();
         let got = result(&typed(c), &typed(a), f[1]);
-        let index = ["new", "reactions", "at"]
-            .iter()
-            .position(|s| *s == f[1])
-            .unwrap();
+        let ops = ["new", "reactions", "at"];
+        let index = ops.iter().position(|s| *s == f[1]).unwrap();
         counts[index] += 1;
         if let Some(tag) = f[4].strip_prefix("err:") {
             assert_eq!(common::tag(&got.unwrap_err()), tag, "{line}");
@@ -90,8 +86,7 @@ fn properties<T: Float>() {
             assert_eq!((y.slope, y.deflection), (T::ZERO, T::ZERO));
         }
         for x in [0.0, a, c, b, 8.0] {
-            let at =
-                |beam: &FixedPartialUniform<T>, x| fields(beam.at(n(x), n(2.0), n(4.0)).unwrap());
+            let at = |beam: &B<T>, x| fields(beam.at(n(x), n(2.0), n(4.0)).unwrap());
             let (y, z) = (at(&beam, x), at(&mirror, 8.0 - x));
             let (u, v) = (at(&left, x), at(&right, x));
             for j in 0..4 {
