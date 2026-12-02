@@ -1,5 +1,5 @@
 //! A propped cantilever: fixed at `x = 0`, simple support at `x = span`, with one point force
-//! or a full uniform load. Formulas follow design point B5 and `tools/oracle/formulas.py`.
+//! or a full or partial uniform load. Formulas follow design point B5 and `tools/oracle/formulas.py`.
 
 use crate::float::Float;
 use crate::input::{
@@ -268,7 +268,6 @@ impl<T: Float> ProppedPartialUniform<T> {
         check_finite("w", w)?;
         Ok(Self { span, a1, a2, w })
     }
-
     // Exact cubic Green integral, split at x; see gen_propped_partial_uniform.py: form.
     fn shapes(&self, x: T) -> [T; 4] {
         let mut y = [T::ZERO; 4];
