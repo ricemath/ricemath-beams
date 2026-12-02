@@ -1,12 +1,14 @@
 //! Partial propped uniform load: oracle replay and properties.
+#[expect(
+    dead_code,
+    reason = "this row uses the shared error tag, not all replay adapters"
+)]
 mod common;
 use ricemath_beams::{
     Beam, Error, Float,
     propped::{ProppedPartialUniform, ProppedUniform},
 };
 type B<T> = ProppedPartialUniform<T>;
-type Make<T> = fn(&[T]) -> Result<B<T>, Error>;
-type Ext<T> = fn(&B<T>, T, T) -> Result<ricemath_beams::Extremes<T>, Error>;
 fn result<T: Float>(c: &[T], call: &[T], what: &str) -> Result<Vec<T>, Error> {
     let b = ProppedPartialUniform::new(c[0], c[1], c[2], c[3])?;
     match what {
@@ -33,18 +35,6 @@ fn check<T: Float>(got: &[T], want: &[f64], scale: &[f64], k: f64) {
 }
 // Given generated O/S data, when replayed, then values and error tags match in both types.
 fn replay<T: Float>(text: &str) {
-    // Keep the shared helper API type-checked without adding lint exceptions for this row.
-    let _ = (
-        common::loads::<T>,
-        common::supports,
-        common::train::<T>,
-        common::spans::<T>,
-    );
-    let _ = (common::BeamReport::counts, common::BeamReport::max_o_err);
-    let _ = (
-        common::replay_beam::<T, B<T>, Make<T>>,
-        common::replay_extremes::<T, B<T>, Make<T>, Ext<T>>,
-    );
     let mut counts = [0; 3];
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
@@ -123,9 +113,9 @@ fn properties<T: Float>() {
             let call = [n(x), n(2.0), n(4.0)];
             let all = result(&[n(8.0), n(a), n(b), n(3.0)], &call, "at").unwrap();
             let l = result(&[n(8.0), n(a), c, n(3.0)], &call, "at").unwrap();
-            let r = result(&[n(8.0), c, n(b), n(3.0)], &call, "at").unwrap();
+            let rr = result(&[n(8.0), c, n(b), n(3.0)], &call, "at").unwrap();
             for j in 0..4 {
-                close(all[j], l[j] + r[j]);
+                close(all[j], l[j] + rr[j]);
             }
             if a == 0.0 && b == 8.0 {
                 let u = ProppedUniform::new(n(8.0), n(3.0)).unwrap();
@@ -135,9 +125,9 @@ fn properties<T: Float>() {
                 }
                 let q = u.reactions().unwrap();
                 for (v, w) in [
-                    (beam.reactions().unwrap().force_a, q.force_a),
-                    (beam.reactions().unwrap().force_b, q.force_b),
-                    (beam.reactions().unwrap().moment_a, q.moment_a),
+                    (r.force_a, q.force_a),
+                    (r.force_b, q.force_b),
+                    (r.moment_a, q.moment_a),
                 ] {
                     close(v, w);
                 }
