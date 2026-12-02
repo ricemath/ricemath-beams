@@ -58,6 +58,38 @@ impl<T: Float> ProppedPoint<T> {
         check_finite("p", p)?;
         Ok(Self { span, a, p })
     }
+
+    fn shapes(&self, x: T, before: bool) -> [T; 4] {
+        let l = self.span;
+        let (alpha, beta) = (self.a / l, (l - self.a) / l);
+        let (xi, xr) = (x / l, (l - x) / l);
+        let two = T::from_f64(2.0);
+        let three = T::from_f64(3.0);
+        let four = T::from_f64(4.0);
+        let twelve = T::from_f64(12.0);
+        let y = if before {
+            let dl = (self.a - x) / l;
+            let c3 = two + alpha * (T::ONE + beta);
+            (
+                beta * c3 / two,
+                -beta * (alpha * (T::ONE + beta) - c3 * xi) / two,
+                -beta * xi * (two * alpha * (T::ONE + beta) - c3 * xi) / four,
+                -beta * xi * xi * (three * (T::ONE + beta) * dl + beta * (three + beta) * xi)
+                    / twelve,
+            )
+        } else {
+            let dr = (x - self.a) / l;
+            let a2 = alpha * alpha;
+            (
+                -a2 * (two + beta) / two,
+                a2 * (two + beta) * xr / two,
+                a2 * (beta - (two + beta) * xr * xr) / four,
+                -a2 * xr * ((two + beta) * dr * (beta + xr) + alpha * beta * (three + beta))
+                    / twelve,
+            )
+        };
+        [y.0, y.1, y.2, y.3]
+    }
 }
 
 impl<T: Float> Beam<T> for ProppedPoint<T> {
@@ -84,33 +116,7 @@ impl<T: Float> Beam<T> for ProppedPoint<T> {
     fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
         let l = self.span;
         check_at(x, l, e, i)?;
-        let (alpha, beta) = (self.a / l, (l - self.a) / l);
-        let (xi, xr) = (x / l, (l - x) / l);
-        let two = T::from_f64(2.0);
-        let three = T::from_f64(3.0);
-        let four = T::from_f64(4.0);
-        let twelve = T::from_f64(12.0);
-        let (v, m, t, d) = if x < self.a {
-            let dl = (self.a - x) / l;
-            let c3 = two + alpha * (T::ONE + beta);
-            (
-                beta * c3 / two,
-                -beta * (alpha * (T::ONE + beta) - c3 * xi) / two,
-                -beta * xi * (two * alpha * (T::ONE + beta) - c3 * xi) / four,
-                -beta * xi * xi * (three * (T::ONE + beta) * dl + beta * (three + beta) * xi)
-                    / twelve,
-            )
-        } else {
-            let dr = (x - self.a) / l;
-            let a2 = alpha * alpha;
-            (
-                -a2 * (two + beta) / two,
-                a2 * (two + beta) * xr / two,
-                a2 * (beta - (two + beta) * xr * xr) / four,
-                -a2 * xr * ((two + beta) * dr * (beta + xr) + alpha * beta * (three + beta))
-                    / twelve,
-            )
-        };
+        let [v, m, t, d] = self.shapes(x, x < self.a);
         Factors::from_force(self.p, l, e, i).response(v, m, t, d)
     }
 }
@@ -287,43 +293,19 @@ impl<T: Float> ProppedPartialUniform<T> {
             }
             let weight = ((hi - lo) / (self.a2 - self.a1)) / T::from_f64(6.0);
             let mid = lo + (hi - lo) / T::from_f64(2.0);
-            let kernels = [lo, mid, hi].map(|a| self.kernel(a, x, before));
-            for j in 0..4 {
-                y[j] = y[j]
-                    + weight * (kernels[0][j] + T::from_f64(4.0) * kernels[1][j] + kernels[2][j]);
+            let [u, v, w] = [lo, mid, hi].map(|a| {
+                ProppedPoint {
+                    span: self.span,
+                    a,
+                    p: T::ONE,
+                }
+                .shapes(x, before)
+            });
+            for (out, ((a, b), c)) in y.iter_mut().zip(u.into_iter().zip(v).zip(w)) {
+                *out = *out + weight * (a + T::from_f64(4.0) * b + c);
             }
         }
         y
-    }
-
-    fn kernel(&self, a: T, x: T, before: bool) -> [T; 4] {
-        let l = self.span;
-        let (al, be, xi, xr) = (a / l, (l - a) / l, x / l, (l - x) / l);
-        let (two, three, four, twelve) = (
-            T::from_f64(2.0),
-            T::from_f64(3.0),
-            T::from_f64(4.0),
-            T::from_f64(12.0),
-        );
-        if before {
-            let dl = (a - x) / l;
-            let c = two + al * (T::ONE + be);
-            [
-                be * c / two,
-                -be * (al * (T::ONE + be) - c * xi) / two,
-                -be * xi * (two * al * (T::ONE + be) - c * xi) / four,
-                -be * xi * xi * (three * (T::ONE + be) * dl + be * (three + be) * xi) / twelve,
-            ]
-        } else {
-            let dr = (x - a) / l;
-            let aa = al * al;
-            [
-                -aa * (two + be) / two,
-                aa * (two + be) * xr / two,
-                aa * (be - (two + be) * xr * xr) / four,
-                -aa * xr * ((two + be) * dr * (be + xr) + al * be * (three + be)) / twelve,
-            ]
-        }
     }
 }
 impl<T: Float> Beam<T> for ProppedPartialUniform<T> {
