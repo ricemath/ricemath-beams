@@ -138,11 +138,7 @@ mod tests {
     };
 
     #[test]
-    #[expect(
-        clippy::cognitive_complexity,
-        reason = "lint standard v1 baseline: refactory clears it"
-    )]
-    fn checks() {
+    fn checks_scalars() {
         assert_eq!(check_finite("p", -1.0_f64), Ok(()));
         assert!(matches!(
             check_finite("p", f64::NAN),
@@ -153,6 +149,10 @@ mod tests {
         assert!(check_positive("span", f64::INFINITY).is_err());
         assert_eq!(check_non_negative("axles", 0.0_f64), Ok(()));
         assert!(check_non_negative("axles", -1.0_f64).is_err());
+    }
+
+    #[test]
+    fn checks_positions() {
         assert_eq!(check_position("a", 0.0_f64, 2.0), Ok(()));
         assert_eq!(check_position("a", 2.0_f64, 2.0), Ok(()));
         assert!(matches!(
@@ -160,6 +160,10 @@ mod tests {
             Err(Error::InvalidInput { name: "a", .. })
         ));
         assert!(check_position("a", -0.1_f32, 2.0).is_err());
+    }
+
+    #[test]
+    fn checks_at_len_value() {
         assert!(matches!(
             check_at(1.0_f64, 2.0, 0.0, 1.0),
             Err(Error::InvalidInput { name: "e", .. })
@@ -187,7 +191,6 @@ mod tests {
     #[cfg(feature = "std")]
     #[test]
     fn errors_display() {
-        use std;
         use std::string::ToString;
         let e = Error::InvalidInput {
             name: "span",

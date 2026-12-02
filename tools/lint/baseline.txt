@@ -1,9 +1,6 @@
 # Only shrinks; a new exception adds its line in the same change.
 examples/validation_report.rs 5
-src/continuous.rs 1
-src/float.rs 2
-src/input.rs 1
-src/moving.rs 3
+src/float.rs 1
 tests/cantilever.rs 1
 tests/cantilever_couple.rs 1
 tests/cantilever_distributed.rs 1
