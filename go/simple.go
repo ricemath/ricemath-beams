@@ -85,15 +85,11 @@ func (b SimpleUniform[T]) Extremes(e, i T) (Extremes[T], error) {
 }
 
 func forceResponse[T Float](err error, f factors[T], y [4]T) (Response[T], error) {
-	if err != nil {
-		return Response[T]{}, err
-	}
-	return f.response(y[0], y[1], y[2], y[3])
+	r, resultErr := f.response(y[0], y[1], y[2], y[3])
+	return checkedBeam(r, err, resultErr)
 }
 
 func stiffnessExtremes[T Float](err error, r Extremes[T]) (Extremes[T], error) {
-	if err != nil {
-		return Extremes[T]{}, err
-	}
-	return r.checked()
+	value, resultErr := r.checked()
+	return checkedBeam(value, err, resultErr)
 }
