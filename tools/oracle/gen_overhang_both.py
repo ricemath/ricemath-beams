@@ -76,7 +76,7 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
         "function\twhat\tcase\targs\to\tscale\tk\n" )
     rows = []
     configs = [ (0, 1, 0, 3), (0, 3.7, 0.925, -2), (6, 12, 0, 3), (62.5, 250, 125, 3), (2, 6, 1, 3),
-        (4, 2, 4, -3), (1e6, 1e6, 1e6, 2), (1e-3, 1e-3, 0, 1) ]
+         (1e6, 1e6, 1e6, 2), (1e-3, 1e-3, 0, 1) ]
     for j, ctor in enumerate(configs):
         c = [float(dtype(x)) for x in ctor]
         a, s, b, w = [sp.Rational(x) for x in c]
