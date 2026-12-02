@@ -22,7 +22,7 @@ validation:
     what: "mpmath at 80 digits at the span ends, the force position and the zeros of shear and slope, tests/data/continuous_extremes.tsv and continuous_extremes_f32.tsv; |y - o| <= k * eps * scale"
     test: tests/continuous_extremes.rs
   - route: S
-    what: "generator check, not in the formula: "continuous_span_ends once; per span the sum of SimpleUniform, SimplePoint and SimpleEndMoments as continuous_at; then search_extremes(span beam, e, i, no couples); the checked form: tools/oracle/formulas.py, functions continuous_at_value and search_extremes"
+    what: "exact.solve integrates the whole beam with rational arithmetic; agrees with route O at each candidate within 1e-40 of scale"
     test: tests/continuous_extremes.rs
   - route: P
     what: "one span equals search_extremes of the simple span; the value equals continuous_at at the reported x; no point of a 512 grid in a span is larger; every err: row gives its error"
