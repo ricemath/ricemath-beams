@@ -95,7 +95,8 @@ func bisectExtreme[T Float](beam Beam[T], e, i T, best *Extremes[T], left, right
 	}
 	for step := 0; step < 200; step++ {
 		mid := left.x + (right.x-left.x)/2
-		if !(mid > left.x) || !(mid < right.x) {
+		inside := mid > left.x && mid < right.x
+		if !inside {
 			break
 		}
 		response, err := beam.At(mid, e, i)
