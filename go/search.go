@@ -27,7 +27,7 @@ func SearchExtremes[T Float](beam Beam[T], e, i T, couples []T) (Extremes[T], er
 			return Extremes[T]{}, err
 		}
 		consider(&best, right, rx)
-		for _, slope := range []bool{false, true} {
+		for slope := 0; slope < 2; slope++ {
 			if err := bisectExtreme(beam, e, i, &best, searchSide[T]{lx, left}, searchSide[T]{rx, right}, slope); err != nil {
 				return Extremes[T]{}, err
 			}
@@ -68,21 +68,15 @@ func consider[T Float](best *Extremes[T], r Response[T], x T) {
 	offer(&best.Deflection, r.Deflection, x)
 }
 
-func searchComponent[T Float](r Response[T], slope bool) T {
-	if slope {
-		return r.Slope
-	}
-	return r.Shear
+func searchComponent[T Float](r Response[T], component int) T {
+	return [2]T{r.Shear, r.Slope}[component]
 }
 
 func strictSign[T Float](v, reference T) bool {
-	if reference > 0 {
-		return v > 0
-	}
-	return v < 0
+	return (reference > 0 && v > 0) || (!(reference > 0) && v < 0)
 }
 
-func bisectExtreme[T Float](beam Beam[T], e, i T, best *Extremes[T], left, right searchSide[T], slope bool) error {
+func bisectExtreme[T Float](beam Beam[T], e, i T, best *Extremes[T], left, right searchSide[T], slope int) error {
 	fa, fb := searchComponent(left.response, slope), searchComponent(right.response, slope)
 	keepLeft, reference := true, fa
 	switch {
@@ -95,8 +89,7 @@ func bisectExtreme[T Float](beam Beam[T], e, i T, best *Extremes[T], left, right
 	}
 	for step := 0; step < 200; step++ {
 		mid := left.x + (right.x-left.x)/2
-		inside := mid > left.x && mid < right.x
-		if !inside {
+		if !(mid > left.x && mid < right.x) {
 			break
 		}
 		response, err := beam.At(mid, e, i)

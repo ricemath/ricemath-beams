@@ -19,9 +19,6 @@ func (b SimplePoint[T]) Reactions() (Reactions[T], error) {
 // At integrates EI*y"=M using ratios and right-side shear at a. Units: force, moment, radians, length; e force/length², i length⁴. Errors: *InvalidInputError for x,e,i in order, or *NoValueError.
 func (b SimplePoint[T]) At(x, e, i T) (Response[T], error) {
 	l := b.span
-	if err := checkAt(x, l, e, i); err != nil {
-		return Response[T]{}, err
-	}
 	al, be, xi, xr := b.a/l, (l-b.a)/l, x/l, (l-x)/l
 	ab2 := 2 * al * be
 	var v, m, t, d T
@@ -36,7 +33,7 @@ func (b SimplePoint[T]) At(x, e, i T) (Response[T], error) {
 		t = al * (T(be*(1+al)) - T(3*xr*xr)) / 6
 		d = -al * xr * (T(dr*(be+xr)) + ab2) / 6
 	}
-	return factorsFromForce(b.p, l, e, i).response(v, m, t, d)
+	return forceResponse(checkAt(x, l, e, i), factorsFromForce(b.p, l, e, i), [4]T{v, m, t, d})
 }
 
 // Extremes returns p*L*alpha*beta at a and stationary deflection from slope=0. Units: moment and length. Errors: *InvalidInputError for e,i or *NoValueError.
@@ -78,12 +75,9 @@ func (b SimpleUniform[T]) Reactions() (Reactions[T], error) {
 // At integrates EI*y"=M=w*L²*xi*(1-xi)/2. Units: force, moment, radians, length; e force/length², i length⁴. Errors: *InvalidInputError for x,e,i in order, or *NoValueError.
 func (b SimpleUniform[T]) At(x, e, i T) (Response[T], error) {
 	l := b.span
-	if err := checkAt(x, l, e, i); err != nil {
-		return Response[T]{}, err
-	}
 	xi, xr := x/l, (l-x)/l
 	q := xi * xr
-	return factorsFromForce(b.w*l, l, e, i).response((xr-xi)/2, q/2, -(xr-xi)*(1+T(2*q))/24, -q*(1+q)/24)
+	return forceResponse(checkAt(x, l, e, i), factorsFromForce(b.w*l, l, e, i), [4]T{(xr - xi) / 2, q / 2, -(xr - xi) * (1 + T(2*q)) / 24, -q * (1 + q) / 24})
 }
 
 // Extremes returns w*L²/8 and -5*w*L⁴/(384*e*i) at L/2 using ratio factors. Units: moment and length. Errors: *InvalidInputError for e,i or *NoValueError.
@@ -94,4 +88,11 @@ func (b SimpleUniform[T]) Extremes(e, i T) (Extremes[T], error) {
 	f := factorsFromForce(b.w*b.span, b.span, e, i)
 	mid := b.span / 2
 	return Extremes[T]{Extreme[T]{f.moment / 8, mid}, Extreme[T]{f.deflection * (-5) / 384, mid}}.checked()
+}
+
+func forceResponse[T Float](err error, f factors[T], y [4]T) (Response[T], error) {
+	if err != nil {
+		return Response[T]{}, err
+	}
+	return f.response(y[0], y[1], y[2], y[3])
 }
