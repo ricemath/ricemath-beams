@@ -206,11 +206,17 @@ export async function load(source) {
      * @param {number[]} args
      */
     const value = (name, args) => call(name, "value", args);
+    // Keep the existing iterable requirement of spreads; the public types stay ArrayLike.
     /**
      * @param {ArrayLike<number>} axles
      * @param {ArrayLike<number>} spacings
      */
-    const train = (axles, spacings) => [axles.length, spacings.length, .../** @type {ArrayLike<number> & Iterable<number>} */ (axles), .../** @type {ArrayLike<number> & Iterable<number>} */ (spacings)];
+    const train = (axles, spacings) => [
+      axles.length,
+      spacings.length,
+      .../** @type {ArrayLike<number> & Iterable<number>} */ (axles),
+      .../** @type {ArrayLike<number> & Iterable<number>} */ (spacings),
+    ];
     /** @param {import("./beams.js").SpanLoad[]} spans */
     const spanValues = (spans) => [
       spans.length,
@@ -220,8 +226,14 @@ export async function load(source) {
     return {
       call,
       reactions: (kind, args) => reactionsOf(kindCall(kind, "reactions", args)),
-      at: (kind, args, x, e, i) => responseOf(kindCall(kind, "at", [.../** @type {ArrayLike<number> & Iterable<number>} */ (args), x, e, i])),
-      extremes: (kind, args, e, i) => extremesOf(kindCall(kind, "extremes", [.../** @type {ArrayLike<number> & Iterable<number>} */ (args), e, i])),
+      at: (kind, args, x, e, i) =>
+        responseOf(kindCall(kind, "at", [
+          .../** @type {ArrayLike<number> & Iterable<number>} */ (args), x, e, i,
+        ])),
+      extremes: (kind, args, e, i) =>
+        extremesOf(kindCall(kind, "extremes", [
+          .../** @type {ArrayLike<number> & Iterable<number>} */ (args), e, i,
+        ])),
       loadedReactions: (length, supports, loads) =>
         reactionsOf(loaded("reactions", length, supports, loads, [])),
       loadedAt: (length, supports, loads, x, e, i) =>
