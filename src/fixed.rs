@@ -235,7 +235,6 @@ pub struct FixedPartialUniform<T> {
     a2: T,
     w: T,
 }
-
 impl<T: Float> FixedPartialUniform<T> {
     /// # Usage
     /// Use consistent units, a positive finite `span`, positions
@@ -266,27 +265,15 @@ impl<T: Float> FixedPartialUniform<T> {
         check_finite("w", w)?;
         Ok(Self { span, a1, a2, w })
     }
-
     // Mean fixed-point kernel for a load interval wholly to the right of x.
     // B = mean(b²), A = mean(a b²), D = mean((a-x/L)b²).
     // Integrating a linear factor times b² gives these positive endpoint products.
     fn right(&self, p: T, q: T, x: T, mirrored: bool) -> [T; 4] {
         let l = self.span;
-        let (b0, b1) = if mirrored {
-            (q / l, p / l)
-        } else {
-            ((l - p) / l, (l - q) / l)
-        };
-        let (a0, delta) = if mirrored {
-            ((l - q) / l, (x - q) / l)
-        } else {
-            (p / l, (p - x) / l)
-        };
-        let (z, r) = if mirrored {
-            ((l - x) / l, x / l)
-        } else {
-            (x / l, (l - x) / l)
-        };
+        let ratio = |left, right| if mirrored { left / l } else { right / l };
+        let (b0, b1) = (ratio(q, l - p), ratio(p, l - q));
+        let (a0, delta) = (ratio(l - q, p), ratio(x - q, p - x));
+        let (z, r) = (ratio(l - x, x), ratio(x, l - x));
         let g = (q - p) / l;
         let (two, three) = (T::from_f64(2.0), T::from_f64(3.0));
         let b = (b0 * b0 + b0 * b1 + b1 * b1) / three;
@@ -301,12 +288,10 @@ impl<T: Float> FixedPartialUniform<T> {
         ]
     }
 }
-
 impl<T: Float> Beam<T> for FixedPartialUniform<T> {
     fn length(&self) -> T {
         self.span
     }
-
     fn reactions(&self) -> Result<Reactions<T>, Error> {
         let l = self.span;
         let a = self.right(self.a1, self.a2, T::ZERO, false);
@@ -320,7 +305,6 @@ impl<T: Float> Beam<T> for FixedPartialUniform<T> {
         }
         .checked()
     }
-
     fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
         let l = self.span;
         check_at(x, l, e, i)?;

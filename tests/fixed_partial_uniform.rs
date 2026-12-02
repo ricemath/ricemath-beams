@@ -26,12 +26,8 @@ fn replay<T: Float>(text: &str) {
     type B<T> = FixedPartialUniform<T>;
     type Make<T> = fn(&[T]) -> Result<B<T>, Error>;
     type Ext<T> = fn(&B<T>, T, T) -> Result<ricemath_beams::Extremes<T>, Error>;
-    let _ = (
-        common::loads::<T>,
-        common::supports,
-        common::train::<T>,
-        common::spans::<T>,
-    );
+    let _ = (common::loads::<T>, common::supports);
+    let _ = (common::train::<T>, common::spans::<T>);
     let _ = (common::BeamReport::counts, common::BeamReport::max_o_err);
     let _ = (
         common::replay_beam::<T, B<T>, Make<T>>,
@@ -49,10 +45,11 @@ fn replay<T: Float>(text: &str) {
         let (c, a) = f[3].split_once(';').unwrap();
         let typed = |s| parse(s).into_iter().map(T::from_f64).collect::<Vec<_>>();
         let got = result(&typed(c), &typed(a), f[1]);
-        counts[["new", "reactions", "at"]
+        let index = ["new", "reactions", "at"]
             .iter()
             .position(|s| *s == f[1])
-            .unwrap()] += 1;
+            .unwrap();
+        counts[index] += 1;
         if let Some(tag) = f[4].strip_prefix("err:") {
             assert_eq!(common::tag(&got.unwrap_err()), tag, "{line}");
         } else {
@@ -74,23 +71,20 @@ fn replay<T: Float>(text: &str) {
 }
 fn properties<T: Float>() {
     let n = T::from_f64;
-    for (a, b, w) in [
+    let cases = [
         (2.0, 5.0, 3.0),
         (0.0, 8.0, -2.0),
         (0.0, 3.0, 0.0),
         (7.0, 8.0, 2.0),
-    ] {
+    ];
+    for (a, b, w) in cases {
         let make = |a, b| FixedPartialUniform::new(n(8.0), n(a), n(b), n(w)).unwrap();
         let (beam, mirror, c) = (make(a, b), make(8.0 - b, 8.0 - a), f64::midpoint(a, b));
         let (left, right, total) = (make(a, c), make(c, b), w * (b - a));
         let r = beam.reactions().unwrap();
         close(r.force_a + r.force_b, total, total.abs(), 16.0);
-        close(
-            r.moment_a + r.force_a * n(8.0) - r.moment_b,
-            total * (8.0 - c),
-            total.abs() * 16.0,
-            16.0,
-        );
+        let moment = r.moment_a + r.force_a * n(8.0) - r.moment_b;
+        close(moment, total * (8.0 - c), total.abs() * 16.0, 16.0);
         for x in [0.0, 8.0] {
             let y = beam.at(n(x), n(2.0), n(4.0)).unwrap();
             assert_eq!((y.slope, y.deflection), (T::ZERO, T::ZERO));
@@ -98,12 +92,8 @@ fn properties<T: Float>() {
         for x in [0.0, a, c, b, 8.0] {
             let at =
                 |beam: &FixedPartialUniform<T>, x| fields(beam.at(n(x), n(2.0), n(4.0)).unwrap());
-            let (y, z, u, v) = (
-                at(&beam, x),
-                at(&mirror, 8.0 - x),
-                at(&left, x),
-                at(&right, x),
-            );
+            let (y, z) = (at(&beam, x), at(&mirror, 8.0 - x));
+            let (u, v) = (at(&left, x), at(&right, x));
             for j in 0..4 {
                 let scale = total.abs() * [1.0, 8.0, 8.0, 64.0][j];
                 close(y[j], z[j].to_f64() * [-1.0, 1.0, -1.0, 1.0][j], scale, 16.0);
