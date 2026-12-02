@@ -6,3 +6,4 @@ Run focused race tests and tools/gate.sh; launcher handles commits.
 Read Rust formulas, fixture headers and existing Go replay helpers; wrote the three test files first.
 Added cantilever implementations with explicit rounding at product-to-sum boundaries; fixed types are next.
 Completed all six types; initial test run failed on missing symbols before implementation, as expected.
+Five closed-form fixture replays passed in both precisions; partial fixed fixtures live in tests/data, so adapted its replay.
