@@ -14,20 +14,17 @@ shared = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(shared)
 exact, fm, mp, sp = shared.exact, shared.fm, shared.mp, shared.sp
 math, platform = shared.math, shared.platform
-def shear(v: list[Any], ratios: tuple[Any, ...]) -> tuple[Any, ...]:
+def shear(v: list[Any], ratios: tuple[Any, ...]) -> Any:
     """Count support reactions and the applied point force on the right side."""
     alpha, beta = ratios
     left, span, right, a, _, x = v[:6]
-    end, total = left + span, left + span + right
+    if x == left + span + right == left + span:
+        return -alpha
     if x < left:
-        value = -1 if x >= a else 0
-    elif x < end:
-        value = beta if x < a else -alpha
-    else:
-        value = 1 if x < a else 0
-    if x == total == end:
-        value = -alpha
-    return (value,)
+        return -int(x >= a)
+    if x < left + span:
+        return beta if x < a else -alpha
+    return int(x < a)
 def form(v: list[Any], what: str) -> tuple[Any, ...]:
     """Compose checked point-load region forms and unloaded linear extensions."""
     left, span, right, a, p = v[:5]
@@ -57,7 +54,7 @@ def form(v: list[Any], what: str) -> tuple[Any, ...]:
         _, m, t, d = fm.overhang_point_at(None, [span, c, p, u, e, i])
     if a < left or a > end:
         m = p * 0 if (x <= a if flip else x >= a) else m
-    return p * shear(v, (alpha, beta))[0], m, -t if flip else t, d + (z - u) * t
+    return p * shear(v, (alpha, beta)), m, -t if flip else t, d + (z - u) * t
 # This private module instance supplies the shared condition-scale algorithm.
 shared.form = form
 values = shared.values

@@ -370,11 +370,12 @@ impl<T: Float> OverhangBothPoint<T> {
     fn ratios(&self) -> (T, T) {
         let end = self.left + self.span;
         if self.a > end {
-            let g = if self.a == self.length() {
-                self.right / self.span
+            let distance = if self.a == self.length() {
+                self.right
             } else {
-                (self.a - end) / self.span
+                self.a - end
             };
+            let g = distance / self.span;
             (T::ONE + g, -g)
         } else if self.a < self.left {
             let g = (self.left - self.a) / self.span;
@@ -420,12 +421,10 @@ impl<T: Float> Beam<T> for OverhangBothPoint<T> {
             self.a - end
         };
         let limit = if outside { self.span + c } else { self.span };
-        let u = if z < T::ZERO {
-            T::ZERO
-        } else if z > limit {
-            limit
-        } else {
-            z
+        let u = match z {
+            _ if z < T::ZERO => T::ZERO,
+            _ if z > limit => limit,
+            _ => z,
         };
         let mut y = if outside {
             OverhangPoint::new(self.span, c, self.p)?.at(u, e, i)?
@@ -437,12 +436,11 @@ impl<T: Float> Beam<T> for OverhangBothPoint<T> {
             };
             crate::simple::SimplePoint::new(self.span, a, self.p)?.at(u, e, i)?
         };
-        let distance = z - u;
         if (flip && x <= self.a) || (self.a > end && x >= self.a) {
             y.moment = T::ZERO;
         }
-        if distance != T::ZERO {
-            y.deflection = y.deflection + distance * y.slope;
+        if z != u {
+            y.deflection = y.deflection + (z - u) * y.slope;
         }
         if flip {
             y.slope = -y.slope;
