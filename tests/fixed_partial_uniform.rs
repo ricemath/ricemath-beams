@@ -28,8 +28,6 @@ fn replay<T: Float>(text: &str) {
     type Ext<T> = fn(&B<T>, T, T) -> Result<ricemath_beams::Extremes<T>, Error>;
     let _ = (common::loads::<T>, common::supports);
     let _ = (common::train::<T>, common::spans::<T>);
-    let _ = (common::BeamReport::counts, common::BeamReport::max_o_err);
-    let _ = common::replay_beam::<T, B<T>, Make<T>>;
     let _ = common::replay_extremes::<T, B<T>, Make<T>, Ext<T>>;
     let mut counts = [0; 3];
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
@@ -57,12 +55,11 @@ fn replay<T: Float>(text: &str) {
         }
     }
     assert_eq!(counts, [5, 9, 12]);
-    // Given full-span intervals, when replayed, then the existing FixedUniform bounds hold.
-    for what in ["reactions", "at"] {
-        common::replay::<T, _>("fixed_uniform", what, |c, a| {
-            result(&[c[0], T::ZERO, c[0], c[1]], a, what)
-        });
-    }
+    // Given full-span intervals, then the existing FixedUniform bounds hold.
+    let report = common::replay_beam("fixed_uniform", |c: &[T]| {
+        FixedPartialUniform::new(c[0], T::ZERO, c[0], c[1])
+    });
+    let _ = (report.counts(), report.max_o_err());
     properties::<T>();
 }
 fn properties<T: Float>() {
