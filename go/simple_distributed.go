@@ -19,9 +19,6 @@ func (b SimplePartialUniform[T]) Reactions() (Reactions[T], error) {
 
 // At integrates EI*y"=M in the three load regions, with zero support deflections. Units: force, moment, radians, length; e force/length², i length⁴. Errors: *InvalidInputError for x,e,i in order, or *NoValueError.
 func (b SimplePartialUniform[T]) At(x, e, i T) (Response[T], error) {
-	if err := checkAt(x, b.Length(), e, i); err != nil {
-		return Response[T]{}, err
-	}
 	l := b.span
 	a1, a2 := b.a1, b.a2
 	c := a2 - a1
@@ -49,7 +46,7 @@ func (b SimplePartialUniform[T]) At(x, e, i T) (Response[T], error) {
 		t = kap * (bb - T(6*xr*xr)) / 12
 		d = -kap * xr * br / 12
 	}
-	return factorsFromForce(b.w*c, l, e, i).response(v, m, t, d)
+	return forceResponse(checkAt(x, b.Length(), e, i), factorsFromForce(b.w*c, l, e, i), [4]T{v, m, t, d})
 }
 
 // SimpleTriangular integrates EI*y"=M for load w*x/span on a simple span. w uses force/length units; constructor checks inputs.
@@ -71,23 +68,17 @@ func (b SimpleTriangular[T]) Reactions() (Reactions[T], error) {
 
 // At integrates EI*y"=M=w*L²*xi*(1-xi)*(1+xi)/6. Units: force, moment, radians, length; e force/length², i length⁴. Errors: *InvalidInputError for x,e,i in order, or *NoValueError.
 func (b SimpleTriangular[T]) At(x, e, i T) (Response[T], error) {
-	if err := checkAt(x, b.Length(), e, i); err != nil {
-		return Response[T]{}, err
-	}
 	l := b.span
 	xi, xr := x/l, (l-x)/l
 	x2 := xi * xi
-	return factorsFromForce(b.w*l, l, e, i).response((1-T(3*x2))/6, xi*xr*(1+xi)/6, -(T(7-T(30*x2))+T(15*x2*x2))/360, -xi*xr*(1+xi)*(7-T(3*x2))/360)
+	return forceResponse(checkAt(x, b.Length(), e, i), factorsFromForce(b.w*l, l, e, i), [4]T{(1-T(3*x2))/6, xi*xr*(1+xi)/6, -(T(7-T(30*x2))+T(15*x2*x2))/360, -xi*xr*(1+xi)*(7-T(3*x2))/360})
 }
 
 // Extremes uses moment position L/sqrt(3) and stationary deflection position L*sqrt(1-sqrt(8/15)). Units: moment and length. Errors: *InvalidInputError for e,i or *NoValueError.
 func (b SimpleTriangular[T]) Extremes(e, i T) (Extremes[T], error) {
-	if err := checkStiffness(e, i); err != nil {
-		return Extremes[T]{}, err
-	}
 	l := b.span
 	f := factorsFromForce(b.w*l, l, e, i)
 	r3 := sqrt(T(3))
 	q := sqrt(1 - sqrt(T(8)/T(15)))
-	return Extremes[T]{Extreme[T]{f.moment / (9 * r3), l / r3}, Extreme[T]{f.deflection * (-q * (1 - q) * (1 + q) * (7 - T(3*q*q)) / 360), l * q}}.checked()
+	return stiffnessExtremes(checkStiffness(e, i), Extremes[T]{Extreme[T]{f.moment / (9 * r3), l / r3}, Extreme[T]{f.deflection * (-q * (1 - q) * (1 + q) * (7 - T(3*q*q)) / 360), l * q}})
 }
