@@ -388,9 +388,25 @@ impl<T: Float> OverhangBothPoint<T> {
     fn response(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
         let end = self.left + self.span;
         let flip = self.a < self.left;
-        let z = if flip { end - x } else { x - self.left };
+        let z = if x == self.left {
+            if flip { self.span } else { T::ZERO }
+        } else if x == end {
+            if flip { T::ZERO } else { self.span }
+        } else if flip {
+            end - x
+        } else {
+            x - self.left
+        };
         let (mut y, distance) = if self.a >= self.left && self.a <= end {
-            let beam = crate::simple::SimplePoint::new(self.span, self.a - self.left, self.p)?;
+            let beam = crate::simple::SimplePoint::new(
+                self.span,
+                if self.a == end {
+                    self.span
+                } else {
+                    self.a - self.left
+                },
+                self.p,
+            )?;
             let u = if x <= self.left {
                 T::ZERO
             } else if x >= end {
