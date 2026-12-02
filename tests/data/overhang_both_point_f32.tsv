@@ -1,0 +1,29 @@
+# gen_overhang_both_point.py 1.0; date 2026-12-01; Python 3.14.4; mpmath 1.3.0; sympy 1.14.0; numpy 2.3.5; 80 digits
+# bound k*eps*scale; scale=|O|+sum|input*dO/dinput|, min one-sided slope; k=power of two >=max(16,4*numpy error/(eps*scale)); eps=dtype epsilon
+function	what	case	args	o	scale	k
+overhang_both_point	reactions	1	0.0,1.0,0.0,0.5,3.0;-	1.5,1.5,0.0,0.0	6.0,6.0,0.0,0.0	16
+overhang_both_point	at	2	0.0,1.0,0.0,0.5,3.0;0.0,1.0,1.0	1.5,0.0,-0.1875,0.0	6.0,0.0,1.25,0.0	16
+overhang_both_point	reactions	3	0.925000011920929,3.700000047683716,0.0,0.0,-2.0;-	-2.5,0.5,0.0,0.0	6.0,2.0,0.0,0.0	16
+overhang_both_point	at	4	0.925000011920929,3.700000047683716,0.0,0.0,-2.0;0.0,210000.0,85000000.0	2.0,0.0,-1.757586413182242e-13,1.4779704119505787e-13	4.0,0.0,1.0545518479093453e-12,1.034579288365405e-12	16
+overhang_both_point	reactions	5	6.0,12.0,3.0,21.0,3.0;-	-0.75,3.75,0.0,0.0	12.0,18.0,0.0,0.0	16
+overhang_both_point	at	6	6.0,12.0,3.0,21.0,3.0;18.0,210000003072.0,3.199999991920777e-05	3.0,-9.0,-5.357142792300997e-06,0.0	6.0,94.5,0.0001339285698075249,0.00019285714052283588	16
+overhang_both_point	reactions	7	62.5,250.0,125.0,125.0,3.0;-	2.25,0.75,0.0,0.0	7.5,4.5,0.0,0.0	16
+overhang_both_point	at	8	62.5,250.0,125.0,125.0,3.0;437.5,29000.0,428.0	0.0,0.0,0.0005900917458910731,0.07376146823638415	0.0,0.0,0.004563376168224299,0.8457981691105382	16
+overhang_both_point	reactions	9	2.0,6.0,1.0,2.0,3.0;-	3.0,0.0,0.0,0.0	8.0,2.0,0.0,0.0	16
+overhang_both_point	at	10	2.0,6.0,1.0,2.0,3.0;0.0,1.0,1.0	0.0,0.0,0.0,0.0	0.0,0.0,24.0,48.0	16
+overhang_both_point	reactions	11	2.0,6.0,1.0,8.0,3.0;-	0.0,3.0,0.0,0.0	8.0,14.0,0.0,0.0	16
+overhang_both_point	at	12	2.0,6.0,1.0,8.0,3.0;8.0,210000.0,85000000.0	0.0,0.0,0.0,0.0	0.0,0.0,5.378151260504202e-12,1.3445378151260504e-41	16
+overhang_both_point	reactions	13	1000000.0,1000000.0,1000000.0,500000.0,2.0;-	3.0,-1.0,0.0,0.0	10.0,6.0,0.0,0.0	16
+overhang_both_point	at	14	1000000.0,1000000.0,1000000.0,500000.0,2.0;2000000.0,210000003072.0,3.199999991920777e-05	0.0,0.0,-24801.587001393502,0.0	0.0,0.0,198412.69601114801,99206348005.574	16
+overhang_both_point	reactions	15	0.0,0.0010000000474974513,0.0010000000474974513,0.001500000013038516,1.0;-	-0.49999994179234186,1.4999999417923418,0.0,0.0	3.9999997671693674,5.999999767169367,0.0,0.0	16
+overhang_both_point	at	16	0.0,0.0010000000474974513,0.0010000000474974513,0.001500000013038516,1.0;0.0020000000949949026,29000.0,428.0	0.0,0.0,-2.3498762960613052e-14,-2.1820281235464453e-17	0.0,0.0,2.4841550576746405e-13,2.87020633467668e-16	16
+overhang_both_point	new	17	-1,0,-1,-1,nan;-	err:InvalidInput:left	-	-
+overhang_both_point	new	18	0,0,-1,-1,nan;-	err:InvalidInput:span	-	-
+overhang_both_point	new	19	0,1,-1,-1,nan;-	err:InvalidInput:right	-	-
+overhang_both_point	new	20	0,1,0,2,nan;-	err:InvalidInput:a	-	-
+overhang_both_point	new	21	0,1,0,0,inf;-	err:InvalidInput:p	-	-
+overhang_both_point	at	22	1,2,1,3,3;-1,0,0	err:InvalidInput:x	-	-
+overhang_both_point	at	23	1,2,1,3,3;1,0,0	err:InvalidInput:e	-	-
+overhang_both_point	at	24	1,2,1,3,3;1,1,nan	err:InvalidInput:i	-	-
+overhang_both_point	reactions	25	0,1,2,3,3.4028234663852886e+38;-	err:NoValue	-	-
+overhang_both_point	at	26	0,2,0,1,3.4028234663852886e+38;1,1,1	err:NoValue	-	-
