@@ -171,12 +171,15 @@ pub fn influence_moment<T: Float>(span: T, section: T, load_x: T) -> Result<T, E
 /// # See also
 /// [`influence_slope`] for the derivative with respect to the section position.
 pub fn influence_deflection<T: Float>(
-    span: T, section: T, load_x: T, e: T, i: T,
+    span: T,
+    section: T,
+    load_x: T,
+    e: T,
+    i: T,
 ) -> Result<T, Error> {
     let (alpha, beta, xi, distance) = deformation_inputs(span, section, load_x, e, i)?;
-    let shape = -alpha * xi
-        * (distance * (beta + xi) + T::from_f64(2.0) * alpha * beta)
-        / T::from_f64(6.0);
+    let shape =
+        -alpha * xi * (distance * (beta + xi) + T::from_f64(2.0) * alpha * beta) / T::from_f64(6.0);
     value(((span / e) * (span / i) * span) * shape)
 }
 
@@ -201,18 +204,19 @@ pub fn influence_deflection<T: Float>(
 ///
 /// # See also
 /// [`influence_deflection`] for displacement; [`influence_moment`] for bending moment.
-pub fn influence_slope<T: Float>(
-    span: T, section: T, load_x: T, e: T, i: T,
-) -> Result<T, Error> {
+pub fn influence_slope<T: Float>(span: T, section: T, load_x: T, e: T, i: T) -> Result<T, Error> {
     let (alpha, beta, xi, _) = deformation_inputs(span, section, load_x, e, i)?;
-    let shape = alpha * (beta * (T::ONE + alpha) - T::from_f64(3.0) * xi * xi)
-        / T::from_f64(6.0);
+    let shape = alpha * (beta * (T::ONE + alpha) - T::from_f64(3.0) * xi * xi) / T::from_f64(6.0);
     let sign = if section < load_x { -T::ONE } else { T::ONE };
     value(((span / e) * (span / i)) * (sign * shape))
 }
 
 fn deformation_inputs<T: Float>(
-    span: T, section: T, load_x: T, e: T, i: T,
+    span: T,
+    section: T,
+    load_x: T,
+    e: T,
+    i: T,
 ) -> Result<(T, T, T, T), Error> {
     check_positive("span", span)?;
     check_position("section", section, span)?;
@@ -223,6 +227,11 @@ fn deformation_inputs<T: Float>(
     if section < load_x {
         Ok((beta, alpha, section / span, (load_x - section) / span))
     } else {
-        Ok((alpha, beta, (span - section) / span, (section - load_x) / span))
+        Ok((
+            alpha,
+            beta,
+            (span - section) / span,
+            (section - load_x) / span,
+        ))
     }
 }
