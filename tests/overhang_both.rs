@@ -86,7 +86,6 @@ fn oracle_both_types() {
     replay::<f32>(include_str!("data/overhang_both_uniform_f32.tsv"));
     properties::<f32>();
 }
-
 // Given mirrored beams and zero overhangs, when sampled, then symmetry, equilibrium and limits hold.
 fn properties<T: Float>() {
     let n = T::from_f64;
