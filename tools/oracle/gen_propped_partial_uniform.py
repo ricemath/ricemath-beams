@@ -1,25 +1,18 @@
 """Generate partial propped fixtures with independent exact integration (O/S, 80 digits)."""
 import argparse
-import importlib.util
+import importlib
 import math
+import runpy
 import sys
 from pathlib import Path
-from types import ModuleType
 from typing import Any
 
 import numpy as np
 
 mp = importlib.import_module("mpmath")
 sp = importlib.import_module("sympy")
-def load(name: str) -> ModuleType:
-    """Load a sibling without changing the import path."""
-    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name + ".py"))
-    assert spec
-    assert spec.loader
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
+# Reuse the sibling loader; run_path keeps isolated (-I) execution path-independent.
+load = runpy.run_path(str(Path(__file__).with_name("gen_overhang_both.py")))["load"]
 exact = load("exact")
 fm = load("formulas")
 def form(v: list[Any], what: str) -> tuple[Any, ...]:
@@ -92,15 +85,13 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
         rows.error("propped_partial_uniform", what, c, call, tag)
     data, _ = rows.finish()
     return header + "".join("\t".join(row) + "\n" for row in data)
-def main() -> None:
-    """Write only the two data files of this row."""
+if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
+    destination = Path(__file__).resolve().parents[2] / "tests" / "data"
+    destination.mkdir(exist_ok=True)
     with mp.workdps(80):
         for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-            path = Path(__file__).resolve().parents[2] / "tests" / "data"
-            path.mkdir(exist_ok=True)
-            (path / f"propped_partial_uniform{suffix}.tsv").write_text(generate(dtype, args.date))
-if __name__ == "__main__":
-    main()
+            (destination / f"propped_partial_uniform{suffix}.tsv").write_text(
+                generate(dtype, args.date))
