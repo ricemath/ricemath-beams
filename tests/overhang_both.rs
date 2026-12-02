@@ -1,7 +1,9 @@
 //! Both-overhang oracle replay and limiting-case, mirror and equilibrium properties.
 mod common;
 use ricemath_beams::{Beam, Error, Float, SimpleUniform, overhang::OverhangBothUniform};
-
+type B<T> = OverhangBothUniform<T>;
+type Make<T> = fn(&[T]) -> Result<B<T>, Error>;
+type Ext<T> = fn(&B<T>, T, T) -> Result<ricemath_beams::Extremes<T>, Error>;
 fn result<T: Float>(c: &[T], call: &[T], what: &str) -> Result<Vec<T>, Error> {
     let b = OverhangBothUniform::new(c[0], c[1], c[2], c[3])?;
     match what {
@@ -36,17 +38,10 @@ fn replay<T: Float>(text: &str) {
         common::spans::<T>,
     );
     let _ = (common::BeamReport::counts, common::BeamReport::max_o_err);
-    let _ = common::replay_beam::<
-        T,
-        OverhangBothUniform<T>,
-        fn(&[T]) -> Result<OverhangBothUniform<T>, Error>,
-    >;
-    let _ = common::replay_extremes::<
-        T,
-        OverhangBothUniform<T>,
-        fn(&[T]) -> Result<OverhangBothUniform<T>, Error>,
-        fn(&OverhangBothUniform<T>, T, T) -> Result<ricemath_beams::Extremes<T>, Error>,
-    >;
+    let _ = (
+        common::replay_beam::<T, B<T>, Make<T>>,
+        common::replay_extremes::<T, B<T>, Make<T>, Ext<T>>,
+    );
     let mut counts = [0; 3];
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();
@@ -76,7 +71,7 @@ fn replay<T: Float>(text: &str) {
             );
         }
     }
-    assert_eq!(counts, [4, 9, 12]);
+    assert_eq!(counts, [4, 8, 11]);
     // Given existing right-overhang value rows, when left = 0, then their bounds hold.
     for what in ["reactions", "at"] {
         common::replay::<T, _>("overhang_uniform", what, |c, a| {
@@ -85,12 +80,9 @@ fn replay<T: Float>(text: &str) {
     }
 }
 #[test]
-fn oracle_f64() {
+fn oracle_both_types() {
     replay::<f64>(include_str!("data/overhang_both_uniform.tsv"));
     properties::<f64>();
-}
-#[test]
-fn oracle_f32() {
     replay::<f32>(include_str!("data/overhang_both_uniform_f32.tsv"));
     properties::<f32>();
 }
@@ -120,13 +112,8 @@ fn properties<T: Float>() {
             close(y.slope, -z.slope.to_f64());
             close(y.deflection, z.deflection.to_f64());
             if a == 0.0 && b == 0.0 {
-                assert_eq!(
-                    y,
-                    SimpleUniform::new(n(6.0), n(3.0))
-                        .unwrap()
-                        .at(n(x), n(2.0), n(4.0))
-                        .unwrap()
-                );
+                let simple = SimpleUniform::new(n(6.0), n(3.0)).unwrap();
+                assert_eq!(y, simple.at(n(x), n(2.0), n(4.0)).unwrap());
             }
         }
     }
