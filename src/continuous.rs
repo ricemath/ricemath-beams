@@ -1,15 +1,28 @@
 //! Continuous Euler-Bernoulli beams on simple supports, with constant stiffness.
 //! Each span carries a uniform load and one point force. End supports carry no moment.
-#![expect(
-    clippy::indexing_slicing,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
 
 use crate::float::Float;
 use crate::input::{Error, check_at, check_finite, check_position, check_positive};
 use crate::simple::{SimplePoint, SimpleUniform};
 use crate::simple_moments::SimpleEndMoments;
 use crate::types::{Beam, Response, SpanEnds, SpanLoad};
+
+const BAD_INDEX: Error = Error::NoValue {
+    reason: "index out of range",
+};
+
+fn get<T: Copy>(a: &[T], i: usize) -> Result<T, Error> {
+    a.get(i).copied().ok_or(BAD_INDEX)
+}
+
+fn put<T>(a: &mut [T], i: usize, v: T) -> Result<(), Error> {
+    *a.get_mut(i).ok_or(BAD_INDEX)? = v;
+    Ok(())
+}
+
+fn length_at<T: Float>(spans: &[SpanLoad<T>], i: usize) -> Result<T, Error> {
+    spans.get(i).map(|s| s.length).ok_or(BAD_INDEX)
+}
 
 fn check_spans<T: Float, const N: usize>(spans: &[SpanLoad<T>; N]) -> Result<(), Error> {
     if N == 0 {
@@ -63,12 +76,12 @@ pub fn continuous_span_ends<T: Float, const N: usize>(
     let (two, four) = (T::from_f64(2.0), T::from_f64(4.0));
     let mut tl = [T::ZERO; N];
     let mut tr = [T::ZERO; N];
-    for (q, s) in spans.iter().enumerate() {
+    for ((s, tlq), trq) in spans.iter().zip(tl.iter_mut()).zip(tr.iter_mut()) {
         let (l, w, p, a) = (s.length, s.w, s.p, s.a);
         let b = l - a;
         let u = w * l * l * l / four;
-        tl[q] = u + p * a * b * (l + b) / l;
-        tr[q] = u + p * a * b * (l + a) / l;
+        *tlq = u + p * a * b * (l + b) / l;
+        *trq = u + p * a * b * (l + a) / l;
     }
     // ms[q] is the moment at support q; the final support is implicitly zero.
     let mut ms = [T::ZERO; N];
@@ -76,17 +89,22 @@ pub fn continuous_span_ends<T: Float, const N: usize>(
         let mut diag = [T::ZERO; N];
         let mut rhs = [T::ZERO; N];
         for q in 1..N {
-            diag[q - 1] = two * (spans[q - 1].length + spans[q].length);
-            rhs[q - 1] = -(tr[q - 1] + tl[q]);
+            let d = two * (length_at(spans, q - 1)? + length_at(spans, q)?);
+            put(&mut diag, q - 1, d)?;
+            put(&mut rhs, q - 1, -(get(&tr, q - 1)? + get(&tl, q)?))?;
         }
         for q in 1..N - 1 {
-            let f = spans[q].length / diag[q - 1];
-            diag[q] = diag[q] - f * spans[q].length;
-            rhs[q] = rhs[q] - f * rhs[q - 1];
+            let f = length_at(spans, q)? / get(&diag, q - 1)?;
+            let d = get(&diag, q)? - f * length_at(spans, q)?;
+            put(&mut diag, q, d)?;
+            let r = get(&rhs, q)? - f * get(&rhs, q - 1)?;
+            put(&mut rhs, q, r)?;
         }
-        ms[N - 1] = rhs[N - 2] / diag[N - 2];
+        let last = get(&rhs, N - 2)? / get(&diag, N - 2)?;
+        put(&mut ms, N - 1, last)?;
         for q in (0..N - 2).rev() {
-            ms[q + 1] = (rhs[q] - spans[q + 1].length * ms[q + 2]) / diag[q];
+            let m = (get(&rhs, q)? - length_at(spans, q + 1)? * get(&ms, q + 2)?) / get(&diag, q)?;
+            put(&mut ms, q + 1, m)?;
         }
     }
     let zero = SpanEnds {
@@ -96,9 +114,9 @@ pub fn continuous_span_ends<T: Float, const N: usize>(
         shear_right: T::ZERO,
     };
     let mut ends = [zero; N];
-    for (q, s) in spans.iter().enumerate() {
-        let moment_left = ms[q];
-        let moment_right = if q + 1 < N { ms[q + 1] } else { T::ZERO };
+    for (q, (s, slot)) in spans.iter().zip(ends.iter_mut()).enumerate() {
+        let moment_left = get(&ms, q)?;
+        let moment_right = ms.get(q + 1).copied().unwrap_or(T::ZERO);
         let g = (moment_right - moment_left) / s.length;
         let shear_left = s.w * s.length / two + s.p * ((s.length - s.a) / s.length) + g;
         let shear_right = -(s.w * s.length / two + s.p * (s.a / s.length)) + g;
@@ -110,7 +128,7 @@ pub fn continuous_span_ends<T: Float, const N: usize>(
                 reason: "nonfinite span end result",
             });
         }
-        ends[q] = SpanEnds {
+        *slot = SpanEnds {
             moment_left,
             moment_right,
             shear_left,
@@ -161,9 +179,9 @@ pub fn continuous_at<T: Float, const N: usize>(
             reason: "must be less than the span count",
         });
     }
-    let s = spans[span];
+    let s = spans.get(span).copied().ok_or(BAD_INDEX)?;
     check_at(x, s.length, e, i)?;
-    let ends = continuous_span_ends(spans)?[span];
+    let ends = get(&continuous_span_ends(spans)?, span)?;
     let uniform = SimpleUniform::new(s.length, s.w)?.at(x, e, i)?;
     let point = SimplePoint::new(s.length, s.a, s.p)?.at(x, e, i)?;
     let moments =
