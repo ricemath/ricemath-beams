@@ -51,7 +51,7 @@ func part7ContinuousReplay[T Float](t *testing.T) {
 		r := replayFile(t, "../tests/data/continuous_extremes"+suffix, "continuous_extremes", what, func(c, a []T) ([]T, error) {
 			s, _ := part7Spans(c)
 			r, err := ContinuousExtremes(s, a[0], a[1])
-			var out []T
+			out := make([]T, 0, 4*len(r))
 			for _, x := range r {
 				out = append(out, x.Moment.Value, x.Moment.X, x.Deflection.Value, x.Deflection.X)
 			}
@@ -94,8 +94,13 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 		"continuous_at": ContinuousAt[float64], "continuous_extremes": ContinuousExtremes[float64],
 	}
 	re := regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`)
-	for _, path := range []string{"continuous", "influence", "moving", "search"} {
-		b, err := os.ReadFile("../src/" + path + ".rs")
+	for _, read := range []func() ([]byte, error){
+		func() ([]byte, error) { return os.ReadFile("../src/continuous.rs") },
+		func() ([]byte, error) { return os.ReadFile("../src/influence.rs") },
+		func() ([]byte, error) { return os.ReadFile("../src/moving.rs") },
+		func() ([]byte, error) { return os.ReadFile("../src/search.rs") },
+	} {
+		b, err := read()
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -163,7 +168,7 @@ func part7LoadedReplay[T Float](t *testing.T) {
 	}
 	rowReplay(t, "loaded_beam_supports", path, func(c []T) (Beam[T], error) {
 		return NewLoadedBeam(c[1], Supports(fixtureSize(c[0])), part7Loads(c[2:]))
-	}, [4][2]int{{9, 9}, {33, 0}, {at, 12}, {}})
+	}, [4][2]int{{9, 9}, {33, 0}, {at, 4}, {}})
 }
 
 // Given load fixtures, when replayed on every support pair, then values and error tags meet the oracle.
