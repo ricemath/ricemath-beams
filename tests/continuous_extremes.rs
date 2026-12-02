@@ -71,7 +71,8 @@ fn tag(e: &Error) -> String {
 }
 
 fn spans_of<T: Float>(v: &[f64]) -> Vec<SpanLoad<T>> {
-    let n = v[0] as usize;
+    let n = (v.len() - 1) / 4;
+    assert_eq!(v[0], f64::from(u32::try_from(n).expect("span count")));
     (0..n)
         .map(|q| SpanLoad {
             length: T::from_f64(v[1 + 4 * q]),
@@ -135,7 +136,7 @@ fn replay<T: Float>(text: &str) -> (usize, usize) {
                 assert_eq!(y.len(), o.len(), "{}: value count", r.case);
                 for (q, ((yv, ov), s)) in y.iter().zip(o).zip(&r.scale).enumerate() {
                     let err = (yv.to_f64() - ov).abs();
-                    if !(err <= r.k * eps * s) {
+                    if !err.is_finite() || err > r.k * eps * s {
                         failures.push(format!("{}: value {q} = {yv:?} vs {ov:e}", r.case));
                     }
                 }
@@ -198,7 +199,7 @@ impl<T: Float> Beam<T> for Simple<T> {
 fn one_span_equals_simple_search() {
     for r in parse(F64_DATA)
         .iter()
-        .filter(|r| r.o.is_ok() && r.spans[0] == 1.0)
+        .filter(|r| r.o.is_ok() && r.spans.len() == 5)
     {
         let s = spans_of::<f64>(&r.spans);
         let (e, i) = (r.e_i[0], r.e_i[1]);
@@ -243,10 +244,10 @@ fn properties<T: Float>(text: &str, rel: f64) {
             let (mv, mx, dv, dx) = (ext[4 * k], ext[4 * k + 1], ext[4 * k + 2], ext[4 * k + 3]);
             let at = |x: T| -> Response<T> {
                 match n {
-                    1 => continuous_at::<T, 1>(&s.clone().try_into().ok().expect("1"), k, x, e, i),
-                    2 => continuous_at::<T, 2>(&s.clone().try_into().ok().expect("2"), k, x, e, i),
-                    3 => continuous_at::<T, 3>(&s.clone().try_into().ok().expect("3"), k, x, e, i),
-                    _ => continuous_at::<T, 5>(&s.clone().try_into().ok().expect("5"), k, x, e, i),
+                    1 => continuous_at::<T, 1>(&s.clone().try_into().expect("1"), k, x, e, i),
+                    2 => continuous_at::<T, 2>(&s.clone().try_into().expect("2"), k, x, e, i),
+                    3 => continuous_at::<T, 3>(&s.clone().try_into().expect("3"), k, x, e, i),
+                    _ => continuous_at::<T, 5>(&s.clone().try_into().expect("5"), k, x, e, i),
                 }
                 .expect("continuous_at")
             };
@@ -264,7 +265,7 @@ fn properties<T: Float>(text: &str, rel: f64) {
             );
             let (mm, dd) = (mvf.abs(), dvf.abs());
             for j in 0..=512 {
-                let x = sp.length * (T::from_f64(j as f64) / T::from_f64(512.0));
+                let x = sp.length * (T::from_f64(f64::from(j)) / T::from_f64(512.0));
                 let y = at(x);
                 assert!(
                     y.moment.to_f64().abs() <= mm * (1.0 + rel) + 1e-300,
