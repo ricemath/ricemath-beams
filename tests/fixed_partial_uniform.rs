@@ -1,5 +1,4 @@
 //! Given generated O/S data and load symmetries, then both precisions obey the fixed-span rules.
-#[expect(dead_code, reason = "shared helpers also serve other beam rows")]
 mod common;
 use ricemath_beams::{Beam, Error, Float, Response, fixed::FixedPartialUniform};
 fn fields<T: Float>(r: Response<T>) -> Vec<T> {
@@ -24,6 +23,20 @@ fn close<T: Float>(a: T, b: f64, scale: f64, k: f64) {
     );
 }
 fn replay<T: Float>(text: &str) {
+    type B<T> = FixedPartialUniform<T>;
+    type Make<T> = fn(&[T]) -> Result<B<T>, Error>;
+    type Ext<T> = fn(&B<T>, T, T) -> Result<ricemath_beams::Extremes<T>, Error>;
+    let _ = (
+        common::loads::<T>,
+        common::supports,
+        common::train::<T>,
+        common::spans::<T>,
+    );
+    let _ = (common::BeamReport::counts, common::BeamReport::max_o_err);
+    let _ = (
+        common::replay_beam::<T, B<T>, Make<T>>,
+        common::replay_extremes::<T, B<T>, Make<T>, Ext<T>>,
+    );
     let mut counts = [0; 3];
     for line in text.lines().filter(|l| !l.starts_with('#')).skip(1) {
         let f: Vec<_> = line.split('\t').collect();

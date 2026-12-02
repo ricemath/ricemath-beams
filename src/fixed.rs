@@ -237,15 +237,12 @@ pub struct FixedPartialUniform<T> {
 }
 
 impl<T: Float> FixedPartialUniform<T> {
-    /// Creates a finite uniform load on part of a fixed span.
-    ///
     /// # Usage
     /// Use consistent units, a positive finite `span`, positions
     /// `0 <= a1 < a2 <= span`, and finite downward-positive intensity `w`.
     ///
     /// # Errors
-    /// Returns [`Error::InvalidInput`] for invalid inputs in argument order;
-    /// an empty or reversed interval names `a2`.
+    /// [`Error::InvalidInput`] in argument order; `a2 <= a1` names `a2`.
     ///
     /// # Examples
     /// ```
@@ -275,17 +272,20 @@ impl<T: Float> FixedPartialUniform<T> {
     // Integrating a linear factor times b² gives these positive endpoint products.
     fn right(&self, p: T, q: T, x: T, mirrored: bool) -> [T; 4] {
         let l = self.span;
-        let (b0, b1, a0, delta, z, r) = if mirrored {
-            (q / l, p / l, (l - q) / l, (x - q) / l, (l - x) / l, x / l)
+        let (b0, b1) = if mirrored {
+            (q / l, p / l)
         } else {
-            (
-                (l - p) / l,
-                (l - q) / l,
-                p / l,
-                (p - x) / l,
-                x / l,
-                (l - x) / l,
-            )
+            ((l - p) / l, (l - q) / l)
+        };
+        let (a0, delta) = if mirrored {
+            ((l - q) / l, (x - q) / l)
+        } else {
+            (p / l, (p - x) / l)
+        };
+        let (z, r) = if mirrored {
+            ((l - x) / l, x / l)
+        } else {
+            (x / l, (l - x) / l)
         };
         let g = (q - p) / l;
         let (two, three) = (T::from_f64(2.0), T::from_f64(3.0));
@@ -337,12 +337,8 @@ impl<T: Float> Beam<T> for FixedPartialUniform<T> {
             let q = if x < self.a2 { x } else { self.a2 };
             let y = self.right(self.a1, q, x, true);
             let fraction = (q - self.a1) / width;
-            for ((value, term), sign) in
-                shape
-                    .iter_mut()
-                    .zip(y)
-                    .zip([-T::ONE, T::ONE, -T::ONE, T::ONE])
-            {
+            for (j, (value, term)) in shape.iter_mut().zip(y).enumerate() {
+                let sign = if j == 0 || j == 2 { -T::ONE } else { T::ONE };
                 *value = *value + sign * fraction * term;
             }
         }
