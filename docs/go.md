@@ -14,7 +14,7 @@ The unpublished module `go/` ports every public Rust function using only the Go 
 | 6 | Moving loads and extreme-value search | done |
 | 7 | Simple moments, continuous beams and superposition | done |
 | 8 | Document, checked examples and README | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -207,3 +207,36 @@ reaction A 1
 invalid input: true
 span: must be finite and greater than 0
 ```
+
+## cgo package
+
+The optional package `github.com/ricemath/ricemath-beams-rust/go/cgo` (package name `beamscgo`)
+returns Rust results through the C library. Build the static library before building a cgo consumer:
+
+```sh
+cargo build --release -p ricemath-beams-capi
+```
+
+It needs cgo and a C compiler and links `target/release/libricemath_beams_capi.a`.
+Constructors return a checked `Beam[float64]`; `F32` functions and constructors use `float32`.
+Its methods return the shared `beams` result types and errors support `errors.Is` and `errors.As`.
+The package covers all computing entry points in the C header, including the 17 beam kinds and
+loaded beams. Continuous functions accept at most 16 spans, as the C API requires.
+The package comment lists the types and functions that remain pure Go only.
+With `CGO_ENABLED=0`, only the package documentation builds.
+
+One run of `cd go && go test -run '^$' -bench . -benchtime 1x ./cgo/`,
+CPU model Intel(R) Xeon(R) CPU @ 2.80GHz:
+
+| Benchmark | ns/op |
+|---|---:|
+| ContinuousSpanEndsGo | 3681 |
+| ContinuousSpanEndsCgo | 56546 |
+| InfluenceReactionAGo | 1476 |
+| InfluenceReactionACgo | 42643 |
+
+These single-iteration measurements include cold-call overhead; they are not steady-state estimates.
+The inputs are the first successful fixture row for each function.
+Choose pure Go by default for simpler builds, cross compilation and lower call overhead.
+Choose cgo when the Rust implementation and its exact results are required. The agreement test
+checks both precisions against their oracle and logs the number of rows with equal result bits.

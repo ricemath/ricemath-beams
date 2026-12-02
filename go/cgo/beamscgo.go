@@ -23,21 +23,7 @@ static int32_t NAME(int op, unsigned kind, const double *c, size_t nc, const dou
     } \
     if (op >= 13) { for (size_t j=0;j<nc/4 && j<16;j++) { spans[j].length=(R)c[4*j]; spans[j].w=(R)c[4*j+1]; spans[j].p=(R)c[4*j+2]; spans[j].a=(R)c[4*j+3]; } } \
     switch (op) { \
-    case 0: code=rm_beams_reactions##SUFFIX(&beam,&re,d); break; \
-    case 1: code=rm_beams_at##SUFFIX(&beam,array[0],array[1],array[2],&response,d); break; \
-    case 2: code=rm_beams_extremes##SUFFIX(&beam,array[0],array[1],&ex,d); break; \
-    case 3: code=rm_beams_search_extremes##SUFFIX(&beam,array[0],array[1],array+2,na-2,&ex,d); break; \
-    case 4: code=rm_beams_loaded_reactions##SUFFIX(&loaded,&re,d); break; \
-    case 5: code=rm_beams_loaded_at##SUFFIX(&loaded,array[0],array[1],array[2],&response,d); break; \
-    case 6: code=rm_beams_loaded_extremes##SUFFIX(&loaded,array[0],array[1],&ex,d); break; \
-    case 7: code=rm_beams_influence_reaction_a##SUFFIX((R)c[0],(R)c[1],&response.shear,d); break; \
-    case 8: code=rm_beams_influence_reaction_b##SUFFIX((R)c[0],(R)c[1],&response.shear,d); break; \
-    case 9: code=rm_beams_influence_shear##SUFFIX((R)c[0],(R)c[1],(R)c[2],&response.shear,d); break; \
-    case 10: code=rm_beams_influence_moment##SUFFIX((R)c[0],(R)c[1],(R)c[2],&response.shear,d); break; \
-    case 11: code=rm_beams_moving_max_moment_at##SUFFIX((R)c[0],(R)c[1],array,n,array ? array+n : NULL,na-n,&mm,d); break; \
-    case 12: code=rm_beams_moving_max_moment##SUFFIX((R)c[0],array,n,array ? array+n : NULL,na-n,&mm,d); break; \
-    case 13: code=rm_beams_continuous_span_ends##SUFFIX(spans,nc/4,ends,d); break; \
-    case 14: code=rm_beams_continuous_at##SUFFIX(spans,nc/4,n,array[0],array[1],array[2],&response,d); break; \
+    case 0: code=rm_beams_reactions##SUFFIX(&beam,&re,d); break; case 1: code=rm_beams_at##SUFFIX(&beam,array[0],array[1],array[2],&response,d); break; case 2: code=rm_beams_extremes##SUFFIX(&beam,array[0],array[1],&ex,d); break; case 3: code=rm_beams_search_extremes##SUFFIX(&beam,array[0],array[1],array+2,na-2,&ex,d); break; case 4: code=rm_beams_loaded_reactions##SUFFIX(&loaded,&re,d); break; case 5: code=rm_beams_loaded_at##SUFFIX(&loaded,array[0],array[1],array[2],&response,d); break; case 6: code=rm_beams_loaded_extremes##SUFFIX(&loaded,array[0],array[1],&ex,d); break; case 7: code=rm_beams_influence_reaction_a##SUFFIX((R)c[0],(R)c[1],&response.shear,d); break; case 8: code=rm_beams_influence_reaction_b##SUFFIX((R)c[0],(R)c[1],&response.shear,d); break; case 9: code=rm_beams_influence_shear##SUFFIX((R)c[0],(R)c[1],(R)c[2],&response.shear,d); break; case 10: code=rm_beams_influence_moment##SUFFIX((R)c[0],(R)c[1],(R)c[2],&response.shear,d); break; case 11: code=rm_beams_moving_max_moment_at##SUFFIX((R)c[0],(R)c[1],array,n,array ? array+n : NULL,na-n,&mm,d); break; case 12: code=rm_beams_moving_max_moment##SUFFIX((R)c[0],array,n,array ? array+n : NULL,na-n,&mm,d); break; case 13: code=rm_beams_continuous_span_ends##SUFFIX(spans,nc/4,ends,d); break; case 14: code=rm_beams_continuous_at##SUFFIX(spans,nc/4,n,array[0],array[1],array[2],&response,d); break; \
     } \
     if (!code) { \
         if (op==0 || op==4) { out[0]=re.force_a; out[1]=re.force_b; out[2]=re.moment_a; out[3]=re.moment_b; } \
@@ -54,6 +40,7 @@ BRIDGE(bridge32, float, _f32, rm_beams_beam_f32, rm_beams_load_f32, rm_beams_loa
 import "C"
 
 import (
+	"errors"
 	"fmt"
 
 	beams "github.com/ricemath/ricemath-beams-rust/go"
@@ -72,7 +59,7 @@ func detailError(code C.int32_t, d *C.rm_beams_error_detail) error {
 	case C.RM_BEAMS_NO_VALUE:
 		return &beams.NoValueError{Reason: reason}
 	default:
-		return fmt.Errorf("C library status %s (code %d)", C.GoString(C.rm_beams_error_kind_name(code)), int(code))
+		return fmt.Errorf("c library status %s (code %d)", C.GoString(C.rm_beams_error_kind_name(code)), int(code))
 	}
 }
 
@@ -114,6 +101,9 @@ func newBeam[T beams.Float](kind int, args ...T) (Beam[T], error) {
 		b.length += args[1]
 	}
 	_, err := b.Reactions()
+	if errors.Is(err, beams.ErrNoValue) {
+		err = nil
+	}
 	return b, err
 }
 
@@ -133,6 +123,9 @@ func newLoadedBeam[T beams.Float](length T, supports beams.Supports, loads []bea
 	}
 	b := Beam[T]{args: c, length: length, loaded: true}
 	_, err := b.Reactions()
+	if errors.Is(err, beams.ErrNoValue) {
+		err = nil
+	}
 	return b, err
 }
 
