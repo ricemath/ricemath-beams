@@ -5,6 +5,7 @@ package beamscgo
 import (
 	"errors"
 	"math"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -185,11 +186,12 @@ func runFree[T beams.Float](name string, c []T, cgo bool) ([]T, error) {
 		ax, sp := train[2:2+n], train[2+n:2+n+ns]
 		var r beams.MovingMoment[T]
 		var err error
-		if cgo {
+		switch {
+		case cgo:
 			r, err = moving(c[0], c[offset-1], ax, sp, offset == 2)
-		} else if offset == 2 {
+		case offset == 2:
 			r, err = beams.MovingMaxMomentAt(c[0], c[1], ax, sp)
-		} else {
+		default:
 			r, err = beams.MovingMaxMoment(c[0], ax, sp)
 		}
 		return []T{r.Value, r.Section, r.Front}, err
@@ -235,7 +237,7 @@ func agreement[T beams.Float](t *testing.T, file string, eps float64) {
 		for _, n := range beamNames {
 			isBeam = isBeam || r[0] == n
 		}
-		if !isBeam && !strings.Contains(" influence_reaction_a influence_reaction_b influence_shear influence_moment moving_max_moment moving_max_moment_at continuous_at continuous_span_ends ", " "+r[0]+" ") {
+		if !isBeam && !slices.Contains(strings.Fields("influence_reaction_a influence_reaction_b influence_shear influence_moment moving_max_moment moving_max_moment_at continuous_at continuous_span_ends"), r[0]) {
 			continue
 		}
 		ctor, call, _ := strings.Cut(r[3], ";")
@@ -258,21 +260,7 @@ func agreement[T beams.Float](t *testing.T, file string, eps float64) {
 		if isErr {
 			continue
 		}
-		o, s := numbers[float64](t, r[4]), numbers[float64](t, r[5])
-		k := numbers[float64](t, r[6])[0]
-		if len(y) != len(o) || len(z) != len(o) {
-			t.Fatalf("%s result lengths", r[0])
-		}
-		same := true
-		for i := range y {
-			v, w := float64(y[i]), float64(z[i])
-			bound := k * eps * s[i]
-			if math.IsNaN(v) || math.IsNaN(w) || math.IsInf(v, 0) || math.IsInf(w, 0) || math.Abs(v-o[i]) > bound || math.Abs(w-o[i]) > bound || math.Abs(v-w) > 2*bound {
-				t.Fatalf("%s %s %s %s [%d]: %g / %g oracle %g bound %g", file, r[0], r[1], r[2], i, v, w, o[i], bound)
-			}
-			same = same && math.Float64bits(v) == math.Float64bits(w)
-		}
-		if same {
+		if checkValues(t, r, y, z, eps) {
 			equal++
 		}
 	}
@@ -280,6 +268,25 @@ func agreement[T beams.Float](t *testing.T, file string, eps float64) {
 		t.Fatal("missing fixture coverage", seen)
 	}
 	t.Logf("%s: rows=%d equal-bit value rows=%d", file, rows, equal)
+}
+
+func checkValues[T beams.Float](t *testing.T, r []string, y, z []T, eps float64) bool {
+	t.Helper()
+	o, s := numbers[float64](t, r[4]), numbers[float64](t, r[5])
+	k := numbers[float64](t, r[6])[0]
+	if len(y) != len(o) || len(z) != len(o) {
+		t.Fatalf("%s result lengths", r[0])
+	}
+	same := true
+	for i := range y {
+		v, w := float64(y[i]), float64(z[i])
+		bound := k * eps * s[i]
+		if math.IsNaN(v) || math.IsNaN(w) || math.IsInf(v, 0) || math.IsInf(w, 0) || math.Abs(v-o[i]) > bound || math.Abs(w-o[i]) > bound || math.Abs(v-w) > 2*bound {
+			t.Fatalf("%s %s %s [%d]: %g / %g oracle %g bound %g", r[0], r[1], r[2], i, v, w, o[i], bound)
+		}
+		same = same && math.Float64bits(v) == math.Float64bits(w)
+	}
+	return same
 }
 
 // Given eight concurrent callers, when valid and invalid inputs alternate, then detail stays local.
