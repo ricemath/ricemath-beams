@@ -85,8 +85,8 @@ func overhangReplays[T Float](t *testing.T) {
 	if is32[T]() {
 		suffix = "_f32.tsv"
 	}
-	rowReplay(t, "overhang_both_uniform", "../tests/data/overhang_both_uniform"+suffix, func(c []T) (Beam[T], error) { return NewOverhangBothUniform(c[0], c[1], c[2], c[3]) }, [4][2]int{{4, 4}, {8, 1}, {11, 2}, {}})
-	rowReplay(t, "overhang_both_point", "../tests/data/overhang_both_point"+suffix, func(c []T) (Beam[T], error) { return NewOverhangBothPoint(c[0], c[1], c[2], c[3], c[4]) }, [4][2]int{{5, 5}, {9, 0}, {12, 2}, {}})
+	rowReplay(t, "overhang_both_uniform", "../tests/data/overhang_both_uniform"+suffix, func(c []T) (Beam[T], error) { return NewOverhangBothUniform(c[0], c[1], c[2], c[3]) }, [4][2]int{{4, 4}, {8, 1}, {11, 4}, {}})
+	rowReplay(t, "overhang_both_point", "../tests/data/overhang_both_point"+suffix, func(c []T) (Beam[T], error) { return NewOverhangBothPoint(c[0], c[1], c[2], c[3], c[4]) }, [4][2]int{{5, 5}, {9, 1}, {12, 4}, {}})
 }
 
 // Given generated fixtures, when all four overhang types run, then oracle values and errors match.
