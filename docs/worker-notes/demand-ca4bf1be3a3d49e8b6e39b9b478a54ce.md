@@ -5,3 +5,4 @@ Read the Rust implementations and tests plus existing Go helpers. The current Co
 - 2026-12-02T21:59:10Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-ca4bf1be3a3d49e8b6e39b9b478a54ce.md, go/overhang_test.go, go/simple_distributed_test.go.
 Added failing fixture and property tests for the six types; implementing ratio-based formulas and preserving Rust validation order.
 Confirmed tests fail on missing constructors before adding implementation. All six implementations are now written; focused race tests are running.
+First race run passed the numeric oracle checks; corrected expected error counts for the separate both-overhang data files. Added all both-overhang symmetry and limiting-case properties.
