@@ -9,8 +9,10 @@ func equilibrium[T Float](t *testing.T, rep replayReport, point bool) {
 	t.Helper()
 	for _, v := range rep.values {
 		c, y := v.ctor, v.y
-		force, moment := c[2], -(c[2] * c[1])
-		if !point {
+		var force, moment float64
+		if point {
+			force, moment = c[2], -(c[2] * c[1])
+		} else {
 			f := c[1] * c[0]
 			force, moment = f, -(f*c[0])/2
 		}
@@ -65,13 +67,13 @@ func TestCantileverUniformF32(t *testing.T) {
 	equilibrium[float32](t, r.reactions, false)
 }
 
-func mustBeams(t *testing.T, l, a, p, w float64) (Beam[float64], Beam[float64]) {
+func mustBeams(t *testing.T, a, p, w float64) (Beam[float64], Beam[float64]) {
 	t.Helper()
-	pt, err := NewCantileverPoint(l, a, p)
+	pt, err := NewCantileverPoint(8, a, p)
 	if err != nil {
 		t.Fatal(err)
 	}
-	un, err := NewCantileverUniform(l, w)
+	un, err := NewCantileverUniform(8, w)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -88,7 +90,7 @@ func must(t *testing.T, r Response[float64], err error) Response[float64] {
 
 // Given a beam, when central differences of M are taken, then dM/dx equals V.
 func TestBeamPDerivatives(t *testing.T) {
-	pt, un := mustBeams(t, 8, 3, 7, 2.5)
+	pt, un := mustBeams(t, 3, 7, 2.5)
 	h := 8.0 / 1024
 	for n, b := range []Beam[float64]{pt, un} {
 		scale := []float64{7, 20}[n]
@@ -108,8 +110,8 @@ func TestBeamPDerivatives(t *testing.T) {
 
 // Given doubled loads, when evaluated, then every field doubles exactly.
 func TestBeamPLoadDoubling(t *testing.T) {
-	p1, u1 := mustBeams(t, 8, 3, 2.75, 0.375)
-	p2, u2 := mustBeams(t, 8, 3, 5.5, 0.75)
+	p1, u1 := mustBeams(t, 3, 2.75, 0.375)
+	p2, u2 := mustBeams(t, 3, 5.5, 0.75)
 	for _, pair := range [][2]Beam[float64]{{p1, p2}, {u1, u2}} {
 		r, _ := pair[0].Reactions()
 		s, _ := pair[1].Reactions()
@@ -132,7 +134,7 @@ func TestBeamPLoadDoubling(t *testing.T) {
 func TestBeamPBoundaries(t *testing.T) {
 	tol := 64 * 0x1p-52
 	for _, a := range []float64{0, 3, 8} {
-		b, _ := mustBeams(t, 8, a, 7, 1)
+		b, _ := mustBeams(t, a, 7, 1)
 		fixed, err := b.At(0, 3, 0.5)
 		fixed = must(t, fixed, err)
 		tip, err := b.At(8, 3, 0.5)
@@ -148,7 +150,7 @@ func TestBeamPBoundaries(t *testing.T) {
 			}
 		}
 	}
-	_, u := mustBeams(t, 8, 0, 0, 2.5)
+	_, u := mustBeams(t, 0, 0, 2.5)
 	fixed, err := u.At(0, 3, 0.5)
 	fixed = must(t, fixed, err)
 	tip, err := u.At(8, 3, 0.5)
