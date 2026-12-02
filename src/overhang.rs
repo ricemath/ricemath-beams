@@ -335,7 +335,6 @@ pub struct OverhangBothPoint<T> {
     a: T,
     p: T,
 }
-
 impl<T: Float> OverhangBothPoint<T> {
     /// Construct a beam with supports at `left` and `left + span`.
     /// # Usage
@@ -366,7 +365,6 @@ impl<T: Float> OverhangBothPoint<T> {
             p,
         })
     }
-
     fn ratios(&self) -> (T, T) {
         let end = self.left + self.span;
         if self.a > end {
@@ -385,12 +383,10 @@ impl<T: Float> OverhangBothPoint<T> {
         }
     }
 }
-
 impl<T: Float> Beam<T> for OverhangBothPoint<T> {
     fn length(&self) -> T {
         self.left + self.span + self.right
     }
-
     fn reactions(&self) -> Result<Reactions<T>, Error> {
         let (alpha, beta) = self.ratios();
         Reactions {
@@ -401,7 +397,6 @@ impl<T: Float> Beam<T> for OverhangBothPoint<T> {
         }
         .checked()
     }
-
     fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
         check_at(x, self.length(), e, i)?;
         let end = self.left + self.span;
