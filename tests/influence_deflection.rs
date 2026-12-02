@@ -1,8 +1,4 @@
 //! Route O replay and route P reciprocity and unit-force equivalence, for both scalar types.
-#[expect(
-    dead_code,
-    reason = "shared fixture helpers also serve other beam modules"
-)]
 mod common;
 use ricemath_beams::influence::{influence_deflection, influence_slope};
 use ricemath_beams::{Beam, Float, SimplePoint};
@@ -19,14 +15,14 @@ fn replay<T: Float>(text: &str) {
             .split(',')
             .map(|s| T::from_f64(s.parse().unwrap()))
             .collect();
-        let deflection = f[0] == "influence_deflection";
-        let result = if deflection {
+        let is_d = f[0] == "influence_deflection";
+        let result = if is_d {
             influence_deflection(v[0], v[1], v[2], v[3], v[4])
         } else {
             assert_eq!(f[0], "influence_slope");
             influence_slope(v[0], v[1], v[2], v[3], v[4])
         };
-        let index = usize::from(!deflection) * 2;
+        let index = usize::from(!is_d) * 2;
         counts[index] += 1;
         if let Some(tag) = f[4].strip_prefix("err:") {
             counts[index + 1] += 1;
@@ -38,17 +34,11 @@ fn replay<T: Float>(text: &str) {
         let bound =
             f[6].parse::<f64>().unwrap() * T::EPSILON.to_f64() * f[5].parse::<f64>().unwrap();
         assert!(y.is_finite() && (y - oracle).abs() <= bound, "{line}: {y}");
-        let response = SimplePoint::new(v[0], v[2], T::ONE)
-            .unwrap()
-            .at(v[1], v[3], v[4])
-            .unwrap();
-        let point = if deflection {
-            response.deflection
-        } else {
-            response.slope
-        };
+        let beam = SimplePoint::new(v[0], v[2], T::ONE).unwrap();
+        let r = beam.at(v[1], v[3], v[4]).unwrap();
+        let point = if is_d { r.deflection } else { r.slope };
         assert_eq!(y, point.to_f64(), "SimplePoint: {line}");
-        if deflection {
+        if is_d {
             let swapped = influence_deflection(v[0], v[2], v[1], v[3], v[4]).unwrap();
             // O is also the exact Maxwell partner, so each ordinate meets its bound.
             assert!(
@@ -98,12 +88,10 @@ fn unit_rows<T: Float>() {
     );
     assert!(ext.rows > ext.errors);
     // The shared module also supplies readers for other load families.
-    let _ = (
-        common::loads::<T>,
-        common::supports,
-        common::train::<T>,
-        common::spans::<T>,
-    );
+    let _ = common::loads::<T>;
+    let _ = common::supports;
+    let _ = common::train::<T>;
+    let _ = common::spans::<T>;
 }
 #[test]
 fn influence_deflection_f64() {
