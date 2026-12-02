@@ -47,6 +47,84 @@ record!([Default] RmBeamsBeam<T> { kind: u32, args: [T; 4] });
 record!([Default] RmBeamsReactions<T> { force_a: T, force_b: T, moment_a: T, moment_b: T });
 record!([Default] RmBeamsResponse<T> { shear: T, moment: T, slope: T, deflection: T });
 record!([Default] RmBeamsExtremes<T> { moment_value: T, moment_x: T, deflection_value: T, deflection_x: T });
+constants!(u32;
+    RM_BEAMS_DETAIL_EXPECTED = 1; RM_BEAMS_DETAIL_FOUND = 2; RM_BEAMS_DETAIL_INDEX = 4;
+    RM_BEAMS_DETAIL_EXPECTED_VALUE = 8; RM_BEAMS_DETAIL_FOUND_VALUE = 16;
+);
+/// Caller-owned error detail, shared by both floating-point precisions.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmBeamsErrorDetail {
+    /// Complete return code; zero on success.
+    pub code: i32,
+    /// Valid numeric fields, selected by `RM_BEAMS_DETAIL_*` bits.
+    pub set: u32,
+    /// Expected count, valid when its bit is set; otherwise zero.
+    pub expected: u64,
+    /// Found count, valid when its bit is set; otherwise zero.
+    pub found: u64,
+    /// Element index, valid when its bit is set; otherwise zero.
+    pub index: u64,
+    /// Expected numeric value, valid when its bit is set; otherwise zero.
+    pub expected_value: f64,
+    /// Found numeric value, valid when its bit is set; otherwise zero.
+    pub found_value: f64,
+    /// Core field name as zero-terminated UTF-8, before argument aliasing.
+    pub field: [c_char; 32],
+    /// Reason as zero-terminated UTF-8.
+    pub reason: [c_char; 128],
+}
+/// Small boundary error; detail is materialized only when finishing a call.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+    expected: Option<u64>,
+    found: Option<u64>,
+}
+/// Preserve the core field and reason while encoding its C argument position.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let mut fault = Fault { code: error_status(e), field: "", reason: "", expected: None, found: None };
+    match e {
+        Error::InvalidInput { name, reason } => { fault.field = name; fault.reason = reason; }
+        Error::LengthMismatch { name, expected, found } => {
+            fault.field = name; fault.expected = u64::try_from(*expected).ok(); fault.found = u64::try_from(*found).ok();
+        }
+        Error::NoValue { reason } => fault.reason = reason,
+        _ => {},
+    }
+    let name = (!fault.field.is_empty()).then_some(fault.field);
+    fault.code = error_code(fault.code, name, inputs);
+    fault
+}
+impl Fault {
+    /// Materialize zero-filled detail with bounded, zero-terminated UTF-8 texts.
+    #[must_use]
+    pub fn detail(&self) -> RmBeamsErrorDetail {
+        let mut d = RmBeamsErrorDetail { code: self.code, set: 0, expected: 0, found: 0, index: 0,
+            expected_value: 0.0, found_value: 0.0, field: [0; 32], reason: [0; 128] };
+        if let Some(v) = self.expected { d.expected = v; d.set |= RM_BEAMS_DETAIL_EXPECTED; }
+        if let Some(v) = self.found { d.found = v; d.set |= RM_BEAMS_DETAIL_FOUND; }
+        copy_text(self.field, &mut d.field); copy_text(self.reason, &mut d.reason);
+        d
+    }
+}
+fn copy_text(text: &str, out: &mut [c_char]) {
+    let mut end = text.len().min(out.len().saturating_sub(1));
+    while !text.is_char_boundary(end) { end -= 1; }
+    for (dst, src) in out.iter_mut().zip(text.bytes().take(end)) { *dst = c_char::from_ne_bytes([src]); }
+}
+// C boundary: each export guarantees detail is null or one separate writable record.
+fn finish(result: Result<(), Fault>, detail: *mut RmBeamsErrorDetail) -> i32 {
+    let fault = result.err().unwrap_or(Fault { code: 0, field: "", reason: "", expected: None, found: None });
+    if !detail.is_null() {
+        // SAFETY: the export contract guarantees aligned, writable detail separate from all arguments.
+        unsafe { detail.write(fault.detail()); }
+    }
+    fault.code
+}
 /// Convert a core error into a stable C status.
 #[must_use]
 pub fn error_status(e: &Error) -> i32 {
@@ -296,11 +374,13 @@ macro_rules! boundary {
         #[doc = $doc]
         /// All nonnull pointers must be aligned and valid; inputs must remain unchanged during the call.
         /// `out` must be writable and must not overlap an input.
+        /// `detail` is null or aligned and valid for one struct write, without overlap with another argument.
+        /// Use one detail struct per call in progress; overlap is not checked.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: $ty,)* $output: *mut $out) -> i32 {
+        pub unsafe extern "C" fn $name($($arg: $ty,)* $output: *mut $out, detail: *mut RmBeamsErrorDetail) -> i32 {
             let call = |_: &()| $body;
             // SAFETY: the caller supplies valid separate inputs and output; invoke checks output for null.
-            unsafe { invoke(&(), $output, &[$(stringify!($arg),)* stringify!($output)], call) }
+            finish(unsafe { invoke(&(), $output, &[$(stringify!($arg),)* stringify!($output)], call) }, detail)
         }
     };
 }
@@ -346,8 +426,10 @@ macro_rules! engine_exports {
         /// # Safety
         /// `beam` points to one record, its loads pointer to count items (null allowed for zero), and `out` to one item.
         /// Nonnull pointers must be aligned and valid; inputs must remain unchanged and `out` must not overlap an input.
+        /// `detail` is null or aligned and valid for one struct write, without overlap with another argument.
+        /// Use one detail struct per call in progress; overlap is not checked.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(beam: *const RmBeamsLoadedBeam<$t>, $($arg: $ty,)* out: *mut $out) -> i32 {
+        pub unsafe extern "C" fn $name(beam: *const RmBeamsLoadedBeam<$t>, $($arg: $ty,)* out: *mut $out, detail: *mut RmBeamsErrorDetail) -> i32 {
             let call = |input: &RmBeamsLoadedBeam<$t>| {
                 let supports = supports_from_code(input.supports)?;
                 // SAFETY: caller supplies count readable loads; helper checks null and size.
@@ -356,7 +438,7 @@ macro_rules! engine_exports {
                 let $b = LoadedBeam::new(input.length, supports, &$loads)?; $body
             };
             // SAFETY: the caller supplies one beam and one separate output; invoke checks both for null.
-            unsafe { invoke(beam, out, &["beam", $(stringify!($arg),)* "out"], call) }
+            finish(unsafe { invoke(beam, out, &["beam", $(stringify!($arg),)* "out"], call) }, detail)
         }
     };
     (@moving $name:ident, $t:ty, ($($arg:ident: $ty:ty),*), $span:ident, $axles:ident, $spacings:ident, $call:expr) => {
@@ -406,14 +488,14 @@ macro_rules! exports {
     (@helpers) => {
         // All pointer access stays inside these C boundary helpers.
         unsafe fn invoke<B, R>( beam: *const B, out: *mut R, args: &[&str], f: impl FnOnce(&B) -> Result<R, BoundaryError>,
-        ) -> i32 { let result = if beam.is_null() { Err(BoundaryError::Null("beam")) } else if out.is_null() { Err(BoundaryError::Null("out")) } else {
+        ) -> Result<(), Fault> { let result = if beam.is_null() { Err(BoundaryError::Null("beam")) } else if out.is_null() { Err(BoundaryError::Null("out")) } else {
         // SAFETY: the export contract requires a readable beam; null was checked above.
         catch_unwind(AssertUnwindSafe(|| f(unsafe { &*beam }))).unwrap_or(Err(BoundaryError::Panic)) }; match result { Ok(value) => {
         // SAFETY: the export contract requires writable out; it is nonnull here.
-        unsafe { out.write(value); } 0 } Err(BoundaryError::Core(e)) => {
-            let name = match &e { Error::InvalidInput { name, .. } | Error::LengthMismatch { name, .. } => Some(*name), _ => None };
-            error_code(error_status(&e), name, args)
-        }, Err(BoundaryError::Null(n)) => error_code(4, Some(n), args), Err(BoundaryError::Panic) => 5, } }
+        unsafe { out.write(value); } Ok(()) } Err(BoundaryError::Core(e)) => Err(fault_of(&e, args)),
+        Err(BoundaryError::Null(n)) => Err(Fault { code: error_code(4, Some(n), args), field: n,
+            reason: "the pointer is null", expected: None, found: None }),
+        Err(BoundaryError::Panic) => Err(Fault { code: 5, field: "", reason: "the library had an internal error", expected: None, found: None }), } }
         unsafe fn couple_slice<'a, T>(p: *const T, n: usize) -> Result<&'a [T], BoundaryError> { if p.is_null() && n > 0 {
         return Err(BoundaryError::Null("couples")); } if n > isize::MAX.unsigned_abs() / size_of::<T>() { return Err(BoundaryError::Core(Error::InvalidInput {
         name: "couples", reason: "is too long", })); } if n == 0 { return Ok(&[]); }
@@ -425,11 +507,13 @@ macro_rules! exports {
         /// # Safety
         /// Nonnull pointers must be aligned and valid for their indicated type and count.
         /// Output must be writable and must not overlap any input; inputs must not be mutated during the call.
+        /// `detail` is null or aligned and valid for one struct write, without overlap with another argument.
+        /// Use one detail struct per call in progress; overlap is not checked.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name(beam: *const RmBeamsBeam<$t>, $($arg: $ty,)* out: *mut $out<$t>) -> i32 {
+        pub unsafe extern "C" fn $name(beam: *const RmBeamsBeam<$t>, $($arg: $ty,)* out: *mut $out<$t>, detail: *mut RmBeamsErrorDetail) -> i32 {
             let call = |$input: &RmBeamsBeam<$t>| -> Result<$out<$t>, BoundaryError> { $body };
             // SAFETY: caller guarantees validity and separation of nonnull pointers.
-            unsafe { invoke(beam, out, &["beam", $(stringify!($arg),)* "out"], call) }
+            finish(unsafe { invoke(beam, out, &["beam", $(stringify!($arg),)* "out"], call) }, detail)
         }
     )*};
 }
@@ -584,8 +668,8 @@ mod tests {
             let input = RmBeamsBeam::<$t> { kind: $kind, args: [4.0, 1.0, 3.0, 2.0] };
             let mut r = RmBeamsReactions::default(); let mut a = RmBeamsResponse::default();
             let mut ex = RmBeamsExtremes::default();
-            ffi!(0, $r(&raw const input, &raw mut r)); ffi!(0, $at(&raw const input, 1.5, 2.0, 3.0, &raw mut a));
-            ffi!(0, $ext(&raw const input, 2.0, 3.0, &raw mut ex));
+            ffi!(0, $r(&raw const input, &raw mut r, ptr::null_mut())); ffi!(0, $at(&raw const input, 1.5, 2.0, 3.0, &raw mut a, ptr::null_mut()));
+            ffi!(0, $ext(&raw const input, 2.0, 3.0, &raw mut ex, ptr::null_mut()));
             let want = b.reactions().unwrap(); let at = b.at(1.5, 2.0, 3.0).unwrap(); let ext = ($ex)(&b).unwrap();
             same(&[r.force_a, r.force_b, r.moment_a, r.moment_b].map(<$t>::to_bits),
                 &[want.force_a, want.force_b, want.moment_a, want.moment_b].map(<$t>::to_bits));
@@ -606,8 +690,8 @@ mod tests {
                     let core_loads = [ Load::Point { a: 2.0, p: 10.0 }, Load::Couple { a: 3.0, m: 4.0 }, Load::Distributed { a1: 1.0, a2: 5.0, w1: 2.0, w2: 3.0, }, ];
                     let mut input = RmBeamsLoadedBeam { length: 6.0, supports: 0, loads: loads.as_ptr(), count: 3, };
                     for (code, supports) in (0..4).zip([ Supports::SimpleSimple, Supports::FixedFree, Supports::FixedFixed, Supports::FixedSimple, ]) { input.supports = code; let b = LoadedBeam::new(6.0, supports, &core_loads).unwrap();
-                    let mut r = RmBeamsReactions::default(); let mut a = RmBeamsResponse::default(); let mut ex = RmBeamsExtremes::default(); ffi!(0, $r(&raw const input, &raw mut r));
-                    ffi!(0, $at(&raw const input, 2.5, 2.0, 3.0, &raw mut a)); ffi!(0, $ex(&raw const input, 2.0, 3.0, &raw mut ex)); let want = b.reactions().unwrap(); let at = b.at(2.5, 2.0, 3.0).unwrap();
+                    let mut r = RmBeamsReactions::default(); let mut a = RmBeamsResponse::default(); let mut ex = RmBeamsExtremes::default(); ffi!(0, $r(&raw const input, &raw mut r, ptr::null_mut()));
+                    ffi!(0, $at(&raw const input, 2.5, 2.0, 3.0, &raw mut a, ptr::null_mut())); ffi!(0, $ex(&raw const input, 2.0, 3.0, &raw mut ex, ptr::null_mut())); let want = b.reactions().unwrap(); let at = b.at(2.5, 2.0, 3.0).unwrap();
                     let peak = search_extremes(&b, 2.0, 3.0, &[3.0]).unwrap(); same( &[r.force_a, r.force_b, r.moment_a, r.moment_b].map(<$t>::to_bits), &[want.force_a, want.force_b, want.moment_a, want.moment_b] .map(<$t>::to_bits), );
                     same( &[a.shear, a.moment, a.slope, a.deflection].map(<$t>::to_bits), &[at.shear, at.moment, at.slope, at.deflection].map(<$t>::to_bits), ); let peak = convert_extremes(peak);
                     same( &[ ex.moment_value, ex.moment_x, ex.deflection_value, ex.deflection_x, ] .map(<$t>::to_bits), &[ peak.moment_value, peak.moment_x, peak.deflection_value, peak.deflection_x, ] .map(<$t>::to_bits), ); }
@@ -615,56 +699,56 @@ mod tests {
                 // Given influence and moving inputs, when exported, then all fields retain their bits.
                 influence_and_moving_bits {
                     let mut scalar = 0.0; macro_rules! influence { ($call:expr, $want:expr) => { ffi!(0, $call); same(&scalar.to_bits(), &$want.unwrap().to_bits()); };
-                    } influence!( $ia(10.0, 2.5, &raw mut scalar), influence_reaction_a::<$t>(10.0, 2.5) ); influence!( $ib(10.0, 2.5, &raw mut scalar), influence_reaction_b::<$t>(10.0, 2.5) );
-                    influence!( $is(10.0, 2.5, 4.0, &raw mut scalar), influence_shear::<$t>(10.0, 2.5, 4.0) ); influence!( $im(10.0, 2.5, 4.0, &raw mut scalar), influence_moment::<$t>(10.0, 2.5, 4.0) ); let axles: [$t;
-                    3] = [8.0, 32.0, 32.0]; let spacings = [14.0, 14.0]; let mut m = RmBeamsMovingMoment::default(); ffi!( 0, $ma( 10.0, 2.5, axles.as_ptr(), 3, spacings.as_ptr(), 2, &raw mut m ) );
+                    } influence!( $ia(10.0, 2.5, &raw mut scalar, ptr::null_mut()), influence_reaction_a::<$t>(10.0, 2.5) ); influence!( $ib(10.0, 2.5, &raw mut scalar, ptr::null_mut()), influence_reaction_b::<$t>(10.0, 2.5) );
+                    influence!( $is(10.0, 2.5, 4.0, &raw mut scalar, ptr::null_mut()), influence_shear::<$t>(10.0, 2.5, 4.0) ); influence!( $im(10.0, 2.5, 4.0, &raw mut scalar, ptr::null_mut()), influence_moment::<$t>(10.0, 2.5, 4.0) ); let axles: [$t;
+                    3] = [8.0, 32.0, 32.0]; let spacings = [14.0, 14.0]; let mut m = RmBeamsMovingMoment::default(); ffi!( 0, $ma( 10.0, 2.5, axles.as_ptr(), 3, spacings.as_ptr(), 2, &raw mut m, ptr::null_mut() ) );
                     let want = moving_max_moment_at(10.0, 2.5, &axles, &spacings).unwrap(); same( &[m.value, m.section, m.front].map(<$t>::to_bits), &[want.value, want.section, want.front].map(<$t>::to_bits), );
-                    ffi!( 0, $mm(10.0, axles.as_ptr(), 3, spacings.as_ptr(), 2, &raw mut m) ); let want = moving_max_moment(10.0, &axles, &spacings).unwrap();
+                    ffi!( 0, $mm(10.0, axles.as_ptr(), 3, spacings.as_ptr(), 2, &raw mut m, ptr::null_mut()) ); let want = moving_max_moment(10.0, &axles, &spacings).unwrap();
                     same( &[m.value, m.section, m.front].map(<$t>::to_bits), &[want.value, want.section, want.front].map(<$t>::to_bits), );
                 }
                 // Given continuous beams, when exported, then one, two and five spans match the core.
                 continuous_bits {
                     let spans = [ RmBeamsSpanLoad::<$t> { length: 4.0, w: 3.0, p: 0.0, a: 0.0, }, RmBeamsSpanLoad { length: 4.0, w: 3.0, p: 2.0, a: 1.0, }, ];
                     let core_spans = [ SpanLoad { length: 4.0, w: 3.0, p: 0.0, a: 0.0, }, SpanLoad { length: 4.0, w: 3.0, p: 2.0, a: 1.0, }, ]; let mut ends = [RmBeamsSpanEnds::default(); 2];
-                    ffi!(0, $ce(spans.as_ptr(), 2, ends.as_mut_ptr()));
+                    ffi!(0, $ce(spans.as_ptr(), 2, ends.as_mut_ptr(), ptr::null_mut()));
                     macro_rules! ends_bits { ($got:expr, $want:expr) => { for (got, want) in $got.iter().zip($want) { same( &[ got.moment_left, got.moment_right, got.shear_left, got.shear_right, ] .map(<$t>::to_bits), &[ want.moment_left, want.moment_right, want.shear_left, want.shear_right, ] .map(<$t>::to_bits), );
-                    } }; } ends_bits!(ends, continuous_span_ends(&core_spans).unwrap()); let mut response = RmBeamsResponse::default(); ffi!( 0, $ca(spans.as_ptr(), 2, 1, 1.5, 2.0, 3.0, &raw mut response) );
+                    } }; } ends_bits!(ends, continuous_span_ends(&core_spans).unwrap()); let mut response = RmBeamsResponse::default(); ffi!( 0, $ca(spans.as_ptr(), 2, 1, 1.5, 2.0, 3.0, &raw mut response, ptr::null_mut()) );
                     let want = continuous_at(&core_spans, 1, 1.5, 2.0, 3.0).unwrap();
                     same( &[ response.shear, response.moment, response.slope, response.deflection, ] .map(<$t>::to_bits), &[want.shear, want.moment, want.slope, want.deflection].map(<$t>::to_bits), ); let repeated = [spans[0]; 5];
-                    let mut repeated_out = [RmBeamsSpanEnds::default(); 5]; ffi!(0, $ce(repeated.as_ptr(), 5, repeated_out.as_mut_ptr())); ends_bits!( repeated_out, continuous_span_ends(&[core_spans[0]; 5]).unwrap() );
-                    ffi!(0, $ce(spans.as_ptr(), 1, repeated_out.as_mut_ptr())); ends_bits!( &repeated_out[..1], continuous_span_ends(&[core_spans[0]]).unwrap() );
+                    let mut repeated_out = [RmBeamsSpanEnds::default(); 5]; ffi!(0, $ce(repeated.as_ptr(), 5, repeated_out.as_mut_ptr(), ptr::null_mut())); ends_bits!( repeated_out, continuous_span_ends(&[core_spans[0]; 5]).unwrap() );
+                    ffi!(0, $ce(spans.as_ptr(), 1, repeated_out.as_mut_ptr(), ptr::null_mut())); ends_bits!( &repeated_out[..1], continuous_span_ends(&[core_spans[0]]).unwrap() );
                 }
                 // Given null and oversized arrays, when called, then pointers are rejected before access and outputs survive.
                 pointer_rules {
                     let mut r = RmBeamsReactions::<$t> { force_a: 41.0, force_b: 42.0, moment_a: 43.0, moment_b: 44.0 }; let marker = r;
                     let mut input = RmBeamsLoadedBeam { length: 6.0, supports: 0, loads: ptr::null(), count: 1 };
-                    ffi!(260, $r(&raw const input, &raw mut r));  same(&r, &marker);
-                    ffi!(260, $r(ptr::null(), &raw mut r));
+                    ffi!(260, $r(&raw const input, &raw mut r, ptr::null_mut()));  same(&r, &marker);
+                    ffi!(260, $r(ptr::null(), &raw mut r, ptr::null_mut()));
                     let load = RmBeamsLoad::default(); input.loads = &raw const load; input.count = usize::MAX;
-                    ffi!(257, $r(&raw const input, &raw mut r));  same(&r, &marker);
-                    input.loads = ptr::null(); input.count = 0; ffi!(0, $r(&raw const input, &raw mut r)); same(&r, &RmBeamsReactions::default());
+                    ffi!(257, $r(&raw const input, &raw mut r, ptr::null_mut()));  same(&r, &marker);
+                    input.loads = ptr::null(); input.count = 0; ffi!(0, $r(&raw const input, &raw mut r, ptr::null_mut())); same(&r, &RmBeamsReactions::default());
                     let one: $t = 1.0; let mut m = RmBeamsMovingMoment { value: 41.0, section: 42.0, front: 43.0 }; let marker = m;
-                    ffi!(513, $mm(10.0, &raw const one, usize::MAX, ptr::null(), 0, &raw mut m));
-                    ffi!(1028, $mm(10.0, &raw const one, 1, ptr::null(), 1, &raw mut m));
-                    ffi!(1025, $mm(10.0, &raw const one, 1, &raw const one, usize::MAX, &raw mut m));  same(&m, &marker);
+                    ffi!(513, $mm(10.0, &raw const one, usize::MAX, ptr::null(), 0, &raw mut m, ptr::null_mut()));
+                    ffi!(1028, $mm(10.0, &raw const one, 1, ptr::null(), 1, &raw mut m, ptr::null_mut()));
+                    ffi!(1025, $mm(10.0, &raw const one, 1, &raw const one, usize::MAX, &raw mut m, ptr::null_mut()));  same(&m, &marker);
                     let span = RmBeamsSpanLoad::<$t> { length: 4.0, w: 3.0, p: 0.0, a: 0.0 }; let mut out = RmBeamsSpanEnds { moment_left: 41.0, moment_right: 42.0, shear_left: 43.0, shear_right: 44.0 }; let marker = out;
-                    ffi!(260, $ce(ptr::null(), 1, &raw mut out));
-                    ffi!(257, $ce(&raw const span, usize::MAX, &raw mut out));  same(&out, &marker);
-                    ffi!(772, $ce(&raw const span, 1, ptr::null_mut()));
+                    ffi!(260, $ce(ptr::null(), 1, &raw mut out, ptr::null_mut()));
+                    ffi!(257, $ce(&raw const span, usize::MAX, &raw mut out, ptr::null_mut()));  same(&out, &marker);
+                    ffi!(772, $ce(&raw const span, 1, ptr::null_mut(), ptr::null_mut()));
                     let many = [span; 17]; let mut response = RmBeamsResponse { shear: 41.0, moment: 42.0, slope: 43.0, deflection: 44.0 }; let marker = response;
-                    ffi!(257, $ca(many.as_ptr(), 17, 0, 1.0, 2.0, 3.0, &raw mut response));  same(&response, &marker);
-                    ffi!(257, $ca(ptr::null(), 0, 0, 1.0, 2.0, 3.0, &raw mut response));  same(&response, &marker);
+                    ffi!(257, $ca(many.as_ptr(), 17, 0, 1.0, 2.0, 3.0, &raw mut response, ptr::null_mut()));  same(&response, &marker);
+                    ffi!(257, $ca(ptr::null(), 0, 0, 1.0, 2.0, 3.0, &raw mut response, ptr::null_mut()));  same(&response, &marker);
                 }
                 // Given invalid records and counts, when called, then codes match and outputs survive.
                 errors {
                     let axles: [$t; 3] = [8.0, 32.0, 32.0]; let spacings = [14.0, 14.0]; let mut m = RmBeamsMovingMoment::<$t> { value: 42.0, section: 43.0, front: 44.0 };
                     let mut input = RmBeamsLoadedBeam::<$t> { length: 6.0, supports: 0, loads: ptr::null(), count: 3 }; let spans = [RmBeamsSpanLoad::<$t> { length: 4.0, w: 3.0, p: 0.0, a: 0.0 }];                let marker = m;
-                    ffi!(1026, $mm(10.0, axles.as_ptr(), 3, spacings.as_ptr(), 1, &raw mut m));
-                    ffi!(516, $mm(10.0, ptr::null(), 1, ptr::null(), 0, &raw mut m));  ffi!(1540, $mm( 10.0, axles.as_ptr(), 3, spacings.as_ptr(), 2, ptr::null_mut()) );
-                    same(&m, &marker); let mut r = RmBeamsReactions::default(); let saved = r; input.supports = 4; input.loads = ptr::null(); ffi!(257, $r(&raw const input, &raw mut r));
-                    same(&r, &saved); let bad = RmBeamsLoad { kind: 3, args: [0.0; 4], }; input.supports = 0; input.loads = &raw const bad; input.count = 1; ffi!(257, $r(&raw const input, &raw mut r));
-                     same(&r, &saved); let many = [spans[0]; 17]; let mut output = [RmBeamsSpanEnds { moment_left: 41.0, moment_right: 42.0, shear_left: 43.0, shear_right: 44.0 }; 17]; let saved = output; ffi!(257, $ce(many.as_ptr(), 17, output.as_mut_ptr()));
-                     same(&output, &saved); ffi!(257, $ce(ptr::null(), 0, output.as_mut_ptr()));
+                    ffi!(1026, $mm(10.0, axles.as_ptr(), 3, spacings.as_ptr(), 1, &raw mut m, ptr::null_mut()));
+                    ffi!(516, $mm(10.0, ptr::null(), 1, ptr::null(), 0, &raw mut m, ptr::null_mut()));  ffi!(1540, $mm( 10.0, axles.as_ptr(), 3, spacings.as_ptr(), 2, ptr::null_mut(), ptr::null_mut()) );
+                    same(&m, &marker); let mut r = RmBeamsReactions::default(); let saved = r; input.supports = 4; input.loads = ptr::null(); ffi!(257, $r(&raw const input, &raw mut r, ptr::null_mut()));
+                    same(&r, &saved); let bad = RmBeamsLoad { kind: 3, args: [0.0; 4], }; input.supports = 0; input.loads = &raw const bad; input.count = 1; ffi!(257, $r(&raw const input, &raw mut r, ptr::null_mut()));
+                     same(&r, &saved); let many = [spans[0]; 17]; let mut output = [RmBeamsSpanEnds { moment_left: 41.0, moment_right: 42.0, shear_left: 43.0, shear_right: 44.0 }; 17]; let saved = output; ffi!(257, $ce(many.as_ptr(), 17, output.as_mut_ptr(), ptr::null_mut()));
+                     same(&output, &saved); ffi!(257, $ce(ptr::null(), 0, output.as_mut_ptr(), ptr::null_mut()));
                     same(&output, &saved);
                 }
             } }
@@ -715,19 +799,19 @@ mod tests {
     // Given failures in either precision, when called, then exact codes preserve every output field.
         stateless_codes { macro_rules! precision { ($t:ty, $r:ident, $at:ident, $mm:ident) => {{ let mut beam = RmBeamsBeam::<$t> { kind: 99,
         args: [4.0, 1.0, 3.0, 0.0], }; let mut r = RmBeamsReactions { force_a: 41.0, force_b: 42.0, moment_a: 43.0, moment_b: 44.0, }; let marker = r;
-        ffi!(257, $r(&raw const beam, &raw mut r)); same(&r, &marker); ffi!(260, $r(ptr::null(), &raw mut r)); same(&r, &marker);
-        ffi!(516, $r(&raw const beam, ptr::null_mut())); beam.kind = 0; let mut a = RmBeamsResponse { shear: 41.0, moment: 42.0, slope: 43.0,
-        deflection: 44.0, }; let marker = a; ffi!(513, $at(&raw const beam, -1.0, 2.0, 3.0, &raw mut a)); same(&a, &marker);
+        ffi!(257, $r(&raw const beam, &raw mut r, ptr::null_mut())); same(&r, &marker); ffi!(260, $r(ptr::null(), &raw mut r, ptr::null_mut())); same(&r, &marker);
+        ffi!(516, $r(&raw const beam, ptr::null_mut(), ptr::null_mut())); beam.kind = 0; let mut a = RmBeamsResponse { shear: 41.0, moment: 42.0, slope: 43.0,
+        deflection: 44.0, }; let marker = a; ffi!(513, $at(&raw const beam, -1.0, 2.0, 3.0, &raw mut a, ptr::null_mut())); same(&a, &marker);
         let axles: [$t; 3] = [8.0, 32.0, 32.0]; let spacings = [14.0]; let mut m = RmBeamsMovingMoment { value: 41.0, section: 42.0, front: 43.0, };
-        let marker = m; ffi!( 1026, $mm(10.0, axles.as_ptr(), 3, spacings.as_ptr(), 1, &raw mut m) ); same(&m, &marker); ffi!( 1540, $mm( 10.0,
-        axles.as_ptr(), 3, spacings.as_ptr(), 1, ptr::null_mut() ) ); }}; } precision!( f64, rm_beams_reactions, rm_beams_at, rm_beams_moving_max_moment );
+        let marker = m; ffi!( 1026, $mm(10.0, axles.as_ptr(), 3, spacings.as_ptr(), 1, &raw mut m, ptr::null_mut()) ); same(&m, &marker); ffi!( 1540, $mm( 10.0,
+        axles.as_ptr(), 3, spacings.as_ptr(), 1, ptr::null_mut(), ptr::null_mut() ) ); }}; } precision!( f64, rm_beams_reactions, rm_beams_at, rm_beams_moving_max_moment );
         precision!( f32, rm_beams_reactions_f32, rm_beams_at_f32, rm_beams_moving_max_moment_f32 ); same(&rm_beams_error_kind(513), &1);
         for (kind, name) in (0..=6).zip([ "ok", "invalid_input", "length_mismatch", "no_value", "null_pointer", "panic", "unknown_error", ]) {
         same(&text(rm_beams_error_kind_name(kind)), &name.to_owned()); same( &text(rm_beams_error_kind_name(kind + 256)), &name.to_owned(), ); }
         same(&text(rm_beams_error_kind_name(99)), &"unknown".to_owned()); }
         // Given a panic, when caught at the boundary, then its code has no position and output survives.
         panic_code { let beam = 1; let mut out = 42;
-        ffi!(5, invoke(&raw const beam, &raw mut out, &["beam", "out"], |_| panic!("boundary test"))); same(&out, &42); }
+        ffi!(5, finish(invoke(&raw const beam, &raw mut out, &["beam", "out"], |_| panic!("boundary test")), ptr::null_mut())); same(&out, &42); }
         // Given every beam kind, when called in both precisions, then the core bits are preserved.
         all_core_bits { macro_rules! precision { ($t:ty, $r:ident, $a:ident, $e:ident) => { check!($t, $r, $a, $e;
         0 => SimplePoint::<$t>::new(4.0, 1.0, 3.0), |b: &SimplePoint<$t>| b.extremes(2.0, 3.0);
@@ -752,18 +836,18 @@ mod tests {
         // Given invalid inputs, when called, then error codes identify arguments and outputs are untouched.
         errors_and_search { let mut b = RmBeamsBeam { kind: 17, args: [4.0, 1.0, 3.0, 2.0], }; let marker = RmBeamsReactions { force_a: 9.0, force_b: 8.0,
         moment_a: 7.0, moment_b: 6.0, }; let mut out = marker;
-        ffi!(257, rm_beams_reactions(&raw const b, &raw mut out));
-        b.kind = 0; b.args[0] = 0.0; ffi!(257, rm_beams_reactions(&raw const b, &raw mut out));
-        ffi!(260, rm_beams_reactions(ptr::null(), &raw mut out));
-        ffi!(516, rm_beams_reactions(&raw const b, ptr::null_mut()));
+        ffi!(257, rm_beams_reactions(&raw const b, &raw mut out, ptr::null_mut()));
+        b.kind = 0; b.args[0] = 0.0; ffi!(257, rm_beams_reactions(&raw const b, &raw mut out, ptr::null_mut()));
+        ffi!(260, rm_beams_reactions(ptr::null(), &raw mut out, ptr::null_mut()));
+        ffi!(516, rm_beams_reactions(&raw const b, ptr::null_mut(), ptr::null_mut()));
         same(&out, &marker); let huge = RmBeamsBeam { kind: 1, args: [1e30_f32, 1e30, 0.0, 0.0], }; let mut r = RmBeamsReactions { force_a: 9.0_f32, force_b: 8.0, moment_a: 7.0, moment_b: 6.0 }; let saved_r = r;
-        ffi!(3, rm_beams_reactions_f32(&raw const huge, &raw mut r));  same(&r, &saved_r);
+        ffi!(3, rm_beams_reactions_f32(&raw const huge, &raw mut r, ptr::null_mut()));  same(&r, &saved_r);
         let uniform = RmBeamsBeam { kind: 1, args: [6.0, 10.0, 0.0, 0.0] }; let mut ex = RmBeamsExtremes::default();
-        ffi!(0, rm_beams_search_extremes(&raw const uniform, 2.0, 3.0, ptr::null(), 0, &raw mut ex));
+        ffi!(0, rm_beams_search_extremes(&raw const uniform, 2.0, 3.0, ptr::null(), 0, &raw mut ex, ptr::null_mut()));
         let want = search_extremes(&SimpleUniform::new(6.0, 10.0).unwrap(), 2.0, 3.0, &[]).unwrap(); same( &[ ex.moment_value, ex.moment_x, ex.deflection_value,
         ex.deflection_x ] .map(f64::to_bits), &[ want.moment.value, want.moment.x, want.deflection.value, want.deflection.x ] .map(f64::to_bits) );
-        let saved = ex; ffi!(1028, rm_beams_search_extremes(&raw const uniform, 2.0, 3.0, ptr::null(), 1, &raw mut ex));
-        ffi!(1025, rm_beams_search_extremes(&raw const uniform, 2.0, 3.0, &1.0, usize::MAX, &raw mut ex)); same(&ex, &saved); }
+        let saved = ex; ffi!(1028, rm_beams_search_extremes(&raw const uniform, 2.0, 3.0, ptr::null(), 1, &raw mut ex, ptr::null_mut()));
+        ffi!(1025, rm_beams_search_extremes(&raw const uniform, 2.0, 3.0, &1.0, usize::MAX, &raw mut ex, ptr::null_mut())); same(&ex, &saved); }
         // Given metadata and ABI records, when inspected, then names, sizes and offsets match.
         metadata_and_layout { for (status, name) in (0..).zip([ "ok", "invalid_input", "length_mismatch", "no_value", "null_pointer", "panic", "unknown_error", ])
         { same(text(rm_beams_status_name(status)).as_str(), name); } same(text(rm_beams_status_name(99)).as_str(), "unknown");
