@@ -85,7 +85,9 @@ def zeros(f: Callable[[mpf], mpf], lo: mpf, hi: mpf, n: int) -> list[mpf]:
             out.append(xs[j])
         elif ya * yb < 0:
             out.append(
-                mpmath.findroot(f, (xs[j], xs[j + 1]), solver="anderson", tol=mpf(10) ** -60)
+                mpmath.findroot(
+                    f, (xs[j], xs[j + 1]), solver="bisect", maxsteps=300, tol=mpf(10) ** -60
+                )
             )
     if ys[n] == 0:
         out.append(xs[n])
@@ -100,7 +102,7 @@ def candidates(spans: list[Span], k: int, e: mpf, i: mpf) -> tuple[list[mpf], li
         return lambda x: at_o(spans, k, x, e, i)[q]
 
     tiny = a * (1 - mpf(10) ** -70)
-    pieces = [(mpf(0), tiny), (a, L)] if 0 < a < L else [(mpf(0), L)]
+    pieces = [(mpf(0), tiny), (a, L)] if 0 < a <= L else [(mpf(0), L)]
     mx = [mpf(0), L, a]
     for lo, hi in pieces:
         mx += zeros(f(0), lo, hi, 8)
