@@ -383,19 +383,33 @@ impl<T: Float> OverhangBothPoint<T> {
             ((self.a - self.left) / self.span, (end - self.a) / self.span)
         }
     }
+}
 
-    // Use the checked point-load region forms, extending unloaded regions linearly.
-    fn response(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+impl<T: Float> Beam<T> for OverhangBothPoint<T> {
+    fn length(&self) -> T {
+        self.left + self.span + self.right
+    }
+
+    fn reactions(&self) -> Result<Reactions<T>, Error> {
+        let (alpha, beta) = self.ratios();
+        Reactions {
+            force_a: self.p * beta,
+            force_b: self.p * alpha,
+            moment_a: T::ZERO,
+            moment_b: T::ZERO,
+        }
+        .checked()
+    }
+
+    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
+        check_at(x, self.length(), e, i)?;
         let end = self.left + self.span;
         let flip = self.a < self.left;
-        let z = if x == self.left {
-            if flip { self.span } else { T::ZERO }
-        } else if x == end {
-            if flip { T::ZERO } else { self.span }
-        } else if flip {
-            end - x
-        } else {
-            x - self.left
+        let z = match (flip, x == self.left, x == end) {
+            (false, true, _) | (true, _, true) => T::ZERO,
+            (false, _, true) | (true, true, _) => self.span,
+            (true, _, _) => end - x,
+            _ => x - self.left,
         };
         let outside = self.a < self.left || self.a > end;
         let c = if flip {
@@ -433,29 +447,6 @@ impl<T: Float> OverhangBothPoint<T> {
         if flip {
             y.slope = -y.slope;
         }
-        Ok(y)
-    }
-}
-
-impl<T: Float> Beam<T> for OverhangBothPoint<T> {
-    fn length(&self) -> T {
-        self.left + self.span + self.right
-    }
-
-    fn reactions(&self) -> Result<Reactions<T>, Error> {
-        let (alpha, beta) = self.ratios();
-        Reactions {
-            force_a: self.p * beta,
-            force_b: self.p * alpha,
-            moment_a: T::ZERO,
-            moment_b: T::ZERO,
-        }
-        .checked()
-    }
-
-    fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
-        check_at(x, self.length(), e, i)?;
-        let end = self.left + self.span;
         let (alpha, beta) = self.ratios();
         let v = if x == self.length() && end == self.length() {
             -alpha
@@ -468,7 +459,6 @@ impl<T: Float> Beam<T> for OverhangBothPoint<T> {
         } else {
             T::ZERO
         };
-        let mut y = self.response(x, e, i)?;
         y.shear = self.p * v;
         y.checked()
     }

@@ -1,8 +1,6 @@
 """Generate both-overhang fixtures with independent exact integration (O/S, 80 digits)."""
 import argparse
 import importlib.util
-import math
-import platform
 from pathlib import Path
 from typing import Any
 
@@ -15,6 +13,7 @@ assert spec.loader
 shared = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(shared)
 exact, fm, mp, sp = shared.exact, shared.fm, shared.mp, shared.sp
+math, platform = shared.math, shared.platform
 def shear(v: list[Any], ratios: tuple[Any, ...]) -> tuple[Any, ...]:
     """Count support reactions and the applied point force on the right side."""
     alpha, beta = ratios
