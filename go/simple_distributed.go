@@ -19,8 +19,7 @@ func (b SimplePartialUniform[T]) Reactions() (Reactions[T], error) {
 
 // At integrates EI*y"=M in the three load regions, with zero support deflections. Units: force, moment, radians, length; e force/length², i length⁴. Errors: *InvalidInputError for x,e,i in order, or *NoValueError.
 func (b SimplePartialUniform[T]) At(x, e, i T) (Response[T], error) {
-	l := b.span
-	a1, a2 := b.a1, b.a2
+	l, a1, a2 := b.span, b.a1, b.a2
 	c := a2 - a1
 	al1, al2, be1, be2 := a1/l, a2/l, (l-a1)/l, (l-a2)/l
 	kap, kapr, xi, xr, g := (al1+al2)/2, (be1+be2)/2, x/l, (l-x)/l, c/l
@@ -77,8 +76,7 @@ func (b SimpleTriangular[T]) At(x, e, i T) (Response[T], error) {
 // Extremes uses moment position L/sqrt(3) and stationary deflection position L*sqrt(1-sqrt(8/15)). Units: moment and length. Errors: *InvalidInputError for e,i or *NoValueError.
 func (b SimpleTriangular[T]) Extremes(e, i T) (Extremes[T], error) {
 	l := b.span
-	f := factorsFromForce(b.w*l, l, e, i)
-	r3 := sqrt(T(3))
+	f, r3 := factorsFromForce(b.w*l, l, e, i), sqrt(T(3))
 	q := sqrt(1 - sqrt(T(8)/T(15)))
 	return stiffnessExtremes(checkStiffness(e, i), Extremes[T]{Extreme[T]{f.moment / (9 * r3), l / r3}, Extreme[T]{f.deflection * (-q * (1 - q) * (1 + q) * (7 - T(3*q*q)) / 360), l * q}})
 }
