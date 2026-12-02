@@ -49,8 +49,7 @@ func checkedMoving[T Float](m MovingMoment[T]) (MovingMoment[T], error) {
 	return m, nil
 }
 
-// MovingMaxMomentAt maximizes sum(p*InfluenceMoment) with each axle at section; ties keep the smaller front.
-// Units: force*length, length, length. Axles outside span carry no load.
+// MovingMaxMomentAt maximizes sum(p*InfluenceMoment) with each axle at section; ties keep the smaller front. Units: force*length, length, length. Axles outside span carry no load.
 // Errors in argument order: InvalidInput for span, section, axles, spacings; LengthMismatch for spacings; NoValue.
 func MovingMaxMomentAt[T Float](span, section T, axles, spacings []T) (MovingMoment[T], error) {
 	if err := checkPositive("span", span); err != nil {
@@ -78,8 +77,7 @@ func MovingMaxMomentAt[T Float](span, section T, axles, spacings []T) (MovingMom
 	return checkedMoving(best)
 }
 
-// MovingMaxMoment maximizes sum(p*InfluenceMoment) using front=(span+offset+cg)/2 clamped to each group.
-// Units: force*length, length, length. Ties keep the smaller front; zero trains give zero fields.
+// MovingMaxMoment maximizes sum(p*InfluenceMoment) using front=(span+offset+cg)/2 clamped to each group. Units: force*length, length, length. Ties keep the smaller front; zero trains give zero fields.
 // Errors in argument order: InvalidInput for span, axles, spacings; LengthMismatch for spacings; NoValue.
 func MovingMaxMoment[T Float](span T, axles, spacings []T) (MovingMoment[T], error) {
 	if err := checkPositive("span", span); err != nil {
