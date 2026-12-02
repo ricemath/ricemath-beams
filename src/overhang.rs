@@ -367,6 +367,23 @@ impl<T: Float> OverhangBothPoint<T> {
         })
     }
 
+    fn ratios(&self) -> (T, T) {
+        let end = self.left + self.span;
+        if self.a > end {
+            let g = if self.a == self.length() {
+                self.right / self.span
+            } else {
+                (self.a - end) / self.span
+            };
+            (T::ONE + g, -g)
+        } else if self.a < self.left {
+            let g = (self.left - self.a) / self.span;
+            (-g, T::ONE + g)
+        } else {
+            ((self.a - self.left) / self.span, (end - self.a) / self.span)
+        }
+    }
+
     // Integrate M twice with zero displacement at the supports. Negated coordinates
     // handle a left-overhang load without subtracting positions from the total length.
     fn overhang_shape(&self, x: T) -> (T, T, T) {
@@ -378,7 +395,11 @@ impl<T: Float> OverhangBothPoint<T> {
             (x, self.left, end, self.a)
         };
         let (g, u, r) = (
-            (a - second) / self.span,
+            if !flip && self.a == self.length() {
+                self.right / self.span
+            } else {
+                (a - second) / self.span
+            },
             (x - first) / self.span,
             (second - x) / self.span,
         );
@@ -392,7 +413,14 @@ impl<T: Float> OverhangBothPoint<T> {
                 g * u * r * (T::ONE + u) / six,
             )
         } else if x <= a {
-            let (z, q) = ((x - second) / self.span, (a - x) / self.span);
+            let z = (x - second) / self.span;
+            let q = if x == a {
+                T::ZERO
+            } else if !flip && self.a == self.length() {
+                (self.right - (x - second)) / self.span
+            } else {
+                (a - x) / self.span
+            };
             (
                 -q,
                 -g / three - z * (g + q) / two,
@@ -416,9 +444,10 @@ impl<T: Float> Beam<T> for OverhangBothPoint<T> {
     }
 
     fn reactions(&self) -> Result<Reactions<T>, Error> {
+        let (alpha, beta) = self.ratios();
         Reactions {
-            force_a: self.p * ((self.left + self.span - self.a) / self.span),
-            force_b: self.p * ((self.a - self.left) / self.span),
+            force_a: self.p * beta,
+            force_b: self.p * alpha,
             moment_a: T::ZERO,
             moment_b: T::ZERO,
         }
@@ -428,17 +457,18 @@ impl<T: Float> Beam<T> for OverhangBothPoint<T> {
     fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error> {
         check_at(x, self.length(), e, i)?;
         let end = self.left + self.span;
-        let (alpha, beta) = ((self.a - self.left) / self.span, (end - self.a) / self.span);
-        let mut v = if x >= self.left { beta } else { T::ZERO };
-        if x >= self.a {
-            v = v - T::ONE;
-        }
-        if x >= end {
-            v = if x >= self.a { T::ZERO } else { T::ONE };
-        }
-        if x == self.length() && end == self.length() {
-            v = -alpha;
-        }
+        let (alpha, beta) = self.ratios();
+        let v = if x == self.length() && end == self.length() {
+            -alpha
+        } else if x < self.left {
+            if x >= self.a { -T::ONE } else { T::ZERO }
+        } else if x < end {
+            if x < self.a { beta } else { -alpha }
+        } else if x < self.a {
+            T::ONE
+        } else {
+            T::ZERO
+        };
         let (m, t, d) = if self.a < self.left || self.a > end {
             self.overhang_shape(x)
         } else {
