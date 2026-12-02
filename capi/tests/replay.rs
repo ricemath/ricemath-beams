@@ -183,7 +183,7 @@ macro_rules! precision {
                             moment_b: 4.0,
                         };
                         // SAFETY: raw and out are separate, aligned live records of the correct precision.
-                        let status = unsafe { $reactions(raw, &raw mut out) };
+                        let status = unsafe { $reactions(raw, &raw mut out, core::ptr::null_mut()) };
                         compare(
                             want,
                             status,
@@ -245,7 +245,7 @@ macro_rules! precision {
                     deflection_x: 4.0,
                 };
                 // SAFETY: raw and out are separate, aligned live records of the correct precision.
-                let status = unsafe { $extremes(raw, call[0], call[1], &raw mut out) };
+                let status = unsafe { $extremes(raw, call[0], call[1], &raw mut out, core::ptr::null_mut()) };
                 let error = compare(
                     want,
                     status,
@@ -426,7 +426,7 @@ macro_rules! influence {
     ($out:ident, $core:ident, $ffi:ident; $($arg:expr),*) => {{
         let want = ricemath_beams::$core($($arg),*).map(|v| vec![v]);
         // SAFETY: out is aligned and writable for one scalar.
-        let status = unsafe { $ffi($($arg,)* &raw mut $out) };
+        let status = unsafe { $ffi($($arg,)* &raw mut $out, core::ptr::null_mut()) };
         (want, status, vec![$out])
     }};
 }
