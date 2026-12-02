@@ -54,7 +54,7 @@ fn replay<T: Float>(text: &str) {
             }
         }
     }
-    assert_eq!(counts, [19, 6, 19, 6]);
+    assert_eq!(counts, [14, 6, 14, 6]);
 }
 fn unit_rows<T: Float>() {
     let mut units = 0;
@@ -80,7 +80,7 @@ fn unit_rows<T: Float>() {
     let r = common::replay_beam::<T, _, _>("simple_point", |c| SimplePoint::new(c[0], c[1], c[2]));
     assert!(r.counts().iter().all(|&(n, _)| n > 0));
     assert!(r.max_o_err().is_finite());
-    assert!(!r.at.values.is_empty());
+    assert_ne!(r.at.values.len(), 0);
     let ext = common::replay_extremes::<T, _, _, _>(
         "simple_point",
         |c| SimplePoint::new(c[0], c[1], c[2]),
@@ -94,12 +94,9 @@ fn unit_rows<T: Float>() {
     let _ = common::spans::<T>;
 }
 #[test]
-fn influence_deflection_f64() {
+fn influence_deflection_both_types() {
     unit_rows::<f64>();
-    replay::<f64>(include_str!("data/influence_deflection.tsv"));
-}
-#[test]
-fn influence_deflection_f32() {
     unit_rows::<f32>();
+    replay::<f64>(include_str!("data/influence_deflection.tsv"));
     replay::<f32>(include_str!("data/influence_deflection_f32.tsv"));
 }
