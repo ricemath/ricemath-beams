@@ -16,7 +16,7 @@
  * Output rule: status 0 writes *out (rm_beams_continuous_span_ends: n items, n at most 16);
  *   no write for another status. An output must not overlap an input.
  * Null rule: a null array with count 0 is empty; another null pointer gives kind 4
- *   with its argument position. Existing null checks run before numeric validation.
+ *   with its argument position. A null beam is checked before a null out.
  * Alias rule: in a function with beam, an error name absent from the C argument list
  *   refers to *beam (kind, args, span, w, p, a, a1, a2, m, ma, mb, overhang,
  *   length, supports, loads, or couples when no couples argument exists), position 0.
