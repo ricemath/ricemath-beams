@@ -3,28 +3,18 @@ import argparse
 import importlib.util
 import math
 import platform
-import sys
 from pathlib import Path
-from types import ModuleType
 from typing import Any
 
 import numpy as np
 
-mp = importlib.import_module("mpmath")
-sp = importlib.import_module("sympy")
-
-
-def load(name: str) -> ModuleType:
-    """Load a sibling without changing the import path."""
-    spec = importlib.util.spec_from_file_location(name, Path(__file__).with_name(name + ".py"))
-    assert spec
-    assert spec.loader
-    module = importlib.util.module_from_spec(spec)
-    sys.modules[name] = module
-    spec.loader.exec_module(module)
-    return module
-exact = load("exact")
-fm = load("formulas")
+spec = importlib.util.spec_from_file_location(
+    "both_uniform", Path(__file__).with_name("gen_overhang_both.py"))
+assert spec
+assert spec.loader
+shared = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(shared)
+exact, fm, mp, sp = shared.exact, shared.fm, shared.mp, shared.sp
 def shear(v: list[Any], ratios: tuple[Any, ...]) -> tuple[Any, ...]:
     """Count support reactions and the applied point force on the right side."""
     alpha, beta = ratios
@@ -36,7 +26,7 @@ def shear(v: list[Any], ratios: tuple[Any, ...]) -> tuple[Any, ...]:
         value = beta if x < a else -alpha
     else:
         value = 1 if x < a else 0
-    if x == total and end == total:
+    if x == total == end:
         value = -alpha
     return (value,)
 def form(v: list[Any], what: str) -> tuple[Any, ...]:
@@ -69,21 +59,9 @@ def form(v: list[Any], what: str) -> tuple[Any, ...]:
     if a < left or a > end:
         m = p * 0 if (x <= a if flip else x >= a) else m
     return p * shear(v, (alpha, beta))[0], m, -t if flip else t, d + (z - u) * t
-def values(v: list[float], what: str) -> tuple[list[Any], list[Any]]:
-    """Compute O and the B11 componentwise one-sided condition scale."""
-    args = [mp.mpf(x) for x in v]
-    o = list(form(args, what))
-    scale = [abs(x) for x in o]
-    for j, x in enumerate(args):
-        if x == 0:
-            continue
-        h = abs(x) * mp.mpf("1e-30")
-        ds = []
-        for sign in (-1, 1):
-            shifted = form([*args[:j], x + sign * h, *args[j + 1:]], what)
-            ds.append([(y - z) / (sign * h) for y, z in zip(shifted, o, strict=True)])
-        scale = [s + abs(x) * min(abs(a), abs(b)) for s, a, b in zip(scale, *ds, strict=True)]
-    return o, scale
+# This private module instance supplies the shared condition-scale algorithm.
+shared.form = form
+values = shared.values
 def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
     """Check O against S and select k from the numpy mirror."""
     header = (
@@ -133,15 +111,11 @@ def generate(dtype: type[np.float64] | type[np.float32], date: str) -> str:
             "err:" + tag, "-", "-" ] for what, c, call, tag in errors )
     return header + "".join( f"overhang_both_point\t{r[0]}\t{j}\t" + "\t".join(r[1:]) + "\n"
         for j, r in enumerate(rows, 1) )
-def main() -> None:
-    """Write only the two data files of this row."""
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True)
-    args = parser.parse_args()
-    with mp.workdps(80):
-        for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-            path = Path(__file__).resolve().parents[2] / "tests" / "data"
-            path.mkdir(exist_ok=True)
-            (path / f"overhang_both_point{suffix}.tsv").write_text(generate(dtype, args.date))
 if __name__ == "__main__":
-    main()
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("--date", required=True)
+    date = cli.parse_args().date
+    with mp.workdps(80):
+        for scalar, suffix in ((np.float64, ""), (np.float32, "_f32")):
+            output = Path(__file__).resolve().parents[2] / "tests/data"
+            (output / f"overhang_both_point{suffix}.tsv").write_text(generate(scalar, date))
