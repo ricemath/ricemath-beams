@@ -196,8 +196,11 @@ static void name_checks(const char *group)
 
     for (status = RM_BEAMS_OK; status <= RM_BEAMS_UNKNOWN_ERROR; status++) {
         check(same_text(rm_beams_status_name(status), statuses[status]), group, statuses[status]);
+        CHECK(same_text(rm_beams_error_kind_name(status), statuses[status]));
+        CHECK(same_text(rm_beams_error_kind_name(status + 256), statuses[status]));
     }
     CHECK(same_text(rm_beams_status_name(99), "unknown"));
+    CHECK(same_text(rm_beams_error_kind_name(99), "unknown"));
     CHECK(same_text(rm_beams_kind_name(0), "simple_point"));
     CHECK(rm_beams_kind_name(17) == NULL);
     CHECK(version != NULL && version[0] != '\0');

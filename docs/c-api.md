@@ -27,7 +27,7 @@ LD_LIBRARY_PATH=target/release ./a.out
 ## Names
 
 A function of f64 is named `rm_beams_<function>`. The same function in f32 has the ending `_f32`
-(`rm_beams_at_f32`). Every evaluation function returns a status (`int32_t`), takes the inputs, and has the
+(`rm_beams_at_f32`). Every evaluation function returns a code (`int32_t`), takes the inputs, and has the
 output pointer `out` as its last argument.
 
 ## Beam kinds
@@ -85,36 +85,63 @@ Support codes of `rm_beams_loaded_beam`: `RM_BEAMS_SIMPLE_SIMPLE` 0, `RM_BEAMS_F
 | `rm_beams_moving_max_moment` | span, axles, axle_count, spacings, spacing_count | `rm_beams_moving_moment` |
 | `rm_beams_continuous_span_ends` | spans, n | n items of `rm_beams_span_ends` |
 | `rm_beams_continuous_at` | spans, n, span, x, e, i | `rm_beams_response` |
-| `rm_beams_last_error` | none | `rm_beams_error` |
 
 `rm_beams_status_name(status)` and `rm_beams_version()` return static strings. Do not free them.
 
-## Status
+## Error codes
 
-| Code | Constant | Meaning |
+| Kind | Constant | Meaning |
 |---|---|---|
 | 0 | `RM_BEAMS_OK` | The call worked and wrote `*out`. |
-| 1 | `RM_BEAMS_INVALID_INPUT` | An input is not valid (the error record names it). |
+| 1 | `RM_BEAMS_INVALID_INPUT` | An input is not valid. |
 | 2 | `RM_BEAMS_LENGTH_MISMATCH` | Two input arrays do not match in length. |
 | 3 | `RM_BEAMS_NO_VALUE` | The item has no value for the input. |
 | 4 | `RM_BEAMS_NULL_POINTER` | A pointer is null where it must not be. |
 | 5 | `RM_BEAMS_PANIC` | A Rust panic was caught at the boundary. |
 | 6 | `RM_BEAMS_UNKNOWN_ERROR` | An error that the C library does not name. |
 
+Success is code 0. An error is `kind + 256 * (position + 1)`, where `position` is the zero-based
+argument position among **all** C arguments, including output pointers. With no applicable argument,
+the position part is zero and the code is the kind alone; panic is 5 and an unknown core error is 6.
+
+Decode with `rm_beams_error_kind(code)` (`code & 255`) and `rm_beams_error_kind_name(code)`.
+For an error, `(code >> 8) - 1` gives its argument position, or -1 when no argument applies.
+`rm_beams_status_name` continues to take a kind. Both name functions return `unknown` for an unknown kind.
+
+The same argument positions apply to `_f32`. Each list below includes `out` and starts at position 0:
+
+| Functions (prefix `rm_beams_`) | Arguments in position order |
+|---|---|
+| `reactions`, `loaded_reactions` | beam, out |
+| `at`, `loaded_at` | beam, x, e, i, out |
+| `extremes`, `loaded_extremes` | beam, e, i, out |
+| `search_extremes` | beam, e, i, couples, count, out |
+| `influence_reaction_a`, `influence_reaction_b` | span, load_x, out |
+| `influence_shear`, `influence_moment` | span, section, load_x, out |
+| `moving_max_moment_at` | span, section, axles, axle_count, spacings, spacing_count, out |
+| `moving_max_moment` | span, axles, axle_count, spacings, spacing_count, out |
+| `continuous_span_ends` | spans, n, out |
+| `continuous_at` | spans, n, span, x, e, i, out |
+
+The core or boundary error name selects the argument. In functions with `beam`, an unmatched name
+refers to a part of `*beam` and gives position 0: `kind`, `args`, `span`, `w`, `p`, `a`, `a1`, `a2`,
+`m`, `ma`, `mb`, `overhang`, `length`, `supports`, `loads`, and `couples` when no `couples` argument exists.
+This includes a null `beam->loads`. In other functions an unmatched name has no argument position.
+The code does not carry which field of `*beam`, a `loads` item or a `spans` item is wrong, the
+`expected` and `found` counts, or the reason text.
+
 ## Rules
 
 - **Output rule.** With status 0 the function writes `*out` (`rm_beams_continuous_span_ends` writes n
   items, n at most 16). With another status it writes nothing. An output must not overlap an input.
-- **Null rule.** A null array with count 0 is empty. Any other null pointer gives status 4.
-- **Error record and `rm_beams_last_error`.** Each evaluation call of a thread sets the record of that
-  thread. `rm_beams_last_error` copies the record of the last call of the calling thread into `out`: the
-  status, `name` (the input name, cut at 27 bytes), `reason` (cut at 79 bytes), and `expected` and `found`
-  for a length mismatch. It does not clear the record. With a null `out` it records status 4 and returns 4.
-- **Panic rule.** A panic does not cross the C boundary. The call catches it and returns status 5.
-- **Thread rule.** The library has no state that two threads share. The record of the last error belongs to
-  one thread.
+- **Null rule.** A null array with count 0 is empty. Any other null pointer gives kind 4 with its
+  argument position. The order of null checks is unchanged: `beam`, then `out`, then input arrays;
+  functions without `beam` check `out` before input arrays.
+- **Panic rule.** A panic does not cross the C boundary. The call catches it and returns code 5.
+- **Thread rule.** The C library has no state. A returned code can be passed to and decoded on any thread,
+  even after other calls or after the original thread exits.
 - **Span limit.** `rm_beams_continuous_span_ends` and `rm_beams_continuous_at` take at most 16 spans. More
-  gives status 1.
+  gives kind 1 at position 0 (`spans`).
 - **No units.** The crate has no units. Use one consistent set of units for every input.
 - **`no_std`.** A `no_std` build of the C library is not made yet.
 

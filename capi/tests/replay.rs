@@ -56,8 +56,11 @@ fn expected_code(e: &Error, args: &[&str]) -> i32 {
         Error::NoValue { .. } => (3, None),
         _ => (6, None),
     };
-    let position = name.and_then(|n| args.iter().position(|a| *a == n)
-        .or_else(|| args.iter().position(|a| *a == "beam")));
+    let position = name.and_then(|n| {
+        args.iter()
+            .position(|a| *a == n)
+            .or_else(|| args.iter().position(|a| *a == "beam"))
+    });
     kind + position.map_or(0, |p| 256 * (i32::try_from(p).unwrap() + 1))
 }
 fn beam_args(operation: &str) -> &'static [&'static str] {
@@ -73,8 +76,23 @@ fn engine_args(kind: usize, what: &str) -> &'static [&'static str] {
         0 | 1 => beam_args(what),
         2 | 3 => &["span", "load_x", "out"],
         4 | 5 => &["span", "section", "load_x", "out"],
-        6 => &["span", "section", "axles", "axle_count", "spacings", "spacing_count", "out"],
-        7 => &["span", "axles", "axle_count", "spacings", "spacing_count", "out"],
+        6 => &[
+            "span",
+            "section",
+            "axles",
+            "axle_count",
+            "spacings",
+            "spacing_count",
+            "out",
+        ],
+        7 => &[
+            "span",
+            "axles",
+            "axle_count",
+            "spacings",
+            "spacing_count",
+            "out",
+        ],
         8 => &["spans", "n", "out"],
         _ => &["spans", "n", "span", "x", "e", "i", "out"],
     }
