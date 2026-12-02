@@ -93,7 +93,7 @@ func TestProppedPartialUniformReplay(t *testing.T) {
 // Given partial loads, when split and summed, then additivity, equilibrium and support constraints hold.
 func partialProperties[T Float](t *testing.T) {
 	t.Helper()
-	close := func(a, b T) {
+	near := func(a, b T) {
 		t.Helper()
 		if abs(a-b) > 16*epsilon[T]()*(abs(a)+abs(b)+1) {
 			t.Fatal(a, b)
@@ -108,8 +108,8 @@ func partialProperties[T Float](t *testing.T) {
 		if err != nil {
 			t.Fatal(err)
 		}
-		close(react.ForceA+react.ForceB, 3*(b-a))
-		close(T(react.ForceB*8)-react.MomentA, 3*(b-a)*(a+b)/2)
+		near(react.ForceA+react.ForceB, 3*(b-a))
+		near(T(react.ForceB*8)-react.MomentA, 3*(b-a)*(a+b)/2)
 		start, err := all.At(0, 2, 4)
 		if err != nil {
 			t.Fatal(err)
@@ -136,7 +136,7 @@ func partialProperties[T Float](t *testing.T) {
 					t.Fatal(err)
 				}
 				for j := range y {
-					close(y[j], yl[j]+yr[j])
+					near(y[j], yl[j]+yr[j])
 				}
 			}
 		}
