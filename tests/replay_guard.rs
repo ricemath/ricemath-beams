@@ -1,10 +1,5 @@
 //! The replay helper rejects wrong results: each test gives it a broken function and expects
 //! the panic with the list of failed rows.
-#![expect(
-    clippy::float_cmp,
-    reason = "lint standard v1 baseline: refactory clears it"
-)]
-
 #[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
@@ -71,7 +66,7 @@ fn the_shear_of_the_left_side_at_the_force_fails() {
     common::replay::<f64, _>("simple_point", "at", |c, a| {
         let b = SimplePoint::new(c[0], c[1], c[2])?;
         let mut v = at_vec(&b, a)?;
-        if a[0] == c[1] {
+        if a[0].to_bits() == c[1].to_bits() {
             v[0] += c[2];
         }
         Ok(v)
