@@ -7,3 +7,4 @@ Tests written first: both precision fixtures, typed errors, eight callers and fo
 - 2026-12-02T23:55:59Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-ea3f49a04abd4cafa8b8f96485878dff.md, go/cgo/beamscgo_test.go.
 Initial test fails with missing wrapper symbols as intended. C static library build started; implementing a shared precision bridge and checked beam descriptors.
 Both fixture precisions pass under race detector: 5489/5374 rows, all 5093/4978 successful rows bit-identical. Next lint, explicit search and boundary tests, benchmark and full gate.
+Focused lint found four style/complexity findings; corrected them without exceptions. Benchmark run recorded; full gate running. Constructor validation now preserves successful construction when only reactions overflow.
