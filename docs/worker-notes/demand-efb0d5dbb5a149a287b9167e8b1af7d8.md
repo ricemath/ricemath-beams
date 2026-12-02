@@ -12,3 +12,4 @@ Generation exposed unsupported mpf-to-Rational conversion and a shear jump at a 
 Oracle generation continues with rational whole-beam checks and 80-digit roots; no data are hand-authored. Remaining work is replay and gate verification.
 Both generated data files now exist and route O/S generation completed successfully. Running focused replay/property tests and the complete project gate.
 Generated 80 rows per type. All five focused tests pass in 0.49 seconds. Gate found retained Rust test lint issues; replacing casts and redundant conversions without changing tolerance.
+Both generated files are present in git tracking. Gate now passes clippy, lint policy, and lint mutation self-tests; proceeding through C and full Rust validation.
