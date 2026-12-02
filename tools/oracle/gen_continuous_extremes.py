@@ -110,8 +110,8 @@ def reference(spans: list[Span], e: mpf, i: mpf) -> list[list[Candidate]] | None
         )
         mx = [mpf(0), length, a]
         for lo, hi in pieces:
-            mx += zeros(lambda x, k=k: at_o(spans, k, x, e, i)[0], lo, hi, 8)
-        dx = zeros(lambda x, k=k: at_o(spans, k, x, e, i)[2], mpf(0), length, 128)
+            mx += zeros(lambda x, *, k=k: at_o(spans, k, x, e, i)[0], lo, hi, 8)
+        dx = zeros(lambda x, *, k=k: at_o(spans, k, x, e, i)[2], mpf(0), length, 128)
         best = []
         for q, xs in ((1, mx), (3, dx)):
             cand = []
@@ -170,7 +170,7 @@ def build(kind: str, cases: list[Case]) -> tuple[list[Row], int]:
         ys = [
             fm.search_extremes(
                 t,
-                lambda x, k=k, pre=pre, e=e, i=i: fm.continuous_at_value(
+                lambda x, *, k=k, pre=pre, e=e, i=i: fm.continuous_at_value(
                     fm.NP(t), [*pre, t(k), x, t(e), t(i)]
                 ),
                 t(span[0]),
