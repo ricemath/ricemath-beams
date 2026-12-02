@@ -43,26 +43,18 @@ func fixtureCheck[T Float](y []T, oracle, scale []float64, k float64) (string, f
 	var failures []string
 	worst, eps := 0.0, float64(epsilon[T]())
 	for i, v := range y {
-		if !isFinite(v) {
-			failures = append(failures, "nonfinite value")
-			continue
-		}
-		if math.IsInf(scale[i], 0) {
-			continue
-		}
 		d := math.Abs(float64(v) - oracle[i])
-		if scale[i] > 0 {
-			worst = max(worst, d/(eps*scale[i]))
-		}
-		if d > k*eps*scale[i] {
+		if !isFinite(v) || (!math.IsInf(scale[i], 0) && d > k*eps*scale[i]) {
 			failures = append(failures, fmt.Sprintf("value %d = %g vs %g (bound %g)", i, v, oracle[i], k*eps*scale[i]))
+		}
+		if isFinite(v) && scale[i] > 0 && !math.IsInf(scale[i], 0) {
+			worst = max(worst, d/(eps*scale[i]))
 		}
 	}
 	return strings.Join(failures, "; "), worst
 }
 
-// replayFile uses the shared reader, parsers, error tags and report. All failures
-// are collected in one Errorf; missing rows fail. No oracle tolerance is widened.
+// replayFile collects all failed rows in one Errorf and fails for missing rows.
 func replayFile[T Float](t *testing.T, path, function string, f func([]T, []T) ([]T, error)) replayReport {
 	t.Helper()
 	table, err := fixture.Read(path)
@@ -83,8 +75,7 @@ func replayFile[T Float](t *testing.T, path, function string, f func([]T, []T) (
 		if !ok {
 			t.Fatal("args without semicolon", r)
 		}
-		ctor := parseList(t, c)
-		y, err := f(toT[T](ctor), toT[T](parseList(t, a)))
+		y, err := f(toT[T](parseList(t, c)), toT[T](parseList(t, a)))
 		failure := ""
 		if want, ok := strings.CutPrefix(r[4], "err:"); ok {
 			report.errors++
@@ -94,10 +85,7 @@ func replayFile[T Float](t *testing.T, path, function string, f func([]T, []T) (
 		} else if err != nil {
 			failure = err.Error()
 		} else {
-			k, _, err := fixture.Float(r[6])
-			if err != nil {
-				t.Fatal(err)
-			}
+			k := parseList(t, r[6])[0]
 			var worst float64
 			failure, worst = fixtureCheck(y, parseList(t, r[4]), parseList(t, r[5]), k)
 			report.maxErr = max(report.maxErr, worst)
