@@ -14,14 +14,18 @@ func (b ProppedPoint[T]) shapes(x T, before bool) [4]T {
 	if before {
 		dl := (b.a - x) / l
 		c3 := 2 + T(al*(1+be))
-		return [4]T{be * c3 / 2, -be * (T(al*(1+be)) - T(c3*xi)) / 2,
+		return [4]T{
+			be * c3 / 2, -be * (T(al*(1+be)) - T(c3*xi)) / 2,
 			-be * xi * (T(2*al*(1+be)) - T(c3*xi)) / 4,
-			-be * xi * xi * (T(3*(1+be)*dl) + T(be*(3+be)*xi)) / 12}
+			-be * xi * xi * (T(3*(1+be)*dl) + T(be*(3+be)*xi)) / 12,
+		}
 	}
 	dr, a2 := (x-b.a)/l, al*al
-	return [4]T{-a2 * (2 + be) / 2, a2 * (2 + be) * xr / 2,
+	return [4]T{
+		-a2 * (2 + be) / 2, a2 * (2 + be) * xr / 2,
 		a2 * (be - T((2+be)*xr*xr)) / 4,
-		-a2 * xr * (T((2+be)*dr*(be+xr)) + T(al*be*(3+be))) / 12}
+		-a2 * xr * (T((2+be)*dr*(be+xr)) + T(al*be*(3+be))) / 12,
+	}
 }
 
 // Length returns L=span in length units; no errors.
