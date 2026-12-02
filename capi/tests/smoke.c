@@ -185,6 +185,35 @@ static void layout_checks(const char *group)
     CHECK(sizeof(rm_beams_load) == 40);
 }
 
+/* Given caller-owned detail, when errors and success run, then layout and contents agree. */
+static void detail_checks(const char *group)
+{
+    const rm_beams_beam bad = {RM_BEAMS_SIMPLE_POINT, {0, 2, 10, 0}};
+    const double axles[3] = {8, 32, 32}, spacings[2] = {14, 14};
+    rm_beams_reactions_t r;
+    rm_beams_moving_moment m;
+    rm_beams_error_detail d, zero;
+    memset(&d, 1, sizeof(d));
+    memset(&zero, 0, sizeof(zero));
+    CHECK(sizeof(rm_beams_error_detail) == 208);
+    CHECK(offsetof(rm_beams_error_detail, code) == 0);
+    CHECK(offsetof(rm_beams_error_detail, set) == 4);
+    CHECK(offsetof(rm_beams_error_detail, expected) == 8);
+    CHECK(offsetof(rm_beams_error_detail, found) == 16);
+    CHECK(offsetof(rm_beams_error_detail, index) == 24);
+    CHECK(offsetof(rm_beams_error_detail, expected_value) == 32);
+    CHECK(offsetof(rm_beams_error_detail, found_value) == 40);
+    CHECK(offsetof(rm_beams_error_detail, field) == 48);
+    CHECK(offsetof(rm_beams_error_detail, reason) == 80);
+    CHECK(rm_beams_reactions(&bad, &r, &d) == 257);
+    CHECK(d.code == 257 && strcmp(d.field, "span") == 0);
+    CHECK(strcmp(d.reason, "must be finite and greater than 0") == 0);
+    CHECK(rm_beams_moving_max_moment(10, axles, 3, spacings, 1, &m, &d) == 1026);
+    CHECK(d.code == 1026 && d.expected == 2 && d.found == 1 && d.set == 3);
+    CHECK(rm_beams_moving_max_moment(10, axles, 3, spacings, 2, &m, &d) == 0);
+    CHECK(memcmp(&d, &zero, sizeof(d)) == 0);
+}
+
 static void name_checks(const char *group)
 {
     static const char *const statuses[7] = {"ok", "invalid_input", "length_mismatch", "no_value",
@@ -215,6 +244,7 @@ int main(void)
         run_type("double");
         run_type_f32("float");
         name_checks("names");
+        detail_checks("details");
     }
     printf("%d checks, %d failed\n", checks, failures);
     return failures == 0 ? 0 : 1;
