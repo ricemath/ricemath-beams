@@ -25,6 +25,20 @@ def load(name: str) -> ModuleType:
     return module
 exact = load("exact")
 fm = load("formulas")
+def shear(v: list[Any], ratios: tuple[Any, ...]) -> tuple[Any, ...]:
+    """Count support reactions and the applied point force on the right side."""
+    alpha, beta = ratios
+    left, span, right, a, _, x = v[:6]
+    end, total = left + span, left + span + right
+    if x < left:
+        value = -1 if x >= a else 0
+    elif x < end:
+        value = beta if x < a else -alpha
+    else:
+        value = 1 if x < a else 0
+    if x == total and end == total:
+        value = -alpha
+    return (value,)
 def form(v: list[Any], what: str) -> tuple[Any, ...]:
     """Compose checked point-load region forms and unloaded linear extensions."""
     left, span, right, a, p = v[:5]
@@ -39,14 +53,6 @@ def form(v: list[Any], what: str) -> tuple[Any, ...]:
     if what == "reactions":
         return p * beta, p * alpha, p * 0, p * 0
     x, e, i = v[5:]
-    if x < left:
-        shear = -1 if x >= a else 0
-    elif x < end:
-        shear = beta if x < a else -alpha
-    else:
-        shear = 1 if x < a else 0
-    if x == total and end == total:
-        shear = -alpha
     flip = a < left
     z = end - x if flip else x - left
     if x == left:
@@ -62,7 +68,7 @@ def form(v: list[Any], what: str) -> tuple[Any, ...]:
         _, m, t, d = fm.overhang_point_at(None, [span, c, p, u, e, i])
     if a < left or a > end:
         m = p * 0 if (x <= a if flip else x >= a) else m
-    return p * shear, m, -t if flip else t, d + (z - u) * t
+    return p * shear(v, (alpha, beta))[0], m, -t if flip else t, d + (z - u) * t
 def values(v: list[float], what: str) -> tuple[list[Any], list[Any]]:
     """Compute O and the B11 componentwise one-sided condition scale."""
     args = [mp.mpf(x) for x in v]
