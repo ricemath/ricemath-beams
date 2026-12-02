@@ -32,8 +32,7 @@ func fixtureTrain[T Float](v []T) ([]T, []T) {
 	return v[2 : 2+n], v[2+n:]
 }
 
-// fixtureCheck requires finite values even for infinite scales; zero scale is exact.
-// The bound and worst-error units are k*eps*scale and abs(y-o)/(eps*scale).
+// fixtureCheck requires finite values, skips infinite scales, and uses bound k*eps*scale and worst error abs(y-o)/(eps*scale).
 func fixtureCheck[T Float](y []T, oracle, scale []float64, k float64) (string, float64) {
 	if len(y) != len(oracle) || len(scale) != len(oracle) {
 		return "value length mismatch", 0
@@ -52,7 +51,6 @@ func fixtureCheck[T Float](y []T, oracle, scale []float64, k float64) (string, f
 	return strings.Join(failures, "; "), worst
 }
 
-// replayFile collects all failed rows in one Errorf and fails for missing rows.
 func replayFile[T Float](t *testing.T, path, function, what string, f func([]T, []T) ([]T, error)) replayReport {
 	t.Helper()
 	table, err := fixture.Read(path)
