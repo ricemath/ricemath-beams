@@ -16,6 +16,9 @@ func rowReplay[T Float](t *testing.T, name, path string, build func([]T) (Beam[T
 			switch what {
 			case "reactions":
 				r, err := b.Reactions()
+				if err == nil {
+					rowEquilibrium(t, name, c, r)
+				}
 				return []T{r.ForceA, r.ForceB, r.MomentA, r.MomentB}, err
 			case "at":
 				r, err := b.At(a[0], a[1], a[2])
@@ -217,4 +220,75 @@ func bothUniformProperties[T Float](t *testing.T, l, r T) {
 func TestOverhangBothPointOverhangBothUniformProperties(t *testing.T) {
 	bothOverhangProperties[float64](t)
 	bothOverhangProperties[float32](t)
+}
+
+// Given reaction fixture inputs, when forces and moments are summed, then statics holds independently of the oracle.
+func rowEquilibrium[T Float](t *testing.T, name string, c []T, r Reactions[T]) {
+	t.Helper()
+	// Use float64 for property arithmetic, as the Rust replay does, after constructor inputs are rounded to T.
+	v := make([]float64, len(c))
+	for j := range c {
+		v[j] = float64(c[j])
+	}
+	a, b, span := float64(r.ForceA), float64(r.ForceB), v[0]
+	var total, moment float64
+	switch name {
+	case "overhang_point":
+		total, moment = v[2], -v[2]*v[1]
+	case "overhang_uniform":
+		total = v[2] * (v[0] + v[1])
+		moment = total * (v[0] - v[1]) / 2
+	case "simple_partial_uniform":
+		total = v[3] * (v[2] - v[1])
+		moment = total * ((v[1] + v[2]) / 2)
+	case "simple_triangular":
+		total = v[1] * v[0] / 2
+		moment = total * (2 * v[0] / 3)
+	default:
+		return
+	}
+	eps := float64(epsilon[T]())
+	if abs(a+b-total) > 16*eps*(abs(a)+abs(b)+abs(total)) {
+		t.Fatalf("%s force equilibrium for %v", name, c)
+	}
+	force := b
+	if name == "overhang_point" || name == "overhang_uniform" {
+		force = a
+	}
+	if abs(force*span-moment) > 16*eps*(abs(force*span)+abs(moment)) {
+		t.Fatalf("%s moment equilibrium for %v", name, c)
+	}
+}
+
+// Given right-overhang and simple-span fixtures, when the unused overhangs vanish, then both-overhang responses match.
+func bothOverhangLimits[T Float](t *testing.T) {
+	path := "../tests/fixtures/" + fixtureFile[T]()
+	for _, tc := range []struct {
+		name  string
+		build func([]T) (Beam[T], error)
+	}{
+		{"overhang_uniform", func(c []T) (Beam[T], error) { return NewOverhangBothUniform(0, c[0], c[1], c[2]) }},
+		{"overhang_point", func(c []T) (Beam[T], error) { return NewOverhangBothPoint(0, c[0], c[1], c[0]+c[1], c[2]) }},
+		{"simple_point", func(c []T) (Beam[T], error) { return NewOverhangBothPoint(0, c[0], 0, c[1], c[2]) }},
+	} {
+		for _, what := range []string{"reactions", "at"} {
+			replayFile(t, path, tc.name, what, func(c, a []T) ([]T, error) {
+				b, err := tc.build(c)
+				if err != nil {
+					return nil, err
+				}
+				if what == "reactions" {
+					r, err := b.Reactions()
+					return []T{r.ForceA, r.ForceB, r.MomentA, r.MomentB}, err
+				}
+				r, err := b.At(a[0], a[1], a[2])
+				return []T{r.Shear, r.Moment, r.Slope, r.Deflection}, err
+			})
+		}
+	}
+}
+
+func TestOverhangBothPointOverhangBothUniformLimits(t *testing.T) {
+	bothOverhangLimits[float64](t)
+	bothOverhangLimits[float32](t)
 }
