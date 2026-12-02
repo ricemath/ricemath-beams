@@ -18,8 +18,7 @@ func (b OverhangPoint[T]) Reactions() (Reactions[T], error) {
 
 // At integrates EI*y"=M piecewise at the right support. Units: force, moment, radians, length; e force/length², i length⁴. Errors: *InvalidInputError for x,e,i in order, or *NoValueError.
 func (b OverhangPoint[T]) At(x, e, i T) (Response[T], error) {
-	l := b.span
-	g := b.overhang / l
+	l, g := b.span, b.overhang/b.span
 	var v, m, t, d T
 	if x < l {
 		xi, xr := x/l, (l-x)/l
@@ -28,11 +27,10 @@ func (b OverhangPoint[T]) At(x, e, i T) (Response[T], error) {
 		d = g * xi * xr * (1 + xi) / 6
 	} else {
 		sg, rho := (x-l)/l, (b.overhang-(x-l))/l
-		v = 1
+		v, m = 1, -rho
 		if x >= l+b.overhang {
 			v = 0
 		}
-		m = -rho
 		t = -g/3 - T(sg*(g+rho)/2)
 		d = -sg * (T(2*g) + T(sg*(T(2*g)+rho))) / 6
 	}
@@ -41,10 +39,8 @@ func (b OverhangPoint[T]) At(x, e, i T) (Response[T], error) {
 
 // Extremes compares tip deflection with stationary deflection at span/sqrt(3); moment is -p*overhang at span. Units: moment and length. Errors: *InvalidInputError for e,i or *NoValueError.
 func (b OverhangPoint[T]) Extremes(e, i T) (Extremes[T], error) {
-	l := b.span
-	g := b.overhang / l
-	f := factorsFromForce(b.p, l, e, i)
-	r3 := sqrt(T(3))
+	l, g := b.span, b.overhang/b.span
+	f, r3 := factorsFromForce(b.p, l, e, i), sqrt(T(3))
 	tip, mid := g*g*(1+g)/3, g/(9*r3)
 	d := Extreme[T]{f.deflection * mid, l / r3}
 	if tip > mid {
@@ -72,14 +68,12 @@ func (b OverhangUniform[T]) Reactions() (Reactions[T], error) {
 
 // At integrates EI*y"=M with zero deflection at both supports. Units: force, moment, radians, length; e force/length², i length⁴. Errors: *InvalidInputError for x,e,i in order, or *NoValueError.
 func (b OverhangUniform[T]) At(x, e, i T) (Response[T], error) {
-	l := b.span
-	g := b.overhang / l
+	l, g := b.span, b.overhang/b.span
 	g2 := g * g
 	var v, m, t, d T
 	if x < l {
 		xi, xr := x/l, (l-x)/l
-		v = (1-g)*(1+g)/2 - xi
-		m = xi * (xr - g2) / 2
+		v, m = (1-g)*(1+g)/2-xi, xi*(xr-g2)/2
 		t = -(T((1-T(2*g2))-T(6*(1-g2)*xi*xi)) + T(4*xi*xi*xi)) / 24
 		d = -xi * xr * ((1 + T(xi*xr)) - T(2*g2*(1+xi))) / 24
 	} else {
@@ -112,8 +106,7 @@ func (b OverhangBothUniform[T]) Reactions() (Reactions[T], error) {
 // At integrates EI*y"=M over the three regions, with right-side support shear. Units: force, moment, radians, length; e force/length², i length⁴. Errors: *InvalidInputError for x,e,i in order, or *NoValueError.
 func (b OverhangBothUniform[T]) At(x, e, i T) (Response[T], error) {
 	a, bb := b.left/b.span, b.right/b.span
-	a2, b2 := a*a, bb*bb
-	end := b.left + b.span
+	a2, b2, end := a*a, bb*bb, b.left+b.span
 	var v, m, t, d T
 	switch {
 	case x < b.left:
@@ -179,8 +172,8 @@ func (b OverhangBothPoint[T]) At(x, e, i T) (Response[T], error) {
 	if err := checkAt(x, b.Length(), e, i); err != nil {
 		return Response[T]{}, err
 	}
-	z, u, c, flip, outside := b.project(x)
-	y, err := b.projectedResponse(u, c, e, i, outside)
+	z, u, flip, beam := b.project(x)
+	y, err := beam.At(u, e, i)
 	if err != nil {
 		return Response[T]{}, err
 	}
@@ -197,10 +190,10 @@ func (b OverhangBothPoint[T]) At(x, e, i T) (Response[T], error) {
 	return y.checked()
 }
 
-func (b OverhangBothPoint[T]) project(x T) (z, u, c T, flip, outside bool) {
-	end := b.left + b.span
-	flip, outside = b.a < b.left, b.a < b.left || b.a > end
-	z, c = x-b.left, b.a-end
+func (b OverhangBothPoint[T]) project(x T) (z, u T, flip bool, beam Beam[T]) {
+	end, c := b.left+b.span, b.a-(b.left+b.span)
+	flip = b.a < b.left
+	z = x - b.left
 	if flip {
 		z, c = end-x, b.left-b.a
 	} else if b.a == b.Length() {
@@ -211,29 +204,22 @@ func (b OverhangBothPoint[T]) project(x T) (z, u, c T, flip, outside bool) {
 	} else if (!flip && x == end) || (flip && x == b.left) {
 		z = b.span
 	}
-	limit := b.span
-	if outside {
-		limit = b.span + c
-	}
-	return z, min(max(z, T(0)), limit), c, flip, outside
-}
-
-func (b OverhangBothPoint[T]) projectedResponse(u, c, e, i T, outside bool) (Response[T], error) {
-	if outside {
-		return (OverhangPoint[T]{b.span, c, b.p}).At(u, e, i)
-	}
-	a := b.a - b.left
-	if b.a == b.left+b.span {
+	limit, a := b.span, b.a-b.left
+	if b.a == end {
 		a = b.span
 	}
-	return (SimplePoint[T]{b.span, a, b.p}).At(u, e, i)
+	beam = SimplePoint[T]{b.span, a, b.p}
+	if b.a < b.left || b.a > end {
+		limit, beam = b.span+c, OverhangPoint[T]{b.span, c, b.p}
+	}
+	return z, min(max(z, T(0)), limit), flip, beam
 }
 
 func (b OverhangBothPoint[T]) shearRatio(x T) T {
 	end := b.left + b.span
 	alpha, beta := b.ratios()
 	switch {
-	case x == b.Length() && end == b.Length():
+	case (x == b.Length() && end == b.Length()) || (x >= b.left && x < end && x >= b.a):
 		return -alpha
 	case x < b.left && x >= b.a:
 		return -1
@@ -241,8 +227,6 @@ func (b OverhangBothPoint[T]) shearRatio(x T) T {
 		return 0
 	case x < end && x < b.a:
 		return beta
-	case x < end:
-		return -alpha
 	case x < b.a:
 		return 1
 	default:
