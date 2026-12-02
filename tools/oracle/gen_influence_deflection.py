@@ -36,36 +36,26 @@ def evaluate(v: list, number: object, index: int) -> object:
     return FM.simple_point_at(number, [span, load_x, number.num(1), section, e, i])[index]
 
 
-def reference(v: list[float], index: int) -> tuple:
-    """Compute O and B11 condition scale using smaller one-sided derivatives."""
-    o, scale, _ = GEN.cond_scale(lambda vals: [evaluate(vals, FM.MP, index)],
-                                 list(map(mp.mpf, v)))
-    o, scale = o[0], scale[0]
-    model = EXACT.Model(v[0], [(0, "pin"), (v[0], "pin")], forces=[(v[2], 1)])
-    rational = EXACT.solve(model).at(sp.Rational(v[1]), sp.Rational(v[3]) * sp.Rational(v[4]))[
-        index
-    ]
-    s = mp.mpf(int(rational.p)) / mp.mpf(int(rational.q))
-    assert abs(o - s) <= mp.mpf("1e-65") * max(abs(o), abs(s), mp.mpf("1e-300"))
-    return o, scale
-
-
 def generate(kind: str, date: str) -> None:
     """Write reference rows, errors and a measured power-of-two tolerance factor."""
     scalar = np.float32 if kind == "f32" else np.float64
-    configs = [
-        [span, x * span, a * span, *FM.STIFF[j]]
-        for j, span in enumerate(FM.SPANS)
-        for x, a in [(0, 0.5), (1, 0.5), (0.5, 0), (0.5, 1),
-                     (0.5, 0.5), (1e-9, 0.7), (0.3, 1 - 1e-9)][j:j+3]
-    ]
-    configs[-1][2] = (1 - 1e-9) * configs[-1][0]
+    pairs = [(0, 0.5), (1, 0.5), (0.5, 0), (0.5, 1),
+             (0.5, 0.5), (1e-9, 0.7), (0.3, 1 - 1e-9)]
+    configs = [[FM.SPANS[j % 4], x * FM.SPANS[j % 4], a * FM.SPANS[j % 4],
+                *FM.STIFF[j % 4]] for j, (x, a) in enumerate(pairs)]
     configs += [[1e10, 3e9, 7e9, 1e15, 1e15]]
     writer = GEN.Rows(kind)
     for name, index in [("influence_deflection", 3), ("influence_slope", 2)]:
         for raw in configs:
             v = [float(scalar(n)) for n in raw]
-            o, scale = reference(v, index)
+            o, scale, _ = GEN.cond_scale(lambda vals, q=index: [evaluate(vals, FM.MP, q)],
+                                         list(map(mp.mpf, v)))
+            o, scale = o[0], scale[0]
+            model = EXACT.Model(v[0], [(0, "pin"), (v[0], "pin")], forces=[(v[2], 1)])
+            ei = sp.Rational(v[3]) * sp.Rational(v[4])
+            rational = EXACT.solve(model).at(sp.Rational(v[1]), ei)[index]
+            s = mp.mpf(int(rational.p)) / mp.mpf(int(rational.q))
+            assert abs(o - s) <= mp.mpf("1e-65") * max(abs(o), abs(s), mp.mpf("1e-300"))
             y = evaluate(list(map(scalar, v)), FM.NP(scalar), index)
             assert writer.value(name, "value", v, [], [o], [scale], [y])
         for j, field in enumerate(["span", "section", "load_x", "e", "i"]):
