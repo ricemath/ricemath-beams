@@ -32,7 +32,7 @@ def test_example_output_equals_documents() -> None:
         check=False,
         timeout=30,
         cwd=ROOT / "python",
-        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
+        env=os.environ | {"PYTHONDONTWRITEBYTECODE": "1"},
     )
     if done.returncode != 0:
         pytest.fail(f"example failed: {done.stderr}")
