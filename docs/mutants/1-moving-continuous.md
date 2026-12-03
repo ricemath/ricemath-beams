@@ -28,7 +28,9 @@ The targeted 39-mutant run caught all eight force-sum changes in
 No production code was changed.
 
 Verification used cargo-mutants 27.1.0. The targeted packet run finished with
-15 caught, 24 missed and no timeouts. Counts above refer to the packet's 39
+15 caught, 24 missed and no timeouts. A repeat with the final tests and three
+additional tie-condition mutants finished with 18 caught and the same 24 missed.
+Counts above refer to the packet's 39
 mutations; the complete 310-mutant module sweep did not finish within the
 execution budget.
 
