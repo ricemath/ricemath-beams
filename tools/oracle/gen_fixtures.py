@@ -79,9 +79,11 @@ RULES = [
         "jump at a load point does not count). The engine (loaded_beam, loaded_beam_supports) and "
         "continuous_at: the sum of the absolute values of the terms of the "
         "spec formula. A position of an "
-        f"extreme value: {POSITION_FACTOR} times the larger of 2 |x| and (the scale of the shear or slope "
+        f"extreme value: {POSITION_FACTOR} times the larger of 2 |x| and "
+        f"(the scale of the shear or slope "
         "at the position divided by its derivative there); at a load point or an end: "
-        f"{POSITION_FACTOR} times 2 |x|; 'inf': the position is not compared (two positions have the "
+        f"{POSITION_FACTOR} times 2 |x|; 'inf': the position is not "
+        f"compared (two positions have the "
         "same largest value)"
     ),
     (
@@ -90,8 +92,10 @@ RULES = [
         "(f32 file); a scale of 0 means that the value is exactly 0"
     ),
     (
-        f"k (per function, what and file): a power of two, at least 4 times the largest error of the "
-        f"numpy float evaluation of the form of the spec in this type, at least {K_MIN}; for extremes "
+        f"k (per function, what and file): a power of two, at least 4 "
+        f"times the largest error of the "
+        f"numpy float evaluation of the form of the spec in this type, at "
+        f"least {K_MIN}; for extremes "
         f"the closed form of the type (where one exists) and the bounded search of "
         f"spec/search_extremes.yaml are both evaluated"
     ),
@@ -229,7 +233,8 @@ class Rows:
     ) -> bool:
         """Append a value from positional reference, scale, and optional numpy evaluation lists."""
         o, scale, y = evaluation
-        assert o is not None and scale is not None
+        assert o is not None
+        assert scale is not None
         kind = self.kind
         lo, hi = FMIN[kind] * MARGIN, FMAX[kind] / MARGIN
         ys = [float(v) for v in y] if y is not None else []
@@ -376,14 +381,18 @@ def beam_rows(
             s = sol.at(sympy.Rational(x), sympy.Rational(e) * sympy.Rational(i))
             agree("at", o, [rat_mpf(v) for v in s], sc, f"{name} {ctor} x={x}")
             rows.value(name, "at", ctor, [x, e, i], o, sc, np_eval(case.at, [*ctor, x, e, i], kind))
-        _beam_extremes(case, rows, stats, (ctor, e, i))
+        _beam_extremes(case, sol, rows, stats, (ctor, e, i))
         if kind == "f64" and (ci < 6 or density > 1):
             xcheck_beam(case, ctor, (e, i), stats, density)
     _beam_errors(case, kind, rows)
 
 
 def _beam_extremes(
-    case: fm.Case, rows: Rows, stats: dict[str, int], inputs: tuple[fm.Values, fm.Scalar, fm.Scalar]
+    case: fm.Case,
+    sol: exact.Solution,
+    rows: Rows,
+    stats: dict[str, int],
+    inputs: tuple[fm.Values, fm.Scalar, fm.Scalar],
 ) -> None:
     """Append exact extremes and compare the closed form and bounded search."""
     ctor, e, i = inputs
@@ -491,16 +500,17 @@ def extreme_row(
         else:
             o, sc = term_scale(vals)
             _, _, dx = cond_scale(lambda v: at_mp([*mc, v[0], mpf(e), mpf(i)]), [best[1]], want_d=0)
-        if abs(o[field] - best[0]) > mpf(10) ** -40 * sc[field] and not (
-            sc[field] == 0 and o[field] == best[0]
+        # At a couple the largest value may be on the left; the form gives the right value.
+        if (
+            abs(o[field] - best[0]) > mpf(10) ** -40 * sc[field]
+            and not (sc[field] == 0 and o[field] == best[0])
+            and best[2] != "left"
         ):
-            # at a couple the left value can be the largest one: the closed form gives the right value
-            if best[2] != "left":
-                message = (
-                    f"extreme value differs from the closed form: {case.name} {ctor} "
-                    f"{o[field]} vs {best[0]}"
-                )
-                raise SystemExit(message)
+            message = (
+                f"extreme value differs from the closed form: {case.name} {ctor} "
+                f"{o[field]} vs {best[0]}"
+            )
+            raise SystemExit(message)
         vscale = sc[field]
         if best[2] == "left":
             vscale = abs(best[0]) * 4
@@ -524,8 +534,7 @@ def extreme_row(
 def xcheck_beam(
     case: fm.Case,
     ctor: fm.Values,
-    e: fm.Scalar,
-    i: fm.Scalar,
+    stiffness: tuple[fm.Scalar, fm.Scalar],
     stats: dict[str, int],
     density: int = 1,
 ) -> None:
@@ -785,12 +794,14 @@ def main(args: argparse.Namespace) -> None:
             fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
             fh.write(f"# density: {args.density}\n" * (args.density > 1))
             fh.write(
-                f"# file: {kind} reference values; {len(out)} rows; route O: mpmath at {DPS} digits; "
+                f"# file: {kind} reference values; {len(out)} rows; route O: "
+                f"mpmath at {DPS} digits; "
                 f"route S (exact sympy rationals) agrees within 1e-45 of the scale\n"
             )
             fh.writelines(f"# {r}\n" for r in RULES)
             fh.write(
-                f"# rows left out near overflow or underflow: {rows.dropped}; extreme values left out "
+                f"# rows left out near overflow or underflow: {rows.dropped}; "
+                f"extreme values left out "
                 f"(opposite signs): {rows.mixed}\n"
             )
             fh.write(
@@ -799,10 +810,12 @@ def main(args: argparse.Namespace) -> None:
             )
             if kind == "f64":
                 fh.write(
-                    f"# route X: {stats.get('x_points', 0)} finite-difference points agree (coarse)\n"
+                    f"# route X: {stats.get('x_points', 0)} finite-difference points "
+                    f"agree (coarse)\n"
                 )
             fh.write(
-                f"# rows of simple_point.at where the naive form (L^2 - b^2 - x^2 and <x - a>^3 with "
+                f"# rows of simple_point.at where the naive form (L^2 - b^2 - x^2 "
+                f"and <x - a>^3 with "
                 f"E * I) fails the route O check: {naive}\n"
             )
             fh.write("\t".join(COLUMNS) + "\n")
@@ -823,7 +836,8 @@ def main(args: argparse.Namespace) -> None:
             "naive": naive,
         }
         print(
-            f"{path}: {len(out)} rows, dropped {rows.dropped}, mixed {rows.mixed}, naive failures {naive}"
+            f"{path}: {len(out)} rows, dropped {rows.dropped}, mixed "
+            f"{rows.mixed}, naive failures {naive}"
         )
     here = Path(__file__).resolve().parent
     tracked = files + [(here / n, 0) for n in ("exact.py", "formulas.py", "gen_fixtures.py")]
