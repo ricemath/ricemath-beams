@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the example, when run, then its output equals docs/python.md and the C example block."""
 
@@ -25,21 +24,23 @@ def block(path: str, marker: str) -> str:
 
 def test_example_output_equals_documents() -> None:
     """Given the example, when run, then output equals the python block and the C block."""
-    command = [sys.executable, "-I", str(ROOT / "python/examples/example.py")]
     done = subprocess.run(
-        command,
+        [sys.executable, "-m", "examples.example"],
         capture_output=True,
         text=True,
         check=False,
         timeout=30,
-        env={**os.environ, "PYTHONPATH": str(ROOT / "python")},
+        cwd=ROOT / "python",
+        env={**os.environ, "PYTHONDONTWRITEBYTECODE": "1"},
     )
     if done.returncode != 0:
         pytest.fail(f"example failed: {done.stderr}")
-    python_block = block("docs/python.md", "<!-- expected output of python/examples/example.py -->")
+    marker = "<!-- expected output of python/examples/example.py -->"
+    python_block = block("docs/python.md", marker)
     c_block = block("docs/c-api.md", "<!-- expected output of capi/examples/example.c -->")
     if done.stdout != python_block or python_block != c_block:
-        pytest.fail(f"output differs:\n{done.stdout}\n--- python.md\n{python_block}\n--- c-api.md\n{c_block}")
+        shown = f"{done.stdout}\n--- python.md\n{python_block}\n--- c-api.md\n{c_block}"
+        pytest.fail(f"output differs:\n{shown}")
 
 
 def test_api_table_names_every_public_name() -> None:
