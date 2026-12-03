@@ -170,7 +170,7 @@ copy or pass detail to another thread after the call returns.
 
 ## Rules
 
-- **Output rule.** With status 0 the function writes `*out` (`rm_beams_continuous_span_ends` writes n
+- **Output rule.** With status 0 the function writes `*out` (`rm_beams_continuous_span_ends` and `rm_beams_continuous_extremes` write n
   items, n at most 16). With another status it does not write `out`. Detail is written in either case.
   An output must not overlap an input.
 - **Null rule.** A null array with count 0 is empty. Any other null pointer except `detail` gives kind 4 with its

@@ -51,12 +51,9 @@ __END__
 
 Math::RiceMath::Beams::Error - typed C errors with caller-owned details
 
-=head1 DESCRIPTION
-
 Errors stringify to their message. Accessors are status (the complete C code),
 kind, kind_name, field, reason and position (-1 when absent). Numeric accessors
 expected, found, index, expected_value and found_value are undef unless set.
-Subclasses are InvalidInput, LengthMismatch, NoValue, NullPointer, Panic,
-UnknownError and LibraryNotFound, all beneath this package.
+Subclasses match the C kinds; LibraryNotFound reports a missing library.
 
 =cut
