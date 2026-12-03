@@ -18,7 +18,9 @@ tree = ast.parse(Path('tools/oracle/gen_fixtures.py').read_text())
 names = {'dense_grid', 'dense_configs', 'engine_rows'}
 nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
 assert len(nodes) == len(names), 'density helper missing'
-exec(compile(ast.Module(body=nodes, type_ignores=[]), '<sampling>', 'exec'))
+# Preserve the generator's annotation semantics without importing its optional dependencies.
+future = [n for n in tree.body if isinstance(n, ast.ImportFrom) and n.module == '__future__']
+exec(compile(ast.Module(body=future + nodes, type_ignores=[]), '<sampling>', 'exec'))
 # Given deferred generator annotations, extracting helpers must preserve their string form.
 assert dense_configs.__annotations__['discrete'] == 'Iterable[int]'
 seed = [0.0, 0.1, 0.5, 1.0]
