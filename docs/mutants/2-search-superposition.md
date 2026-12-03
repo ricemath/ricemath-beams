@@ -34,3 +34,7 @@ to prioritize the 15 assigned mutations within the session budget. A location-an
 filter selected exactly those 15: 12 caught, three MISSED (the equivalent entries above),
 and no timeouts. All nine new tests pass in 0.00 seconds in their test binaries. Full-sweep verification
 remains outstanding; this report does not claim coverage of additional surviving mutants.
+
+`tools/gate.sh` exited 0 and ended with `GATE GREEN`. The sandbox requires writable
+lint caches, supplied only for the command as `XDG_CACHE_HOME="$PWD/target/cache"`
+and `GOLANGCI_LINT_CACHE="$PWD/target/cache/golangci-lint"`; no configuration file changed.
