@@ -5,3 +5,5 @@ Reproduced RequireBriefOpen; close input before parsing. Also fixed simple_point
 C library built. Applied perltidy to the replay helper; running generated fixture replay before the full gate.
 First complete replay covered 10863 rows and exposed 792 encoded-status mismatches. Decode C error kind and avoid hex portability warnings.
 Remaining 34 differences were empty NoValue detail fields versus the native dash sentinel; normalized absent fields. Unset-variable check exits 1 as required.
+Focused replay passes all 10863 rows (5489 f64, 5374 f32), zero differences, 2 seconds. Full gate is compiling Rust tests.
+Replay helper passes perlcritic and perltidy with no changes; git diff --check passes. Full gate Rust suite is passing so far.
