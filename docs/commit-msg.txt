@@ -1,0 +1,7 @@
+python: fix pyright and vulture findings, add error tests
+
+Detail is a class, names and __all__ are static, stub uses aliases.
+influence_deflection, influence_slope and continuous_extremes are not in the
+C header at the base commit, so they are not bound.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
