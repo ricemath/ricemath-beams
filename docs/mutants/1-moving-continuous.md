@@ -27,6 +27,11 @@ The targeted 39-mutant run caught all eight force-sum changes in
 `moving.rs:163:34` multiplication change with the moving boundary cases.
 No production code was changed.
 
+Verification used cargo-mutants 27.1.0. The targeted packet run finished with
+15 caught, 24 missed and no timeouts. Counts above refer to the packet's 39
+mutations; the complete 310-mutant module sweep did not finish within the
+execution budget.
+
 ## Equivalent mutations
 
 | Location | Mutation | Code fact establishing equivalence |
