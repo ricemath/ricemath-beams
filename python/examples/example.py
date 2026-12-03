@@ -59,7 +59,8 @@ def main() -> int:
     kind = lib.rm_beams_error_kind(status)
     out(f"status {status} {lib.rm_beams_status_name(kind).decode()}")
     position = (status >> 8) - 1
-    out(f"error code {status} kind {lib.rm_beams_error_kind_name(status).decode()} position {position}")
+    name = lib.rm_beams_error_kind_name(status).decode()
+    out(f"error code {status} kind {name} position {position}")
     out(f"error detail {detail.field.decode()}: {detail.reason.decode()}")
     return 0
 
