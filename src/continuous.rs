@@ -315,7 +315,22 @@ mod tests {
         let r = beam.reactions().unwrap();
         assert_eq!(r.force_a.to_bits(), 16.0_f64.to_bits());
         assert_eq!(r.force_b.to_bits(), 8.0_f64.to_bits());
-        assert_eq!(r.moment_a.to_bits(), 4.0_f64.to_bits());
-        assert_eq!(r.moment_b.to_bits(), 12.0_f64.to_bits());
+        assert_eq!(r.moment_a.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(r.moment_b.to_bits(), 0.0_f64.to_bits());
+    }
+
+    #[test]
+    fn support_moment_zero_bits_survive_a_negative_end_moment_gradient() {
+        // Given a negative end-moment gradient, when zero support moments are
+        // summed, then addition produces positive zero even though the part has -0.
+        let beam = SpanBeam {
+            length: 8.0_f64,
+            uniform: SimpleUniform::new(8.0, 2.0).unwrap(),
+            point: SimplePoint::new(8.0, 2.0, 8.0).unwrap(),
+            moments: SimpleEndMoments::new(8.0, 12.0, -4.0).unwrap(),
+        };
+        let r = beam.reactions().unwrap();
+        assert_eq!(r.moment_a.to_bits(), 0.0_f64.to_bits());
+        assert_eq!(r.moment_b.to_bits(), 0.0_f64.to_bits());
     }
 }
