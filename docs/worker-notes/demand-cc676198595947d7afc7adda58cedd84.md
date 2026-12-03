@@ -6,3 +6,4 @@ Focused Perl suite passed all 113 tests; perlcritic, perltidy and podchecker pas
 The full gate stopped after the C checks; inspecting the failing output before deciding the next validation step.
 Gate failure was a read-only staticcheck cache outside the checkout; rerunning with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE in /tmp, without repository configuration changes.
 - 2026-12-03T12:57:06Z launcher: no commit for 60 s; 243 s elapsed. Files changed so far: capi/include/ricemath_beams.h, capi/src/lib.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-cc676198595947d7afc7adda58cedd84.md, perl/MANIFEST, perl/lib/Math/RiceMath/Beams.pm, perl/lib/Math/RiceMath/Beams/Error.pm, perl/lib/Math/RiceMath/Beams/FFI.pm, perl/t/02-part2.t, tools/gate.sh.
+The gate rerun is still active with writable tool caches; the focused Perl suite and documentation checks remain green.
