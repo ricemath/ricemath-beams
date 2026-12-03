@@ -73,8 +73,8 @@ def factory(name: str, suffix: str = "") -> Callable[..., Any]:
         if name.startswith("influence"):
             return output.value
         fields = FIELDS[output_name].split()
-        made = [RESULTS[output_name](*(getattr(r, f) for f in fields)) for r in output if many]
-        return tuple(made) if many else RESULTS[output_name](*(getattr(output, f) for f in fields))
+        made = [RESULTS[output_name](*(getattr(r, f) for f in fields)) for r in (output if many else [output])]
+        return tuple(made) if many else made[0]
 
     for key, value in (
         ("__name__", name + suffix),

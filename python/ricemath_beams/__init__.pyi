@@ -5,41 +5,6 @@ from dataclasses import dataclass
 from enum import IntEnum
 
 __version__: str
-__all__ = [
-    "BeamKind",
-    "BeamsError",
-    "Extremes",
-    "InvalidInputError",
-    "LengthMismatchError",
-    "LibraryNotFoundError",
-    "MovingMoment",
-    "NoValueError",
-    "NullPointerError",
-    "PanicError",
-    "Reactions",
-    "Response",
-    "SpanEnds",
-    "SpanLoad",
-    "UnknownError",
-    "continuous_at",
-    "continuous_at_f32",
-    "continuous_span_ends",
-    "continuous_span_ends_f32",
-    "influence_moment",
-    "influence_moment_f32",
-    "influence_reaction_a",
-    "influence_reaction_a_f32",
-    "influence_reaction_b",
-    "influence_reaction_b_f32",
-    "influence_shear",
-    "influence_shear_f32",
-    "moving_max_moment",
-    "moving_max_moment_at",
-    "moving_max_moment_at_f32",
-    "moving_max_moment_f32",
-    "search_extremes",
-    "search_extremes_f32",
-]
 
 class LibraryNotFoundError(OSError): ...
 
@@ -123,63 +88,25 @@ class SpanEnds:
     shear_left: float
     shear_right: float
 
+Seq = Sequence[float]
+Beam = tuple[BeamKind | int, Seq]
+Spans = Sequence[SpanLoad | Seq]
+
 def influence_reaction_a(span: float, load_x: float) -> float: ...
 def influence_reaction_b(span: float, load_x: float) -> float: ...
 def influence_shear(span: float, section: float, load_x: float) -> float: ...
 def influence_moment(span: float, section: float, load_x: float) -> float: ...
-def moving_max_moment_at(
-    span: float,
-    section: float,
-    axles: Sequence[float],
-    spacings: Sequence[float],
-) -> MovingMoment: ...
-def moving_max_moment(
-    span: float,
-    axles: Sequence[float],
-    spacings: Sequence[float],
-) -> MovingMoment: ...
-def search_extremes(
-    beam: tuple[BeamKind | int, Sequence[float]],
-    e: float,
-    i: float,
-    couples: Sequence[float],
-) -> Extremes: ...
-def continuous_span_ends(spans: Sequence[SpanLoad | Sequence[float]]) -> tuple[SpanEnds, ...]: ...
-def continuous_at(
-    spans: Sequence[SpanLoad | Sequence[float]],
-    span: int,
-    x: float,
-    e: float,
-    i: float,
-) -> Response: ...
+def moving_max_moment_at(span: float, section: float, axles: Seq, spacings: Seq) -> MovingMoment: ...
+def moving_max_moment(span: float, axles: Seq, spacings: Seq) -> MovingMoment: ...
+def search_extremes(beam: Beam, e: float, i: float, couples: Seq) -> Extremes: ...
+def continuous_span_ends(spans: Spans) -> tuple[SpanEnds, ...]: ...
+def continuous_at(spans: Spans, span: int, x: float, e: float, i: float) -> Response: ...
 def influence_reaction_a_f32(span: float, load_x: float) -> float: ...
 def influence_reaction_b_f32(span: float, load_x: float) -> float: ...
 def influence_shear_f32(span: float, section: float, load_x: float) -> float: ...
 def influence_moment_f32(span: float, section: float, load_x: float) -> float: ...
-def moving_max_moment_at_f32(
-    span: float,
-    section: float,
-    axles: Sequence[float],
-    spacings: Sequence[float],
-) -> MovingMoment: ...
-def moving_max_moment_f32(
-    span: float,
-    axles: Sequence[float],
-    spacings: Sequence[float],
-) -> MovingMoment: ...
-def search_extremes_f32(
-    beam: tuple[BeamKind | int, Sequence[float]],
-    e: float,
-    i: float,
-    couples: Sequence[float],
-) -> Extremes: ...
-def continuous_span_ends_f32(
-    spans: Sequence[SpanLoad | Sequence[float]],
-) -> tuple[SpanEnds, ...]: ...
-def continuous_at_f32(
-    spans: Sequence[SpanLoad | Sequence[float]],
-    span: int,
-    x: float,
-    e: float,
-    i: float,
-) -> Response: ...
+def moving_max_moment_at_f32(span: float, section: float, axles: Seq, spacings: Seq) -> MovingMoment: ...
+def moving_max_moment_f32(span: float, axles: Seq, spacings: Seq) -> MovingMoment: ...
+def search_extremes_f32(beam: Beam, e: float, i: float, couples: Seq) -> Extremes: ...
+def continuous_span_ends_f32(spans: Spans) -> tuple[SpanEnds, ...]: ...
+def continuous_at_f32(spans: Spans, span: int, x: float, e: float, i: float) -> Response: ...
