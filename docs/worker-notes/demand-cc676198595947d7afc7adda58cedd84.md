@@ -15,3 +15,4 @@ Second gate run has passed the writable-cache setup and is progressing through i
 Verified fallback loading after changing the process directory to /tmp; it still returns the expected reaction. Waiting for the final gate stages.
 The cache-adjusted gate has reached Go static analysis after passing the C and WebAssembly stages again; no failures in the changed code.
 Go static analysis reports zero issues with writable caches; the race-test stage has started. Remaining work is the gate result and final scope check.
+Go race tests and one-shot benchmarks passed; the gate is completing its cross-build and binding checks.
