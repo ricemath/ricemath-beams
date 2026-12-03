@@ -21,6 +21,12 @@ created by these bounds have nonpositive moment. A collapsed interval puts an
 outer axle on a support with zero moment contribution, also represented by the
 adjacent group. These facts explain why several bound mutations survive.
 
+The targeted 39-mutant run caught all eight force-sum changes in
+`span_reactions_add_all_three_load_parts`, all six tie changes in
+`ties_keep_the_earlier_front_and_identical_front_keeps_the_section`, and the
+`moving.rs:163:34` multiplication change with the moving boundary cases.
+No production code was changed.
+
 ## Equivalent mutations
 
 | Location | Mutation | Code fact establishing equivalence |
