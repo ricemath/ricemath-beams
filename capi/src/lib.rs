@@ -549,11 +549,25 @@ macro_rules! additional_exports {
         });
     };
 }
-fn continuous_extremes_vec<T: Float>(spans: &[SpanLoad<T>], e: T, i: T) -> Result<Vec<Extremes<T>>, Error> {
+fn continuous_extremes_vec<T: Float>(
+    spans: &[SpanLoad<T>],
+    e: T,
+    i: T,
+) -> Result<Vec<Extremes<T>>, Error> {
     span_dispatch!(spans, a, Ok(ricemath_beams::continuous::continuous_extremes(a, e, i)?.to_vec()); 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16)
 }
-additional_exports!(f64, rm_beams_influence_deflection, rm_beams_influence_slope, rm_beams_continuous_extremes);
-additional_exports!(f32, rm_beams_influence_deflection_f32, rm_beams_influence_slope_f32, rm_beams_continuous_extremes_f32);
+additional_exports!(
+    f64,
+    rm_beams_influence_deflection,
+    rm_beams_influence_slope,
+    rm_beams_continuous_extremes
+);
+additional_exports!(
+    f32,
+    rm_beams_influence_deflection_f32,
+    rm_beams_influence_slope_f32,
+    rm_beams_continuous_extremes_f32
+);
 enum BoundaryError {
     Core(Error),
     Null(&'static str),
