@@ -342,3 +342,29 @@ mod tests {
         assert_eq!(ok.checked(), Ok(ok));
     }
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::*;
+
+    #[test]
+    fn checked_response_rejects_each_nonfinite_field() {
+        for bad in [f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
+            for field in 0..4 {
+                let mut response = Response {
+                    shear: 0.0,
+                    moment: 0.0,
+                    slope: 0.0,
+                    deflection: 0.0,
+                };
+                match field {
+                    0 => response.shear = bad,
+                    1 => response.moment = bad,
+                    2 => response.slope = bad,
+                    _ => response.deflection = bad,
+                }
+                assert!(matches!(response.checked(), Err(Error::NoValue { .. })));
+            }
+        }
+    }
+}

@@ -245,3 +245,23 @@ impl<T: Float> Beam<T> for LoadedBeam<'_, T> {
         .checked()
     }
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::*;
+
+    #[test]
+    fn negative_distributed_terms_keep_their_zero_sign_at_start() {
+        // Given negative intensity and gradient, when x equals the load start,
+        // then every integrated load term retains its negative zero sign.
+        let load = Load::Distributed {
+            a1: 1.0_f64,
+            a2: 2.0,
+            w1: -2.0,
+            w2: -4.0,
+        };
+        for term in LoadedBeam::terms(load, 1.0) {
+            assert_eq!(term.to_bits(), (-0.0_f64).to_bits());
+        }
+    }
+}
