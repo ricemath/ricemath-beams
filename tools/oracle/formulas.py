@@ -797,9 +797,6 @@ class _CaseInputs:
     couples: Callable[[Values], list[Scalar]] | None = None
 
 
-class Case(_CaseInputs):
-    """Describe a closed-form beam and its independent validation inputs."""
-
     def __post_init__(self, configs: Configs, total: Callable | None) -> None:
         """Normalize optional case metadata and retain the constructor inputs."""
         self._configs = configs
@@ -808,6 +805,11 @@ class Case(_CaseInputs):
         self.length = self.length or (lambda c: c[0])
         self.specials = self.specials or (lambda _c: [])
         self.breaks = self.breaks or self.specials
+
+
+
+class Case(_CaseInputs):
+    """Describe a closed-form beam and its independent validation inputs."""
 
     def configs(self) -> Configs:
         """Return the constructor inputs paired with stiffness inputs."""
