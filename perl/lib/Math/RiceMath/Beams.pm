@@ -116,53 +116,18 @@ Consistent units and the sign conventions of PLAN.md apply.
 
 Every function has an _f32 twin with the same arguments.
 
-=head2 influence_reaction_a(span, load_x), influence_reaction_a_f32
-
-Returns the left reaction.
-
-=head2 influence_reaction_b(span, load_x), influence_reaction_b_f32
-
-Returns the right reaction.
-
-=head2 influence_shear(span, section, load_x), influence_shear_f32
-
-Returns section shear.
-
-=head2 influence_moment(span, section, load_x), influence_moment_f32
-
-Returns section moment.
-
-=head2 influence_deflection(span, section, load_x, e, i), influence_deflection_f32
-
-Returns upward deflection.
-
-=head2 influence_slope(span, section, load_x, e, i), influence_slope_f32
-
-Returns slope.
-
-=head2 moving_max_moment_at(span, section, axles, spacings), moving_max_moment_at_f32
-
-Returns a moving moment hash.
-
-=head2 moving_max_moment(span, axles, spacings), moving_max_moment_f32
-
-Returns a moving moment hash.
-
-=head2 search_extremes(beam, e, i, couples), search_extremes_f32
-
-Returns an extremes hash.
-
-=head2 continuous_span_ends(spans), continuous_span_ends_f32
-
-Returns an array of span end hashes.
-
-=head2 continuous_at(spans, span, x, e, i), continuous_at_f32
-
-Returns a response hash.
-
-=head2 continuous_extremes(spans, e, i), continuous_extremes_f32
-
-Returns an array of extremes hashes.
+    influence_reaction_a(span, load_x), influence_reaction_a_f32 -> the left reaction.
+    influence_reaction_b(span, load_x), influence_reaction_b_f32 -> the right reaction.
+    influence_shear(span, section, load_x), influence_shear_f32 -> section shear.
+    influence_moment(span, section, load_x), influence_moment_f32 -> section moment.
+    influence_deflection(span, section, load_x, e, i), influence_deflection_f32 -> upward deflection.
+    influence_slope(span, section, load_x, e, i), influence_slope_f32 -> slope.
+    moving_max_moment_at(span, section, axles, spacings), moving_max_moment_at_f32 -> a moving moment hash.
+    moving_max_moment(span, axles, spacings), moving_max_moment_f32 -> a moving moment hash.
+    search_extremes(beam, e, i, couples), search_extremes_f32 -> an extremes hash.
+    continuous_span_ends(spans), continuous_span_ends_f32 -> an array of span end hashes.
+    continuous_at(spans, span, x, e, i), continuous_at_f32 -> a response hash.
+    continuous_extremes(spans, e, i), continuous_extremes_f32 -> an array of extremes hashes.
 
 =head1 ERRORS
 
