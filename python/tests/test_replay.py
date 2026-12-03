@@ -131,6 +131,30 @@ def call(row: list[str]) -> object:
     return [] if what == "new" else [getattr(result, f) for f in native.FIELDS[output].split()]
 
 
+def expected_status(row: list[str]) -> int:
+    """Add the C argument position to the fixture's core status, preserving its field name."""
+    _, function, what, _, _, status, _, field = row
+    code = int(status)
+    if field == "-":
+        return code
+    kind, param = TABLE[function]
+    if kind in ("beam", "loaded"):
+        tail = {"new": (), "reactions": (), "at": ("x", "e", "i"), "extremes": ("e", "i")}
+        arguments = ("beam", *tail[what], "out")
+    elif kind == "influence":
+        middle = ("section",) if function in ("influence_shear", "influence_moment") else ()
+        arguments = ("span", *middle, "load_x", "out")
+    elif kind == "moving":
+        middle = ("section",) if param == 2 else ()
+        arguments = ("span", *middle, "axles", "axle_count", "spacings", "spacing_count", "out")
+    else:
+        tail = ("span", "x", "e", "i") if kind == "span_at" else ()
+        arguments = ("spans", "n", *tail, "out")
+    if field in arguments:
+        return code + 256 * (arguments.index(field) + 1)
+    return code + 256 if "beam" in arguments else code
+
+
 def difference(row: list[str]) -> str | None:
     """Replay one line; return the text of a difference from the native result, or None."""
     precision, function, what, case, _, status, results, detail = row[:8]
@@ -138,9 +162,8 @@ def difference(row: list[str]) -> str | None:
     try:
         got = (0, to_hex(flat(call(row))), "-")
     except beams.BeamsError as error:
-        # The core replay stores the error kind; C adds argument position in the high bits.
-        got = (error.status & 255, "-", error.name or "-")
-    want = (int(status), results if status == "0" else "-", detail if status != "0" else "-")
+        got = (error.status, "-", error.name or "-")
+    want = (expected_status(row), results if status == "0" else "-", detail if status != "0" else "-")
     return None if got == want else f"{at}: package {got}, native {want}"
 
 
