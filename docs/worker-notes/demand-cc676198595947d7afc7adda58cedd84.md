@@ -10,3 +10,4 @@ Restored files from launcher snapshots, reapplied the final test corrections, an
 Native comparisons and both loader search locations are tested; reducing repeated documentation and keeping API table rows readable within the row budget.
 Gate passed workspace, no_std, C smoke (401 checks), and WebAssembly replay (10,863 rows). Final error tests also verify decoded kind names.
 Gate stopped at staticcheck because its default cache is read-only; rerun with writable caches under target, without changing project configuration.
+Loader resolves its repository root at module load, so later working-directory changes cannot alter fallback lookup. Focused tests and Perl lint remain green.

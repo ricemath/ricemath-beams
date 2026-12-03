@@ -9,6 +9,8 @@ use FFI::Platypus 2.00;
 use FFI::Platypus::Record;
 use Math::RiceMath::Beams::Error;
 my $ffi;
+my $root = File::Spec->rel2abs(__FILE__);
+$root = dirname($root) for 1 .. 6;
 my %fields = (
     Response  => [qw(shear moment slope deflection)],
     Reactions => [qw(force_a force_b moment_a moment_b)],
@@ -22,7 +24,6 @@ sub fields { my ( $class, $name ) = @_; return $fields{$name}; }
 
 sub instance {
     return $ffi if $ffi;
-    my $root    = dirname( dirname( dirname( dirname( dirname( dirname(__FILE__) ) ) ) ) );
     my $default = File::Spec->rel2abs(
         "$root/target/release/libricemath_beams_capi" . ( $^O eq 'darwin' ? '.dylib' : '.so' ) );
     my $path = $ENV{RICEMATH_BEAMS_LIB} // $default;
