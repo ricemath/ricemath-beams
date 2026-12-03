@@ -10,6 +10,8 @@ component APIs; the negative end-moment gradient test also checks their zero bit
 Operator mutations below are token replacements, with Rust precedence preserved.
 Moving tests use a single loaded axle, possibly with unloaded axles,
 whose unique peak is at midspan, and check all three result fields.
+Additional cases check equal-peak ties in both precisions and attainment by the
+whole train for mixed axle weights and boundary spacings.
 
 The moving search enumerates every consecutive axle group. Relaxing an outside-axle
 bound preserves the interior peak candidates: an omitted axle has nonnegative load,
