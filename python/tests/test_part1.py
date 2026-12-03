@@ -3,7 +3,6 @@
 """Given native Rust results, when Python calls C, then all bits and errors survive."""
 
 import ast
-import dataclasses
 import inspect
 import os
 import struct
@@ -58,11 +57,7 @@ def test_core_bits(name: str, args: list, result: str, precision: str, _number: 
     """Given each fixture input, when called, then results retain Rust core bits."""
     actual = getattr(beams, name)(*args)
     records = actual if isinstance(actual, tuple) else (actual,)
-    values = [
-        v
-        for r in records
-        for v in (dataclasses.astuple(r) if dataclasses.is_dataclass(r) else (r,))
-    ]
+    values = [v for r in records for v in ([r] if isinstance(r, float) else vars(r).values())]
     expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in result.split(",")]
     fmt = "<f" if precision == "f32" else "<d"
     verify([struct.pack(fmt, v) for v in values] == [struct.pack(fmt, v) for v in expected])
@@ -70,19 +65,34 @@ def test_core_bits(name: str, args: list, result: str, precision: str, _number: 
 
 def test_package_contract() -> None:
     """Given exports, when inspected, then stubs, signatures and version match."""
-    nodes = {
-        n.name: n
-        for n in ast.parse((ROOT / "python/ricemath_beams/__init__.pyi").read_text()).body
-        if isinstance(n, (ast.ClassDef, ast.FunctionDef))
-    }
+    body = ast.parse((ROOT / "python/ricemath_beams/__init__.pyi").read_text()).body
+    functions = {n.name: n for n in body if isinstance(n, ast.FunctionDef)}
+    classes = {n.name for n in body if isinstance(n, ast.ClassDef)}
     for name in beams.__all__:
-        verify(name in nodes)
-        value = getattr(beams, name)
-        if inspect.isfunction(value):
-            verify(
-                list(inspect.signature(value).parameters) == [a.arg for a in nodes[name].args.args],
-            )
+        verify(name in functions or name in classes)
+        if name in functions:
+            parameters = list(inspect.signature(getattr(beams, name)).parameters)
+            verify(parameters == [a.arg for a in functions[name].args.args])
     verify(f'version = "{beams.__version__}"' in (ROOT / "Cargo.toml").read_text())
+
+
+BAD = [
+    ("influence_shear", (-1.0, 0.0, 0.0)),
+    ("moving_max_moment", (-1.0, [1.0], [])),
+    ("search_extremes", ((beams.BeamKind.SIMPLE_COUPLE, [-1.0, 1.0, 0.0, 0.0]), 1.0, 1.0, [0.5])),
+    ("continuous_span_ends", ([(-1.0, 0.0, 0.0, 0.0)],)),
+]
+
+
+@pytest.mark.parametrize(("name", "args"), BAD)
+def test_error_fields(name: str, args: tuple) -> None:
+    """Given invalid input, when called, then the class carries the C status and detail."""
+    with pytest.raises(beams.BeamsError) as caught:
+        getattr(beams, name)(*args)
+    error = caught.value
+    verify(isinstance(error, ValueError | ArithmeticError))
+    verify(error.kind == error.status & 255 and error.name and error.reason)
+    verify(error.position == ((error.status >> 8) - 1 if error.status >> 8 else None))
 
 
 def test_missing_library(tmp_path: Path) -> None:
