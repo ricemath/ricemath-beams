@@ -209,3 +209,99 @@ fn bisect<T: Float, B: Beam<T>>(
     best.consider(right.response, right.x);
     Ok(())
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::*;
+    use core::cell::Cell;
+
+    #[test]
+    fn equal_position_keeps_the_first_sign() {
+        let mut best = Extreme {
+            value: 2.0_f64,
+            x: 1.0,
+        };
+        offer(&mut best, -2.0, 1.0);
+        assert_eq!(best.value.to_bits(), 2.0_f64.to_bits());
+        offer(&mut best, -2.0, 0.5);
+        assert_eq!(best.value.to_bits(), (-2.0_f64).to_bits());
+    }
+
+    #[test]
+    fn zero_is_never_a_strict_sign_match() {
+        for zero in [0.0_f64, -0.0] {
+            assert!(!strict_sign(zero, 1.0));
+            assert!(!strict_sign(zero, -1.0));
+        }
+        assert!(strict_sign(1.0_f64, 1.0));
+        assert!(strict_sign(-1.0_f64, -1.0));
+    }
+
+    struct Count {
+        calls: Cell<u32>,
+        left: f64,
+    }
+
+    impl Beam<f64> for Count {
+        fn length(&self) -> f64 {
+            2.0
+        }
+        fn reactions(&self) -> Result<crate::Reactions<f64>, Error> {
+            Ok(crate::Reactions {
+                force_a: 0.0,
+                force_b: 0.0,
+                moment_a: 0.0,
+                moment_b: 0.0,
+            })
+        }
+        fn at(&self, x: f64, _e: f64, _i: f64) -> Result<Response<f64>, Error> {
+            self.calls.set(self.calls.get() + 1);
+            Ok(Response {
+                shear: if x <= self.left { -1.0 } else { 1.0 },
+                moment: 0.0,
+                slope: 0.0,
+                deflection: 0.0,
+            })
+        }
+    }
+
+    #[test]
+    fn adjacent_endpoints_need_no_bisection_evaluations() {
+        // Given adjacent floats with opposite signs, when no interior midpoint is
+        // representable, then bisection stops before evaluating an endpoint again.
+        for right_x in [
+            f64::from_bits(1.0_f64.to_bits() + 1),
+            f64::from_bits(1.0_f64.to_bits() + 2),
+        ] {
+            let left_x = if right_x.to_bits() % 2 == 0 {
+                f64::from_bits(right_x.to_bits() - 1)
+            } else {
+                1.0
+            };
+            let beam = Count {
+                calls: Cell::new(0),
+                left: left_x,
+            };
+            let left_response = beam.at(left_x, 1.0, 1.0).unwrap();
+            let right_response = beam.at(right_x, 1.0, 1.0).unwrap();
+            let mut best = Best::from_response(left_response, left_x);
+            beam.calls.set(0);
+            bisect(
+                &beam,
+                (1.0, 1.0),
+                &mut best,
+                Side {
+                    x: left_x,
+                    response: left_response,
+                },
+                Side {
+                    x: right_x,
+                    response: right_response,
+                },
+                Quantity::Shear,
+            )
+            .unwrap();
+            assert_eq!(beam.calls.get(), 0);
+        }
+    }
+}
