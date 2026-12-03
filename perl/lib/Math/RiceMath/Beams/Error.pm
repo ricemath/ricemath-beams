@@ -17,14 +17,10 @@ sub from_detail {
     my ( $class, $detail ) = @_;
     my $status = $detail->code;
     my $kind   = $status & 255;
-    my %data   = (
-        status    => $status,
-        kind      => $kind,
-        kind_name => $names[$kind] // 'unknown',
-        position  => ( $status >> 8 ) - 1,
-        field     => $detail->field,
-        reason    => $detail->reason
-    );
+    #<<< Decoded C detail fields.
+    my %data = (status => $status, kind => $kind, kind_name => $names[$kind] // 'unknown',
+        position => ($status >> 8) - 1, field => $detail->field, reason => $detail->reason);
+    #>>>
     for my $text (qw(field reason)) { $data{$text} =~ s/\0.*\z//xms; }
     my $bit = 1;
     for my $field (qw(expected found index expected_value found_value)) {

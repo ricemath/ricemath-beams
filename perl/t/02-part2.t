@@ -57,30 +57,23 @@ for my $line ( split /;/xms, $native_bits ) {
 
 # Given invalid arguments in every module, when invoked, then C fields and typed errors survive.
 for my $suffix ( q{}, '_f32' ) {
+    #<<< Error cases: function, inputs, class, code, core field, numeric mask, reason.
     my @cases = (
-        [   'influence_reaction_a', [ 0, 0 ],
-            'InvalidInput', 257, 'span', 0, 'must be finite and greater than 0'
-        ],
-        [ 'moving_max_moment', [ 8, [ 3, 5 ], [] ], 'LengthMismatch', 1026, 'spacings', 3, q{} ],
-        [   'search_extremes', [ { kind => 1, args => [ 0, 3, 0, 0 ] }, 2, 3, [] ],
-            'InvalidInput',    257, 'span', 0, 'must be finite and greater than 0'
-        ],
-        [   'continuous_at', [ [], 0, 0, 2, 3 ],
-            'InvalidInput',  257, 'spans', 0, 'must contain at least one span'
-        ]
-    );
+        ['influence_reaction_a', [0, 0], 'InvalidInput', 257, 'span', 0, 'must be finite and greater than 0'],
+        ['moving_max_moment', [8, [3, 5], []], 'LengthMismatch', 1026, 'spacings', 3, q{}],
+        ['search_extremes', [{kind => 1, args => [0, 3, 0, 0]}, 2, 3, []], 'InvalidInput', 257, 'span', 0, 'must be finite and greater than 0'],
+        ['continuous_at', [[], 0, 0, 2, 3], 'InvalidInput', 257, 'spans', 0, 'must contain at least one span']);
+    #>>>
     for my $case (@cases) {
         my ( $name, $args, $class, $code, $field, $mask, $reason ) = @{$case};
         my $error = dies { Math::RiceMath::Beams->can( $name . $suffix )->( @{$args} ); };
         isa_ok( $error, ["Math::RiceMath::Beams::Error::$class"] );
-        is( [ $error->status, $error->field, $error->reason, $error->position ],
-            [ $code,          $field,        $reason,        0 + ( $code >> 8 ) - 1 ],
-            "$name C detail"
-        );
-        is( [ $error->expected, $error->found ],
-            $mask ? [ 1, 0 ] : [ undef, undef ],
-            'set marks numeric fields, including zero'
-        );
+        #<<< Full detail comparison.
+        is([$error->status, $error->kind, $error->kind_name, $error->field, $error->reason, $error->position],
+            [$code, $code & 255, $mask ? 'length_mismatch' : 'invalid_input', $field, $reason, ($code >> 8) - 1], "$name C detail");
+        is([$error->expected, $error->found], $mask ? [1, 0] : [undef, undef], 'set retains a zero count');
+        #>>>
+
     }
 }
 open my $pod, '<', "$Bin/../lib/Math/RiceMath/Beams.pm" or croak $OS_ERROR;
