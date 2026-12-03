@@ -1,4 +1,4 @@
-Previously uncaught: 39; killed by this row: 16; equivalent: 22; blocked by a production defect: 1.
+Previously uncaught: 39; killed by this row: 18; equivalent: 21.
 
 The locations below use the production source line and column numbers from the
 original mutation report; production code is unchanged.
@@ -28,16 +28,17 @@ The targeted 39-mutant run caught all eight force-sum changes in
 The overflow regression catches `moving.rs:175:19` (`>` to `>=`): skipping
 collapsed infinite bounds changes `NoValue` into success. No production code changed.
 
-Verification used cargo-mutants 27.1.0. The final targeted run included the packet's
-39 mutations and three additional tie variants: 19 caught, 23 missed, no timeouts.
-The packet counts are therefore 16 caught, 22 equivalent and one blocked case below.
-The complete 310-mutant module sweep did not finish within the execution budget.
+Large finite-offset success tests also distinguish the `>` to `==` changes at
+`moving.rs:175:19` and `moving.rs:192:33`, without freezing incorrect numerical
+values: exact single-force statics requires a finite peak and front, so success
+is the expected status even though the production magnitude has the defect below.
 
-## Production defect blocking a correct reference test
+Verification used cargo-mutants 27.1.0. The packet's 39 mutations were checked in
+targeted runs; three extra tie variants were also caught. Counts above refer to
+the 39 packet entries. The complete 310-mutant module sweep did not finish within
+the execution budget.
 
-| Location | Mutation | Reason |
-|---|---|---|
-| `moving.rs:175:19` | `>` to `==` | Inverted intervals can evaluate `0 * infinity` before a valid group; distinguishing this from the genuine zero result for huge finite offsets would freeze an incorrect single-force peak. |
+## Production defect left unchanged
 
 At `moving.rs:189`, summing the span, axle offset and centroid before dividing by
 two can overflow even when the final front is finite. A native probe with f32 span
@@ -70,4 +71,3 @@ and front `5 * 2^125`. This production defect is left unchanged as required.
 | `moving.rs:171:26` | `<` to `==` | Assigning an equal bound changes nothing, so this removes only the redundant following-axle constraint. |
 | `moving.rs:171:26` | `<` to `>` | Selecting the larger upper bound relaxes the group interval without removing any interior peak candidate. |
 | `moving.rs:190:34` | `<` to `==` | Removing the lower clamp preserves interior stationary peaks and admits only redundant candidates missing preceding axles or including off-span trailing axles. |
-| `moving.rs:192:33` | `>` to `==` | Removing the upper clamp preserves interior stationary peaks and admits only redundant candidates missing following axles or including off-span leading axles. |
