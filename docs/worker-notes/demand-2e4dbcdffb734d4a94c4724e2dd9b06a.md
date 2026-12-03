@@ -10,3 +10,4 @@ Replay helper passes perlcritic and perltidy with no changes; git diff --check p
 Full gate passed Rust tests, doctests, and validation-report comparison; no_std host tests are compiling.
 Gate passed no_std host tests, cargo doc, microcontroller build, and 401 C smoke checks; WebAssembly build is running.
 WebAssembly replay passed all 10863 rows with equal bits; gate advanced to Go and remaining binding checks.
+Gate stopped at Go staticcheck: default cache is read-only. Rerun unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under writable /tmp.
