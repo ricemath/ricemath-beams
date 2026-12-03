@@ -175,6 +175,14 @@ int32_t rm_beams_continuous_at(const rm_beams_span_load *spans, size_t n, size_t
 int32_t rm_beams_continuous_span_ends_f32(const rm_beams_span_load_f32 *spans, size_t n, rm_beams_span_ends_f32 *out, rm_beams_error_detail *detail);
 int32_t rm_beams_continuous_at_f32(const rm_beams_span_load_f32 *spans, size_t n, size_t span, float x, float e, float i, rm_beams_response_f32 *out, rm_beams_error_detail *detail);
 
+/* Additional influence and continuous functions; out holds n extremes. */
+int32_t rm_beams_influence_deflection(double span, double section, double load_x, double e, double i, double *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_slope(double span, double section, double load_x, double e, double i, double *out, rm_beams_error_detail *detail);
+int32_t rm_beams_continuous_extremes(const rm_beams_span_load *spans, size_t n, double e, double i, rm_beams_extremes_t *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_deflection_f32(float span, float section, float load_x, float e, float i, float *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_slope_f32(float span, float section, float load_x, float e, float i, float *out, rm_beams_error_detail *detail);
+int32_t rm_beams_continuous_extremes_f32(const rm_beams_span_load_f32 *spans, size_t n, float e, float i, rm_beams_extremes_f32_t *out, rm_beams_error_detail *detail);
+
 /* Records and names. */
 int32_t rm_beams_error_kind(int32_t code);
 const char *rm_beams_error_kind_name(int32_t code);
