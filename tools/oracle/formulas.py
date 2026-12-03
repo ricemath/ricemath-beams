@@ -11,15 +11,21 @@ distributed load act downward; a positive couple acts clockwise; a reaction is p
 upward; M positive sagging; V = dM/dx; deflection positive upward; slope = d deflection / dx.
 """
 
-import math
-import types
+from __future__ import annotations
 
-import mpmath
-import sympy
-from mpmath import mpf
+import math
+from itertools import pairwise
+import types
+from collections.abc import Callable, Iterable, Sequence
+from typing import Protocol
+
+import numpy as np
 
 import exact
+import mpmath
+import sympy
 from exact import Model
+from mpmath import mpf
 
 
 class MP:
@@ -41,15 +47,14 @@ class NP:
         self.t = t
 
     def sqrt(self, v):
-        import numpy
-        return numpy.sqrt(v)
+        return np.sqrt(v)
 
     def num(self, v):
         return self.t(v)
 
 
 def typed(loads, proto):
-    """The loads of the engine with every number in the type of `proto`."""
+    """Convert engine load numbers to the type of `proto`."""
     t = type(proto)
     return [[ld[0]] + [t(v) for v in ld[1:]] for ld in loads]
 
@@ -90,7 +95,7 @@ def simple_point_at(M, v):
 
 def simple_point_ext(M, v):
     L, a, p, e, i = v
-    f, m, s, d = fac_force(p, L, e, i)
+    _f, m, _s, d = fac_force(p, L, e, i)
     al, be = a / L, (L - a) / L
     if al >= be:
         q = M.sqrt(al * (1 + be) / 3)
@@ -100,8 +105,10 @@ def simple_point_ext(M, v):
 
 
 def simple_point_at_naive(M, v):
-    """The textbook form with L^2 - b^2 - x^2, <x - a>^3 and E * I: not stable (the generator
-    checks that it fails rows of the fixture)."""
+    """Evaluate the unstable textbook form with L^2 - b^2 - x^2, <x - a>^3 and E * I.
+
+    The generator checks that it fails rows of the fixture.
+    """
     L, a, p, x, e, i = v
     b, ei = L - a, e * i
     d = -p * b * x * (L * L - b * b - x * x) / (6 * L * ei)
@@ -127,7 +134,7 @@ def simple_uniform_at(M, v):
 
 def simple_uniform_ext(M, v):
     L, w, e, i = v
-    f, m, s, d = fac_force(w * L, L, e, i)
+    _f, m, _s, d = fac_force(w * L, L, e, i)
     return m / 8, L / 2, d * -5 / 384, L / 2
 
 
@@ -175,14 +182,14 @@ def simple_triangular_at(M, v):
 
 def simple_triangular_ext(M, v):
     L, w, e, i = v
-    f, m, s, d = fac_force(w * L, L, e, i)
+    _f, m, _s, d = fac_force(w * L, L, e, i)
     r3 = M.sqrt(M.num(3))
     q = M.sqrt(1 - M.sqrt(M.num(8) / 15))
     return m / (9 * r3), L / r3, d * (-q * (1 - q) * (1 + q) * (7 - 3 * q * q) / 360), L * q
 
 
 def simple_couple_react(M, v):
-    L, a, c = v
+    L, _a, c = v
     r = c / L
     return -r, r, r * 0, r * 0
 
@@ -217,7 +224,7 @@ def simple_end_moments_at(M, v):
 
 
 def cantilever_point_react(M, v):
-    L, a, p = v
+    _L, a, p = v
     return p, p * 0, -(p * a), p * 0
 
 
@@ -234,7 +241,7 @@ def cantilever_point_at(M, v):
 
 def cantilever_point_ext(M, v):
     L, a, p, e, i = v
-    f, m, s, d = fac_force(p, L, e, i)
+    _f, m, _s, d = fac_force(p, L, e, i)
     al, be = a / L, (L - a) / L
     return m * -al, L * 0, d * (-al * al * (2 + be) / 6), L
 
@@ -255,12 +262,12 @@ def cantilever_uniform_at(M, v):
 
 def cantilever_uniform_ext(M, v):
     L, w, e, i = v
-    f, m, s, d = fac_force(w * L, L, e, i)
+    _f, m, _s, d = fac_force(w * L, L, e, i)
     return -m / 2, L * 0, -d / 8, L
 
 
 def cantilever_end_couple_react(M, v):
-    L, c = v
+    _L, c = v
     return c * 0, c * 0, -c, c * 0
 
 
@@ -273,12 +280,12 @@ def cantilever_end_couple_at(M, v):
 
 def cantilever_end_couple_ext(M, v):
     L, c, e, i = v
-    f, m, s, d = fac_moment(c, L, e, i)
+    _f, m, _s, d = fac_moment(c, L, e, i)
     return -m, L * 0, -d / 2, L
 
 
 def cantilever_partial_uniform_react(M, v):
-    L, a1, a2, w = v
+    _L, a1, a2, w = v
     f = w * (a2 - a1)
     return f, f * 0, -(f * ((a1 + a2) / 2)), f * 0
 
@@ -296,7 +303,7 @@ def _cpu_parts(L, a1, a2):
 def cantilever_partial_uniform_at(M, v):
     L, a1, a2, w, x, e, i = v
     f, m, s, d = fac_force(w * (a2 - a1), L, e, i)
-    al1, al2, g, kap, t1, d1, t2, d2 = _cpu_parts(L, a1, a2)
+    _al1, _al2, g, kap, t1, d1, t2, d2 = _cpu_parts(L, a1, a2)
     xi = x / L
     if x < a1:
         dk = ((a1 - x) + (a2 - x)) / (2 * L)
@@ -310,8 +317,8 @@ def cantilever_partial_uniform_at(M, v):
 
 def cantilever_partial_uniform_ext(M, v):
     L, a1, a2, w, e, i = v
-    f, m, s, d = fac_force(w * (a2 - a1), L, e, i)
-    al1, al2, g, kap, t1, d1, t2, d2 = _cpu_parts(L, a1, a2)
+    _f, m, _s, d = fac_force(w * (a2 - a1), L, e, i)
+    _al1, _al2, _g, kap, _t1, _d1, t2, d2 = _cpu_parts(L, a1, a2)
     return m * -kap, L * 0, d * (d2 + t2 * ((L - a2) / L)), L
 
 
@@ -332,7 +339,7 @@ def cantilever_triangular_at(M, v):
 
 def cantilever_triangular_ext(M, v):
     L, w, e, i = v
-    f, m, s, d = fac_force(w * L, L, e, i)
+    _f, m, _s, d = fac_force(w * L, L, e, i)
     return -m / 6, L * 0, -d / 30, L
 
 
@@ -363,7 +370,7 @@ def fixed_point_at(M, v):
 
 def fixed_point_ext(M, v):
     L, a, p, e, i = v
-    f, m, s, d = fac_force(p, L, e, i)
+    _f, m, _s, d = fac_force(p, L, e, i)
     al, be = a / L, (L - a) / L
     if al <= be:
         mv, mx = m * (-al * be * be), L * 0
@@ -392,7 +399,7 @@ def fixed_uniform_at(M, v):
 
 def fixed_uniform_ext(M, v):
     L, w, e, i = v
-    f, m, s, d = fac_force(w * L, L, e, i)
+    _f, m, _s, d = fac_force(w * L, L, e, i)
     return -m / 12, L * 0, -d / 384, L / 2
 
 
@@ -435,7 +442,7 @@ def propped_uniform_at(M, v):
 
 def propped_uniform_ext(M, v):
     L, w, e, i = v
-    f, m, s, d = fac_force(w * L, L, e, i)
+    _f, m, _s, d = fac_force(w * L, L, e, i)
     q = (15 - M.sqrt(M.num(33))) / 16
     r = 1 - q
     return -m / 8, L * 0, d * (-q * q * r * (1 + 2 * r) / 48), L * q
@@ -465,7 +472,7 @@ def overhang_point_at(M, v):
 
 def overhang_point_ext(M, v):
     L, c, p, e, i = v
-    f, m, s, d = fac_force(p, L, e, i)
+    _f, m, _s, d = fac_force(p, L, e, i)
     g = c / L
     r3 = M.sqrt(M.num(3))
     tip, mid = g * g * (1 + g) / 3, g / (9 * r3)
@@ -547,12 +554,12 @@ class Case:
     def __init__(self, name, ctor, kinds, check, react, at, model, configs, ext=None, length=None,
                  specials=None, breaks=None, total=None, couples=None):
         self._total = total
-        self.couples = couples or (lambda c: [])
+        self.couples = couples or (lambda _c: [])
         self.name, self.ctor, self.kinds, self.check = name, ctor, kinds, check
         self.react, self.at, self.model, self.ext = react, at, model, ext
         self._configs = configs
         self.length = length or (lambda c: c[0])
-        self.specials = specials or (lambda c: [])
+        self.specials = specials or (lambda _c: [])
         self.breaks = breaks or self.specials
 
     def configs(self):
@@ -569,15 +576,15 @@ class Case:
         return [math.nan, math.inf]
 
     def total(self, c):
-        """The exact total length (a sympy Rational)."""
+        """Return the exact total length as a sympy Rational."""
         return sympy.Rational(self.length(c)) if self._total is None else self._total(c)
 
 
 def overflow_inputs(case, kind):
-    """Inputs whose exact result is above the largest finite value of the type."""
+    """Build inputs whose exact result exceeds the largest finite value of the type."""
     big_len, big_load = (1e20, 1e30) if kind == "f32" else (1e200, 1e200)
     base = case.configs()[0][0]
-    return [v * big_len if k in ("len", "pos", "pos2") else big_load for v, k in zip(base, case.kinds)]
+    return [v * big_len if k in ("len", "pos", "pos2") else big_load for v, k in zip(base, case.kinds, strict=False)]
 
 
 def _pin2(L):
@@ -770,7 +777,7 @@ def load_terms(ld, x):
 def _sum_terms(loads, x):
     out = [x * 0, x * 0, x * 0, x * 0]
     for ld in loads:
-        out = [a + b for a, b in zip(out, load_terms(ld, x))]
+        out = [a + b for a, b in zip(out, load_terms(ld, x), strict=False)]
     return out
 
 
@@ -815,7 +822,7 @@ def engine_react_scale(sup, L, loads):
         s = [abs(v) for v in load_terms(_abs_load(ld), L)]
         ra, ma, _ = _start(sup, L, s, sign=1)
         mb = ma + ra * L + s[1] if sup == 2 else mpf(0)
-        sc = [a + b for a, b in zip(sc, (ra, s[0] + ra, ma, mb))]
+        sc = [a + b for a, b in zip(sc, (ra, s[0] + ra, ma, mb), strict=False)]
     return o, sc
 
 
@@ -828,7 +835,7 @@ def engine_at_scale(sup, L, loads, x, e, i):
         ra, ma, t0 = _start(sup, L, [abs(v) for v in load_terms(al, L)], sign=1)
         lv, lm, lt, ldd = (abs(v) for v in load_terms(al, x))
         sc = [a + b for a, b in zip(sc, (ra + lv, ma + ra * x + lm, (t0 + ma * x + ra * x * x / 2 + lt) / e / i,
-                                         (t0 * x + ma * x * x / 2 + ra * x * x * x / 6 + ldd) / e / i))]
+                                         (t0 * x + ma * x * x / 2 + ra * x * x * x / 6 + ldd) / e / i), strict=False)]
     return o, sc
 
 
@@ -839,10 +846,12 @@ SEARCH_STEPS = 200
 
 
 def search_extremes(t, at, length, couples):
-    """The search of design point B8 in the numpy type `t`. `at(x)` gives (shear, moment, slope,
-    deflection). Returns (moment value, moment x, deflection value, deflection x)."""
-    import numpy
-    eps = numpy.finfo(t).eps
+    """Search for extrema using design point B8 in numpy type `t`.
+
+    `at(x)` gives (shear, moment, slope, deflection). Return moment value, moment x,
+    deflection value and deflection x.
+    """
+    eps = np.finfo(t).eps
     best = [None, None]
 
     def consider(r, x):
@@ -966,7 +975,10 @@ def moving_abs_candidates(L, axles, spacings):
             cg = wo / w
             for k in range(i, j + 1):
                 t = (L + off[k] + cg) / 2
-                t = lo if t < lo else (hi if t > hi else t)
+                if t < lo:
+                    t = lo
+                elif t > hi:
+                    t = hi
                 s = t - off[k]
                 m = L * 0
                 for q in range(i, j + 1):
@@ -1009,7 +1021,7 @@ def _statics_moment(L, s, positions, loads):
     """Exact statics of a simple span: the moment at s for point loads (sympy rationals)."""
     Q = sympy.Rational
     L, s = Q(L), Q(s)
-    on = [(Q(x), Q(p)) for x, p in zip(positions, loads) if 0 <= Q(x) <= L]
+    on = [(Q(x), Q(p)) for x, p in zip(positions, loads, strict=False) if 0 <= Q(x) <= L]
     rb = sum((p * x for x, p in on), Q(0)) / L
     ra = sum((p for _, p in on), Q(0)) - rb
     return ra * s - sum((p * (s - x) for x, p in on if x < s), Q(0))
@@ -1031,20 +1043,23 @@ def moving_at_exact(v):
 
 
 def moving_abs_exact(v):
-    """Every piece between two fronts where an axle is at an end; on each piece the moment
-    under each axle is a parabola through three exact values."""
+    """Evaluate each piece between two fronts where an axle is at an end.
+
+    On each piece the moment under each axle is a parabola through three exact values.
+    """
     Q = sympy.Rational
     L = Q(v[0])
     axles, spacings = _train(v, 1)
     off = _offsets([Q(t) for t in spacings], Q(0))
-    marks = sorted({o for o in off} | {L + o for o in off})
+    marks = sorted(set(off) | {L + o for o in off})
     best = None
-    for t0, t1 in zip(marks, marks[1:]):
+    for t0, t1 in pairwise(marks):
         tm = (t0 + t1) / 2
         for k in range(len(axles)):
             if not 0 <= tm - off[k] <= L:
                 continue
-            f = lambda t: _statics_moment(L, t - off[k], [t - o for o in off], axles)
+            def f(t: Scalar, k: int = k) -> Scalar:
+                return _statics_moment(L, t - off[k], [t - o for o in off], axles)
             y0, ym, y1 = f(t0), f(tm), f(t1)
             h = (t1 - t0) / 2
             c2 = (y0 - 2 * ym + y1) / (2 * h * h)
@@ -1077,7 +1092,7 @@ def _chk_spans(v):
 
 
 def continuous_ends(spans):
-    """The three-moment equation with an in-place tridiagonal solve (PLAN.md design point B9)."""
+    """Solve the three-moment equation in place (PLAN.md design point B9)."""
     n = len(spans)
     zero = spans[0][0] * 0
     tl, tr = [], []
@@ -1177,7 +1192,7 @@ class Function:
 
 
 def _train_args(axles, spacings):
-    return [float(len(axles)), float(len(spacings))] + list(axles) + list(spacings)
+    return [float(len(axles)), float(len(spacings)), *list(axles), *list(spacings)]
 
 
 _INF_L = [1.0, 3.7, 250.0]
@@ -1190,13 +1205,13 @@ _inf3 = ([(L, s * L, f * L) for L in _INF_L for s in (0.25, 0.5, 0.8) for f in _
             (2.0, 1.0, math.nan)])
 _TRAINS = [([10.0], []), ([8.0, 32.0, 32.0], [14.0, 14.0]), ([5.0, 5.0], [1.2]),
            ([4.0, 6.0, 6.0, 3.0], [2.0, 1.5, 3.0]), ([1.0, 0.0, 2.5], [0.7, 0.9])]
-_mov_at = ([[L, s * L] + _train_args(ax, sp) for L in (10.0, 30.0, 60.0) for s in (0.25, 0.5, 0.6)
+_mov_at = ([[L, s * L, *_train_args(ax, sp)] for L in (10.0, 30.0, 60.0) for s in (0.25, 0.5, 0.6)
             for ax, sp in _TRAINS]
            + [[0.0, 0.0, 1.0, 0.0, 5.0], [10.0, 11.0, 1.0, 0.0, 5.0], [10.0, 5.0, 0.0, 0.0],
               [10.0, 5.0, 2.0, 1.0, 5.0, -1.0, 2.0], [10.0, 5.0, 2.0, 0.0, 5.0, 5.0],
               [10.0, 5.0, 2.0, 2.0, 5.0, 5.0, 1.0, 1.0], [10.0, 5.0, 2.0, 1.0, 5.0, 5.0, 0.0],
               [10.0, 5.0, 2.0, 1.0, 5.0, math.nan, 1.0]])
-_mov_abs = ([[L] + _train_args(ax, sp) for L in (10.0, 30.0, 60.0, 7.3) for ax, sp in _TRAINS]
+_mov_abs = ([[L, *_train_args(ax, sp)] for L in (10.0, 30.0, 60.0, 7.3) for ax, sp in _TRAINS]
             + [[0.0, 1.0, 0.0, 5.0], [10.0, 0.0, 0.0], [10.0, 2.0, 0.0, 5.0, 5.0],
                [10.0, 2.0, 1.0, 5.0, 5.0, -2.0], [10.0, 2.0, 1.0, math.inf, 5.0, 2.0]])
 _SP = [
@@ -1217,19 +1232,19 @@ def _span_args(spans):
 
 _cont = [_span_args(s) for s in _SP] + [[0.0], [1.0, 0.0, 1.0, 0.0, 0.0], [1.0, 5.0, math.nan, 0.0, 0.0],
                                         [2.0, 5.0, 1.0, 0.0, 0.0, 4.0, 1.0, 2.0, 4.5]]
-_cont_at = ([_span_args(s) + [float(k), f * s[k][0], e, i] for s in _SP for k in range(len(s))
-             for f, (e, i) in zip((0.0, 0.3, 0.5, 0.8, 1.0), STIFF + STIFF[:1])]
+_cont_at = ([[*_span_args(s), float(k), f * s[k][0], e, i] for s in _SP for k in range(len(s))
+             for f, (e, i) in zip((0.0, 0.3, 0.5, 0.8, 1.0), STIFF + STIFF[:1], strict=False)]
             + [_span_args(_SP[2]) + c for c in ([2.0, 1.0, 1.0, 1.0], [0.0, 6.5, 1.0, 1.0], [0.0, -0.1, 1.0, 1.0],
                                                  [1.0, 1.0, 0.0, 1.0], [1.0, 1.0, 1.0, math.nan])])
 
 FUNCTIONS = [
-    Function("influence_reaction_a", lambda M, v: ((v[0] - v[1]) / v[0],),
+    Function("influence_reaction_a", lambda _M, v: ((v[0] - v[1]) / v[0],),
              lambda v: [_inf_exact(v[0], v[1]).support_forces()[0]], _chk_inf2, _inf2),
-    Function("influence_reaction_b", lambda M, v: (v[1] / v[0],),
+    Function("influence_reaction_b", lambda _M, v: (v[1] / v[0],),
              lambda v: [_inf_exact(v[0], v[1]).support_forces()[1]], _chk_inf2, _inf2),
-    Function("influence_shear", lambda M, v: (-(v[2] / v[0]) if v[2] <= v[1] else (v[0] - v[2]) / v[0],),
+    Function("influence_shear", lambda _M, v: (-(v[2] / v[0]) if v[2] <= v[1] else (v[0] - v[2]) / v[0],),
              lambda v: [_inf_exact(v[0], v[2]).at(sympy.Rational(v[1]))[0]], _chk_inf3, _inf3),
-    Function("influence_moment", lambda M, v: (influence_moment_value(v[0], v[1], v[2]),),
+    Function("influence_moment", lambda _M, v: (influence_moment_value(v[0], v[1], v[2]),),
              lambda v: [_inf_exact(v[0], v[2]).at(sympy.Rational(v[1]))[1]], _chk_inf3, _inf3),
     Function("moving_max_moment_at", moving_at_value, moving_at_exact,
              lambda v: _first(_len("span", v[0]), _pos("section", v[1], v[0]), _chk_train(v, 2)), _mov_at,
