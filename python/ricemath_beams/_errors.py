@@ -24,8 +24,15 @@ NoValueError = type("NoValueError", (BeamsError, ArithmeticError), {})
 NullPointerError = type("NullPointerError", (BeamsError, ValueError), {})
 PanicError = type("PanicError", (BeamsError,), {})
 UnknownError = type("UnknownError", (BeamsError,), {})
-ERRORS = (BeamsError, InvalidInputError, LengthMismatchError, NoValueError,
-          NullPointerError, PanicError, UnknownError)
+ERRORS = (
+    BeamsError,
+    InvalidInputError,
+    LengthMismatchError,
+    NoValueError,
+    NullPointerError,
+    PanicError,
+    UnknownError,
+)
 
 
 def check(code: int, detail: Detail) -> None:
