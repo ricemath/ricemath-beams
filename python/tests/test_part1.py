@@ -80,7 +80,7 @@ def test_package_contract() -> None:
         value = getattr(beams, name)
         if inspect.isfunction(value):
             verify(
-                list(inspect.signature(value).parameters) == [a.arg for a in nodes[name].args.args]
+                list(inspect.signature(value).parameters) == [a.arg for a in nodes[name].args.args],
             )
     verify(f'version = "{beams.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
@@ -100,5 +100,5 @@ def test_missing_library(tmp_path: Path) -> None:
         all(
             text in process.stderr
             for text in ("LibraryNotFoundError", str(missing), "target/release")
-        )
+        ),
     )
