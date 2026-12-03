@@ -1,3 +1,0 @@
-- Wrote python/tests/test_replay.py: decodes R lines, replays each through the package (f32 via _f32 twin), compares status, result bits and detail name.
-- Public functions go through the package; beam-type and loaded-beam rows go through the package's C layer (ricemath_beams._native), because no public function exists for them.
-- ruff check/format pass. cargo and the release library are absent on this machine, so pytest and tools/gate.sh were not run.
