@@ -4,3 +4,6 @@ Makefile.PL
 MANIFEST
 lib/Math/RiceMath/Beams.pm
 t/00-dist.t
+lib/Math/RiceMath/Beams/FFI.pm
+lib/Math/RiceMath/Beams/Error.pm
+t/02-part2.t

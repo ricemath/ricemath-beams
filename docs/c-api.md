@@ -85,6 +85,8 @@ Support codes of `rm_beams_loaded_beam`: `RM_BEAMS_SIMPLE_SIMPLE` 0, `RM_BEAMS_F
 | `rm_beams_moving_max_moment` | span, axles, axle_count, spacings, spacing_count | `rm_beams_moving_moment` |
 | `rm_beams_continuous_span_ends` | spans, n | n items of `rm_beams_span_ends` |
 | `rm_beams_continuous_at` | spans, n, span, x, e, i | `rm_beams_response` |
+| `rm_beams_influence_deflection`, `rm_beams_influence_slope` | span, section, load_x, e, i | one value |
+| `rm_beams_continuous_extremes` | spans, n, e, i | n items of `rm_beams_extremes_t` |
 
 `rm_beams_status_name(status)` and `rm_beams_version()` return static strings. Do not free them.
 
@@ -122,6 +124,8 @@ The same argument positions apply to `_f32`. Each list below includes `out` and 
 | `moving_max_moment` | span, axles, axle_count, spacings, spacing_count, out |
 | `continuous_span_ends` | spans, n, out |
 | `continuous_at` | spans, n, span, x, e, i, out |
+| `influence_deflection`, `influence_slope` | span, section, load_x, e, i, out |
+| `continuous_extremes` | spans, n, e, i, out |
 
 The core or boundary error name selects the argument. In functions with `beam`, an unmatched name
 refers to a part of `*beam` and gives position 0: `kind`, `args`, `span`, `w`, `p`, `a`, `a1`, `a2`,
@@ -133,7 +137,7 @@ the counts when applicable, and the reason; it does not identify an array elemen
 
 ## Error details
 
-All 30 computing functions take `rm_beams_error_detail *detail` after `out`, shared by f64 and f32.
+All 36 computing functions take `rm_beams_error_detail *detail` after `out`, shared by f64 and f32.
 A null `detail` is allowed and never changes the return code. A nonnull struct is written for every
 outcome and is all zero on success. Its size is 208 bytes:
 
@@ -166,7 +170,7 @@ copy or pass detail to another thread after the call returns.
 
 ## Rules
 
-- **Output rule.** With status 0 the function writes `*out` (`rm_beams_continuous_span_ends` writes n
+- **Output rule.** With status 0 the function writes `*out` (`rm_beams_continuous_span_ends` and `rm_beams_continuous_extremes` write n
   items, n at most 16). With another status it does not write `out`. Detail is written in either case.
   An output must not overlap an input.
 - **Null rule.** A null array with count 0 is empty. Any other null pointer except `detail` gives kind 4 with its
@@ -175,7 +179,7 @@ copy or pass detail to another thread after the call returns.
 - **Panic rule.** A panic does not cross the C boundary. The call catches it and returns code 5.
 - **Thread rule.** The C library has no state. A returned code can be passed to and decoded on any thread,
   even after other calls or after the original thread exits.
-- **Span limit.** `rm_beams_continuous_span_ends` and `rm_beams_continuous_at` take at most 16 spans. More
+- **Span limit.** `rm_beams_continuous_span_ends`, `rm_beams_continuous_extremes` and `rm_beams_continuous_at` take at most 16 spans. More
   gives kind 1 at position 0 (`spans`).
 - **No units.** The crate has no units. Use one consistent set of units for every input.
 - **`no_std`.** A `no_std` build of the C library is not made yet.
