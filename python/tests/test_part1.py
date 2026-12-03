@@ -15,7 +15,7 @@ import pytest
 import ricemath_beams as beams
 
 
-def verify(condition: bool) -> None:
+def verify(condition: object) -> None:
     """Fail with pytest when an observed contract does not hold."""
     if not condition:
         pytest.fail("binding contract failed")
@@ -53,8 +53,8 @@ def cases() -> list[tuple]:
     return rows
 
 
-@pytest.mark.parametrize(("name", "args", "result", "precision", "number"), cases())
-def test_core_bits(name: str, args: list, result: str, precision: str, number: str) -> None:
+@pytest.mark.parametrize(("name", "args", "result", "precision", "_number"), cases())
+def test_core_bits(name: str, args: list, result: str, precision: str, _number: str) -> None:
     """Given each fixture input, when called, then results retain Rust core bits."""
     actual = getattr(beams, name)(*args)
     records = actual if isinstance(actual, tuple) else (actual,)
