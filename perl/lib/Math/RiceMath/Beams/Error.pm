@@ -4,18 +4,27 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use overload q{""} => sub { return $_[0]->{message}; }, fallback => 1;
-my @classes = qw(Ok InvalidInput LengthMismatch NoValue NullPointer Panic UnknownError LibraryNotFound);
+my @classes
+    = qw(Ok InvalidInput LengthMismatch NoValue NullPointer Panic UnknownError LibraryNotFound);
 my @names = qw(ok invalid_input length_mismatch no_value null_pointer panic unknown_error);
+
 sub throw {
-    my ($class, $data) = @_;
+    my ( $class, $data ) = @_;
     croak bless $data, $class;
 }
+
 sub from_detail {
-    my ($class, $detail) = @_;
+    my ( $class, $detail ) = @_;
     my $status = $detail->code;
-    my $kind = $status & 255;
-    my %data = (status => $status, kind => $kind, kind_name => $names[$kind] // 'unknown',
-        position => ($status >> 8) - 1, field => $detail->field, reason => $detail->reason);
+    my $kind   = $status & 255;
+    my %data   = (
+        status    => $status,
+        kind      => $kind,
+        kind_name => $names[$kind] // 'unknown',
+        position  => ( $status >> 8 ) - 1,
+        field     => $detail->field,
+        reason    => $detail->reason
+    );
     for my $text (qw(field reason)) { $data{$text} =~ s/\0.*\z//xms; }
     my $bit = 1;
     for my $field (qw(expected found index expected_value found_value)) {
@@ -23,15 +32,18 @@ sub from_detail {
         $bit *= 2;
     }
     $data{message} = "$data{kind_name}: $data{field}: $data{reason} (status $status)";
-    return bless \%data, $class . '::' . ($classes[$kind] // 'UnknownError');
+    return bless \%data, $class . '::' . ( $classes[$kind] // 'UnknownError' );
 }
 {
     ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the fixed accessor and subclass table.
     no strict 'refs';
-    for my $field (qw(status kind kind_name field reason position expected found index expected_value found_value)) {
-        *{__PACKAGE__ . "::$field"} = sub { return $_[0]->{$field}; };
+    for my $field (
+        qw(status kind kind_name field reason position expected found index expected_value found_value)
+        )
+    {
+        *{ __PACKAGE__ . "::$field" } = sub { return $_[0]->{$field}; };
     }
-    for my $class (@classes) { @{__PACKAGE__ . "::${class}::ISA"} = (__PACKAGE__); }
+    for my $class (@classes) { @{ __PACKAGE__ . "::${class}::ISA" } = (__PACKAGE__); }
 }
 1;
 __END__
