@@ -2,12 +2,13 @@ package Math::RiceMath::Beams::Error;
 use 5.020;
 use strict;
 use warnings;
+use Carp qw(croak);
 use overload q{""} => sub { return $_[0]->{message}; }, fallback => 1;
 my @classes = qw(Ok InvalidInput LengthMismatch NoValue NullPointer Panic UnknownError LibraryNotFound);
 my @names = qw(ok invalid_input length_mismatch no_value null_pointer panic unknown_error);
 sub throw {
     my ($class, $data) = @_;
-    die bless $data, $class;
+    croak bless $data, $class;
 }
 sub from_detail {
     my ($class, $detail) = @_;
@@ -15,6 +16,7 @@ sub from_detail {
     my $kind = $status & 255;
     my %data = (status => $status, kind => $kind, kind_name => $names[$kind] // 'unknown',
         position => ($status >> 8) - 1, field => $detail->field, reason => $detail->reason);
+    for my $text (qw(field reason)) { $data{$text} =~ s/\0.*\z//xms; }
     my $bit = 1;
     for my $field (qw(expected found index expected_value found_value)) {
         $data{$field} = $detail->$field() if $detail->set & $bit;

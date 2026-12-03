@@ -22,6 +22,13 @@ my @table = (
     ['continuous_at', 'rm_beams_continuous_at', 'spans span x e i', 'Response'],
     ['continuous_extremes', 'rm_beams_continuous_extremes', 'spans e i', 'Extremes'],
 );
+sub _spans_buffer {
+    my ($class, $values) = @_;
+    my $buffer = q{};
+    for my $value (@{$values}) { my $item = $class->new(%{$value}); $buffer .= ${$item}; }
+    return $buffer;
+}
+sub _format { my ($precision) = @_; return $precision eq 'float' ? 'f' : 'd'; }
 sub _call {
     my ($row, $precision, @values) = @_;
     my ($name, $cname, $arguments, $result) = @{$row};
@@ -38,8 +45,8 @@ sub _call {
             if ($arg eq 'spans') {
                 $count = @{$value};
                 my $class = "Math::RiceMath::Beams::FFI::Span_$precision";
-                $buffer = join q{}, map { my $r = $class->new(%{$_}); ${$r} } @{$value};
-            } else { $buffer = pack($precision eq 'float' ? 'f*' : 'd*', @{$value}); }
+                $buffer = _spans_buffer($class, $value);
+            } else { $buffer = pack(_format($precision) . '*' , @{$value}); }
             push @keep, $buffer;
             my ($pointer) = scalar_to_buffer($keep[-1]);
             push @types, 'opaque', 'size_t';
@@ -60,15 +67,15 @@ sub _call {
     my ($pointer) = scalar_to_buffer($buffer);
     my $function = $ffi->function($cname . ($precision eq 'float' ? '_f32' : q{}), [@types, 'opaque', 'Detail'], 'sint32');
     my $status = $function->call(@args, $pointer, $detail);
-    die Math::RiceMath::Beams::Error->from_detail($detail) if $status;
-    return unpack($precision eq 'float' ? 'f' : 'd', $buffer) if $result eq 'Scalar';
+    croak Math::RiceMath::Beams::Error->from_detail($detail) if $status;
+    return unpack(_format($precision), $buffer) if $result eq 'Scalar';
     my $fields = Math::RiceMath::Beams::FFI->fields($result);
     my @out;
     for my $index (0 .. ($array ? $count : 1) - 1) {
-        my @numbers = unpack($precision eq 'float' ? 'f*' : 'd*', substr $buffer, $index * $size, $size);
-        my %record;
+        my @numbers = unpack(_format($precision) . '*' , substr $buffer, $index * $size, $size);
+        my %response;
         @record{@{$fields}} = @numbers;
-        push @out, \%record;
+        push @out, \%response;
     }
     return $array ? \@out : $out[0];
 }
