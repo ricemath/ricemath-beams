@@ -120,12 +120,18 @@ def simple_point_at(M: Numbers, v: Values) -> Response:
     if x < a:
         dl = (a - x) / L
         return (
-            f * be, m * (be * xi), s * (-be * (al * (1 + be) - 3 * xi * xi) / 6),
-            d * (-be * xi * (dl * (al + xi) + 2 * al * be) / 6), )
+            f * be,
+            m * (be * xi),
+            s * (-be * (al * (1 + be) - 3 * xi * xi) / 6),
+            d * (-be * xi * (dl * (al + xi) + 2 * al * be) / 6),
+        )
     dr = (x - a) / L
     return (
-        f * -al, m * (al * xr), s * (al * (be * (1 + al) - 3 * xr * xr) / 6),
-        d * (-al * xr * (dr * (be + xr) + 2 * al * be) / 6), )
+        f * -al,
+        m * (al * xr),
+        s * (al * (be * (1 + al) - 3 * xr * xr) / 6),
+        d * (-al * xr * (dr * (be + xr) + 2 * al * be) / 6),
+    )
 
 
 def simple_point_ext(M: Numbers, v: Values) -> Response:
@@ -153,8 +159,11 @@ def simple_point_at_naive(M: Numbers, v: Values) -> Response:
     if x < a:
         return p * b / L, p * b * x / L, t, d
     return (
-        -p * a / L, p * a * (L - x) / L, t + p * (x - a) ** 2 / (2 * ei),
-        d + p * (x - a) ** 3 / (6 * ei), )
+        -p * a / L,
+        p * a * (L - x) / L,
+        t + p * (x - a) ** 2 / (2 * ei),
+        d + p * (x - a) ** 3 / (6 * ei),
+    )
 
 
 def simple_uniform_react(M: Numbers, v: Values) -> Response:
@@ -173,8 +182,11 @@ def simple_uniform_at(M: Numbers, v: Values) -> Response:
     xi, xr = x / L, (L - x) / L
     q = xi * xr
     return (
-        f * ((xr - xi) / 2), m * (q / 2), s * (-(xr - xi) * (1 + 2 * q) / 24),
-        d * (-q * (1 + q) / 24), )
+        f * ((xr - xi) / 2),
+        m * (q / 2),
+        s * (-(xr - xi) * (1 + 2 * q) / 24),
+        d * (-q * (1 + q) / 24),
+    )
 
 
 def simple_uniform_ext(M: Numbers, v: Values) -> Response:
@@ -210,15 +222,20 @@ def simple_partial_uniform_at(M: Numbers, v: Values) -> Response:
             + 2 * al2 * be2
         )
         return (
-            f * kapr, m * (kapr * xi), s * (-kapr * (aa - 6 * xi * xi) / 12),
-            d * (-kapr * xi * br / 12), )
+            f * kapr,
+            m * (kapr * xi),
+            s * (-kapr * (aa - 6 * xi * xi) / 12),
+            d * (-kapr * xi * br / 12),
+        )
     if x < a2:
         aa = al1 * (1 + be1) + al2 * (1 + be2)
         u = (x - a1) / L
         return (
-            f * (kapr - u / g), m * (kapr * xi - u * u / (2 * g)),
+            f * (kapr - u / g),
+            m * (kapr * xi - u * u / (2 * g)),
             s * (-kapr * (aa - 6 * xi * xi) / 12 - u * u * u / (6 * g)),
-            d * (-kapr * xi * (aa - 2 * xi * xi) / 12 - u * u * u * u / (24 * g)), )
+            d * (-kapr * xi * (aa - 2 * xi * xi) / 12 - u * u * u * u / (24 * g)),
+        )
     bb = be1 * (1 + al1) + be2 * (1 + al2)
     br = ((x - a1) / L) * (be1 + xr) + 2 * al1 * be1 + ((x - a2) / L) * (be2 + xr) + 2 * al2 * be2
     return f * -kap, m * (kap * xr), s * (kap * (bb - 6 * xr * xr) / 12), d * (-kap * xr * br / 12)
@@ -240,8 +257,11 @@ def simple_triangular_at(M: Numbers, v: Values) -> Response:
     xi, xr = x / L, (L - x) / L
     x2 = xi * xi
     return (
-        f * ((1 - 3 * x2) / 6), m * (xi * xr * (1 + xi) / 6),
-        s * (-(7 - 30 * x2 + 15 * x2 * x2) / 360), d * (-xi * xr * (1 + xi) * (7 - 3 * x2) / 360), )
+        f * ((1 - 3 * x2) / 6),
+        m * (xi * xr * (1 + xi) / 6),
+        s * (-(7 - 30 * x2 + 15 * x2 * x2) / 360),
+        d * (-xi * xr * (1 + xi) * (7 - 3 * x2) / 360),
+    )
 
 
 def simple_triangular_ext(M: Numbers, v: Values) -> Response:
@@ -269,11 +289,17 @@ def simple_couple_at(M: Numbers, v: Values) -> Response:
     al, be, xi, xr = a / L, (L - a) / L, x / L, (L - x) / L
     if x < a:
         return (
-            -f, m * -xi, s * ((1 - 3 * be * be - 3 * xi * xi) / 6),
-            d * (xi * (xr * (1 + xi) - 3 * be * be) / 6), )
+            -f,
+            m * -xi,
+            s * ((1 - 3 * be * be - 3 * xi * xi) / 6),
+            d * (xi * (xr * (1 + xi) - 3 * be * be) / 6),
+        )
     return (
-        -f, m * xr, s * ((1 - 3 * al * al - 3 * xr * xr) / 6),
-        d * (-xr * (xi * (1 + xr) - 3 * al * al) / 6), )
+        -f,
+        m * xr,
+        s * ((1 - 3 * al * al - 3 * xr * xr) / 6),
+        d * (-xr * (xi * (1 + xr) - 3 * al * al) / 6),
+    )
 
 
 def simple_end_moments_react(M: Numbers, v: Values) -> Response:
@@ -291,9 +317,11 @@ def simple_end_moments_at(M: Numbers, v: Values) -> Response:
     xi, xr = x / L, (L - x) / L
     sa, sb = (ma / e) * (L / i), (mb / e) * (L / i)
     return (
-        (mb - ma) / L, ma * xr + mb * xi,
+        (mb - ma) / L,
+        ma * xr + mb * xi,
         sa * (-(2 - 6 * xi + 3 * xi * xi) / 6) + sb * (-(1 - 3 * xi * xi) / 6),
-        (sa * L) * (-xi * xr * (1 + xr) / 6) + (sb * L) * (-xi * xr * (1 + xi) / 6), )
+        (sa * L) * (-xi * xr * (1 + xr) / 6) + (sb * L) * (-xi * xr * (1 + xi) / 6),
+    )
 
 
 # ---- cantilever (fixed at x = 0, free at x = L) ---------------------------------------------
@@ -343,8 +371,11 @@ def cantilever_uniform_at(M: Numbers, v: Values) -> Response:
     f, m, s, d = fac_force(w * L, L, e, i)
     xi, xr = x / L, (L - x) / L
     return (
-        f * xr, m * (-xr * xr / 2), s * (-xi * (1 + xr + xr * xr) / 6),
-        d * (-xi * xi * (3 + 2 * xr + xr * xr) / 24), )
+        f * xr,
+        m * (-xr * xr / 2),
+        s * (-xi * (1 + xr + xr * xr) / 6),
+        d * (-xi * xi * (3 + 2 * xr + xr * xr) / 24),
+    )
 
 
 def cantilever_uniform_ext(M: Numbers, v: Values) -> Response:
@@ -410,8 +441,11 @@ def cantilever_partial_uniform_at(M: Numbers, v: Values) -> Response:
     if x <= a2:
         u, r = (x - a1) / L, (a2 - x) / L
         return (
-            f * (r / g), m * (-r * r / (2 * g)), s * (t1 - u * (g * g + g * r + r * r) / (6 * g)),
-            d * (d1 + t1 * u - u * u * (3 * g * g + 2 * g * r + r * r) / (24 * g)), )
+            f * (r / g),
+            m * (-r * r / (2 * g)),
+            s * (t1 - u * (g * g + g * r + r * r) / (6 * g)),
+            d * (d1 + t1 * u - u * u * (3 * g * g + 2 * g * r + r * r) / (24 * g)),
+        )
     return f * 0, m * 0, s * t2, d * (d2 + t2 * ((x - a2) / L))
 
 
@@ -440,8 +474,11 @@ def cantilever_triangular_at(M: Numbers, v: Values) -> Response:
     xi, xr = x / L, (L - x) / L
     r2 = xr * xr
     return (
-        f * (r2 / 2), m * (-r2 * xr / 6), s * (-xi * (1 + xr) * (1 + r2) / 24),
-        d * (-xi * xi * (4 + 3 * xr + 2 * r2 + r2 * xr) / 120), )
+        f * (r2 / 2),
+        m * (-r2 * xr / 6),
+        s * (-xi * (1 + xr) * (1 + r2) / 24),
+        d * (-xi * xi * (4 + 3 * xr + 2 * r2 + r2 * xr) / 120),
+    )
 
 
 def cantilever_triangular_ext(M: Numbers, v: Values) -> Response:
@@ -462,8 +499,11 @@ def fixed_point_react(M: Numbers, v: Values) -> Response:
     al, be = a / L, (L - a) / L
     m = p * L
     return (
-        p * (be * be * (1 + 2 * al)), p * (al * al * (1 + 2 * be)), m * (-al * be * be),
-        m * (-al * al * be), )
+        p * (be * be * (1 + 2 * al)),
+        p * (al * al * (1 + 2 * be)),
+        m * (-al * be * be),
+        m * (-al * al * be),
+    )
 
 
 def fixed_point_at(M: Numbers, v: Values) -> Response:
@@ -476,13 +516,19 @@ def fixed_point_at(M: Numbers, v: Values) -> Response:
         dl = (a - x) / L
         b2 = be * be
         return (
-            f * (b2 * (1 + 2 * al)), m * (-b2 * (dl - 2 * al * xi)),
-            s * (-b2 * xi * (2 * al * xr - xi) / 2), d * (-b2 * xi * xi * (2 * al * xr + dl) / 6), )
+            f * (b2 * (1 + 2 * al)),
+            m * (-b2 * (dl - 2 * al * xi)),
+            s * (-b2 * xi * (2 * al * xr - xi) / 2),
+            d * (-b2 * xi * xi * (2 * al * xr + dl) / 6),
+        )
     dr = (x - a) / L
     a2 = al * al
     return (
-        f * (-a2 * (1 + 2 * be)), m * (-a2 * (dr - 2 * be * xr)),
-        s * (a2 * xr * (2 * be * xi - xr) / 2), d * (-a2 * xr * xr * (2 * be * xi + dr) / 6), )
+        f * (-a2 * (1 + 2 * be)),
+        m * (-a2 * (dr - 2 * be * xr)),
+        s * (a2 * xr * (2 * be * xi - xr) / 2),
+        d * (-a2 * xr * xr * (2 * be * xi + dr) / 6),
+    )
 
 
 def fixed_point_ext(M: Numbers, v: Values) -> Response:
@@ -518,7 +564,10 @@ def fixed_uniform_at(M: Numbers, v: Values) -> Response:
     xi, xr = x / L, (L - x) / L
     q = xi * xr
     return (
-        f * ((xr - xi) / 2), m * (-(1 - 6 * q) / 12), s * (-q * (xr - xi) / 12), d * (-q * q / 24),
+        f * ((xr - xi) / 2),
+        m * (-(1 - 6 * q) / 12),
+        s * (-q * (xr - xi) / 12),
+        d * (-q * q / 24),
     )
 
 
@@ -536,8 +585,11 @@ def propped_point_react(M: Numbers, v: Values) -> Response:
     L, a, p = v
     al, be = a / L, (L - a) / L
     return (
-        p * (be * (2 + al * (1 + be)) / 2), p * (al * al * (2 + be) / 2),
-        (p * L) * (-al * be * (1 + be) / 2), p * 0, )
+        p * (be * (2 + al * (1 + be)) / 2),
+        p * (al * al * (2 + be) / 2),
+        (p * L) * (-al * be * (1 + be) / 2),
+        p * 0,
+    )
 
 
 def propped_point_at(M: Numbers, v: Values) -> Response:
@@ -550,15 +602,19 @@ def propped_point_at(M: Numbers, v: Values) -> Response:
         dl = (a - x) / L
         c3 = 2 + al * (1 + be)
         return (
-            f * (be * c3 / 2), m * (-be * (al * (1 + be) - c3 * xi) / 2),
+            f * (be * c3 / 2),
+            m * (-be * (al * (1 + be) - c3 * xi) / 2),
             s * (-be * xi * (2 * al * (1 + be) - c3 * xi) / 4),
-            d * (-be * xi * xi * (3 * (1 + be) * dl + be * (3 + be) * xi) / 12), )
+            d * (-be * xi * xi * (3 * (1 + be) * dl + be * (3 + be) * xi) / 12),
+        )
     dr = (x - a) / L
     a2 = al * al
     return (
-        f * (-a2 * (2 + be) / 2), m * (a2 * (2 + be) * xr / 2),
+        f * (-a2 * (2 + be) / 2),
+        m * (a2 * (2 + be) * xr / 2),
         s * (a2 * (be - (2 + be) * xr * xr) / 4),
-        d * (-a2 * xr * ((2 + be) * dr * (be + xr) + al * be * (3 + be)) / 12), )
+        d * (-a2 * xr * ((2 + be) * dr * (be + xr) + al * be * (3 + be)) / 12),
+    )
 
 
 def propped_uniform_react(M: Numbers, v: Values) -> Response:
@@ -576,8 +632,11 @@ def propped_uniform_at(M: Numbers, v: Values) -> Response:
     f, m, s, d = fac_force(w * L, L, e, i)
     xi, xr = x / L, (L - x) / L
     return (
-        f * ((5 - 8 * xi) / 8), m * (xr * (4 * xi - 1) / 8),
-        s * (-xi * (6 - 15 * xi + 8 * xi * xi) / 48), d * (-xi * xi * xr * (1 + 2 * xr) / 48), )
+        f * ((5 - 8 * xi) / 8),
+        m * (xr * (4 * xi - 1) / 8),
+        s * (-xi * (6 - 15 * xi + 8 * xi * xi) / 48),
+        d * (-xi * xi * xr * (1 + 2 * xr) / 48),
+    )
 
 
 def propped_uniform_ext(M: Numbers, v: Values) -> Response:
@@ -608,14 +667,20 @@ def overhang_point_at(M: Numbers, v: Values) -> Response:
     if x < L:
         xi, xr = x / L, (L - x) / L
         return (
-            f * -g, m * (-g * xi), s * (g * (1 - 3 * xi * xi) / 6),
-            d * (g * xi * xr * (1 + xi) / 6), )
+            f * -g,
+            m * (-g * xi),
+            s * (g * (1 - 3 * xi * xi) / 6),
+            d * (g * xi * xr * (1 + xi) / 6),
+        )
     sg = (x - L) / L
     rho = (c - (x - L)) / L
     # the shear at the free end counts the force there (sign rule S4)
     return (
-        f * 0 if x >= L + c else f, m * -rho, s * (-g / 3 - sg * (g + rho) / 2),
-        d * (-sg * (2 * g + sg * (2 * g + rho)) / 6), )
+        f * 0 if x >= L + c else f,
+        m * -rho,
+        s * (-g / 3 - sg * (g + rho) / 2),
+        d * (-sg * (2 * g + sg * (2 * g + rho)) / 6),
+    )
 
 
 def overhang_point_ext(M: Numbers, v: Values) -> Response:
@@ -648,15 +713,19 @@ def overhang_uniform_at(M: Numbers, v: Values) -> Response:
     if x < L:
         xi, xr = x / L, (L - x) / L
         return (
-            f * ((1 - g) * (1 + g) / 2 - xi), m * (xi * (xr - g2) / 2),
+            f * ((1 - g) * (1 + g) / 2 - xi),
+            m * (xi * (xr - g2) / 2),
             s * (-((1 - 2 * g2) - 6 * (1 - g2) * xi * xi + 4 * xi * xi * xi) / 24),
-            d * (-xi * xr * ((1 + xi * xr) - 2 * g2 * (1 + xi)) / 24), )
+            d * (-xi * xr * ((1 + xi * xr) - 2 * g2 * (1 + xi)) / 24),
+        )
     sg = (x - L) / L
     rho = (c - (x - L)) / L
     return (
-        f * rho, m * (-rho * rho / 2),
+        f * rho,
+        m * (-rho * rho / 2),
         s * ((1 - 4 * g2) / 24 - sg * (g2 + g * rho + rho * rho) / 6),
-        d * (sg * ((1 - 4 * g2) - sg * (3 * g2 + 2 * g * rho + rho * rho)) / 24), )
+        d * (sg * ((1 - 4 * g2) - sg * (3 * g2 + 2 * g * rho + rho * rho)) / 24),
+    )
 
 
 # ---- the input rules ------------------------------------------------------------------------
@@ -782,14 +851,24 @@ _point_cfg = _cfg(
         for k, f in enumerate((0.5, 0.25, 0.7))
     ]
     + [
-        (3.7, 3.7e-9, 10.0), (12.0, 1.2e-11, 1.0), (12.0, 12.0 * (1 - 2.0**-30), 1.0),
-        (250.0, 0.0, 5.0), (250.0, 250.0, 5.0), (1.0, 0.5000001, 1.0), (3.7, 1.0, 0.0),
-        (1e6, 3.3e5, 1e3), (1e-3, 4e-4, 1.0), ],
-    [((1e10, 4e9, 1.0), BIG[0]), ((1e-10, 6e-11, 1.0), BIG[1])], )
+        (3.7, 3.7e-9, 10.0),
+        (12.0, 1.2e-11, 1.0),
+        (12.0, 12.0 * (1 - 2.0**-30), 1.0),
+        (250.0, 0.0, 5.0),
+        (250.0, 250.0, 5.0),
+        (1.0, 0.5000001, 1.0),
+        (3.7, 1.0, 0.0),
+        (1e6, 3.3e5, 1e3),
+        (1e-3, 4e-4, 1.0),
+    ],
+    [((1e10, 4e9, 1.0), BIG[0]), ((1e-10, 6e-11, 1.0), BIG[1])],
+)
 _W = [1.0, 12.5, -3.0]
 _uniform_cfg = _cfg(
     [(L, _W[(j + k) % 3]) for j, L in enumerate(SPANS) for k in range(2)]
-    + [(1e6, 2.0), (1e-3, 1.0)], [((1e10, 1e-9), BIG[0]), ((1e-10, 1e9), BIG[1])], )
+    + [(1e6, 2.0), (1e-3, 1.0)],
+    [((1e10, 1e-9), BIG[0]), ((1e-10, 1e9), BIG[1])],
+)
 _partial_cfg = _cfg(
     [
         (L, f1 * L, f2 * L, _W[(j + k) % 3])
@@ -797,9 +876,13 @@ _partial_cfg = _cfg(
         for k, (f1, f2) in enumerate(((0.0, 1.0), (0.2, 0.5), (0.5, 1.0), (0.0, 0.3)))
     ]
     + [
-        (12.0, 6.0, 6.000001, 1e6), (3.7, 1e-9, 3.7e-9, 10.0), (250.0, 249.0, 250.0, 2.0),
-        (1e6, 2e5, 9e5, 1.0), ],
-    [((1e10, 2e9, 7e9, 1e-9), BIG[0]), ((1e-10, 2e-11, 7e-11, 1e9), BIG[1])], )
+        (12.0, 6.0, 6.000001, 1e6),
+        (3.7, 1e-9, 3.7e-9, 10.0),
+        (250.0, 249.0, 250.0, 2.0),
+        (1e6, 2e5, 9e5, 1.0),
+    ],
+    [((1e10, 2e9, 7e9, 1e-9), BIG[0]), ((1e-10, 2e-11, 7e-11, 1e9), BIG[1])],
+)
 _couple_cfg = _cfg(
     [
         (L, f * L, _P[(j + k) % 4])
@@ -807,11 +890,13 @@ _couple_cfg = _cfg(
         for k, f in enumerate((0.5, 0.3, 0.8))
     ]
     + [(3.7, 0.0, 10.0), (3.7, 3.7, 10.0), (12.0, 1.2e-8, 1.0), (1e6, 3.3e5, 1e3)],
-    [((1e10, 4e9, 1.0), BIG[0]), ((1e-10, 6e-11, 1.0), BIG[1])], )
+    [((1e10, 4e9, 1.0), BIG[0]), ((1e-10, 6e-11, 1.0), BIG[1])],
+)
 _end_cfg = _cfg(
     [(L, ma, mb) for L in SPANS for ma, mb in ((10.0, 10.0), (-4.0, 7.0), (5.0, 0.0), (0.0, -3.0))]
     + [(12.0, 1.0, -1.0000001), (1e6, 2e3, 5e3)],
-    [((1e10, 3.0, 1.0), BIG[0]), ((1e-10, 3.0, 1.0), BIG[1])], )
+    [((1e10, 3.0, 1.0), BIG[0]), ((1e-10, 3.0, 1.0), BIG[1])],
+)
 _over_cfg = _cfg(
     [
         (L, g * L, _P[(j + k) % 4])
@@ -819,7 +904,8 @@ _over_cfg = _cfg(
         for k, g in enumerate((0.1, 0.3, 1.0))
     ]
     + [(12.0, 1.2e-6, 1.0), (1e6, 2e5, 10.0)],
-    [((1e10, 3e9, 1.0), BIG[0]), ((1e-10, 4e-11, 1.0), BIG[1])], )
+    [((1e10, 3e9, 1.0), BIG[0]), ((1e-10, 4e-11, 1.0), BIG[1])],
+)
 _overw_cfg = _cfg(
     [
         (L, g * L, _W[(j + k) % 3])
@@ -827,86 +913,124 @@ _overw_cfg = _cfg(
         for k, g in enumerate((0.1, 0.3, 1.0))
     ]
     + [(12.0, 1.2e-6, 1.0), (1e6, 2e5, 10.0)],
-    [((1e10, 3e9, 1e-9), BIG[0]), ((1e-10, 4e-11, 1e9), BIG[1])], )
+    [((1e10, 3e9, 1e-9), BIG[0]), ((1e-10, 4e-11, 1e9), BIG[1])],
+)
 
 CASES = [
     Case(
         "simple_point", ["span", "a", "p"], ["len", "pos", "load"], _chk_point("span"),
         simple_point_react, simple_point_at,
         lambda c: Model(c[0], _pin2(c[0]), forces=[(c[1], c[2])]), _point_cfg, ext=simple_point_ext,
-        specials=lambda c: [c[1]], ), Case(
+        specials=lambda c: [c[1]],
+    ),
+    Case(
         "simple_uniform", ["span", "w"], ["len", "load"], _chk_one("span", "w"),
         simple_uniform_react, simple_uniform_at,
         lambda c: Model(c[0], _pin2(c[0]), dists=[(0, c[0], c[1], c[1])]), _uniform_cfg,
-        ext=simple_uniform_ext, ), Case(
+        ext=simple_uniform_ext,
+    ),
+    Case(
         "simple_partial_uniform", ["span", "a1", "a2", "w"], ["len", "pos", "pos2", "load"],
         _chk_partial("span"), simple_partial_uniform_react, simple_partial_uniform_at,
         lambda c: Model(c[0], _pin2(c[0]), dists=[(c[1], c[2], c[3], c[3])]), _partial_cfg,
-        specials=lambda c: [c[1], c[2]], ), Case(
+        specials=lambda c: [c[1], c[2]],
+    ),
+    Case(
         "simple_triangular", ["span", "w"], ["len", "load"], _chk_one("span", "w"),
         simple_triangular_react, simple_triangular_at,
         lambda c: Model(c[0], _pin2(c[0]), dists=[(0, c[0], 0, c[1])]), _uniform_cfg,
-        ext=simple_triangular_ext, ), Case(
+        ext=simple_triangular_ext,
+    ),
+    Case(
         "simple_couple", ["span", "a", "m"], ["len", "pos", "load"],
         lambda v: _first(_len("span", v[0]), _pos("a", v[1], v[0]), _fin("m", v[2])),
         simple_couple_react, simple_couple_at,
         lambda c: Model(c[0], _pin2(c[0]), couples=[(c[1], c[2])]), _couple_cfg,
-        specials=lambda c: [c[1]], couples=lambda c: [c[1]], ), Case(
+        specials=lambda c: [c[1]], couples=lambda c: [c[1]],
+    ),
+    Case(
         "simple_end_moments", ["span", "ma", "mb"], ["len", "load", "load"],
         lambda v: _first(_len("span", v[0]), _fin("ma", v[1]), _fin("mb", v[2])),
-        simple_end_moments_react, simple_end_moments_at, lambda c: Model(
+        simple_end_moments_react, simple_end_moments_at,
+        lambda c: Model(
             c[0], _pin2(c[0]), couples=[(0, c[1]), (c[0], -c[2])], count_end_loads=False
-        ), _end_cfg, ), Case(
+        ), _end_cfg,
+    ),
+    Case(
         "cantilever_point", ["length", "a", "p"], ["len", "pos", "load"], _chk_point("length"),
         cantilever_point_react, cantilever_point_at,
         lambda c: Model(c[0], [(0, "fix")], forces=[(c[1], c[2])]), _point_cfg,
-        ext=cantilever_point_ext, specials=lambda c: [c[1]], ), Case(
+        ext=cantilever_point_ext, specials=lambda c: [c[1]],
+    ),
+    Case(
         "cantilever_uniform", ["length", "w"], ["len", "load"], _chk_one("length", "w"),
         cantilever_uniform_react, cantilever_uniform_at,
         lambda c: Model(c[0], [(0, "fix")], dists=[(0, c[0], c[1], c[1])]), _uniform_cfg,
-        ext=cantilever_uniform_ext, ), Case(
+        ext=cantilever_uniform_ext,
+    ),
+    Case(
         "cantilever_end_couple", ["length", "m"], ["len", "load"], _chk_one("length", "m"),
         cantilever_end_couple_react, cantilever_end_couple_at,
         lambda c: Model(c[0], [(0, "fix")], couples=[(c[0], c[1])], count_end_loads=False),
-        _uniform_cfg, ext=cantilever_end_couple_ext, ), Case(
+        _uniform_cfg, ext=cantilever_end_couple_ext,
+    ),
+    Case(
         "cantilever_partial_uniform", ["length", "a1", "a2", "w"], ["len", "pos", "pos2", "load"],
         _chk_partial("length"), cantilever_partial_uniform_react, cantilever_partial_uniform_at,
         lambda c: Model(c[0], [(0, "fix")], dists=[(c[1], c[2], c[3], c[3])]), _partial_cfg,
-        ext=cantilever_partial_uniform_ext, specials=lambda c: [c[1], c[2]], ), Case(
+        ext=cantilever_partial_uniform_ext, specials=lambda c: [c[1], c[2]],
+    ),
+    Case(
         "cantilever_triangular", ["length", "w"], ["len", "load"], _chk_one("length", "w"),
         cantilever_triangular_react, cantilever_triangular_at,
         lambda c: Model(c[0], [(0, "fix")], dists=[(0, c[0], c[1], 0)]), _uniform_cfg,
-        ext=cantilever_triangular_ext, ), Case(
+        ext=cantilever_triangular_ext,
+    ),
+    Case(
         "fixed_point", ["span", "a", "p"], ["len", "pos", "load"], _chk_point("span"),
         fixed_point_react, fixed_point_at,
         lambda c: Model(c[0], [(0, "fix"), (c[0], "fix")], forces=[(c[1], c[2])]), _point_cfg,
-        ext=fixed_point_ext, specials=lambda c: [c[1]], ), Case(
+        ext=fixed_point_ext, specials=lambda c: [c[1]],
+    ),
+    Case(
         "fixed_uniform", ["span", "w"], ["len", "load"], _chk_one("span", "w"), fixed_uniform_react,
         fixed_uniform_at,
         lambda c: Model(c[0], [(0, "fix"), (c[0], "fix")], dists=[(0, c[0], c[1], c[1])]),
-        _uniform_cfg, ext=fixed_uniform_ext, ), Case(
+        _uniform_cfg, ext=fixed_uniform_ext,
+    ),
+    Case(
         "propped_point", ["span", "a", "p"], ["len", "pos", "load"], _chk_point("span"),
         propped_point_react, propped_point_at,
         lambda c: Model(c[0], [(0, "fix"), (c[0], "pin")], forces=[(c[1], c[2])]), _point_cfg,
-        specials=lambda c: [c[1]], ), Case(
+        specials=lambda c: [c[1]],
+    ),
+    Case(
         "propped_uniform", ["span", "w"], ["len", "load"], _chk_one("span", "w"),
         propped_uniform_react, propped_uniform_at,
         lambda c: Model(c[0], [(0, "fix"), (c[0], "pin")], dists=[(0, c[0], c[1], c[1])]),
-        _uniform_cfg, ext=propped_uniform_ext, ), Case(
+        _uniform_cfg, ext=propped_uniform_ext,
+    ),
+    Case(
         "overhang_point", ["span", "overhang", "p"], ["len", "len", "load"],
         lambda v: _first(_len("span", v[0]), _len("overhang", v[1]), _fin("p", v[2])),
-        overhang_point_react, overhang_point_at, lambda c: Model(
+        overhang_point_react, overhang_point_at,
+        lambda c: Model(
             sympy.Rational(c[0]) + sympy.Rational(c[1]), _pin2(c[0]),
-            forces=[(sympy.Rational(c[0]) + sympy.Rational(c[1]), c[2])], ), _over_cfg,
-        ext=overhang_point_ext, length=lambda c: c[0] + c[1], specials=lambda c: [c[0]],
-        total=lambda c: sympy.Rational(c[0]) + sympy.Rational(c[1]), ), Case(
+            forces=[(sympy.Rational(c[0]) + sympy.Rational(c[1]), c[2])],
+        ), _over_cfg, ext=overhang_point_ext, length=lambda c: c[0] + c[1],
+        specials=lambda c: [c[0]], total=lambda c: sympy.Rational(c[0]) + sympy.Rational(c[1]),
+    ),
+    Case(
         "overhang_uniform", ["span", "overhang", "w"], ["len", "len", "load"],
         lambda v: _first(_len("span", v[0]), _len("overhang", v[1]), _fin("w", v[2])),
-        overhang_uniform_react, overhang_uniform_at, lambda c: Model(
+        overhang_uniform_react, overhang_uniform_at,
+        lambda c: Model(
             sympy.Rational(c[0]) + sympy.Rational(c[1]), _pin2(c[0]),
-            dists=[(0, sympy.Rational(c[0]) + sympy.Rational(c[1]), c[2], c[2])], ), _overw_cfg,
-        length=lambda c: c[0] + c[1], specials=lambda c: [c[0]],
-        total=lambda c: sympy.Rational(c[0]) + sympy.Rational(c[1]), ), ]
+            dists=[(0, sympy.Rational(c[0]) + sympy.Rational(c[1]), c[2], c[2])],
+        ), _overw_cfg, length=lambda c: c[0] + c[1], specials=lambda c: [c[0]],
+        total=lambda c: sympy.Rational(c[0]) + sympy.Rational(c[1]),
+    ),
+]
 
 
 # ---- the superposition engine (singularity functions) ---------------------------------------
@@ -921,8 +1045,10 @@ ENGINE_CONFIGS = [
     (8.0, [[1, 2.0, 5.0, 0.0, 0.0], [0, 6.0, 3.0, 0.0, 0.0], [2, 1.0, 4.0, 2.0, 0.0]], STIFF[1]),
     (250.0, [[2, 0.0, 250.0, 0.0, 0.8], [0, 125.0, 40.0, 0.0, 0.0]], STIFF[1]),
     (3.7, [[0, 1.0, 5.0, 0.0, 0.0], [0, 1.0000001, 5.0, 0.0, 0.0]], STIFF[0]),
-    (12.0, [[2, 6.0, 6.000001, 1e6, 1e6]], STIFF[2]), (12.0, [[2, 3.0, 9.0, 2.0, -2.0]], STIFF[0]),
-    (5.0, [[0, 0.0, 3.0, 0.0, 0.0], [0, 5.0, 2.0, 0.0, 0.0], [0, 2.5, 1.0, 0.0, 0.0]], STIFF[3]), ]
+    (12.0, [[2, 6.0, 6.000001, 1e6, 1e6]], STIFF[2]),
+    (12.0, [[2, 3.0, 9.0, 2.0, -2.0]], STIFF[0]),
+    (5.0, [[0, 0.0, 3.0, 0.0, 0.0], [0, 5.0, 2.0, 0.0, 0.0], [0, 2.5, 1.0, 0.0, 0.0]], STIFF[3]),
+]
 SUPPORTS = {0: ("pin", "pin"), 1: ("fix", None), 2: ("fix", "fix"), 3: ("fix", "pin")}
 
 
@@ -947,9 +1073,12 @@ def engine_model(sup: int, length: Scalar, loads: Loads) -> Model:
     left, right = SUPPORTS[sup]
     supports = [(0, left)] + ([(length, right)] if right else [])
     return Model(
-        length, supports, forces=[(ld[1], ld[2]) for ld in loads if ld[0] == 0],
+        length,
+        supports,
+        forces=[(ld[1], ld[2]) for ld in loads if ld[0] == 0],
         couples=[(ld[1], ld[2]) for ld in loads if ld[0] == 1],
-        dists=[tuple(ld[1:]) for ld in loads if ld[0] == 2], )
+        dists=[tuple(ld[1:]) for ld in loads if ld[0] == 2],
+    )
 
 
 def load_terms(ld: Values, x: Scalar) -> Response:
@@ -984,8 +1113,11 @@ def _distributed_terms(parameters: Values, x: Scalar) -> Response:
         return v2, m2, t2, d2
     s = x - p2
     return (
-        v2, m2 + v2 * s, t2 + m2 * s + v2 * s * s / 2,
-        d2 + t2 * s + m2 * s * s / 2 + v2 * s * s * s / 6, )
+        v2,
+        m2 + v2 * s,
+        t2 + m2 * s + v2 * s * s / 2,
+        d2 + t2 * s + m2 * s * s / 2 + v2 * s * s * s / 6,
+    )
 
 
 def _sum_terms(loads: Loads, x: Scalar) -> list[Scalar]:
@@ -1026,8 +1158,11 @@ def engine_at(M: Numbers, sup: int, L: Scalar, loads: Loads, *section: Scalar) -
     ra, ma, t0 = _start(sup, L, _sum_terms(loads, L))
     lv, lm, lt, ld = _sum_terms(loads, x)
     return (
-        ra - lv, ma + ra * x - lm, (t0 + ma * x + ra * x * x / 2 - lt) / e / i,
-        (t0 * x + ma * x * x / 2 + ra * x * x * x / 6 - ld) / e / i, )
+        ra - lv,
+        ma + ra * x - lm,
+        (t0 + ma * x + ra * x * x / 2 - lt) / e / i,
+        (t0 * x + ma * x * x / 2 + ra * x * x * x / 6 - ld) / e / i,
+    )
 
 
 def _abs_load(ld: Values) -> list[Scalar]:
@@ -1060,9 +1195,15 @@ def engine_at_scale(sup: int, L: Scalar, loads: Loads, *section: Scalar) -> tupl
         sc = [
             a + b
             for a, b in zip(
-                sc, (
-                    ra + lv, ma + ra * x + lm, (t0 + ma * x + ra * x * x / 2 + lt) / e / i,
-                    (t0 * x + ma * x * x / 2 + ra * x * x * x / 6 + ldd) / e / i, ), strict=False, )
+                sc,
+                (
+                    ra + lv,
+                    ma + ra * x + lm,
+                    (t0 + ma * x + ra * x * x / 2 + lt) / e / i,
+                    (t0 * x + ma * x * x / 2 + ra * x * x * x / 6 + ldd) / e / i,
+                ),
+                strict=False,
+            )
         ]
     return o, sc
 
@@ -1078,8 +1219,10 @@ def _same_sign(u: Scalar, ref: Scalar) -> bool:
 
 
 def _search_bracket(
-    t: Callable[[Scalar], Scalar], at: Callable[[Scalar], Response],
-    endpoints: tuple[Scalar, Scalar, Response, Response], zero: int,
+    t: Callable[[Scalar], Scalar],
+    at: Callable[[Scalar], Response],
+    endpoints: tuple[Scalar, Scalar, Response, Response],
+    zero: int,
 ) -> tuple[tuple[Response, Scalar], tuple[Response, Scalar]] | None:
     left, right, prev, cur = endpoints
     fa, fb = prev[zero], cur[zero]
@@ -1128,7 +1271,9 @@ def search_extremes(
         cur = at(xs[j])
         consider(cur, xs[j])
         for zero in (
-            0, 2, ):  # the moment by the sign of the shear, the deflection by the sign of the slope
+            0,
+            2,
+        ):  # the moment by the sign of the shear, the deflection by the sign of the slope
             bracket = _search_bracket(t, at, (xs[j - 1], xs[j], prev, cur), zero)
             if bracket is not None:
                 for response, position in bracket:
@@ -1423,8 +1568,10 @@ def _cont_at_parts(M: Numbers, v: Values) -> tuple[Response, Response, Response]
     L, w, p, a = spans[k]
     ml, mr = continuous_ends(spans)[k][:2]
     return (
-        simple_uniform_at(M, [L, w, x, e, i]), simple_point_at(M, [L, a, p, x, e, i]),
-        simple_end_moments_at(M, [L, ml, mr, x, e, i]), )
+        simple_uniform_at(M, [L, w, x, e, i]),
+        simple_point_at(M, [L, a, p, x, e, i]),
+        simple_end_moments_at(M, [L, ml, mr, x, e, i]),
+    )
 
 
 def continuous_at_value(M: Numbers, v: Values) -> Response:
@@ -1489,38 +1636,69 @@ def _train_args(axles: Values, spacings: Values) -> list[Scalar]:
 _INF_L = [1.0, 3.7, 250.0]
 _INF_F = [0.0, 0.1, 1.0 / 3.0, 0.5, 0.9, 1.0]
 _inf2 = [(L, f * L) for L in _INF_L for f in _INF_F] + [
-    (0.0, 0.0), (math.nan, 0.5), (2.0, -1.0), (2.0, 2.5), (2.0, math.nan), ]
+    (0.0, 0.0),
+    (math.nan, 0.5),
+    (2.0, -1.0),
+    (2.0, 2.5),
+    (2.0, math.nan),
+]
 _inf3 = (
     [(L, s * L, f * L) for L in _INF_L for s in (0.25, 0.5, 0.8) for f in _INF_F]
     + [(L, s * L, s * L) for L in _INF_L for s in (0.0, 0.25, 0.8, 1.0)]
     + [
-        (0.0, 0.0, 0.0), (2.0, -1.0, 1.0), (2.0, 2.5, 1.0), (2.0, 1.0, -0.1), (2.0, 1.0, 2.1),
-        (2.0, 1.0, math.nan), ]
+        (0.0, 0.0, 0.0),
+        (2.0, -1.0, 1.0),
+        (2.0, 2.5, 1.0),
+        (2.0, 1.0, -0.1),
+        (2.0, 1.0, 2.1),
+        (2.0, 1.0, math.nan),
+    ]
 )
 _TRAINS = [
-    ([10.0], []), ([8.0, 32.0, 32.0], [14.0, 14.0]), ([5.0, 5.0], [1.2]),
-    ([4.0, 6.0, 6.0, 3.0], [2.0, 1.5, 3.0]), ([1.0, 0.0, 2.5], [0.7, 0.9]), ]
+    ([10.0], []),
+    ([8.0, 32.0, 32.0], [14.0, 14.0]),
+    ([5.0, 5.0], [1.2]),
+    ([4.0, 6.0, 6.0, 3.0], [2.0, 1.5, 3.0]),
+    ([1.0, 0.0, 2.5], [0.7, 0.9]),
+]
 _mov_at = [
     [L, s * L, *_train_args(ax, sp)]
     for L in (10.0, 30.0, 60.0)
     for s in (0.25, 0.5, 0.6)
     for ax, sp in _TRAINS
 ] + [
-    [0.0, 0.0, 1.0, 0.0, 5.0], [10.0, 11.0, 1.0, 0.0, 5.0], [10.0, 5.0, 0.0, 0.0],
-    [10.0, 5.0, 2.0, 1.0, 5.0, -1.0, 2.0], [10.0, 5.0, 2.0, 0.0, 5.0, 5.0],
-    [10.0, 5.0, 2.0, 2.0, 5.0, 5.0, 1.0, 1.0], [10.0, 5.0, 2.0, 1.0, 5.0, 5.0, 0.0],
-    [10.0, 5.0, 2.0, 1.0, 5.0, math.nan, 1.0], ]
+    [0.0, 0.0, 1.0, 0.0, 5.0],
+    [10.0, 11.0, 1.0, 0.0, 5.0],
+    [10.0, 5.0, 0.0, 0.0],
+    [10.0, 5.0, 2.0, 1.0, 5.0, -1.0, 2.0],
+    [10.0, 5.0, 2.0, 0.0, 5.0, 5.0],
+    [10.0, 5.0, 2.0, 2.0, 5.0, 5.0, 1.0, 1.0],
+    [10.0, 5.0, 2.0, 1.0, 5.0, 5.0, 0.0],
+    [10.0, 5.0, 2.0, 1.0, 5.0, math.nan, 1.0],
+]
 _mov_abs = [[L, *_train_args(ax, sp)] for L in (10.0, 30.0, 60.0, 7.3) for ax, sp in _TRAINS] + [
-    [0.0, 1.0, 0.0, 5.0], [10.0, 0.0, 0.0], [10.0, 2.0, 0.0, 5.0, 5.0],
-    [10.0, 2.0, 1.0, 5.0, 5.0, -2.0], [10.0, 2.0, 1.0, math.inf, 5.0, 2.0], ]
+    [0.0, 1.0, 0.0, 5.0],
+    [10.0, 0.0, 0.0],
+    [10.0, 2.0, 0.0, 5.0, 5.0],
+    [10.0, 2.0, 1.0, 5.0, 5.0, -2.0],
+    [10.0, 2.0, 1.0, math.inf, 5.0, 2.0],
+]
 _SP = [
-    [(5.0, 2.0, 0.0, 0.0)], [(4.0, 3.0, 0.0, 0.0), (4.0, 3.0, 0.0, 0.0)],
+    [(5.0, 2.0, 0.0, 0.0)],
+    [(4.0, 3.0, 0.0, 0.0), (4.0, 3.0, 0.0, 0.0)],
     [(6.0, 1.5, 10.0, 2.0), (4.0, 0.0, 5.0, 3.0)],
     [(5.0, 2.0, 0.0, 0.0), (5.0, 2.0, 0.0, 0.0), (5.0, 2.0, 0.0, 0.0)],
     [(3.0, 4.0, 2.0, 1.0), (7.5, 1.0, 12.0, 5.0), (4.2, 0.0, 0.0, 0.0)],
-    [(6.0, 1.0, 0.0, 0.0), (8.0, 2.0, 3.0, 4.0), (8.0, -1.0, 0.0, 0.0), (6.0, 1.0, 9.0, 1.5)], [
-        (4.0, 2.0, 1.0, 2.0), (5.0, 2.0, 0.0, 0.0), (6.0, 2.5, 4.0, 3.0), (5.0, 2.0, 0.0, 0.0),
-        (4.0, 2.0, 8.0, 3.5), ], [(250.0, 0.02, 40.0, 100.0), (300.0, 0.02, 0.0, 0.0)], ]
+    [(6.0, 1.0, 0.0, 0.0), (8.0, 2.0, 3.0, 4.0), (8.0, -1.0, 0.0, 0.0), (6.0, 1.0, 9.0, 1.5)],
+    [
+        (4.0, 2.0, 1.0, 2.0),
+        (5.0, 2.0, 0.0, 0.0),
+        (6.0, 2.5, 4.0, 3.0),
+        (5.0, 2.0, 0.0, 0.0),
+        (4.0, 2.0, 8.0, 3.5),
+    ],
+    [(250.0, 0.02, 40.0, 100.0), (300.0, 0.02, 0.0, 0.0)],
+]
 
 
 def _span_args(spans: Sequence[tuple[Scalar, Scalar, Scalar, Scalar]]) -> list[Scalar]:
@@ -1528,8 +1706,11 @@ def _span_args(spans: Sequence[tuple[Scalar, Scalar, Scalar, Scalar]]) -> list[S
 
 
 _cont = [_span_args(s) for s in _SP] + [
-    [0.0], [1.0, 0.0, 1.0, 0.0, 0.0], [1.0, 5.0, math.nan, 0.0, 0.0],
-    [2.0, 5.0, 1.0, 0.0, 0.0, 4.0, 1.0, 2.0, 4.5], ]
+    [0.0],
+    [1.0, 0.0, 1.0, 0.0, 0.0],
+    [1.0, 5.0, math.nan, 0.0, 0.0],
+    [2.0, 5.0, 1.0, 0.0, 0.0, 4.0, 1.0, 2.0, 4.5],
+]
 _cont_at = [
     [*_span_args(s), float(k), f * s[k][0], e, i]
     for s in _SP
@@ -1538,32 +1719,52 @@ _cont_at = [
 ] + [
     _span_args(_SP[2]) + c
     for c in (
-        [2.0, 1.0, 1.0, 1.0], [0.0, 6.5, 1.0, 1.0], [0.0, -0.1, 1.0, 1.0], [1.0, 1.0, 0.0, 1.0],
-        [1.0, 1.0, 1.0, math.nan], )
+        [2.0, 1.0, 1.0, 1.0],
+        [0.0, 6.5, 1.0, 1.0],
+        [0.0, -0.1, 1.0, 1.0],
+        [1.0, 1.0, 0.0, 1.0],
+        [1.0, 1.0, 1.0, math.nan],
+    )
 ]
 
 FUNCTIONS = [
     Function(
-        "influence_reaction_a", lambda _M, v: ((v[0] - v[1]) / v[0],),
-        lambda v: [_inf_exact(v[0], v[1]).support_forces()[0]], _chk_inf2, _inf2, ), Function(
-        "influence_reaction_b", lambda _M, v: (v[1] / v[0],),
-        lambda v: [_inf_exact(v[0], v[1]).support_forces()[1]], _chk_inf2, _inf2, ), Function(
+        "influence_reaction_a",
+        lambda _M, v: ((v[0] - v[1]) / v[0],),
+        lambda v: [_inf_exact(v[0], v[1]).support_forces()[0]], _chk_inf2, _inf2,
+    ),
+    Function(
+        "influence_reaction_b",
+        lambda _M, v: (v[1] / v[0],),
+        lambda v: [_inf_exact(v[0], v[1]).support_forces()[1]], _chk_inf2, _inf2,
+    ),
+    Function(
         "influence_shear",
         lambda _M, v: (-(v[2] / v[0]) if v[2] <= v[1] else (v[0] - v[2]) / v[0],),
-        lambda v: [_inf_exact(v[0], v[2]).at(sympy.Rational(v[1]))[0]], _chk_inf3, _inf3, ),
+        lambda v: [_inf_exact(v[0], v[2]).at(sympy.Rational(v[1]))[0]], _chk_inf3, _inf3,
+    ),
     Function(
-        "influence_moment", lambda _M, v: (influence_moment_value(v[0], v[1], v[2]),),
-        lambda v: [_inf_exact(v[0], v[2]).at(sympy.Rational(v[1]))[1]], _chk_inf3, _inf3, ),
+        "influence_moment",
+        lambda _M, v: (influence_moment_value(v[0], v[1], v[2]),),
+        lambda v: [_inf_exact(v[0], v[2]).at(sympy.Rational(v[1]))[1]], _chk_inf3, _inf3,
+    ),
     Function(
         "moving_max_moment_at", moving_at_value, moving_at_exact,
         lambda v: _first(_len("span", v[0]), _pos("section", v[1], v[0]), _chk_train(v, 2)),
         _mov_at, ints=(2, 3),
-        scale=_tie_scale(lambda m, ax, sp: moving_at_candidates(m[0], m[1], ax, sp), 2), ),
+        scale=_tie_scale(lambda m, ax, sp: moving_at_candidates(m[0], m[1], ax, sp), 2),
+    ),
     Function(
         "moving_max_moment", moving_abs_value, moving_abs_exact,
         lambda v: _first(_len("span", v[0]), _chk_train(v, 1)), _mov_abs, ints=(1, 2),
-        scale=_tie_scale(lambda m, ax, sp: moving_abs_candidates(m[0], ax, sp), 1), ), Function(
+        scale=_tie_scale(lambda m, ax, sp: moving_abs_candidates(m[0], ax, sp), 1),
+    ),
+    Function(
         "continuous_span_ends", continuous_ends_value, continuous_ends_exact, _chk_spans, _cont,
-        ints=(0,), ), Function(
+        ints=(0,),
+    ),
+    Function(
         "continuous_at", continuous_at_value, continuous_at_exact, _chk_cont_at, _cont_at,
-        ints=(0,), scale=continuous_at_scale, ), ]
+        ints=(0,), scale=continuous_at_scale,
+    ),
+]
