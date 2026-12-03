@@ -1,5 +1,0 @@
-BEAMS-PYTHON-3: thread test, example, docs/python.md, README, CHANGELOG, PLAN lines
-
-The tests were not run here: cargo is not installed in this session, so the C library was not built.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
