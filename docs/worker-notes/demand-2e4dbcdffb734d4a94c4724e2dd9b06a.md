@@ -9,3 +9,4 @@ Focused replay passes all 10863 rows (5489 f64, 5374 f32), zero differences, 2 s
 Replay helper passes perlcritic and perltidy with no changes; git diff --check passes. Full gate Rust suite is passing so far.
 Full gate passed Rust tests, doctests, and validation-report comparison; no_std host tests are compiling.
 Gate passed no_std host tests, cargo doc, microcontroller build, and 401 C smoke checks; WebAssembly build is running.
+WebAssembly replay passed all 10863 rows with equal bits; gate advanced to Go and remaining binding checks.
