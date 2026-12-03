@@ -296,3 +296,26 @@ pub fn continuous_extremes<T: Float, const N: usize>(
     }
     Ok(out)
 }
+
+#[cfg(test)]
+mod tests {
+    use super::SpanBeam;
+    use crate::{Beam, SimpleEndMoments, SimplePoint, SimpleUniform};
+
+    #[test]
+    fn span_reactions_add_all_three_load_parts() {
+        // Given a span with all three load parts, when reactions are requested,
+        // then force and moment equilibrium give these exact dyadic values.
+        let beam = SpanBeam {
+            length: 8.0_f64,
+            uniform: SimpleUniform::new(8.0, 2.0).unwrap(),
+            point: SimplePoint::new(8.0, 2.0, 8.0).unwrap(),
+            moments: SimpleEndMoments::new(8.0, -4.0, 12.0).unwrap(),
+        };
+        let r = beam.reactions().unwrap();
+        assert_eq!(r.force_a.to_bits(), 16.0_f64.to_bits());
+        assert_eq!(r.force_b.to_bits(), 8.0_f64.to_bits());
+        assert_eq!(r.moment_a.to_bits(), 4.0_f64.to_bits());
+        assert_eq!(r.moment_b.to_bits(), 12.0_f64.to_bits());
+    }
+}
