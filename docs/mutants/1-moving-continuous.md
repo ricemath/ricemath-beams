@@ -7,8 +7,7 @@ The reaction tests exercise the private span adapter directly because the extrem
 search currently uses its responses without requesting its reactions. Exact force
 balance supplies the expected reactions. The support moments are zero by the
 component APIs; the negative end-moment gradient test also checks their zero bits.
-The four-span test uses the exact rational solution of the three interior support
-equations. Moving tests use a single loaded axle, possibly with unloaded axles,
+Moving tests use a single loaded axle, possibly with unloaded axles,
 whose unique peak is at midspan, and check all three result fields.
 
 ## Equivalent mutations
@@ -25,3 +24,5 @@ whose unique peak is at midspan, and check all three result fields.
 | `moving.rs:171:26` | `<` to `<=` | When bound equals hi, assigning bound back to hi preserves its nonnegative value and bits. |
 | `moving.rs:190:34` | `<` to `<=` | When front equals lo, clamping front to lo preserves its nonnegative value and bits. |
 | `moving.rs:192:33` | `>` to `>=` | When front equals hi, clamping front to hi preserves its positive value and bits. |
+
+| `continuous.rs:99:23` | `-` to `/` | The extra elimination iteration writes only the unused final diagonal and right-hand-side slots, while back substitution starts from index N-2. |
