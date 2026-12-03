@@ -24,7 +24,7 @@ for my $row ( @{$rows} ) {
     $count{$precision}++;
     my @got = replay_row($row);
     my $at  = "$precision $name $what case $case";
-    if ( $got[0] != $status ) { push @differences, "$at: status $got[0], native $status"; }
+    if    ( $got[0] != $status ) { push @differences, "$at: status $got[0], native $status"; }
     elsif ( $status == 0 && $got[1] ne $results ) {
         push @differences, "$at: results $got[1], native $results";
     }
@@ -32,10 +32,13 @@ for my $row ( @{$rows} ) {
         push @differences, "$at: detail field $got[2], native $field";
     }
 }
-note( 'R lines: ' . scalar @{$rows} . ' (' . join( q{, }, map {"$_ $count{$_}"} sort keys %count ) . ')' );
+note(     'R lines: '
+        . scalar @{$rows} . ' ('
+        . join( q{, }, map {"$_ $count{$_}"} sort keys %count )
+        . ')' );
 note($_) for @differences[ 0 .. ( @differences > 10 ? 9 : $#differences ) ];
 note( 'differences: ' . scalar @differences );
-is( \@differences, [], 'every R line has the same status, bits and detail field' );
+is( \@differences,   [],   'every R line has the same status, bits and detail field' );
 is( scalar @{$rows}, $end, 'the R count equals END' );
 my @missing = grep { !$seen{$_} } Replay::function_names();
 is( \@missing, [], 'every function has an R line' );
