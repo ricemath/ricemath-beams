@@ -60,6 +60,8 @@ fn reported_peak_is_attained_by_the_whole_train() {
             [8.0, 4.0, 2.0, 1.0],
             [1.0, 0.0, 8.0, 0.0],
             [f64::EPSILON, 1.0, f64::EPSILON, 1.0],
+            [1.0, f64::EPSILON, 1.0, f64::EPSILON],
+            [1.0, 1.0, 1.0, 1.0],
         ] {
             let spacings = [spacing, spacing / 2.0, spacing * 2.0];
             let m = moving_max_moment(8.0, &axles, &spacings).unwrap();
@@ -67,6 +69,9 @@ fn reported_peak_is_attained_by_the_whole_train() {
             let at = ricemath_beams::moving_max_moment_at(8.0, m.section, &axles, &spacings)
                 .unwrap();
             assert_eq!(m.value.to_bits(), at.value.to_bits());
+            let mid = ricemath_beams::moving_max_moment_at(8.0, 4.0, &axles, &spacings)
+                .unwrap();
+            assert!(m.value >= mid.value);
         }
     }
 }
