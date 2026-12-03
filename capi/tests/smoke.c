@@ -86,6 +86,8 @@ static int same_text(const char *got, const char *want)
         rm_beams_moving_moment##S moving;                                                            \
         GOOD(rm_beams_influence_reaction_b##S((T)10, (T)2.5, &scalar, NULL), isfinite(scalar));            \
         GOOD(rm_beams_influence_shear##S((T)10, (T)2.5, (T)4, &scalar, NULL), isfinite(scalar));           \
+        GOOD(rm_beams_influence_deflection##S((T)10, (T)2.5, (T)4, (T)2, (T)3, &scalar, NULL), isfinite(scalar)); \
+        GOOD(rm_beams_influence_slope##S((T)10, (T)2.5, (T)4, (T)2, (T)3, &scalar, NULL), isfinite(scalar)); \
         GOOD(rm_beams_influence_moment##S((T)10, (T)2.5, (T)4, &scalar, NULL), isfinite(scalar));          \
         GOOD(rm_beams_moving_max_moment_at##S((T)10, (T)2.5, axles, 3, spacings, 2, &moving, NULL),        \
              FINITE_MOVING(moving));                                                                 \
@@ -98,7 +100,10 @@ static int same_text(const char *got, const char *want)
         const T i = (T)3;                                                                            \
         rm_beams_response##S at;                                                                     \
         const rm_beams_span_load##S spans[2] = {{(T)4, (T)3, (T)0, (T)0}, {(T)4, (T)3, (T)2, (T)1}}; \
-        rm_beams_span_ends##S ends[2];                                                               \
+        rm_beams_span_ends##S ends[2]; \
+        rm_beams_extremes##S##_t extremes[2]; \
+        GOOD(rm_beams_continuous_extremes##S(spans, 2, e, i, extremes, NULL), \
+             FINITE_EXTREMES(extremes[0]) && FINITE_EXTREMES(extremes[1]));                                                               \
         GOOD(rm_beams_continuous_span_ends##S(spans, 2, ends, NULL),                                       \
              FINITE_ENDS(ends[0]) && FINITE_ENDS(ends[1]));                                          \
         GOOD(rm_beams_continuous_at##S(spans, 2, 1, (T)1.5, e, i, &at, NULL), FINITE_RESPONSE(at));        \
