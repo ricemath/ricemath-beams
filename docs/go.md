@@ -230,10 +230,10 @@ CPU model Intel(R) Xeon(R) CPU @ 2.80GHz:
 
 | Benchmark | ns/op |
 |---|---:|
-| ContinuousSpanEndsGo | 3681 |
-| ContinuousSpanEndsCgo | 56546 |
-| InfluenceReactionAGo | 1476 |
-| InfluenceReactionACgo | 42643 |
+| ContinuousSpanEndsGo | 1973 |
+| ContinuousSpanEndsCgo | 28719 |
+| InfluenceReactionAGo | 872 |
+| InfluenceReactionACgo | 6198 |
 
 These single-iteration measurements include cold-call overhead; they are not steady-state estimates.
 The inputs are the first successful fixture row for each function.
