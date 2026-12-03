@@ -12,8 +12,12 @@ our @EXPORT_OK = qw(read_results replay_row to_hex from_hex);
 
 # Bit helpers: every number travels as the 16 hex digits of its f64 bits.
 sub from_hex { my ($text) = @_; return unpack 'd<', pack 'Q<', hex $text; }
-sub to_hex   { my ($value) = @_; return sprintf '%016x', unpack 'Q<', pack 'd<', $value; }
-sub _list    { my ($text) = @_; return $text eq q{-} ? () : map { from_hex($_) } split /,/xms, $text; }
+sub to_hex { my ($value) = @_; return sprintf '%016x', unpack 'Q<', pack 'd<', $value; }
+
+sub _list {
+    my ($text) = @_;
+    return $text eq q{-} ? () : map { from_hex($_) } split /,/xms, $text;
+}
 
 # Read the file: returns the R rows (array refs of fields) and the END count (undef if absent).
 sub read_results {
@@ -73,7 +77,7 @@ sub _public {
         @call = ( @a[ 0 .. $head - 1 ], [ splice @rest, 0, $n ], [ splice @rest, 0, $ns ] );
     }
     elsif ( $info->{sub} =~ /\Acontinuous/xms ) {
-        my $n = _whole( $a[0] );
+        my $n    = _whole( $a[0] );
         my @rest = @a[ 1 .. $#a ];
         my @spans;
         for ( 1 .. $n ) {
@@ -81,7 +85,8 @@ sub _public {
             @span{qw(length w p a)} = splice @rest, 0, 4;
             push @spans, \%span;
         }
-        @call = ( \@spans, $info->{sub} eq 'continuous_at' ? ( _whole( shift @rest ), @rest ) : () );
+        @call
+            = ( \@spans, $info->{sub} eq 'continuous_at' ? ( _whole( shift @rest ), @rest ) : () );
     }
     else { @call = @a; }
     my $got = eval { $code->(@call) };
@@ -90,7 +95,7 @@ sub _public {
         return ( $error->status, [], $error->field );
     }
     my @out = ($got);
-    if ( $info->{sub} =~ /\Amoving/xms ) { @out = @{$got}{qw(value section front)}; }
+    if ( $info->{sub} =~ /\Amoving/xms )   { @out = @{$got}{qw(value section front)}; }
     if ( $info->{sub} eq 'continuous_at' ) { @out = @{$got}{qw(shear moment slope deflection)}; }
     if ( $info->{sub} eq 'continuous_span_ends' ) {
         @out = map { @{$_}{qw(moment_left moment_right shear_left shear_right)} } @{$got};
@@ -114,12 +119,14 @@ sub _direct {
         for ( 1 .. $n ) {
             my $kind = _whole( shift @a );
             my @v    = splice @a, 0, 4;
-            $loads .= $precision eq 'f32' ? pack( 'L<f<4', $kind, @v ) : pack( 'L<x4d<4', $kind, @v );
+            $loads
+                .= $precision eq 'f32' ? pack( 'L<f<4', $kind, @v ) : pack( 'L<x4d<4', $kind, @v );
         }
         push @keep, $loads;
         my ($pointer) = scalar_to_buffer( $keep[-1] );
-        $beam = $precision eq 'f32'
-            ? pack( 'f<L<Q<Q<', $length, $supports, $pointer, $n )
+        $beam
+            = $precision eq 'f32'
+            ? pack( 'f<L<Q<Q<',   $length, $supports, $pointer, $n )
             : pack( 'd<L<x4Q<Q<', $length, $supports, $pointer, $n );
         $prefix = 'rm_beams_loaded_';
     }
@@ -127,28 +134,31 @@ sub _direct {
         my $count = $kind_args[ $beam{$name} ];
         my @v     = splice @a, 0, $count;
         push @v, 0 while @v < 4;
-        $beam = $precision eq 'f32' ? pack( 'L<f<4', $beam{$name}, @v ) : pack( 'L<x4d<4', $beam{$name}, @v );
+        $beam
+            = $precision eq 'f32'
+            ? pack( 'L<f<4',   $beam{$name}, @v )
+            : pack( 'L<x4d<4', $beam{$name}, @v );
         $prefix = 'rm_beams_';
     }
     push @keep, $beam;
     my ($beam_pointer) = scalar_to_buffer( $keep[-1] );
-    my $detail = Math::RiceMath::Beams::FFI::Detail->new;
-    my $words  = $what eq 'at' ? 3 : $what eq 'extremes' ? 2 : 0;
-    my @extra  = splice @a, 0, $words;
-    my $verb   = $what eq 'new' ? 'reactions' : $what;
-    my $out    = "\0" x 32;
-    my ($out_pointer) = scalar_to_buffer($out);
-    my $function = $ffi->function( "$prefix$verb$suffix",
+    my $detail         = Math::RiceMath::Beams::FFI::Detail->new;
+    my $words          = $what eq 'at' ? 3 : $what eq 'extremes' ? 2 : 0;
+    my @extra          = splice @a, 0, $words;
+    my $verb           = $what eq 'new' ? 'reactions' : $what;
+    my $out            = "\0" x 32;
+    my ($out_pointer)  = scalar_to_buffer($out);
+    my $function       = $ffi->function( "$prefix$verb$suffix",
         [ 'opaque', ( ($t) x $words ), 'opaque', 'Detail' ], 'sint32' );
     my $status = $function->call( $beam_pointer, @extra, $out_pointer, $detail );
     return ( $status, [], ( $detail->field =~ s/\0.*\z//xmsr ) ) if $status;
-    return ( 0, [], q{-} ) if $what eq 'new';
-    return ( 0, [ unpack "$f\[4]", $out ], q{-} );
+    return ( 0,       [], q{-} )                                 if $what eq 'new';
+    return ( 0,       [ unpack "$f\[4]", $out ], q{-} );
 }
 
 # Replay one R row; returns (status, results text, field name).
 sub replay_row {
-    my ($row)  = @_;
+    my ($row) = @_;
     my ( undef, $precision, $name, $what, undef, $args ) = @{$row};
     my @a = _list($args);
     my ( $status, $out, $field );

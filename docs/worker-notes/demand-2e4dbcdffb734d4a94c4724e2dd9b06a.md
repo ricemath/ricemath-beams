@@ -2,3 +2,4 @@ Review continuation: fix the retained Perl replay lint failure without changing 
 Inspect the replay helper and gate configuration; preserve existing acceptance checks.
 Run focused Perl lint and replay tests, then the declared tools/gate.sh command.
 Reproduced RequireBriefOpen; close input before parsing. Also fixed simple_point lookup: kind zero must use exists.
+C library built. Applied perltidy to the replay helper; running generated fixture replay before the full gate.
