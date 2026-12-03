@@ -4,3 +4,4 @@ Use the authorized narrow C-export and gate corrections only where required.
 Validate focused Perl tests and the project gate; leave all work on disk for the launcher.
 C ABI inspection found three missing exports; use the authorized additions and native Rust replay for bit comparisons.
 Initial Perl test failed on the base export list as required; implementation now adds the table, ABI records and typed errors.
+Expanded tests exercise typed errors; corrected fixed-width C strings by trimming their zero terminators. Native oracle generation uses the configured cargo target directory.

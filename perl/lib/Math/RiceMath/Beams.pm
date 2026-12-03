@@ -63,18 +63,18 @@ sub _call {
     my $detail = Math::RiceMath::Beams::FFI::Detail->new;
     my $array = $name eq 'continuous_span_ends' || $name eq 'continuous_extremes';
     my $size = $result eq 'Scalar' ? $ffi->sizeof($precision) : $ffi->sizeof("${result}_$precision");
-    my $buffer = "\0" x ($size * ($array ? ($count || 1) : 1));
+    my $buffer = "\0" x ($size * ($array ? $count + 1 : 1));
     my ($pointer) = scalar_to_buffer($buffer);
     my $function = $ffi->function($cname . ($precision eq 'float' ? '_f32' : q{}), [@types, 'opaque', 'Detail'], 'sint32');
     my $status = $function->call(@args, $pointer, $detail);
-    croak Math::RiceMath::Beams::Error->from_detail($detail) if $status;
+    croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
     return unpack(_format($precision), $buffer) if $result eq 'Scalar';
     my $fields = Math::RiceMath::Beams::FFI->fields($result);
     my @out;
     for my $index (0 .. ($array ? $count : 1) - 1) {
         my @numbers = unpack(_format($precision) . '*' , substr $buffer, $index * $size, $size);
         my %response;
-        @record{@{$fields}} = @numbers;
+        @response{@{$fields}} = @numbers;
         push @out, \%response;
     }
     return $array ? \@out : $out[0];
