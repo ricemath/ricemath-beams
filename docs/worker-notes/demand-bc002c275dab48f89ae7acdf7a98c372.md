@@ -1,0 +1,3 @@
+- Plan: write python/tests/test_threads.py, python/tests/test_example.py, python/examples/example.py, docs/python.md; add lines to README.md, CHANGELOG.md, PLAN.md.
+- The package has no public beam-type or loaded-beam calls, so the example reaches them through ricemath_beams._native (no ctypes import).
+- Then ruff, pytest step, tools/gate.sh.
