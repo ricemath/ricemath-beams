@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given the native replay lines, when the package runs each call, then bits and errors match."""
 
@@ -6,6 +5,7 @@ import ctypes as c
 import os
 import struct
 from pathlib import Path
+from typing import Any
 
 import pytest
 import ricemath_beams as beams
@@ -86,8 +86,7 @@ def call(row: list[str]) -> object:
     a = from_hex(args)
     kind, param = TABLE[function]
     suffix = "_f32" if precision == "f32" else ""
-    if kind in ("influence", "moving", "span_ends", "span_at"):
-        target = getattr(beams, function + suffix)
+    target: Any = getattr(beams, function + suffix, None)
     if kind == "influence":
         return target(*a)
     if kind == "moving":
@@ -109,7 +108,7 @@ def call(row: list[str]) -> object:
         padded = [*a[:count], 0.0, 0.0, 0.0, 0.0][:4]
         beam, rest, prefix = types["Beam"](param, (scalar * 4)(*padded)), a[count:], ""
     else:
-        a = list(a)
+        a = a.copy()
         code = int(a.pop(0)) if param else 0
         count = int(a[1])
         raw = (types["Load"] * count)()
