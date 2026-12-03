@@ -33,6 +33,7 @@ ok( close $program, 'example exits successfully' );
 my @expected = split /\n/xms, $expected // q{};
 chomp @actual;
 is( scalar @actual, scalar @expected, 'example output line count' );
+
 for my $index ( 0 .. $#expected ) {
     is( $actual[$index], $expected[$index], 'example output line ' . ( $index + 1 ) );
 }
