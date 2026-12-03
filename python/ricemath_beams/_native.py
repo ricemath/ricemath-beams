@@ -93,7 +93,7 @@ PROTOTYPES.update(
             ("error_kind_name", c.c_int32),
             ("kind_name", c.c_uint32),
         )
-    }
+    },
 )
 PROTOTYPES.update({"error_kind": (c.c_int32, [c.c_int32]), "version": (c.c_char_p, [])})
 
