@@ -18,7 +18,7 @@ my %fields = (
     Ends => [qw(moment_left moment_right shear_left shear_right)],
     Beam => ['kind', 'args'],
 );
-sub fields { return $fields{$_[1]}; }
+sub fields { my ($class, $name) = @_; return $fields{$name}; }
 sub instance {
     return $ffi if $ffi;
     my $root = dirname(dirname(dirname(dirname(dirname(dirname(__FILE__))))));
@@ -29,12 +29,12 @@ sub instance {
     }
     my $new = FFI::Platypus->new(api => 2, lib => $path);
     for my $precision (qw(double float)) {
-        for my $record (sort keys %fields) {
-            my $class = __PACKAGE__ . "::${record}_${precision}";
-            my @layout = map { ($precision, $_) } @{$fields{$record}};
-            @layout = ('uint32', 'kind', "$precision\[4]", 'args') if $record eq 'Beam';
+        for my $shape (sort keys %fields) {
+            my $class = __PACKAGE__ . "::${shape}_${precision}";
+            my @layout = map { ($precision, $_) } @{$fields{$shape}};
+            @layout = ('uint32', 'kind', "$precision\[4]", 'args') if $shape eq 'Beam';
             _record($class, @layout);
-            $new->type("record($class)*" => "${record}_${precision}");
+            $new->type("record($class)*" => "${shape}_${precision}");
         }
     }
     _record(__PACKAGE__ . '::Detail', 'sint32', 'code', 'uint32', 'set',
