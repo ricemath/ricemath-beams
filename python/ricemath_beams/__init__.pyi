@@ -5,7 +5,7 @@ from enum import IntEnum
 from typing import TypeAlias
 
 __version__: str
-__all__: list[str] = ...
+__all__: list[str] = []
 
 class LibraryNotFoundError(OSError): ...
 
