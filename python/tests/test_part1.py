@@ -1,3 +1,5 @@
+#!/usr/bin/env python3
+# Copyright (c) 2026 Kevin J. Rice
 """Given native Rust results, when Python calls C, then all bits and errors survive."""
 
 import ast
@@ -8,10 +10,12 @@ import struct
 import subprocess
 import sys
 from pathlib import Path
+from unittest import TestCase
 
 import pytest
 import ricemath_beams as beams
 
+CHECK = TestCase()
 ROOT = Path(__file__).resolve().parents[2]
 
 
@@ -56,7 +60,9 @@ def test_core_bits(name: str, args: list, result: str, precision: str, number: s
     ]
     expected = [struct.unpack(">d", bytes.fromhex(v))[0] for v in result.split(",")]
     fmt = "<f" if precision == "f32" else "<d"
-    assert [struct.pack(fmt, v) for v in values] == [struct.pack(fmt, v) for v in expected], number
+    CHECK.assertEqual(
+        [struct.pack(fmt, v) for v in values], [struct.pack(fmt, v) for v in expected], number
+    )
 
 
 def test_package_contract() -> None:
@@ -67,13 +73,13 @@ def test_package_contract() -> None:
         if isinstance(n, (ast.ClassDef, ast.FunctionDef))
     }
     for name in beams.__all__:
-        assert name in nodes
+        CHECK.assertIn(name, nodes)
         value = getattr(beams, name)
         if inspect.isfunction(value):
-            assert list(inspect.signature(value).parameters) == [
-                a.arg for a in nodes[name].args.args
-            ]
-    assert f'version = "{beams.__version__}"' in (ROOT / "Cargo.toml").read_text()
+            CHECK.assertEqual(
+                list(inspect.signature(value).parameters), [a.arg for a in nodes[name].args.args]
+            )
+    CHECK.assertIn(f'version = "{beams.__version__}"', (ROOT / "Cargo.toml").read_text())
 
 
 def test_missing_library(tmp_path: Path) -> None:
@@ -86,7 +92,7 @@ def test_missing_library(tmp_path: Path) -> None:
         text=True,
         check=False,
     )
-    assert process.returncode != 0
-    assert "LibraryNotFoundError" in process.stderr
-    assert str(missing) in process.stderr
-    assert "target/release" in process.stderr
+    CHECK.assertNotEqual(process.returncode, 0)
+    CHECK.assertIn("LibraryNotFoundError", process.stderr)
+    CHECK.assertIn(str(missing), process.stderr)
+    CHECK.assertIn("target/release", process.stderr)

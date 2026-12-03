@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Exceptions retain the caller-owned C error detail."""
 
 from ._native import LIB, Detail
@@ -11,7 +12,7 @@ class BeamsError(Exception):
         self.status, self.kind = status, status & 255
         self.kind_name = LIB.rm_beams_error_kind_name(status).decode()
         self.name, self.reason = detail.field.decode(), detail.reason.decode()
-        self.position = (status >> 8) - 1 if status >= 256 else None
+        self.position = (status >> 8) - 1 if status >> 8 else None
         for bit, name in enumerate(("expected", "found", "index", "expected_value", "found_value")):
             if detail.set & (1 << bit):
                 setattr(self, name, getattr(detail, name))
