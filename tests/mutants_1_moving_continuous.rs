@@ -49,3 +49,24 @@ fn equal_separated_peaks_keep_the_first_front_in_both_precisions() {
         assert_eq!(m.front.to_bits(), 4.0_f32.to_bits());
     }
 }
+
+#[test]
+fn reported_peak_is_attained_by_the_whole_train() {
+    // Given mixed axle weights and boundary spacings, when a peak is returned,
+    // then evaluating the whole train at that section attains the same peak.
+    for spacing in [0.25_f64, 2.0, 4.0, 8.0, 16.0] {
+        for axles in [
+            [1.0, 2.0, 4.0, 8.0],
+            [8.0, 4.0, 2.0, 1.0],
+            [1.0, 0.0, 8.0, 0.0],
+            [f64::EPSILON, 1.0, f64::EPSILON, 1.0],
+        ] {
+            let spacings = [spacing, spacing / 2.0, spacing * 2.0];
+            let m = moving_max_moment(8.0, &axles, &spacings).unwrap();
+            assert!((0.0..=8.0).contains(&m.section));
+            let at = ricemath_beams::moving_max_moment_at(8.0, m.section, &axles, &spacings)
+                .unwrap();
+            assert_eq!(m.value.to_bits(), at.value.to_bits());
+        }
+    }
+}
