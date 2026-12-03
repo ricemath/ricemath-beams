@@ -12,3 +12,4 @@ Gate passed no_std host tests, cargo doc, microcontroller build, and 401 C smoke
 WebAssembly replay passed all 10863 rows with equal bits; gate advanced to Go and remaining binding checks.
 Gate stopped at Go staticcheck: default cache is read-only. Rerun unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under writable /tmp.
 Writable caches resolved Go lint failure (0 issues). Applied required perltidy formatting to 10-replay.t; no assertion changes.
+Gate passed Go race tests and benchmarks; Go cross builds are running. No changes outside replay files and required worker notes.
