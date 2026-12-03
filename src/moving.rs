@@ -216,3 +216,41 @@ pub fn moving_max_moment<T: Float>(
         front: T::ZERO,
     }))
 }
+
+#[cfg(test)]
+mod tests {
+    use super::keep_best;
+    use crate::MovingMoment;
+
+    #[test]
+    fn ties_keep_the_earlier_front_and_identical_front_keeps_the_section() {
+        // Given an incumbent, when a candidate arrives, then only a larger value
+        // or an equal value at a strictly earlier front replaces it.
+        for (value, front, replace) in [
+            (4.0, 3.0, false),
+            (4.0, 1.0, false),
+            (5.0, 3.0, false),
+            (5.0, 2.0, false),
+            (5.0, 1.0, true),
+            (6.0, 3.0, true),
+        ] {
+            let incumbent = MovingMoment {
+                value: 5.0_f64,
+                section: 7.0,
+                front: 2.0,
+            };
+            let candidate = MovingMoment {
+                value,
+                section: 9.0,
+                front,
+            };
+            let mut best = Some(incumbent);
+            keep_best(&mut best, candidate);
+            let expected = if replace { candidate } else { incumbent };
+            let actual = best.unwrap();
+            assert_eq!(actual.value.to_bits(), expected.value.to_bits());
+            assert_eq!(actual.front.to_bits(), expected.front.to_bits());
+            assert_eq!(actual.section.to_bits(), expected.section.to_bits());
+        }
+    }
+}
