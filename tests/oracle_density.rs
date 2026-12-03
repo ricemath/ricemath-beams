@@ -1,9 +1,6 @@
 //! Fast sampling checks without the optional oracle dependencies.
 
-#[test]
-fn density_grids_preserve_points_and_add_interior_samples() {
-    // Given the generator, when its sampling helpers run, then grids retain the seed points.
-    let script = r"
+const SAMPLING_CHECKS: &str = r"
 import argparse
 import ast
 import contextlib
@@ -18,7 +15,11 @@ tree = ast.parse(Path('tools/oracle/gen_fixtures.py').read_text())
 names = {'dense_grid', 'dense_configs', 'engine_rows'}
 nodes = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in names]
 assert len(nodes) == len(names), 'density helper missing'
-exec(compile(ast.Module(body=nodes, type_ignores=[]), '<sampling>', 'exec'))
+# Preserve the generator's annotation semantics without importing its optional dependencies.
+future = [n for n in tree.body if isinstance(n, ast.ImportFrom) and n.module == '__future__']
+exec(compile(ast.Module(body=future + nodes, type_ignores=[]), '<sampling>', 'exec'))
+# Given deferred generator annotations, extracting helpers must preserve their string form.
+assert dense_configs.__annotations__['discrete'] == 'Iterable[int]'
 seed = [0.0, 0.1, 0.5, 1.0]
 assert dense_grid(seed, 1) == seed
 for k in (2, 3, 10):
@@ -72,8 +73,12 @@ sys.argv += ['--density', '10', '--out', 'target/dense']
 exec(cli)
 assert args.out == 'target/dense'
 ";
+
+#[test]
+fn density_grids_preserve_points_and_add_interior_samples() {
+    // Given the generator, when its sampling helpers run, then grids retain the seed points.
     let output = std::process::Command::new("python3")
-        .args(["-I", "-c", script])
+        .args(["-I", "-c", SAMPLING_CHECKS])
         .current_dir(env!("CARGO_MANIFEST_DIR"))
         .output()
         .expect("python3 runs sampling checks");
