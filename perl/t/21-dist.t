@@ -24,6 +24,7 @@ if ( !grep { -f $_ && -x $_ } @paths ) {
 # Given a temporary copy, when packaging runs, then the source tree gains no build files.
 my $source = File::Spec->rel2abs("$Bin/..");
 my $temp   = tempdir( CLEANUP => 1, TMPDIR => 1 );
+my @before;
 find(
     {   no_chdir => 1,
         wanted   => sub {
@@ -31,6 +32,7 @@ find(
             my $target   = File::Spec->catfile( $temp, $relative );
             if    ( -d $File::Find::name ) { make_path($target); }
             elsif ( -f $File::Find::name ) {
+                push @before, $relative;
                 copy( $File::Find::name, $target ) or croak "Cannot copy $relative: $OS_ERROR";
             }
         },
@@ -46,4 +48,15 @@ is( system( $make, 'distcheck' ),              0,  'make distcheck succeeds' );
 is( system( $make, 'dist' ),                   0,  'make dist succeeds' );
 ok( -s 'Math-RiceMath-Beams-0.1.0.tar.gz', 'distribution tarball exists and is nonempty' );
 chdir $original or croak "Cannot restore working directory: $OS_ERROR";
+my @after;
+find(
+    {   no_chdir => 1,
+        wanted   => sub {
+            push @after, File::Spec->abs2rel( $File::Find::name, $source )
+                if -f $File::Find::name;
+        },
+    },
+    $source
+);
+is( [ sort @after ], [ sort @before ], 'packaging leaves no files in the source tree' );
 done_testing;
