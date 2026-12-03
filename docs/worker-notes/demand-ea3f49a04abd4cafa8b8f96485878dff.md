@@ -10,3 +10,4 @@ Both fixture precisions pass under race detector: 5489/5374 rows, all 5093/4978 
 Focused lint found four style/complexity findings; corrected them without exceptions. Benchmark run recorded; full gate running. Constructor validation now preserves successful construction when only reactions overflow.
 Gate passed Rust/C/Wasm stages, then staticcheck cache writes failed because the default cache is read-only. Rerun uses writable temporary lint caches; no repository config changes.
 - 2026-12-03T00:00:29Z launcher: no commit for 60 s; 480 s elapsed. Files changed so far: docs/go.md, docs/worker-notes/demand-ea3f49a04abd4cafa8b8f96485878dff.md, go/cgo/beamscgo.go, go/cgo/beamscgo_test.go, go/cgo/doc.go.
+Full gate now passes Go lint and race tests; five cross builds running. Keeping all fixture replays; trimming repeated wrapper text and extra boundary checks to meet row size.

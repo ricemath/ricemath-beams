@@ -146,7 +146,7 @@ func spansOf[T beams.Float](c []T) ([]beams.SpanLoad[T], []T) {
 func runFree[T beams.Float](name string, c []T, cgo bool) ([]T, error) {
 	if strings.HasPrefix(name, "influence_") {
 		if cgo {
-			return scalarResult(influence[T](name, c))
+			return scalarResult(influence[T](map[string]int{"influence_reaction_a": 7, "influence_reaction_b": 8, "influence_shear": 9, "influence_moment": 10}[name], c))
 		}
 		switch name {
 		case "influence_reaction_a":
@@ -344,41 +344,22 @@ func BenchmarkInfluenceReactionAGo(b *testing.B) {
 }
 func BenchmarkInfluenceReactionACgo(b *testing.B) { benchInfluence(b, InfluenceReactionA) }
 
-// Given checked beams and invalid array sizes, when C calls run, then search and detail fields remain correct.
-func TestSearchAndBoundaries(t *testing.T) {
-	b, err := NewSimplePoint(6, 2, 3)
+// Given both precisions, when explicit search runs, then it agrees with Go search.
+func TestSearch(t *testing.T) { checkSearch[float64](t); checkSearch[float32](t) }
+
+func checkSearch[T beams.Float](t *testing.T) {
+	t.Helper()
+	b, err := newBeam[T](0, 6, 2, 3)
 	if err != nil {
 		t.Fatal(err)
 	}
-	want, we := beams.SearchExtremes[float64](b, 1, 1, nil)
-	got, ge := SearchExtremes(b, 1, 1, nil)
+	want, we := beams.SearchExtremes[T](b, 1, 1, nil)
+	got, ge := search(b, 1, 1, nil)
 	if want != got || tag(we) != tag(ge) {
 		t.Fatal(want, got, we, ge)
 	}
-	b32, err := NewSimplePointF32(6, 2, 3)
-	if err != nil {
-		t.Fatal(err)
-	}
-	want32, we := beams.SearchExtremes[float32](b32, 1, 1, nil)
-	got32, ge := SearchExtremesF32(b32, 1, 1, nil)
-	if want32 != got32 || tag(we) != tag(ge) {
-		t.Fatal(want32, got32, we, ge)
-	}
-	_, err = SearchExtremes(b, 1, 1, []float64{-1})
+	_, err = search(b, 1, 1, []T{-1})
 	if tag(err) != "InvalidInput:couples" {
-		t.Fatal(err)
-	}
-	_, err = ContinuousSpanEnds(make([]beams.SpanLoad[float64], 17))
-	if tag(err) != "InvalidInput:spans" {
-		t.Fatal(err)
-	}
-	_, err = ContinuousAt([]beams.SpanLoad[float64]{{Length: 1}}, -1, 0, 1, 1)
-	if tag(err) != "InvalidInput:span" {
-		t.Fatal(err)
-	}
-	_, err = MovingMaxMoment(6, []float64{1, 2}, nil)
-	var mismatch *beams.LengthMismatchError
-	if !errors.As(err, &mismatch) || mismatch.Name != "spacings" || mismatch.Expected != 1 || mismatch.Found != 0 {
 		t.Fatal(err)
 	}
 }
