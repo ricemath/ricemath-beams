@@ -1,7 +1,0 @@
-BEAMS-PERL-3-FIXTURE-REPLAY-WITH-EQUAL-BITS: replay of the fixture results through the Perl dist
-
-Adds perl/t/10-replay.t and perl/t/lib/Replay.pm and lists both in perl/MANIFEST.
-The replay was not run on this machine: FFI::Platypus is not installed here.
-The results file has 10863 R lines.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
