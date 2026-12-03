@@ -31,5 +31,6 @@ over `[0,1]` with `EI=25` gives slope `-3/50`. For the simple span, integrating
 Validation uses cargo-mutants 27.1.0 with two jobs to respect the repository CPU limit.
 The unrestricted six-file command finds 1,749 candidates; its initial sweep was interrupted
 to prioritize the 15 assigned mutations within the session budget. A location-and-operator
-filter selects exactly those 15 for the targeted verification. Full-sweep verification
+filter selected exactly those 15: 12 caught, three MISSED (the equivalent entries above),
+and no timeouts. All nine new tests pass in 0.00 seconds in their test binaries. Full-sweep verification
 remains outstanding; this report does not claim coverage of additional surviving mutants.
