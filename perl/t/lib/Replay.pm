@@ -11,7 +11,7 @@ use Math::RiceMath::Beams::FFI;
 our @EXPORT_OK = qw(read_results replay_row to_hex from_hex);
 
 # Bit helpers: every number travels as the 16 hex digits of its f64 bits.
-sub from_hex { my ($text) = @_; return unpack 'd<', pack 'Q<', hex $text; }
+sub from_hex { my ($text) = @_; return unpack 'd>', pack 'H16', $text; }
 sub to_hex { my ($value) = @_; return sprintf '%016x', unpack 'Q<', pack 'd<', $value; }
 
 sub _list {
@@ -92,7 +92,7 @@ sub _public {
     my $got = eval { $code->(@call) };
     if ( my $error = $@ ) {
         croak $error if !blessed $error || !$error->can('status');
-        return ( $error->status, [], $error->field );
+        return ( $error->kind, [], $error->field );
     }
     my @out = ($got);
     if ( $info->{sub} =~ /\Amoving/xms )   { @out = @{$got}{qw(value section front)}; }
@@ -151,9 +151,9 @@ sub _direct {
     my $function       = $ffi->function( "$prefix$verb$suffix",
         [ 'opaque', ( ($t) x $words ), 'opaque', 'Detail' ], 'sint32' );
     my $status = $function->call( $beam_pointer, @extra, $out_pointer, $detail );
-    return ( $status, [], ( $detail->field =~ s/\0.*\z//xmsr ) ) if $status;
-    return ( 0,       [], q{-} )                                 if $what eq 'new';
-    return ( 0,       [ unpack "$f\[4]", $out ], q{-} );
+    return ( $status & 255, [], ( $detail->field =~ s/\0.*\z//xmsr ) ) if $status;
+    return ( 0,             [], q{-} )                                 if $what eq 'new';
+    return ( 0,             [ unpack "$f\[4]", $out ], q{-} );
 }
 
 # Replay one R row; returns (status, results text, field name).
