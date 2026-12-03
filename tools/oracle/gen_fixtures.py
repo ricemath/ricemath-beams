@@ -23,11 +23,8 @@ import math
 import os
 import sys
 import warnings
-from typing import TYPE_CHECKING
-
-if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
@@ -37,6 +34,9 @@ import mpmath
 import numpy as np
 import sympy
 from mpmath import mpf
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable
 
 GENERATOR_VERSION = "1.0"
 DPS = 80
@@ -175,7 +175,7 @@ def dense_configs(
 
 
 def cond_scale(
-    f: Callable, vals: fm.Values, want_d: int | None = None
+    f: Callable[[fm.Values], fm.Values], vals: fm.Values, want_d: int | None = None
 ) -> tuple[fm.Values, list[fm.Scalar], list[fm.Scalar] | None]:
     """f(list of mpf) -> tuple of mpf. Returns (o, scale, d o / d vals[want_d])."""
     o = f(vals)
@@ -203,7 +203,7 @@ def cond_scale(
 
 
 class Rows:
-    """Collect the rows of one file, then sets k per (function, what)."""
+    """Collect the rows of one file, then set k per (function, what)."""
 
     def __init__(self, kind: str) -> None:
         """Initialize counters for one fixture scalar type."""
@@ -309,7 +309,7 @@ class Rows:
         return out, ks
 
 
-def np_eval(f: Callable, vals: fm.Values, kind: str) -> fm.Values:
+def np_eval(f: Callable[[fm.Values], fm.Values], vals: fm.Values, kind: str) -> fm.Values:
     """Evaluate a checked form with numpy warnings suppressed."""
     t = NPT[kind]
     with np.errstate(all="ignore"), warnings.catch_warnings():
@@ -475,8 +475,8 @@ def extreme_row(
     case: fm.Case,
     sol: exact.Solution,
     inputs: tuple[fm.Values, fm.Scalar, fm.Scalar],
-    at_mp: Callable,
-    term_scale: Callable | None,
+    at_mp: Callable[[fm.Values], fm.Values],
+    term_scale: Callable[[fm.Values], tuple[fm.Values, fm.Values]] | None,
 ) -> tuple[list[fm.Scalar], list[fm.Scalar]] | None:
     """Find the largest moment and deflection from exact route S pieces, with scales."""
     ctor, e, i = inputs
@@ -723,7 +723,7 @@ def function_rows(kind: str, rows: Rows, density: int = 1) -> None:
             margs = [mpf(v) for v in args]
 
             def f(
-                v: fm.Scalar,
+                v: fm.Values,
                 margs: fm.Values = margs,
                 mask: list[bool] = mask,
                 spec: fm.Function = spec,
@@ -790,7 +790,7 @@ def main(args: argparse.Namespace) -> None:
             raise SystemExit(message)
         name = "beams.tsv" if kind == "f64" else "beams_f32.tsv"
         path = Path(args.out) / name
-        with Path(path).open("w", encoding="utf-8", newline="\n") as fh:
+        with path.open("w", encoding="utf-8", newline="\n") as fh:
             fh.write(f"# generator: tools/oracle/gen_fixtures.py {GENERATOR_VERSION}; {versions}\n")
             fh.write(f"# density: {args.density}\n" * (args.density > 1))
             fh.write(
