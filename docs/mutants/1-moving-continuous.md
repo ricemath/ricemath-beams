@@ -28,7 +28,7 @@ The targeted 39-mutant run caught all eight force-sum changes in
 The overflow regression catches `moving.rs:175:19` (`>` to `>=`): skipping
 collapsed infinite bounds changes `NoValue` into success. No production code changed.
 
-Large finite-offset success tests also distinguish the `>` to `==` changes at
+Large finite-offset success and attainable-moment lower-bound tests also distinguish the `>` to `==` changes at
 `moving.rs:175:19` and `moving.rs:192:33`, without freezing incorrect numerical
 values: exact single-force statics requires a finite peak and front, so success
 is the expected status even though the production magnitude has the defect below.
