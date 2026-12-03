@@ -845,191 +845,125 @@ def _pin2(L: Scalar) -> list[tuple[Scalar, str]]:
 
 _P = [1.0, 10.0, -2.5, 1000.0]
 _point_cfg = _cfg(
-    [
-        (L, f * L, _P[(j + k) % 4])
-        for j, L in enumerate(SPANS)
-        for k, f in enumerate((0.5, 0.25, 0.7))
-    ]
-    + [
-        (3.7, 3.7e-9, 10.0),
-        (12.0, 1.2e-11, 1.0),
-        (12.0, 12.0 * (1 - 2.0**-30), 1.0),
-        (250.0, 0.0, 5.0),
-        (250.0, 250.0, 5.0),
-        (1.0, 0.5000001, 1.0),
-        (3.7, 1.0, 0.0),
-        (1e6, 3.3e5, 1e3),
-        (1e-3, 4e-4, 1.0),
-    ],
-    [((1e10, 4e9, 1.0), BIG[0]), ((1e-10, 6e-11, 1.0), BIG[1])],
-)
+    [(L, f * L, _P[(j + k) % 4]) for j, L in enumerate(SPANS) for k, f in enumerate((0.5, 0.25,
+        0.7))]
+    + [(3.7, 3.7e-9, 10.0), (12.0, 1.2e-11, 1.0), (12.0, 12.0 * (1 - 2.0**-30), 1.0), (250.0,
+        0.0, 5.0),
+       (250.0, 250.0, 5.0), (1.0, 0.5000001, 1.0), (3.7, 1.0, 0.0), (1e6, 3.3e5, 1e3), (1e-3,
+           4e-4, 1.0)],
+    [((1e10, 4e9, 1.0), BIG[0]), ((1e-10, 6e-11, 1.0), BIG[1])])
 _W = [1.0, 12.5, -3.0]
 _uniform_cfg = _cfg(
-    [(L, _W[(j + k) % 3]) for j, L in enumerate(SPANS) for k in range(2)]
-    + [(1e6, 2.0), (1e-3, 1.0)],
-    [((1e10, 1e-9), BIG[0]), ((1e-10, 1e9), BIG[1])],
-)
+    [(L, _W[(j + k) % 3]) for j, L in enumerate(SPANS) for k in range(2)] + [(1e6, 2.0), (1e-3,
+        1.0)],
+    [((1e10, 1e-9), BIG[0]), ((1e-10, 1e9), BIG[1])])
 _partial_cfg = _cfg(
-    [
-        (L, f1 * L, f2 * L, _W[(j + k) % 3])
-        for j, L in enumerate(SPANS)
-        for k, (f1, f2) in enumerate(((0.0, 1.0), (0.2, 0.5), (0.5, 1.0), (0.0, 0.3)))
-    ]
-    + [
-        (12.0, 6.0, 6.000001, 1e6),
-        (3.7, 1e-9, 3.7e-9, 10.0),
-        (250.0, 249.0, 250.0, 2.0),
-        (1e6, 2e5, 9e5, 1.0),
-    ],
-    [((1e10, 2e9, 7e9, 1e-9), BIG[0]), ((1e-10, 2e-11, 7e-11, 1e9), BIG[1])],
-)
+    [(L, f1 * L, f2 * L, _W[(j + k) % 3]) for j, L in enumerate(SPANS)
+     for k, (f1, f2) in enumerate(((0.0, 1.0), (0.2, 0.5), (0.5, 1.0), (0.0, 0.3)))]
+    + [(12.0, 6.0, 6.000001, 1e6), (3.7, 1e-9, 3.7e-9, 10.0), (250.0, 249.0, 250.0, 2.0), (1e6,
+        2e5, 9e5, 1.0)],
+    [((1e10, 2e9, 7e9, 1e-9), BIG[0]), ((1e-10, 2e-11, 7e-11, 1e9), BIG[1])])
 _couple_cfg = _cfg(
-    [
-        (L, f * L, _P[(j + k) % 4])
-        for j, L in enumerate(SPANS)
-        for k, f in enumerate((0.5, 0.3, 0.8))
-    ]
+    [(L, f * L, _P[(j + k) % 4]) for j, L in enumerate(SPANS) for k, f in enumerate((0.5, 0.3,
+        0.8))]
     + [(3.7, 0.0, 10.0), (3.7, 3.7, 10.0), (12.0, 1.2e-8, 1.0), (1e6, 3.3e5, 1e3)],
-    [((1e10, 4e9, 1.0), BIG[0]), ((1e-10, 6e-11, 1.0), BIG[1])],
-)
+    [((1e10, 4e9, 1.0), BIG[0]), ((1e-10, 6e-11, 1.0), BIG[1])])
 _end_cfg = _cfg(
     [(L, ma, mb) for L in SPANS for ma, mb in ((10.0, 10.0), (-4.0, 7.0), (5.0, 0.0), (0.0, -3.0))]
     + [(12.0, 1.0, -1.0000001), (1e6, 2e3, 5e3)],
-    [((1e10, 3.0, 1.0), BIG[0]), ((1e-10, 3.0, 1.0), BIG[1])],
-)
+    [((1e10, 3.0, 1.0), BIG[0]), ((1e-10, 3.0, 1.0), BIG[1])])
 _over_cfg = _cfg(
-    [
-        (L, g * L, _P[(j + k) % 4])
-        for j, L in enumerate(SPANS)
-        for k, g in enumerate((0.1, 0.3, 1.0))
-    ]
+    [(L, g * L, _P[(j + k) % 4]) for j, L in enumerate(SPANS) for k, g in enumerate((0.1, 0.3,
+        1.0))]
     + [(12.0, 1.2e-6, 1.0), (1e6, 2e5, 10.0)],
-    [((1e10, 3e9, 1.0), BIG[0]), ((1e-10, 4e-11, 1.0), BIG[1])],
-)
+    [((1e10, 3e9, 1.0), BIG[0]), ((1e-10, 4e-11, 1.0), BIG[1])])
 _overw_cfg = _cfg(
-    [
-        (L, g * L, _W[(j + k) % 3])
-        for j, L in enumerate(SPANS)
-        for k, g in enumerate((0.1, 0.3, 1.0))
-    ]
+    [(L, g * L, _W[(j + k) % 3]) for j, L in enumerate(SPANS) for k, g in enumerate((0.1, 0.3,
+        1.0))]
     + [(12.0, 1.2e-6, 1.0), (1e6, 2e5, 10.0)],
-    [((1e10, 3e9, 1e-9), BIG[0]), ((1e-10, 4e-11, 1e9), BIG[1])],
-)
+    [((1e10, 3e9, 1e-9), BIG[0]), ((1e-10, 4e-11, 1e9), BIG[1])])
 
 CASES = [
-    Case(
-        "simple_point", ["span", "a", "p"], ["len", "pos", "load"], _chk_point("span"),
-        simple_point_react, simple_point_at,
-        lambda c: Model(c[0], _pin2(c[0]), forces=[(c[1], c[2])]), _point_cfg, ext=simple_point_ext,
-        specials=lambda c: [c[1]],
-    ),
-    Case(
-        "simple_uniform", ["span", "w"], ["len", "load"], _chk_one("span", "w"),
-        simple_uniform_react, simple_uniform_at,
-        lambda c: Model(c[0], _pin2(c[0]), dists=[(0, c[0], c[1], c[1])]), _uniform_cfg,
-        ext=simple_uniform_ext,
-    ),
-    Case(
-        "simple_partial_uniform", ["span", "a1", "a2", "w"], ["len", "pos", "pos2", "load"],
-        _chk_partial("span"), simple_partial_uniform_react, simple_partial_uniform_at,
-        lambda c: Model(c[0], _pin2(c[0]), dists=[(c[1], c[2], c[3], c[3])]), _partial_cfg,
-        specials=lambda c: [c[1], c[2]],
-    ),
-    Case(
-        "simple_triangular", ["span", "w"], ["len", "load"], _chk_one("span", "w"),
-        simple_triangular_react, simple_triangular_at,
-        lambda c: Model(c[0], _pin2(c[0]), dists=[(0, c[0], 0, c[1])]), _uniform_cfg,
-        ext=simple_triangular_ext,
-    ),
-    Case(
-        "simple_couple", ["span", "a", "m"], ["len", "pos", "load"],
-        lambda v: _first(_len("span", v[0]), _pos("a", v[1], v[0]), _fin("m", v[2])),
-        simple_couple_react, simple_couple_at,
-        lambda c: Model(c[0], _pin2(c[0]), couples=[(c[1], c[2])]), _couple_cfg,
-        specials=lambda c: [c[1]], couples=lambda c: [c[1]],
-    ),
-    Case(
-        "simple_end_moments", ["span", "ma", "mb"], ["len", "load", "load"],
-        lambda v: _first(_len("span", v[0]), _fin("ma", v[1]), _fin("mb", v[2])),
-        simple_end_moments_react, simple_end_moments_at,
-        lambda c: Model(
-            c[0], _pin2(c[0]), couples=[(0, c[1]), (c[0], -c[2])], count_end_loads=False
-        ), _end_cfg,
-    ),
-    Case(
-        "cantilever_point", ["length", "a", "p"], ["len", "pos", "load"], _chk_point("length"),
-        cantilever_point_react, cantilever_point_at,
-        lambda c: Model(c[0], [(0, "fix")], forces=[(c[1], c[2])]), _point_cfg,
-        ext=cantilever_point_ext, specials=lambda c: [c[1]],
-    ),
-    Case(
-        "cantilever_uniform", ["length", "w"], ["len", "load"], _chk_one("length", "w"),
-        cantilever_uniform_react, cantilever_uniform_at,
-        lambda c: Model(c[0], [(0, "fix")], dists=[(0, c[0], c[1], c[1])]), _uniform_cfg,
-        ext=cantilever_uniform_ext,
-    ),
-    Case(
-        "cantilever_end_couple", ["length", "m"], ["len", "load"], _chk_one("length", "m"),
-        cantilever_end_couple_react, cantilever_end_couple_at,
-        lambda c: Model(c[0], [(0, "fix")], couples=[(c[0], c[1])], count_end_loads=False),
-        _uniform_cfg, ext=cantilever_end_couple_ext,
-    ),
-    Case(
-        "cantilever_partial_uniform", ["length", "a1", "a2", "w"], ["len", "pos", "pos2", "load"],
-        _chk_partial("length"), cantilever_partial_uniform_react, cantilever_partial_uniform_at,
-        lambda c: Model(c[0], [(0, "fix")], dists=[(c[1], c[2], c[3], c[3])]), _partial_cfg,
-        ext=cantilever_partial_uniform_ext, specials=lambda c: [c[1], c[2]],
-    ),
-    Case(
-        "cantilever_triangular", ["length", "w"], ["len", "load"], _chk_one("length", "w"),
-        cantilever_triangular_react, cantilever_triangular_at,
-        lambda c: Model(c[0], [(0, "fix")], dists=[(0, c[0], c[1], 0)]), _uniform_cfg,
-        ext=cantilever_triangular_ext,
-    ),
-    Case(
-        "fixed_point", ["span", "a", "p"], ["len", "pos", "load"], _chk_point("span"),
-        fixed_point_react, fixed_point_at,
-        lambda c: Model(c[0], [(0, "fix"), (c[0], "fix")], forces=[(c[1], c[2])]), _point_cfg,
-        ext=fixed_point_ext, specials=lambda c: [c[1]],
-    ),
-    Case(
-        "fixed_uniform", ["span", "w"], ["len", "load"], _chk_one("span", "w"), fixed_uniform_react,
-        fixed_uniform_at,
-        lambda c: Model(c[0], [(0, "fix"), (c[0], "fix")], dists=[(0, c[0], c[1], c[1])]),
-        _uniform_cfg, ext=fixed_uniform_ext,
-    ),
-    Case(
-        "propped_point", ["span", "a", "p"], ["len", "pos", "load"], _chk_point("span"),
-        propped_point_react, propped_point_at,
-        lambda c: Model(c[0], [(0, "fix"), (c[0], "pin")], forces=[(c[1], c[2])]), _point_cfg,
-        specials=lambda c: [c[1]],
-    ),
-    Case(
-        "propped_uniform", ["span", "w"], ["len", "load"], _chk_one("span", "w"),
-        propped_uniform_react, propped_uniform_at,
-        lambda c: Model(c[0], [(0, "fix"), (c[0], "pin")], dists=[(0, c[0], c[1], c[1])]),
-        _uniform_cfg, ext=propped_uniform_ext,
-    ),
-    Case(
-        "overhang_point", ["span", "overhang", "p"], ["len", "len", "load"],
-        lambda v: _first(_len("span", v[0]), _len("overhang", v[1]), _fin("p", v[2])),
-        overhang_point_react, overhang_point_at,
-        lambda c: Model(
-            sympy.Rational(c[0]) + sympy.Rational(c[1]), _pin2(c[0]),
-            forces=[(sympy.Rational(c[0]) + sympy.Rational(c[1]), c[2])],
-        ), _over_cfg, ext=overhang_point_ext, length=lambda c: c[0] + c[1],
-        specials=lambda c: [c[0]], total=lambda c: sympy.Rational(c[0]) + sympy.Rational(c[1]),
-    ),
-    Case(
-        "overhang_uniform", ["span", "overhang", "w"], ["len", "len", "load"],
-        lambda v: _first(_len("span", v[0]), _len("overhang", v[1]), _fin("w", v[2])),
-        overhang_uniform_react, overhang_uniform_at,
-        lambda c: Model(
-            sympy.Rational(c[0]) + sympy.Rational(c[1]), _pin2(c[0]),
-            dists=[(0, sympy.Rational(c[0]) + sympy.Rational(c[1]), c[2], c[2])],
-        ), _overw_cfg, length=lambda c: c[0] + c[1], specials=lambda c: [c[0]],
-        total=lambda c: sympy.Rational(c[0]) + sympy.Rational(c[1]),
-    ),
+    Case("simple_point", ["span", "a", "p"], ["len", "pos", "load"], _chk_point("span"),
+         simple_point_react, simple_point_at,
+         lambda c: Model(c[0], _pin2(c[0]), forces=[(c[1], c[2])]), _point_cfg,
+         ext=simple_point_ext, specials=lambda c: [c[1]]),
+    Case("simple_uniform", ["span", "w"], ["len", "load"], _chk_one("span", "w"),
+         simple_uniform_react, simple_uniform_at,
+         lambda c: Model(c[0], _pin2(c[0]), dists=[(0, c[0], c[1], c[1])]), _uniform_cfg,
+         ext=simple_uniform_ext),
+    Case("simple_partial_uniform", ["span", "a1", "a2", "w"], ["len", "pos", "pos2", "load"],
+         _chk_partial("span"), simple_partial_uniform_react, simple_partial_uniform_at,
+         lambda c: Model(c[0], _pin2(c[0]), dists=[(c[1], c[2], c[3], c[3])]), _partial_cfg,
+         specials=lambda c: [c[1], c[2]]),
+    Case("simple_triangular", ["span", "w"], ["len", "load"], _chk_one("span", "w"),
+         simple_triangular_react, simple_triangular_at,
+         lambda c: Model(c[0], _pin2(c[0]), dists=[(0, c[0], 0, c[1])]), _uniform_cfg,
+         ext=simple_triangular_ext),
+    Case("simple_couple", ["span", "a", "m"], ["len", "pos", "load"],
+         lambda v: _first(_len("span", v[0]), _pos("a", v[1], v[0]), _fin("m", v[2])),
+         simple_couple_react, simple_couple_at,
+         lambda c: Model(c[0], _pin2(c[0]), couples=[(c[1], c[2])]), _couple_cfg,
+         specials=lambda c: [c[1]], couples=lambda c: [c[1]]),
+    Case("simple_end_moments", ["span", "ma", "mb"], ["len", "load", "load"],
+         lambda v: _first(_len("span", v[0]), _fin("ma", v[1]), _fin("mb", v[2])),
+         simple_end_moments_react, simple_end_moments_at,
+         lambda c: Model(c[0], _pin2(c[0]), couples=[(0, c[1]), (c[0], -c[2])],
+             count_end_loads=False),
+         _end_cfg),
+    Case("cantilever_point", ["length", "a", "p"], ["len", "pos", "load"], _chk_point("length"),
+         cantilever_point_react, cantilever_point_at,
+         lambda c: Model(c[0], [(0, "fix")], forces=[(c[1], c[2])]), _point_cfg,
+         ext=cantilever_point_ext, specials=lambda c: [c[1]]),
+    Case("cantilever_uniform", ["length", "w"], ["len", "load"], _chk_one("length", "w"),
+         cantilever_uniform_react, cantilever_uniform_at,
+         lambda c: Model(c[0], [(0, "fix")], dists=[(0, c[0], c[1], c[1])]), _uniform_cfg,
+         ext=cantilever_uniform_ext),
+    Case("cantilever_end_couple", ["length", "m"], ["len", "load"], _chk_one("length", "m"),
+         cantilever_end_couple_react, cantilever_end_couple_at,
+         lambda c: Model(c[0], [(0, "fix")], couples=[(c[0], c[1])], count_end_loads=False),
+             _uniform_cfg,
+         ext=cantilever_end_couple_ext),
+    Case("cantilever_partial_uniform", ["length", "a1", "a2", "w"], ["len", "pos", "pos2", "load"],
+         _chk_partial("length"), cantilever_partial_uniform_react, cantilever_partial_uniform_at,
+         lambda c: Model(c[0], [(0, "fix")], dists=[(c[1], c[2], c[3], c[3])]), _partial_cfg,
+         ext=cantilever_partial_uniform_ext, specials=lambda c: [c[1], c[2]]),
+    Case("cantilever_triangular", ["length", "w"], ["len", "load"], _chk_one("length", "w"),
+         cantilever_triangular_react, cantilever_triangular_at,
+         lambda c: Model(c[0], [(0, "fix")], dists=[(0, c[0], c[1], 0)]), _uniform_cfg,
+         ext=cantilever_triangular_ext),
+    Case("fixed_point", ["span", "a", "p"], ["len", "pos", "load"], _chk_point("span"),
+         fixed_point_react, fixed_point_at,
+         lambda c: Model(c[0], [(0, "fix"), (c[0], "fix")], forces=[(c[1], c[2])]), _point_cfg,
+         ext=fixed_point_ext, specials=lambda c: [c[1]]),
+    Case("fixed_uniform", ["span", "w"], ["len", "load"], _chk_one("span", "w"),
+         fixed_uniform_react, fixed_uniform_at,
+         lambda c: Model(c[0], [(0, "fix"), (c[0], "fix")], dists=[(0, c[0], c[1], c[1])]),
+             _uniform_cfg,
+         ext=fixed_uniform_ext),
+    Case("propped_point", ["span", "a", "p"], ["len", "pos", "load"], _chk_point("span"),
+         propped_point_react, propped_point_at,
+         lambda c: Model(c[0], [(0, "fix"), (c[0], "pin")], forces=[(c[1], c[2])]), _point_cfg,
+         specials=lambda c: [c[1]]),
+    Case("propped_uniform", ["span", "w"], ["len", "load"], _chk_one("span", "w"),
+         propped_uniform_react, propped_uniform_at,
+         lambda c: Model(c[0], [(0, "fix"), (c[0], "pin")], dists=[(0, c[0], c[1], c[1])]),
+             _uniform_cfg,
+         ext=propped_uniform_ext),
+    Case("overhang_point", ["span", "overhang", "p"], ["len", "len", "load"],
+         lambda v: _first(_len("span", v[0]), _len("overhang", v[1]), _fin("p", v[2])),
+         overhang_point_react, overhang_point_at,
+         lambda c: Model(sympy.Rational(c[0]) + sympy.Rational(c[1]), _pin2(c[0]),
+                         forces=[(sympy.Rational(c[0]) + sympy.Rational(c[1]), c[2])]),
+         _over_cfg, ext=overhang_point_ext, length=lambda c: c[0] + c[1], specials=lambda c: [c[0]],
+         total=lambda c: sympy.Rational(c[0]) + sympy.Rational(c[1])),
+    Case("overhang_uniform", ["span", "overhang", "w"], ["len", "len", "load"],
+         lambda v: _first(_len("span", v[0]), _len("overhang", v[1]), _fin("w", v[2])),
+         overhang_uniform_react, overhang_uniform_at,
+         lambda c: Model(sympy.Rational(c[0]) + sympy.Rational(c[1]), _pin2(c[0]),
+                         dists=[(0, sympy.Rational(c[0]) + sympy.Rational(c[1]), c[2], c[2])]),
+         _overw_cfg, length=lambda c: c[0] + c[1], specials=lambda c: [c[0]],
+         total=lambda c: sympy.Rational(c[0]) + sympy.Rational(c[1])),
 ]
 
 
@@ -1635,54 +1569,24 @@ def _train_args(axles: Values, spacings: Values) -> list[Scalar]:
 
 _INF_L = [1.0, 3.7, 250.0]
 _INF_F = [0.0, 0.1, 1.0 / 3.0, 0.5, 0.9, 1.0]
-_inf2 = [(L, f * L) for L in _INF_L for f in _INF_F] + [
-    (0.0, 0.0),
-    (math.nan, 0.5),
-    (2.0, -1.0),
-    (2.0, 2.5),
-    (2.0, math.nan),
-]
-_inf3 = (
-    [(L, s * L, f * L) for L in _INF_L for s in (0.25, 0.5, 0.8) for f in _INF_F]
-    + [(L, s * L, s * L) for L in _INF_L for s in (0.0, 0.25, 0.8, 1.0)]
-    + [
-        (0.0, 0.0, 0.0),
-        (2.0, -1.0, 1.0),
-        (2.0, 2.5, 1.0),
-        (2.0, 1.0, -0.1),
-        (2.0, 1.0, 2.1),
-        (2.0, 1.0, math.nan),
-    ]
-)
-_TRAINS = [
-    ([10.0], []),
-    ([8.0, 32.0, 32.0], [14.0, 14.0]),
-    ([5.0, 5.0], [1.2]),
-    ([4.0, 6.0, 6.0, 3.0], [2.0, 1.5, 3.0]),
-    ([1.0, 0.0, 2.5], [0.7, 0.9]),
-]
-_mov_at = [
-    [L, s * L, *_train_args(ax, sp)]
-    for L in (10.0, 30.0, 60.0)
-    for s in (0.25, 0.5, 0.6)
-    for ax, sp in _TRAINS
-] + [
-    [0.0, 0.0, 1.0, 0.0, 5.0],
-    [10.0, 11.0, 1.0, 0.0, 5.0],
-    [10.0, 5.0, 0.0, 0.0],
-    [10.0, 5.0, 2.0, 1.0, 5.0, -1.0, 2.0],
-    [10.0, 5.0, 2.0, 0.0, 5.0, 5.0],
-    [10.0, 5.0, 2.0, 2.0, 5.0, 5.0, 1.0, 1.0],
-    [10.0, 5.0, 2.0, 1.0, 5.0, 5.0, 0.0],
-    [10.0, 5.0, 2.0, 1.0, 5.0, math.nan, 1.0],
-]
-_mov_abs = [[L, *_train_args(ax, sp)] for L in (10.0, 30.0, 60.0, 7.3) for ax, sp in _TRAINS] + [
-    [0.0, 1.0, 0.0, 5.0],
-    [10.0, 0.0, 0.0],
-    [10.0, 2.0, 0.0, 5.0, 5.0],
-    [10.0, 2.0, 1.0, 5.0, 5.0, -2.0],
-    [10.0, 2.0, 1.0, math.inf, 5.0, 2.0],
-]
+_inf2 = [(L, f * L) for L in _INF_L for f in _INF_F] + [(0.0, 0.0), (math.nan, 0.5), (2.0,
+    -1.0), (2.0, 2.5),
+                                                        (2.0, math.nan)]
+_inf3 = ([(L, s * L, f * L) for L in _INF_L for s in (0.25, 0.5, 0.8) for f in _INF_F]
+         + [(L, s * L, s * L) for L in _INF_L for s in (0.0, 0.25, 0.8, 1.0)]
+         + [(0.0, 0.0, 0.0), (2.0, -1.0, 1.0), (2.0, 2.5, 1.0), (2.0, 1.0, -0.1), (2.0, 1.0, 2.1),
+            (2.0, 1.0, math.nan)])
+_TRAINS = [([10.0], []), ([8.0, 32.0, 32.0], [14.0, 14.0]), ([5.0, 5.0], [1.2]),
+           ([4.0, 6.0, 6.0, 3.0], [2.0, 1.5, 3.0]), ([1.0, 0.0, 2.5], [0.7, 0.9])]
+_mov_at = ([[L, s * L, *_train_args(ax, sp)] for L in (10.0, 30.0, 60.0) for s in (0.25, 0.5, 0.6)
+            for ax, sp in _TRAINS]
+           + [[0.0, 0.0, 1.0, 0.0, 5.0], [10.0, 11.0, 1.0, 0.0, 5.0], [10.0, 5.0, 0.0, 0.0],
+              [10.0, 5.0, 2.0, 1.0, 5.0, -1.0, 2.0], [10.0, 5.0, 2.0, 0.0, 5.0, 5.0],
+              [10.0, 5.0, 2.0, 2.0, 5.0, 5.0, 1.0, 1.0], [10.0, 5.0, 2.0, 1.0, 5.0, 5.0, 0.0],
+              [10.0, 5.0, 2.0, 1.0, 5.0, math.nan, 1.0]])
+_mov_abs = ([[L, *_train_args(ax, sp)] for L in (10.0, 30.0, 60.0, 7.3) for ax, sp in _TRAINS]
+            + [[0.0, 1.0, 0.0, 5.0], [10.0, 0.0, 0.0], [10.0, 2.0, 0.0, 5.0, 5.0],
+               [10.0, 2.0, 1.0, 5.0, 5.0, -2.0], [10.0, 2.0, 1.0, math.inf, 5.0, 2.0]])
 _SP = [
     [(5.0, 2.0, 0.0, 0.0)],
     [(4.0, 3.0, 0.0, 0.0), (4.0, 3.0, 0.0, 0.0)],
@@ -1690,13 +1594,8 @@ _SP = [
     [(5.0, 2.0, 0.0, 0.0), (5.0, 2.0, 0.0, 0.0), (5.0, 2.0, 0.0, 0.0)],
     [(3.0, 4.0, 2.0, 1.0), (7.5, 1.0, 12.0, 5.0), (4.2, 0.0, 0.0, 0.0)],
     [(6.0, 1.0, 0.0, 0.0), (8.0, 2.0, 3.0, 4.0), (8.0, -1.0, 0.0, 0.0), (6.0, 1.0, 9.0, 1.5)],
-    [
-        (4.0, 2.0, 1.0, 2.0),
-        (5.0, 2.0, 0.0, 0.0),
-        (6.0, 2.5, 4.0, 3.0),
-        (5.0, 2.0, 0.0, 0.0),
-        (4.0, 2.0, 8.0, 3.5),
-    ],
+    [(4.0, 2.0, 1.0, 2.0), (5.0, 2.0, 0.0, 0.0), (6.0, 2.5, 4.0, 3.0), (5.0, 2.0, 0.0, 0.0),
+        (4.0, 2.0, 8.0, 3.5)],
     [(250.0, 0.02, 40.0, 100.0), (300.0, 0.02, 0.0, 0.0)],
 ]
 
@@ -1705,66 +1604,36 @@ def _span_args(spans: Sequence[tuple[Scalar, Scalar, Scalar, Scalar]]) -> list[S
     return [float(len(spans))] + [v for s in spans for v in s]
 
 
-_cont = [_span_args(s) for s in _SP] + [
-    [0.0],
-    [1.0, 0.0, 1.0, 0.0, 0.0],
-    [1.0, 5.0, math.nan, 0.0, 0.0],
-    [2.0, 5.0, 1.0, 0.0, 0.0, 4.0, 1.0, 2.0, 4.5],
-]
-_cont_at = [
-    [*_span_args(s), float(k), f * s[k][0], e, i]
-    for s in _SP
-    for k in range(len(s))
-    for f, (e, i) in zip((0.0, 0.3, 0.5, 0.8, 1.0), STIFF + STIFF[:1], strict=False)
-] + [
-    _span_args(_SP[2]) + c
-    for c in (
-        [2.0, 1.0, 1.0, 1.0],
-        [0.0, 6.5, 1.0, 1.0],
-        [0.0, -0.1, 1.0, 1.0],
-        [1.0, 1.0, 0.0, 1.0],
-        [1.0, 1.0, 1.0, math.nan],
-    )
-]
+_cont = [_span_args(s) for s in _SP] + [[0.0], [1.0, 0.0, 1.0, 0.0, 0.0], [1.0, 5.0, math.nan,
+    0.0, 0.0],
+                                        [2.0, 5.0, 1.0, 0.0, 0.0, 4.0, 1.0, 2.0, 4.5]]
+_cont_at = ([[*_span_args(s), float(k), f * s[k][0], e, i] for s in _SP for k in range(len(s))
+             for f, (e, i) in zip((0.0, 0.3, 0.5, 0.8, 1.0), STIFF + STIFF[:1], strict=False)]
+            + [_span_args(_SP[2]) + c for c in ([2.0, 1.0, 1.0, 1.0], [0.0, 6.5, 1.0, 1.0],
+                [0.0, -0.1, 1.0, 1.0],
+                                                 [1.0, 1.0, 0.0, 1.0], [1.0, 1.0, 1.0, math.nan])])
 
 FUNCTIONS = [
-    Function(
-        "influence_reaction_a",
-        lambda _M, v: ((v[0] - v[1]) / v[0],),
-        lambda v: [_inf_exact(v[0], v[1]).support_forces()[0]], _chk_inf2, _inf2,
-    ),
-    Function(
-        "influence_reaction_b",
-        lambda _M, v: (v[1] / v[0],),
-        lambda v: [_inf_exact(v[0], v[1]).support_forces()[1]], _chk_inf2, _inf2,
-    ),
-    Function(
-        "influence_shear",
-        lambda _M, v: (-(v[2] / v[0]) if v[2] <= v[1] else (v[0] - v[2]) / v[0],),
-        lambda v: [_inf_exact(v[0], v[2]).at(sympy.Rational(v[1]))[0]], _chk_inf3, _inf3,
-    ),
-    Function(
-        "influence_moment",
-        lambda _M, v: (influence_moment_value(v[0], v[1], v[2]),),
-        lambda v: [_inf_exact(v[0], v[2]).at(sympy.Rational(v[1]))[1]], _chk_inf3, _inf3,
-    ),
-    Function(
-        "moving_max_moment_at", moving_at_value, moving_at_exact,
-        lambda v: _first(_len("span", v[0]), _pos("section", v[1], v[0]), _chk_train(v, 2)),
-        _mov_at, ints=(2, 3),
-        scale=_tie_scale(lambda m, ax, sp: moving_at_candidates(m[0], m[1], ax, sp), 2),
-    ),
-    Function(
-        "moving_max_moment", moving_abs_value, moving_abs_exact,
-        lambda v: _first(_len("span", v[0]), _chk_train(v, 1)), _mov_abs, ints=(1, 2),
-        scale=_tie_scale(lambda m, ax, sp: moving_abs_candidates(m[0], ax, sp), 1),
-    ),
-    Function(
-        "continuous_span_ends", continuous_ends_value, continuous_ends_exact, _chk_spans, _cont,
-        ints=(0,),
-    ),
-    Function(
-        "continuous_at", continuous_at_value, continuous_at_exact, _chk_cont_at, _cont_at,
-        ints=(0,), scale=continuous_at_scale,
-    ),
+    Function("influence_reaction_a", lambda _M, v: ((v[0] - v[1]) / v[0],),
+             lambda v: [_inf_exact(v[0], v[1]).support_forces()[0]], _chk_inf2, _inf2),
+    Function("influence_reaction_b", lambda _M, v: (v[1] / v[0],),
+             lambda v: [_inf_exact(v[0], v[1]).support_forces()[1]], _chk_inf2, _inf2),
+    Function("influence_shear", lambda _M,
+        v: (-(v[2] / v[0]) if v[2] <= v[1] else (v[0] - v[2]) / v[0],),
+             lambda v: [_inf_exact(v[0], v[2]).at(sympy.Rational(v[1]))[0]], _chk_inf3, _inf3),
+    Function("influence_moment", lambda _M, v: (influence_moment_value(v[0], v[1], v[2]),),
+             lambda v: [_inf_exact(v[0], v[2]).at(sympy.Rational(v[1]))[1]], _chk_inf3, _inf3),
+    Function("moving_max_moment_at", moving_at_value, moving_at_exact,
+             lambda v: _first(_len("span", v[0]), _pos("section", v[1], v[0]), _chk_train(v,
+                 2)), _mov_at,
+             ints=(2, 3), scale=_tie_scale(lambda m, ax, sp: moving_at_candidates(m[0], m[1],
+                 ax, sp), 2)),
+    Function("moving_max_moment", moving_abs_value, moving_abs_exact,
+             lambda v: _first(_len("span", v[0]), _chk_train(v, 1)), _mov_abs,
+             ints=(1, 2), scale=_tie_scale(lambda m, ax, sp: moving_abs_candidates(m[0], ax,
+                 sp), 1)),
+    Function("continuous_span_ends", continuous_ends_value, continuous_ends_exact, _chk_spans,
+        _cont, ints=(0,)),
+    Function("continuous_at", continuous_at_value, continuous_at_exact, _chk_cont_at, _cont_at,
+             ints=(0,), scale=continuous_at_scale),
 ]
