@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Example of docs/python.md: prints the lines of capi/examples/example.c in the same formats."""
 
