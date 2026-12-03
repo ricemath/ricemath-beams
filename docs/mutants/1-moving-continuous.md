@@ -1,4 +1,4 @@
-Previously uncaught: 39; killed by this row: 15; equivalent: 24.
+Previously uncaught: 39; killed by this row: 17; equivalent: 22.
 
 The locations below use the production source line and column numbers from the
 original mutation report; production code is unchanged.
@@ -25,11 +25,13 @@ The targeted 39-mutant run caught all eight force-sum changes in
 `span_reactions_add_all_three_load_parts`, all six tie changes in
 `ties_keep_the_earlier_front_and_identical_front_keeps_the_section`, and the
 `moving.rs:163:34` multiplication change with the moving boundary cases.
-No production code was changed.
+The overflow regression distinguishes inverted and collapsed infinite bounds:
+the genuine code reports `NoValue`, while either altered comparison skips that
+nonfinite result and returns zero. No production code was changed.
 
 Verification used cargo-mutants 27.1.0. The targeted packet run finished with
-15 caught, 24 missed and no timeouts. A repeat with the final tests and three
-additional tie-condition mutants finished with 18 caught and the same 24 missed.
+The initial targeted run caught 15 changes; an overflow regression also catches
+both changes to the inverted-interval comparison at `moving.rs:175:19`.
 Counts above refer to the packet's 39
 mutations; the complete 310-mutant module sweep did not finish within the
 execution budget.
@@ -58,7 +60,5 @@ execution budget.
 | `moving.rs:169:18` | `<` to `>` | The last axle index cannot exceed itself, so this removes only the following-axle bound while preserving interior peaks. |
 | `moving.rs:171:26` | `<` to `==` | Assigning an equal bound changes nothing, so this removes only the redundant following-axle constraint. |
 | `moving.rs:171:26` | `<` to `>` | Selecting the larger upper bound relaxes the group interval without removing any interior peak candidate. |
-| `moving.rs:175:19` | `>` to `==` | Added inverted intervals clamp a group to an end support and cannot increase the envelope, while removed collapsed intervals are represented by adjacent groups. |
-| `moving.rs:175:19` | `>` to `>=` | A collapsed interval places an outer axle on a support with zero contribution, so its peak is also represented by an adjacent group. |
 | `moving.rs:190:34` | `<` to `==` | Removing the lower clamp preserves interior stationary peaks and admits only redundant candidates missing preceding axles or including off-span trailing axles. |
 | `moving.rs:192:33` | `>` to `==` | Removing the upper clamp preserves interior stationary peaks and admits only redundant candidates missing following axles or including off-span leading axles. |
