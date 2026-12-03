@@ -167,6 +167,9 @@ sub replay_row {
         ( $status, $out, $field ) = _direct( $name, $what, $precision, @a );
     }
     else { croak "unknown function $name"; }
+
+    # The native replay uses a dash for an absent error field.
+    $field = q{-} if $field eq q{};
     my $text = @{$out} ? join( q{,}, map { to_hex($_) } @{$out} ) : q{-};
     return ( $status, $text, $field );
 }
