@@ -15,44 +15,27 @@ use Math::RiceMath::Beams ();
     local $ENV{RICEMATH_BEAMS_LIB} = "$Bin/no-library";
     my $error = dies { Math::RiceMath::Beams::influence_reaction_a( 8, 2 ); };
     isa_ok( $error, ['Math::RiceMath::Beams::Error::LibraryNotFound'] );
-    like(
-        "$error",
-        qr/RICEMATH_BEAMS_LIB=.*no-library;[ ]repository[ ]default=.*target\/release/xms,
-        'both locations'
-    );
+    like( "$error", qr/RICEMATH_BEAMS_LIB=.*no-library/xms,        'configured location' );
+    like( "$error", qr/repository[ ]default=.*target\/release/xms, 'repository location' );
 }
-for my $line ( split /;/xms, <DATA> ) {
+my $native_bits = <DATA>;
+for my $line ( split /;/xms, $native_bits ) {
     my ( $type, $name, $case, $bits ) = split /\s+/xms, $line;
     my ( $l, $x, $a ) = ( 8 + 2 * $case, 2 + $case, 1 + 2 * $case );
     my $spans
         = [ { length => $l, w => 3, p => 2, a => 1 }, { length => 6, w => 2, p => 0, a => 0 } ];
-    my %inputs = (
-        span     => $l,
-        section  => $x,
-        x        => $x,
-        load_x   => $a,
-        e        => 2,
-        i        => 3,
-        axles    => [ 3, 5 ],
-        spacings => [2],
-        couples  => [],
-        spans    => $spans,
-        beam     => { kind => 1, args => [ $l, 3, 0, 0 ] }
-    );
+    #<<< Test input and signature tables.
+    my %inputs = (span => $l, section => $x, x => $x, load_x => $a, e => 2, i => 3,
+        axles => [3, 5], spacings => [2], couples => [], spans => $spans,
+        beam => {kind => 1, args => [$l, 3, 0, 0]});
     my %arguments = (
-        influence_reaction_a => 'span load_x',
-        influence_reaction_b => 'span load_x',
-        influence_shear      => 'span section load_x',
-        influence_moment     => 'span section load_x',
-        influence_deflection => 'span section load_x e i',
-        influence_slope      => 'span section load_x e i',
-        moving_max_moment_at => 'span section axles spacings',
-        moving_max_moment    => 'span axles spacings',
-        search_extremes      => 'beam e i couples',
-        continuous_span_ends => 'spans',
-        continuous_at        => 'spans span x e i',
-        continuous_extremes  => 'spans e i'
-    );
+        influence_reaction_a => 'span load_x', influence_reaction_b => 'span load_x',
+        influence_shear => 'span section load_x', influence_moment => 'span section load_x',
+        influence_deflection => 'span section load_x e i', influence_slope => 'span section load_x e i',
+        moving_max_moment_at => 'span section axles spacings', moving_max_moment => 'span axles spacings',
+        search_extremes => 'beam e i couples', continuous_span_ends => 'spans',
+        continuous_at => 'spans span x e i', continuous_extremes => 'spans e i');
+    #>>>
     $inputs{span} = 1 if $name eq 'continuous_at';
     my $function = $name . ( $type eq 'f32' ? '_f32' : q{} );
     my $result

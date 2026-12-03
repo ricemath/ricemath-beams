@@ -17,7 +17,7 @@
  *   args holds the constructor arguments of the Rust type in order; unused items are ignored.
  * Load kinds, with their args: 0 point {a, p}; 1 couple {a, m}; 2 distributed {a1, a2, w1, w2}.
  * Support codes: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple.
- * Output rule: status 0 writes *out (rm_beams_continuous_span_ends: n items, n at most 16);
+ * Output rule: status 0 writes *out (continuous_span_ends and continuous_extremes: n items, n at most 16);
  *   no write for another status. An output must not overlap an input.
  * Null rule: a null array with count 0 is empty; another null pointer gives kind 4
  *   with its argument position. A null beam is checked before a null out.

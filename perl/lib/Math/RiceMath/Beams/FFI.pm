@@ -67,11 +67,6 @@ sub _record {
 __END__
 =head1 NAME
 
-Math::RiceMath::Beams::FFI - internal C library loader and ABI records
-
-=head1 DESCRIPTION
-
-Uses RICEMATH_BEAMS_LIB when set, otherwise the repository target/release
-shared library. Records follow ricemath_beams.h in both precisions.
+Math::RiceMath::Beams::FFI - internal loader and C ABI records
 
 =cut

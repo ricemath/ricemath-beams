@@ -231,7 +231,7 @@ done
 for f in $(find perl -type f -name '*.pm' | sort); do
   out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$out"; exit 1; }
   printf '%s\n' "$out"
-  if printf '%s\n' "$out" | grep -Eq '\*\*\* (ERROR|WARNING)' ; then exit 1; fi
+  if printf '%s\n' "$out" | grep -Eq '\*\*\* (ERROR|WARNING)'; then exit 1; fi
 done
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
