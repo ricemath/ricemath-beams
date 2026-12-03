@@ -173,8 +173,7 @@ func search[T beams.Float](b Beam[T], e, i T, couples []T) (beams.Extremes[T], e
 	return extreme(y), err
 }
 
-func influence[T beams.Float](name string, c []T) (T, error) {
-	op := map[string]int{"influence_reaction_a": 7, "influence_reaction_b": 8, "influence_shear": 9, "influence_moment": 10}[name]
+func influence[T beams.Float](op int, c []T) (T, error) {
 	y, err := invoke(op, 0, c, nil, 0)
 	return y[0], err
 }
@@ -292,22 +291,22 @@ func SearchExtremes(beam Beam[float64], e, i float64, couples []float64) (beams.
 
 // InfluenceReactionA calls Rust and returns the result or a beams error.
 func InfluenceReactionA(span, loadX float64) (float64, error) {
-	return influence("influence_reaction_a", []float64{span, loadX})
+	return influence(7, []float64{span, loadX})
 }
 
 // InfluenceReactionB calls Rust and returns the result or a beams error.
 func InfluenceReactionB(span, loadX float64) (float64, error) {
-	return influence("influence_reaction_b", []float64{span, loadX})
+	return influence(8, []float64{span, loadX})
 }
 
 // InfluenceShear calls Rust and returns the result or a beams error.
 func InfluenceShear(span, section, loadX float64) (float64, error) {
-	return influence("influence_shear", []float64{span, section, loadX})
+	return influence(9, []float64{span, section, loadX})
 }
 
 // InfluenceMoment calls Rust and returns the result or a beams error.
 func InfluenceMoment(span, section, loadX float64) (float64, error) {
-	return influence("influence_moment", []float64{span, section, loadX})
+	return influence(10, []float64{span, section, loadX})
 }
 
 // MovingMaxMomentAt calls Rust and returns the result or a beams error.
@@ -414,22 +413,22 @@ func SearchExtremesF32(beam Beam[float32], e, i float32, couples []float32) (bea
 
 // InfluenceReactionAF32 calls Rust and returns the result or a beams error.
 func InfluenceReactionAF32(span, loadX float32) (float32, error) {
-	return influence("influence_reaction_a", []float32{span, loadX})
+	return influence(7, []float32{span, loadX})
 }
 
 // InfluenceReactionBF32 calls Rust and returns the result or a beams error.
 func InfluenceReactionBF32(span, loadX float32) (float32, error) {
-	return influence("influence_reaction_b", []float32{span, loadX})
+	return influence(8, []float32{span, loadX})
 }
 
 // InfluenceShearF32 calls Rust and returns the result or a beams error.
 func InfluenceShearF32(span, section, loadX float32) (float32, error) {
-	return influence("influence_shear", []float32{span, section, loadX})
+	return influence(9, []float32{span, section, loadX})
 }
 
 // InfluenceMomentF32 calls Rust and returns the result or a beams error.
 func InfluenceMomentF32(span, section, loadX float32) (float32, error) {
-	return influence("influence_moment", []float32{span, section, loadX})
+	return influence(10, []float32{span, section, loadX})
 }
 
 // MovingMaxMomentAtF32 calls Rust and returns the result or a beams error.
