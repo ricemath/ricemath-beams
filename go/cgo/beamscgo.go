@@ -214,65 +214,59 @@ func continuousAt[T beams.Float](spans []beams.SpanLoad[T], span int, x, e, i T)
 }
 
 // NewSimplePoint constructs the corresponding checked Rust beam.
-func NewSimplePoint(span, a, p float64) (Beam[float64], error) { return newBeam(0, span, a, p) }
+func NewSimplePoint(l, a, p float64) (Beam[float64], error) { return newBeam(0, l, a, p) }
 
 // NewSimpleUniform constructs the corresponding checked Rust beam.
-func NewSimpleUniform(span, w float64) (Beam[float64], error) { return newBeam(1, span, w) }
+func NewSimpleUniform(l, w float64) (Beam[float64], error) { return newBeam(1, l, w) }
 
 // NewSimplePartialUniform constructs the corresponding checked Rust beam.
-func NewSimplePartialUniform(span, a1, a2, w float64) (Beam[float64], error) {
-	return newBeam(2, span, a1, a2, w)
+func NewSimplePartialUniform(l, a, b, w float64) (Beam[float64], error) {
+	return newBeam(2, l, a, b, w)
 }
 
 // NewSimpleTriangular constructs the corresponding checked Rust beam.
-func NewSimpleTriangular(span, w float64) (Beam[float64], error) { return newBeam(3, span, w) }
+func NewSimpleTriangular(l, w float64) (Beam[float64], error) { return newBeam(3, l, w) }
 
 // NewSimpleCouple constructs the corresponding checked Rust beam.
-func NewSimpleCouple(span, a, m float64) (Beam[float64], error) { return newBeam(4, span, a, m) }
+func NewSimpleCouple(l, a, m float64) (Beam[float64], error) { return newBeam(4, l, a, m) }
 
 // NewSimpleEndMoments constructs the corresponding checked Rust beam.
-func NewSimpleEndMoments(span, ma, mb float64) (Beam[float64], error) {
-	return newBeam(5, span, ma, mb)
-}
+func NewSimpleEndMoments(l, ma, mb float64) (Beam[float64], error) { return newBeam(5, l, ma, mb) }
 
 // NewCantileverPoint constructs the corresponding checked Rust beam.
-func NewCantileverPoint(length, a, p float64) (Beam[float64], error) { return newBeam(6, length, a, p) }
+func NewCantileverPoint(l, a, p float64) (Beam[float64], error) { return newBeam(6, l, a, p) }
 
 // NewCantileverUniform constructs the corresponding checked Rust beam.
-func NewCantileverUniform(length, w float64) (Beam[float64], error) { return newBeam(7, length, w) }
+func NewCantileverUniform(l, w float64) (Beam[float64], error) { return newBeam(7, l, w) }
 
 // NewCantileverEndCouple constructs the corresponding checked Rust beam.
-func NewCantileverEndCouple(length, m float64) (Beam[float64], error) { return newBeam(8, length, m) }
+func NewCantileverEndCouple(l, m float64) (Beam[float64], error) { return newBeam(8, l, m) }
 
 // NewCantileverPartialUniform constructs the corresponding checked Rust beam.
-func NewCantileverPartialUniform(length, a1, a2, w float64) (Beam[float64], error) {
-	return newBeam(9, length, a1, a2, w)
+func NewCantileverPartialUniform(l, a, b, w float64) (Beam[float64], error) {
+	return newBeam(9, l, a, b, w)
 }
 
 // NewCantileverTriangular constructs the corresponding checked Rust beam.
-func NewCantileverTriangular(length, w float64) (Beam[float64], error) { return newBeam(10, length, w) }
+func NewCantileverTriangular(l, w float64) (Beam[float64], error) { return newBeam(10, l, w) }
 
 // NewFixedPoint constructs the corresponding checked Rust beam.
-func NewFixedPoint(span, a, p float64) (Beam[float64], error) { return newBeam(11, span, a, p) }
+func NewFixedPoint(l, a, p float64) (Beam[float64], error) { return newBeam(11, l, a, p) }
 
 // NewFixedUniform constructs the corresponding checked Rust beam.
-func NewFixedUniform(span, w float64) (Beam[float64], error) { return newBeam(12, span, w) }
+func NewFixedUniform(l, w float64) (Beam[float64], error) { return newBeam(12, l, w) }
 
 // NewProppedPoint constructs the corresponding checked Rust beam.
-func NewProppedPoint(span, a, p float64) (Beam[float64], error) { return newBeam(13, span, a, p) }
+func NewProppedPoint(l, a, p float64) (Beam[float64], error) { return newBeam(13, l, a, p) }
 
 // NewProppedUniform constructs the corresponding checked Rust beam.
-func NewProppedUniform(span, w float64) (Beam[float64], error) { return newBeam(14, span, w) }
+func NewProppedUniform(l, w float64) (Beam[float64], error) { return newBeam(14, l, w) }
 
 // NewOverhangPoint constructs the corresponding checked Rust beam.
-func NewOverhangPoint(span, overhang, p float64) (Beam[float64], error) {
-	return newBeam(15, span, overhang, p)
-}
+func NewOverhangPoint(l, h, p float64) (Beam[float64], error) { return newBeam(15, l, h, p) }
 
 // NewOverhangUniform constructs the corresponding checked Rust beam.
-func NewOverhangUniform(span, overhang, w float64) (Beam[float64], error) {
-	return newBeam(16, span, overhang, w)
-}
+func NewOverhangUniform(l, h, w float64) (Beam[float64], error) { return newBeam(16, l, h, w) }
 
 // NewLoadedBeam calls Rust and returns the result or a beams error.
 func NewLoadedBeam(length float64, supports beams.Supports, loads []beams.Load[float64]) (Beam[float64], error) {
@@ -330,71 +324,59 @@ func ContinuousAt(spans []beams.SpanLoad[float64], span int, x, e, i float64) (b
 }
 
 // NewSimplePointF32 constructs the corresponding checked Rust beam.
-func NewSimplePointF32(span, a, p float32) (Beam[float32], error) { return newBeam(0, span, a, p) }
+func NewSimplePointF32(l, a, p float32) (Beam[float32], error) { return newBeam(0, l, a, p) }
 
 // NewSimpleUniformF32 constructs the corresponding checked Rust beam.
-func NewSimpleUniformF32(span, w float32) (Beam[float32], error) { return newBeam(1, span, w) }
+func NewSimpleUniformF32(l, w float32) (Beam[float32], error) { return newBeam(1, l, w) }
 
 // NewSimplePartialUniformF32 constructs the corresponding checked Rust beam.
-func NewSimplePartialUniformF32(span, a1, a2, w float32) (Beam[float32], error) {
-	return newBeam(2, span, a1, a2, w)
+func NewSimplePartialUniformF32(l, a, b, w float32) (Beam[float32], error) {
+	return newBeam(2, l, a, b, w)
 }
 
 // NewSimpleTriangularF32 constructs the corresponding checked Rust beam.
-func NewSimpleTriangularF32(span, w float32) (Beam[float32], error) { return newBeam(3, span, w) }
+func NewSimpleTriangularF32(l, w float32) (Beam[float32], error) { return newBeam(3, l, w) }
 
 // NewSimpleCoupleF32 constructs the corresponding checked Rust beam.
-func NewSimpleCoupleF32(span, a, m float32) (Beam[float32], error) { return newBeam(4, span, a, m) }
+func NewSimpleCoupleF32(l, a, m float32) (Beam[float32], error) { return newBeam(4, l, a, m) }
 
 // NewSimpleEndMomentsF32 constructs the corresponding checked Rust beam.
-func NewSimpleEndMomentsF32(span, ma, mb float32) (Beam[float32], error) {
-	return newBeam(5, span, ma, mb)
-}
+func NewSimpleEndMomentsF32(l, ma, mb float32) (Beam[float32], error) { return newBeam(5, l, ma, mb) }
 
 // NewCantileverPointF32 constructs the corresponding checked Rust beam.
-func NewCantileverPointF32(length, a, p float32) (Beam[float32], error) {
-	return newBeam(6, length, a, p)
-}
+func NewCantileverPointF32(l, a, p float32) (Beam[float32], error) { return newBeam(6, l, a, p) }
 
 // NewCantileverUniformF32 constructs the corresponding checked Rust beam.
-func NewCantileverUniformF32(length, w float32) (Beam[float32], error) { return newBeam(7, length, w) }
+func NewCantileverUniformF32(l, w float32) (Beam[float32], error) { return newBeam(7, l, w) }
 
 // NewCantileverEndCoupleF32 constructs the corresponding checked Rust beam.
-func NewCantileverEndCoupleF32(length, m float32) (Beam[float32], error) {
-	return newBeam(8, length, m)
-}
+func NewCantileverEndCoupleF32(l, m float32) (Beam[float32], error) { return newBeam(8, l, m) }
 
 // NewCantileverPartialUniformF32 constructs the corresponding checked Rust beam.
-func NewCantileverPartialUniformF32(length, a1, a2, w float32) (Beam[float32], error) {
-	return newBeam(9, length, a1, a2, w)
+func NewCantileverPartialUniformF32(l, a, b, w float32) (Beam[float32], error) {
+	return newBeam(9, l, a, b, w)
 }
 
 // NewCantileverTriangularF32 constructs the corresponding checked Rust beam.
-func NewCantileverTriangularF32(length, w float32) (Beam[float32], error) {
-	return newBeam(10, length, w)
-}
+func NewCantileverTriangularF32(l, w float32) (Beam[float32], error) { return newBeam(10, l, w) }
 
 // NewFixedPointF32 constructs the corresponding checked Rust beam.
-func NewFixedPointF32(span, a, p float32) (Beam[float32], error) { return newBeam(11, span, a, p) }
+func NewFixedPointF32(l, a, p float32) (Beam[float32], error) { return newBeam(11, l, a, p) }
 
 // NewFixedUniformF32 constructs the corresponding checked Rust beam.
-func NewFixedUniformF32(span, w float32) (Beam[float32], error) { return newBeam(12, span, w) }
+func NewFixedUniformF32(l, w float32) (Beam[float32], error) { return newBeam(12, l, w) }
 
 // NewProppedPointF32 constructs the corresponding checked Rust beam.
-func NewProppedPointF32(span, a, p float32) (Beam[float32], error) { return newBeam(13, span, a, p) }
+func NewProppedPointF32(l, a, p float32) (Beam[float32], error) { return newBeam(13, l, a, p) }
 
 // NewProppedUniformF32 constructs the corresponding checked Rust beam.
-func NewProppedUniformF32(span, w float32) (Beam[float32], error) { return newBeam(14, span, w) }
+func NewProppedUniformF32(l, w float32) (Beam[float32], error) { return newBeam(14, l, w) }
 
 // NewOverhangPointF32 constructs the corresponding checked Rust beam.
-func NewOverhangPointF32(span, overhang, p float32) (Beam[float32], error) {
-	return newBeam(15, span, overhang, p)
-}
+func NewOverhangPointF32(l, h, p float32) (Beam[float32], error) { return newBeam(15, l, h, p) }
 
 // NewOverhangUniformF32 constructs the corresponding checked Rust beam.
-func NewOverhangUniformF32(span, overhang, w float32) (Beam[float32], error) {
-	return newBeam(16, span, overhang, w)
-}
+func NewOverhangUniformF32(l, h, w float32) (Beam[float32], error) { return newBeam(16, l, h, w) }
 
 // NewLoadedBeamF32 calls Rust and returns the result or a beams error.
 func NewLoadedBeamF32(length float32, supports beams.Supports, loads []beams.Load[float32]) (Beam[float32], error) {
