@@ -8,3 +8,4 @@ Remaining 34 differences were empty NoValue detail fields versus the native dash
 Focused replay passes all 10863 rows (5489 f64, 5374 f32), zero differences, 2 seconds. Full gate is compiling Rust tests.
 Replay helper passes perlcritic and perltidy with no changes; git diff --check passes. Full gate Rust suite is passing so far.
 Full gate passed Rust tests, doctests, and validation-report comparison; no_std host tests are compiling.
+Gate passed no_std host tests, cargo doc, microcontroller build, and 401 C smoke checks; WebAssembly build is running.
