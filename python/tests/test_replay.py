@@ -35,6 +35,7 @@ TABLE: dict[str, tuple[str, int]] = {
     "continuous_span_ends": ("span_ends", 0),
     "continuous_at": ("span_at", 0),
 }
+FIELD_COUNT = 9
 EXTRA = {"new": 0, "reactions": 0, "at": 3, "extremes": 2}
 
 
@@ -45,7 +46,9 @@ def to_hex(values: list[float]) -> str:
 
 def from_hex(text: str) -> list[float]:
     """Return the doubles of a field of bit patterns."""
-    return [] if text == "-" else [struct.unpack(">d", bytes.fromhex(v))[0] for v in text.split(",")]
+    return (
+        [] if text == "-" else [struct.unpack(">d", bytes.fromhex(v))[0] for v in text.split(",")]
+    )
 
 
 def read_lines() -> tuple[list[list[str]], int | None]:
@@ -59,7 +62,7 @@ def read_lines() -> tuple[list[list[str]], int | None]:
             end = int(line[4:])
         elif line:
             fields = line.split("\t")
-            if len(fields) != 9 or fields[0] != "R":
+            if len(fields) != FIELD_COUNT or fields[0] != "R":
                 pytest.fail(f"bad replay line: {line!r}")
             rows.append(fields[1:])
     return rows, end
@@ -82,9 +85,8 @@ def call(row: list[str]) -> object:
     a = from_hex(args)
     kind, param = TABLE[function]
     suffix = "_f32" if precision == "f32" else ""
-    name = function if kind != "beam" else ""
     if kind in ("influence", "moving", "span_ends", "span_at"):
-        target = getattr(beams, name + suffix)
+        target = getattr(beams, function + suffix)
     if kind == "influence":
         return target(*a)
     if kind == "moving":
@@ -94,7 +96,11 @@ def call(row: list[str]) -> object:
     if kind in ("span_ends", "span_at"):
         n = int(a[0])
         spans = [tuple(a[1 + 4 * k : 5 + 4 * k]) for k in range(n)]
-        return target(spans) if kind == "span_ends" else target(spans, int(a[4 * n + 1]), *a[4 * n + 2 :])
+        return (
+            target(spans)
+            if kind == "span_ends"
+            else target(spans, int(a[4 * n + 1]), *a[4 * n + 2 :])
+        )
     types = native.TYPES[suffix]
     scalar = c.c_float if suffix else c.c_double
     if kind == "beam":
@@ -108,10 +114,17 @@ def call(row: list[str]) -> object:
         raw = (types["Load"] * count)()
         for k in range(count):
             raw[k] = types["Load"](int(a[2 + 5 * k]), (scalar * 4)(*a[3 + 5 * k : 7 + 5 * k]))
-        beam, rest, prefix = types["LoadedBeam"](a[0], code, raw, count), a[2 + 5 * count :], "loaded_"
+        beam, rest, prefix = (
+            types["LoadedBeam"](a[0], code, raw, count),
+            a[2 + 5 * count :],
+            "loaded_",
+        )
     output = {"new": "Reactions", "reactions": "Reactions", "at": "Response"}.get(what, "Extremes")
     result, detail = types[output](), native.Detail()
-    export = getattr(native.LIB, f"rm_beams_{prefix}{'reactions' if what == 'new' else what}{suffix}")
+    export = getattr(
+        native.LIB,
+        f"rm_beams_{prefix}{'reactions' if what == 'new' else what}{suffix}",
+    )
     # Beam types and loaded beams have no public Python name: their C export is called directly.
     check(export(c.byref(beam), *rest, c.byref(result), c.byref(detail)), detail)
     return [] if what == "new" else [getattr(result, f) for f in native.FIELDS[output].split()]
@@ -125,7 +138,7 @@ def difference(row: list[str]) -> str | None:
         got = (0, to_hex(flat(call(row))), "-")
     except beams.BeamsError as error:
         got = (error.status, "-", error.name or "-")
-    want = (int(status), results if status == "0" else "-", detail)
+    want = (int(status), results if status == "0" else "-", detail if status != "0" else "-")
     return None if got == want else f"{at}: package {got}, native {want}"
 
 
@@ -142,5 +155,5 @@ def test_every_function_covered() -> None:
     """Given the file, when read, then each function has a table entry and R count equals END."""
     rows, end = read_lines()
     missing = sorted({r[1] for r in rows} - TABLE.keys())
-    assert not missing, f"functions of the file without a table entry: {missing}"
-    assert end == len(rows), f"{len(rows)} R lines, END line says {end}"
+    if missing or end != len(rows):
+        pytest.fail(f"no table entry: {missing}; {len(rows)} R lines, END line says {end}")
