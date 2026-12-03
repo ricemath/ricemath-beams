@@ -54,45 +54,48 @@ for suffix, scalar in (("", c.c_double), ("_f32", c.c_float)):
     )
     TYPES[suffix] = types
     pointer, count = c.POINTER(scalar), c.c_size_t
-    for name, args, output in (
-        ("loaded_reactions", [c.POINTER(types["LoadedBeam"])], types["Reactions"]),
-        ("loaded_at", [c.POINTER(types["LoadedBeam"]), scalar, scalar, scalar], types["Response"]),
-        ("loaded_extremes", [c.POINTER(types["LoadedBeam"]), scalar, scalar], types["Extremes"]),
-        ("influence_reaction_a", [scalar, scalar], scalar),
-        ("influence_reaction_b", [scalar, scalar], scalar),
-        ("influence_shear", [scalar, scalar, scalar], scalar),
-        ("influence_moment", [scalar, scalar, scalar], scalar),
-        (
-            "moving_max_moment_at",
-            [scalar, scalar, pointer, count, pointer, count],
-            types["MovingMoment"],
-        ),
-        ("moving_max_moment", [scalar, pointer, count, pointer, count], types["MovingMoment"]),
-        ("continuous_span_ends", [c.POINTER(types["SpanLoad"]), count], types["SpanEnds"]),
-        (
-            "continuous_at",
-            [c.POINTER(types["SpanLoad"]), count, count, scalar, scalar, scalar],
-            types["Response"],
-        ),
-        ("reactions", [c.POINTER(types["Beam"])], types["Reactions"]),
-        ("at", [c.POINTER(types["Beam"]), scalar, scalar, scalar], types["Response"]),
-        ("extremes", [c.POINTER(types["Beam"]), scalar, scalar], types["Extremes"]),
-        (
-            "search_extremes",
-            [c.POINTER(types["Beam"]), scalar, scalar, pointer, count],
-            types["Extremes"],
-        ),
-    ):
-        PROTOTYPES[name + suffix] = (c.c_int32, [*args, c.POINTER(output), c.POINTER(Detail)])
+    kinds = {
+        "f": scalar,
+        "p": pointer,
+        "n": count,
+        "b": c.POINTER(types["Beam"]),
+        "l": c.POINTER(types["LoadedBeam"]),
+        "s": c.POINTER(types["SpanLoad"]),
+    }
+    # Export order follows engine_exports!, then pairs!, in capi/src/lib.rs.
+    table = """loaded_reactions l Reactions
+loaded_at lfff Response
+loaded_extremes lff Extremes
+influence_reaction_a ff f
+influence_reaction_b ff f
+influence_shear fff f
+influence_moment fff f
+moving_max_moment_at ffpnpn MovingMoment
+moving_max_moment fpnpn MovingMoment
+continuous_span_ends sn SpanEnds
+continuous_at snnfff Response
+reactions b Reactions
+at bfff Response
+extremes bff Extremes
+search_extremes bffpn Extremes"""
+    for row in table.splitlines():
+        name, args, output = row.split()
+        result = scalar if output == "f" else types[output]
+        PROTOTYPES[name + suffix] = (
+            c.c_int32,
+            [*(kinds[a] for a in args), c.POINTER(result), c.POINTER(Detail)],
+        )
 PROTOTYPES.update(
     {
-        "status_name": (c.c_char_p, [c.c_int32]),
-        "error_kind": (c.c_int32, [c.c_int32]),
-        "error_kind_name": (c.c_char_p, [c.c_int32]),
-        "kind_name": (c.c_char_p, [c.c_uint32]),
-        "version": (c.c_char_p, []),
-    },
+        name: (c.c_char_p, [kind])
+        for name, kind in (
+            ("status_name", c.c_int32),
+            ("error_kind_name", c.c_int32),
+            ("kind_name", c.c_uint32),
+        )
+    }
 )
+PROTOTYPES.update({"error_kind": (c.c_int32, [c.c_int32]), "version": (c.c_char_p, [])})
 
 
 def load() -> c.CDLL:
