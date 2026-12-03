@@ -13,7 +13,7 @@ while (my $line = <DATA>) {
     my ($type, $name, $case, $bits) = split /\s+/xms, $line;
     my ($l, $x, $a) = (8 + 2 * $case, 2 + $case, 1 + 2 * $case);
     my $spans = [{length => $l, w => 3, p => 2, a => 1}, {length => 6, w => 2, p => 0, a => 0}];
-    my %inputs = (span => $l, section => $x, load_x => $a, e => 2, i => 3,
+    my %inputs = (span => $l, section => $x, x => $x, load_x => $a, e => 2, i => 3,
         axles => [3, 5], spacings => [2], couples => [], spans => $spans,
         beam => {kind => 1, args => [$l, 3, 0, 0]});
     my %arguments = (
@@ -36,7 +36,7 @@ while (my $line = <DATA>) {
     my @want = split /,/xms, $bits;
     my $format = $type eq 'f32' ? 'f' : 'd';
     my $integer = $type eq 'f32' ? 'L' : 'Q';
-    is([map { unpack $integer, pack $format, $_ } @values], [map { hex $_ } @want], "$function case $case bits");
+    is([map { sprintf '%x', unpack $integer, pack $format, $_ } @values], \@want, "$function case $case bits");
 }
 # Given invalid arguments in every module, when invoked, then C fields and typed errors survive.
 for my $suffix (q{}, '_f32') {
