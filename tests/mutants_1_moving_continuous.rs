@@ -34,3 +34,22 @@ fn separated_axles_choose_the_earliest_single_axle_peak() {
         assert_eq!(m.front.to_bits(), front.to_bits());
     }
 }
+
+#[test]
+fn unloaded_axles_do_not_change_a_single_force_peak() {
+    // Given one nonzero axle and two zero axles with boundary spacings, when
+    // searched, then the force still peaks at midspan with moment P L / 4.
+    for first in [0.25_f64, 4.0, 8.0, 16.0] {
+        for second in [0.25_f64, 4.0, 8.0, 16.0] {
+            for live in 0..3 {
+                let mut axles = [0.0; 3];
+                axles[live] = 4.0;
+                let front = [4.0, 4.0 + first, 4.0 + first + second][live];
+                let m = moving_max_moment(8.0, &axles, &[first, second]).unwrap();
+                assert_eq!(m.value.to_bits(), 8.0_f64.to_bits());
+                assert_eq!(m.section.to_bits(), 4.0_f64.to_bits());
+                assert_eq!(m.front.to_bits(), front.to_bits());
+            }
+        }
+    }
+}
