@@ -4,8 +4,12 @@ from . import _errors, _functions
 from ._native import LIB, LibraryNotFoundError
 
 __version__ = LIB.rm_beams_version().decode()
-__all__ = ["LibraryNotFoundError", "BeamKind", *_functions.RESULTS,
-           *(error.__name__ for error in _errors.ERRORS)]
+__all__ = [
+    "LibraryNotFoundError",
+    "BeamKind",
+    *_functions.RESULTS,
+    *(error.__name__ for error in _errors.ERRORS),
+]
 globals().update({error.__name__: error for error in _errors.ERRORS})
 globals().update(_functions.RESULTS)
 BeamKind = _functions.BeamKind
