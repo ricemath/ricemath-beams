@@ -6,6 +6,7 @@ use Carp       qw(croak);
 use Config;
 use Cwd        qw(getcwd);
 use English    qw(-no_match_vars);
+use ExtUtils::Manifest qw(manicheck filecheck);
 use File::Copy qw(copy);
 use File::Find qw(find);
 use File::Path qw(make_path);
@@ -38,6 +39,8 @@ find(
 );
 my $original = getcwd();
 chdir $temp or croak "Cannot enter temporary distribution: $OS_ERROR";
+is( [manicheck()], [], 'MANIFEST has no missing files' );
+is( [filecheck()], [], 'MANIFEST omits no distribution files' );
 is( system( $EXECUTABLE_NAME, 'Makefile.PL' ), 0, 'perl Makefile.PL succeeds' );
 is( system( $make, 'distcheck' ), 0, 'make distcheck succeeds' );
 is( system( $make, 'dist' ), 0, 'make dist succeeds' );
