@@ -40,12 +40,10 @@ class Numbers(Protocol):
 
     def sqrt(self, v: Scalar) -> Scalar:
         """Return the square root in this backend's number type."""
-        del v
         ...
 
     def num(self, v: Scalar) -> Scalar:
         """Convert a value to this backend's number type."""
-        del v
         ...
 
 
@@ -757,7 +755,7 @@ def _chk_one(name: str, load: str) -> Check:
 
 def _chk_partial(name: str) -> Check:
     def chk(v: Values) -> str | None:
-        """Evaluate the chk section response."""
+        """Validate partial-load positions and intensity."""
         t = _first(_len(name, v[0]), _pos("a1", v[1], v[0]), _pos("a2", v[2], v[0]))
         if t is None and not v[2] > v[1]:
             t = "InvalidInput:a2"
@@ -779,7 +777,7 @@ def _cfg(ctors: Iterable[Values], extra: Configs = ()) -> Configs:
     ]
 
 
-@dataclass
+@dataclass(eq=False, repr=False)
 class _CaseInputs:
     name: str
     ctor: list[str]
@@ -796,8 +794,9 @@ class _CaseInputs:
     total: InitVar[Callable[[Values], sympy.Rational] | None] = None
     couples: Callable[[Values], list[Scalar]] | None = None
 
-
-    def __post_init__(self, configs: Configs, total: Callable | None) -> None:
+    def __post_init__(
+        self, configs: Configs, total: Callable[[Values], sympy.Rational] | None
+    ) -> None:
         """Normalize optional case metadata and retain the constructor inputs."""
         self._configs = configs
         self._total = total
@@ -805,7 +804,6 @@ class _CaseInputs:
         self.length = self.length or (lambda c: c[0])
         self.specials = self.specials or (lambda _c: [])
         self.breaks = self.breaks or self.specials
-
 
 
 class Case(_CaseInputs):
@@ -1088,7 +1086,7 @@ def engine_react(M: Numbers, sup: int, L: Scalar, loads: Loads) -> Response:
 
 
 def engine_at(M: Numbers, sup: int, L: Scalar, loads: Loads, *section: Scalar) -> Response:
-    """Evaluate shear, moment, slope and deflection at a section."""
+    """Evaluate the section given by positional values x, e and i."""
     del M
     x, e, i = section
     ra, ma, t0 = _start(sup, L, _sum_terms(loads, L))
@@ -1119,7 +1117,7 @@ def engine_react_scale(sup: int, L: Scalar, loads: Loads) -> tuple[Values, Value
 
 
 def engine_at_scale(sup: int, L: Scalar, loads: Loads, *section: Scalar) -> tuple[Values, Values]:
-    """Evaluate a section and its absolute-term scales."""
+    """Evaluate absolute-term scales at positional section values x, e and i."""
     x, e, i = section
     loads = typed(loads, L)
     o = engine_at(MP, sup, L, loads, x, e, i)
@@ -1193,7 +1191,7 @@ def search_extremes(
     best = [None, None]
 
     def consider(r: Response, x: Scalar) -> None:
-        """Evaluate the consider section response."""
+        """Keep the largest absolute response, preferring the leftmost position on ties."""
         for q, field in enumerate((1, 3)):
             v, b = r[field], best[q]
             if b is None or abs(v) > abs(b[0]) or (abs(v) == abs(b[0]) and x < b[1]):
@@ -1344,7 +1342,7 @@ def _tie_scale(
     cands_of: Callable[[Values, Values, Values], Sequence[tuple[Scalar, Scalar, Scalar]]], at: int
 ) -> Callable[[Values, Values, Values], Values]:
     def scale(margs: Values, o: Values, sc: Values) -> Values:
-        """Evaluate the scale section response."""
+        """Mark tied moving-load positions with infinite scales."""
         axles, spacings = _train(margs, at)
         cands = cands_of(margs, axles, spacings)
         top = o[0]
@@ -1547,7 +1545,7 @@ def _chk_cont_at(v: Values) -> str | None:
     return _first(_pos("x", x, _spans(v)[int(k)][0]), _len("e", e), _len("i", i))
 
 
-@dataclass
+@dataclass(eq=False, repr=False)
 class Function:
     """Describe a scalar function and its oracle validation routes."""
 
