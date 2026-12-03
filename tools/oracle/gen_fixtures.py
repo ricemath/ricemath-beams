@@ -23,7 +23,10 @@ import math
 import os
 import sys
 import warnings
-from collections.abc import Callable, Iterable, Sequence
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -49,32 +52,41 @@ H = mpf(10) ** -30
 COLUMNS = ["function", "what", "case", "args", "o", "scale", "k"]
 RULES = [
     (
-        "function: the spec name (spec/<function>.yaml); what: new (the constructor), reactions, at, "
+        "function: the spec name (spec/<function>.yaml); what: new (the "
+        "constructor), reactions, at, "
         "extremes (a beam type), or value (a plain function)"
     ),
     (
-        "args: the constructor inputs, then ';', then the call inputs (at: x, e, i; extremes: e, i; "
-        "'-': none), comma-separated, in the order of the spec field `args`; the f32 file holds the "
+        "args: the constructor inputs, then ';', then the call inputs (at: "
+        "x, e, i; extremes: e, i; "
+        "'-': none), comma-separated, in the order of the spec field "
+        "`args`; the f32 file holds the "
         "inputs rounded to float32, written as their exact value"
     ),
     (
         "o: the route O value rounded to the nearest binary64 value, comma-separated (reactions: "
-        "force_a, force_b, moment_a, moment_b; at: shear, moment, slope, deflection; extremes: moment "
-        "value, moment x, deflection value, deflection x); or err:<Kind>[:<input name>] (the function "
+        "force_a, force_b, moment_a, moment_b; at: shear, moment, slope, "
+        "deflection; extremes: moment "
+        "value, moment x, deflection value, deflection x); or "
+        "err:<Kind>[:<input name>] (the function "
         "must return that error)"
     ),
     (
-        "scale: one value for each element of o. A closed-form function: |o| plus the sum over the float "
-        "inputs of |input * d o / d input| (the smaller of the two one-sided difference quotients, so a "
+        "scale: one value for each element of o. A closed-form function: "
+        "|o| plus the sum over the float "
+        "inputs of |input * d o / d input| (the smaller of the two "
+        "one-sided difference quotients, so a "
         "jump at a load point does not count). The engine (loaded_beam, loaded_beam_supports) and "
-        "continuous_at: the sum of the absolute values of the terms of the spec formula. A position of an "
+        "continuous_at: the sum of the absolute values of the terms of the "
+        "spec formula. A position of an "
         f"extreme value: {POSITION_FACTOR} times the larger of 2 |x| and (the scale of the shear or slope "
         "at the position divided by its derivative there); at a load point or an end: "
         f"{POSITION_FACTOR} times 2 |x|; 'inf': the position is not compared (two positions have the "
         "same largest value)"
     ),
     (
-        "route O check: |y - o| <= k * eps * scale for each element; eps = 2^-52 (f64 file) or 2^-23 "
+        "route O check: |y - o| <= k * eps * scale for each element; eps = "
+        "2^-52 (f64 file) or 2^-23 "
         "(f32 file); a scale of 0 means that the value is exactly 0"
     ),
     (
@@ -85,7 +97,8 @@ RULES = [
     ),
     (
         "rows left out: a nonzero element of o or of the float evaluation outside [2^20 * smallest "
-        "normal, largest / 2^20] of the type; an extreme value where two candidates of opposite sign "
+        "normal, largest / 2^20] of the type; an extreme value where two "
+        "candidates of opposite sign "
         "agree within 1e-9"
     ),
 ]
@@ -101,7 +114,7 @@ def to_type(v: fm.Scalar, kind: str) -> float:
     return float(np.float32(v)) if kind == "f32" else float(v)
 
 
-def nxt(v: fm.Scalar, up: bool, kind: str) -> float:
+def nxt(v: fm.Scalar, *, up: bool, kind: str) -> float:
     """Return the adjacent value in the requested direction and type."""
     t = NPT[kind]
     return float(np.nextafter(t(v), t(math.inf if up else -math.inf)))
@@ -212,11 +225,11 @@ class Rows:
         what: str,
         ctor: fm.Values,
         call: fm.Values,
-        o: fm.Values,
-        scale: fm.Values,
-        y: fm.Values | None,
+        *evaluation: fm.Values | None,
     ) -> bool:
-        """o, scale: mpf lists; y: the float evaluation (numpy scalars) or None."""
+        """Append a value from positional reference, scale, and optional numpy evaluation lists."""
+        o, scale, y = evaluation
+        assert o is not None and scale is not None
         kind = self.kind
         lo, hi = FMIN[kind] * MARGIN, FMAX[kind] / MARGIN
         ys = [float(v) for v in y] if y is not None else []
@@ -235,11 +248,10 @@ class Rows:
         what: str,
         ctor: fm.Values,
         call: fm.Values,
-        o: fm.Values,
-        scale: fm.Values,
-        ys: fm.Values,
+        *evaluation: fm.Values,
     ) -> None:
-        """Count the error of one float evaluation `ys` of a row for the k of its function."""
+        """Count error from positional reference, scale, and numpy evaluation lists."""
+        o, scale, ys = evaluation
         e = 0.0
         for yv, ov, sv in zip(ys, o, scale, strict=True):
             value = float(yv)
@@ -327,7 +339,7 @@ def xs_for(case: fm.Case, ctor: fm.Values, kind: str) -> list[float]:
         {
             x
             for x in xs
-            if 0.0 <= x
+            if x >= 0.0
             and (
                 sympy.Rational(x) == total
                 or (x < to_type(length, kind) and sympy.Rational(x) < total)
@@ -337,11 +349,10 @@ def xs_for(case: fm.Case, ctor: fm.Values, kind: str) -> list[float]:
 
 
 def beam_rows(
-    case: fm.Case, kind: str, rows: Rows, xcheck: Callable, stats: dict[str, int], density: int = 1
+    case: fm.Case, kind: str, rows: Rows, stats: dict[str, int], density: int = 1
 ) -> None:
     """Append reference and error rows for a closed-form beam."""
     name = case.name
-    nc = len(case.ctor)
     seen = set()
     configs = [list(c) + list(ei) for c, ei in case.configs()]
     for ci, config in enumerate(dense_configs(configs, density)):
@@ -365,39 +376,57 @@ def beam_rows(
             s = sol.at(sympy.Rational(x), sympy.Rational(e) * sympy.Rational(i))
             agree("at", o, [rat_mpf(v) for v in s], sc, f"{name} {ctor} x={x}")
             rows.value(name, "at", ctor, [x, e, i], o, sc, np_eval(case.at, [*ctor, x, e, i], kind))
-        # extremes
-        ex = extreme_row(case, sol, ctor, e, i, lambda v: case.at(fm.MP, v), None)
-        if ex is None:
-            rows.mixed += 1
-        else:
-            o, sc = ex
-            y = None
-            if case.ext is not None:
-                c = case.ext(fm.MP, [*mc, me, mi])
-                agree("extremes", [c[0], c[2]], [o[0], o[2]], [sc[0], sc[2]], f"{name} {ctor}")
-                for q in (1, 3):
-                    if not mpmath.isinf(sc[q]) and abs(c[q] - o[q]) > mpf(10) ** -30 * mpf(
-                        case.length(ctor)
-                    ):
-                        message = f"extreme position differs: {name} {ctor}: {c[q]} vs {o[q]}"
-                        raise SystemExit(message)
-                y = np_eval(case.ext, [*ctor, e, i], kind)
-            if rows.value(name, "extremes", ctor, [e, i], o, sc, y):
-                # the bounded search (spec/search_extremes.yaml) must reach the same row
-                t = NPT[kind]
-                tc, te, ti = [t(v) for v in ctor], t(e), t(i)
-                with np.errstate(all="ignore"), warnings.catch_warnings():
-                    warnings.simplefilter("ignore")
-                    ys = fm.search_extremes(
-                        t,
-                        lambda x: case.at(fm.NP(t), [*tc, x, te, ti]),
-                        t(case.length(tc)),
-                        [t(v) for v in case.couples(ctor)],
-                    )
-                rows.track(name, "extremes", ctor, [e, i], o, sc, ys)
-                stats["search"] = stats.get("search", 0) + 1
+        _beam_extremes(case, rows, stats, (ctor, e, i))
         if kind == "f64" and (ci < 6 or density > 1):
-            xcheck(case, ctor, e, i, stats, density)
+            xcheck_beam(case, ctor, (e, i), stats, density)
+    _beam_errors(case, kind, rows)
+
+
+def _beam_extremes(
+    case: fm.Case, rows: Rows, stats: dict[str, int], inputs: tuple[fm.Values, fm.Scalar, fm.Scalar]
+) -> None:
+    """Append exact extremes and compare the closed form and bounded search."""
+    ctor, e, i = inputs
+    kind, name = rows.kind, case.name
+    mc = [mpf(v) for v in ctor]
+    me, mi = mpf(e), mpf(i)
+    # extremes
+    ex = extreme_row(case, sol, (ctor, e, i), lambda v: case.at(fm.MP, v), None)
+    if ex is None:
+        rows.mixed += 1
+    else:
+        o, sc = ex
+        y = None
+        if case.ext is not None:
+            c = case.ext(fm.MP, [*mc, me, mi])
+            agree("extremes", [c[0], c[2]], [o[0], o[2]], [sc[0], sc[2]], f"{name} {ctor}")
+            for q in (1, 3):
+                if not mpmath.isinf(sc[q]) and abs(c[q] - o[q]) > mpf(10) ** -30 * mpf(
+                    case.length(ctor)
+                ):
+                    message = f"extreme position differs: {name} {ctor}: {c[q]} vs {o[q]}"
+                    raise SystemExit(message)
+            y = np_eval(case.ext, [*ctor, e, i], kind)
+        if rows.value(name, "extremes", ctor, [e, i], o, sc, y):
+            # the bounded search (spec/search_extremes.yaml) must reach the same row
+            t = NPT[kind]
+            tc, te, ti = [t(v) for v in ctor], t(e), t(i)
+            with np.errstate(all="ignore"), warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                ys = fm.search_extremes(
+                    t,
+                    lambda x, t=t, tc=tc, te=te, ti=ti: case.at(fm.NP(t), [*tc, x, te, ti]),
+                    t(case.length(tc)),
+                    [t(v) for v in case.couples(ctor)],
+                )
+            rows.track(name, "extremes", ctor, [e, i], o, sc, ys)
+            stats["search"] = stats.get("search", 0) + 1
+
+
+def _beam_errors(case: fm.Case, kind: str, rows: Rows) -> None:
+    """Append invalid constructor, call, and overflow cases."""
+    name = case.name
+    nc = len(case.ctor)
     # error rows
     base = [to_type(v, kind) for v in case.configs()[0][0]]
     length = case.length(base)
@@ -436,13 +465,12 @@ def beam_rows(
 def extreme_row(
     case: fm.Case,
     sol: exact.Solution,
-    ctor: fm.Values,
-    e: fm.Scalar,
-    i: fm.Scalar,
+    inputs: tuple[fm.Values, fm.Scalar, fm.Scalar],
     at_mp: Callable,
     term_scale: Callable | None,
 ) -> tuple[list[fm.Scalar], list[fm.Scalar]] | None:
-    """The largest moment and deflection from the exact pieces of route S, with scales."""
+    """Find the largest moment and deflection from exact route S pieces, with scales."""
+    ctor, e, i = inputs
     ei = mpf(e) * mpf(i)
     mc = [mpf(v) for v in ctor]
     out, scales = [], []
@@ -501,7 +529,8 @@ def xcheck_beam(
     stats: dict[str, int],
     density: int = 1,
 ) -> None:
-    """Route X: finite differences of the float64 deflection give back M / (E I) and V / (E I)."""
+    """Check route X: finite differences give back M / (E I) and V / (E I)."""
+    e, i = stiffness
     length = case.length(ctor)
     brk = sorted(set([0.0, length] + [float(b) for b in case.breaks(ctor)]))
     n = 0
@@ -547,9 +576,11 @@ def engine_rows(kind: str, rows: Rows, stats: dict[str, int], density: int = 1) 
     for name, sups in (("loaded_beam", [0]), ("loaded_beam_supports", [1, 2, 3])):
         prefix = [[], [1.0], [2.0], [3.0]]
         for sup in sups:
-            for (length, loads, ei), q in itertools.product(fm.ENGINE_CONFIGS, range(density)):
-                span = length + (neighbors[length] - length) * q / density
-                ratio = span / length
+            for (raw_length, raw_loads, ei), q in itertools.product(
+                fm.ENGINE_CONFIGS, range(density)
+            ):
+                span = raw_length + (neighbors[raw_length] - raw_length) * q / density
+                ratio = span / raw_length
                 factors = ((ratio, 1, 1, 1), (ratio, 1, 1, 1), (ratio, ratio, 1, 1))
                 loads = [
                     [ld[0]]
@@ -557,7 +588,7 @@ def engine_rows(kind: str, rows: Rows, stats: dict[str, int], density: int = 1) 
                         to_type(v * factor, kind)
                         for v, factor in zip(ld[1:], factors[ld[0]], strict=True)
                     ]
-                    for ld in loads
+                    for ld in raw_loads
                 ]
                 length = to_type(span, kind)
                 e, i = (to_type(v, kind) for v in ei)
@@ -570,7 +601,9 @@ def engine_rows(kind: str, rows: Rows, stats: dict[str, int], density: int = 1) 
                 o, sc = fm.engine_react_scale(sup, mpf(length), loads)
                 agree("reactions", o, [rat_mpf(v) for v in sol.reactions()], sc, f"{name} {ctor}")
                 y = np_eval(
-                    lambda M, v: fm.engine_react(M, sup, v[0], fm.typed(loads, v[0])),
+                    lambda M, v, loads=loads, sup=sup: fm.engine_react(
+                        M, sup, v[0], fm.typed(loads, v[0])
+                    ),
                     [length],
                     kind,
                 )
@@ -587,7 +620,7 @@ def engine_rows(kind: str, rows: Rows, stats: dict[str, int], density: int = 1) 
                     s = sol.at(sympy.Rational(x), sympy.Rational(e) * sympy.Rational(i))
                     agree("at", o, [rat_mpf(v) for v in s], sc, f"{name} {ctor} x={x}")
                     y = np_eval(
-                        lambda M, v: fm.engine_at(
+                        lambda M, v, loads=loads, sup=sup: fm.engine_at(
                             M, sup, v[0], fm.typed(loads, v[0]), v[1], v[2], v[3]
                         ),
                         [length, x, e, i],
@@ -598,11 +631,11 @@ def engine_rows(kind: str, rows: Rows, stats: dict[str, int], density: int = 1) 
                 ex = extreme_row(
                     fm.ENGINE,
                     sol,
-                    [length],
-                    e,
-                    i,
-                    lambda v: fm.engine_at(fm.MP, sup, v[0], fm.typed(loads, v[0]), *v[1:]),
-                    lambda v: fm.engine_at_scale(sup, v[0], loads, *v[1:]),
+                    ([length], e, i),
+                    lambda v, loads=loads, sup=sup: fm.engine_at(
+                        fm.MP, sup, v[0], fm.typed(loads, v[0]), *v[1:]
+                    ),
+                    lambda v, loads=loads, sup=sup: fm.engine_at_scale(sup, v[0], loads, *v[1:]),
                 )
                 if ex is None:
                     rows.mixed += 1
@@ -614,7 +647,9 @@ def engine_rows(kind: str, rows: Rows, stats: dict[str, int], density: int = 1) 
                         warnings.simplefilter("ignore")
                         ys = fm.search_extremes(
                             t,
-                            lambda x: fm.engine_at(fm.NP(t), sup, tl, tloads, x, te, ti),
+                            lambda x, sup=sup, t=t, te=te, ti=ti, tl=tl, tloads=tloads: (
+                                fm.engine_at(fm.NP(t), sup, tl, tloads, x, te, ti)
+                            ),
                             tl,
                             [ld[1] for ld in tloads if ld[0] == 1],
                         )
@@ -678,7 +713,12 @@ def function_rows(kind: str, rows: Rows, density: int = 1) -> None:
             mask = [q not in spec.ints for q in range(len(args))]
             margs = [mpf(v) for v in args]
 
-            def f(v: fm.Scalar, margs: fm.Values = margs, mask: list[bool] = mask) -> fm.Values:
+            def f(
+                v: fm.Scalar,
+                margs: fm.Values = margs,
+                mask: list[bool] = mask,
+                spec: fm.Function = spec,
+            ) -> fm.Values:
                 return spec.value(
                     fm.MP, [t if m else a for t, m, a in zip(v, mask, margs, strict=True)]
                 )
@@ -731,7 +771,7 @@ def main(args: argparse.Namespace) -> None:
     for kind in ("f64", "f32"):
         rows, stats = Rows(kind), {}
         for case in fm.CASES:
-            beam_rows(case, kind, rows, xcheck_beam, stats, args.density)
+            beam_rows(case, kind, rows, stats, args.density)
         engine_rows(kind, rows, stats, args.density)
         function_rows(kind, rows, args.density)
         out, ks = rows.finish()
