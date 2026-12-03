@@ -19,8 +19,10 @@ sub _list    { my ($text) = @_; return $text eq q{-} ? () : map { from_hex($_) }
 sub read_results {
     my ($path) = @_;
     open my $in, '<', $path or croak "Cannot open $path: $!";
+    my @lines = <$in>;
+    close $in or croak "Cannot close $path: $!";
     my ( @rows, $end );
-    while ( my $line = <$in> ) {
+    for my $line (@lines) {
         chomp $line;
         next if $line eq q{};
         if ( $line =~ /\AEND[ ](\d+)\z/xms ) { $end = $1; next; }
@@ -28,7 +30,6 @@ sub read_results {
         croak "bad line: $line" if $f[0] ne 'R' || @f != 9;
         push @rows, \@f;
     }
-    close $in or croak "Cannot close $path: $!";
     return ( \@rows, $end );
 }
 
@@ -152,7 +153,7 @@ sub replay_row {
     my @a = _list($args);
     my ( $status, $out, $field );
     if ( $public{$name} ) { ( $status, $out, $field ) = _public( $public{$name}, $precision, @a ); }
-    elsif ( $beam{$name} || $name =~ /\Aloaded_beam/xms ) {
+    elsif ( exists $beam{$name} || $name =~ /\Aloaded_beam/xms ) {
         ( $status, $out, $field ) = _direct( $name, $what, $precision, @a );
     }
     else { croak "unknown function $name"; }
