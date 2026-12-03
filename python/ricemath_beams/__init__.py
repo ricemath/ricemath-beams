@@ -16,7 +16,7 @@ from ._native import LIB, LibraryNotFoundError
 __version__ = LIB.rm_beams_version().decode()
 __all__ = ["BeamKind", "BeamsError", "InvalidInputError", "LengthMismatchError"]
 __all__ += ["LibraryNotFoundError", "NoValueError", "NullPointerError", "PanicError"]
-__all__ += ["UnknownError", "Extremes", "MovingMoment", "Reactions", "Response", "SpanEnds"]
+__all__ += ["Extremes", "MovingMoment", "Reactions", "Response", "SpanEnds", "UnknownError"]
 __all__ += ["SpanLoad", "continuous_at", "continuous_at_f32", "continuous_span_ends"]
 __all__ += ["continuous_span_ends_f32", "influence_moment", "influence_moment_f32"]
 __all__ += ["influence_reaction_a", "influence_reaction_a_f32", "influence_reaction_b"]

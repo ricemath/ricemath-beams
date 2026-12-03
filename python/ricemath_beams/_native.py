@@ -27,6 +27,8 @@ class Detail(c.Structure):
         ("field", c.c_char * 32),
         ("reason", c.c_char * 128),
     ]
+
+
 FIELDS = {
     "Reactions": "force_a force_b moment_a moment_b",
     "Response": "shear moment slope deflection",

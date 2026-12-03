@@ -42,7 +42,10 @@ def factory(name: str, suffix: str = "") -> Callable[..., Any]:
     annotations = {p: tuple if p in SEQUENCES else float for p in FUNCTIONS[name].split()}
     annotations |= {"span": int} if name == "continuous_at" else {}
     signature = Signature(
-        [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=t) for p, t in annotations.items()],
+        [
+            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=t)
+            for p, t in annotations.items()
+        ],
         return_annotation=object,
     )
     scalar: Any = c.c_float if suffix else c.c_double
@@ -59,7 +62,9 @@ def factory(name: str, suffix: str = "") -> Callable[..., Any]:
                 item = types["SpanLoad"] if parameter == "spans" else scalar
                 rows = list(value)
                 if parameter == "spans":
-                    rows = [item(*(vars(v).values() if hasattr(v, "__dict__") else v)) for v in rows]
+                    rows = [
+                        item(*(vars(v).values() if hasattr(v, "__dict__") else v)) for v in rows
+                    ]
                 native.extend(((item * len(rows))(*rows), len(rows)))
             else:
                 native.append(value)
@@ -73,7 +78,10 @@ def factory(name: str, suffix: str = "") -> Callable[..., Any]:
         if name.startswith("influence"):
             return output.value
         fields = FIELDS[output_name].split()
-        made = [RESULTS[output_name](*(getattr(r, f) for f in fields)) for r in (output if many else [output])]
+        made = [
+            RESULTS[output_name](*(getattr(r, f) for f in fields))
+            for r in (output if many else [output])
+        ]
         return tuple(made) if many else made[0]
 
     for key, value in (
