@@ -21,10 +21,9 @@ my $document = read_text("$Bin/../../docs/perl.md");
 my $script   = "$Bin/../examples/example.pl";
 my ($source) = $document =~ / ^ ```perl \n (.*?) ^ ``` $ /xmsg;
 is( $source, read_text($script), 'documented Perl block equals the example script' );
-my ($expected) = $document =~ m{
-    ^ <!--[ ]expected[ ]output[ ]of[ ]perl/examples/example[.]pl[ ]--> \n
-    ```text \n (.*?) ^ ``` $
-}xms;
+my $marker = '<!-- expected output of perl/examples/example.pl -->';
+my ( undef, $output_block ) = split /\Q$marker\E/xms, $document, 2;
+my ($expected) = ( $output_block // q{} ) =~ /\A \n ```text \n (.*?) ^ ``` $ /xms;
 ok( defined $expected, 'expected output marker has a text block' );
 open my $program, '-|', $EXECUTABLE_NAME, '-I', "$Bin/../lib", $script
     or croak "Cannot run example: $OS_ERROR";
