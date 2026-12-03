@@ -75,3 +75,18 @@ fn reported_peak_is_attained_by_the_whole_train() {
         }
     }
 }
+
+#[test]
+fn two_loaded_axles_choose_the_earlier_interior_peak() {
+    // Given two forces of four spaced four apart on a span of eight, when the
+    // train crosses, then statics gives the tied peaks (front, section) = (5, 5)
+    // and (7, 3), each of moment nine; the earlier front wins.
+    let m = moving_max_moment(8.0_f64, &[4.0, 4.0], &[4.0]).unwrap();
+    assert_eq!(m.value.to_bits(), 9.0_f64.to_bits());
+    assert_eq!(m.section.to_bits(), 5.0_f64.to_bits());
+    assert_eq!(m.front.to_bits(), 5.0_f64.to_bits());
+    let m = moving_max_moment(8.0_f32, &[4.0, 4.0], &[4.0]).unwrap();
+    assert_eq!(m.value.to_bits(), 9.0_f32.to_bits());
+    assert_eq!(m.section.to_bits(), 5.0_f32.to_bits());
+    assert_eq!(m.front.to_bits(), 5.0_f32.to_bits());
+}
