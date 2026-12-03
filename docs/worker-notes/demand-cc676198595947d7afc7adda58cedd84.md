@@ -12,3 +12,4 @@ Gate passed workspace, no_std, C smoke (401 checks), and WebAssembly replay (10,
 Gate stopped at staticcheck because its default cache is read-only; rerun with writable caches under target, without changing project configuration.
 Loader resolves its repository root at module load, so later working-directory changes cannot alter fallback lookup. Focused tests and Perl lint remain green.
 Second gate run has passed the writable-cache setup and is progressing through its existing checks; no additional feature work remains.
+Verified fallback loading after changing the process directory to /tmp; it still returns the expected reaction. Waiting for the final gate stages.
