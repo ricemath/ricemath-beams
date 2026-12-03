@@ -137,7 +137,7 @@ def expected_status(row: list[str]) -> int:
     code = int(status)
     if field == "-":
         return code
-    kind, param = TABLE[function]
+    kind = TABLE[function][0]
     if kind in ("beam", "loaded"):
         tail = {"new": (), "reactions": (), "at": ("x", "e", "i"), "extremes": ("e", "i")}
         arguments = ("beam", *tail[what], "out")
@@ -145,7 +145,7 @@ def expected_status(row: list[str]) -> int:
         middle = ("section",) if function in ("influence_shear", "influence_moment") else ()
         arguments = ("span", *middle, "load_x", "out")
     elif kind == "moving":
-        middle = ("section",) if param == 2 else ()
+        middle = ("section",) if function.endswith("_at") else ()
         arguments = ("span", *middle, "axles", "axle_count", "spacings", "spacing_count", "out")
     else:
         tail = ("span", "x", "e", "i") if kind == "span_at" else ()
@@ -163,7 +163,11 @@ def difference(row: list[str]) -> str | None:
         got = (0, to_hex(flat(call(row))), "-")
     except beams.BeamsError as error:
         got = (error.status, "-", error.name or "-")
-    want = (expected_status(row), results if status == "0" else "-", detail if status != "0" else "-")
+    want = (
+        expected_status(row),
+        results if status == "0" else "-",
+        detail if status != "0" else "-",
+    )
     return None if got == want else f"{at}: package {got}, native {want}"
 
 
