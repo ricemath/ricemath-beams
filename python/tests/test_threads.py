@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Given 8 threads that run every function, when compared with a serial run, then bits are equal."""
 
