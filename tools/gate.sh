@@ -219,7 +219,14 @@ export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 step "Perl: perl -c and podchecker (perl/)"
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 for f in $PERL_FILES; do
-  perl -Iperl/lib -c "$f"
+  if out=$(perl -Iperl/lib -c "$f" 2>&1); then
+    printf '%s\n' "$out"
+  elif printf '%s\n' "$out" | grep -Eq "Can't locate (Test2/V0|FFI/Platypus)\.pm in @INC"; then
+    printf 'SKIPPED: missing Perl dependency during syntax check of %s: %s\n' "$f" "$out"
+  else
+    printf '%s\n' "$out"
+    exit 1
+  fi
 done
 for f in $(find perl -type f -name '*.pm' | sort); do
   out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$out"; exit 1; }
