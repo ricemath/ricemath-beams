@@ -138,7 +138,8 @@ def difference(row: list[str]) -> str | None:
     try:
         got = (0, to_hex(flat(call(row))), "-")
     except beams.BeamsError as error:
-        got = (error.status, "-", error.name or "-")
+        # The core replay stores the error kind; C adds argument position in the high bits.
+        got = (error.status & 255, "-", error.name or "-")
     want = (int(status), results if status == "0" else "-", detail if status != "0" else "-")
     return None if got == want else f"{at}: package {got}, native {want}"
 
