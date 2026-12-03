@@ -237,7 +237,10 @@ mod mutant_tests {
         assert!(strict_sign(-1.0_f64, -1.0));
     }
 
-    struct Count(Cell<u32>);
+    struct Count {
+        calls: Cell<u32>,
+        left: f64,
+    }
 
     impl Beam<f64> for Count {
         fn length(&self) -> f64 {
@@ -252,9 +255,9 @@ mod mutant_tests {
             })
         }
         fn at(&self, x: f64, _e: f64, _i: f64) -> Result<Response<f64>, Error> {
-            self.0.set(self.0.get() + 1);
+            self.calls.set(self.calls.get() + 1);
             Ok(Response {
-                shear: if x == 1.0 { -1.0 } else { 1.0 },
+                shear: if x <= self.left { -1.0 } else { 1.0 },
                 moment: 0.0,
                 slope: 0.0,
                 deflection: 0.0,
@@ -275,13 +278,14 @@ mod mutant_tests {
             } else {
                 1.0
             };
-            let beam = Count(Cell::new(0));
-            let mut left_response = beam.at(left_x, 1.0, 1.0).unwrap();
-            left_response.shear = -1.0;
-            let mut right_response = left_response;
-            right_response.shear = 1.0;
+            let beam = Count {
+                calls: Cell::new(0),
+                left: left_x,
+            };
+            let left_response = beam.at(left_x, 1.0, 1.0).unwrap();
+            let right_response = beam.at(right_x, 1.0, 1.0).unwrap();
             let mut best = Best::from_response(left_response, left_x);
-            beam.0.set(0);
+            beam.calls.set(0);
             bisect(
                 &beam,
                 (1.0, 1.0),
@@ -297,7 +301,7 @@ mod mutant_tests {
                 Quantity::Shear,
             )
             .unwrap();
-            assert_eq!(beam.0.get(), 0);
+            assert_eq!(beam.calls.get(), 0);
         }
     }
 }
