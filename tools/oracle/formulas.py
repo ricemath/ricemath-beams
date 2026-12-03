@@ -14,6 +14,7 @@ upward; M positive sagging; V = dM/dx; deflection positive upward; slope = d def
 from __future__ import annotations
 
 import math
+from dataclasses import InitVar, dataclass
 from itertools import pairwise
 import types
 from collections.abc import Callable, Iterable, Sequence
@@ -550,17 +551,34 @@ def _cfg(ctors, extra=()):
     return [(tuple(c), STIFF[k % 4]) for k, c in enumerate(ctors)] + [(tuple(c), ei) for c, ei in extra]
 
 
-class Case:
-    def __init__(self, name, ctor, kinds, check, react, at, model, configs, ext=None, length=None,
-                 specials=None, breaks=None, total=None, couples=None):
-        self._total = total
-        self.couples = couples or (lambda _c: [])
-        self.name, self.ctor, self.kinds, self.check = name, ctor, kinds, check
-        self.react, self.at, self.model, self.ext = react, at, model, ext
+@dataclass
+class _CaseInputs:
+    name: str
+    ctor: list[str]
+    kinds: list[str]
+    check: Check
+    react: Evaluation
+    at: Evaluation
+    model: Callable[[Values], Model]
+    configs: InitVar[Configs]
+    ext: Evaluation | None = None
+    length: Callable[[Values], Scalar] | None = None
+    specials: Callable[[Values], list[Scalar]] | None = None
+    breaks: Callable[[Values], list[Scalar]] | None = None
+    total: InitVar[Callable[[Values], sympy.Rational] | None] = None
+    couples: Callable[[Values], list[Scalar]] | None = None
+
+
+class Case(_CaseInputs):
+    """Describe a closed-form beam and its independent validation inputs."""
+
+    def __post_init__(self, configs: Configs, total: Callable | None) -> None:
         self._configs = configs
-        self.length = length or (lambda c: c[0])
-        self.specials = specials or (lambda _c: [])
-        self.breaks = breaks or self.specials
+        self._total = total
+        self.couples = self.couples or (lambda _c: [])
+        self.length = self.length or (lambda c: c[0])
+        self.specials = self.specials or (lambda _c: [])
+        self.breaks = self.breaks or self.specials
 
     def configs(self):
         return self._configs
@@ -761,6 +779,11 @@ def load_terms(ld, x):
         return z, -p2 + z, -p2 * u, -p2 * u * u / 2
     if x < p1:
         return z, z, z, z
+    return _distributed_terms((p1, p2, p3, p4), x)
+
+
+def _distributed_terms(parameters: Values, x: Scalar) -> Response:
+    p1, p2, p3, p4 = parameters
     c = p2 - p1
     k = (p4 - p3) / c
     u = x - p1 if x <= p2 else c
@@ -803,7 +826,8 @@ def engine_react(M, sup, L, loads):
     return ra, s[0] - ra, ma, mb
 
 
-def engine_at(M, sup, L, loads, x, e, i):
+def engine_at(M, sup, L, loads, *section):
+    x, e, i = section
     ra, ma, t0 = _start(sup, L, _sum_terms(loads, L))
     lv, lm, lt, ld = _sum_terms(loads, x)
     return (ra - lv, ma + ra * x - lm, (t0 + ma * x + ra * x * x / 2 - lt) / e / i,
@@ -826,7 +850,8 @@ def engine_react_scale(sup, L, loads):
     return o, sc
 
 
-def engine_at_scale(sup, L, loads, x, e, i):
+def engine_at_scale(sup, L, loads, *section):
+    x, e, i = section
     loads = typed(loads, L)
     o = engine_at(MP, sup, L, loads, x, e, i)
     sc = [mpf(0)] * 4
@@ -845,6 +870,34 @@ SEARCH_PANELS = 64
 SEARCH_STEPS = 200
 
 
+def _same_sign(u: Scalar, ref: Scalar) -> bool:
+    return u > 0 if ref > 0 else u < 0
+
+
+def _search_bracket(t: Callable[[Scalar], Scalar], at: Callable[[Scalar], Response],
+                    endpoints: tuple[Scalar, Scalar, Response, Response], zero: int
+                    ) -> tuple[tuple[Response, Scalar], tuple[Response, Scalar]] | None:
+    left, right, prev, cur = endpoints
+    fa, fb = prev[zero], cur[zero]
+    if fa != 0 and not _same_sign(fb, fa):
+        keep_left, ref = True, fa
+    elif fa == 0 and fb != 0:
+        keep_left, ref = False, fb
+    else:
+        return None
+    a, b, ra, rb = left, right, prev, cur
+    for _ in range(SEARCH_STEPS):
+        mid = a + (b - a) / t(2)
+        if not a < mid < b:
+            break
+        rm = at(mid)
+        if _same_sign(rm[zero], ref) == keep_left:
+            a, ra = mid, rm
+        else:
+            b, rb = mid, rm
+    return (ra, a), (rb, b)
+
+
 def search_extremes(t, at, length, couples):
     """Search for extrema using design point B8 in numpy type `t`.
 
@@ -860,9 +913,6 @@ def search_extremes(t, at, length, couples):
             if b is None or abs(v) > abs(b[0]) or (abs(v) == abs(b[0]) and x < b[1]):
                 best[q] = (v, x)
 
-    def same(u, ref):
-        return u > 0 if ref > 0 else u < 0
-
     n = SEARCH_PANELS
     xs = [length * (t(j) / t(n)) for j in range(n)] + [length]
     prev = at(xs[0])
@@ -871,25 +921,10 @@ def search_extremes(t, at, length, couples):
         cur = at(xs[j])
         consider(cur, xs[j])
         for zero in (0, 2):  # the moment by the sign of the shear, the deflection by the sign of the slope
-            fa, fb = prev[zero], cur[zero]
-            if fa != 0 and not same(fb, fa):
-                keep_left, ref = True, fa
-            elif fa == 0 and fb != 0:
-                keep_left, ref = False, fb
-            else:
-                continue
-            a, b, ra, rb = xs[j - 1], xs[j], prev, cur
-            for _ in range(SEARCH_STEPS):
-                mid = a + (b - a) / t(2)
-                if not a < mid < b:
-                    break
-                rm = at(mid)
-                if same(rm[zero], ref) == keep_left:
-                    a, ra = mid, rm
-                else:
-                    b, rb = mid, rm
-            consider(ra, a)
-            consider(rb, b)
+            bracket = _search_bracket(t, at, (xs[j - 1], xs[j], prev, cur), zero)
+            if bracket is not None:
+                for response, position in bracket:
+                    consider(response, position)
         prev = cur
     for c in couples:
         consider(at(c), c)
@@ -1185,10 +1220,21 @@ def _chk_cont_at(v):
     return _first(_pos("x", x, _spans(v)[int(k)][0]), _len("e", e), _len("i", i))
 
 
+@dataclass
 class Function:
-    def __init__(self, name, value, exact_value, check, configs, ints=(), scale=None):
-        self.name, self.value, self.exact, self.check = name, value, exact_value, check
-        self.configs, self.ints, self.scale = configs, set(ints), scale
+    """Describe a scalar function and its oracle validation routes."""
+
+    name: str
+    value: Evaluation
+    exact_value: InitVar[Callable[[Values], Values]]
+    check: Check
+    configs: Sequence[Values]
+    ints: Iterable[int] = ()
+    scale: Callable[[Values, Values, Values], Values] | None = None
+
+    def __post_init__(self, exact_value: Callable[[Values], Values]) -> None:
+        self.exact = exact_value
+        self.ints = set(self.ints)
 
 
 def _train_args(axles, spacings):
