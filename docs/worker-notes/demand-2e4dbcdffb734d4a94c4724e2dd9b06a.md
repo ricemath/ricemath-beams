@@ -4,3 +4,4 @@ Run focused Perl lint and replay tests, then the declared tools/gate.sh command.
 Reproduced RequireBriefOpen; close input before parsing. Also fixed simple_point lookup: kind zero must use exists.
 C library built. Applied perltidy to the replay helper; running generated fixture replay before the full gate.
 First complete replay covered 10863 rows and exposed 792 encoded-status mismatches. Decode C error kind and avoid hex portability warnings.
+Remaining 34 differences were empty NoValue detail fields versus the native dash sentinel; normalized absent fields. Unset-variable check exits 1 as required.
