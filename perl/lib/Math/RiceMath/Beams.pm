@@ -8,24 +8,22 @@ use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Beams::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
+#<<< API rows: name, C symbol, argument names, result record.
 my @table = (
-    [ 'influence_reaction_a', 'rm_beams_influence_reaction_a', 'span load_x',         'Scalar' ],
-    [ 'influence_reaction_b', 'rm_beams_influence_reaction_b', 'span load_x',         'Scalar' ],
-    [ 'influence_shear',      'rm_beams_influence_shear',      'span section load_x', 'Scalar' ],
-    [ 'influence_moment',     'rm_beams_influence_moment',     'span section load_x', 'Scalar' ],
-    [   'influence_deflection', 'rm_beams_influence_deflection', 'span section load_x e i',
-        'Scalar'
-    ],
-    [ 'influence_slope', 'rm_beams_influence_slope', 'span section load_x e i', 'Scalar' ],
-    [   'moving_max_moment_at',        'rm_beams_moving_max_moment_at',
-        'span section axles spacings', 'Moving'
-    ],
-    [ 'moving_max_moment',    'rm_beams_moving_max_moment',    'span axles spacings', 'Moving' ],
-    [ 'search_extremes',      'rm_beams_search_extremes',      'beam e i couples',    'Extremes' ],
-    [ 'continuous_span_ends', 'rm_beams_continuous_span_ends', 'spans',               'Ends' ],
-    [ 'continuous_at',        'rm_beams_continuous_at',        'spans span x e i',    'Response' ],
-    [ 'continuous_extremes',  'rm_beams_continuous_extremes',  'spans e i',           'Extremes' ],
+    ['influence_reaction_a', 'rm_beams_influence_reaction_a', 'span load_x', 'Scalar'],
+    ['influence_reaction_b', 'rm_beams_influence_reaction_b', 'span load_x', 'Scalar'],
+    ['influence_shear', 'rm_beams_influence_shear', 'span section load_x', 'Scalar'],
+    ['influence_moment', 'rm_beams_influence_moment', 'span section load_x', 'Scalar'],
+    ['influence_deflection', 'rm_beams_influence_deflection', 'span section load_x e i', 'Scalar'],
+    ['influence_slope', 'rm_beams_influence_slope', 'span section load_x e i', 'Scalar'],
+    ['moving_max_moment_at', 'rm_beams_moving_max_moment_at', 'span section axles spacings', 'Moving'],
+    ['moving_max_moment', 'rm_beams_moving_max_moment', 'span axles spacings', 'Moving'],
+    ['search_extremes', 'rm_beams_search_extremes', 'beam e i couples', 'Extremes'],
+    ['continuous_span_ends', 'rm_beams_continuous_span_ends', 'spans', 'Ends'],
+    ['continuous_at', 'rm_beams_continuous_at', 'spans span x e i', 'Response'],
+    ['continuous_extremes', 'rm_beams_continuous_extremes', 'spans e i', 'Extremes'],
 );
+#>>>
 
 sub _spans_buffer {
     my ( $class, $values ) = @_;
@@ -106,11 +104,6 @@ __END__
 
 Math::RiceMath::Beams - Perl bindings for RiceMath beam analysis
 
-=head1 SYNOPSIS
-
-    use Math::RiceMath::Beams qw(influence_reaction_a);
-    my $reaction = influence_reaction_a(8, 2);
-
 =head1 DESCRIPTION
 
 Functions accept positional arguments in Rust order. Arrays are array references;
@@ -121,53 +114,29 @@ Consistent units and the sign conventions of PLAN.md apply.
 
 =head1 FUNCTIONS
 
-=head2 influence_reaction_a(span, load_x), influence_reaction_a_f32
+=head2 influence_reaction_a(span, load_x), influence_reaction_a_f32: the left reaction.
 
-Returns the left reaction.
+=head2 influence_reaction_b(span, load_x), influence_reaction_b_f32: the right reaction.
 
-=head2 influence_reaction_b(span, load_x), influence_reaction_b_f32
+=head2 influence_shear(span, section, load_x), influence_shear_f32: section shear.
 
-Returns the right reaction.
+=head2 influence_moment(span, section, load_x), influence_moment_f32: section moment.
 
-=head2 influence_shear(span, section, load_x), influence_shear_f32
+=head2 influence_deflection(span, section, load_x, e, i), influence_deflection_f32: upward deflection.
 
-Returns section shear.
+=head2 influence_slope(span, section, load_x, e, i), influence_slope_f32: slope.
 
-=head2 influence_moment(span, section, load_x), influence_moment_f32
+=head2 moving_max_moment_at(span, section, axles, spacings), moving_max_moment_at_f32: a moving moment hash.
 
-Returns section moment.
+=head2 moving_max_moment(span, axles, spacings), moving_max_moment_f32: a moving moment hash.
 
-=head2 influence_deflection(span, section, load_x, e, i), influence_deflection_f32
+=head2 search_extremes(beam, e, i, couples), search_extremes_f32: an extremes hash.
 
-Returns upward deflection.
+=head2 continuous_span_ends(spans), continuous_span_ends_f32: an array of span end hashes.
 
-=head2 influence_slope(span, section, load_x, e, i), influence_slope_f32
+=head2 continuous_at(spans, span, x, e, i), continuous_at_f32: a response hash.
 
-Returns slope.
-
-=head2 moving_max_moment_at(span, section, axles, spacings), moving_max_moment_at_f32
-
-Returns a moving moment hash.
-
-=head2 moving_max_moment(span, axles, spacings), moving_max_moment_f32
-
-Returns a moving moment hash.
-
-=head2 search_extremes(beam, e, i, couples), search_extremes_f32
-
-Returns an extremes hash.
-
-=head2 continuous_span_ends(spans), continuous_span_ends_f32
-
-Returns an array of span end hashes.
-
-=head2 continuous_at(spans, span, x, e, i), continuous_at_f32
-
-Returns a response hash.
-
-=head2 continuous_extremes(spans, e, i), continuous_extremes_f32
-
-Returns an array of extremes hashes.
+=head2 continuous_extremes(spans, e, i), continuous_extremes_f32: an array of extremes hashes.
 
 =head1 ERRORS
 
