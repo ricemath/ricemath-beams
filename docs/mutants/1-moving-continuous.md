@@ -1,4 +1,4 @@
-Previously uncaught: 39; killed by this row: pending verification; equivalent: pending verification.
+Previously uncaught: 39; killed by this row: 15; equivalent: 24.
 
 The locations below use the production source line and column numbers from the
 original mutation report; production code is unchanged.
@@ -10,6 +10,14 @@ component APIs; the negative end-moment gradient test also checks their zero bit
 Operator mutations below are token replacements, with Rust precedence preserved.
 Moving tests use a single loaded axle, possibly with unloaded axles,
 whose unique peak is at midspan, and check all three result fields.
+
+The moving search enumerates every consecutive axle group. Relaxing an outside-axle
+bound preserves the interior peak candidates: an omitted axle has nonnegative load,
+and an included axle outside the span contributes a nonpositive influence ordinate
+at an in-span section. If the section is outside the span, the one-sided groups
+created by these bounds have nonpositive moment. A collapsed interval puts an
+outer axle on a support with zero moment contribution, also represented by the
+adjacent group. These facts explain why several bound mutations survive.
 
 ## Equivalent mutations
 
@@ -28,3 +36,14 @@ whose unique peak is at midspan, and check all three result fields.
 | `moving.rs:190:34` | `<` to `<=` | When front equals lo, clamping front to lo preserves its nonnegative value and bits. |
 | `moving.rs:192:33` | `>` to `>=` | When front equals hi, clamping front to hi preserves its positive value and bits. |
 | `continuous.rs:99:23` | `-` to `/` | The extra elimination iteration writes only the unused final diagonal and right-hand-side slots, while back substitution starts from index N-2. |
+| `moving.rs:162:18` | `>` to `<` | Since `i` is unsigned, this removes only the preceding-axle bound and preserves all interior peak candidates in the exhaustive group search. |
+| `moving.rs:163:34` | `+` to `-` | Nonnegative preceding offsets make the lower bound smaller, admitting only the redundant group candidates described above. |
+| `moving.rs:164:26` | `>` to `<` | Selecting the smaller lower bound relaxes the group interval without removing any interior peak candidate. |
+| `moving.rs:164:26` | `>` to `==` | Assigning an equal bound changes nothing, so this removes only the redundant preceding-axle constraint. |
+| `moving.rs:169:18` | `<` to `>` | The last axle index cannot exceed itself, so this removes only the following-axle bound while preserving interior peaks. |
+| `moving.rs:171:26` | `<` to `==` | Assigning an equal bound changes nothing, so this removes only the redundant following-axle constraint. |
+| `moving.rs:171:26` | `<` to `>` | Selecting the larger upper bound relaxes the group interval without removing any interior peak candidate. |
+| `moving.rs:175:19` | `>` to `==` | Added inverted intervals clamp a group to an end support and cannot increase the envelope, while removed collapsed intervals are represented by adjacent groups. |
+| `moving.rs:175:19` | `>` to `>=` | A collapsed interval places an outer axle on a support with zero contribution, so its peak is also represented by an adjacent group. |
+| `moving.rs:190:34` | `<` to `==` | Removing the lower clamp preserves interior stationary peaks and admits only redundant candidates missing preceding axles or including off-span trailing axles. |
+| `moving.rs:192:33` | `>` to `==` | Removing the upper clamp preserves interior stationary peaks and admits only redundant candidates missing following axles or including off-span leading axles. |
