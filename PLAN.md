@@ -126,6 +126,7 @@ element of a slice gives `InvalidInput` with the name of the slice (`loads`, `sp
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, the three dead-code lines, `examples/validation_report.rs`, `docs/validation-report.json`, gate step | the fourteen rows above |
 | RELEASE-0-1-DRY-RUN | README item table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 | C-LIBRARY-1 to -6 | C library `capi/`: C functions for every public item in f64 and f32, header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
+| BEAMS-PYTHON-1 to -3 | Python package `python/` (ctypes over the C library), fixture replay with equal bits, thread test, example, docs/python.md | C-LIBRARY-1 to -6 |
 | WASM-1 to -5 | WebAssembly module `wasm/` with a plain C ABI, JavaScript wrapper `wasm/js/` with `.d.ts`, types check, fixture replay under Node with equal bits, docs/wasm.md | C-LIBRARY-1 to -6 |
 
 Each function row edits only its own module file and spec files and creates its own test file, so the eleven

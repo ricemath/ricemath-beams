@@ -169,6 +169,12 @@ The WebAssembly module and JavaScript wrapper expose the beam APIs in f64 and f3
 See [docs/wasm.md](docs/wasm.md) for build commands and a Node example.
 The JavaScript wrapper is private and not published.
 
+## Python
+
+The package `python/ricemath_beams/` calls the C library through `ctypes` (standard library only) and gives
+the bits of the Rust result. It is not published.
+Setup, API and a checked example: [docs/python.md](docs/python.md).
+
 ## Licence
 
 Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml).
