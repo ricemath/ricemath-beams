@@ -1,0 +1,44 @@
+#!/usr/bin/env perl
+use 5.020;
+use strict;
+use warnings;
+use Carp    qw(croak);
+use English qw(-no_match_vars);
+use FindBin qw($Bin);
+use Test2::V0;
+use Math::RiceMath::Beams ();
+
+sub read_text {
+    my ($path) = @_;
+    open my $file, '<', $path or croak "Cannot read $path: $OS_ERROR";
+    my $text = do { local $INPUT_RECORD_SEPARATOR = undef; <$file> };
+    close $file or croak "Cannot close $path: $OS_ERROR";
+    return $text;
+}
+
+# Given the guide, when the example runs, then its source and each output line agree.
+my $document = read_text("$Bin/../../docs/perl.md");
+my $script   = "$Bin/../examples/example.pl";
+my ($source) = $document =~ / ^ ```perl \n (.*?) ^ ``` $ /xmsg;
+is( $source, read_text($script), 'documented Perl block equals the example script' );
+my ($expected) = $document =~ m{
+    ^ <!--[ ]expected[ ]output[ ]of[ ]perl/examples/example[.]pl[ ]--> \n
+    ```text \n (.*?) ^ ``` $
+}xms;
+ok( defined $expected, 'expected output marker has a text block' );
+open my $program, '-|', $EXECUTABLE_NAME, '-I', "$Bin/../lib", $script
+    or croak "Cannot run example: $OS_ERROR";
+my @actual = <$program>;
+ok( close $program, 'example exits successfully' );
+my @expected = split /\n/xms, $expected // q{};
+chomp @actual;
+is( scalar @actual, scalar @expected, 'example output line count' );
+for my $index ( 0 .. $#expected ) {
+    is( $actual[$index], $expected[$index], 'example output line ' . ( $index + 1 ) );
+}
+
+# Given the public exports, when the guide is checked, then every name is documented.
+for my $name (@Math::RiceMath::Beams::EXPORT_OK) {
+    like( $document, qr/\b\Q$name\E\b/xms, "guide documents $name" );
+}
+done_testing;
