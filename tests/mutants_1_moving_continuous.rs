@@ -89,3 +89,17 @@ fn two_loaded_axles_choose_the_earlier_interior_peak() {
     assert_eq!(m.section.to_bits(), 5.0_f32.to_bits());
     assert_eq!(m.front.to_bits(), 5.0_f32.to_bits());
 }
+
+#[test]
+fn overflowing_axle_positions_report_no_value() {
+    // Given the sole loaded axle beyond an overflowing sum of finite spacings,
+    // when searched, then a nonfinite peak position reports NoValue (input rule I7).
+    assert!(matches!(
+        moving_max_moment(8.0_f64, &[0.0, 0.0, 1.0], &[f64::MAX, f64::MAX]),
+        Err(ricemath_beams::Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        moving_max_moment(8.0_f32, &[0.0, 0.0, 1.0], &[f32::MAX, f32::MAX]),
+        Err(ricemath_beams::Error::NoValue { .. })
+    ));
+}
