@@ -525,6 +525,35 @@ engine_exports!(
     rm_beams_continuous_span_ends_f32,
     rm_beams_continuous_at_f32
 );
+// Additional core functions retain the existing export order.
+macro_rules! additional_exports {
+    ($t:ty, $def:ident, $slope:ident, $ext:ident) => {
+        boundary!($def, (span: $t, section: $t, load_x: $t, e: $t, i: $t), $t, "`out` points to one item.", out, {
+            Ok(ricemath_beams::influence::influence_deflection(span, section, load_x, e, i)?)
+        });
+        boundary!($slope, (span: $t, section: $t, load_x: $t, e: $t, i: $t), $t, "`out` points to one item.", out, {
+            Ok(ricemath_beams::influence::influence_slope(span, section, load_x, e, i)?)
+        });
+        boundary!($ext, (spans: *const RmBeamsSpanLoad<$t>, n: usize, e: $t, i: $t), RmBeamsExtremes<$t>, "`spans` and `out` point to n items; null spans is allowed for n = 0.", out, {
+            // SAFETY: caller supplies n readable records; helper checks null and size.
+            let spans = unsafe { array_slice(spans, n, "spans") }?;
+            let spans = engine_exports!(@spans spans);
+            let converted = continuous_extremes_vec(&spans, e, i)?;
+            let mut converted = converted.into_iter().map(convert_extremes);
+            let first = converted.next().ok_or_else(span_limit)?;
+            for (k, item) in (1..).zip(converted) {
+                // SAFETY: validation succeeded; caller supplies n separate writable items.
+                unsafe { out.add(k).write(item); }
+            }
+            Ok(first)
+        });
+    };
+}
+fn continuous_extremes_vec<T: Float>(spans: &[SpanLoad<T>], e: T, i: T) -> Result<Vec<Extremes<T>>, Error> {
+    span_dispatch!(spans, a, Ok(ricemath_beams::continuous::continuous_extremes(a, e, i)?.to_vec()); 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16)
+}
+additional_exports!(f64, rm_beams_influence_deflection, rm_beams_influence_slope, rm_beams_continuous_extremes);
+additional_exports!(f32, rm_beams_influence_deflection_f32, rm_beams_influence_slope_f32, rm_beams_continuous_extremes_f32);
 enum BoundaryError {
     Core(Error),
     Null(&'static str),
