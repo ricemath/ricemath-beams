@@ -1,0 +1,3 @@
+Review continuation: fix the retained Perl replay lint failure without changing replay behavior.
+Inspect the replay helper and gate configuration; preserve existing acceptance checks.
+Run focused Perl lint and replay tests, then the declared tools/gate.sh command.
