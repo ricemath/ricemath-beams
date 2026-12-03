@@ -1,4 +1,4 @@
-Previously uncaught: 39; killed by this row: 17; equivalent: 22.
+Previously uncaught: 39; killed by this row: 16; equivalent: 22; blocked by a production defect: 1.
 
 The locations below use the production source line and column numbers from the
 original mutation report; production code is unchanged.
@@ -25,16 +25,25 @@ The targeted 39-mutant run caught all eight force-sum changes in
 `span_reactions_add_all_three_load_parts`, all six tie changes in
 `ties_keep_the_earlier_front_and_identical_front_keeps_the_section`, and the
 `moving.rs:163:34` multiplication change with the moving boundary cases.
-The overflow regression distinguishes inverted and collapsed infinite bounds:
-the genuine code reports `NoValue`, while either altered comparison skips that
-nonfinite result and returns zero. No production code was changed.
+The overflow regression catches `moving.rs:175:19` (`>` to `>=`): skipping
+collapsed infinite bounds changes `NoValue` into success. No production code changed.
 
-Verification used cargo-mutants 27.1.0. The targeted packet run finished with
-The initial targeted run caught 15 changes; an overflow regression also catches
-both changes to the inverted-interval comparison at `moving.rs:175:19`.
-Counts above refer to the packet's 39
-mutations; the complete 310-mutant module sweep did not finish within the
-execution budget.
+Verification used cargo-mutants 27.1.0. The final targeted run included the packet's
+39 mutations and three additional tie variants: 19 caught, 23 missed, no timeouts.
+The packet counts are therefore 16 caught, 22 equivalent and one blocked case below.
+The complete 310-mutant module sweep did not finish within the execution budget.
+
+## Production defect blocking a correct reference test
+
+| Location | Mutation | Reason |
+|---|---|---|
+| `moving.rs:175:19` | `>` to `==` | Inverted intervals can evaluate `0 * infinity` before a valid group; distinguishing this from the genuine zero result for huge finite offsets would freeze an incorrect single-force peak. |
+
+At `moving.rs:189`, summing the span, axle offset and centroid before dividing by
+two can overflow even when the final front is finite. A native probe with f32 span
+`2^127`, axles `[0, 1]` and spacing `3 * 2^125` returned moment `3 * 2^123` at
+section `2^125`; exact single-force statics gives moment `2^125`, section `2^126`
+and front `5 * 2^125`. This production defect is left unchanged as required.
 
 ## Equivalent mutations
 
