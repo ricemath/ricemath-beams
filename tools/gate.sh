@@ -236,8 +236,8 @@ done
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
 perl -ne '
-  if (/## \s* no \s+ critic\b/x) {
-    /## \s* no \s+ critic \s+ \( [A-Za-z]\w*(?:::\w+)*(?:\s+[A-Za-z]\w*(?:::\w+)*)* \) \s+ -- \s+ \S/x
+  if (/\#\# \s* no \s+ critic\b/x) {
+    /\#\# \s* no \s+ critic \s+ \( [A-Za-z]\w*(?:::\w+)*(?:\s+[A-Za-z]\w*(?:::\w+)*)* \) \s+ -- \s+ \S/x
       or die "$ARGV:$.: no critic requires a named policy and -- reason\n";
   }
 ' $(find perl -type f | sort)
