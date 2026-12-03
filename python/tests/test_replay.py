@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
-"""Given the native replay lines, when the package runs each call, then bits and errors are equal."""
+"""Given the native replay lines, when the package runs each call, then bits and errors match."""
 
 import ctypes as c
 import os
@@ -17,9 +17,6 @@ from ricemath_beams._errors import check
 VARIABLE = "RICEMATH_BEAMS_RESULTS"
 WHATS = ("new", "reactions", "at", "extremes", "value")
 EXTRA = {"new": 0, "reactions": 0, "at": 3, "extremes": 2}
-FIRST_FUNCTIONS = 17
-BEAM_KINDS = 17
-LOADED_PLAIN, LOADED_SUPPORTS = 17, 18
 ROW_FIELDS = 9
 
 
@@ -109,6 +106,7 @@ def influence(name: str) -> Callable[[Row], object]:
 
 def moving(name: str, lead: int) -> Callable[[Row], object]:
     """Build the adapter of a moving load function: `lead` values, two counts, two lists."""
+
     def run(row: Row) -> object:
         a = row.args
         n, ns = whole(a[lead]), whole(a[lead + 1])
@@ -147,6 +145,7 @@ def struct_values(result: object, output: str) -> list[float]:
 
 def beam_type(index: int) -> Callable[[Row], object]:
     """Build the adapter of a beam type through the C export of the package layer."""
+
     def run(row: Row) -> object:
         scalar = c.c_float if row.precision == "f32" else c.c_double
         extra = EXTRA[row.what]
@@ -166,8 +165,9 @@ def beam_type(index: int) -> Callable[[Row], object]:
     return run
 
 
-def loaded(with_supports: bool) -> Callable[[Row], object]:
+def loaded(*, with_supports: bool) -> Callable[[Row], object]:
     """Build the adapter of a loaded beam: optional support code, length, count, loads, rest."""
+
     def run(row: Row) -> object:
         a = list(row.args)
         suffix = "_f32" if row.precision == "f32" else ""
@@ -200,10 +200,14 @@ TABLE: dict[str, tuple[Callable[[Row], object], tuple[int, ...] | None]] = {
     **{
         name: (beam_type(k), ())
         for k, name in enumerate(
-            """simple_point simple_uniform simple_partial_uniform simple_triangular simple_couple
-            simple_end_moments cantilever_point cantilever_uniform cantilever_end_couple
-            cantilever_partial_uniform cantilever_triangular fixed_point fixed_uniform
-            propped_point propped_uniform overhang_point overhang_uniform""".split(),
+            [
+                *("simple_point", "simple_uniform", "simple_partial_uniform"),
+                *("simple_triangular", "simple_couple", "simple_end_moments"),
+                *("cantilever_point", "cantilever_uniform", "cantilever_end_couple"),
+                *("cantilever_partial_uniform", "cantilever_triangular"),
+                *("fixed_point", "fixed_uniform", "propped_point", "propped_uniform"),
+                *("overhang_point", "overhang_uniform"),
+            ],
         )
     },
     "loaded_beam": (loaded(with_supports=False), None),
