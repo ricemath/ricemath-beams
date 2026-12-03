@@ -27,7 +27,7 @@ fn four_spans_satisfy_each_three_moment_equation() {
 fn separated_axles_choose_the_earliest_single_axle_peak() {
     // Given axles separated by more than a span, when the maximum is requested,
     // then only one axle can contribute and P L / 4 fixes the peak exactly.
-    for (axles, front) in [([1.0, 2.0, 4.0], 44.0), ([4.0, 2.0, 1.0], 4.0)] {
+    for (axles, front) in [([1.0, 2.0, 4.0], 44.0_f64), ([4.0, 2.0, 1.0], 4.0_f64)] {
         let m = moving_max_moment(8.0_f64, &axles, &[20.0, 20.0]).unwrap();
         assert_eq!(m.value.to_bits(), 8.0_f64.to_bits());
         assert_eq!(m.section.to_bits(), 4.0_f64.to_bits());
