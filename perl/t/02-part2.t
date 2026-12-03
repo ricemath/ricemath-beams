@@ -18,6 +18,7 @@ while ( my $line = <DATA> ) {
     my %inputs = (
         span     => $l,
         section  => $x,
+        x        => $x,
         load_x   => $a,
         e        => 2,
         i        => 3,
@@ -56,10 +57,8 @@ while ( my $line = <DATA> ) {
     my @want    = split /,/xms, $bits;
     my $format  = $type eq 'f32' ? 'f' : 'd';
     my $integer = $type eq 'f32' ? 'L' : 'Q';
-    is( [ map { unpack $integer, pack $format, $_ } @values ],
-        [ map { hex $_ } @want ],
-        "$function case $case bits"
-    );
+    is( [ map { sprintf '%x', unpack $integer, pack $format, $_ } @values ],
+        \@want, "$function case $case bits" );
 }
 
 # Given invalid arguments in every module, when invoked, then C fields and typed errors survive.
