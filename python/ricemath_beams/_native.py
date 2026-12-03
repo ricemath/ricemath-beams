@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """C header mirrors and explicitly typed native exports."""
 
 import ctypes as c
@@ -90,14 +91,15 @@ PROTOTYPES.update(
         "error_kind_name": (c.c_char_p, [c.c_int32]),
         "kind_name": (c.c_char_p, [c.c_uint32]),
         "version": (c.c_char_p, []),
-    }
+    },
 )
 
 
 def load() -> c.CDLL:
     """Load the override or repository release library, reporting both locations."""
     filename = {"darwin": "libricemath_beams_capi.dylib", "win32": "ricemath_beams_capi.dll"}.get(
-        sys.platform, "libricemath_beams_capi.so"
+        sys.platform,
+        "libricemath_beams_capi.so",
     )
     default = Path(__file__).resolve().parents[2] / "target/release" / filename
     override = os.environ.get("RICEMATH_BEAMS_LIB")

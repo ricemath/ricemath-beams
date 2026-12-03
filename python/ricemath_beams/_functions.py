@@ -1,3 +1,4 @@
+# Copyright (c) 2026 Kevin J. Rice
 """Table-driven public calls; arrays, results and detail belong to each call."""
 
 import ctypes as c
@@ -9,33 +10,7 @@ from inspect import Parameter, Signature
 from ._errors import check
 from ._native import FIELDS, LIB, TYPES, Detail
 
-BeamKind = IntEnum(
-    "BeamKind",
-    {
-        name: n
-        for n, name in enumerate(
-            [
-                "SIMPLE_POINT",
-                "SIMPLE_UNIFORM",
-                "SIMPLE_PARTIAL_UNIFORM",
-                "SIMPLE_TRIANGULAR",
-                "SIMPLE_COUPLE",
-                "SIMPLE_END_MOMENTS",
-                "CANTILEVER_POINT",
-                "CANTILEVER_UNIFORM",
-                "CANTILEVER_END_COUPLE",
-                "CANTILEVER_PARTIAL_UNIFORM",
-                "CANTILEVER_TRIANGULAR",
-                "FIXED_POINT",
-                "FIXED_UNIFORM",
-                "PROPPED_POINT",
-                "PROPPED_UNIFORM",
-                "OVERHANG_POINT",
-                "OVERHANG_UNIFORM",
-            ]
-        )
-    },
-)
+BeamKind = IntEnum("BeamKind", {LIB.rm_beams_kind_name(n).decode().upper(): n for n in range(17)})
 RESULTS = {
     name: make_dataclass(
         name,
@@ -60,32 +35,23 @@ FUNCTIONS = {
 
 def factory(name: str, parameters: str, suffix: str) -> Callable:
     """Bind Python arguments, marshal owned arrays, and copy immutable results."""
+    sequence_names = {"beam", "spans", "axles", "spacings", "couples"}
+    annotations = {p: tuple if p in sequence_names else float for p in parameters.split()}
+    if name == "continuous_at":
+        annotations["span"] = int
     signature = Signature(
         [
-            Parameter(
-                p,
-                Parameter.POSITIONAL_OR_KEYWORD,
-                annotation=int
-                if p == "span" and name == "continuous_at"
-                else tuple
-                if p in {"beam", "spans", "axles", "spacings", "couples"}
-                else float,
-            )
-            for p in parameters.split()
+            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=t)
+            for p, t in annotations.items()
         ],
         return_annotation=object,
     )
-    scalar = c.c_float if suffix else c.c_double
-    types = TYPES[suffix]
-    output_name = (
-        "SpanEnds"
-        if name == "continuous_span_ends"
-        else "Response"
-        if name == "continuous_at"
-        else "Extremes"
-        if name == "search_extremes"
-        else "MovingMoment"
-    )
+    scalar, types = (c.c_float if suffix else c.c_double), TYPES[suffix]
+    output_name = {
+        "continuous_span_ends": "SpanEnds",
+        "continuous_at": "Response",
+        "search_extremes": "Extremes",
+    }.get(name, "MovingMoment")
 
     def call(*args: object, **kwargs: object) -> object:
         bound = signature.bind(*args, **kwargs).arguments
@@ -96,14 +62,12 @@ def factory(name: str, parameters: str, suffix: str) -> Callable:
                 native.append(c.pointer(types["Beam"](kind, (scalar * 4)(*values))))
             elif parameter in {"spans", "axles", "spacings", "couples"}:
                 item = types["SpanLoad"] if parameter == "spans" else scalar
-                values = (
-                    [
+                values = value
+                if parameter == "spans":
+                    values = [
                         item(*(astuple(v) if isinstance(v, RESULTS["SpanLoad"]) else v))
                         for v in value
                     ]
-                    if parameter == "spans"
-                    else value
-                )
                 native.extend(((item * len(values))(*values), len(values)))
             else:
                 native.append(value)
@@ -111,10 +75,9 @@ def factory(name: str, parameters: str, suffix: str) -> Callable:
         if name == "continuous_span_ends":
             output = (types[output_name] * len(bound["spans"]))()
         detail = Detail()
-        check(
-            getattr(LIB, "rm_beams_" + name + suffix)(*native, c.byref(output), c.byref(detail)),
-            detail,
-        )
+        function = getattr(LIB, "rm_beams_" + name + suffix)
+        pointer = c.cast(c.byref(output), function.argtypes[-2])
+        check(function(*native, pointer, c.byref(detail)), detail)
         if name.startswith("influence"):
             return output.value
         records = output if name == "continuous_span_ends" else (output,)
