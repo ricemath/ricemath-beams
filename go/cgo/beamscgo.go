@@ -18,8 +18,8 @@ static int32_t NAME(int op, unsigned kind, const double *c, size_t nc, const dou
     if (op < 4) { beam.kind=kind; for (size_t j=0;j<nc && j<4;j++) beam.args[j]=(R)c[j]; } \
     if (op >= 4 && op <= 6) { \
         size_t count=(nc-2)/5; if (count) { loads=calloc(count,sizeof(L)); if (!loads) { free(array); return RM_BEAMS_NO_VALUE; } } \
-        for (size_t j=0;j<count;j++) { loads[j].kind=(uint32_t)c[2+5*j]; for (size_t k=0;k<4;k++) loads[j].args[k]=(R)c[3+5*j+k]; } \
-        loaded.length=(R)c[0]; loaded.supports=(uint32_t)c[1]; loaded.loads=loads; loaded.count=count; \
+        for (size_t j=0;j<count;j++) { loads[j].kind=c[2+5*j]>=0 && c[2+5*j]<=2 ? (uint32_t)c[2+5*j] : 3; for (size_t k=0;k<4;k++) loads[j].args[k]=(R)c[3+5*j+k]; } \
+        loaded.length=(R)c[0]; loaded.supports=c[1]>=0 && c[1]<=3 ? (uint32_t)c[1] : 4; loaded.loads=loads; loaded.count=count; \
     } \
     if (op >= 13) { for (size_t j=0;j<nc/4 && j<16;j++) { spans[j].length=(R)c[4*j]; spans[j].w=(R)c[4*j+1]; spans[j].p=(R)c[4*j+2]; spans[j].a=(R)c[4*j+3]; } } \
     switch (op) { \
@@ -284,24 +284,16 @@ func SearchExtremes(beam Beam[float64], e, i float64, couples []float64) (beams.
 }
 
 // InfluenceReactionA calls Rust and returns the result or a beams error.
-func InfluenceReactionA(span, loadX float64) (float64, error) {
-	return influence(7, []float64{span, loadX})
-}
+func InfluenceReactionA(l, a float64) (float64, error) { return influence(7, []float64{l, a}) }
 
 // InfluenceReactionB calls Rust and returns the result or a beams error.
-func InfluenceReactionB(span, loadX float64) (float64, error) {
-	return influence(8, []float64{span, loadX})
-}
+func InfluenceReactionB(l, a float64) (float64, error) { return influence(8, []float64{l, a}) }
 
 // InfluenceShear calls Rust and returns the result or a beams error.
-func InfluenceShear(span, section, loadX float64) (float64, error) {
-	return influence(9, []float64{span, section, loadX})
-}
+func InfluenceShear(l, x, a float64) (float64, error) { return influence(9, []float64{l, x, a}) }
 
 // InfluenceMoment calls Rust and returns the result or a beams error.
-func InfluenceMoment(span, section, loadX float64) (float64, error) {
-	return influence(10, []float64{span, section, loadX})
-}
+func InfluenceMoment(l, x, a float64) (float64, error) { return influence(10, []float64{l, x, a}) }
 
 // MovingMaxMomentAt calls Rust and returns the result or a beams error.
 func MovingMaxMomentAt(span, section float64, axles, spacings []float64) (beams.MovingMoment[float64], error) {
@@ -394,24 +386,16 @@ func SearchExtremesF32(beam Beam[float32], e, i float32, couples []float32) (bea
 }
 
 // InfluenceReactionAF32 calls Rust and returns the result or a beams error.
-func InfluenceReactionAF32(span, loadX float32) (float32, error) {
-	return influence(7, []float32{span, loadX})
-}
+func InfluenceReactionAF32(l, a float32) (float32, error) { return influence(7, []float32{l, a}) }
 
 // InfluenceReactionBF32 calls Rust and returns the result or a beams error.
-func InfluenceReactionBF32(span, loadX float32) (float32, error) {
-	return influence(8, []float32{span, loadX})
-}
+func InfluenceReactionBF32(l, a float32) (float32, error) { return influence(8, []float32{l, a}) }
 
 // InfluenceShearF32 calls Rust and returns the result or a beams error.
-func InfluenceShearF32(span, section, loadX float32) (float32, error) {
-	return influence(9, []float32{span, section, loadX})
-}
+func InfluenceShearF32(l, x, a float32) (float32, error) { return influence(9, []float32{l, x, a}) }
 
 // InfluenceMomentF32 calls Rust and returns the result or a beams error.
-func InfluenceMomentF32(span, section, loadX float32) (float32, error) {
-	return influence(10, []float32{span, section, loadX})
-}
+func InfluenceMomentF32(l, x, a float32) (float32, error) { return influence(10, []float32{l, x, a}) }
 
 // MovingMaxMomentAtF32 calls Rust and returns the result or a beams error.
 func MovingMaxMomentAtF32(span, section float32, axles, spacings []float32) (beams.MovingMoment[float32], error) {
