@@ -25,7 +25,7 @@ my @table = (
 sub _call {
     my ($row, $precision, @values) = @_;
     my ($name, $cname, $arguments, $result) = @{$row};
-    my @names = split / /xms, $arguments;
+    my @names = split /[ ]/xms, $arguments;
     croak "$name expects " . scalar @names . ' arguments' if @values != @names;
     my $ffi = Math::RiceMath::Beams::FFI->instance;
     my (@types, @args, @keep);
