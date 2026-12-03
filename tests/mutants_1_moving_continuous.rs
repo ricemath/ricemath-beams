@@ -103,3 +103,13 @@ fn overflowing_axle_positions_report_no_value() {
         Err(ricemath_beams::Error::NoValue { .. })
     ));
 }
+
+#[test]
+fn finite_single_force_peaks_remain_successful_at_large_offsets() {
+    // Given one unit force with a finite exact peak and front, when intermediate
+    // products overflow, then the public result still succeeds rather than errors.
+    let span = f32::from_bits(254 << 23);
+    assert!(moving_max_moment(span, &[0.0_f32, 1.0], &[3.0 * (span / 4.0)]).is_ok());
+    let spacing = f64::from_bits((1023_u64 + 599) << 52);
+    assert!(moving_max_moment(8.0_f64, &[0.0, 0.0, 1.0], &[spacing, spacing]).is_ok());
+}
