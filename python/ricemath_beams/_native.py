@@ -16,17 +16,17 @@ def record(name: str, fields: list) -> type[c.Structure]:
     return type(name, (c.Structure,), {"_fields_": fields})
 
 
-Detail = record(
-    "Detail",
-    [
+class Detail(c.Structure):
+    """The C error detail record."""
+
+    _fields_ = [
         ("code", c.c_int32),
         ("set", c.c_uint32),
         *((n, c.c_uint64) for n in ("expected", "found", "index")),
         *((n, c.c_double) for n in ("expected_value", "found_value")),
         ("field", c.c_char * 32),
         ("reason", c.c_char * 128),
-    ],
-)
+    ]
 FIELDS = {
     "Reactions": "force_a force_b moment_a moment_b",
     "Response": "shear moment slope deflection",
@@ -113,7 +113,8 @@ def load() -> c.CDLL:
         raise LibraryNotFoundError(message) from error
     for name, (result, arguments) in PROTOTYPES.items():
         function = getattr(library, "rm_beams_" + name)
-        function.restype, function.argtypes = result, arguments
+        for attribute, value in (("restype", result), ("argtypes", arguments)):
+            setattr(function, attribute, value)
     return library
 
 

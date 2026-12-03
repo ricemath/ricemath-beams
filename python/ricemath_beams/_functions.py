@@ -3,9 +3,10 @@
 
 import ctypes as c
 from collections.abc import Callable
-from dataclasses import astuple, make_dataclass
+from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
+from typing import Any
 
 from ._errors import check
 from ._native import FIELDS, LIB, TYPES, Detail
@@ -31,62 +32,59 @@ FUNCTIONS = {
     "continuous_span_ends": "spans",
     "continuous_at": "spans span x e i",
 }
+OUTPUTS = {"continuous_span_ends": "SpanEnds", "continuous_at": "Response"}
+OUTPUTS |= {"search_extremes": "Extremes"}
+SEQUENCES = {"beam", "spans", "axles", "spacings", "couples"}
 
 
-def factory(name: str, parameters: str, suffix: str) -> Callable:
+def factory(name: str, suffix: str = "") -> Callable[..., Any]:
     """Bind Python arguments, marshal owned arrays, and copy immutable results."""
-    sequence_names = {"beam", "spans", "axles", "spacings", "couples"}
-    annotations = {p: tuple if p in sequence_names else float for p in parameters.split()}
-    if name == "continuous_at":
-        annotations["span"] = int
+    annotations = {p: tuple if p in SEQUENCES else float for p in FUNCTIONS[name].split()}
+    annotations |= {"span": int} if name == "continuous_at" else {}
     signature = Signature(
-        [
-            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=t)
-            for p, t in annotations.items()
-        ],
+        [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=t) for p, t in annotations.items()],
         return_annotation=object,
     )
-    scalar, types = (c.c_float if suffix else c.c_double), TYPES[suffix]
-    output_name = {
-        "continuous_span_ends": "SpanEnds",
-        "continuous_at": "Response",
-        "search_extremes": "Extremes",
-    }.get(name, "MovingMoment")
+    scalar: Any = c.c_float if suffix else c.c_double
+    types = TYPES[suffix]
+    output_name = OUTPUTS.get(name, "MovingMoment")
+    function = getattr(LIB, "rm_beams_" + name + suffix)
 
     def call(*args: object, **kwargs: object) -> object:
-        bound = signature.bind(*args, **kwargs).arguments
-        native = []
-        for parameter, value in bound.items():
+        native: list[Any] = []
+        for parameter, value in signature.bind(*args, **kwargs).arguments.items():
             if parameter == "beam":
-                kind, values = value
-                native.append(c.pointer(types["Beam"](kind, (scalar * 4)(*values))))
-            elif parameter in {"spans", "axles", "spacings", "couples"}:
+                native.append(c.pointer(types["Beam"](value[0], (scalar * 4)(*value[1]))))
+            elif parameter in SEQUENCES:
                 item = types["SpanLoad"] if parameter == "spans" else scalar
-                values = value
+                rows = list(value)
                 if parameter == "spans":
-                    values = [
-                        item(*(astuple(v) if isinstance(v, RESULTS["SpanLoad"]) else v))
-                        for v in value
-                    ]
-                native.extend(((item * len(values))(*values), len(values)))
+                    rows = [item(*(vars(v).values() if hasattr(v, "__dict__") else v)) for v in rows]
+                native.extend(((item * len(rows))(*rows), len(rows)))
             else:
                 native.append(value)
-        output = scalar() if name.startswith("influence") else types[output_name]()
-        if name == "continuous_span_ends":
-            output = (types[output_name] * len(bound["spans"]))()
+        many = name == "continuous_span_ends"
+        output: Any = scalar() if name.startswith("influence") else types[output_name]()
+        if many:
+            output = (types[output_name] * len(native[0]))()
         detail = Detail()
-        function = getattr(LIB, "rm_beams_" + name + suffix)
         pointer = c.cast(c.byref(output), function.argtypes[-2])
         check(function(*native, pointer, c.byref(detail)), detail)
         if name.startswith("influence"):
             return output.value
-        records = output if name == "continuous_span_ends" else (output,)
-        result = tuple(
-            RESULTS[output_name](*(getattr(r, f) for f in FIELDS[output_name].split()))
-            for r in records
-        )
-        return result if name == "continuous_span_ends" else result[0]
+        fields = FIELDS[output_name].split()
+        made = [RESULTS[output_name](*(getattr(r, f) for f in fields)) for r in output if many]
+        return tuple(made) if many else RESULTS[output_name](*(getattr(output, f) for f in fields))
 
-    call.__name__, call.__doc__ = name + suffix, f"Evaluate {name}; raise BeamsError on C failure."
-    call.__signature__ = signature
+    for key, value in (
+        ("__name__", name + suffix),
+        ("__doc__", f"Evaluate {name}; raise BeamsError on C failure."),
+        ("__signature__", signature),
+    ):
+        setattr(call, key, value)
     return call
+
+
+def pair(name: str) -> tuple[Callable[..., Any], Callable[..., Any]]:
+    """Return the f64 function and its f32 twin."""
+    return factory(name), factory(name, "_f32")
