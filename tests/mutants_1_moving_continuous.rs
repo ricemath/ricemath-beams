@@ -31,3 +31,21 @@ fn unloaded_axles_do_not_change_a_single_force_peak() {
         }
     }
 }
+
+#[test]
+fn equal_separated_peaks_keep_the_first_front_in_both_precisions() {
+    // Given equal axles at least one span apart, when either can peak alone,
+    // then the exact P L / 4 tie keeps the smaller front, including f32.
+    for spacing in [8.0_f64, 16.0] {
+        let m = moving_max_moment(8.0, &[4.0, 4.0], &[spacing]).unwrap();
+        assert_eq!(m.value.to_bits(), 8.0_f64.to_bits());
+        assert_eq!(m.section.to_bits(), 4.0_f64.to_bits());
+        assert_eq!(m.front.to_bits(), 4.0_f64.to_bits());
+    }
+    for spacing in [8.0_f32, 16.0] {
+        let m = moving_max_moment(8.0, &[4.0, 4.0], &[spacing]).unwrap();
+        assert_eq!(m.value.to_bits(), 8.0_f32.to_bits());
+        assert_eq!(m.section.to_bits(), 4.0_f32.to_bits());
+        assert_eq!(m.front.to_bits(), 4.0_f32.to_bits());
+    }
+}
