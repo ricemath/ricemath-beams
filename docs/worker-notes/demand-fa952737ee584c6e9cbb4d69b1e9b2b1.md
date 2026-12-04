@@ -5,3 +5,5 @@ The CI setup already lists the Windows target; it is installed here. I will test
 The new fresh-checkout regression failed because rust-toolchain.toml had no target declarations; added all three gate targets and reran the Node suite.
 All 50 prerequisite regression tests pass, including the new Given/When/Then case. The full gate has passed Rust clippy and fixture checks and is running C lint.
 The full gate passed C lint and reached the workspace tests; no implementation or fixture changes were needed. The launcher has snapshotted the configuration and regression changes.
+Workspace and no_std tests, rustdoc, microcontroller build, and C smoke tests passed. The gate is progressing through WebAssembly and the remaining bindings.
+WebAssembly replay passed all 10863 fixture rows with equal bits; the full gate is running Go and subsequent binding checks.
