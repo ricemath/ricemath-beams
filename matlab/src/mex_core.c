@@ -66,7 +66,7 @@ static int same_dims(const mxArray *a, const mxArray *b)
     if (nd != mxGetNumberOfDimensions(b)) {
         return 0;
     }
-    return memcmp(mxGetDimensions(a), mxGetDimensions(b), nd * sizeof(mwSize)) == 0;
+    return memcmp(mxGetDimensions(a), mxGetDimensions(b), (size_t)nd * sizeof(mwSize)) == 0;
 }
 
 /* Checks the inputs; sets *single and *shape (the first non-scalar input, else the first). */
