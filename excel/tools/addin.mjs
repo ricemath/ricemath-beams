@@ -134,7 +134,6 @@ function checkManifest() {
     if (node.attrs.resid && !nodes.some((entry) => entry.attrs.id === node.attrs.resid))
       fail(`Missing resource id: ${node.attrs.resid}`);
   }
-  return resources;
 }
 function build(out) {
   checkManifest();
@@ -144,8 +143,7 @@ function build(out) {
     ["-p", resolve(root, "excel/tsconfig.json"), "--rootDir", root, "--outDir", out],
     { stdio: "inherit" },
   );
-  if (result.error) throw result.error;
-  if (result.status !== 0) fail("tsc failed");
+  if (result.error || result.status !== 0) fail(result.error?.message || "tsc failed");
   for (const path of [
     "wasm/js/beams.js",
     "wasm/js/package.json",

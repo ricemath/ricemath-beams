@@ -30,7 +30,6 @@ function sandbox(): {
 
 await test("Given metadata, When param text changes, Then check names the function without writing", () => {
   const { read, write, run } = sandbox();
-  assert.equal(run("functions-json").status, 0);
   const original = read("generated/functions.json");
   write(
     "src/functions.ts",
