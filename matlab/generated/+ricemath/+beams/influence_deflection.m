@@ -6,10 +6,9 @@ function r = influence_deflection(span, section, load_x, e, i)
 %   load_x: real array, units length
 %   e: real array, units force/length^2
 %   i: real array, units length^4
-%   Scalars broadcast; array shape is kept. Any single input selects _f32.
-%   Output: value; numeric output keeps the precision.
+%   Scalars broadcast; shape and precision are kept. Any single input selects _f32.
+%   Output: value (C field names for structs).
 %   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.
-%
 %   Copyright (c) 2026 Kevin J. Rice
     r = ricemath_beams_call('influence_deflection', span, section, load_x, e, i);
 end

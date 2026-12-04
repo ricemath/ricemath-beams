@@ -4,6 +4,7 @@ function test_part1()
     %   Copyright (c) 2026 Kevin J. Rice
     test('test_part1');
 end
+
 %!test
 %! % Expected bits from Rust fixture_results (the influence cases): 3/4, 1/4, 1.
 %! names = {'influence_reaction_a', 'influence_reaction_b', 'influence_moment'};

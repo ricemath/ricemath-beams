@@ -264,7 +264,6 @@ fi
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
-
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
 bad_exceptions=$(grep -rEn 'mh:ignore_style' matlab --include='*.m' | grep -Ev 'mh:ignore_style -- [^ ]' || true)
 bad_exceptions+=$(grep -rn 'pragma Justify' matlab --include='*.m' | grep -Ev 'pragma Justify\([a-z_]+, "[^"]+", "[^"]+"\)' || true)
@@ -276,7 +275,6 @@ for tool in mh_style mh_lint mh_metric; do
     if [ "$tool" = mh_metric ]; then "$tool" --ci matlab; else "$tool" matlab; fi
   fi
 done
-
 step "MATLAB: MEX gateway C lint"
 if ! have mkoctfile; then :
 else
@@ -286,7 +284,6 @@ else
   if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC; fi
   if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -I capi/include -I matlab/src -I matlab/generated matlab/src/mex_core.c; fi
 fi
-
 step "MATLAB: mkoctfile --mex build and Octave tests"
 if ! have octave || ! have mkoctfile; then :
 else
@@ -296,5 +293,4 @@ else
   cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example fixture_results > target/matlab/fixture_results.tsv
   RICEMATH_BEAMS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 fi
-
 printf '\nGATE GREEN\n'
