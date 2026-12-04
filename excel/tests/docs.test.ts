@@ -1,0 +1,76 @@
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import { test } from "node:test";
+
+const document = readFileSync(new URL("../../docs/excel.md", import.meta.url), "utf8");
+const marker = "<!-- expected output of excel/examples/example.ts -->";
+
+function block(text: string, language: string): { text: string; line: number } {
+  const start = text.indexOf(marker);
+  assert.notEqual(start, -1, "example output marker must exist");
+  const fence = "```" + language + "\n";
+  const open = text.indexOf(fence, start);
+  assert.notEqual(open, -1, `${language} block must follow the marker`);
+  const content = open + fence.length;
+  const close = text.indexOf("\n```", content);
+  assert.notEqual(close, -1, `${language} block must close`);
+  return { text: text.slice(content, close) + "\n", line: text.slice(0, content).split("\n").length };
+}
+
+function compareOutput(text: string, actual: string): void {
+  const expected = block(text, "text");
+  const lines = expected.text.split("\n");
+  const results = actual.split("\n");
+  for (let index = 0; index < Math.max(lines.length, results.length); index++) {
+    assert.equal(results[index], lines[index], `docs/excel.md line ${String(expected.line + index)}`);
+  }
+}
+
+await test("Given the document, When the example runs, Then every output line matches", (): void => {
+  const wasm = process.env.RICEMATH_BEAMS_WASM;
+  assert.ok(wasm, "RICEMATH_BEAMS_WASM must name the wasm module");
+  const result = spawnSync(
+    process.execPath,
+    ["--experimental-strip-types", new URL("../examples/example.ts", import.meta.url).pathname, wasm],
+    { encoding: "utf8", timeout: 10_000 },
+  );
+  assert.equal(result.status, 0, result.stderr);
+  compareOutput(document, result.stdout);
+});
+
+await test("Given one changed output line, When compared, Then the document line is named", (): void => {
+  const expected = block(document, "text");
+  const changed = document.replace(expected.text, "changed output\n" + expected.text);
+  assert.throws(
+    (): void => compareOutput(changed, expected.text),
+    new RegExp(`docs/excel.md line ${String(expected.line)}`),
+  );
+  assert.throws((): void => compareOutput(document, ""), /docs\/excel.md line/);
+  assert.throws((): void => compareOutput(document, expected.text + "extra\n"), /docs\/excel.md line/);
+});
+
+await test("Given the example source, When documented, Then its TypeScript block is exact", (): void => {
+  const source = readFileSync(new URL("../examples/example.ts", import.meta.url), "utf8");
+  assert.equal(block(document, "ts").text, source);
+});
+
+await test("Given metadata, When reading the document, Then every Excel id is named", (): void => {
+  const metadata = JSON.parse(
+    readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as { functions: { id: string }[] };
+  for (const fn of metadata.functions) assert.ok(document.includes(`BEAMS.${fn.id}`), fn.id);
+  for (const section of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
+    assert.ok(document.includes(`## ${section}\n`), section);
+  }
+  assert.match(document, /owner steps/i);
+  assert.ok(!document.includes("TO" + "DO"));
+});
