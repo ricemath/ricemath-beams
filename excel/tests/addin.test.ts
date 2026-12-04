@@ -19,11 +19,14 @@ function run(root: string, ...args: string[]): ReturnType<typeof spawnSync> {
 await test("Given generated metadata, When param text changes, Then check names the function", (): void => {
   const root = sandbox();
   assert.equal(run(root, "functions-json").status, 0);
+  const generated = join(root, "generated/functions.json");
+  const original = readFileSync(generated, "utf8");
   const file = join(root, "src/functions.ts");
   writeFileSync(file, readFileSync(file, "utf8").replace("Span length,", "Changed span length,"));
   const result = run(root, "functions-json", "--check");
   assert.notEqual(result.status, 0);
   assert.match(String(result.stderr), /INFLUENCE_REACTION_A.*line/i);
+  assert.equal(readFileSync(generated, "utf8"), original);
 });
 
 await test("Given missing descriptions, When generating, Then reject the named function", (): void => {
