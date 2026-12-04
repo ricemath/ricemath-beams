@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Write the MEX gateway table and the ricemath.beams wrappers from capi/include/ricemath_beams.h.
 
 Usage: gen_mex.py [--check | --list | --list-skipped]
@@ -32,7 +31,7 @@ SUMMARY = {
     "slope": "Influence ordinate of the slope at a section",
 }
 
-PROTO = re.compile(r"^int32_t (rm_beams_\w+)\((.*)\);$", re.M)
+PROTO = re.compile(r"^int32_t (rm_beams_\w+)\((.*)\);$", re.MULTILINE)
 STRUCT = re.compile(r"typedef struct (\w+) \{([^{}]*)\} (\w+);")
 
 
@@ -52,7 +51,11 @@ def classify(name, params, structs):
     if len(args) < 2 or not args[-1].startswith("rm_beams_error_detail *"):
         return None
     out = re.match(r"^(\w+) \*(\w+)$", args[-2])
-    if out is None or out.group(1) == "size_t" or out.group(1).startswith("rm_beams_beam"):
+    if (
+        out is None
+        or out.group(1) == "size_t"
+        or out.group(1).startswith("rm_beams_beam")
+    ):
         return None
     ins = []
     for arg in args[:-2]:
@@ -65,7 +68,14 @@ def classify(name, params, structs):
         return None
     single = name.endswith("_f32")
     base = name[: -len("_f32")] if single else name
-    return {"c": name, "base": base, "single": single, "ins": ins, "fields": fields or []}
+    return {
+        "c": name,
+        "base": base,
+        "single": single,
+        "ins": ins,
+        "fields": fields or [],
+        "out": out.group(1),
+    }
 
 
 def parse(text):
@@ -76,7 +86,7 @@ def parse(text):
         if record is None:
             skipped.append(name)
             continue
-        entry = bound.setdefault(record["base"][len("rm_beams_"):], {})
+        entry = bound.setdefault(record["base"][len("rm_beams_") :], {})
         entry["f32" if record["single"] else "f64"] = record
     return bound, skipped
 
@@ -86,12 +96,12 @@ def call_function(short, record):
     kind = "32" if record["single"] else "64"
     scalar = "float" if record["single"] else "double"
     ins = ", ".join(
-        f"({scalar})a[{n}]" if record["single"] else f"a[{n}]" for n in range(len(record["ins"]))
+        f"({scalar})a[{n}]" if record["single"] else f"a[{n}]"
+        for n in range(len(record["ins"]))
     )
     head = f"static int32_t call{kind}_{short}(const double *a, double *o, rm_beams_error_detail *d)"
     if record["fields"]:
-        ctype = record["c"].replace("_f32", "") + ("_f32_t" if record["single"] else "")
-        ctype = {"rm_beams_reactions": "rm_beams_reactions_t"}.get(ctype, ctype)
+        ctype = record["out"]
         lines = [f"    {ctype} r;", f"    int32_t rc = {record['c']}({ins}, &r, d);"]
         lines.append("    if (rc == 0) {")
         for n, field in enumerate(record["fields"]):
@@ -99,13 +109,24 @@ def call_function(short, record):
         lines.append("    }")
         lines.append("    return rc;")
     else:
-        lines = [f"    {scalar} r = 0;", f"    int32_t rc = {record['c']}({ins}, &r, d);"]
-        lines += ["    if (rc == 0) {", "        o[0] = (double)r;", "    }", "    return rc;"]
+        lines = [
+            f"    {scalar} r = 0;",
+            f"    int32_t rc = {record['c']}({ins}, &r, d);",
+        ]
+        lines += [
+            "    if (rc == 0) {",
+            "        o[0] = (double)r;" if record["single"] else "        o[0] = r;",
+            "    }",
+            "    return rc;",
+        ]
     return head + " {\n" + "\n".join(lines) + "\n}\n"
 
 
 def table(bound):
-    out = ["/* Written by tools/matlab/gen_mex.py from capi/include/ricemath_beams.h. Do not edit. */", ""]
+    out = [
+        "/* Written by tools/matlab/gen_mex.py from capi/include/ricemath_beams.h. Do not edit. */",
+        "",
+    ]
     for short in sorted(bound):
         for key in ("f64", "f32"):
             out.append(call_function(short, bound[short][key]))
@@ -123,10 +144,10 @@ def table(bound):
 
 def wrapper(short, record):
     ins = record["ins"]
-    usage = "r = ricemath.beams.%s(%s)" % (short, ", ".join(ins))
+    usage = f"r = ricemath.beams.{short}({', '.join(ins)})"
     lines = [
         f"function r = {short}({', '.join(ins)})",
-        f"% {short.upper()}  {SUMMARY.get(short, short)}.",
+        f"% {short.upper()}  {SUMMARY.get(short.removeprefix('influence_'), short)}.",
         f"%   {usage}",
         "%",
         "%   Inputs (real arrays; scalars broadcast; the input shape is kept):",
@@ -141,7 +162,9 @@ def wrapper(short, record):
         "%     example ricemath:beams:invalid_input; ricemath:beams:argument for a bad class.",
         "%",
         f"%   {COPYRIGHT}",
-        f"    r = ricemath_beams_call('{short}'" + "".join(f", {i}" for i in ins) + ");",
+        f"    r = ricemath_beams_call('{short}'"
+        + "".join(f", {i}" for i in ins)
+        + ");",
         "end",
         "",
     ]
@@ -174,7 +197,9 @@ def generate(text):
         "version", "Version of the C library", "v = ricemath.beams.version()"
     )
     files[pkg / "functions.m"] = command_wrapper(
-        "functions", "Names of the bound functions", "names = ricemath.beams.functions()"
+        "functions",
+        "Names of the bound functions",
+        "names = ricemath.beams.functions()",
     )
     return files, sorted(bound), skipped
 
@@ -193,7 +218,13 @@ def main(argv):
             old = path.read_text() if path.exists() else ""
             if old != content:
                 bad = True
-                diff = difflib.unified_diff(old.splitlines(), content.splitlines(), str(path), "generated", lineterm="")
+                diff = difflib.unified_diff(
+                    old.splitlines(),
+                    content.splitlines(),
+                    str(path),
+                    "generated",
+                    lineterm="",
+                )
                 print("\n".join(diff))
         known = set(files)
         for path in sorted(OUT.rglob("*")):
