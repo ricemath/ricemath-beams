@@ -17,15 +17,7 @@ mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_beams_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_beams_mex.mex
 ```
 
-In Octave, from that same directory, expose the source checkout:
-
-```octave
-root = pwd();
-addpath(fullfile(root, 'matlab/src'), fullfile(root, 'matlab/generated'), ...
-        fullfile(root, 'target/matlab'));
-r = ricemath.beams.influence_reaction_a(8, 2);
-assert(r == 0.75);
-```
+For checkout use, add `matlab/src`, `matlab/generated`, and `target/matlab` with `addpath`.
 
 To build and install a local package instead, use a new Octave session without those source paths:
 
@@ -58,8 +50,8 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 ```
 
-Other hosts need their platform's static library and linker options. Build MATLAB and Octave MEX
-binaries separately. MATLAB is not run by the gate (no licence); `checkcode` is an owner step (D54).
+Use the host's static library/linker options and separate MATLAB/Octave MEX binaries.
+MATLAB is not run by the gate (no licence); `checkcode` is an owner step (D54).
 
 ## API
 
@@ -139,21 +131,12 @@ Run `tools/gate.sh` from the root; success ends with `GATE GREEN`. Its MATLAB st
   calls and uninstalls in temporary folders. `test_errors.m` checks core error codes/details.
 - Native `fixture_results` generation; full MATLAB fixture replay remains a gap.
 
-For the Octave test step alone, after building the MEX:
-
-```sh
-nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-beams-wasm --example fixture_results > target/matlab/fixture_results.tsv
-RICEMATH_BEAMS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
-```
-
-Lint exceptions require a reason, using only
-`%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
-`% mh:ignore_style -- <reason>`. The generated namespace is written by `tools/matlab/gen_mex.py`.
+Lint exceptions: `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or
+`% mh:ignore_style -- <reason>`. Each requires a reason.
 
 ## Example
 
-The script is `matlab/examples/example.m`. With the bindings on the path, run it with
-`eval(fileread('matlab/examples/example.m'))` from the repository root.
+From the root with bindings on the path: `eval(fileread('matlab/examples/example.m'))`.
 
 ```matlab
 % EXAMPLE  Reactions, response, influence, moving loads, and a recoverable error.
