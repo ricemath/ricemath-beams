@@ -17,3 +17,4 @@ Final gate rerun is using writable lint caches and the default Wine temporary ru
 The final rerun passed Go lint/race/cross builds and all Python tests; waiting for the remaining binding checks and Wine harness.
 All binding tests passed again, including 16 Excel tests. The final rerun has reached Windows XLL lint and the Wine harness.
 Wine still selected the read-only runtime after unsetting XDG_RUNTIME_DIR; checking the generated prefix for the runtime location cached by its first failed initialization.
+Final result: declared the three required Rust targets in rust-toolchain.toml and added a regression that failed before the change; all 50 prerequisite tests pass. Full gate passed all checks through Windows XLL build/lint. Only the Wine harness cannot run because wineserver insists on read-only /run/user/1000 despite unset and explicit temporary XDG_RUNTIME_DIR attempts. No gate checks were weakened.
