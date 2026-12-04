@@ -1,9 +1,15 @@
 #include "xll_abi.h"
 #include "ricemath_beams.h"
 #include <string.h>
+#include <stdint.h>
+#include <stddef.h>
+#include <windows.h>
 
 static XllCallback callback;
 static _Thread_local XLOPER12 result;
+static int Excel12v(int function, XLOPER12 *out, int count, XLOPER12 **args) {
+    return callback(function, count, args, out);
+}
 static XLOPER12 *finish(int32_t code, double value) {
     const int32_t kind = rm_beams_error_kind(code);
     result.xltype = code == 0 ? xltypeNum : xltypeErr;
@@ -35,8 +41,9 @@ static const struct { const char *proc, *type, *name, *args, *help; } rows[] = {
 #undef UDF
 /* Each registration operand owns its Pascal UTF-16 buffer until Excel returns. */
 static void string_value(XLOPER12 *out, XCHAR *buffer, const char *text) {
-    size_t n = 0;
-    while (n < 255 && text[n] != '\0') { buffer[n + 1] = (unsigned char)text[n]; ++n; }
+    size_t n = strlen(text);
+    if (n > 255) { n = 255; }
+    for (size_t i = 0; i < n; ++i) { buffer[i + 1] = (unsigned char)text[i]; }
     buffer[0] = (XCHAR)n; out->xltype = xltypeStr; out->val.str = buffer;
 }
 static int register_row(size_t row, XLOPER12 *module) {
@@ -48,32 +55,35 @@ static int register_row(size_t row, XLOPER12 *module) {
         three ? "Section position from A, finite and in [0, span], in length units." :
                 "Load position from A, finite and in [0, span], in length units.",
         "Load position from A, finite and in [0, span], in length units."};
-    XLOPER12 values[12] = {0}, *args[13] = {module}, registered = {0};
+    XLOPER12 values[12] = {0};
+    XLOPER12 *args[13] = {module};
+    XLOPER12 registered = {0};
     XCHAR buffers[12][256];
-    for (size_t i = 0; i < 12; ++i) { string_value(&values[i], buffers[i], texts[i]); args[i + 1] = &values[i]; }
-    values[4].xltype = xltypeNum; values[4].val.num = 1;
-    const int status = callback(xlfRegister, three ? 13 : 12, args, &registered);
+    for (size_t i = 0; i < 12; ++i) { string_value(&values[i], buffers[i], texts[i]);
+        if (i == 4) { values[i].xltype = xltypeNum; values[i].val.num = 1; }
+        args[i + 1] = &values[i]; }
+    const int status = Excel12v(xlfRegister, &registered, three ? 13 : 12, args);
     const int ok = status == xlretSuccess && (registered.xltype & ~(uint32_t)xlbitXLFree) == xltypeNum;
-    if ((registered.xltype & xlbitXLFree) != 0) { XLOPER12 *release[] = {&registered}; (void)callback(xlFree, 1, release, NULL); }
+    if ((registered.xltype & xlbitXLFree) != 0) { XLOPER12 *release[] = {&registered}; (void)Excel12v(xlFree, NULL, 1, release); }
     return ok;
 }
 __declspec(dllexport) int xlAutoOpen(void);
 int xlAutoOpen(void) {
     FARPROC address = GetProcAddress(GetModuleHandleW(NULL), "MdCallBack12");
     _Static_assert(sizeof address == sizeof callback, "Windows function pointer size");
-    memcpy(&callback, &address, sizeof callback);
+    memcpy((void *)&callback, (const void *)&address, sizeof callback);
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
-    if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
+    if (Excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = 1;
     for (size_t i = 0; i < sizeof rows / sizeof rows[0]; ++i) { if (!register_row(i, &module)) { ok = 0; break; } }
-    XLOPER12 *release[] = {&module}; (void)callback(xlFree, 1, release, NULL);
+    XLOPER12 *release[] = {&module}; (void)Excel12v(xlFree, NULL, 1, release);
     return ok;
 }
 __declspec(dllexport) int xlAutoClose(void);
 int xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action);
-XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action) {
     static _Thread_local XCHAR name[256];
     if (action != NULL && action->xltype == xltypeNum && action->val.num == 1) { string_value(&result, name, "ricemath beams"); return &result; }
     result.xltype = xltypeErr; result.val.err = xlerrValue; return &result;
