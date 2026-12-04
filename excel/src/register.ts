@@ -21,7 +21,7 @@ export const registrations = {
   SEARCH_EXTREMES: functions.search_extremes,
   CONTINUOUS_SPAN_ENDS: functions.continuous_span_ends,
   CONTINUOUS_AT: functions.continuous_at,
-  LOADED_AT: functions.loaded_at,
+  CONTINUOUS_EXTREMES: functions.continuous_extremes,
 };
 
 Office.onReady(async (): Promise<void> => {
