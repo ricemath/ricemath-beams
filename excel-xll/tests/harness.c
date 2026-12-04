@@ -1,8 +1,5 @@
 #include <stddef.h>
-<<<<<<< HEAD
-=======
 #include <corecrt.h> // IWYU pragma: keep
->>>>>>> 33a10ee66a12c3696d0476fa1c6f1071a1f4df71
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -184,11 +181,8 @@ int main(int argc, char **argv) {
 #define UDF(name, id, shape, help) RUN_##shape(name)
 #include "udf_list.h"
 #undef UDF
-<<<<<<< HEAD
     check(docs_check(dll));
-=======
     test_extra(dll); replay(dll, argv[2]);
->>>>>>> 33a10ee66a12c3696d0476fa1c6f1071a1f4df71
     reject_registration = 1; check(open_fn() == 0); check(freed == 2);
     reject_registration = 0; reject_callback = 1; check(open_fn() == 0); check(freed == 3);
     reject_callback = 0; reject_name = 1; check(open_fn() == 0); check(freed == 3);
