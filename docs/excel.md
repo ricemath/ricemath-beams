@@ -2,10 +2,8 @@
 
 ## Status
 
-Nothing is published: no AppSource submission and no npm package. The Office.js
-chain provides the custom functions, metadata, shared runtime, build, and checked
-example. The Excel XLL chain follows; see [Excel XLL](excel-xll.md) for its separate
-native add-in. This document describes the Office.js add-in only.
+Nothing is published: no AppSource submission or npm package.
+The [Excel XLL](excel-xll.md) chain follows this Office.js add-in.
 
 ## Functions
 
@@ -14,8 +12,7 @@ All calculations use double precision (`f64`); there is no Excel `f32` variant.
 The crate has no units. Choose consistent force units F and length units L;
 `e` is F/L² and `i` is L⁴. All numeric inputs must be finite.
 
-The table lists arguments in formula order. The shared argument rules below are
-part of each entry's units and ranges. Rust functions are in the core crate.
+Arguments follow formula order and the shared rules below; Rust functions are in the core crate.
 
 | Excel name (id after `BEAMS.`) | Arguments, units and ranges | Rust function | Result |
 |---|---|---|---|
@@ -75,9 +72,8 @@ of applied couples in `couples`, including end couples, so the search can check
 both sides of a moment jump. Search uses a bounded numerical search, not a
 closed-form guarantee of every stationary point.
 
-Array results spill into adjacent cells. Keep the spill area clear. In the
-example, commas separate columns and semicolons separate rows; array constants
-use the English Excel separators. Other locales can use different separators.
+Array results spill into adjacent cells; keep that area clear. Commas separate columns
+and semicolons separate rows in the English Excel examples; other locales may differ.
 
 Sign conventions are [PLAN.md S1–S7](../PLAN.md): positions run from the left,
 positive loads act downward, positive couples act clockwise, and reactions act
@@ -119,10 +115,9 @@ and scalar/matrix shapes. The manifest points Excel to this metadata, the
 script, and the page. `functions-json --check` detects drift without writing.
 Do not edit the generated JSON by hand.
 
-The TypeScript functions reshape ranges and results and dispatch through
-`wasm/js/beams.js` to the Rust WebAssembly crate. All beam calculations come from
-Rust. One module instance serves the runtime; use a separate instance per worker
-when using the wrapper outside Excel. See [WebAssembly](wasm.md) for the ABI.
+TypeScript reshapes ranges and results; `wasm/js/beams.js` dispatches calculations to Rust.
+One module instance serves the runtime; use a separate instance per worker outside Excel.
+See [WebAssembly](wasm.md) for the ABI.
 
 ## Build and sideload
 
@@ -184,10 +179,9 @@ Run `nice -n 10 tools/gate.sh` from the checkout. The Excel steps are:
 - `node excel/tools/addin.mjs build target/excel/dist`: compile and copy the
   runtime resources and module built by the earlier WebAssembly step.
 
-The gate reports skipped checks when optional tools or targets are absent. A
-complete run ends with `GATE GREEN`. The only lint exception syntax is
-`// eslint-disable-next-line <rule> -- <reason>`; name the rule and explain why.
-Do not add broad disables. No exception is needed by this example.
+The gate reports skipped optional tools or targets and ends with `GATE GREEN` on success.
+Use only `// eslint-disable-next-line <rule> -- <reason>` for lint exceptions;
+name the rule and explain why. Do not add broad disables.
 
 ## Example
 
