@@ -1,4 +1,4 @@
-function r = at(beam, x, e, i)
+function [r, err] = at(beam, x, e, i)
 % AT  C library at.
 %   r = ricemath.beams.at(beam, x, e, i)
 %   beam: real array, units length
@@ -13,5 +13,9 @@ function r = at(beam, x, e, i)
 %   Output: shear, moment, slope, deflection (C field names for structs).
 %   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.
 %   Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_beams_call('at', beam, x, e, i);
+    if nargout > 1
+        [r, err] = ricemath_beams_call('at', beam, x, e, i);
+    else
+        r = ricemath_beams_call('at', beam, x, e, i);
+    end
 end
