@@ -9,13 +9,7 @@ from typing import NamedTuple
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
-UNITS = {
-    "span": "length",
-    "section": "length",
-    "load_x": "length",
-    "e": "force/length^2",
-    "i": "length^4",
-}
+UNITS = {"e": "force/length^2", "i": "length^4"}
 
 
 class Export(NamedTuple):
@@ -73,7 +67,7 @@ def wrapper(name: str, inputs: list[str], fields: list[str]) -> str:
     args = ", ".join(inputs)
     call = "".join(f", {arg}" for arg in inputs)
     help_inputs = "\n".join(
-        f"%   {arg}: real array, units {UNITS.get(arg, 'dimensionless')}" for arg in inputs
+        f"%   {arg}: real array, units {UNITS.get(arg, 'length')}" for arg in inputs
     )
     return f"""function r = {name}({args})
 % {name.upper()}  C library {name.replace("_", " ")}.
