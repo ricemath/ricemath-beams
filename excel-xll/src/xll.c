@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include <corecrt.h>
 #include <string.h>
 #include <stdint.h>
 #include "xll_abi.h"
