@@ -1,5 +1,5 @@
 #include <stddef.h>
-#include <corecrt.h>
+#include <corecrt.h> // IWYU pragma: keep
 #include <string.h>
 #include <stdint.h>
 #include "xll_abi.h"
@@ -29,11 +29,101 @@ static XLOPER12 *finish(int32_t code, double value) {
     XLOPER12 *xll_##name(double span, double section, double load_x) { \
         double value = 0; const int32_t code = rm_beams_##name(span, section, load_x, &value, NULL); return finish(code, value); \
     }
+/* Copy coerced cells before releasing Excel-owned storage. Empty multis represent empty slices. */
+static int32_t numbers(XLOPER12 *input, double *out, size_t capacity, size_t *n) {
+    XLOPER12 target = {.val.integer = xltypeMulti, .xltype = xltypeInt}; XLOPER12 value = {0};
+    XLOPER12 *args[] = {input, &target}; *n = 0;
+    const int status = Excel12v(xlCoerce, &value, 2, args);
+    int32_t code = RM_BEAMS_LENGTH_MISMATCH;
+    if (status == xlretSuccess && (value.xltype & ~(uint32_t)xlbitXLFree) == xltypeMulti &&
+        value.val.array.rows >= 0 && value.val.array.columns >= 0) {
+        const size_t count = (size_t)value.val.array.rows * (size_t)value.val.array.columns;
+        if (count <= capacity && (count == 0 || value.val.array.lparray != NULL)) {
+            code = 0; *n = count;
+            for (size_t j = 0; j < count; ++j) {
+                const XLOPER12 *cell = &value.val.array.lparray[j];
+                if (cell->xltype == xltypeNum) { out[j] = cell->val.num; }
+                else if (cell->xltype == xltypeInt) { out[j] = (double)cell->val.integer; }
+                else { code = RM_BEAMS_INVALID_INPUT; break; }
+            }
+        }
+    }
+    if ((value.xltype & xlbitXLFree) != 0) { XLOPER12 *release[] = {&value}; (void)Excel12v(xlFree, NULL, 1, release); }
+    return code;
+}
+static XLOPER12 *array_result(int32_t code, const void *values, size_t n) {
+    static _Thread_local XLOPER12 cells[64];
+    if (code != 0) { return finish(code, 0); }
+    double data[64]; memcpy(data, values, n * sizeof(double));
+    for (size_t j = 0; j < n; ++j) { cells[j].xltype = xltypeNum; cells[j].val.num = data[j]; }
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = 1; result.val.array.columns = (int32_t)n; return &result;
+}
+static int32_t spans_input(XLOPER12 *input, rm_beams_span_load *spans, size_t *n) {
+    double data[64]; size_t count = 0; int32_t code = numbers(input, data, 64, &count);
+    if (code != 0) { return code; }
+    if (count % 4 != 0) { return RM_BEAMS_LENGTH_MISMATCH; }
+    *n = count / 4;
+    for (size_t j = 0; j < *n; ++j) { spans[j] = (rm_beams_span_load){data[4*j], data[4*j+1], data[4*j+2], data[4*j+3]}; }
+    return 0;
+}
+#define FIVE(name) \
+    __declspec(dllexport) XLOPER12 *xll_##name(double span, double section, double load_x, double e, double i); \
+    XLOPER12 *xll_##name(double span, double section, double load_x, double e, double i) { \
+        double value = 0; const int32_t code = rm_beams_##name(span, section, load_x, e, i, &value, NULL); return finish(code, value); }
+#define TRAIN_INPUT \
+    double av[256]; double sv[256]; size_t na = 0; size_t ns = 0; rm_beams_moving_moment out = {0}; \
+    int32_t code = numbers(axles, av, 256, &na); if (code == 0) { code = numbers(spacings, sv, 256, &ns); }
+#define MOVING_AT(name) \
+    __declspec(dllexport) XLOPER12 *xll_##name(double span, double section, XLOPER12 *axles, XLOPER12 *spacings); \
+    XLOPER12 *xll_##name(double span, double section, XLOPER12 *axles, XLOPER12 *spacings) { TRAIN_INPUT \
+        if (code == 0) { code = rm_beams_##name(span, section, av, na, sv, ns, &out, NULL); } return array_result(code, &out, 3); }
+#define MOVING(name) \
+    __declspec(dllexport) XLOPER12 *xll_##name(double span, XLOPER12 *axles, XLOPER12 *spacings); \
+    XLOPER12 *xll_##name(double span, XLOPER12 *axles, XLOPER12 *spacings) { TRAIN_INPUT \
+        if (code == 0) { code = rm_beams_##name(span, av, na, sv, ns, &out, NULL); } return array_result(code, &out, 3); }
+#define SEARCH(name) \
+    __declspec(dllexport) XLOPER12 *xll_##name(XLOPER12 *beam, double e, double i, XLOPER12 *couples); \
+    XLOPER12 *xll_##name(XLOPER12 *beam, double e, double i, XLOPER12 *couples) { \
+        double b[5]; double cv[256]; size_t nb = 0; size_t nc = 0; rm_beams_extremes_t out = {0}; \
+        int32_t code = numbers(beam, b, 5, &nb); \
+        if (code == 0 && (nb != 5 || !(b[0] >= 0 && b[0] <= 16) || b[0] != (double)(uint32_t)b[0])) { code = RM_BEAMS_INVALID_INPUT; } \
+        if (code == 0) { code = numbers(couples, cv, 256, &nc); } \
+        if (code == 0) { const rm_beams_beam value = {(uint32_t)b[0], {b[1], b[2], b[3], b[4]}}; \
+            code = rm_beams_##name(&value, e, i, cv, nc, &out, NULL); } return array_result(code, &out, 4); }
+#define SPANS_INPUT rm_beams_span_load data[16]; size_t n = 0; int32_t code = spans_input(spans, data, &n);
+#define ENDS(name) \
+    __declspec(dllexport) XLOPER12 *xll_##name(XLOPER12 *spans); \
+    XLOPER12 *xll_##name(XLOPER12 *spans) { SPANS_INPUT rm_beams_span_ends out[16] = {0}; \
+        if (code == 0) { code = rm_beams_##name(data, n, out, NULL); } return array_result(code, out, 4*n); }
+#define CONT_EXT(name) \
+    __declspec(dllexport) XLOPER12 *xll_##name(XLOPER12 *spans, double e, double i); \
+    XLOPER12 *xll_##name(XLOPER12 *spans, double e, double i) { SPANS_INPUT rm_beams_extremes_t out[16] = {0}; \
+        if (code == 0) { code = rm_beams_##name(data, n, e, i, out, NULL); } return array_result(code, out, 4*n); }
+#define CONT_AT(name) \
+    __declspec(dllexport) XLOPER12 *xll_##name(XLOPER12 *spans, double span, double x, double e, double i); \
+    XLOPER12 *xll_##name(XLOPER12 *spans, double span, double x, double e, double i) { SPANS_INPUT rm_beams_response out = {0}; \
+        if (code == 0 && (!(span >= 0 && span <= 16) || span != (double)(size_t)span)) { code = RM_BEAMS_INVALID_INPUT; } \
+        if (code == 0) { code = rm_beams_##name(data, n, (size_t)span, x, e, i, &out, NULL); } return array_result(code, &out, 4); }
 #define UDF(name, id, shape, help) shape(name)
 #include "udf_list.h"
 #undef UDF
 #define TYPE_TWO "QBB$"
 #define TYPE_THREE "QBBB$"
+#define TYPE_FIVE "QBBBBB$"
+#define TYPE_MOVING_AT "QBBQQ$"
+#define TYPE_MOVING "QBQQ$"
+#define TYPE_SEARCH "QQBBQ$"
+#define TYPE_ENDS "QQ$"
+#define TYPE_CONT_AT "QQBBBB$"
+#define TYPE_CONT_EXT "QQBB$"
+#define ARGS_FIVE "span,section,load_x,e,i"
+#define ARGS_MOVING_AT "span,section,axles,spacings"
+#define ARGS_MOVING "span,axles,spacings"
+#define ARGS_SEARCH "beam,e,i,couples"
+#define ARGS_ENDS "spans"
+#define ARGS_CONT_AT "spans,span,x,e,i"
+#define ARGS_CONT_EXT "spans,e,i"
 #define ARGS_TWO "span,load_x"
 #define ARGS_THREE "span,section,load_x"
 #define UDF(name, id, shape, help) {"xll_" #name, TYPE_##shape, "BEAMS." #id, ARGS_##shape, help},
@@ -50,21 +140,17 @@ static void string_value(XLOPER12 *out, XCHAR *buffer, const char *text) {
 }
 static int register_row(size_t row, XLOPER12 *module) {
     if (row >= sizeof rows / sizeof rows[0]) { return 0; }
-    const int three = strcmp(rows[row].type, TYPE_THREE) == 0;
+    const size_t nargs = strlen(rows[row].type) - 2;
     const char *texts[] = {rows[row].proc, rows[row].type, rows[row].name, rows[row].args,
-        "", "ricemath beams", "", "", rows[row].help,
-        "Span length, finite and greater than zero, in consistent length units.",
-        three ? "Section position from A, finite and in [0, span], in length units." :
-                "Load position from A, finite and in [0, span], in length units.",
-        "Load position from A, finite and in [0, span], in length units."};
-    XLOPER12 values[12] = {0};
-    XLOPER12 *args[13] = {module};
-    XLOPER12 registered = {0};
-    XCHAR buffers[12][256];
-    for (size_t i = 0; i < 12; ++i) { string_value(&values[i], buffers[i], texts[i]);
-        if (i == 4) { values[i].xltype = xltypeNum; values[i].val.num = 1; }
-        args[i + 1] = &values[i]; }
-    const int status = Excel12v(xlfRegister, &registered, three ? 13 : 12, args);
+        "", "ricemath beams", "", "", rows[row].help};
+    XLOPER12 values[14] = {0}; XLOPER12 *args[15] = {module};
+    XLOPER12 registered = {0}; XCHAR buffers[14][256];
+    for (size_t j = 0; j < 9 + nargs; ++j) {
+        string_value(&values[j], buffers[j], j < 9 ? texts[j] : rows[row].help);
+        if (j == 4) { values[j].xltype = xltypeNum; values[j].val.num = 1; }
+        args[j + 1] = &values[j];
+    }
+    const int status = Excel12v(xlfRegister, &registered, (int)(10 + nargs), args);
     const int ok = status == xlretSuccess && (registered.xltype & ~(uint32_t)xlbitXLFree) == xltypeNum;
     if ((registered.xltype & xlbitXLFree) != 0) { XLOPER12 *release[] = {&registered}; (void)Excel12v(xlFree, NULL, 1, release); }
     return ok;
