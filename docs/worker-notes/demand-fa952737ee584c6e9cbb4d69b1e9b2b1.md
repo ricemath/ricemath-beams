@@ -8,3 +8,4 @@ The full gate passed C lint and reached the workspace tests; no implementation o
 Workspace and no_std tests, rustdoc, microcontroller build, and C smoke tests passed. The gate is progressing through WebAssembly and the remaining bindings.
 WebAssembly replay passed all 10863 fixture rows with equal bits; the full gate is running Go and subsequent binding checks.
 The gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
+The gate rerun includes all 50 prerequisite tests and the declared target check; sandbox-writable caches are set for Go lint.
