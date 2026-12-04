@@ -7,3 +7,5 @@ Focused Node tests and strict ESLint passed; the full gate has passed fixture ch
 All focused non-wasm tests pass in under four seconds. This host has only the native Rust target, so wasm execution tests will use the gate’s documented skip; build and metadata checks remain executable.
 Strict test typing exposed a scalar-only mock callback; corrected it to accept matrix arguments as the runtime now does. Native workspace tests and doctests passed.
 Native and no_std suites, doctests, documentation, and C smoke checks are green; wasm target is unavailable. Waiting for the remaining gate steps, including Excel validation and build.
+The gate stopped at Go staticcheck because its default cache directory is read-only. Rerunning unchanged gate with XDG_CACHE_HOME in writable /tmp; no project files or tool settings changed.
+Final focused suite passed: seven tests, one wasm runtime skip, about two seconds. Direct add-in build, metadata freshness, manifest validation, ESLint, and strict test typing are green.
