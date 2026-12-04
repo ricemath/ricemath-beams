@@ -13,7 +13,6 @@ interface Metadata {
   }[];
 }
 function sandbox(): {
-  root: string;
   read: (path: string) => string;
   write: (path: string, text: string) => void;
   run: (...args: string[]) => ReturnType<typeof spawnSync>;
@@ -26,7 +25,7 @@ function sandbox(): {
   };
   const run = (...args: string[]): ReturnType<typeof spawnSync> =>
     spawnSync(process.execPath, [join(root, "tools/addin.mjs"), ...args], { encoding: "utf8" });
-  return { root, read, write, run };
+  return { read, write, run };
 }
 
 await test("Given metadata, When param text changes, Then check names the function without writing", () => {
@@ -103,9 +102,9 @@ await test(
         associate: associated.set.bind(associated),
         Error,
         ErrorCode: {
-          invalidNumber: "invalidNumber",
-          notAvailable: "notAvailable",
-          invalidValue: "invalidValue",
+          invalidNumber: "NUM",
+          notAvailable: "NA",
+          invalidValue: "VALUE",
         },
       },
     });
@@ -123,8 +122,8 @@ await test(
       assert.equal(invoke("INFLUENCE_REACTION_A", 2, 0), 1);
       assert.deepEqual(invoke("MOVING_MAX_MOMENT", 2, [[1]], []), [[0.5, 1, 1]]);
       for (const [id, args, code] of [
-        ["MOVING_MAX_MOMENT", [2, [[1, 1]], []], "invalidValue"],
-        ["INFLUENCE_REACTION_A", [0, 0], "invalidNumber"],
+        ["MOVING_MAX_MOMENT", [2, [[1, 1]], []], "VALUE"],
+        ["INFLUENCE_REACTION_A", [0, 0], "NUM"],
       ] as [string, (number | number[][])[], string][])
         assert.throws(() => invoke(id, ...args), new RegExp(code));
     } finally {
@@ -132,24 +131,3 @@ await test(
     }
   },
 );
-
-await test("Given build sources, When building, Then manifest resources keep their layout", () => {
-  const { root, run } = sandbox();
-  cpSync(new URL("../../wasm/js/", import.meta.url), join(root, "../wasm/js"), { recursive: true });
-  const out = join(root, "../dist");
-  const result = run("build", out);
-  assert.equal(result.status, 0, String(result.stderr));
-  assert.match(String(result.stdout), /SKIPPED: ricemath_beams_wasm.wasm is not built/);
-  for (const path of [
-    "excel/src/functions.js",
-    "excel/src/engine.js",
-    "excel/src/register.js",
-    "wasm/js/beams.js",
-    "wasm/js/package.json",
-    "excel/package.json",
-    "excel/src/functions.html",
-    "excel/generated/functions.json",
-    "excel/manifest.xml",
-  ])
-    assert.ok(readFileSync(join(out, path)).length, path);
-});

@@ -37,18 +37,14 @@ function functionsJson(check) {
       const firstTag = lines.findIndex((line) => line.startsWith("@"));
       const description = lines.slice(0, firstTag).join(" ").trim();
       if (!description) fail(`${id}: missing description`);
-      const parameters = args.trim()
-        ? args
-            .split(",")
-            .filter((arg) => arg.trim())
-            .map((arg) => {
-              const [parameter, type] = arg.trim().split(/\s*:\s*/);
-              const text = lines.find((line) => line.startsWith(`@param ${parameter} `));
-              const description = text?.slice(`@param ${parameter} `.length).trim();
-              if (!description) fail(`${id}: missing @param ${parameter} text`);
-              return { name: parameter, description, ...shape(type, aliases) };
-            })
-        : [];
+      const parameters = [];
+      for (const arg of args.split(",").filter((arg) => arg.trim())) {
+        const [parameter, type] = arg.trim().split(/\s*:\s*/);
+        const text = lines.find((line) => line.startsWith(`@param ${parameter} `));
+        const description = text?.slice(`@param ${parameter} `.length).trim();
+        if (!description) fail(`${id}: missing @param ${parameter} text`);
+        parameters.push({ name: parameter, description, ...shape(type, aliases) });
+      }
       if (functions.some((fn) => fn.id === id)) fail(`${id}: duplicate id`);
       functions.push({
         id,
@@ -62,16 +58,12 @@ function functionsJson(check) {
   if (!functions.length) fail("No custom functions found");
   const output = JSON.stringify({ functions }, null, 2) + "\n";
   if (check) {
-    const old = read(metadata).split("\n"),
-      next = output.split("\n");
-    const line = next.findIndex((text, i) => text !== old[i]);
-    if (line >= 0 || old.length !== next.length) {
-      const index = line >= 0 ? line : next.length;
-      const preceding = next
-        .slice(0, index + 1)
-        .join("\n")
-        .match(/"id": "([^"]+)"/g);
-      fail(`${preceding?.at(-1) || functions[0].id}: functions.json differs at line ${index + 1}`);
+    const old = read(metadata).split("\n");
+    const next = output.split("\n");
+    let id = functions[0].id;
+    for (let i = 0; i < Math.max(old.length, next.length); i++) {
+      id = /"id": "([^"]+)"/.exec(next[i] || "")?.[1] || id;
+      if (old[i] !== next[i]) fail(`${id}: functions.json differs at line ${i + 1}`);
     }
   } else {
     mkdirSync(resolve(root, "excel/generated"), { recursive: true });
