@@ -129,6 +129,12 @@ static void test_replay_fields(void) {
     error.val.err = xlerrValue;
     check(replay_equal(&error, RM_BEAMS_LENGTH_MISMATCH + 256, values, 0));
 }
+/* Given incomplete replay arguments, no registered UDF is called. */
+static void test_replay_shapes(HMODULE dll) {
+    for (size_t j = 0; j < sizeof replay_rows / sizeof replay_rows[0]; ++j) {
+        check(invoke(dll, replay_rows[j].name, replay_rows[j].shape, NULL, 0) == NULL);
+    }
+}
 static void test_extra(HMODULE dll) {
     double influence[] = {10, 4, 3, 200, 4}; double scalar = 0;
     int32_t code = rm_beams_influence_deflection(10, 4, 3, 200, 4, &scalar, NULL);
@@ -191,7 +197,7 @@ int main(int argc, char **argv) {
 #define UDF(name, id, shape, help) RUN_##shape(name)
 #include "udf_list.h"
 #undef UDF
-    test_extra(dll); replay(dll, argv[2]);
+    test_replay_shapes(dll); test_extra(dll); replay(dll, argv[2]);
     reject_registration = 1; check(open_fn() == 0); check(freed == 2);
     reject_registration = 0; reject_callback = 1; check(open_fn() == 0); check(freed == 3);
     reject_callback = 0; reject_name = 1; check(open_fn() == 0); check(freed == 3);
