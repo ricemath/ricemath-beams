@@ -121,7 +121,7 @@ static void check_result(int32_t code, const XLOPER12 *got, double expected) {
 static void test_replay_fields(void) {
     double values[256] = {0};
     check(unhex("-", values) == 0);
-    check(unhex("8000000000000000", values) == 1 && signbit(values[0]));
+    check(unhex("8000000000000000", values) == 1 && same_bits(values[0], -0.0));
     const char *bad[] = {"", "0", "-1", "0000000000000000,", "10000000000000000", "000000000000000g"};
     for (size_t j = 0; j < sizeof bad / sizeof bad[0]; ++j) { check(unhex(bad[j], values) > 256); }
     XLOPER12 error = {.val.err = xlerrNum, .xltype = xltypeErr};
