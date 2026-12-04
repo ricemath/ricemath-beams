@@ -10,3 +10,4 @@ The gate passed Rust, C, and WebAssembly tests, then Go staticcheck failed becau
 Resolved-tree review passed: documentation test bodies are byte-for-byte preserved inside the new header guard, both branch test calls remain, and no conflict markers or whitespace errors remain. Full gate retry continues with writable caches.
 Writable-cache gate retry passed Go lint, replay, cross builds, and all 741 Python binding tests; Perl and the remaining language checks are next. No further code changes needed so far.
 Perl, MATLAB/Octave, and Excel custom-function tests passed. The gate reached XLL cross-build and final lint; waiting for the Wine harness and GATE GREEN.
+Final Wine execution was blocked by its read-only default /run/user runtime directory. Retrying the unchanged gate with writable XDG_RUNTIME_DIR as well as XDG_CACHE_HOME.
