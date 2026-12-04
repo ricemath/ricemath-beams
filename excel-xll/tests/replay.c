@@ -26,7 +26,7 @@ static XLOPER12 *invoke_train(FARPROC address, enum Shape shape, const double *a
 }
 static XLOPER12 *invoke_continuous(FARPROC address, enum Shape shape, const double *a, size_t n) {
     static XLOPER12 cells[64];
-    XLOPER12 spans = {0};
+    static XLOPER12 spans;
     if (n == 0 || !(a[0] >= 0 && a[0] <= 16)) { return NULL; }
     const size_t count = (size_t)a[0]; const size_t k = 1 + 4 * count;
     static const size_t tails[] = {0, 4, 2};
@@ -40,7 +40,6 @@ static XLOPER12 *invoke_continuous(FARPROC address, enum Shape shape, const doub
 static XLOPER12 *invoke(HMODULE dll, const char *name, enum Shape shape, const double *a, size_t n) {
     char proc[96]; (void)snprintf(proc, sizeof proc, "xll_%s", name);
     FARPROC address = symbol(dll, proc); if (address == NULL) { return NULL; }
-    static XLOPER12 cells[3][256]; static XLOPER12 v[3];
     static const size_t scalar_counts[] = {2, 3, 5};
     if (n > 256) { return NULL; }
     if (shape <= FIVE && n != scalar_counts[shape]) { return NULL; }
@@ -49,6 +48,7 @@ static XLOPER12 *invoke(HMODULE dll, const char *name, enum Shape shape, const d
     if (shape == FIVE) { CALL((double, double, double, double, double), (a[0], a[1], a[2], a[3], a[4])); }
     if (shape == MOVING || shape == MOVING_AT) { return invoke_train(address, shape, a, n); }
     if (shape == SEARCH) {
+        static XLOPER12 cells[2][256]; static XLOPER12 v[2];
         if (n < 8 || a[7] != (double)(n - 8)) { return NULL; }
         v[0] = multi(cells[0], a, 5); v[1] = multi(cells[1], a + 8, n - 8);
         CALL((XLOPER12 *, double, double, XLOPER12 *), (&v[0], a[5], a[6], &v[1]));
