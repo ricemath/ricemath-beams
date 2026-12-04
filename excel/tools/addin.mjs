@@ -21,8 +21,11 @@ function functionsJson(check) {
   for (const file of readdirSync(resolve(root, "excel/src")).sort()) {
     if (!file.endsWith(".ts")) continue;
     const source = read(`excel/src/${file}`);
-    const aliases = new Map([...source.matchAll(/\btype\s+(\w+)\s*=\s*([^;]+);/g)].map((m) => [m[1], m[2]]));
-    const blocks = /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\s*\(([^)]*)\)\s*:\s*([^\{]+)\{/g;
+    const aliases = new Map(
+      [...source.matchAll(/\btype\s+(\w+)\s*=\s*([^;]+);/g)].map((m) => [m[1], m[2]]),
+    );
+    const blocks =
+      /\/\*\*((?:(?!\*\/)[\s\S])*)\*\/\s*export function (\w+)\s*\(([^)]*)\)\s*:\s*([^\{]+)\{/g;
     for (const [, block, name, args, result] of source.matchAll(blocks)) {
       const lines = block.split("\n").map((line) => line.replace(/^\s*\* ?/, "").trim());
       const tag = lines.find((line) => line.startsWith("@customfunction"));
@@ -35,13 +38,16 @@ function functionsJson(check) {
       const description = lines.slice(0, firstTag).join(" ").trim();
       if (!description) fail(`${id}: missing description`);
       const parameters = args.trim()
-        ? args.split(",").filter((arg) => arg.trim()).map((arg) => {
-            const [parameter, type] = arg.trim().split(/\s*:\s*/);
-            const text = lines.find((line) => line.startsWith(`@param ${parameter} `));
-            const description = text?.slice(`@param ${parameter} `.length).trim();
-            if (!description) fail(`${id}: missing @param ${parameter} text`);
-            return { name: parameter, description, ...shape(type, aliases) };
-          })
+        ? args
+            .split(",")
+            .filter((arg) => arg.trim())
+            .map((arg) => {
+              const [parameter, type] = arg.trim().split(/\s*:\s*/);
+              const text = lines.find((line) => line.startsWith(`@param ${parameter} `));
+              const description = text?.slice(`@param ${parameter} `.length).trim();
+              if (!description) fail(`${id}: missing @param ${parameter} text`);
+              return { name: parameter, description, ...shape(type, aliases) };
+            })
         : [];
       if (functions.some((fn) => fn.id === id)) fail(`${id}: duplicate id`);
       functions.push({
