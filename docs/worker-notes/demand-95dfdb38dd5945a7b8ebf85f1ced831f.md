@@ -7,3 +7,4 @@ Wrote replay first; it dispatches through DLL symbols and compares scalar or mul
 Implemented eight UDF shapes and direct C comparisons, including invalid index and stiffness checks; starting strict compilation.
 Strict GCC compilation passed. Lint exposed declaration, replay dispatch and include ownership issues; correcting them before Wine replay.
 Focused XLL gate now runs with unchanged gate configuration; split replay dispatch to satisfy complexity checks.
+Focused clang-tidy is clean. Corrected three cppcheck const findings; rerunning XLL build, lint and Wine replay.
