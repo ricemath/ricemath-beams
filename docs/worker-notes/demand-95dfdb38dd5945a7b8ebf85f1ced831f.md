@@ -14,3 +14,4 @@ Unprivileged bwrap successfully remaps only Wine runtime storage into target/xll
 Wine replay passed: 395 registered f64 rows, 10863 total R lines, zero differences; all 12 UDF checks passed. Missing results file fails as required.
 Full gate found that new NOLINT exceptions exceed the existing lint baseline. Replaced them with direct declaration macros and include ownership annotations; baseline now passes unchanged.
 Missing-registration mutation failed as required and named rm_beams_influence_slope. Missing-results negative test also failed as required.
+Replay now shares implementation through the existing X-macro header: the unchanged gate builds one translation unit, and including a .c file requires a forbidden new baseline exception.
