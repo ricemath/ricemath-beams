@@ -19,7 +19,7 @@ class Export(NamedTuple):
     inputs: list[str]
     output: str
     fields: list[str]
-    params: list[str] = []
+    params: tuple[str, ...] = ()
     mode: int = 0
 
 
@@ -51,9 +51,17 @@ def parse(text: str) -> tuple[list[Export], list[str]]:
                     key = key.lstrip("*")
                     if key in {"count", "n", "axle_count", "spacing_count"}:
                         continue
-                    public.extend(["length", "supports", "loads"] if "loaded_beam" in typ else [key])
-                mode = 2 if name.replace("_f32", "") in {"continuous_span_ends", "continuous_extremes"} else 1
-                exports.append(Export(name, public, output[1], structs[output[1]], args[:-2], mode))
+                    public.extend(
+                        ["length", "supports", "loads"] if "loaded_beam" in typ else [key]
+                    )
+                mode = (
+                    2
+                    if name.replace("_f32", "") in {"continuous_span_ends", "continuous_extremes"}
+                    else 1
+                )
+                exports.append(
+                    Export(name, public, output[1], structs[output[1]], tuple(args[:-2]), mode)
+                )
             else:
                 skipped.append("rm_beams_" + name)
         else:
@@ -73,7 +81,8 @@ def adapter(export: Export) -> str:
     values = [f"r.{field}" for field in fields] or ["r"]
     stores = " ".join(f"o[{n}] = (double){v};" for n, v in enumerate(values))
     return (
-        f"static int32_t call_{name}(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {{\n"
+        f"static int32_t call_{name}(const mxArray *const *a, size_t k, "
+        f"double *o, rm_beams_error_detail *d) {{\n"
         f"    {output} r;\n    int32_t rc = rm_beams_{name}({args}, &r, d);\n"
         f"    if (rc == 0) {{ {stores} }}\n    return rc;\n}}\n"
     )
@@ -90,13 +99,31 @@ def array_adapter(export: Export) -> str:
         pointer = key.startswith("*")
         key = key.lstrip("*")
         if key in {"n", "count", "axle_count", "spacing_count"}:
-            args.append({"n": "spans_n", "count": "couples_n", "axle_count": "axles_n", "spacing_count": "spacings_n"}[key])
+            args.append(
+                {
+                    "n": "spans_n",
+                    "count": "couples_n",
+                    "axle_count": "axles_n",
+                    "spacing_count": "spacings_n",
+                }[key]
+            )
             continue
         a = f"a[{index}]"
         if "loaded_beam" in typ:
             load_type = "rm_beams_load_f32" if scalar == "float" else "rm_beams_load"
-            lines.extend(record_array(load_type, "loads", ["kind", "args[0]", "args[1]", "args[2]", "args[3]"], index + 2, scalar))
-            lines.append(f"    {typ[6:]} beam = {{({scalar})scalar_value({a}), (uint32_t)integer_value(a[{index + 1}], UINT32_MAX), loads, loads_n}};")
+            lines.extend(
+                record_array(
+                    load_type,
+                    "loads",
+                    ["kind", "args[0]", "args[1]", "args[2]", "args[3]"],
+                    index + 2,
+                    scalar,
+                )
+            )
+            lines.append(
+                f"    {typ[6:]} beam = {{({scalar})scalar_value({a}), "
+                f"(uint32_t)integer_value(a[{index + 1}], UINT32_MAX), loads, loads_n}};"
+            )
             cleanup.append("mxFree(loads);")
             args.append("&beam")
             index += 3
@@ -108,38 +135,65 @@ def array_adapter(export: Export) -> str:
                 lines.extend(record_array(ctype, key, members, index, scalar))
             elif "rm_beams_beam" in typ:
                 lines.append(f"    require_size({a}, 5);")
-                lines.append(f"    {ctype} beam = {{(uint32_t)integer_element({a}, 0, UINT32_MAX), {{0}}}};")
-                lines.append(f"    for (size_t q = 0; q < 4; q++) beam.args[q] = ({scalar})value_at({a}, q + 1);")
+                lines.append(
+                    f"    {ctype} beam = {{(uint32_t)integer_element({a}, 0, UINT32_MAX), {{0}}}};"
+                )
+                lines.append(
+                    f"    for (size_t q = 0; q < 4; q++) "
+                    f"beam.args[q] = ({scalar})value_at({a}, q + 1);"
+                )
                 args.append("&beam")
                 index += 1
                 continue
             else:
                 lines.append(f"    size_t {key}_n = vector_size({a});")
                 lines.append(f"    {ctype} *{key} = mxCalloc({key}_n + 1, sizeof *{key});")
-                lines.append(f"    for (size_t q = 0; q < {key}_n; q++) {key}[q] = ({scalar})value_at({a}, q);")
+                lines.append(
+                    f"    for (size_t q = 0; q < {key}_n; q++) "
+                    f"{key}[q] = ({scalar})value_at({a}, q);"
+                )
             cleanup.append(f"mxFree({key});")
             args.append(key)
         else:
-            value = f"integer_value({a}, SIZE_MAX)" if typ == "size_t" else f"({scalar})scalar_value({a})"
+            value = (
+                f"integer_value({a}, SIZE_MAX)"
+                if typ == "size_t"
+                else f"({scalar})scalar_value({a})"
+            )
             args.append(value)
         index += 1
     count = "spans_n" if mode == 2 else "1"
     lines.append(f"    {output} r[{16 if mode == 2 else 1}];")
     lines.append(f"    int32_t rc = rm_beams_{name}({', '.join(args)}, r, d);")
-    stores = " ".join(f"o[q * {len(fields)} + {n}] = (double)r[q].{f};" for n, f in enumerate(fields))
+    stores = " ".join(
+        f"o[q * {len(fields)} + {n}] = (double)r[q].{f};" for n, f in enumerate(fields)
+    )
     lines.append(f"    if (rc == 0) for (size_t q = 0; q < {count}; q++) {{ {stores} }}")
     lines.append("    " + " ".join(cleanup))
     lines.append("    return rc;")
-    return f"static int32_t call_{name}(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {{\n" + "\n".join(lines) + "\n}\n"
+    return (
+        f"static int32_t call_{name}(const mxArray *const *a, size_t k, "
+        f"double *o, rm_beams_error_detail *d) {{\n" + "\n".join(lines) + "\n}\n"
+    )
 
 
 def record_array(ctype: str, key: str, members: list[str], index: int, scalar: str) -> list[str]:
     """Read one C record per MATLAB matrix row, without aliasing C layouts."""
     a = f"a[{index}]"
     limit = 16 if key == "spans" else "SIZE_MAX"
-    lines = [f"    size_t {key}_n = matrix_rows({a}, {len(members)}, {limit});",
-             f"    {ctype} *{key} = mxCalloc({key}_n + 1, sizeof *{key});"]
-    stores = " ".join(f"{key}[q].{f} = " + (f"(uint32_t)integer_element({a}, q, UINT32_MAX);" if f == "kind" else f"({scalar})value_at({a}, q + {n} * {key}_n);") for n, f in enumerate(members))
+    lines = [
+        f"    size_t {key}_n = matrix_rows({a}, {len(members)}, {limit});",
+        f"    {ctype} *{key} = mxCalloc({key}_n + 1, sizeof *{key});",
+    ]
+    stores = " ".join(
+        f"{key}[q].{f} = "
+        + (
+            f"(uint32_t)integer_element({a}, q, UINT32_MAX);"
+            if f == "kind"
+            else f"({scalar})value_at({a}, q + {n} * {key}_n);"
+        )
+        for n, f in enumerate(members)
+    )
     lines.append(f"    for (size_t q = 0; q < {key}_n; q++) {{ {stores} }}")
     return lines
 
@@ -152,7 +206,7 @@ def wrapper(name: str, inputs: list[str], fields: list[str]) -> str:
         f"%   {arg}: real array, units {UNITS.get(arg, 'length')}" for arg in inputs
     )
     if any(x in inputs for x in ("axles", "spans", "beam", "loads")):
-        help_inputs += "\n%   Vectors: axles, spacings, couples (row or column; empty where C allows)."
+        help_inputs += "\n%   axles, spacings, couples: real vectors; empty where C allows."
         help_inputs += "\n%   spans: N-by-4 [length w p a], 1 <= N <= 16; span index is zero-based."
         help_inputs += "\n%   beam: [kind args(1:4)]; loads: N-by-5 [kind args(1:4)]."
         help_inputs += "\n%   Other inputs are scalars; buffer result fields are column vectors."

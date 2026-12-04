@@ -25,10 +25,10 @@ end
 %! r = ricemath.beams.continuous_extremes([4 3 0 0; 4 3 0 0], 1, 1);
 %! assert(size(r.moment_value), [2 1]);
 %!test
-%! id = ;
+%! id = '';
 %! try
 %!   ricemath.beams.moving_max_moment(8, [10 20], []);
 %! catch err
 %!   id = err.identifier;
 %! end
-%! assert(id, ricemath:beams:length_mismatch);
+%! assert(id, 'ricemath:beams:length_mismatch');

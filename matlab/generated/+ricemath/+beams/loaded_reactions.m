@@ -4,7 +4,7 @@ function r = loaded_reactions(length, supports, loads)
 %   length: real array, units length
 %   supports: real array, units length
 %   loads: real array, units length
-%   Vectors: axles, spacings, couples (row or column; empty where C allows).
+%   axles, spacings, couples: real vectors; empty where C allows.
 %   spans: N-by-4 [length w p a], 1 <= N <= 16; span index is zero-based.
 %   beam: [kind args(1:4)]; loads: N-by-5 [kind args(1:4)].
 %   Other inputs are scalars; buffer result fields are column vectors.
