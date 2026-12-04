@@ -56,13 +56,20 @@ await test("invalid inputs map to NUM and preserve input names", (): void => {
 });
 
 await test("error factory maps BeamsError kinds and preserves other exceptions", (): void => {
-  const factory = (code: ExcelErrorCode, message: string): Error =>
-    new Error(`${code}: ${message}`);
+  const translated = { code: "#VALUE!" as ExcelErrorCode, message: "" };
+  const factory = (code: ExcelErrorCode, message: string): typeof translated => {
+    translated.code = code;
+    translated.message = message;
+    return translated;
+  };
   setErrorFactory(factory);
   for (const status of [
     STATUS.INVALID_INPUT,
     STATUS.NO_VALUE,
     STATUS.LENGTH_MISMATCH,
+    STATUS.NULL_POINTER,
+    STATUS.PANIC,
+    STATUS.UNKNOWN_ERROR,
     STATUS.BAD_CALL,
   ]) {
     const failure = new BeamsError({
@@ -72,15 +79,16 @@ await test("error factory maps BeamsError kinds and preserves other exceptions",
       reason: "test reason",
     });
     const expected =
-      status === STATUS.INVALID_INPUT || status === STATUS.NO_VALUE
-        ? /#NUM!.*load_x/
-        : /#VALUE!.*load_x/;
+      status === STATUS.INVALID_INPUT || status === STATUS.NO_VALUE ? "#NUM!" : "#VALUE!";
     assert.throws(
       (): never =>
         call((): never => {
           throw failure;
         }),
-      expected,
+      (error: unknown): boolean =>
+        error === translated &&
+        translated.code === expected &&
+        translated.message.includes("load_x"),
     );
   }
   const failure = new TypeError("unrelated exception");
