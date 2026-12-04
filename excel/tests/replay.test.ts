@@ -39,7 +39,9 @@ const bound: Record<string, Adapter> = {
   influence_deflection: (a) => [
     f.influence_deflection(a[0] ?? 0, a[1] ?? 0, a[2] ?? 0, a[3] ?? 0, a[4] ?? 0),
   ],
-  influence_slope: (a) => [f.influence_slope(a[0] ?? 0, a[1] ?? 0, a[2] ?? 0, a[3] ?? 0, a[4] ?? 0)],
+  influence_slope: (a) => [
+    f.influence_slope(a[0] ?? 0, a[1] ?? 0, a[2] ?? 0, a[3] ?? 0, a[4] ?? 0),
+  ],
   moving_max_moment_at: (a) => flat(f.moving_max_moment_at(a[0] ?? 0, a[1] ?? 0, ...train(a, 2))),
   moving_max_moment: (a) => flat(f.moving_max_moment(a[0] ?? 0, ...train(a, 1))),
   continuous_span_ends: (a) => flat(f.continuous_span_ends(spanRows(a)[0])),
@@ -78,7 +80,11 @@ await test("every bound member of the f64 wrapper has a custom function", (): vo
     if (generic.has(member) || member.startsWith(loadedPrefix)) continue;
     const name = customOf[member];
     assert.ok(name, `wrapper member ${member} has no custom function`);
-    assert.equal(typeof exports[name], "function", `wrapper member ${member} has no custom function`);
+    assert.equal(
+      typeof exports[name],
+      "function",
+      `wrapper member ${member} has no custom function`,
+    );
   }
 });
 
@@ -106,13 +112,19 @@ await test("every R line of a bound function gives the same bits or the mapped e
     }
     if (row.status === 0) {
       assert.equal(code, "", at);
-      assert.equal(got.map(numberToBits).join(","), (row.values ?? []).map(numberToBits).join(","), at);
+      assert.equal(
+        got.map(numberToBits).join(","),
+        (row.values ?? []).map(numberToBits).join(","),
+        at,
+      );
     } else {
       assert.equal(code, mapped(row.status), at);
     }
     replayed += 1;
   }
-  console.log(`replayed ${replayed} R lines; not bound yet: ${JSON.stringify([...unbound])}`);
+  console.log(
+    `replayed ${String(replayed)} R lines; not bound yet: ${JSON.stringify([...unbound])}`,
+  );
   assert.ok(replayed > 0);
 });
 
@@ -134,12 +146,15 @@ await test("fixture rows of the new functions agree within k eps scale", (): voi
         assert.equal(got.length, want.length, `${row.fn} case ${row.caseNo}`);
         want.forEach((w, k) => {
           const bound_ = row.k * eps * (scale[k] ?? 0);
-          assert.ok(Math.abs((got[k] ?? NaN) - w) <= bound_, `${row.fn} case ${row.caseNo} value ${k}`);
+          assert.ok(
+            Math.abs((got[k] ?? NaN) - w) <= bound_,
+            `${row.fn} case ${row.caseNo} value ${String(k)}`,
+          );
         });
       }
       checked += 1;
     }
   }
-  assert.ok(checked > 100, `${checked} rows`);
-  console.log(`checked ${checked} fixture rows of tests/data`);
+  assert.ok(checked > 100, `${String(checked)} rows`);
+  console.log(`checked ${String(checked)} fixture rows of tests/data`);
 });

@@ -129,7 +129,12 @@ export function moving_max_moment_at(
   spacings: Range,
 ): number[][] {
   const r = call(() =>
-    engine().f64.movingMaxMomentAt(span, section, cells(axles, "axles"), cells(spacings, "spacings")),
+    engine().f64.movingMaxMomentAt(
+      span,
+      section,
+      cells(axles, "axles"),
+      cells(spacings, "spacings"),
+    ),
   );
   return [[r.value, r.section, r.front]];
 }
