@@ -39,8 +39,8 @@ static int docs_line(const char *line, const char *expected, size_t number, int 
     const size_t length = strcspn(line, "\n");
     if (length == strlen(expected) && strncmp(line, expected, length) == 0) { return 1; }
     if (report) {
-        (void)fprintf(stderr, "XLL docs: example line %zu differs\nexpected: %s\ndocument: %.*s\n",
-                      number, expected, (int)length, line);
+        (void)fprintf(stderr, "XLL docs: example line %u differs\nexpected: %s\ndocument: %.*s\n",
+                      (unsigned)number, expected, (int)length, line);
     }
     return 0;
 }
@@ -107,7 +107,7 @@ static int docs_mutations(char *text, char example[EXAMPLE_COUNT][EXAMPLE_WIDTH]
         *line = '!';
         const int accepted = docs_block(text, example, 0);
         *line = saved;
-        if (accepted) { (void)fprintf(stderr, "XLL docs: mutation accepted at line %zu\n", i + 1); return 0; }
+        if (accepted) { (void)fprintf(stderr, "XLL docs: mutation accepted at line %u\n", (unsigned)(i + 1)); return 0; }
         char *next = strchr(line, '\n');
         if (next == NULL) { return i == EXAMPLE_COUNT; }
         line = next + 1;
