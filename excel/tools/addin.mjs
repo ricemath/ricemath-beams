@@ -26,13 +26,8 @@ function functionsJson(check) {
       const tag = lines.find((line) => line.startsWith("@customfunction"));
       if (!tag) continue;
       const id = tag.split(/\s+/)[1] || name.toUpperCase();
-      const description = lines
-        .slice(
-          0,
-          lines.findIndex((line) => line.startsWith("@")),
-        )
-        .join(" ")
-        .trim();
+      const firstTag = lines.findIndex((line) => line.startsWith("@"));
+      const description = lines.slice(0, firstTag).join(" ").trim();
       if (!description) fail(`${id}: missing description`);
       const parameters = args.trim()
         ? args.split(",").map((arg) => {
@@ -119,12 +114,14 @@ function checkManifest() {
   )
     fail("Manifest namespace must be BEAMS");
   for (const node of nodes) {
-    for (const value of Object.values(node.attrs)) {
-      if (!value.startsWith("https://")) continue;
+    for (const [key, value] of Object.entries(node.attrs)) {
+      if (key !== "DefaultValue" || !["bt:Url", "SourceLocation"].includes(node.name)) continue;
       const url = new URL(value);
       const path = url.pathname.slice(1);
       if (url.origin !== "https://localhost:3000" || !resources.includes(path))
         fail(`Missing build resource: ${value}`);
+      const source = path === "excel/src/register.js" ? "excel/src/register.ts" : path;
+      if (!existsSync(resolve(root, source))) fail(`Missing source resource: ${source}`);
     }
     if (node.attrs.resid && !nodes.some((entry) => entry.attrs.id === node.attrs.resid))
       fail(`Missing resource id: ${node.attrs.resid}`);
