@@ -100,6 +100,12 @@ if (process.argv[2] === '--check-workflows') {
   }
   test('absent workflow directory passes', () => sandbox((directory) => checkWorkflows(join(directory, 'absent'))));
   test('repository workflows use full action hashes', () => checkWorkflows(here));
+  test('given a fresh checkout, when rustup reads its toolchain, then all gate targets are requested', () => {
+    const toolchain = readFileSync(join(root, 'rust-toolchain.toml'), 'utf8');
+    const declared = toolchain.match(/^targets\s*=\s*\[([^\]]*)\]/m)?.[1] ?? '';
+    const requested = [...declared.matchAll(/"([^"]+)"/g)].map((match) => match[1]);
+    assert.deepEqual(requested.toSorted(), targets.toSorted());
+  });
   test('CI runs setup, regression tests, then the gate directly', () => {
     const workflow = readFileSync(join(here, 'release-ci.yml'), 'utf8');
     const gateJob = workflow.split('\n  gate:\n')[1].split('\n  native:\n')[0];
