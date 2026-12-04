@@ -149,9 +149,10 @@ or index codes. The two-output form catches C outcomes, not MATLAB argument vali
 
 The wrapper performs no beam calculations. Each operation calls the Rust core through the C ABI;
 `single` selects the f32 calculation, rather than rounding an f64 result. The core square root uses
-`libm`. The fixture replay compares the output bits, encoded status and every populated detail field
-with the native Rust/C run for both precisions, including error rows. The fixture values come only
-from the generators under `tools/oracle/`.
+`libm`. The C/Rust fixture replay checks the native computations for both precisions. The current MATLAB
+tests check selected exact bits and core error details; they do not yet replay every fixture row.
+The gate generates `target/matlab/fixture_results.tsv`, but the current MATLAB tests do not consume
+it. The fixture values come only from the generators under `tools/oracle/`.
 
 ## Lint and tests
 
@@ -164,7 +165,8 @@ Run `tools/gate.sh` from the root; success ends with `GATE GREEN`. Its MATLAB st
   `test_docs.m` compares this example's source and each output line, reports the changed line,
   and checks every generator `--list` function is documented. `test_pkg.m` builds, installs,
   loads, calls, unloads and uninstalls a temporary package with cleanup on failure.
-- Fixture replay in `test_errors.m`, with native results from the gate's `fixture_results` example.
+- Native fixture results from the gate's `fixture_results` example. `test_errors.m` checks core
+  error codes and detail fields in both precisions; full MATLAB fixture replay remains a gap.
 
 For the Octave test step alone, after building the MEX:
 
