@@ -5,3 +5,4 @@ Leave the resolved files on disk for the launcher to commit; make no git writes.
 Inspected both sides: preserve test_replay_shapes and docs_check before the shared extra/fixture tests; CodeGraph returned no indexed source.
 Confirmed the original conflict fails C compilation; combined both calls and the focused strict syntax check now passes. Next run the full gate, including XLL build and Wine replay.
 Resolved harness retains replay-shape checks, documentation checks, extra UDF checks and fixture replay. Full gate has passed fixture/spec/fmt/clippy and is running C lint.
+- 2026-12-04T14:41:15Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/matlab.md, docs/worker-notes/demand-a7b9caad296c4b979cb1d3e77e9ecdce.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
