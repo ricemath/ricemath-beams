@@ -50,3 +50,20 @@ end
 %!   assert(~isempty(strfind(err.message, 'example output line 1:')));
 %! end
 %! assert(caught, 'a changed output line was accepted');
+
+%!test
+%! % Given an extra expected line, when checked, then the first changed line is named.
+%! root = fileparts(fileparts(fileparts(which('test_docs'))));
+%! document = fileread(fullfile(root, 'docs/matlab.md'));
+%! marker = '<!-- expected output of matlab/examples/example.m -->';
+%! offset = strfind(document, marker);
+%! start = strfind(document(offset:end), sprintf('```text\n')) + offset - 1;
+%! document = [document(1:start + 7) sprintf('extra line\n') document(start + 8:end)];
+%! caught = false;
+%! try
+%!   test_docs(document);
+%! catch err
+%!   caught = true;
+%!   assert(~isempty(strfind(err.message, 'example output line 1:')));
+%! end
+%! assert(caught, 'an extra expected output line was accepted');
