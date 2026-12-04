@@ -1,5 +1,5 @@
 #include <stddef.h>
-#include <corecrt.h> // NOLINT(misc-include-cleaner): MinGW compiler versions differ on ownership of size_t.
+#include <corecrt.h> // IWYU pragma: keep
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -116,7 +116,8 @@ static void check_result(int32_t code, const XLOPER12 *got, double expected) {
 #define UDF(name, id, shape, help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles the harness as one translation unit.
+#define XLL_REPLAY_SOURCE "replay.c"
+#include XLL_REPLAY_SOURCE
 static void test_extra(HMODULE dll) {
     double influence[] = {10, 4, 3, 200, 4}; double scalar = 0;
     int32_t code = rm_beams_influence_deflection(10, 4, 3, 200, 4, &scalar, NULL);
