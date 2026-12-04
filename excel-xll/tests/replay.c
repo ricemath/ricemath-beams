@@ -11,7 +11,8 @@ static XLOPER12 multi(XLOPER12 *cells, const double *values, size_t n) {
     for (size_t j = 0; j < n; ++j) { cells[j].xltype = xltypeNum; cells[j].val.num = values[j]; }
     XLOPER12 value = {.val.array = {cells, 1, (int32_t)n}, .xltype = xltypeMulti}; return value;
 }
-#define CALL(signature, arguments) { XLOPER12 *(*fn) signature; /* NOLINT(bugprone-macro-parentheses): signature is a declaration parameter list. */ \
+#define PARAMETERS(...) __VA_ARGS__
+#define CALL(signature, arguments) { XLOPER12 *(*fn)(PARAMETERS signature); \
     memcpy((void *)&fn, (const void *)&address, sizeof fn); return fn arguments; }
 static XLOPER12 *invoke_train(FARPROC address, enum Shape shape, const double *a, size_t n) {
     static XLOPER12 cells[2][256]; static XLOPER12 v[2];

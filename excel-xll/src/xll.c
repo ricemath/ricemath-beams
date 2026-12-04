@@ -1,5 +1,5 @@
 #include <stddef.h>
-#include <corecrt.h> // NOLINT(misc-include-cleaner): MinGW compiler versions differ on ownership of size_t.
+#include <corecrt.h> // IWYU pragma: keep
 #include <string.h>
 #include <stdint.h>
 #include "xll_abi.h"
