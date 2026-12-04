@@ -7,10 +7,9 @@ The [Excel XLL](excel-xll.md) chain follows this Office.js add-in.
 
 ## Functions
 
-Use the namespace `BEAMS`, for example `=BEAMS.INFLUENCE_REACTION_A(6,2)`.
-All calculations use double precision (`f64`); there is no Excel `f32` variant.
-The crate has no units. Choose consistent force units F and length units L;
-`e` is F/L² and `i` is L⁴. All numeric inputs must be finite.
+Use namespace `BEAMS`, for example `=BEAMS.INFLUENCE_REACTION_A(6,2)`, with double precision (`f64`) only.
+The crate has no units: choose consistent force F and length L; `e` is F/L² and `i` is L⁴.
+All numeric inputs must be finite.
 
 Arguments follow formula order and the shared rules below; Rust functions are in the core crate.
 
@@ -36,10 +35,9 @@ list, not a literal formula to paste into Excel. The current worksheet signature
 special blank-cell convention for an empty list. The numeric example uses two
 axles and one spacing.
 
-Each continuous span row is `length, w, p, a`: length (L) > 0, signed uniform
-load w (F/L), signed point force p (F), and its position a (L) in [0, length].
-Use p = 0 for no point force. `CONTINUOUS_AT` uses a zero-based span index and
-measures x from that span's left end.
+Each continuous span row is `length, w, p, a`: length (L) > 0, signed uniform load w (F/L),
+signed point force p (F; 0 for none), and its position a (L) in [0, length].
+`CONTINUOUS_AT` uses a zero-based span index and measures x from that span's left end.
 
 `SEARCH_EXTREMES` reads a beam row starting with the zero-based index in the
 wrapper's `kinds` table, followed by its constructor values:
@@ -121,10 +119,9 @@ See [WebAssembly](wasm.md) for the ABI.
 
 ## Build and sideload
 
-These are **owner steps**, not sideload actions performed by the gate. Use an
-Excel host that supports the manifest's custom functions and shared runtime.
-The URLs `https://localhost:3000/...` are placeholders for local HTTPS hosting,
-not a deployed service. The repository provides no HTTPS server or certificate.
+These are **owner steps**; the gate does not sideload. Use an Excel host supporting custom functions and shared runtime.
+The URLs `https://localhost:3000/...` are placeholders for local HTTPS hosting.
+The repository provides no deployed service, HTTPS server or certificate.
 
 1. Install the Rust target once with `rustup target add wasm32-unknown-unknown`.
    Install the host JavaScript tools shown below and add their `.bin` folder to PATH.
