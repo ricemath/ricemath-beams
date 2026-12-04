@@ -15,3 +15,5 @@ Wine replay passed: 395 registered f64 rows, 10863 total R lines, zero differenc
 Full gate found that new NOLINT exceptions exceed the existing lint baseline. Replaced them with direct declaration macros and include ownership annotations; baseline now passes unchanged.
 Missing-registration mutation failed as required and named rm_beams_influence_slope. Missing-results negative test also failed as required.
 Replay now shares implementation through the existing X-macro header: the unchanged gate builds one translation unit, and including a .c file requires a forbidden new baseline exception.
+A generated results copy with one flipped output bit fails replay and identifies the differing row; the original generated fixtures are unchanged.
+Full gate passed Rust, C, Node, Go, Python, Perl and MATLAB stages with local cache paths; waiting for final Excel/XLL stages.
