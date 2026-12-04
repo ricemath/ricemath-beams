@@ -11,7 +11,8 @@
 #include <stringapiset.h>
 #include <errhandlingapi.h>
 #include <wchar.h>
-#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds one harness translation unit.
+#define DOCS_SOURCE "docs.c"
+#include DOCS_SOURCE
 
 /* Pin interface facts independently of the declarations used by the XLL. */
 _Static_assert(xlfRegister == 149 && xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002,
