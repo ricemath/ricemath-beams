@@ -11,3 +11,4 @@ Focused clang-tidy is clean. Corrected three cppcheck const findings; rerunning 
 XLL build and both linters passed. Wine default runtime directory is read-only; retrying with XDG_RUNTIME_DIR inside target/xll.
 Wine ignores XDG_RUNTIME_DIR and TMPDIR for its server directory here; /run/user/1001 is mounted read-only. Checking for an unprivileged runtime remap.
 Unprivileged bwrap successfully remaps only Wine runtime storage into target/xll/runtime; no host service or protected file changes.
+Wine replay passed: 395 registered f64 rows, 10863 total R lines, zero differences; all 12 UDF checks passed. Missing results file fails as required.
