@@ -26,7 +26,7 @@ function archive = build_pkg(out_dir, mex_file)
     package = fullfile(staging, name);
     inst = fullfile(package, 'inst');
     mkdir(inst);
-    copyfile(fullfile(root, 'matlab/src'), inst);
+    copyfile(fullfile(root, 'matlab/src/*'), inst);
     copyfile(fullfile(root, 'matlab/generated/+ricemath'), fullfile(inst, '+ricemath'));
     copyfile(mex_file, fullfile(inst, ['ricemath_beams_mex.' mexext()]));
     copyfile(fullfile(root, 'matlab/pkg/DESCRIPTION'), package);
@@ -64,5 +64,5 @@ function quoted = shell_quote(value)
     % Quote a filesystem path for the shell without expansion.
     apostrophe = char(39);
     quoted = [apostrophe strrep(value, apostrophe, [apostrophe '"' apostrophe '"' ...
-                                                   apostrophe]) apostrophe];
+                                                    apostrophe]) apostrophe];
 end
