@@ -1,5 +1,5 @@
 function r = influence_reaction_a(span, load_x)
-% INFLUENCE_REACTION_A  influence_reaction_a.
+% INFLUENCE_REACTION_A  Influence ordinate of the reaction at support A.
 %   r = ricemath.beams.influence_reaction_a(span, load_x)
 %
 %   Inputs (real arrays; scalars broadcast; the input shape is kept):

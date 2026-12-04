@@ -4,7 +4,7 @@ static int32_t call64_influence_deflection(const double *a, double *o, rm_beams_
     double r = 0;
     int32_t rc = rm_beams_influence_deflection(a[0], a[1], a[2], a[3], a[4], &r, d);
     if (rc == 0) {
-        o[0] = (double)r;
+        o[0] = r;
     }
     return rc;
 }
@@ -22,7 +22,7 @@ static int32_t call64_influence_moment(const double *a, double *o, rm_beams_erro
     double r = 0;
     int32_t rc = rm_beams_influence_moment(a[0], a[1], a[2], &r, d);
     if (rc == 0) {
-        o[0] = (double)r;
+        o[0] = r;
     }
     return rc;
 }
@@ -40,7 +40,7 @@ static int32_t call64_influence_reaction_a(const double *a, double *o, rm_beams_
     double r = 0;
     int32_t rc = rm_beams_influence_reaction_a(a[0], a[1], &r, d);
     if (rc == 0) {
-        o[0] = (double)r;
+        o[0] = r;
     }
     return rc;
 }
@@ -58,7 +58,7 @@ static int32_t call64_influence_reaction_b(const double *a, double *o, rm_beams_
     double r = 0;
     int32_t rc = rm_beams_influence_reaction_b(a[0], a[1], &r, d);
     if (rc == 0) {
-        o[0] = (double)r;
+        o[0] = r;
     }
     return rc;
 }
@@ -76,7 +76,7 @@ static int32_t call64_influence_shear(const double *a, double *o, rm_beams_error
     double r = 0;
     int32_t rc = rm_beams_influence_shear(a[0], a[1], a[2], &r, d);
     if (rc == 0) {
-        o[0] = (double)r;
+        o[0] = r;
     }
     return rc;
 }
@@ -94,7 +94,7 @@ static int32_t call64_influence_slope(const double *a, double *o, rm_beams_error
     double r = 0;
     int32_t rc = rm_beams_influence_slope(a[0], a[1], a[2], a[3], a[4], &r, d);
     if (rc == 0) {
-        o[0] = (double)r;
+        o[0] = r;
     }
     return rc;
 }

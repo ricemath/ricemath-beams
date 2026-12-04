@@ -1,5 +1,5 @@
 function r = influence_moment(span, section, load_x)
-% INFLUENCE_MOMENT  influence_moment.
+% INFLUENCE_MOMENT  Influence ordinate of the bending moment at a section.
 %   r = ricemath.beams.influence_moment(span, section, load_x)
 %
 %   Inputs (real arrays; scalars broadcast; the input shape is kept):

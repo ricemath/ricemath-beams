@@ -1,5 +1,5 @@
 function r = influence_shear(span, section, load_x)
-% INFLUENCE_SHEAR  influence_shear.
+% INFLUENCE_SHEAR  Influence ordinate of the shear at a section.
 %   r = ricemath.beams.influence_shear(span, section, load_x)
 %
 %   Inputs (real arrays; scalars broadcast; the input shape is kept):
