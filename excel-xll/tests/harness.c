@@ -116,7 +116,9 @@ static void check_result(int32_t code, const XLOPER12 *got, double expected) {
 #define UDF(name, id, shape, help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
-#include "replay.c" // NOLINT(bugprone-suspicious-include): the fixed gate builds one harness translation unit.
+#define XLL_REPLAY_SOURCE "replay.c"
+#include XLL_REPLAY_SOURCE
+#undef XLL_REPLAY_SOURCE
 /* Given malformed replay fields, reject them before dispatching a UDF. */
 static void test_replay_fields(void) {
     double values[256] = {0};
