@@ -41,7 +41,7 @@ All addresses are unsigned 32-bit offsets into exported `memory`. Lists contain 
 | `rm_beams_wasm_result_ptr` | none | result address: u32 |
 | `rm_beams_wasm_result_len` | none | result count: u32 |
 | `rm_beams_wasm_error_ptr` | none | error record address: u32 |
-| `rm_beams_wasm_function_count` | none | 27: u32 |
+| `rm_beams_wasm_function_count` | none | 31: u32 |
 | `rm_beams_wasm_function_name` | function: u32 | nul-terminated name address: u32; 0 above 26 |
 | `rm_beams_wasm_status_name` | status: i32 | nul-terminated name address: u32 |
 | `rm_beams_wasm_version` | none | nul-terminated core version address: u32 |
@@ -90,7 +90,7 @@ A count or a code (`n`, `ns`, `N`, `kind`, `support code`, `span index`) is a wh
 
 `wasm/js/beams.js` is an ES module for Node 22 and browsers, with hand-written types in `wasm/js/beams.d.ts`. It computes nothing: every number comes from the module. The package is private and not published. Its exports are `STATUS`, `BeamsError` and `load`.
 
-`load(source)` takes the `.wasm` bytes (an `ArrayBuffer` or typed array) or a `WebAssembly.Module`. It returns `version`, `exports` (the instance exports), `functionNames` (the 27 names), `kinds` (the first 17 names: the beam kinds), `f64` and `f32`.
+`load(source)` takes the `.wasm` bytes (an `ArrayBuffer` or typed array) or a `WebAssembly.Module`. It returns `version`, `exports` (the instance exports), `functionNames` (the 31 names), `kinds` (the first 17 names: the beam kinds), `f64` and `f32`.
 
 `f64` and `f32` have the same members. `kind` is a name of `kinds`; for `reactions`, `at` and `extremes`, `args` holds the constructor arguments in the table above.
 

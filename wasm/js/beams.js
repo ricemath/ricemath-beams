@@ -246,6 +246,21 @@ export async function load(source) {
         value("influence_shear", [span, section, loadX])[0],
       influenceMoment: (span, section, loadX) =>
         value("influence_moment", [span, section, loadX])[0],
+      influenceDeflection: (span, section, loadX, e, i) =>
+        value("influence_deflection", [span, section, loadX, e, i])[0],
+      influenceSlope: (span, section, loadX, e, i) =>
+        value("influence_slope", [span, section, loadX, e, i])[0],
+      searchExtremes: (kind, args, e, i, couples) =>
+        extremesOf(
+          value("search_extremes", [
+            codeOf(kinds, kind, "beam kind"),
+            .../** @type {ArrayLike<number> & Iterable<number>} */ (args),
+            e,
+            i,
+            couples.length,
+            .../** @type {ArrayLike<number> & Iterable<number>} */ (couples),
+          ]),
+        ),
       movingMaxMomentAt: (span, section, axles, spacings) =>
         movingOf(value("moving_max_moment_at", [span, section, ...train(axles, spacings)])),
       movingMaxMoment: (span, axles, spacings) =>
@@ -256,6 +271,10 @@ export async function load(source) {
           const [momentLeft, momentRight, shearLeft, shearRight] = ends.subarray(4 * k, 4 * k + 4);
           return { momentLeft, momentRight, shearLeft, shearRight };
         });
+      },
+      continuousExtremes: (spans, e, i) => {
+        const all = value("continuous_extremes", [...spanValues(spans), e, i]);
+        return Array.from({ length: all.length / 4 }, (_, k) => extremesOf(all.subarray(4 * k, 4 * k + 4)));
       },
       continuousAt: (spans, span, x, e, i) =>
         responseOf(value("continuous_at", [...spanValues(spans), span, x, e, i])),
