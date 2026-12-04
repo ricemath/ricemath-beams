@@ -1,257 +1,143 @@
-"""Write the MEX gateway table and the ricemath.beams wrappers from capi/include/ricemath_beams.h.
-
-Usage: gen_mex.py [--check | --list | --list-skipped]
-No argument writes matlab/generated/. --check regenerates in memory and fails with a diff.
-A function with a beam, slice, caller buffer or callback argument is skipped (later rows add them).
-"""
+"""Generate scalar MEX adapters and wrappers; --check, --list, or --list-skipped inspect them."""
 
 import difflib
 import re
 import sys
 from pathlib import Path
-from typing import TypedDict
-
-
-class Function(TypedDict):
-    """Describe one scalar C export and its MATLAB adapter."""
-
-    base: str
-    single: bool
-    ins: list[str]
-    fields: list[str]
-    out: str
-
+from typing import NamedTuple
 
 ROOT = Path(__file__).resolve().parents[2]
-HEADER = ROOT / "capi" / "include" / "ricemath_beams.h"
-OUT = ROOT / "matlab" / "generated"
+OUT = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
-SCALARS = ("double", "float")
 UNITS = {
-    "span": "length of the span (one length unit)",
-    "section": "position of the section from the left end (same length unit)",
-    "load_x": "position of the unit load from the left end (same length unit)",
-    "e": "modulus of elasticity (force per area)",
-    "i": "second moment of area (length^4)",
-}
-SUMMARY = {
-    "reaction_a": "Influence ordinate of the reaction at support A",
-    "reaction_b": "Influence ordinate of the reaction at support B",
-    "shear": "Influence ordinate of the shear at a section",
-    "moment": "Influence ordinate of the bending moment at a section",
-    "deflection": "Influence ordinate of the deflection at a section",
-    "slope": "Influence ordinate of the slope at a section",
+    "span": "length",
+    "section": "length",
+    "load_x": "length",
+    "e": "force/length^2",
+    "i": "length^4",
 }
 
-PROTO = re.compile(r"^int32_t (rm_beams_\w+)\((.*)\);$", re.MULTILINE)
-STRUCT = re.compile(r"typedef struct (\w+) \{([^{}]*)\} (\w+);")
+
+class Export(NamedTuple):
+    """A scalar export with its C output type and fields."""
+
+    name: str
+    inputs: list[str]
+    output: str
+    fields: list[str]
 
 
-def parse_structs(text: str) -> dict[str, list[str]]:
-    """Return {typedef name: [field names]} for structs of scalar fields only."""
-    found = {}
-    for _, body, alias in STRUCT.findall(text):
-        match = re.match(r"\s*(double|float) ([\w, ]+);\s*$", body)
-        if match:
-            found[alias] = [f.strip() for f in match.group(2).split(",")]
-    return found
-
-
-def classify(name: str, params: str, structs: dict[str, list[str]]) -> Function | None:
-    """Return a function record, or None when the function is skipped."""
-    args = [p.strip() for p in params.split(",")]
-    if len(args) < 2 or not args[-1].startswith("rm_beams_error_detail *"):
-        return None
-    out = re.match(r"^(\w+) \*(\w+)$", args[-2])
-    if out is None or out.group(1) == "size_t" or out.group(1).startswith("rm_beams_beam"):
-        return None
-    ins = []
-    for arg in args[:-2]:
-        scalar = re.match(r"^(?:double|float) (\w+)$", arg)
-        if scalar is None:
-            return None
-        ins.append(scalar.group(1))
-    fields = structs.get(out.group(1))
-    if out.group(1) not in SCALARS and fields is None:
-        return None
-    single = name.endswith("_f32")
-    base = name[: -len("_f32")] if single else name
-    return {
-        "base": base,
-        "single": single,
-        "ins": ins,
-        "fields": fields or [],
-        "out": out.group(1),
-    }
-
-
-def parse(text: str) -> tuple[dict[str, dict[str, Function]], list[str]]:
-    """Pair supported scalar exports by precision and list skipped exports."""
-    structs = parse_structs(text)
-    bound, skipped = {}, []
-    for name, params in PROTO.findall(text):
-        record = classify(name, params, structs)
-        if record is None:
-            skipped.append(name)
-            continue
-        entry = bound.setdefault(record["base"][len("rm_beams_") :], {})
-        entry["f32" if record["single"] else "f64"] = record
-    return bound, skipped
-
-
-def call_function(short: str, record: Function) -> str:
-    """C source of one adapter: doubles in, doubles out, the C export in between."""
-    kind = "32" if record["single"] else "64"
-    scalar = "float" if record["single"] else "double"
-    export = record["base"] + ("_f32" if record["single"] else "")
-    ins = ", ".join(
-        f"({scalar})a[{n}]" if record["single"] else f"a[{n}]" for n in range(len(record["ins"]))
-    )
-    params = "(const double *a, double *o, rm_beams_error_detail *d)"
-    head = f"static int32_t call{kind}_{short}{params}"
-    if record["fields"]:
-        ctype = record["out"]
-        lines = [f"    {ctype} r;", f"    int32_t rc = {export}({ins}, &r, d);"]
-        lines.append("    if (rc == 0) {")
-        for n, field in enumerate(record["fields"]):
-            lines.append(f"        o[{n}] = (double)r.{field};")
-        lines.extend(("    }", "    return rc;"))
-    else:
-        lines = [
-            f"    {scalar} r = 0;",
-            f"    int32_t rc = {export}({ins}, &r, d);",
-        ]
-        lines += [
-            "    if (rc == 0) {",
-            "        o[0] = (double)r;" if record["single"] else "        o[0] = r;",
-            "    }",
-            "    return rc;",
-        ]
-    return head + " {\n" + "\n".join(lines) + "\n}\n"
-
-
-def table(bound: dict[str, dict[str, Function]]) -> str:
-    """Render the C adapters and dispatch table."""
-    out = [
-        "/* Written by tools/matlab/gen_mex.py from capi/include/ricemath_beams.h. Do not edit. */",
-        "",
-    ]
-    for short in sorted(bound):
-        out.extend(call_function(short, bound[short][key]) for key in ("f64", "f32"))
-    out.append("static const rm_mex_entry rm_mex_table[] = {")
-    for short in sorted(bound):
-        rec = bound[short]["f64"]
-        fields = ", ".join(f'"{f}"' for f in rec["fields"]) or "0"
-        out.append(
-            f'    {{"{short}", {len(rec["ins"])}, {len(rec["fields"])}, '
-            f"{{{fields}}}, call64_{short}, call32_{short}}},"
+def parse(text: str) -> tuple[list[Export], list[str]]:
+    """Read scalar signatures; defer beam, slice, buffer and callback signatures."""
+    structs = {
+        alias: fields.replace(" ", "").split(",")
+        for fields, alias in re.findall(
+            r"typedef struct \w+ \{ (?:double|float) ([\w, ]+); \} (\w+);", text
         )
-    out += ["};", ""]
-    return "\n".join(out)
+    }
+    exports, skipped = [], []
+    for name, params in re.findall(r"^int32_t rm_beams_(\w+)\((.*)\);$", text, re.MULTILINE):
+        args = params.split(", ")
+        inputs = [re.fullmatch(r"(?:double|float) (\w+)", arg) for arg in args[:-2]]
+        output = re.fullmatch(r"(\w+) \*out", args[-2])
+        if (
+            not all(inputs)
+            or not output
+            or args[-1] != "rm_beams_error_detail *detail"
+            or output[1] not in {"double", "float", *structs}
+        ):
+            skipped.append("rm_beams_" + name)
+        else:
+            exports.append(
+                Export(name, [m[1] for m in inputs if m], output[1], structs.get(output[1], []))
+            )
+    return sorted(exports), skipped
 
 
-def wrapper(short: str, record: Function) -> str:
-    """Render a namespace wrapper with input, output, and error help."""
-    ins = record["ins"]
-    usage = f"r = ricemath.beams.{short}({', '.join(ins)})"
-    lines = [
-        f"function r = {short}({', '.join(ins)})",
-        f"% {short.upper()}  {SUMMARY.get(short.removeprefix('influence_'), short)}.",
-        f"%   {usage}",
-        "%",
-        "%   Inputs (real arrays; scalars broadcast; the input shape is kept):",
-    ]
-    lines.extend(f"%     {ident}  {UNITS.get(ident, 'value')}" for ident in ins)
-    lines += [
-        "%   Output:",
-        "%     r  the ordinate, a double array; a single input gives single (the _f32 export)",
-        "%   Errors:",
-        "%     ricemath:beams:<kind name> with the error detail text of the C library, for",
-        "%     example ricemath:beams:invalid_input; ricemath:beams:argument for a bad class.",
-        "%",
-        f"%   {COPYRIGHT}",
-        f"    r = ricemath_beams_call('{short}'" + "".join(f", {i}" for i in ins) + ");",
-        "end",
-        "",
-    ]
-    return "\n".join(lines)
+def adapter(export: Export) -> str:
+    """Render one precision-specific C call, writing results only on success."""
+    name, inputs, output, fields = export
+    scalar = "float" if name.endswith("_f32") else "double"
+    args = ", ".join(f"({scalar})a[{n}]" for n in range(len(inputs)))
+    values = [f"r.{field}" for field in fields] or ["r"]
+    stores = " ".join(f"o[{n}] = (double){v};" for n, v in enumerate(values))
+    return (
+        f"static int32_t call_{name}(const double *a, double *o, rm_beams_error_detail *d) {{\n"
+        f"    {output} r;\n    int32_t rc = rm_beams_{name}({args}, &r, d);\n"
+        f"    if (rc == 0) {{ {stores} }}\n    return rc;\n}}\n"
+    )
 
 
-def command_wrapper(name: str, summary: str, usage: str) -> str:
-    """Render a wrapper for a gateway metadata command."""
-    return "\n".join(
-        [
-            f"function r = {name}()",
-            f"% {name.upper()}  {summary}.",
-            f"%   {usage}",
-            "%",
-            f"%   {COPYRIGHT}",
-            f"    r = ricemath_beams_call('{name}');",
-            "end",
-            "",
-        ]
+def wrapper(name: str, inputs: list[str], fields: list[str]) -> str:
+    """Render public help and the common gateway call, including metadata commands."""
+    args = ", ".join(inputs)
+    call = "".join(f", {arg}" for arg in inputs)
+    help_inputs = "\n".join(
+        f"%   {arg}: real array, units {UNITS.get(arg, 'dimensionless')}" for arg in inputs
+    )
+    return (
+        f"function r = {name}({args})\n% {name.upper()}  C library {name.replace('_', ' ')}.\n"
+        f"%   r = ricemath.beams.{name}({args})\n{help_inputs}\n"
+        "%   Scalars broadcast; array shape is kept. Any single input selects _f32.\n"
+        f"%   Output: {', '.join(fields) or 'value'}; numeric output keeps the precision.\n"
+        "%   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.\n"
+        f"%\n%   {COPYRIGHT}\n    r = ricemath_beams_call('{name}'{call});\nend\n"
     )
 
 
 def generate(text: str) -> tuple[dict[Path, str], list[str], list[str]]:
-    """Build generated file contents and export lists from the header text."""
-    bound, skipped = parse(text)
-    files = {OUT / "ricemath_beams_mex_table.h": table(bound)}
-    files[OUT / "miss_hit.cfg"] = "enable: false\n"
-    pkg = OUT / "+ricemath" / "+beams"
-    for short in sorted(bound):
-        files[pkg / f"{short}.m"] = wrapper(short, bound[short]["f64"])
-    files[pkg / "version.m"] = command_wrapper(
-        "version", "Version of the C library", "v = ricemath.beams.version()"
-    )
-    files[pkg / "functions.m"] = command_wrapper(
-        "functions",
-        "Names of the bound functions",
-        "names = ricemath.beams.functions()",
-    )
-    return files, sorted(bound), skipped
-
-
-def check_generated(files: dict[Path, str]) -> int:
-    """Report differences and stale files without writing generated files."""
-    bad = False
-    for path, content in sorted(files.items()):
-        old = path.read_text() if path.exists() else ""
-        if old != content:
-            bad = True
-            diff = difflib.unified_diff(
-                old.splitlines(), content.splitlines(), str(path), "generated", lineterm=""
-            )
-            print("\n".join(diff))
-    for path in sorted(OUT.rglob("*")):
-        if path.is_file() and path not in files:
-            bad = True
-            print(f"stale file: {path}")
-    if bad:
-        return 1
-    print("generated files match the C header")
-    return 0
+    """Build the dispatch table and namespace files from the header."""
+    exports, skipped = parse(text)
+    bound = [e for e in exports if not e.name.endswith("_f32")]
+    table = ["/* Generated by tools/matlab/gen_mex.py; do not edit. */\n"]
+    table.extend(adapter(e) for e in exports)
+    table.append("static const rm_mex_entry rm_mex_table[] = {\n")
+    for name, inputs, _, fields in bound:
+        names = ", ".join(f'"{f}"' for f in fields) or "0"
+        table.append(
+            f'    {{"{name}", {len(inputs)}, {len(fields)}, {{{names}}}, '
+            f"call_{name}, call_{name}_f32}},\n"
+        )
+    files = {
+        OUT / "ricemath_beams_mex_table.h": "".join(table) + "};\n",
+        OUT / "miss_hit.cfg": "enable: false\n",
+    }
+    pkg = OUT / "+ricemath/+beams"
+    for name, inputs, _, fields in [
+        *bound,
+        Export("version", [], "", []),
+        Export("functions", [], "", []),
+    ]:
+        files[pkg / f"{name}.m"] = wrapper(name, inputs, fields)
+    return files, [e.name for e in bound], skipped
 
 
 def main(argv: list[str]) -> int:
-    """Run generation, validation, or export listing selected by the command line."""
-    text = HEADER.read_text()
-    files, names, skipped = generate(text)
-    mode = argv[1] if len(argv) > 1 else ""
-    if mode == "--list":
-        print("\n".join(names))
-    elif mode == "--list-skipped":
-        print("\n".join(skipped))
-    elif mode == "--check":
-        return check_generated(files)
-    elif mode == "":
-        for path, content in files.items():
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(content)
-    else:
+    """Write generated files or check their contents without writing."""
+    files, names, skipped = generate((ROOT / "capi/include/ricemath_beams.h").read_text())
+    mode = argv[1:]
+    if mode in (["--list"], ["--list-skipped"]):
+        print("\n".join(names if mode == ["--list"] else skipped))
+        return 0
+    if mode not in ([], ["--check"]):
         print(__doc__)
         return 2
-    return 0
+    errors = []
+    for path, content in files.items():
+        if not mode:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content)
+        elif (old := path.read_text() if path.exists() else "") != content:
+            errors.extend(
+                difflib.unified_diff(
+                    old.splitlines(), content.splitlines(), str(path), "generated", lineterm=""
+                )
+            )
+    errors.extend(
+        f"stale file: {p}" for p in sorted(OUT.rglob("*")) if p.is_file() and p not in files
+    )
+    print("\n".join(errors) if errors else "generated files match the C header")
+    return int(bool(errors))
 
 
 if __name__ == "__main__":
