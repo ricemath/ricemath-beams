@@ -143,9 +143,11 @@ The report counts fixture replays and records route O errors; it does not give s
 
 ## Other languages
 
+- [Excel XLL](docs/excel-xll.md)
 - [C library](capi/): C header in [capi/include/ricemath_beams.h](capi/include/ricemath_beams.h).
 - [WebAssembly and JavaScript](docs/wasm.md): bindings in [wasm/](wasm/).
 - Perl binding through FFI::Platypus: [docs/perl.md](docs/perl.md).
+- MATLAB/Octave functions through a MEX gateway: [docs/matlab.md](docs/matlab.md).
 
 ## Citations
 
