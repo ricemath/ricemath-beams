@@ -21,8 +21,8 @@ _Static_assert(offsetof(XLOPER12, val.array.rows) == 8 && offsetof(XLOPER12, val
                "Windows x64 multi-value dimensions");
 #define TYPE_TWO "QBB$"
 #define TYPE_THREE "QBBB$"
-#define UDF(name, id, shape, help) {"xll_" #name, "BEAMS." #id, TYPE_##shape},
-static const struct { const char *proc, *name, *type; } rows[] = {
+#define UDF(name, id, shape, help) {"xll_" #name, "BEAMS." #id, TYPE_##shape, help},
+static const struct { const char *proc, *name, *type, *help; } rows[] = {
 #include "udf_list.h"
 };
 #undef UDF
@@ -56,7 +56,8 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out)
     check(equal(args[0], "harness.xll"));
     check(equal(args[2], rows[row].type) && equal(args[3], rows[row].name));
     check(equal(args[6], "ricemath beams") && args[5]->xltype == xltypeNum && args[5]->val.num == 1);
-    check(args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0);
+    check(equal(args[9], rows[row].help));
+    check(equal(args[4], strcmp(rows[row].type, TYPE_THREE) == 0 ? "span,section,load_x" : "span,load_x"));
     if (reject_callback) { return 1; }
     out->xltype = reject_registration ? xltypeErr : xltypeNum;
     out->val.err = xlerrValue;
