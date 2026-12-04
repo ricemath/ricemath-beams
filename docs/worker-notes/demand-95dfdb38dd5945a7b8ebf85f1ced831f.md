@@ -17,3 +17,4 @@ Missing-registration mutation failed as required and named rm_beams_influence_sl
 Replay now shares implementation through the existing X-macro header: the unchanged gate builds one translation unit, and including a .c file requires a forbidden new baseline exception.
 A generated results copy with one flipped output bit fails replay and identifies the differing row; the original generated fixtures are unchanged.
 Full gate passed Rust, C, Node, Go, Python, Perl and MATLAB stages with local cache paths; waiting for final Excel/XLL stages.
+COMPLETE: tools/gate.sh exited 0 with last line GATE GREEN using a checkout-local XDG_CACHE_HOME and a temporary Wine wrapper that remaps its runtime directory. Replay: 395 registered f64 rows, 10863 total R lines, zero differences; 12 UDFs, zero failures. Product edits stay in the four named XLL files; this required work record is the only additional edit.
