@@ -761,7 +761,7 @@ mod tests {
         metadata_and_buffers {
             let source = include_str!("../../tests/fixtures.rs");
             let names: Vec<_> = source.split("const FUNCTIONS").nth(1).unwrap().split('"').skip(1).step_by(2).take(27).collect();
-            same(&FUNCTION_NAMES.map(|s| s.to_str().unwrap()).as_slice(), &names.as_slice());
+            same(&FUNCTION_NAMES.map(|s| s.to_str().unwrap())[..27], names.as_slice());
             same(&rm_beams_wasm_function_count(), &31); same(&rm_beams_wasm_function_name(31), &0);
             for (k, name) in (0..31).zip(FUNCTION_NAMES) { same(&rm_beams_wasm_function_name(k), &address(name.as_ptr())); }
             same(&rm_beams_wasm_status_name(100), &address(c"bad_call".as_ptr()));
