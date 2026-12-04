@@ -143,6 +143,7 @@ The report counts fixture replays and records route O errors; it does not give s
 
 ## Other languages
 
+- [Excel add-in](docs/excel.md)
 - [Excel XLL](docs/excel-xll.md)
 - [C library](capi/): C header in [capi/include/ricemath_beams.h](capi/include/ricemath_beams.h).
 - [WebAssembly and JavaScript](docs/wasm.md): bindings in [wasm/](wasm/).
