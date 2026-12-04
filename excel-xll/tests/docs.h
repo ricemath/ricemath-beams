@@ -1,3 +1,6 @@
+#ifndef EXCEL_XLL_TESTS_DOCS_H
+#define EXCEL_XLL_TESTS_DOCS_H
+
 /* Included by harness.c so the gate compiles and lints the document checks. */
 #include <stdio.h>
 #include <string.h>
@@ -123,3 +126,5 @@ static int docs_check(HMODULE dll) {
     for (size_t i = 0; i < EXAMPLE_COUNT; ++i) { (void)puts(example[i]); }
     return docs_block(text, example, 1) && docs_mutations(text, example);
 }
+
+#endif
