@@ -5,3 +5,4 @@ Confirmed the merged scaffold fails on multiline signatures; added a regression 
 Metadata now has all 12 ids and scalar/matrix shapes; adding runtime matrix/error coverage and a build-layout test while the full gate runs.
 Focused Node tests and strict ESLint passed; the full gate has passed fixture checks, Rust/C lint and reached workspace tests. Checking that metadata --check never writes.
 All focused non-wasm tests pass in under four seconds. This host has only the native Rust target, so wasm execution tests will use the gate’s documented skip; build and metadata checks remain executable.
+Strict test typing exposed a scalar-only mock callback; corrected it to accept matrix arguments as the runtime now does. Native workspace tests and doctests passed.

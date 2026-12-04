@@ -114,7 +114,7 @@ await test(
         },
       },
       CustomFunctions: {
-        associate(id: string, fn: (...args: number[]) => number): void {
+        associate(id: string, fn: (...args: (number | number[][])[]) => unknown): void {
           associated.set(id, fn);
         },
         Error: FunctionError,
