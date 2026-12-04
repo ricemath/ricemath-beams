@@ -15,7 +15,10 @@ function block(text: string, language: string): { text: string; line: number } {
   const content = open + fence.length;
   const close = text.indexOf("\n```", content);
   assert.notEqual(close, -1, `${language} block must close`);
-  return { text: text.slice(content, close) + "\n", line: text.slice(0, content).split("\n").length };
+  return {
+    text: text.slice(content, close) + "\n",
+    line: text.slice(0, content).split("\n").length,
+  };
 }
 
 function compareOutput(text: string, actual: string): void {
@@ -23,7 +26,11 @@ function compareOutput(text: string, actual: string): void {
   const lines = expected.text.split("\n");
   const results = actual.split("\n");
   for (let index = 0; index < Math.max(lines.length, results.length); index++) {
-    assert.equal(results[index], lines[index], `docs/excel.md line ${String(expected.line + index)}`);
+    assert.equal(
+      results[index],
+      lines[index],
+      `docs/excel.md line ${String(expected.line + index)}`,
+    );
   }
 }
 
@@ -32,7 +39,11 @@ await test("Given the document, When the example runs, Then every output line ma
   assert.ok(wasm, "RICEMATH_BEAMS_WASM must name the wasm module");
   const result = spawnSync(
     process.execPath,
-    ["--experimental-strip-types", new URL("../examples/example.ts", import.meta.url).pathname, wasm],
+    [
+      "--experimental-strip-types",
+      new URL("../examples/example.ts", import.meta.url).pathname,
+      wasm,
+    ],
     { encoding: "utf8", timeout: 10_000 },
   );
   assert.equal(result.status, 0, result.stderr);
@@ -47,7 +58,10 @@ await test("Given one changed output line, When compared, Then the document line
     new RegExp(`docs/excel.md line ${String(expected.line)}`),
   );
   assert.throws((): void => compareOutput(document, ""), /docs\/excel.md line/);
-  assert.throws((): void => compareOutput(document, expected.text + "extra\n"), /docs\/excel.md line/);
+  assert.throws(
+    (): void => compareOutput(document, expected.text + "extra\n"),
+    /docs\/excel.md line/,
+  );
 });
 
 await test("Given the example source, When documented, Then its TypeScript block is exact", (): void => {
