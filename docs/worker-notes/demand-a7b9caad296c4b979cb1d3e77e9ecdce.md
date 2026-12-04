@@ -11,3 +11,4 @@ Resolved-tree review passed: documentation test bodies are byte-for-byte preserv
 Writable-cache gate retry passed Go lint, replay, cross builds, and all 741 Python binding tests; Perl and the remaining language checks are next. No further code changes needed so far.
 Perl, MATLAB/Octave, and Excel custom-function tests passed. The gate reached XLL cross-build and final lint; waiting for the Wine harness and GATE GREEN.
 Final Wine execution was blocked by its read-only default /run/user runtime directory. Retrying the unchanged gate with writable XDG_RUNTIME_DIR as well as XDG_CACHE_HOME.
+- 2026-12-04T14:54:54Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/matlab.md, docs/worker-notes/demand-a7b9caad296c4b979cb1d3e77e9ecdce.md, excel-xll/tests/docs.h, excel-xll/tests/harness.c, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
