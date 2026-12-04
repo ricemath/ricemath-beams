@@ -5,7 +5,11 @@
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
-#include <windows.h>
+#include <minwindef.h>
+#include <libloaderapi.h>
+#include <winnls.h>
+#include <errhandlingapi.h>
+#include <wchar.h>
 
 #define TYPE_TWO "QBB$"
 #define TYPE_THREE "QBBB$"
@@ -51,7 +55,8 @@ static FARPROC symbol(HMODULE dll, const char *name) {
     FARPROC address = GetProcAddress(dll, name); check(address != NULL); return address;
 }
 static void check_result(int32_t code, const XLOPER12 *got, double expected) {
-    uint64_t actual_bits = 0, expected_bits = 0;
+    uint64_t actual_bits = 0;
+    uint64_t expected_bits = 0;
     memcpy(&actual_bits, &got->val.num, sizeof actual_bits);
     memcpy((void *)&expected_bits, (const void *)&expected, sizeof expected_bits);
     if (rm_beams_error_kind(code) == RM_BEAMS_OK) { check(got->xltype == xltypeNum && actual_bits == expected_bits); }
