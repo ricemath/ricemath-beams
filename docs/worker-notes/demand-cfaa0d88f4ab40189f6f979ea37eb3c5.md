@@ -17,3 +17,4 @@ The gate passed Rust tests/doctests, cargo doc and all 401 C smoke checks; it is
 The full gate stopped at Go staticcheck because its default cache is read-only. I will rerun with XDG_CACHE_HOME in a temporary writable directory, without modifying any gate or project configuration.
 The full gate rerun is in progress with a writable temporary cache; MATLAB focused tests remain green and I am waiting for the remaining checks.
 The full gate rerun is in progress with a writable temporary cache; MATLAB focused tests remain green and I am waiting for the remaining checks.
+The full gate rerun is in progress with a writable temporary cache; MATLAB focused tests remain green and I am waiting for the remaining checks.
