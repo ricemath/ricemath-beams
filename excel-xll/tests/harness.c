@@ -118,6 +118,18 @@ static void check_result(int32_t code, const XLOPER12 *got, double expected) {
 #undef UDF
 #define XLL_REPLAY_IMPLEMENTATION
 #include "udf_list.h"
+/* Given malformed replay fields, reject them before dispatching a UDF. */
+static void test_replay_fields(void) {
+    double values[256] = {0};
+    check(unhex("-", values) == 0);
+    check(unhex("8000000000000000", values) == 1 && signbit(values[0]));
+    const char *bad[] = {"", "0", "-1", "0000000000000000,", "10000000000000000", "000000000000000g"};
+    for (size_t j = 0; j < sizeof bad / sizeof bad[0]; ++j) { check(unhex(bad[j], values) > 256); }
+    XLOPER12 error = {.val.err = xlerrNum, .xltype = xltypeErr};
+    check(replay_equal(&error, RM_BEAMS_INVALID_INPUT + 256, values, 0));
+    error.val.err = xlerrValue;
+    check(replay_equal(&error, RM_BEAMS_LENGTH_MISMATCH + 256, values, 0));
+}
 static void test_extra(HMODULE dll) {
     double influence[] = {10, 4, 3, 200, 4}; double scalar = 0;
     int32_t code = rm_beams_influence_deflection(10, 4, 3, 200, 4, &scalar, NULL);
@@ -157,7 +169,7 @@ static void coverage(void) {
     }
 }
 int main(int argc, char **argv) {
-    coverage();
+    coverage(); test_replay_fields();
     if (argc < 3) { return 2; }
     wchar_t path[1024];
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 2; }
