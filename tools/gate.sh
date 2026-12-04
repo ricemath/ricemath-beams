@@ -262,4 +262,35 @@ else
   RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" RICEMATH_BEAMS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 fi
 
+step "MATLAB: generated files match the C header"
+python3 -I tools/matlab/gen_mex.py --check
+step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"
+bad_exceptions=$(grep -rEn 'mh:ignore_style' matlab --include='*.m' | grep -Ev 'mh:ignore_style -- [^ ]' || true)
+bad_exceptions+=$(grep -rn 'pragma Justify' matlab --include='*.m' | grep -Ev 'pragma Justify\([a-z_]+, "[^"]+", "[^"]+"\)' || true)
+if [ -n "$bad_exceptions" ]; then
+  echo "A lint exception needs a reason:"; echo "$bad_exceptions"; exit 1
+fi
+for tool in mh_style mh_lint mh_metric; do
+  if have "$tool"; then
+    if [ "$tool" = mh_metric ]; then "$tool" --ci matlab; else "$tool" matlab; fi
+  fi
+done
+step "MATLAB: MEX gateway C lint"
+if ! have mkoctfile; then :
+else
+  OCT_INC="$(mkoctfile -p OCTINCLUDEDIR)"
+  M_INC="-Icapi/include -Imatlab/src -Imatlab/generated -isystem $OCT_INC"
+  gcc -std=c99 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer $M_INC -c matlab/src/mex_core.c -o /dev/null
+  if have clang-tidy; then clang-tidy --config-file=tools/lint/clang-tidy.yaml --quiet matlab/src/mex_core.c -- -std=c99 $M_INC; fi
+  if have cppcheck; then cppcheck --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c99 --quiet -I capi/include -I matlab/src -I matlab/generated matlab/src/mex_core.c; fi
+fi
+step "MATLAB: mkoctfile --mex build and Octave tests"
+if ! have octave || ! have mkoctfile; then :
+else
+  cargo build --offline --locked $J --release -p ricemath-beams-capi
+  mkdir -p target/matlab
+  CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_beams_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_beams_mex.mex
+  cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example fixture_results > target/matlab/fixture_results.tsv
+  RICEMATH_BEAMS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+fi
 printf '\nGATE GREEN\n'
