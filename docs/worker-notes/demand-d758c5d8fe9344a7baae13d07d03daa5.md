@@ -12,3 +12,4 @@ Final focused suite passed: seven tests, one wasm runtime skip, about two second
 The unchanged gate retry is in progress with a writable cache; the direct add-in build succeeded and correctly reported the missing wasm asset. No source changes remain pending validation.
 The retry passed the native checks again and reached Go formatting/static analysis with the redirected cache. Excel outputs are built; only completion of the full gate remains.
 Go staticcheck and golangci-lint now pass (0 issues); the retry continues through Go race tests and the remaining bindings. No further code changes were required.
+Go race tests and benchmarks passed; cross-compilation checks are running. The Excel implementation and focused verification are complete.
