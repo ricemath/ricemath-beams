@@ -1,0 +1,376 @@
+{
+  "functions": [
+    {
+      "id": "INFLUENCE_REACTION_A",
+      "name": "INFLUENCE_REACTION_A",
+      "description": "Influence of a unit downward force on the upward reaction at support A.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Span length, finite and greater than zero, in consistent length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load_x",
+          "description": "Load position from A, finite and in [0, span], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INFLUENCE_REACTION_B",
+      "name": "INFLUENCE_REACTION_B",
+      "description": "Influence of a unit downward force on the upward reaction at support B.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Span length, finite and greater than zero, in consistent length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load_x",
+          "description": "Load position from A, finite and in [0, span], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INFLUENCE_SHEAR",
+      "name": "INFLUENCE_SHEAR",
+      "description": "Shear influence of a unit downward force, using the right side at the load.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Span length, finite and greater than zero, in consistent length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section",
+          "description": "Section position from A, finite and in [0, span], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load_x",
+          "description": "Load position from A, finite and in [0, span], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INFLUENCE_MOMENT",
+      "name": "INFLUENCE_MOMENT",
+      "description": "Sagging moment influence of a unit downward force at a section.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Span length, finite and greater than zero, in consistent length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section",
+          "description": "Section position from A, finite and in [0, span], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load_x",
+          "description": "Load position from A, finite and in [0, span], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INFLUENCE_DEFLECTION",
+      "name": "INFLUENCE_DEFLECTION",
+      "description": "Deflection influence of a unit downward force at a section.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Span length, finite and greater than zero, in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section",
+          "description": "Section position from A, finite and in [0, span], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load_x",
+          "description": "Load position from A, finite and in [0, span], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Modulus of elasticity, finite and greater than zero, in force per area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area, finite and greater than zero, in length to the fourth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INFLUENCE_SLOPE",
+      "name": "INFLUENCE_SLOPE",
+      "description": "Slope influence of a unit downward force at a section.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Span length, finite and greater than zero, in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section",
+          "description": "Section position from A, finite and in [0, span], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load_x",
+          "description": "Load position from A, finite and in [0, span], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Modulus of elasticity, finite and greater than zero, in force per area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area, finite and greater than zero, in length to the fourth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "MOVING_MAX_MOMENT_AT",
+      "name": "MOVING_MAX_MOMENT_AT",
+      "description": "Largest bending moment at a section for a train of axles on a simple span.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Span length, finite and greater than zero, in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section",
+          "description": "Section position from A, finite and in [0, span], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "axles",
+          "description": "Axle forces, a range read row by row, in force units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "spacings",
+          "description": "Distances between axles, a range read row by row, in length units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "MOVING_MAX_MOMENT",
+      "name": "MOVING_MAX_MOMENT",
+      "description": "Largest bending moment anywhere for a train of axles on a simple span.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Span length, finite and greater than zero, in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "axles",
+          "description": "Axle forces, a range read row by row, in force units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "spacings",
+          "description": "Distances between axles, a range read row by row, in length units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SEARCH_EXTREMES",
+      "name": "SEARCH_EXTREMES",
+      "description": "Largest moment and deflection of a beam type, with the positions of its couples.",
+      "parameters": [
+        {
+          "name": "beam",
+          "description": "One row: the beam type number (index of the wrapper's kinds), then its values.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "Modulus of elasticity, finite and greater than zero, in force per area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area, finite and greater than zero, in length to the fourth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "couples",
+          "description": "Positions of couples from A, a range, each in [0, length], in length units.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONTINUOUS_SPAN_ENDS",
+      "name": "CONTINUOUS_SPAN_ENDS",
+      "description": "End moments and end shears of each span of a continuous beam.",
+      "parameters": [
+        {
+          "name": "spans",
+          "description": "Range with one row for each span: length, w, p, a; 1 to 16 spans.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONTINUOUS_AT",
+      "name": "CONTINUOUS_AT",
+      "description": "Shear, moment, slope and deflection at a place of one span of a continuous beam.",
+      "parameters": [
+        {
+          "name": "spans",
+          "description": "Range with one row for each span: length, w, p, a; 1 to 16 spans.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "span",
+          "description": "Span index counted from zero, a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Position from the left end of the span, in [0, length], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Modulus of elasticity, finite and greater than zero, in force per area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area, finite and greater than zero, in length to the fourth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CONTINUOUS_EXTREMES",
+      "name": "CONTINUOUS_EXTREMES",
+      "description": "Largest moment and deflection of each span of a continuous beam.",
+      "parameters": [
+        {
+          "name": "spans",
+          "description": "Range with one row for each span: length, w, p, a; 1 to 16 spans.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "Modulus of elasticity, finite and greater than zero, in force per area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area, finite and greater than zero, in length to the fourth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    }
+  ]
+}
