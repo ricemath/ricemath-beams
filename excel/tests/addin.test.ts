@@ -66,3 +66,76 @@ await test("Given metadata, When registering, Then the map contains exactly its 
   const ids = [...register.matchAll(/^  ([A-Z_]+):/gm)].map((match): string => match[1] ?? "");
   assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
 });
+
+await test("Given matrix types, When generating, Then metadata preserves their shapes", (): void => {
+  const root = sandbox();
+  writeFileSync(
+    join(root, "src/matrix.ts"),
+    `/**
+ * Matrix identity.
+ * @customfunction MATRIX
+ * @param values Matrix values.
+ */
+export function matrix(values: number[][]): number[][] { return values; }
+`,
+  );
+  assert.equal(run(root, "functions-json").status, 0);
+  const output = readFileSync(join(root, "generated/functions.json"), "utf8");
+  assert.match(output, /"dimensionality": "matrix"/);
+  assert.equal(run(root, "functions-json", "--check").status, 0);
+});
+
+await test(
+  "Given Office readiness, When loading wasm, Then associate working functions",
+  {
+    skip: !process.env.RICEMATH_BEAMS_WASM,
+  },
+  async (): Promise<void> => {
+    const wasm = readFileSync(process.env.RICEMATH_BEAMS_WASM ?? "");
+    let ready = Promise.resolve();
+    const associated = new Map<string, (...args: number[]) => number>();
+    class FunctionError extends Error {
+      constructor(
+        readonly code: string,
+        message: string,
+      ) {
+        super(message);
+      }
+    }
+    Object.assign(globalThis, {
+      Office: {
+        onReady(callback: () => Promise<void>): void {
+          ready = callback();
+        },
+      },
+      CustomFunctions: {
+        associate(id: string, fn: (...args: number[]) => number): void {
+          associated.set(id, fn);
+        },
+        Error: FunctionError,
+        ErrorCode: {
+          invalidNumber: "invalidNumber",
+          notAvailable: "notAvailable",
+          invalidValue: "invalidValue",
+        },
+      },
+    });
+    const previous = globalThis.fetch;
+    globalThis.fetch = (): Promise<Response> => Promise.resolve(new Response(wasm));
+    try {
+      const { registrations } = await import("../src/register.ts");
+      await ready;
+      assert.deepEqual([...associated.keys()], Object.keys(registrations));
+      const reaction = associated.get("INFLUENCE_REACTION_A");
+      assert.ok(reaction);
+      assert.equal(reaction(2, 0), 1);
+      assert.throws(
+        (): number => reaction(0, 0),
+        (error: unknown): boolean =>
+          error instanceof FunctionError && error.code === "invalidNumber",
+      );
+    } finally {
+      globalThis.fetch = previous;
+    }
+  },
+);
