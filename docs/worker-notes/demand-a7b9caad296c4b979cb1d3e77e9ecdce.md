@@ -4,3 +4,4 @@ Run focused XLL checks, then tools/gate.sh; fix any resulting issue within task 
 Leave the resolved tree on disk for the launcher to commit; do not write Git metadata.
 Conflict markers absent; both replay checks and documentation checks are present. Running focused XLL lint to identify the gate failure.
 Focused clang-tidy reproduced the failure: docs.c inclusion needs the documented single-translation-unit exception already used for replay.c. Added that local annotation; all tests remain intact.
+The gate rejected a second suppression against its fixed baseline. Moved the included documentation checks unchanged from docs.c to guarded docs.h, updated its include and documentation reference, and kept the original replay exception. Re-running focused lint and the gate.

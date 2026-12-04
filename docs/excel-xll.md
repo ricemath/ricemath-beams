@@ -162,7 +162,7 @@ f64 rows separately. The XLL accepts f64 inputs, so f32 rows are not replayed.
 It also checks registration, callbacks and ABI facts without requiring Excel.
 This does not replace an owner installation check in Excel.
 
-`excel-xll/tests/docs.c` is included in `harness.c`, so it is compiled, linked and
+`excel-xll/tests/docs.h` is included in `harness.c`, so it is compiled, linked and
 linted by the existing gate commands. It requires a table row for every registered
 Excel name and compares the example below against calls to the exported XLL UDFs.
 The first differing line is printed with its expected and documented values.
