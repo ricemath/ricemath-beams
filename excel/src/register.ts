@@ -4,7 +4,7 @@ import * as functions from "./functions.ts";
 
 declare const Office: { onReady(callback: () => Promise<void>): void };
 declare const CustomFunctions: {
-  associate(id: string, fn: (...args: number[]) => number): void;
+  associate(id: string, fn: (...args: never[]) => unknown): void;
   Error: new (code: string, message: string) => Error;
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
@@ -14,6 +14,14 @@ export const registrations = {
   INFLUENCE_REACTION_B: functions.influence_reaction_b,
   INFLUENCE_SHEAR: functions.influence_shear,
   INFLUENCE_MOMENT: functions.influence_moment,
+  INFLUENCE_DEFLECTION: functions.influence_deflection,
+  INFLUENCE_SLOPE: functions.influence_slope,
+  MOVING_MAX_MOMENT_AT: functions.moving_max_moment_at,
+  MOVING_MAX_MOMENT: functions.moving_max_moment,
+  SEARCH_EXTREMES: functions.search_extremes,
+  CONTINUOUS_SPAN_ENDS: functions.continuous_span_ends,
+  CONTINUOUS_AT: functions.continuous_at,
+  LOADED_AT: functions.loaded_at,
 };
 
 Office.onReady(async (): Promise<void> => {

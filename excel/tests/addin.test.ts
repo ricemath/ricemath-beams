@@ -66,6 +66,7 @@ await test("Given metadata, When registering, Then the map contains exactly its 
   };
   const register = readFileSync(join(root, "src/register.ts"), "utf8");
   const ids = [...register.matchAll(/^  ([A-Z_]+):/gm)].map((match): string => match[1] ?? "");
+  assert.equal(metadata.functions.length, 12);
   assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
 });
 
@@ -140,3 +141,19 @@ await test(
     }
   },
 );
+
+await test("Given twelve functions, When generating, Then aliases and descriptions match", (): void => {
+  const root = sandbox();
+  const result = run(root, "functions-json");
+  assert.equal(result.status, 0, String(result.stderr));
+  const metadata = JSON.parse(readFileSync(join(root, "generated/functions.json"), "utf8")) as {
+    functions: { id: string; description: string; parameters: { dimensionality: string }[] }[];
+  };
+  assert.equal(metadata.functions.length, 12);
+  const deflection = metadata.functions.find((fn): boolean => fn.id === "INFLUENCE_DEFLECTION");
+  assert.equal(deflection?.description, "Deflection influence of a unit downward force at a section.");
+  const moving = metadata.functions.find((fn): boolean => fn.id === "MOVING_MAX_MOMENT");
+  assert.deepEqual(moving?.parameters.map((param): string => param.dimensionality), [
+    "scalar", "matrix", "matrix",
+  ]);
+});
