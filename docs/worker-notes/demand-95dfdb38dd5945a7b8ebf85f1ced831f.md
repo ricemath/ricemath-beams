@@ -5,3 +5,4 @@ Run focused XLL checks and the full project gate; record results.
 Inspection found only four existing UDFs; the eight requested UDFs and replay remain to be implemented.
 Wrote replay first; it dispatches through DLL symbols and compares scalar or multi-value bits.
 Implemented eight UDF shapes and direct C comparisons, including invalid index and stiffness checks; starting strict compilation.
+Strict GCC compilation passed. Lint exposed declaration, replay dispatch and include ownership issues; correcting them before Wine replay.
