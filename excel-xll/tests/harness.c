@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include <corecrt.h> // NOLINT(misc-include-cleaner): MinGW compiler versions differ on ownership of size_t.
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -114,14 +115,14 @@ static void check_result(int32_t code, const XLOPER12 *got, double expected) {
 #define UDF(name, id, shape, help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles the harness as one translation unit.
 static void test_extra(HMODULE dll) {
     double influence[] = {10, 4, 3, 200, 4}; double scalar = 0;
     int32_t code = rm_beams_influence_deflection(10, 4, 3, 200, 4, &scalar, NULL);
     check_result(code, invoke(dll, "influence_deflection", FIVE, influence, 5), scalar);
     code = rm_beams_influence_slope(10, 4, 3, 200, 4, &scalar, NULL);
     check_result(code, invoke(dll, "influence_slope", FIVE, influence, 5), scalar);
-    double train[] = {10, 4, 2, 1, 8, 12, 2}; const double axles[] = {8, 12}, spacings[] = {2};
+    double train[] = {10, 4, 2, 1, 8, 12, 2}; const double axles[] = {8, 12}; const double spacings[] = {2};
     rm_beams_moving_moment moving = {0}; double expected[64] = {0};
     code = rm_beams_moving_max_moment_at(10, 4, axles, 2, spacings, 1, &moving, NULL);
     memcpy(expected, &moving, sizeof moving); check(replay_equal(invoke(dll, "moving_max_moment_at", MOVING_AT, train, 7), code, expected, 3));
