@@ -1,0 +1,84 @@
+/* Included by the harness so the gate builds and lints the replay with it. */
+#include <stdlib.h>
+#include <inttypes.h>
+
+enum Shape { TWO, THREE, FIVE, MOVING_AT, MOVING, SEARCH, ENDS, CONT_AT, CONT_EXT };
+#define UDF(name, id, shape, help) {#name, shape},
+static const struct { const char *name; enum Shape shape; } replay_rows[] = {
+#include "udf_list.h"
+};
+#undef UDF
+static XLOPER12 multi(XLOPER12 *cells, double *values, size_t n) {
+    for (size_t j = 0; j < n; ++j) { cells[j].xltype = xltypeNum; cells[j].val.num = values[j]; }
+    XLOPER12 value = {.val.array = {cells, 1, (int32_t)n}, .xltype = xltypeMulti}; return value;
+}
+#define CALL(signature, arguments) do { XLOPER12 *(*fn) signature; \
+    memcpy((void *)&fn, (const void *)&address, sizeof fn); return fn arguments; } while (0)
+static XLOPER12 *invoke(HMODULE dll, const char *name, enum Shape shape, double *a, size_t n) {
+    char proc[96]; (void)snprintf(proc, sizeof proc, "xll_%s", name);
+    FARPROC address = symbol(dll, proc); if (address == NULL) { return NULL; }
+    XLOPER12 cells[3][256] = {0}; XLOPER12 v[3] = {0};
+    if (shape == TWO) { CALL((double, double), (a[0], a[1])); }
+    if (shape == THREE) { CALL((double, double, double), (a[0], a[1], a[2])); }
+    if (shape == FIVE) { CALL((double, double, double, double, double), (a[0], a[1], a[2], a[3], a[4])); }
+    if (shape == MOVING || shape == MOVING_AT) {
+        const size_t k = shape == MOVING ? 1u : 2u;
+        const size_t na = (size_t)a[k], ns = (size_t)a[k + 1];
+        if (na > 256 || ns > 256 || n != k + 2 + na + ns) { return NULL; }
+        v[0] = multi(cells[0], a + k + 2, na); v[1] = multi(cells[1], a + k + 2 + na, ns);
+        if (shape == MOVING) { CALL((double, XLOPER12 *, XLOPER12 *), (a[0], &v[0], &v[1])); }
+        CALL((double, double, XLOPER12 *, XLOPER12 *), (a[0], a[1], &v[0], &v[1]));
+    }
+    if (shape == SEARCH) {
+        v[0] = multi(cells[0], a, 5); v[1] = multi(cells[1], a + 8, n - 8);
+        CALL((XLOPER12 *, double, double, XLOPER12 *), (&v[0], a[5], a[6], &v[1]));
+    }
+    const size_t count = (size_t)a[0], k = 1 + 4 * count;
+    if (count > 16 || n < k) { return NULL; }
+    v[0] = multi(cells[0], a + 1, 4 * count);
+    if (shape == ENDS) { CALL((XLOPER12 *), (&v[0])); }
+    if (shape == CONT_EXT) { CALL((XLOPER12 *, double, double), (&v[0], a[k], a[k + 1])); }
+    CALL((XLOPER12 *, double, double, double, double), (&v[0], a[k], a[k + 1], a[k + 2], a[k + 3]));
+}
+#undef CALL
+static size_t unhex(char *text, double *values) {
+    if (strcmp(text, "-") == 0) { return 0; }
+    size_t n = 0; char *next = text;
+    while (*next != 0 && n < 256) {
+        char *end = NULL; const uint64_t bits = strtoull(next, &end, 16);
+        if (end == next || (*end != , && *end != 0 && *end != n)) { return 257; }
+        memcpy(&values[n++], &bits, sizeof bits); next = *end == , ? end + 1 : end;
+        if (*next != , && (*next == 0 || *next == n)) { break; }
+    }
+    return n;
+}
+static int replay_equal(const XLOPER12 *got, int status, const double *expected, size_t n) {
+    if (got == NULL) { return 0; }
+    if (status != 0) { return got->xltype == xltypeErr && got->val.err ==
+        (status == RM_BEAMS_INVALID_INPUT || status == RM_BEAMS_NO_VALUE ? xlerrNum : xlerrValue); }
+    if (got->xltype == xltypeNum) { return n == 1 && memcmp(&got->val.num, expected, sizeof(double)) == 0; }
+    if (got->xltype != xltypeMulti || got->val.array.rows != 1 || got->val.array.columns != (int32_t)n) { return 0; }
+    for (size_t j = 0; j < n; ++j) { const XLOPER12 *cell = &got->val.array.lparray[j];
+        if (cell->xltype != xltypeNum || memcmp(&cell->val.num, &expected[j], sizeof(double)) != 0) { return 0; } }
+    return 1;
+}
+static void replay(HMODULE dll, const char *path) {
+    FILE *input = fopen(path, "r"); if (input == NULL) { (void)fprintf(stderr, "Missing results file: %s\n", path); check(0); return; }
+    char line[32768]; unsigned total = 0, replayed = 0, skipped = 0, differences = 0, end = 0;
+    while (fgets(line, sizeof line, input) != NULL) {
+        if (sscanf(line, "END %u", &end) == 1) { continue; }
+        char *fields[9] = {0}; fields[0] = line;
+        for (size_t j = 1; j < 9; ++j) { fields[j] = strchr(fields[j - 1], t);
+            if (fields[j] == NULL) { break; } *fields[j]++ = 0; }
+        if (fields[8] == NULL || strcmp(fields[0], "R") != 0) { check(0); continue; }
+        ++total; if (strcmp(fields[1], "f64") != 0) { continue; }
+        size_t row = 0; while (row < sizeof replay_rows / sizeof replay_rows[0] && strcmp(fields[2], replay_rows[row].name) != 0) { ++row; }
+        if (row == sizeof replay_rows / sizeof replay_rows[0]) { ++skipped; continue; }
+        double a[256] = {0}, expected[256] = {0};
+        const size_t na = unhex(fields[5], a), ne = unhex(fields[7], expected); ++replayed;
+        const int ok = na <= 256 && ne <= 256 && replay_equal(invoke(dll, fields[2], replay_rows[row].shape, a, na), atoi(fields[6]), expected, ne);
+        if (!ok && ++differences <= 10) { (void)fprintf(stderr, "Replay differs: %s %s case %s\n", fields[2], fields[3], fields[4]); }
+    }
+    check(ferror(input) == 0); check(fclose(input) == 0); check(total == end && total != 0 && replayed != 0); check(differences == 0);
+    (void)printf("XLL replay: %u f64 rows, %u unregistered f64 rows, %u total R lines, %u differences\n", replayed, skipped, total, differences);
+}

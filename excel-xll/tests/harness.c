@@ -1,5 +1,4 @@
 #include <stddef.h>
-#include <corecrt.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -101,8 +100,19 @@ static void check_result(int32_t code, const XLOPER12 *got, double expected) {
 #define UDF(name, id, shape, help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
+#include "replay.c"
+static void coverage(void) {
+    const char *required[] = {"influence_reaction_a", "influence_reaction_b", "influence_shear", "influence_moment",
+        "influence_deflection", "influence_slope", "moving_max_moment_at", "moving_max_moment", "search_extremes",
+        "continuous_span_ends", "continuous_at", "continuous_extremes"};
+    for (size_t j = 0; j < sizeof required / sizeof required[0]; ++j) {
+        size_t row = 0; while (row < sizeof replay_rows / sizeof replay_rows[0] && strcmp(required[j], replay_rows[row].name) != 0) { ++row; }
+        if (row == sizeof replay_rows / sizeof replay_rows[0]) { (void)fprintf(stderr, "Missing UDF row: rm_beams_%s\n", required[j]); check(0); }
+    }
+}
 int main(int argc, char **argv) {
-    if (argc < 2) { return 2; }
+    coverage();
+    if (argc < 3) { return 2; }
     wchar_t path[1024];
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 2; }
     HMODULE dll = LoadLibraryW(path);
@@ -115,6 +125,7 @@ int main(int argc, char **argv) {
 #define UDF(name, id, shape, help) test_##name(dll);
 #include "udf_list.h"
 #undef UDF
+    replay(dll, argv[2]);
     reject_registration = 1; check(open_fn() == 0); check(freed == 2);
     reject_registration = 0; reject_callback = 1; check(open_fn() == 0); check(freed == 3);
     reject_callback = 0; reject_name = 1; check(open_fn() == 0); check(freed == 3);
