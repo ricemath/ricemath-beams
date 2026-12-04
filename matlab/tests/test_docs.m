@@ -15,12 +15,15 @@ function test_docs(document)
     actual = evalc(script);
     expected_lines = strsplit(block{1}, '\n', 'collapsedelimiters', false);
     actual_lines = strsplit(actual, '\n', 'collapsedelimiters', false);
-    assert(numel(actual_lines), numel(expected_lines), 'example output line count differs');
-    for k = 1:numel(actual_lines)
+    shared_lines = min(numel(actual_lines), numel(expected_lines));
+    for k = 1:shared_lines
         assert(strcmp(actual_lines{k}, expected_lines{k}), ...
                sprintf('example output line %d: expected "%s", got "%s"', ...
                        k, expected_lines{k}, actual_lines{k}));
     end
+    assert(numel(actual_lines) == numel(expected_lines), ...
+           sprintf('example output line %d: expected %d lines, got %d', ...
+                   shared_lines + 1, numel(expected_lines), numel(actual_lines)));
     [status, names] = system(['python3 -I "' fullfile(root, 'tools/matlab/gen_mex.py') ...
                               '" --list']);
     assert(status, 0);
@@ -52,18 +55,19 @@ end
 %! assert(caught, 'a changed output line was accepted');
 
 %!test
-%! % Given an extra expected line, when checked, then the first changed line is named.
+%! % Given an extra blank output line, when checked, then the missing line is named.
 %! root = fileparts(fileparts(fileparts(which('test_docs'))));
 %! document = fileread(fullfile(root, 'docs/matlab.md'));
 %! marker = '<!-- expected output of matlab/examples/example.m -->';
 %! offset = strfind(document, marker);
-%! start = strfind(document(offset:end), sprintf('```text\n')) + offset - 1;
-%! document = [document(1:start + 7) sprintf('extra line\n') document(start + 8:end)];
+%! fences = strfind(document(offset:end), '```') + offset - 1;
+%! finish = fences(2);
+%! document = [document(1:finish - 1) sprintf('\n') document(finish:end)];
 %! caught = false;
 %! try
 %!   test_docs(document);
 %! catch err
 %!   caught = true;
-%!   assert(~isempty(strfind(err.message, 'example output line 1:')));
+%!   assert(~isempty(strfind(err.message, 'example output line 8:')));
 %! end
 %! assert(caught, 'an extra expected output line was accepted');

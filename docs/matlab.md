@@ -128,7 +128,8 @@ Vector counts and output buffers of the C API are supplied by the gateway.
 - `axles`, `spacings` and `couples` are row or column vectors. Axle forces are nonnegative;
   there is at least one axle, and `numel(spacings) == numel(axles) - 1`.
   Use `[]` for no spacings or couples. Explicit search needs every applied couple position.
-- `span`, `length`, `e`, `i` must be finite and positive. Positions must lie within their beam.
+- Beam lengths (`span` or `length`), `e`, and `i` must be finite and positive. The continuous
+  `span` index is an integer from 0 to N - 1. Positions must lie within their beam.
   Forces and intensities must be finite. Units are length L, force F, `e` F/L² and `i` L⁴;
   moments use F·L, deflections L and slopes radians.
 
