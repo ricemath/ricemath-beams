@@ -64,7 +64,9 @@ static size_t vector_size(const mxArray *a)
 }
 static void require_size(const mxArray *a, size_t n)
 {
-    if (vector_size(a) != n) mexErrMsgIdAndTxt(RM_ARG_ID, "wrong argument length");
+    if (vector_size(a) != n) {
+        mexErrMsgIdAndTxt(RM_ARG_ID, "wrong argument length");
+    }
 }
 static double scalar_value(const mxArray *a)
 {
@@ -93,6 +95,22 @@ static size_t matrix_rows(const mxArray *a, size_t columns, size_t limit)
 }
 #include "ricemath_beams_mex_table.h"
 #define RM_TABLE_SIZE (sizeof rm_mex_table / sizeof rm_mex_table[0])
+static void check_status(int32_t rc, const rm_beams_error_detail *d)
+{
+    if (rc != 0) {
+        char id[64];
+        (void)snprintf(id, sizeof id, "ricemath:beams:%.40s", rm_beams_error_kind_name(rc));
+        mexErrMsgIdAndTxt(id, "%s: %s", d->field, d->reason);
+    }
+}
+static void store(mxArray *out, size_t k, double value, int single)
+{
+    if (single) {
+        ((float *)mxGetData(out))[k] = (float)value;
+    } else {
+        mxGetPr(out)[k] = value;
+    }
+}
 static void run(const rm_mex_entry *e, const mxArray *prhs[], mxArray *plhs[],
                 const mxArray *shape, int single)
 {
@@ -102,36 +120,32 @@ static void run(const rm_mex_entry *e, const mxArray *prhs[], mxArray *plhs[],
     mxArray *out[RM_MAX_FIELDS];
     double o[16 * RM_MAX_FIELDS];
     rm_beams_error_detail d;
-    size_t count = e->mode == 2 ? mxGetM(prhs[1]) : 1;
-    if (!e->mode) count = mxGetNumberOfElements(shape);
-    int32_t rc = e->mode ? call(prhs + 1, 0, o, &d) : 0;
+    size_t count = mxGetNumberOfElements(shape);
+    if (e->mode) {
+        count = e->mode == 2 ? mxGetM(prhs[1]) : 1;
+        check_status(call(prhs + 1, 0, o, &d), &d);
+    }
     for (size_t f = 0; f < nout; f++) {
         out[f] = e->mode ? mxCreateNumericMatrix((mwSize)count, 1, cls, mxREAL) :
             mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape), cls, mxREAL);
     }
-    for (size_t k = 0; k < count || (k == 0 && rc != 0); k++) {
-        if (!e->mode) rc = call(prhs + 1, k, o, &d);
-        if (rc != 0) {
-            char id[64];
-            (void)snprintf(id, sizeof id, "ricemath:beams:%.40s", rm_beams_error_kind_name(rc));
-            mexErrMsgIdAndTxt(id, "%s: %s", d.field, d.reason);
+    for (size_t k = 0; k < count; k++) {
+        if (!e->mode) {
+            check_status(call(prhs + 1, k, o, &d), &d);
         }
+        const size_t offset = e->mode ? k * nout : 0;
         for (size_t f = 0; f < nout; f++) {
-            if (single) {
-                ((float *)mxGetData(out[f]))[k] = (float)o[(e->mode ? k * nout : 0) + f];
-            } else {
-                mxGetPr(out[f])[k] = o[(e->mode ? k * nout : 0) + f];
-            }
+            store(out[f], k, o[offset + f], single);
         }
     }
     if (e->nfields == 0) {
         plhs[0] = out[0];
-    } else {
-        plhs[0] = mxCreateStructMatrix(1, 1, 0, NULL);
-        for (size_t f = 0; f < e->nfields; f++) {
-            (void)mxAddField(plhs[0], e->fields[f]);
-            mxSetFieldByNumber(plhs[0], 0, (int)f, out[f]);
-        }
+        return;
+    }
+    plhs[0] = mxCreateStructMatrix(1, 1, 0, NULL);
+    for (size_t f = 0; f < e->nfields; f++) {
+        (void)mxAddField(plhs[0], e->fields[f]);
+        mxSetFieldByNumber(plhs[0], 0, (int)f, out[f]);
     }
 }
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
