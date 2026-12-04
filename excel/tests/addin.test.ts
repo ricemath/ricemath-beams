@@ -49,6 +49,8 @@ await test("Given a manifest, When namespace, resource or XML is invalid, Then r
     ["BEAMS", "WRONG"],
     ["excel/src/functions.html", "missing.html"],
     ["</OfficeApp>", "</Wrong>"],
+    ["0.1.0.0", "0.2.0.0"],
+    ["https://localhost:3000", "http://localhost:3000"],
   ]) {
     assert.ok(from && to);
     writeFileSync(file, original.replace(from, to));
@@ -95,11 +97,10 @@ await test(
     let ready = Promise.resolve();
     const associated = new Map<string, (...args: number[]) => number>();
     class FunctionError extends Error {
-      constructor(
-        readonly code: string,
-        message: string,
-      ) {
+      readonly code: string;
+      constructor(code: string, message: string) {
         super(message);
+        this.code = code;
       }
     }
     Object.assign(globalThis, {
