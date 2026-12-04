@@ -2,16 +2,10 @@
 
 ## Status
 
-The `ricemath.beams` namespace is not published. There is no File Exchange upload or public
-Octave package. Use this checkout to build one MEX gateway over the C library, plus the generated
-MATLAB functions. The Octave package requires Octave 8.0.0 or later. The package includes a binary
-MEX: build it for the recipient's operating system, architecture and Octave ABI.
-
-The functions use one consistent caller-chosen unit system. Positions start at the left end;
-positive applied forces act downward, positive couples act clockwise, positive reactions act
-upward, positive bending moments sag, and positive deflections point upward. Slopes are positive
-counterclockwise. The full sign rules and endpoint conventions are in [c-api.md](c-api.md#sign-rules)
-and `PLAN.md`, S1 to S7.
+The `ricemath.beams` namespace is not published on File Exchange or as an Octave package.
+Build the C-library MEX gateway and generated functions from this checkout. Packages require
+Octave >= 8.0.0 and a MEX built for the recipient's operating system, architecture and Octave ABI.
+Use consistent units and the sign/endpoint rules in [c-api.md](c-api.md#sign-rules) and `PLAN.md` S1–S7.
 
 ## Build with Octave
 
@@ -44,16 +38,12 @@ pkg('load', 'ricemath-beams');
 r = ricemath.beams.influence_reaction_a(8, 2);
 ```
 
-`build_pkg(out_dir, mex_file)` returns `ricemath-beams-0.1.0.tar.gz` under `out_dir`.
-It stages the sources, generated namespace, supplied MEX, DESCRIPTION, generated INDEX and both
-licences in a temporary subdirectory there, removes that staging directory on exit, and never
-writes into the repository. `out_dir` must be outside the checkout. Python 3 is needed at build time
-for the generator's `--list`; it is not needed by the installed functions. The C library is linked
-statically into the MEX. To remove the installed package use
+`build_pkg(out_dir, mex_file)` returns `ricemath-beams-0.1.0.tar.gz` under an external `out_dir`.
+It stages sources, generated namespace, MEX, DESCRIPTION, INDEX and both licences there, then cleans up.
+It rejects paths inside the checkout. Python 3 supplies the generator's `--list` at build time only;
+the installed functions use the statically linked C library. To remove the package:
 `pkg('unload', 'ricemath-beams'); pkg('uninstall', '-local', 'ricemath-beams');`.
-
-The package test uses a separate interpreter, temporary `pkg prefix` directories and a temporary
-`pkg local_list`, so it does not alter the user's installed packages.
+Tests isolate `pkg prefix` and `pkg local_list` in a temporary interpreter and directory.
 
 ## Build with MATLAB
 
@@ -68,27 +58,20 @@ addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
         fullfile(pwd, 'target/matlab'));
 ```
 
-Use the platform's static library name and linker options on other systems. An Octave MEX binary
-is not a MATLAB MEX binary. The gate does not run MATLAB: no MATLAB licence is available.
-MATLAB `checkcode` is an owner step (D54), separate from the Octave and miss_hit checks.
+Other hosts need their platform's static library and linker options. Build MATLAB and Octave MEX
+binaries separately. MATLAB is not run by the gate (no licence); `checkcode` is an owner step (D54).
 
 ## API
 
-All computing calls below also map to the C export with `_f32` appended when **any** numeric input
-is `single`. Otherwise inputs are converted to `double`. Numeric results and struct result fields
-keep the selected precision. Full real numeric and logical inputs are accepted by the wrapper;
-complex and sparse inputs are rejected. Integer and logical inputs are converted to double.
+Any `single` numeric input selects the `_f32` C export and single results; otherwise inputs and
+results use `double`. Full real numeric/logical inputs are accepted, including integers;
+complex/sparse inputs are rejected. Influence-call scalars broadcast; nonscalars need identical sizes.
+Record/slice calls take scalar parameters. Results are structs of numeric fields: continuous fields
+are N-by-1, other record fields 1-by-1. Span indices are **zero-based**.
 
-For scalar-only influence calls, scalars broadcast and all nonscalar inputs must have identical
-sizes; outputs keep that size. Calls with beam records or slices take scalar numeric parameters
-and the record/vector inputs described below. Continuous result fields are N-by-1 column vectors;
-other record calls return 1-by-1 result fields. Results are structs of numeric fields, not arrays
-of structs. MATLAB span indices, like C span indices, are **zero-based**.
-
-In the table, `R` means `force_a, force_b, moment_a, moment_b`; `A` means
-`shear, moment, slope, deflection`; `E` means
-`moment_value, moment_x, deflection_value, deflection_x`; `M` means `value, section, front`;
-`S` means `moment_left, moment_right, shear_left, shear_right`.
+Result keys: R = `force_a, force_b, moment_a, moment_b`; A = `shear, moment, slope, deflection`;
+E = `moment_value, moment_x, deflection_value, deflection_x`; M = `value, section, front`;
+S = `moment_left, moment_right, shear_left, shear_right`.
 
 | C export (also `_f32` for computing calls) | MATLAB call with arguments | Result fields |
 |---|---|---|
@@ -113,47 +96,36 @@ In the table, `R` means `force_a, force_b, moment_a, moment_b`; `A` means
 | `rm_beams_version` | `ricemath.beams.version()` | version character vector |
 | gateway dispatch table (no C export) | `ricemath.beams.functions()` | column cell array of computing function names |
 
-`rm_beams_kind_name`, `rm_beams_status_name`, `rm_beams_error_kind` and
-`rm_beams_error_kind_name` have no separate MATLAB wrapper. The namespace reports errors as below.
-Vector counts and output buffers of the C API are supplied by the gateway.
+The gateway supplies C counts/buffers. `rm_beams_kind_name`, `rm_beams_status_name`,
+`rm_beams_error_kind` and `rm_beams_error_kind_name` have no separate MATLAB wrapper.
 
-- `beam` is `[kind arg1 arg2 arg3 arg4]`, a vector of exactly five entries. Kind codes 0 to 16,
-  constructor argument order, and unused zero entries follow [the C beam table](c-api.md#beam-kinds).
-- `loads` is N-by-5, each row `[kind arg1 arg2 arg3 arg4]`: kind 0 is point `[0 a p 0 0]`,
-  kind 1 is couple `[1 a m 0 0]`, kind 2 is distributed `[2 a1 a2 w1 w2]`.
-  Use `zeros(0, 5)` for no loads. `supports` is 0 (simple-simple), 1 (fixed-free),
-  2 (fixed-fixed), or 3 (fixed-simple).
-- `spans` is N-by-4 `[length w p a]`, with 1 to 16 spans; `span` selects a zero-based row.
-  `x` is local to that span. All spans have the same stiffness `e, i`.
-- `axles`, `spacings` and `couples` are row or column vectors. Axle forces are nonnegative;
-  there is at least one axle, and `numel(spacings) == numel(axles) - 1`.
-  Use `[]` for no spacings or couples. Explicit search needs every applied couple position.
-- Beam lengths (`span` or `length`), `e`, and `i` must be finite and positive. The continuous
-  `span` index is an integer from 0 to N - 1. Positions must lie within their beam.
-  Forces and intensities must be finite. Units are length L, force F, `e` F/L² and `i` L⁴;
-  moments use F·L, deflections L and slopes radians.
+- `beam`: five-entry `[kind arg1 arg2 arg3 arg4]`; kinds 0–16, arguments and unused zeros follow
+  [the C beam table](c-api.md#beam-kinds).
+- `loads`: N-by-5 rows, point `[0 a p 0 0]`, couple `[1 a m 0 0]`, distributed `[2 a1 a2 w1 w2]`.
+  Empty: `zeros(0, 5)`. Supports: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple.
+- `spans`: N-by-4 `[length w p a]`, 1–16 spans, shared `e, i`; `span` is a zero-based row, `x` local.
+- `axles`, `spacings`, `couples`: row/column vectors. Axles are nonnegative, at least one;
+  `numel(spacings) == numel(axles) - 1`. Empty spacings/couples: `[]`. Search needs all couple positions.
+- Lengths, `e`, `i` are finite and positive; positions lie inside the beam, loads are finite.
+  Units: length L, force F, `e` F/L², `i` L⁴, moments F·L, deflections L, slopes radians.
 
-There are two output forms: `r = ricemath.beams.at(beam, x, e, i)` throws a core error;
-`[r, err] = ricemath.beams.at(beam, x, e, i)` returns `err = []` on success, or `r = []`
-and the complete error on failure. For arrays, any failed element discards the entire result.
-The error struct has `status` (the encoded C code), `kind_name`, `field`, `reason`, and `message`.
-The optional fields `expected`, `found`, `index` (uint64), `expected_value`, `found_value` (double)
-exist only when the C detail marks them valid. See [C error details](c-api.md#error-details).
+`r = ricemath.beams.at(beam, x, e, i)` throws core errors. The two-output form `[r, err] = ...`
+returns `err = []` on success, or `r = []` and an error struct on failure; one failed array element
+discards the entire result. Fields: `status` (C code), `kind_name`, `field`, `reason`, `message`;
+optional `expected`, `found`, `index` (uint64), `expected_value`, `found_value` (double) appear only
+when valid in [C detail](c-api.md#error-details).
 
-Thrown identifiers are `ricemath:beams:invalid_input`, `ricemath:beams:length_mismatch`,
-`ricemath:beams:no_value`, `ricemath:beams:null_pointer`, `ricemath:beams:panic`, and
-`ricemath:beams:unknown_error`. Wrapper/gateway argument errors use `ricemath:beams:argument`
-and throw even with two requested outputs. These include malformed record sizes and invalid kind
-or index codes. The two-output form catches C outcomes, not MATLAB argument validation errors.
+Thrown identifiers have prefix `ricemath:beams:` and suffix `invalid_input`, `length_mismatch`,
+`no_value`, `null_pointer`, `panic`, or `unknown_error`. Wrapper/gateway validation uses
+`ricemath:beams:argument` (including malformed records and invalid kind/index codes), which throws
+even with two outputs; the two-output form handles C outcomes only.
 
 ## Bits
 
-The wrapper performs no beam calculations. Each operation calls the Rust core through the C ABI;
-`single` selects the f32 calculation, rather than rounding an f64 result. The core square root uses
-`libm`. The C/Rust fixture replay checks the native computations for both precisions. The current MATLAB
-tests check selected exact bits and core error details; they do not yet replay every fixture row.
-The gate generates `target/matlab/fixture_results.tsv`, but the current MATLAB tests do not consume
-it. The fixture values come only from the generators under `tools/oracle/`.
+Calls use the Rust core through C; `single` computes in f32, and square roots use `libm`.
+C/Rust replay checks both precisions. MATLAB tests currently check selected bits and error details;
+they do not consume the gate's `target/matlab/fixture_results.tsv` for full fixture replay.
+Fixture values come only from `tools/oracle/` generators.
 
 ## Lint and tests
 
@@ -162,12 +134,10 @@ Run `tools/gate.sh` from the root; success ends with `GATE GREEN`. Its MATLAB st
 - `python3 -I tools/matlab/gen_mex.py --check` against the C header; never hand-edit generated files.
 - `mh_style matlab`, `mh_lint matlab`, `mh_metric --ci matlab` when installed.
 - Gateway C lint: GCC warnings as errors and analyzer, plus clang-tidy and cppcheck when available.
-- The `mkoctfile --mex` build above and every `matlab/tests/test_*.m` via `run_tests()`.
-  `test_docs.m` compares this example's source and each output line, reports the changed line,
-  and checks every generator `--list` function is documented. `test_pkg.m` builds, installs,
-  loads, calls, unloads and uninstalls a temporary package with cleanup on failure.
-- Native fixture results from the gate's `fixture_results` example. `test_errors.m` checks core
-  error codes and detail fields in both precisions; full MATLAB fixture replay remains a gap.
+- The MEX build and every `matlab/tests/test_*.m` via `run_tests()`. `test_docs.m` checks example
+  source, output (with line diagnostics), and function coverage; `test_pkg.m` builds, installs, loads,
+  calls and uninstalls in temporary folders. `test_errors.m` checks core error codes/details.
+- Native `fixture_results` generation; full MATLAB fixture replay remains a gap.
 
 For the Octave test step alone, after building the MEX:
 

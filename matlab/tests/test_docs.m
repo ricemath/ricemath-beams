@@ -38,39 +38,26 @@ end
 %! test_docs();
 
 %!test
-%! % Given a changed output line, when checked, then the diagnostic names that line.
-%! root = fileparts(fileparts(fileparts(which('test_docs'))));
-%! document = fileread(fullfile(root, 'docs/matlab.md'));
-%! marker = '<!-- expected output of matlab/examples/example.m -->';
-%! offset = strfind(document, marker);
-%! start = strfind(document(offset:end), sprintf('```text\n')) + offset - 1;
-%! document = [document(1:start + 7) 'changed ' document(start + 8:end)];
-%! caught = false;
-%! try
-%!   test_docs(document);
-%! catch err
-%!   caught = true;
-%!   assert(~isempty(strfind(err.message, 'example output line 1:')));
-%! end
-%! assert(caught, 'a changed output line was accepted');
-
-%!test
-%! % Given an extra blank output line, when checked, then the missing line is named.
+%! % Given changed or extra output, when checked, then the diagnostic names the line.
 %! root = fileparts(fileparts(fileparts(which('test_docs'))));
 %! document = fileread(fullfile(root, 'docs/matlab.md'));
 %! marker = '<!-- expected output of matlab/examples/example.m -->';
 %! offset = strfind(document, marker);
 %! fences = strfind(document(offset:end), '```') + offset - 1;
+%! start = fences(1) + 8;
 %! finish = fences(2);
-%! output = document(fences(1) + 8:finish - 1);
+%! output = document(start:finish - 1);
 %! missing_line = numel(strsplit(output, '\n', 'collapsedelimiters', false)) + 1;
-%! document = [document(1:finish - 1) sprintf('\n') document(finish:end)];
-%! caught = false;
-%! try
-%!   test_docs(document);
-%! catch err
-%!   caught = true;
-%!   diagnostic = sprintf('example output line %d:', missing_line);
-%!   assert(~isempty(strfind(err.message, diagnostic)));
+%! changes = {[document(1:start - 1) 'changed ' document(start:end)], ...
+%!            [document(1:finish - 1) sprintf('\n') document(finish:end)]};
+%! lines = [1 missing_line];
+%! for k = 1:numel(changes)
+%!   caught = false;
+%!   try
+%!     test_docs(changes{k});
+%!   catch err
+%!     caught = true;
+%!     assert(~isempty(strfind(err.message, sprintf('example output line %d:', lines(k)))));
+%!   end
+%!   assert(caught, 'changed expected output was accepted');
 %! end
-%! assert(caught, 'an extra expected output line was accepted');
