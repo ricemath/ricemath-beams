@@ -1,4 +1,4 @@
-function r = loaded_reactions(length, supports, loads)
+function [r, err] = loaded_reactions(length, supports, loads)
 % LOADED_REACTIONS  C library loaded reactions.
 %   r = ricemath.beams.loaded_reactions(length, supports, loads)
 %   length: real array, units length
@@ -12,5 +12,9 @@ function r = loaded_reactions(length, supports, loads)
 %   Output: force_a, force_b, moment_a, moment_b (C field names for structs).
 %   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.
 %   Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_beams_call('loaded_reactions', length, supports, loads);
+    if nargout > 1
+        [r, err] = ricemath_beams_call('loaded_reactions', length, supports, loads);
+    else
+        r = ricemath_beams_call('loaded_reactions', length, supports, loads);
+    end
 end
