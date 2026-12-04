@@ -68,13 +68,13 @@ for line in citation.splitlines():
         continue
     key, value = match.groups()
     if key in {"orcid", "doi", "date-released"}:
-        require(value in {"", '\"\"'}, "CITATION.cff " + key + " must be blank")
+        require(value == '""', "CITATION.cff " + key + " must be blank")
     if line == line.lstrip():
         require(key not in fields, "CITATION.cff duplicate " + key)
         fields[key] = value
 
 require(fields.get("cff-version") == "1.2.0", "CITATION.cff cff-version must be 1.2.0")
-require(fields.get("license") == '\"MIT OR Apache-2.0\"', "CITATION.cff license must be MIT OR Apache-2.0")
+require(fields.get("license") == '"MIT OR Apache-2.0"', "CITATION.cff license must be MIT OR Apache-2.0")
 title = fields.get("title", "")
 if title.startswith('"'):
     title = json.loads(title)
