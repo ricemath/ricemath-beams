@@ -1,4 +1,4 @@
-function r = search_extremes(beam, e, i, couples)
+function [r, err] = search_extremes(beam, e, i, couples)
 % SEARCH_EXTREMES  C library search extremes.
 %   r = ricemath.beams.search_extremes(beam, e, i, couples)
 %   beam: real array, units length
@@ -13,5 +13,9 @@ function r = search_extremes(beam, e, i, couples)
 %   Output: moment_value, moment_x, deflection_value, deflection_x (C field names for structs).
 %   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.
 %   Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_beams_call('search_extremes', beam, e, i, couples);
+    if nargout > 1
+        [r, err] = ricemath_beams_call('search_extremes', beam, e, i, couples);
+    else
+        r = ricemath_beams_call('search_extremes', beam, e, i, couples);
+    end
 end
