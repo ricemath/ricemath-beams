@@ -4,6 +4,7 @@ use core::{
     cell::RefCell,
     ffi::{CStr, c_char},
 };
+use ricemath_beams::influence::{influence_deflection, influence_slope};
 use ricemath_beams::{
     Beam, Error, Extremes, Float, LoadedBeam, SpanEnds, SpanLoad, influence_moment,
     influence_reaction_a, influence_reaction_b, influence_shear, moving_max_moment,
@@ -59,7 +60,7 @@ pub fn error_record(e: &Error) -> RmBeamsError {
 }
 
 /// Fixture function names, indexed by their stable function number.
-pub const FUNCTION_NAMES: [&CStr; 27] = [
+pub const FUNCTION_NAMES: [&CStr; 31] = [
     c"simple_point",
     c"simple_uniform",
     c"simple_partial_uniform",
@@ -87,6 +88,10 @@ pub const FUNCTION_NAMES: [&CStr; 27] = [
     c"moving_max_moment",
     c"continuous_span_ends",
     c"continuous_at",
+    c"influence_deflection",
+    c"influence_slope",
+    c"search_extremes",
+    c"continuous_extremes",
 ];
 /// Construct and validate a beam, returning no values.
 pub const WHAT_NEW: u32 = 0;
@@ -126,8 +131,8 @@ pub fn call<T: Float>(
     out.clear();
     match function {
         17 | 18 => loaded::<T>(function == 18, what, args, out),
-        19..=26 if what == WHAT_VALUE => value::<T>(function, args, out),
-        19..=26 => Err(Fault::BadCall("unsupported operation")),
+        19..=30 if what == WHAT_VALUE => value::<T>(function, args, out),
+        19..=30 => Err(Fault::BadCall("unsupported operation")),
         _ => beam_type::<T>(function, what, args, out),
     }
 }
@@ -247,10 +252,56 @@ fn value<T: Float>(function: u32, mut args: &[f64], out: &mut Vec<f64>) -> Resul
             };
             vec![m.value, m.section, m.front]
         }
+        27 | 28 => {
+            let [span, section, load_x, e, i] = [(); 5].map(|()| float::<T>(args));
+            let (span, section, load_x, e, i) = (span?, section?, load_x?, e?, i?);
+            end(args)?;
+            vec![if function == 27 {
+                influence_deflection(span, section, load_x, e, i)?
+            } else {
+                influence_slope(span, section, load_x, e, i)?
+            }]
+        }
+        29 => searched::<T>(args)?,
         _ => continuous::<T>(function, args)?,
     };
     out.extend(result.into_iter().map(T::to_f64));
     Ok(())
+}
+/// `search_extremes` on a beam type: the type number, its values, `e`, `i`, the couple count and the couples.
+fn searched<T: Float>(args: &mut &[f64]) -> Result<Vec<T>, Fault> {
+    let kind = size(args)?;
+    let count = *KIND_ARGS
+        .get(kind)
+        .ok_or(Fault::BadCall("unsupported beam type"))?;
+    let ctor = floats::<T>(args, count)?;
+    let (e, i) = (float::<T>(args)?, float::<T>(args)?);
+    let n = size(args)?;
+    let couples = floats::<T>(args, n)?;
+    end(args)?;
+    let beam = AnyBeam::new(u32::try_from(kind).map_err(|_| WRONG_COUNT)?, &ctor)?;
+    let r = search_extremes(&beam, e, i, &couples)?;
+    Ok(vec![
+        r.moment.value,
+        r.moment.x,
+        r.deflection.value,
+        r.deflection.x,
+    ])
+}
+/// `continuous_extremes` for 0 to 16 spans.
+fn extremes_of<T: Float>(spans: &[SpanLoad<T>], e: T, i: T) -> Result<Vec<Extremes<T>>, Error> {
+    macro_rules! by_count {
+        ($($n:literal)*) => {
+            match spans.len() {
+                $($n => {
+                    let a: &[SpanLoad<T>; $n] = spans.try_into().map_err(|_| Error::NoValue { reason: "span count" })?;
+                    Ok(ricemath_beams::continuous::continuous_extremes(a, e, i)?.to_vec())
+                })*
+                _ => Err(Error::NoValue { reason: "more than 16 spans" }),
+            }
+        };
+    }
+    by_count!(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16)
 }
 fn continuous<T: Float>(function: u32, args: &mut &[f64]) -> Result<Vec<T>, Fault> {
     let mut spans = Vec::new();
@@ -276,6 +327,21 @@ fn continuous<T: Float>(function: u32, args: &mut &[f64]) -> Result<Vec<T>, Faul
         return Ok(ends
             .iter()
             .flat_map(|v| [v.moment_left, v.moment_right, v.shear_left, v.shear_right])
+            .collect());
+    }
+    if function == 30 {
+        let (e, i) = (float::<T>(args)?, float::<T>(args)?);
+        end(args)?;
+        return Ok(extremes_of(&spans, e, i)?
+            .iter()
+            .flat_map(|v| {
+                [
+                    v.moment.value,
+                    v.moment.x,
+                    v.deflection.value,
+                    v.deflection.x,
+                ]
+            })
             .collect());
     }
     let span = size(args)?;
@@ -410,7 +476,7 @@ exports! {
     /// Address of the calling thread's last error record.
     fn rm_beams_wasm_error_ptr() -> u32 { STATE.with(|s| address(&raw const s.borrow().error)) }
     /// Number of named functions, including reserved functions.
-    fn rm_beams_wasm_function_count() -> u32 { 27 }
+    fn rm_beams_wasm_function_count() -> u32 { 31 }
     /// Address of a nul-terminated function name, or zero for an unknown number.
     fn rm_beams_wasm_function_name(function: u32) -> u32 { FUNCTION_NAMES.get(function as usize).map_or(0, |s| address(s.as_ptr())) }
     /// Address of the nul-terminated status name.
@@ -695,9 +761,9 @@ mod tests {
         metadata_and_buffers {
             let source = include_str!("../../tests/fixtures.rs");
             let names: Vec<_> = source.split("const FUNCTIONS").nth(1).unwrap().split('"').skip(1).step_by(2).take(27).collect();
-            same(&FUNCTION_NAMES.map(|s| s.to_str().unwrap()).as_slice(), &names.as_slice());
-            same(&rm_beams_wasm_function_count(), &27); same(&rm_beams_wasm_function_name(27), &0);
-            for (k, name) in (0..27).zip(FUNCTION_NAMES) { same(&rm_beams_wasm_function_name(k), &address(name.as_ptr())); }
+            same(&FUNCTION_NAMES.map(|s| s.to_str().unwrap())[..27], names.as_slice());
+            same(&rm_beams_wasm_function_count(), &31); same(&rm_beams_wasm_function_name(31), &0);
+            for (k, name) in (0..31).zip(FUNCTION_NAMES) { same(&rm_beams_wasm_function_name(k), &address(name.as_ptr())); }
             same(&rm_beams_wasm_status_name(100), &address(c"bad_call".as_ptr()));
             same(&rm_beams_wasm_status_name(0), &address(rm_beams_status_name(0)));
             same(&rm_beams_wasm_version(), &address(rm_beams_version())); same(VERSION, env!("CARGO_PKG_VERSION"));
