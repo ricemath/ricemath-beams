@@ -96,7 +96,7 @@ await test(
   async (): Promise<void> => {
     const wasm = readFileSync(process.env.RICEMATH_BEAMS_WASM ?? "");
     let ready = Promise.resolve();
-    const associated = new Map<string, (...args: number[]) => number>();
+    const associated = new Map<string, (...args: (number | number[][])[]) => unknown>();
     class FunctionError extends Error {
       readonly code: string;
       constructor(code: string, message: string) {
@@ -131,8 +131,16 @@ await test(
       const reaction = associated.get("INFLUENCE_REACTION_A");
       assert.ok(reaction);
       assert.equal(reaction(2, 0), 1);
+      const moving = associated.get("MOVING_MAX_MOMENT");
+      assert.ok(moving);
+      assert.deepEqual(moving(2, [[1]], []), [[0.5, 1, 1]]);
       assert.throws(
-        (): number => reaction(0, 0),
+        (): unknown => moving(2, [[1, 1]], []),
+        (error: unknown): boolean =>
+          error instanceof FunctionError && error.code === "invalidValue",
+      );
+      assert.throws(
+        (): unknown => reaction(0, 0),
         (error: unknown): boolean =>
           error instanceof FunctionError && error.code === "invalidNumber",
       );
@@ -151,9 +159,34 @@ await test("Given twelve functions, When generating, Then aliases and descriptio
   };
   assert.equal(metadata.functions.length, 12);
   const deflection = metadata.functions.find((fn): boolean => fn.id === "INFLUENCE_DEFLECTION");
-  assert.equal(deflection?.description, "Deflection influence of a unit downward force at a section.");
+  assert.equal(
+    deflection?.description,
+    "Deflection influence of a unit downward force at a section.",
+  );
   const moving = metadata.functions.find((fn): boolean => fn.id === "MOVING_MAX_MOMENT");
-  assert.deepEqual(moving?.parameters.map((param): string => param.dimensionality), [
-    "scalar", "matrix", "matrix",
-  ]);
+  assert.deepEqual(
+    moving?.parameters.map((param): string => param.dimensionality),
+    ["scalar", "matrix", "matrix"],
+  );
+});
+
+await test("Given build sources, When building, Then manifest resources keep their layout", (): void => {
+  const root = sandbox();
+  cpSync(new URL("../../wasm/js/", import.meta.url), join(root, "../wasm/js"), { recursive: true });
+  const out = join(root, "../dist");
+  const result = run(root, "build", out);
+  assert.equal(result.status, 0, String(result.stderr));
+  assert.match(String(result.stdout), /SKIPPED: ricemath_beams_wasm.wasm is not built/);
+  for (const path of [
+    "excel/src/functions.js",
+    "excel/src/engine.js",
+    "excel/src/register.js",
+    "wasm/js/beams.js",
+    "wasm/js/package.json",
+    "excel/package.json",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "excel/manifest.xml",
+  ])
+    assert.ok(readFileSync(join(out, path)).length, path);
 });
