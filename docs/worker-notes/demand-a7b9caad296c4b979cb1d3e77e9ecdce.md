@@ -11,3 +11,4 @@ Gate passed Rust tests in both feature modes, C smoke (401 checks), and wasm fix
 Gate stopped at Go staticcheck because its default cache is read-only. Rerun with XDG_CACHE_HOME inside target so checks can write cache without changing source.
 Restarted gate using a writable target cache; cached builds and Rust test reruns are passing. Waiting for the remaining checks.
 Writable cache fixed Go static analysis (0 issues); gate continues through Go tests and remaining bindings before XLL.
+Go tests and race checks passed; gate is still cross-building Go targets. Resolution remains unchanged and ready for XLL runtime validation.
