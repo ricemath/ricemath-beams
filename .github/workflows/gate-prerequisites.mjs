@@ -131,3 +131,52 @@ if (process.argv[2] === '--check-workflows') {
     assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|CGO_ENABLED=0 go test/);
   });
 }
+
+// Exercise the actual gate step against isolated metadata copies.
+function releaseFiles(citation, zenodo) {
+  const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+  const label = 'step "release files: CITATION.cff and .zenodo.json"';
+  const start = gate.indexOf(label);
+  assert.ok(start >= 0, 'gate contains the release files step');
+  const script = gate.slice(start + label.length).split('\nstep ')[0];
+  const directory = mkdtempSync(join(tmpdir(), 'beams-release-'));
+  try {
+    writeFileSync(join(directory, 'CITATION.cff'), citation);
+    writeFileSync(join(directory, '.zenodo.json'), zenodo);
+    return spawnSync('/bin/bash', ['-ec', script], {
+      cwd: directory, encoding: 'utf8', timeout: 5000,
+    });
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
+}
+
+if (process.argv[2] !== '--check-workflows') {
+  test('given release files, when the gate validates them, then blank owner fields pass', () => {
+    const result = releaseFiles(readFileSync(join(root, 'CITATION.cff'), 'utf8'),
+      readFileSync(join(root, '.zenodo.json'), 'utf8'));
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+  });
+  for (const file of ['CITATION.cff', '.zenodo.json']) {
+    test(`given a filled doi in ${file}, when the gate validates it, then it fails`, () => {
+      let citation = readFileSync(join(root, 'CITATION.cff'), 'utf8');
+      const zenodo = JSON.parse(readFileSync(join(root, '.zenodo.json'), 'utf8'));
+      if (file === 'CITATION.cff') citation += '\ndoi: "10.example/filled"\n';
+      else zenodo.doi = '10.example/filled';
+      const result = releaseFiles(citation, JSON.stringify(zenodo));
+      assert.equal(result.status, 1, result.stdout + result.stderr);
+      assert.match(result.stderr, /doi/);
+    });
+  }
+  test('given the gate workflow, when read, then push and pull requests run the pinned gate steps', () => {
+    const workflow = readFileSync(join(here, 'ci.yml'), 'utf8');
+    assert.match(workflow, /^name: gate$/m);
+    assert.match(workflow, /^on: \[push, pull_request\]$/m);
+    assert.match(workflow, /permissions:\n  contents: read/);
+    assert.match(workflow, /runs-on: ubuntu-24\.04/);
+    assert.match(workflow, /run: rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt[\s\S]*run: rustup default 1\.100\.1/);
+    assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+    assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
+    checkWorkflows(here);
+  });
+}
