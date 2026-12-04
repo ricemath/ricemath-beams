@@ -48,8 +48,8 @@ static FARPROC symbol(HMODULE dll, const char *name) {
     FARPROC address = GetProcAddress(dll, name); check(address != NULL); return address;
 }
 #define TEST_TWO(name) do { \
-    XLOPER12 *(*fn)(double, double); FARPROC address = symbol(dll, "xll_" #name); \
-    memcpy(&fn, &address, sizeof fn); \
+    XLOPER12 *(*fn)(double, double); FARPROC udf_address = symbol(dll, "xll_" #name); \
+    memcpy(&fn, &udf_address, sizeof fn); \
     if (fn != NULL) { \
         const double inputs[][2] = {{10, 3}, {10, 0}, {10, 10}, {0, 1}, {10, -1}, {10, 11}, {NAN, 1}, {10, INFINITY}}; \
         for (size_t j = 0; j < sizeof inputs / sizeof inputs[0]; ++j) { \
@@ -60,8 +60,8 @@ static FARPROC symbol(HMODULE dll, const char *name) {
     } \
 } while (0)
 #define TEST_THREE(name) do { \
-    XLOPER12 *(*fn)(double, double, double); FARPROC address = symbol(dll, "xll_" #name); \
-    memcpy(&fn, &address, sizeof fn); \
+    XLOPER12 *(*fn)(double, double, double); FARPROC udf_address = symbol(dll, "xll_" #name); \
+    memcpy(&fn, &udf_address, sizeof fn); \
     if (fn != NULL) { \
         const double inputs[][3] = {{10, 4, 3}, {10, 4, 4}, {10, 0, 0}, {10, 10, 10}, {0, 1, 1}, {10, -1, 3}, {10, 4, 11}, {10, NAN, 1}}; \
         for (size_t j = 0; j < sizeof inputs / sizeof inputs[0]; ++j) { \
@@ -95,6 +95,6 @@ int main(int argc, char **argv) {
         check(info_fn(&action)->xltype == xltypeErr);
     }
     check(FreeLibrary(dll) != 0);
-    (void)printf("XLL: %zu UDFs, registration, bit equality and invalid inputs; %u failures\n", sizeof rows / sizeof rows[0], failures);
+    (void)printf("XLL: %u UDFs, registration, bit equality and invalid inputs; %u failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }
