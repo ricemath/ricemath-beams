@@ -16,10 +16,10 @@ function [r, err] = ricemath_beams_call(name, varargin)
     if ~isempty(err)
         switch err.kind_name
             case 'invalid_input'
-                err.message = [err.field ': ' err.reason];
+                err.message = ['invalid input ' err.field ': ' err.reason];
             case 'length_mismatch'
-                err.message = sprintf('%s: expected %u items, found %u', ...
-                                      err.field, err.expected, err.found);
+                err.message = sprintf('slice %s has length %u, needed is %u', ...
+                                      err.field, err.found, err.expected);
             case 'no_value'
                 err.message = ['no value: ' err.reason];
             otherwise

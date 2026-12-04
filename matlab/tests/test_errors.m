@@ -29,10 +29,10 @@ end
 %! assert(err.field, 'spacings');
 %! assert(err.expected, uint64(1));
 %! assert(err.found, uint64(0));
-%! assert(err.message, 'spacings: expected 1, found 0');
+%! assert(err.message, 'slice spacings has length 0, needed is 1');
 %! [r, err] = ricemath.beams.influence_reaction_a(-1, 0);
 %! assert(err.field, 'span');
-%! assert(err.message, ['span: ' err.reason]);
+%! assert(err.message, ['invalid input span: ' err.reason]);
 %! assert(~isfield(err, 'expected'));
 %! [r, err] = ricemath.beams.influence_reaction_a(8, 2);
 %! assert(r, 0.75);
