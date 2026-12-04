@@ -1,0 +1,32 @@
+import { load } from "../../wasm/js/beams.js";
+import { setEngine, setErrorFactory } from "./engine.ts";
+import * as functions from "./functions.ts";
+
+declare const Office: { onReady(callback: () => Promise<void>): void };
+declare const CustomFunctions: {
+  associate(id: string, fn: (...args: number[]) => number): void;
+  Error: new (code: string, message: string) => Error;
+  ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
+};
+
+export const registrations = {
+  INFLUENCE_REACTION_A: functions.influence_reaction_a,
+  INFLUENCE_REACTION_B: functions.influence_reaction_b,
+  INFLUENCE_SHEAR: functions.influence_shear,
+  INFLUENCE_MOMENT: functions.influence_moment,
+};
+
+Office.onReady(async (): Promise<void> => {
+  const response = await fetch(new URL("ricemath_beams_wasm.wasm", import.meta.url));
+  if (!response.ok) throw new Error(`BEAMS module fetch failed: ${response.status}`);
+  setEngine(await load(await response.arrayBuffer()));
+  setErrorFactory((code, message): Error => {
+    const codes = {
+      "#NUM!": CustomFunctions.ErrorCode.invalidNumber,
+      "#N/A": CustomFunctions.ErrorCode.notAvailable,
+      "#VALUE!": CustomFunctions.ErrorCode.invalidValue,
+    };
+    return new CustomFunctions.Error(codes[code], message);
+  });
+  for (const [id, fn] of Object.entries(registrations)) CustomFunctions.associate(id, fn);
+});

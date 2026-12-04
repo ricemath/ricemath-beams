@@ -1,0 +1,108 @@
+{
+  "functions": [
+    {
+      "id": "INFLUENCE_REACTION_A",
+      "name": "INFLUENCE_REACTION_A",
+      "description": "Influence of a unit downward force on the upward reaction at support A.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Span length, finite and greater than zero, in consistent length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load_x",
+          "description": "Load position from A, finite and in [0, span], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INFLUENCE_REACTION_B",
+      "name": "INFLUENCE_REACTION_B",
+      "description": "Influence of a unit downward force on the upward reaction at support B.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Span length, finite and greater than zero, in consistent length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load_x",
+          "description": "Load position from A, finite and in [0, span], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INFLUENCE_SHEAR",
+      "name": "INFLUENCE_SHEAR",
+      "description": "Shear influence of a unit downward force, using the right side at the load.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Span length, finite and greater than zero, in consistent length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section",
+          "description": "Section position from A, finite and in [0, span], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load_x",
+          "description": "Load position from A, finite and in [0, span], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "INFLUENCE_MOMENT",
+      "name": "INFLUENCE_MOMENT",
+      "description": "Sagging moment influence of a unit downward force at a section.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Span length, finite and greater than zero, in consistent length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section",
+          "description": "Section position from A, finite and in [0, span], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load_x",
+          "description": "Load position from A, finite and in [0, span], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
