@@ -2,8 +2,7 @@
 
 ## Status
 
-Nothing is published: no AppSource submission or npm package.
-The [Excel XLL](excel-xll.md) chain follows this Office.js add-in.
+Nothing is published: no AppSource submission or npm package. The [Excel XLL](excel-xll.md) chain follows this Office.js add-in.
 
 ## Functions
 
@@ -39,8 +38,7 @@ Each continuous span row is `length, w, p, a`: length (L) > 0, signed uniform lo
 signed point force p (F; 0 for none), and its position a (L) in [0, length].
 `CONTINUOUS_AT` uses a zero-based span index and measures x from that span's left end.
 
-`SEARCH_EXTREMES` reads a beam row starting with the zero-based index in the
-wrapper's `kinds` table, followed by its constructor values:
+`SEARCH_EXTREMES` reads a beam row: the zero-based index in the wrapper's `kinds` table, then constructor values:
 
 | Kind | Beam | Constructor values after the kind |
 |---|---|---|
@@ -183,7 +181,6 @@ name the rule and explain why. Do not add broad disables.
 ## Example
 
 Run from the repository root after building the WebAssembly module:
-
 ```sh
 node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_beams_wasm.wasm
 ```
