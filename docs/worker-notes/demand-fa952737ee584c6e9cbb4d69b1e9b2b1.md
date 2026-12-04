@@ -12,3 +12,4 @@ The gate rerun includes all 50 prerequisite tests and the declared target check;
 The gate rerun has passed the Rust, C, and WebAssembly checks again and is running Go lint with writable caches.
 Go staticcheck/golangci-lint passed with zero issues, and race tests plus benchmarks passed. The gate is running cross-platform Go builds.
 Go cross builds, 741 Python tests, 162 Perl tests, MATLAB lint and generated-file checks passed. The gate is running Octave, Excel, and XLL checks.
+All binding checks and Windows XLL build/lint passed. Wine alone failed creating its server directory under read-only /run/user/1000; rerunning with XDG_RUNTIME_DIR unset so Wine uses its default temporary directory.
