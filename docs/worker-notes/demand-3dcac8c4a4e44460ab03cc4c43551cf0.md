@@ -11,3 +11,4 @@ Gate verification continues through C checks. The owner question recommends auth
 The visible gate run has passed formatting, lint and workspace tests and reached validation-report verification. Waiting for the remaining gate stages before recording the final result.
 Gate stopped at Go staticcheck because its default cache is read-only. Re-running with XDG_CACHE_HOME under /tmp, without changing repository configuration.
 The gate rerun uses the writable temporary cache and is in progress. No binding implementation was changed while awaiting the owner's protected-path decision.
+Waiting for the cache-adjusted gate to finish. Focused error tests and all MATLAB lint checks remain green; full fixture replay has not been implemented because the required public bindings are outside scope.
