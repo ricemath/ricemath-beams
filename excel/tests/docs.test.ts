@@ -52,16 +52,19 @@ await test("Given the document, When the example runs, Then every output line ma
 
 await test("Given one changed output line, When compared, Then the document line is named", (): void => {
   const expected = block(document, "text");
-  const changed = document.replace(expected.text, "changed output\n" + expected.text);
+  const changed = document.replace(expected.text.split("\n")[0] ?? "", "changed output");
   assert.throws(
-    (): void => compareOutput(changed, expected.text),
+    (): void => {
+      compareOutput(changed, expected.text);
+    },
     new RegExp(`docs/excel.md line ${String(expected.line)}`),
   );
-  assert.throws((): void => compareOutput(document, ""), /docs\/excel.md line/);
-  assert.throws(
-    (): void => compareOutput(document, expected.text + "extra\n"),
-    /docs\/excel.md line/,
-  );
+  assert.throws((): void => {
+    compareOutput(document, "");
+  }, /docs\/excel.md line/);
+  assert.throws((): void => {
+    compareOutput(document, expected.text + "extra\n");
+  }, /docs\/excel.md line/);
 });
 
 await test("Given the example source, When documented, Then its TypeScript block is exact", (): void => {
