@@ -59,7 +59,7 @@ function cells(range: Range, name: string): number[] {
 }
 
 /** Read a range of spans: one row of length, w, p, a for each span. */
-function spans(range: Range): SpanLoad[] {
+function toSpans(range: Range): SpanLoad[] {
   return range.map((row) => {
     const [length = NaN, w = NaN, p = NaN, a = NaN] = cells([row], "spans");
     return { length, w, p, a };
@@ -171,8 +171,8 @@ export function search_extremes(beam: Range, e: number, i: number, couples: Rang
  * @param spans Range with one row for each span: length, w, p, a; 1 to 16 spans.
  * @returns One row for each span: moment left, moment right, shear left, shear right.
  */
-export function continuous_span_ends(spans_: Range): number[][] {
-  const ends = call(() => engine().f64.continuousSpanEnds(spans(spans_)));
+export function continuous_span_ends(spans: Range): number[][] {
+  const ends = call(() => engine().f64.continuousSpanEnds(toSpans(spans)));
   return ends.map((v) => [v.momentLeft, v.momentRight, v.shearLeft, v.shearRight]);
 }
 
@@ -187,13 +187,13 @@ export function continuous_span_ends(spans_: Range): number[][] {
  * @returns One row: shear, moment, slope, deflection.
  */
 export function continuous_at(
-  spans_: Range,
+  spans: Range,
   span: number,
   x: number,
   e: number,
   i: number,
 ): number[][] {
-  const r = call(() => engine().f64.continuousAt(spans(spans_), span, x, e, i));
+  const r = call(() => engine().f64.continuousAt(toSpans(spans), span, x, e, i));
   return [[r.shear, r.moment, r.slope, r.deflection]];
 }
 
@@ -205,7 +205,7 @@ export function continuous_at(
  * @param i Second moment of area, finite and greater than zero, in length to the fourth.
  * @returns One row for each span: moment, its local x, deflection, its local x.
  */
-export function continuous_extremes(spans_: Range, e: number, i: number): number[][] {
-  const all = call(() => engine().f64.continuousExtremes(spans(spans_), e, i));
+export function continuous_extremes(spans: Range, e: number, i: number): number[][] {
+  const all = call(() => engine().f64.continuousExtremes(toSpans(spans), e, i));
   return all.map((v) => [v.moment.value, v.moment.x, v.deflection.value, v.deflection.x]);
 }
