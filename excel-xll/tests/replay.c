@@ -44,11 +44,11 @@ static XLOPER12 *invoke(HMODULE dll, const char *name, enum Shape shape, double 
 static size_t unhex(char *text, double *values) {
     if (strcmp(text, "-") == 0) { return 0; }
     size_t n = 0; char *next = text;
-    while (*next != 0 && n < 256) {
+    while (*next != '\0' && n < 256) {
         char *end = NULL; const uint64_t bits = strtoull(next, &end, 16);
-        if (end == next || (*end != , && *end != 0 && *end != n)) { return 257; }
-        memcpy(&values[n++], &bits, sizeof bits); next = *end == , ? end + 1 : end;
-        if (*next != , && (*next == 0 || *next == n)) { break; }
+        if (end == next || (*end != ',' && *end != '\0' && *end != '\n')) { return 257; }
+        memcpy(&values[n++], &bits, sizeof bits); next = *end == ',' ? end + 1 : end;
+        if (*next != ',' && (*next == '\0' || *next == '\n')) { break; }
     }
     return n;
 }
@@ -68,8 +68,8 @@ static void replay(HMODULE dll, const char *path) {
     while (fgets(line, sizeof line, input) != NULL) {
         if (sscanf(line, "END %u", &end) == 1) { continue; }
         char *fields[9] = {0}; fields[0] = line;
-        for (size_t j = 1; j < 9; ++j) { fields[j] = strchr(fields[j - 1], t);
-            if (fields[j] == NULL) { break; } *fields[j]++ = 0; }
+        for (size_t j = 1; j < 9; ++j) { fields[j] = strchr(fields[j - 1], '\t');
+            if (fields[j] == NULL) { break; } *fields[j]++ = '\0'; }
         if (fields[8] == NULL || strcmp(fields[0], "R") != 0) { check(0); continue; }
         ++total; if (strcmp(fields[1], "f64") != 0) { continue; }
         size_t row = 0; while (row < sizeof replay_rows / sizeof replay_rows[0] && strcmp(fields[2], replay_rows[row].name) != 0) { ++row; }
