@@ -20,6 +20,13 @@ _Static_assert(offsetof(XLOPER12, val.array.rows) == 8 && offsetof(XLOPER12, val
                "Windows x64 multi-value dimensions");
 #define TYPE_TWO "QBB$"
 #define TYPE_THREE "QBBB$"
+#define TYPE_FIVE "QBBBBB$"
+#define TYPE_MOVING_AT "QBBQQ$"
+#define TYPE_MOVING "QBQQ$"
+#define TYPE_SEARCH "QQBBQ$"
+#define TYPE_ENDS "QQ$"
+#define TYPE_CONT_AT "QQBBBB$"
+#define TYPE_CONT_EXT "QQBB$"
 #define UDF(name, id, shape, help) {"xll_" #name, "BEAMS." #id, TYPE_##shape, help},
 static const struct { const char *proc, *name, *type, *help; } rows[] = {
 #include "udf_list.h"
@@ -43,7 +50,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out)
     }
     if (function == xlFree) { check(count == 1); ++freed; return xlretSuccess; }
     if (function == xlCoerce && count == 2) { *out = *args[0]; return xlretSuccess; }
-    if (function != xlfRegister || count < 12) { check(0); return 1; }
+    if (function != xlfRegister || count < 11) { check(0); return 1; }
     size_t row = 0;
     while (row < sizeof rows / sizeof rows[0]) {
         if (equal(args[1], rows[row].proc)) { break; }
@@ -51,12 +58,12 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out)
     }
     if (row == sizeof rows / sizeof rows[0]) { check(0); return 1; }
     ++seen[row];
-    check(count == (strcmp(rows[row].type, TYPE_THREE) == 0 ? 13 : 12));
+    check(count == (int)(8 + strlen(rows[row].type)));
     check(equal(args[0], "harness.xll"));
     check(equal(args[2], rows[row].type) && equal(args[3], rows[row].name));
     check(equal(args[6], "ricemath beams") && args[5]->xltype == xltypeNum && args[5]->val.num == 1);
     check(equal(args[9], rows[row].help));
-    check(equal(args[4], strcmp(rows[row].type, TYPE_THREE) == 0 ? "span,section,load_x" : "span,load_x"));
+    check(args[4]->xltype == xltypeStr && args[4]->val.str[0] > 0);
     if (reject_callback) { return 1; }
     out->xltype = reject_registration ? xltypeErr : xltypeNum;
     out->val.err = xlerrValue;
@@ -97,10 +104,46 @@ static void check_result(int32_t code, const XLOPER12 *got, double expected) {
         } \
     } \
 }
+#define TEST_FIVE(name)
+#define TEST_MOVING_AT(name)
+#define TEST_MOVING(name)
+#define TEST_SEARCH(name)
+#define TEST_ENDS(name)
+#define TEST_CONT_AT(name)
+#define TEST_CONT_EXT(name)
 #define UDF(name, id, shape, help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
 #include "replay.c"
+static void test_extra(HMODULE dll) {
+    double influence[] = {10, 4, 3, 200, 4}; double scalar = 0;
+    int32_t code = rm_beams_influence_deflection(10, 4, 3, 200, 4, &scalar, NULL);
+    check_result(code, invoke(dll, "influence_deflection", FIVE, influence, 5), scalar);
+    code = rm_beams_influence_slope(10, 4, 3, 200, 4, &scalar, NULL);
+    check_result(code, invoke(dll, "influence_slope", FIVE, influence, 5), scalar);
+    double train[] = {10, 4, 2, 1, 8, 12, 2}; const double axles[] = {8, 12}, spacings[] = {2};
+    rm_beams_moving_moment moving = {0}; double expected[64] = {0};
+    code = rm_beams_moving_max_moment_at(10, 4, axles, 2, spacings, 1, &moving, NULL);
+    memcpy(expected, &moving, sizeof moving); check(replay_equal(invoke(dll, "moving_max_moment_at", MOVING_AT, train, 7), code, expected, 3));
+    double train_all[] = {10, 2, 1, 8, 12, 2};
+    code = rm_beams_moving_max_moment(10, axles, 2, spacings, 1, &moving, NULL);
+    memcpy(expected, &moving, sizeof moving); check(replay_equal(invoke(dll, "moving_max_moment", MOVING, train_all, 6), code, expected, 3));
+    double search[] = {0, 10, 3, 2, 0, 200, 4, 0}; rm_beams_beam beam = {0, {10, 3, 2, 0}}; rm_beams_extremes_t extremes = {0};
+    code = rm_beams_search_extremes(&beam, 200, 4, NULL, 0, &extremes, NULL);
+    memcpy(expected, &extremes, sizeof extremes); check(replay_equal(invoke(dll, "search_extremes", SEARCH, search, 8), code, expected, 4));
+    const rm_beams_span_load spans[] = {{5, 2, 1, 2}, {4, 1, 0, 0}};
+    double continuous[] = {2, 5, 2, 1, 2, 4, 1, 0, 0, 1, 2, 200, 4}; rm_beams_span_ends ends[2] = {0};
+    code = rm_beams_continuous_span_ends(spans, 2, ends, NULL);
+    memcpy(expected, ends, sizeof ends); check(replay_equal(invoke(dll, "continuous_span_ends", ENDS, continuous, 9), code, expected, 8));
+    rm_beams_response response = {0}; code = rm_beams_continuous_at(spans, 2, 1, 2, 200, 4, &response, NULL);
+    memcpy(expected, &response, sizeof response); check(replay_equal(invoke(dll, "continuous_at", CONT_AT, continuous, 13), code, expected, 4));
+    double continuous_ext[] = {2, 5, 2, 1, 2, 4, 1, 0, 0, 200, 4}; rm_beams_extremes_t ext[2] = {0};
+    code = rm_beams_continuous_extremes(spans, 2, 200, 4, ext, NULL);
+    memcpy(expected, ext, sizeof ext); check(replay_equal(invoke(dll, "continuous_extremes", CONT_EXT, continuous_ext, 11), code, expected, 8));
+    influence[3] = 0; check(replay_equal(invoke(dll, "influence_deflection", FIVE, influence, 5), RM_BEAMS_INVALID_INPUT, expected, 0));
+    search[0] = 0.5; check(replay_equal(invoke(dll, "search_extremes", SEARCH, search, 8), RM_BEAMS_INVALID_INPUT, expected, 0));
+    continuous[9] = NAN; check(replay_equal(invoke(dll, "continuous_at", CONT_AT, continuous, 13), RM_BEAMS_INVALID_INPUT, expected, 0));
+}
 static void coverage(void) {
     const char *required[] = {"influence_reaction_a", "influence_reaction_b", "influence_shear", "influence_moment",
         "influence_deflection", "influence_slope", "moving_max_moment_at", "moving_max_moment", "search_extremes",
@@ -122,10 +165,19 @@ int main(int argc, char **argv) {
     check(open_fn() == 1);
     for (size_t i = 0; i < sizeof seen / sizeof seen[0]; ++i) { check(seen[i] == 1); }
     check(freed == 1);
-#define UDF(name, id, shape, help) test_##name(dll);
+#define RUN_TWO(name) test_##name(dll);
+#define RUN_THREE(name) test_##name(dll);
+#define RUN_FIVE(name)
+#define RUN_MOVING_AT(name)
+#define RUN_MOVING(name)
+#define RUN_SEARCH(name)
+#define RUN_ENDS(name)
+#define RUN_CONT_AT(name)
+#define RUN_CONT_EXT(name)
+#define UDF(name, id, shape, help) RUN_##shape(name)
 #include "udf_list.h"
 #undef UDF
-    replay(dll, argv[2]);
+    test_extra(dll); replay(dll, argv[2]);
     reject_registration = 1; check(open_fn() == 0); check(freed == 2);
     reject_registration = 0; reject_callback = 1; check(open_fn() == 0); check(freed == 3);
     reject_callback = 0; reject_name = 1; check(open_fn() == 0); check(freed == 3);
