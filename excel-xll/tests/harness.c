@@ -116,8 +116,7 @@ static void check_result(int32_t code, const XLOPER12 *got, double expected) {
 #define UDF(name, id, shape, help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
-#define XLL_REPLAY_SOURCE "replay.c"
-#include XLL_REPLAY_SOURCE
+#include <../tests/replay.c>
 static void test_extra(HMODULE dll) {
     double influence[] = {10, 4, 3, 200, 4}; double scalar = 0;
     int32_t code = rm_beams_influence_deflection(10, 4, 3, 200, 4, &scalar, NULL);
