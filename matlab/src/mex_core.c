@@ -63,7 +63,7 @@ static void run(const rm_mex_entry *e, const mxArray *prhs[], mxArray *plhs[],
         out[f] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
                                      cls, mxREAL);
     }
-    for (size_t k = 0; k < (size_t)mxGetNumberOfElements(shape); k++) {
+    for (size_t k = 0; k < mxGetNumberOfElements(shape); k++) {
         double a[RM_MAX_IN];
         double o[RM_MAX_FIELDS];
         rm_beams_error_detail d;
@@ -118,9 +118,7 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         if (strcmp(name, e->name) == 0) {
             int single = 0;
             const mxArray *shape = check_inputs(e, nrhs, prhs, &single);
-            if (shape != NULL) {
-                run(e, prhs, plhs, shape, single);
-            }
+            run(e, prhs, plhs, shape, single);
             return;
         }
     }
