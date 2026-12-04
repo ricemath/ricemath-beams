@@ -21,6 +21,13 @@ function test_pkg(folder)
     pkg('local_list', fullfile(folder, 'packages'));
     addpath(fullfile(root, 'matlab/pkg'));
     mex_file = fullfile(root, 'target/matlab', ['ricemath_beams_mex.' mexext()]);
+    rejected = false;
+    try
+        build_pkg(fullfile(root, 'matlab/pkg'), mex_file);
+    catch err
+        rejected = ~isempty(strfind(err.message, 'outside the repository'));
+    end
+    assert(rejected, 'builder accepted a repository output directory');
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     assert(exist(archive, 'file'), 2);
     pkg('install', '-local', archive);
