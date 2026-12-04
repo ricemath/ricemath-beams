@@ -47,25 +47,30 @@ static const mxArray *check_inputs(const rm_mex_entry *e, int nrhs, const mxArra
     }
     return shape;
 }
+static double value_at(const mxArray *a, size_t k)
+{
+    const size_t index = mxGetNumberOfElements(a) == 1 ? 0 : k;
+    return mxIsSingle(a) ? (double)((const float *)mxGetData(a))[index] : mxGetPr(a)[index];
+}
 static void run(const rm_mex_entry *e, const mxArray *prhs[], mxArray *plhs[],
                 const mxArray *shape, int single)
 {
     const size_t nout = e->nfields > 0 ? e->nfields : 1;
+    const mxClassID cls = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
+    const rm_call_fn call = single ? e->call32 : e->call64;
     mxArray *out[RM_MAX_FIELDS];
     for (size_t f = 0; f < nout; f++) {
         out[f] = mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape),
-                                     single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+                                     cls, mxREAL);
     }
     for (size_t k = 0; k < (size_t)mxGetNumberOfElements(shape); k++) {
-        double a[RM_MAX_IN], o[RM_MAX_FIELDS];
+        double a[RM_MAX_IN];
+        double o[RM_MAX_FIELDS];
         rm_beams_error_detail d;
         for (size_t j = 0; j < e->nin; j++) {
-            const mxArray *arg = prhs[j + 1];
-            const size_t index = mxGetNumberOfElements(arg) == 1 ? 0 : k;
-            a[j] = mxIsSingle(arg) ? (double)((const float *)mxGetData(arg))[index]
-                                    : mxGetPr(arg)[index];
+            a[j] = value_at(prhs[j + 1], k);
         }
-        const int32_t rc = (single ? e->call32 : e->call64)(a, o, &d);
+        const int32_t rc = call(a, o, &d);
         if (rc != 0) {
             char id[64];
             (void)snprintf(id, sizeof id, "ricemath:beams:%.40s", rm_beams_error_kind_name(rc));
