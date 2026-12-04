@@ -1,8 +1,8 @@
 #ifndef RICEMATH_XLL_ABI_H
 #define RICEMATH_XLL_ABI_H
 /* Own interface declarations, Windows x64 only; no SDK header is used.
- * The largest union member is the single-reference value: a 4-byte count
- * and four 4-byte coordinates, rounded to 24 by pointer/double alignment.
+ * The largest union member is the single-reference value: a 2-byte count,
+ * 2 bytes of alignment padding and four 4-byte coordinates, rounded to 24 by pointer/double alignment.
  * The 4-byte type follows at 24; 8-byte alignment rounds the object to 32.
  */
 #include <stddef.h>
