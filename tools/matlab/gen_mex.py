@@ -9,6 +9,19 @@ import difflib
 import re
 import sys
 from pathlib import Path
+from typing import TypedDict
+
+
+class Function(TypedDict):
+    """Describe one scalar C export and its MATLAB adapter."""
+
+    c: str
+    base: str
+    single: bool
+    ins: list[str]
+    fields: list[str]
+    out: str
+
 
 ROOT = Path(__file__).resolve().parents[2]
 HEADER = ROOT / "capi" / "include" / "ricemath_beams.h"
@@ -35,7 +48,7 @@ PROTO = re.compile(r"^int32_t (rm_beams_\w+)\((.*)\);$", re.MULTILINE)
 STRUCT = re.compile(r"typedef struct (\w+) \{([^{}]*)\} (\w+);")
 
 
-def parse_structs(text):
+def parse_structs(text: str) -> dict[str, list[str]]:
     """Return {typedef name: [field names]} for structs of scalar fields only."""
     found = {}
     for _, body, alias in STRUCT.findall(text):
@@ -45,7 +58,7 @@ def parse_structs(text):
     return found
 
 
-def classify(name, params, structs):
+def classify(name: str, params: str, structs: dict[str, list[str]]) -> Function | None:
     """Return a function record, or None when the function is skipped."""
     args = [p.strip() for p in params.split(",")]
     if len(args) < 2 or not args[-1].startswith("rm_beams_error_detail *"):
@@ -78,7 +91,8 @@ def classify(name, params, structs):
     }
 
 
-def parse(text):
+def parse(text: str) -> tuple[dict[str, dict[str, Function]], list[str]]:
+    """Pair supported scalar exports by precision and list skipped exports."""
     structs = parse_structs(text)
     bound, skipped = {}, []
     for name, params in PROTO.findall(text):
@@ -91,7 +105,7 @@ def parse(text):
     return bound, skipped
 
 
-def call_function(short, record):
+def call_function(short: str, record: Function) -> str:
     """C source of one adapter: doubles in, doubles out, the C export in between."""
     kind = "32" if record["single"] else "64"
     scalar = "float" if record["single"] else "double"
@@ -99,7 +113,10 @@ def call_function(short, record):
         f"({scalar})a[{n}]" if record["single"] else f"a[{n}]"
         for n in range(len(record["ins"]))
     )
-    head = f"static int32_t call{kind}_{short}(const double *a, double *o, rm_beams_error_detail *d)"
+    head = (
+        f"static int32_t call{kind}_{short}"
+        "(const double *a, double *o, rm_beams_error_detail *d)"
+    )
     if record["fields"]:
         ctype = record["out"]
         lines = [f"    {ctype} r;", f"    int32_t rc = {record['c']}({ins}, &r, d);"]
@@ -122,14 +139,14 @@ def call_function(short, record):
     return head + " {\n" + "\n".join(lines) + "\n}\n"
 
 
-def table(bound):
+def table(bound: dict[str, dict[str, Function]]) -> str:
+    """Render the C adapters and dispatch table."""
     out = [
         "/* Written by tools/matlab/gen_mex.py from capi/include/ricemath_beams.h. Do not edit. */",
         "",
     ]
     for short in sorted(bound):
-        for key in ("f64", "f32"):
-            out.append(call_function(short, bound[short][key]))
+        out.extend(call_function(short, bound[short][key]) for key in ("f64", "f32"))
     out.append("static const rm_mex_entry rm_mex_table[] = {")
     for short in sorted(bound):
         rec = bound[short]["f64"]
@@ -142,7 +159,8 @@ def table(bound):
     return "\n".join(out)
 
 
-def wrapper(short, record):
+def wrapper(short: str, record: Function) -> str:
+    """Render a namespace wrapper with input, output, and error help."""
     ins = record["ins"]
     usage = f"r = ricemath.beams.{short}({', '.join(ins)})"
     lines = [
@@ -152,8 +170,7 @@ def wrapper(short, record):
         "%",
         "%   Inputs (real arrays; scalars broadcast; the input shape is kept):",
     ]
-    for ident in ins:
-        lines.append(f"%     {ident}  {UNITS.get(ident, 'value')}")
+    lines.extend(f"%     {ident}  {UNITS.get(ident, 'value')}" for ident in ins)
     lines += [
         "%   Output:",
         "%     r  the ordinate, a double array; a single input gives single (the _f32 export)",
@@ -171,7 +188,8 @@ def wrapper(short, record):
     return "\n".join(lines)
 
 
-def command_wrapper(name, summary, usage):
+def command_wrapper(name: str, summary: str, usage: str) -> str:
+    """Render a wrapper for a gateway metadata command."""
     return "\n".join(
         [
             f"function r = {name}()",
@@ -186,7 +204,8 @@ def command_wrapper(name, summary, usage):
     )
 
 
-def generate(text):
+def generate(text: str) -> tuple[dict[Path, str], list[str], list[str]]:
+    """Build generated file contents and export lists from the header text."""
     bound, skipped = parse(text)
     files = {OUT / "ricemath_beams_mex_table.h": table(bound)}
     files[OUT / "miss_hit.cfg"] = "enable: false\n"
@@ -204,7 +223,29 @@ def generate(text):
     return files, sorted(bound), skipped
 
 
-def main(argv):
+def check_generated(files: dict[Path, str]) -> int:
+    """Report differences and stale files without writing generated files."""
+    bad = False
+    for path, content in sorted(files.items()):
+        old = path.read_text() if path.exists() else ""
+        if old != content:
+            bad = True
+            diff = difflib.unified_diff(
+                old.splitlines(), content.splitlines(), str(path), "generated", lineterm=""
+            )
+            print("\n".join(diff))
+    for path in sorted(OUT.rglob("*")):
+        if path.is_file() and path not in files:
+            bad = True
+            print(f"stale file: {path}")
+    if bad:
+        return 1
+    print("generated files match the C header")
+    return 0
+
+
+def main(argv: list[str]) -> int:
+    """Run generation, validation, or export listing selected by the command line."""
     text = HEADER.read_text()
     files, names, skipped = generate(text)
     mode = argv[1] if len(argv) > 1 else ""
@@ -213,27 +254,7 @@ def main(argv):
     elif mode == "--list-skipped":
         print("\n".join(skipped))
     elif mode == "--check":
-        bad = False
-        for path, content in sorted(files.items()):
-            old = path.read_text() if path.exists() else ""
-            if old != content:
-                bad = True
-                diff = difflib.unified_diff(
-                    old.splitlines(),
-                    content.splitlines(),
-                    str(path),
-                    "generated",
-                    lineterm="",
-                )
-                print("\n".join(diff))
-        known = set(files)
-        for path in sorted(OUT.rglob("*")):
-            if path.is_file() and path not in known:
-                bad = True
-                print(f"stale file: {path}")
-        if bad:
-            return 1
-        print("generated files match the C header")
+        return check_generated(files)
     elif mode == "":
         for path, content in files.items():
             path.parent.mkdir(parents=True, exist_ok=True)
