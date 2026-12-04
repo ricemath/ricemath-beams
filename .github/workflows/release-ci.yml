@@ -18,24 +18,29 @@ jobs:
   gate:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
         with:
+          toolchain: 1.100.1
           components: clippy, rustfmt
-          targets: thumbv7em-none-eabihf, wasm32-unknown-unknown
+          targets: thumbv7em-none-eabihf, wasm32-unknown-unknown, x86_64-pc-windows-gnu
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: 22
 
-      - run: cargo fetch --locked
+      - uses: actions/setup-go@0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32 # v5.0.2
+        with:
+          go-version: '1.26.11'
+          cache: false
+
+      - run: bash .github/workflows/gate-setup.sh
+
+      - run: node --test .github/workflows/gate-prerequisites.mjs
 
       - name: Run tools/gate.sh
-        run: |
-          set -o pipefail
-          tools/gate.sh | tee gate.log
-          tail -n 1 gate.log | grep -qx 'GATE GREEN'
+        run: nice -n 10 tools/gate.sh
 
   native:
     runs-on: ${{ matrix.os }}
@@ -44,9 +49,11 @@ jobs:
       matrix:
         os: [macos-latest, windows-latest, ubuntu-24.04-arm]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
+        with:
+          toolchain: 1.100.1
 
       - run: cargo fetch --locked
 
@@ -72,7 +79,7 @@ jobs:
 
       - name: MSVC developer command prompt
         if: hashFiles('capi/tests/smoke.c') != '' && runner.os == 'Windows'
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: ilammy/msvc-dev-cmd@0b201ec74fa43914dc39ae48a89fd1d8cb592756 # v1
 
       - name: C smoke test on Windows
         if: hashFiles('capi/tests/smoke.c') != '' && runner.os == 'Windows'
@@ -106,13 +113,14 @@ jobs:
       matrix:
         target: [s390x-unknown-linux-gnu, riscv64gc-unknown-linux-gnu]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
 
-      - uses: dtolnay/rust-toolchain@stable
+      - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
         with:
+          toolchain: 1.100.1
           targets: ${{ matrix.target }}
 
-      - uses: taiki-e/install-action@v2
+      - uses: taiki-e/install-action@b581dad4aab2de49d9f6c9a8dfadeeef765c8960 # v2
         with:
           tool: cross
 
