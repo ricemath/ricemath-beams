@@ -9,3 +9,4 @@ Strict test typing exposed a scalar-only mock callback; corrected it to accept m
 Native and no_std suites, doctests, documentation, and C smoke checks are green; wasm target is unavailable. Waiting for the remaining gate steps, including Excel validation and build.
 The gate stopped at Go staticcheck because its default cache directory is read-only. Rerunning unchanged gate with XDG_CACHE_HOME in writable /tmp; no project files or tool settings changed.
 Final focused suite passed: seven tests, one wasm runtime skip, about two seconds. Direct add-in build, metadata freshness, manifest validation, ESLint, and strict test typing are green.
+The unchanged gate retry is in progress with a writable cache; the direct add-in build succeeded and correctly reported the missing wasm asset. No source changes remain pending validation.
