@@ -3,3 +3,4 @@ Read the repository rules and existing binding before making changes.
 Write error tests first, then repair the helper/gateway only as needed.
 Run focused Octave checks and the project gate; record replay counts and timing.
 Added error-detail checks first; initial Octave run fails because the MEX has not been built. The inherited producer omits twelve supplemental fixture files and default detail columns; extend it without changing the wasm protocol.
+Focused Octave error tests pass (4/4) after building the C library and MEX. Found a protected-path blocker: four supplemental fixture families lack C exports and MATLAB wrappers; recorded two scope options in NEEDS_OWNER.json. Running the required gate before stopping.
