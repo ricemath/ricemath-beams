@@ -74,6 +74,7 @@ static FARPROC symbol(HMODULE dll, const char *name) {
     FARPROC address = GetProcAddress(dll, name); check(address != NULL); return address;
 }
 static void check_result(int32_t code, const XLOPER12 *got, double expected) {
+    if (got == NULL) { check(0); return; }
     uint64_t actual_bits = 0;
     uint64_t expected_bits = 0;
     memcpy(&actual_bits, &got->val.num, sizeof actual_bits);
