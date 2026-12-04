@@ -63,7 +63,8 @@ for (const line of readFileSync(0, "utf8").split("\n")) {
 }
 if (end !== rows) differences.push(`${rows} R lines, END line says ${end}`);
 if (rows !== 10863) differences.push(`${rows} R lines, expected 10863`);
-for (const name of m.functionNames) {
+// The functions from index 27 have fixtures in tests/data, replayed by excel/tests.
+for (const name of m.functionNames.slice(0, 27)) {
   if (!seen.has(name)) differences.push(`function ${name} has no R line`);
 }
 if (differences.length > 0) {
