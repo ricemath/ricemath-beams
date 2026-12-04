@@ -9,3 +9,4 @@ Focused XLL clang-tidy and cppcheck passed; the full gate passed the unchanged l
 The gate passed Rust, C, and WebAssembly tests, then Go staticcheck failed because its default cache is read-only in this sandbox. Re-running with XDG_CACHE_HOME set to a writable temporary directory; no gate changes.
 Resolved-tree review passed: documentation test bodies are byte-for-byte preserved inside the new header guard, both branch test calls remain, and no conflict markers or whitespace errors remain. Full gate retry continues with writable caches.
 Writable-cache gate retry passed Go lint, replay, cross builds, and all 741 Python binding tests; Perl and the remaining language checks are next. No further code changes needed so far.
+Perl, MATLAB/Octave, and Excel custom-function tests passed. The gate reached XLL cross-build and final lint; waiting for the Wine harness and GATE GREEN.
