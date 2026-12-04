@@ -112,6 +112,15 @@ if (process.argv[2] === '--check-workflows') {
     assert.match(gateJob, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
     assert.doesNotMatch(gateJob, /tee |gate\.log|tail /);
   });
+  test('given CI and a checkout, when selecting Rust, then both use the same pinned release', () => {
+    const toolchain = readFileSync(join(root, 'rust-toolchain.toml'), 'utf8');
+    const channel = toolchain.match(/^channel\s*=\s*"([^"]+)"/m)?.[1];
+    assert.match(channel ?? '', /^\d+\.\d+\.\d+$/, 'pin the checkout to a Rust release');
+    const workflow = readFileSync(join(here, 'release-ci.yml'), 'utf8');
+    const releases = [...workflow.matchAll(/^\s+toolchain:\s*(\S+)\s*$/gm)].map((match) => match[1]);
+    assert.ok(releases.length > 0, 'CI declares its Rust release');
+    for (const release of releases) assert.equal(release, channel, 'CI and checkout Rust releases agree');
+  });
   test('only repository-file guards can skip gate steps', () => {
     const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
     const skips = gate.split('\n').filter((line) => line.includes('SKIPPED'));
