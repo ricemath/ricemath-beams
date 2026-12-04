@@ -198,12 +198,9 @@ int main(int argc, char **argv) {
 #define UDF(name, id, shape, help) RUN_##shape(name)
 #include "udf_list.h"
 #undef UDF
-<<<<<<< HEAD
-    test_replay_shapes(dll); test_extra(dll); replay(dll, argv[2]);
-=======
+    test_replay_shapes(dll);
     check(docs_check(dll));
     test_extra(dll); replay(dll, argv[2]);
->>>>>>> origin/dev-001
     reject_registration = 1; check(open_fn() == 0); check(freed == 2);
     reject_registration = 0; reject_callback = 1; check(open_fn() == 0); check(freed == 3);
     reject_callback = 0; reject_name = 1; check(open_fn() == 0); check(freed == 3);
