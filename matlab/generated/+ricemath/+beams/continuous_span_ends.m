@@ -1,4 +1,4 @@
-function r = continuous_span_ends(spans)
+function [r, err] = continuous_span_ends(spans)
 % CONTINUOUS_SPAN_ENDS  C library continuous span ends.
 %   r = ricemath.beams.continuous_span_ends(spans)
 %   spans: real array, units length
@@ -10,5 +10,9 @@ function r = continuous_span_ends(spans)
 %   Output: moment_left, moment_right, shear_left, shear_right (C field names for structs).
 %   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.
 %   Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_beams_call('continuous_span_ends', spans);
+    if nargout > 1
+        [r, err] = ricemath_beams_call('continuous_span_ends', spans);
+    else
+        r = ricemath_beams_call('continuous_span_ends', spans);
+    end
 end

@@ -1,4 +1,4 @@
-function r = continuous_extremes(spans, e, i)
+function [r, err] = continuous_extremes(spans, e, i)
 % CONTINUOUS_EXTREMES  C library continuous extremes.
 %   r = ricemath.beams.continuous_extremes(spans, e, i)
 %   spans: real array, units length
@@ -12,5 +12,9 @@ function r = continuous_extremes(spans, e, i)
 %   Output: moment_value, moment_x, deflection_value, deflection_x (C field names for structs).
 %   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.
 %   Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_beams_call('continuous_extremes', spans, e, i);
+    if nargout > 1
+        [r, err] = ricemath_beams_call('continuous_extremes', spans, e, i);
+    else
+        r = ricemath_beams_call('continuous_extremes', spans, e, i);
+    end
 end

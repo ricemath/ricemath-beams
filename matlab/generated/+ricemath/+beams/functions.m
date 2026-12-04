@@ -1,4 +1,4 @@
-function r = functions()
+function [r, err] = functions()
 % FUNCTIONS  C library functions.
 %   r = ricemath.beams.functions()
 
@@ -6,5 +6,9 @@ function r = functions()
 %   Output: value (C field names for structs).
 %   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.
 %   Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_beams_call('functions');
+    if nargout > 1
+        [r, err] = ricemath_beams_call('functions');
+    else
+        r = ricemath_beams_call('functions');
+    end
 end

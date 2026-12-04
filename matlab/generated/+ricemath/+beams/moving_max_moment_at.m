@@ -1,4 +1,4 @@
-function r = moving_max_moment_at(span, section, axles, spacings)
+function [r, err] = moving_max_moment_at(span, section, axles, spacings)
 % MOVING_MAX_MOMENT_AT  C library moving max moment at.
 %   r = ricemath.beams.moving_max_moment_at(span, section, axles, spacings)
 %   span: real array, units length
@@ -13,5 +13,9 @@ function r = moving_max_moment_at(span, section, axles, spacings)
 %   Output: value, section, front (C field names for structs).
 %   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.
 %   Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_beams_call('moving_max_moment_at', span, section, axles, spacings);
+    if nargout > 1
+        [r, err] = ricemath_beams_call('moving_max_moment_at', span, section, axles, spacings);
+    else
+        r = ricemath_beams_call('moving_max_moment_at', span, section, axles, spacings);
+    end
 end
