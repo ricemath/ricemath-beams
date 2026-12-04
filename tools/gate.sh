@@ -46,6 +46,53 @@ step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows
 
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PY_RELEASE'
+import json
+import re
+from pathlib import Path
+
+
+def require(condition, message):
+    if not condition:
+        raise SystemExit("gate: ERROR: release files: " + message)
+
+
+# Check the seed's scalar CFF fields without a YAML dependency. Examine every
+# occurrence, including owner identifiers nested under authors.
+citation = Path("CITATION.cff").read_text(encoding="utf-8")
+fields = {}
+for line in citation.splitlines():
+    match = re.fullmatch(r"\s*(?:-\s+)?([\w-]+):\s*(.*?)\s*", line)
+    if not match:
+        continue
+    key, value = match.groups()
+    if key in {"orcid", "doi", "date-released"}:
+        require(value == '""', "CITATION.cff " + key + " must be blank")
+    if line == line.lstrip():
+        require(key not in fields, "CITATION.cff duplicate " + key)
+        fields[key] = value
+
+require(fields.get("cff-version") == "1.2.0", "CITATION.cff cff-version must be 1.2.0")
+require(fields.get("license") == '"MIT OR Apache-2.0"', "CITATION.cff license must be MIT OR Apache-2.0")
+title = fields.get("title", "")
+if title.startswith('"'):
+    title = json.loads(title)
+elif title.startswith("'") and title.endswith("'"):
+    title = title[1:-1].replace("''", "'")
+require(bool(title.strip()), "CITATION.cff title is required")
+zenodo = json.loads(Path(".zenodo.json").read_text(encoding="utf-8"))
+require(isinstance(zenodo, dict), ".zenodo.json must be an object")
+require(zenodo.get("title") == title, "titles must match")
+require(zenodo.get("license") == "MIT OR Apache-2.0", ".zenodo.json license must be MIT OR Apache-2.0")
+for key in ("doi", "publication_date"):
+    require(zenodo.get(key) == "", ".zenodo.json " + key + " must be empty")
+creators = zenodo.get("creators")
+require(isinstance(creators, list) and bool(creators), ".zenodo.json creators must be a nonempty list")
+for creator in creators:
+    require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json creator orcid must be empty")
+PY_RELEASE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
