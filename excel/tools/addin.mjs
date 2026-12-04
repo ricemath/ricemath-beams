@@ -26,6 +26,9 @@ function functionsJson(check) {
       const tag = lines.find((line) => line.startsWith("@customfunction"));
       if (!tag) continue;
       const id = tag.split(/\s+/)[1] || name.toUpperCase();
+      for (const line of lines)
+        if (/^@param\b/.test(line) && !/^@param\s+\w+\s+\S/.test(line))
+          fail(`${id}: missing @param text`);
       const firstTag = lines.findIndex((line) => line.startsWith("@"));
       const description = lines.slice(0, firstTag).join(" ").trim();
       if (!description) fail(`${id}: missing description`);
@@ -39,7 +42,13 @@ function functionsJson(check) {
           })
         : [];
       if (functions.some((fn) => fn.id === id)) fail(`${id}: duplicate id`);
-      functions.push({ id, name: id, description, parameters, result: shape(result) });
+      functions.push({
+        id,
+        name: tag.split(/\s+/)[2] || id,
+        description,
+        parameters,
+        result: shape(result),
+      });
     }
   }
   if (!functions.length) fail("No custom functions found");
