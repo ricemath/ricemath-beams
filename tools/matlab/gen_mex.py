@@ -15,7 +15,6 @@ from typing import TypedDict
 class Function(TypedDict):
     """Describe one scalar C export and its MATLAB adapter."""
 
-    c: str
     base: str
     single: bool
     ins: list[str]
@@ -78,7 +77,6 @@ def classify(name: str, params: str, structs: dict[str, list[str]]) -> Function 
     single = name.endswith("_f32")
     base = name[: -len("_f32")] if single else name
     return {
-        "c": name,
         "base": base,
         "single": single,
         "ins": ins,
@@ -105,6 +103,7 @@ def call_function(short: str, record: Function) -> str:
     """C source of one adapter: doubles in, doubles out, the C export in between."""
     kind = "32" if record["single"] else "64"
     scalar = "float" if record["single"] else "double"
+    export = record["base"] + ("_f32" if record["single"] else "")
     ins = ", ".join(
         f"({scalar})a[{n}]" if record["single"] else f"a[{n}]" for n in range(len(record["ins"]))
     )
@@ -112,16 +111,15 @@ def call_function(short: str, record: Function) -> str:
     head = f"static int32_t call{kind}_{short}{params}"
     if record["fields"]:
         ctype = record["out"]
-        lines = [f"    {ctype} r;", f"    int32_t rc = {record['c']}({ins}, &r, d);"]
+        lines = [f"    {ctype} r;", f"    int32_t rc = {export}({ins}, &r, d);"]
         lines.append("    if (rc == 0) {")
         for n, field in enumerate(record["fields"]):
             lines.append(f"        o[{n}] = (double)r.{field};")
-        lines.append("    }")
-        lines.append("    return rc;")
+        lines.extend(("    }", "    return rc;"))
     else:
         lines = [
             f"    {scalar} r = 0;",
-            f"    int32_t rc = {record['c']}({ins}, &r, d);",
+            f"    int32_t rc = {export}({ins}, &r, d);",
         ]
         lines += [
             "    if (rc == 0) {",
