@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
+import { fileURLToPath } from "node:url";
 
 const document = readFileSync(new URL("../../docs/excel.md", import.meta.url), "utf8");
 const marker = "<!-- expected output of excel/examples/example.ts -->";
@@ -41,7 +42,7 @@ await test("Given the document, When the example runs, Then every output line ma
     process.execPath,
     [
       "--experimental-strip-types",
-      new URL("../examples/example.ts", import.meta.url).pathname,
+      fileURLToPath(new URL("../examples/example.ts", import.meta.url)),
       wasm,
     ],
     { encoding: "utf8", timeout: 10_000 },
@@ -89,5 +90,5 @@ await test("Given metadata, When reading the document, Then every Excel id is na
     assert.ok(document.includes(`## ${section}\n`), section);
   }
   assert.match(document, /owner steps/i);
-  assert.ok(!document.includes("TO" + "DO"));
+  assert.doesNotMatch(document, /\bTODO\b/);
 });
