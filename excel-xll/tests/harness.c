@@ -28,7 +28,7 @@ static const struct { const char *proc, *name, *type; } rows[] = {
 #undef UDF
 static unsigned seen[sizeof rows / sizeof rows[0]];
 static unsigned failures, freed;
-static int reject_registration;
+static int reject_registration, reject_name, reject_callback;
 static XCHAR module_name[] = {11, 'h','a','r','n','e','s','s','.','x','l','l'};
 static void check(int ok) { if (!ok) { ++failures; } }
 static int equal(const XLOPER12 *value, const char *text) {
@@ -40,7 +40,7 @@ static int equal(const XLOPER12 *value, const char *text) {
 __declspec(dllexport) int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out);
 int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out) {
     if (function == xlGetName) {
-        check(count == 0); out->xltype = xltypeStr; out->val.str = module_name; return xlretSuccess;
+        check(count == 0); if (reject_name) { return 1; } out->xltype = xltypeStr; out->val.str = module_name; return xlretSuccess;
     }
     if (function == xlFree) { check(count == 1); ++freed; return xlretSuccess; }
     if (function == xlCoerce && count == 2) { *out = *args[0]; return xlretSuccess; }
@@ -57,6 +57,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out)
     check(equal(args[2], rows[row].type) && equal(args[3], rows[row].name));
     check(equal(args[6], "ricemath beams") && args[5]->xltype == xltypeNum && args[5]->val.num == 1);
     check(args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0);
+    if (reject_callback) { return 1; }
     out->xltype = reject_registration ? xltypeErr : xltypeNum;
     out->val.err = xlerrValue;
     return xlretSuccess;
@@ -113,7 +114,9 @@ int main(int argc, char **argv) {
 #define UDF(name, id, shape, help) test_##name(dll);
 #include "udf_list.h"
 #undef UDF
-    reject_registration = 1; check(open_fn() == 0);
+    reject_registration = 1; check(open_fn() == 0); check(freed == 2);
+    reject_registration = 0; reject_callback = 1; check(open_fn() == 0); check(freed == 3);
+    reject_callback = 0; reject_name = 1; check(open_fn() == 0); check(freed == 3);
     int (*close_fn)(void); address = symbol(dll, "xlAutoClose"); memcpy((void *)&close_fn, (const void *)&address, sizeof close_fn);
     if (close_fn != NULL) { check(close_fn() == 1); }
     XLOPER12 *(*info_fn)(const XLOPER12 *); address = symbol(dll, "xlAddInManagerInfo12"); memcpy((void *)&info_fn, (const void *)&address, sizeof info_fn);
