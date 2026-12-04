@@ -69,7 +69,6 @@ await test("Given a manifest, When namespace, resource or XML is invalid, Then r
     assert.notEqual(run("check-manifest").status, 0);
   }
 });
-
 await test("Given metadata, When registering, Then all twelve ids and matrix shapes match", () => {
   const { read, run } = sandbox();
   assert.equal(run("functions-json", "--check").status, 0);
@@ -83,7 +82,6 @@ await test("Given metadata, When registering, Then all twelve ids and matrix sha
     ["scalar", "matrix", "matrix"],
   );
 });
-
 await test(
   "Given Office readiness, When loading wasm, Then associate working functions",
   { skip: !process.env.RICEMATH_BEAMS_WASM },
