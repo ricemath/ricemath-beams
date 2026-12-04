@@ -39,7 +39,7 @@ def parse(text: str) -> tuple[list[Export], list[str]]:
     for name, params in re.findall(r"^int32_t rm_beams_(\w+)\((.*)\);$", text, re.MULTILINE):
         args = params.split(", ")
         inputs = [re.fullmatch(r"(?:double|float) (\w+)", arg) for arg in args[:-2]]
-        output = re.fullmatch(r"(\w+) \*out", args[-2])
+        output = re.fullmatch(r"(\w+) \*out", args[-2]) if len(args) >= 2 else None
         if (
             not all(inputs)
             or not output
@@ -98,17 +98,13 @@ def generate(text: str) -> tuple[dict[Path, str], list[str], list[str]]:
             f'    {{"{name}", {len(inputs)}, {len(fields)}, {{{names}}}, '
             f"call_{name}, call_{name}_f32}},\n"
         )
+    commands = [Export(name, [], "", []) for name in ("version", "functions")]
     files = {
-        OUT / "ricemath_beams_mex_table.h": "".join(table) + "};\n",
-        OUT / "miss_hit.cfg": "enable: false\n",
+        OUT / "+ricemath/+beams" / f"{e.name}.m": wrapper(e.name, e.inputs, e.fields)
+        for e in [*bound, *commands]
     }
-    pkg = OUT / "+ricemath/+beams"
-    for name, inputs, _, fields in [
-        *bound,
-        Export("version", [], "", []),
-        Export("functions", [], "", []),
-    ]:
-        files[pkg / f"{name}.m"] = wrapper(name, inputs, fields)
+    files[OUT / "ricemath_beams_mex_table.h"] = "".join(table) + "};\n"
+    files[OUT / "miss_hit.cfg"] = "enable: false\n"
     return files, [e.name for e in bound], skipped
 
 
