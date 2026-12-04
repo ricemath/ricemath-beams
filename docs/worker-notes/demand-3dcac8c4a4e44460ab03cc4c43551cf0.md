@@ -7,3 +7,4 @@ Focused Octave error tests pass (4/4) after building the C library and MEX. Foun
 Enhanced tests now check all three core error kinds in f64 and f32, full status codes, present/absent detail fields, and matching thrown identifiers/messages. Focused Octave tests pass 4/4; complete replay remains blocked on the missing C API bindings.
 The new error tests also pass miss_hit style, lint and metric checks. The full gate is still in progress; no protected implementation paths have been edited.
 - 2026-12-04T06:46:24Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: docs/worker-notes/demand-3dcac8c4a4e44460ab03cc4c43551cf0.md, matlab/tests/test_errors.m.
+Gate verification continues through C checks. The owner question recommends authorizing the missing C bindings so the full fixture catalog can remain in scope; the fallback is a dependent binding task.
