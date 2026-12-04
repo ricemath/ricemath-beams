@@ -1,5 +1,5 @@
 function r = influence_slope(span, section, load_x, e, i)
-% INFLUENCE_SLOPE  influence_slope.
+% INFLUENCE_SLOPE  Influence ordinate of the slope at a section.
 %   r = ricemath.beams.influence_slope(span, section, load_x, e, i)
 %
 %   Inputs (real arrays; scalars broadcast; the input shape is kept):

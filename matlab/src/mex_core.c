@@ -150,7 +150,11 @@ static void run(const rm_mex_entry *e, const mxArray *prhs[], int single, const 
         plhs[0] = out[0];
         return;
     }
-    mxArray *result = mxCreateStructMatrix(1, 1, (int)e->nfields, e->fields);
+    const char *names[RM_MAX_FIELDS];
+    for (size_t f = 0; f < e->nfields; f++) {
+        names[f] = e->fields[f];
+    }
+    mxArray *result = mxCreateStructMatrix(1, 1, (int)e->nfields, names);
     for (size_t f = 0; f < e->nfields; f++) {
         mxSetFieldByNumber(result, 0, (int)f, out[f]);
     }

@@ -1,5 +1,5 @@
 function r = influence_deflection(span, section, load_x, e, i)
-% INFLUENCE_DEFLECTION  influence_deflection.
+% INFLUENCE_DEFLECTION  Influence ordinate of the deflection at a section.
 %   r = ricemath.beams.influence_deflection(span, section, load_x, e, i)
 %
 %   Inputs (real arrays; scalars broadcast; the input shape is kept):
