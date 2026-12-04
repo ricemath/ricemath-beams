@@ -14,3 +14,5 @@ The gate rerun uses the writable temporary cache and is in progress. No binding 
 Waiting for the cache-adjusted gate to finish. Focused error tests and all MATLAB lint checks remain green; full fixture replay has not been implemented because the required public bindings are outside scope.
 Writable-cache gate passed Go lint, race tests and benchmarks and reached cross builds. Full MATLAB fixture replay is still deferred pending the recorded scope decision.
 Gate cross builds are still running without a new reported failure. The completed change remains limited to added error-form coverage; no protected binding paths changed.
+Gate reached MATLAB and found inherited MEX run() cognitive complexity 24 > 20. Extracted output allocation under the recorded MEX scope extension; this preserves computation and error behavior. Checking C lint and rerunning the gate.
+- 2026-12-04T06:52:58Z launcher: no commit for 60 s; 666 s elapsed. Files changed so far: docs/worker-notes/demand-3dcac8c4a4e44460ab03cc4c43551cf0.md, matlab/src/mex_core.c, matlab/tests/test_errors.m.
