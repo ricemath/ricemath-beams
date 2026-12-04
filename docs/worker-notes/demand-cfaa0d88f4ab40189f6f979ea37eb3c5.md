@@ -7,3 +7,4 @@ Baseline document/package tests passed. I consolidated both document mutation ca
 All 19 Octave test blocks passed in about three seconds; both document mutation cases remain covered. The six task files total 386 lines, or 387 including the existing README addition; the full gate is running.
 Final count check confirms 387/400 task lines, preserving the API table, build commands and checked example. No further source changes are needed; waiting for the running project gate to finish.
 The gate passed Rust and C checks but stopped at staticcheck because its default cache is read-only. Retrying the unchanged gate with XDG_CACHE_HOME in /tmp; no source fix is needed.
+The retry has passed lint, workspace tests and validation-report comparison; no regressions found. It continues through the language-binding gate steps with the temporary cache setting.
