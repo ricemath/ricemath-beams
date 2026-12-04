@@ -6,7 +6,7 @@ function test_part1()
 end
 
 %!test
-%! % Expected bits from Rust fixture_results (the influence cases): 3/4, 1/4, 1.
+%! % Expected bits from one direct Rust run: 3/4, 1/4, 1 (plus f32 below).
 %! names = {'influence_reaction_a', 'influence_reaction_b', 'influence_moment'};
 %! args = {{8, 2}, {8, 2}, {8, 4, 2}};
 %! bits = {'3FE8000000000000', '3FD0000000000000', '3FF0000000000000'};
