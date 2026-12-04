@@ -95,13 +95,30 @@ static size_t matrix_rows(const mxArray *a, size_t columns, size_t limit)
 }
 #include "ricemath_beams_mex_table.h"
 #define RM_TABLE_SIZE (sizeof rm_mex_table / sizeof rm_mex_table[0])
-static void check_status(int32_t rc, const rm_beams_error_detail *d)
+static mxArray *error_detail(int32_t rc, const rm_beams_error_detail *d)
 {
-    if (rc != 0) {
-        char id[64];
-        (void)snprintf(id, sizeof id, "ricemath:beams:%.40s", rm_beams_error_kind_name(rc));
-        mexErrMsgIdAndTxt(id, "%s: %s", d->field, d->reason);
+    const char *names[] = {"status", "kind_name", "field", "reason"};
+    mxArray *r = mxCreateStructMatrix(1, 1, 4, names);
+    mxSetField(r, 0, "status", mxCreateDoubleScalar((double)rc));
+    mxSetField(r, 0, "kind_name", mxCreateString(rm_beams_error_kind_name(rc)));
+    mxSetField(r, 0, "field", mxCreateString(d->field));
+    mxSetField(r, 0, "reason", mxCreateString(d->reason));
+    const char *numeric[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t counts[] = {d->expected, d->found, d->index};
+    for (size_t k = 0; k < 5; k++) {
+        if ((d->set & (1U << k)) != 0) {
+            mxArray *v;
+            if (k < 3) {
+                v = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+                *(uint64_t *)mxGetData(v) = counts[k];
+            } else {
+                v = mxCreateDoubleScalar(k == 3 ? d->expected_value : d->found_value);
+            }
+            (void)mxAddField(r, numeric[k]);
+            mxSetField(r, 0, numeric[k], v);
+        }
     }
+    return r;
 }
 static void store(mxArray *out, size_t k, double value, int single)
 {
@@ -111,32 +128,47 @@ static void store(mxArray *out, size_t k, double value, int single)
         mxGetPr(out)[k] = value;
     }
 }
-static void run(const rm_mex_entry *e, const mxArray *prhs[], mxArray *plhs[],
-                const mxArray *shape, int single)
+static void allocate_outputs(const rm_mex_entry *e, const mxArray *shape,
+                             size_t count, int single, mxArray *out[])
 {
     const size_t nout = e->nfields > 0 ? e->nfields : 1;
     const mxClassID cls = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
-    const rm_call_fn call = single ? e->call32 : e->call64;
-    mxArray *out[RM_MAX_FIELDS];
-    double o[16 * RM_MAX_FIELDS];
-    rm_beams_error_detail d;
-    size_t count = mxGetNumberOfElements(shape);
-    if (e->mode) {
-        count = e->mode == 2 ? mxGetM(prhs[1]) : 1;
-        check_status(call(prhs + 1, 0, o, &d), &d);
-    }
     for (size_t f = 0; f < nout; f++) {
         out[f] = e->mode ? mxCreateNumericMatrix((mwSize)count, 1, cls, mxREAL) :
             mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape), cls, mxREAL);
     }
-    for (size_t k = 0; k < count; k++) {
+}
+static void run(const rm_mex_entry *e, const mxArray *prhs[], mxArray *plhs[],
+                const mxArray *shape, int single)
+{
+    const size_t nout = e->nfields > 0 ? e->nfields : 1;
+    const rm_call_fn call = single ? e->call32 : e->call64;
+    mxArray *out[RM_MAX_FIELDS];
+    double o[16 * RM_MAX_FIELDS];
+    rm_beams_error_detail d;
+    int32_t rc = 0;
+    size_t count = mxGetNumberOfElements(shape);
+    if (e->mode) {
+        count = e->mode == 2 ? mxGetM(prhs[1]) : 1;
+        rc = call(prhs + 1, 0, o, &d);
+    }
+    allocate_outputs(e, shape, count, single, out);
+    for (size_t k = 0; k < count && rc == 0; k++) {
         if (!e->mode) {
-            check_status(call(prhs + 1, k, o, &d), &d);
+            rc = call(prhs + 1, k, o, &d);
         }
+        if (rc != 0) { break; }
         const size_t offset = e->mode ? k * nout : 0;
         for (size_t f = 0; f < nout; f++) {
             store(out[f], k, o[offset + f], single);
         }
+    }
+    if (rc != 0) {
+        for (size_t f = 0; f < nout; f++) { mxDestroyArray(out[f]); }
+        plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
+        mxDestroyArray(plhs[1]);
+        plhs[1] = error_detail(rc, &d);
+        return;
     }
     if (e->nfields == 0) {
         plhs[0] = out[0];
@@ -151,11 +183,12 @@ static void run(const rm_mex_entry *e, const mxArray *prhs[], mxArray *plhs[],
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[128];
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0]) ||
+    if (nlhs != 2 || nrhs < 1 || !mxIsChar(prhs[0]) ||
         mxGetString(prhs[0], name, sizeof name) != 0) {
-        mexErrMsgIdAndTxt(RM_ARG_ID, "expected a function name and at most one output");
+        mexErrMsgIdAndTxt(RM_ARG_ID, "expected a function name and two outputs");
         return;
     }
+    plhs[1] = mxCreateDoubleMatrix(0, 0, mxREAL);
     if (strcmp(name, "version") == 0) {
         plhs[0] = mxCreateString(rm_beams_version());
         return;

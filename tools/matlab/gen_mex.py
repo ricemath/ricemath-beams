@@ -210,7 +210,7 @@ def wrapper(name: str, inputs: list[str], fields: list[str]) -> str:
         help_inputs += "\n%   spans: N-by-4 [length w p a], 1 <= N <= 16; span index is zero-based."
         help_inputs += "\n%   beam: [kind args(1:4)]; loads: N-by-5 [kind args(1:4)]."
         help_inputs += "\n%   Other inputs are scalars; buffer result fields are column vectors."
-    return f"""function r = {name}({args})
+    return f"""function [r, err] = {name}({args})
 % {name.upper()}  C library {name.replace("_", " ")}.
 %   r = ricemath.beams.{name}({args})
 {help_inputs}
@@ -218,7 +218,11 @@ def wrapper(name: str, inputs: list[str], fields: list[str]) -> str:
 %   Output: {", ".join(fields) or "value"} (C field names for structs).
 %   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.
 %   {COPYRIGHT}
-    r = ricemath_beams_call('{name}'{call});
+    if nargout > 1
+        [r, err] = ricemath_beams_call('{name}'{call});
+    else
+        r = ricemath_beams_call('{name}'{call});
+    end
 end
 """
 

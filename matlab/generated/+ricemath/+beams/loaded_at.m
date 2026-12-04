@@ -1,4 +1,4 @@
-function r = loaded_at(length, supports, loads, x, e, i)
+function [r, err] = loaded_at(length, supports, loads, x, e, i)
 % LOADED_AT  C library loaded at.
 %   r = ricemath.beams.loaded_at(length, supports, loads, x, e, i)
 %   length: real array, units length
@@ -15,5 +15,9 @@ function r = loaded_at(length, supports, loads, x, e, i)
 %   Output: shear, moment, slope, deflection (C field names for structs).
 %   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.
 %   Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_beams_call('loaded_at', length, supports, loads, x, e, i);
+    if nargout > 1
+        [r, err] = ricemath_beams_call('loaded_at', length, supports, loads, x, e, i);
+    else
+        r = ricemath_beams_call('loaded_at', length, supports, loads, x, e, i);
+    end
 end

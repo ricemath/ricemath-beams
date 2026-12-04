@@ -1,4 +1,4 @@
-function r = extremes(beam, e, i)
+function [r, err] = extremes(beam, e, i)
 % EXTREMES  C library extremes.
 %   r = ricemath.beams.extremes(beam, e, i)
 %   beam: real array, units length
@@ -12,5 +12,9 @@ function r = extremes(beam, e, i)
 %   Output: moment_value, moment_x, deflection_value, deflection_x (C field names for structs).
 %   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.
 %   Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_beams_call('extremes', beam, e, i);
+    if nargout > 1
+        [r, err] = ricemath_beams_call('extremes', beam, e, i);
+    else
+        r = ricemath_beams_call('extremes', beam, e, i);
+    end
 end
