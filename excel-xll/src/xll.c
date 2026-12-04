@@ -1,8 +1,8 @@
-#include "xll_abi.h"
-#include "ricemath_beams.h"
+#include <stddef.h>
 #include <string.h>
 #include <stdint.h>
-#include <stddef.h>
+#include "xll_abi.h"
+#include "ricemath_beams.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
 

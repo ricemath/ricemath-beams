@@ -1,10 +1,10 @@
-#include "xll_abi.h"
-#include "ricemath_beams.h"
+#include <stddef.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h>
 #include <stdint.h>
+#include "xll_abi.h"
+#include "ricemath_beams.h"
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <winnls.h>
@@ -12,6 +12,12 @@
 #include <errhandlingapi.h>
 #include <wchar.h>
 
+/* Pin interface facts independently of the declarations used by the XLL. */
+_Static_assert(xlfRegister == 149 && xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002,
+               "Excel callback function numbers");
+_Static_assert(xlerrNum == 36 && xlerrValue == 15, "Excel cell error codes");
+_Static_assert(offsetof(XLOPER12, val.array.rows) == 8 && offsetof(XLOPER12, val.array.columns) == 12,
+               "Windows x64 multi-value dimensions");
 #define TYPE_TWO "QBB$"
 #define TYPE_THREE "QBBB$"
 #define UDF(name, id, shape, help) {"xll_" #name, "BEAMS." #id, TYPE_##shape},
@@ -45,6 +51,8 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out)
     }
     if (row == sizeof rows / sizeof rows[0]) { check(0); return 1; }
     ++seen[row];
+    check(count == (strcmp(rows[row].type, TYPE_THREE) == 0 ? 13 : 12));
+    check(equal(args[0], "harness.xll"));
     check(equal(args[2], rows[row].type) && equal(args[3], rows[row].name));
     check(equal(args[6], "ricemath beams") && args[5]->xltype == xltypeNum && args[5]->val.num == 1);
     check(args[9]->xltype == xltypeStr && args[9]->val.str[0] > 0);
