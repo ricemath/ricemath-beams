@@ -13,3 +13,4 @@ Gate stopped at Go staticcheck because its default cache is read-only. Re-runnin
 The gate rerun uses the writable temporary cache and is in progress. No binding implementation was changed while awaiting the owner's protected-path decision.
 Waiting for the cache-adjusted gate to finish. Focused error tests and all MATLAB lint checks remain green; full fixture replay has not been implemented because the required public bindings are outside scope.
 Writable-cache gate passed Go lint, race tests and benchmarks and reached cross builds. Full MATLAB fixture replay is still deferred pending the recorded scope decision.
+Gate cross builds are still running without a new reported failure. The completed change remains limited to added error-form coverage; no protected binding paths changed.
