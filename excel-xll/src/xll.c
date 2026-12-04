@@ -1,4 +1,5 @@
 #include <stddef.h>
+#include <corecrt.h> // NOLINT(misc-include-cleaner): MinGW compiler versions differ on ownership of size_t.
 #include <string.h>
 #include <stdint.h>
 #include "xll_abi.h"
@@ -30,7 +31,7 @@ static XLOPER12 *finish(int32_t code, double value) {
     }
 /* Copy coerced cells before releasing Excel-owned storage. Empty multis represent empty slices. */
 static int32_t numbers(XLOPER12 *input, double *out, size_t capacity, size_t *n) {
-    XLOPER12 target = {.val.integer = xltypeMulti, .xltype = xltypeInt}, value = {0};
+    XLOPER12 target = {.val.integer = xltypeMulti, .xltype = xltypeInt}; XLOPER12 value = {0};
     XLOPER12 *args[] = {input, &target}; *n = 0;
     const int status = Excel12v(xlCoerce, &value, 2, args);
     int32_t code = RM_BEAMS_LENGTH_MISMATCH;
@@ -71,7 +72,7 @@ static int32_t spans_input(XLOPER12 *input, rm_beams_span_load *spans, size_t *n
     XLOPER12 *xll_##name(double span, double section, double load_x, double e, double i) { \
         double value = 0; const int32_t code = rm_beams_##name(span, section, load_x, e, i, &value, NULL); return finish(code, value); }
 #define TRAIN_INPUT \
-    double av[256], sv[256]; size_t na = 0, ns = 0; rm_beams_moving_moment out = {0}; \
+    double av[256]; double sv[256]; size_t na = 0; size_t ns = 0; rm_beams_moving_moment out = {0}; \
     int32_t code = numbers(axles, av, 256, &na); if (code == 0) { code = numbers(spacings, sv, 256, &ns); }
 #define MOVING_AT(name) \
     __declspec(dllexport) XLOPER12 *xll_##name(double span, double section, XLOPER12 *axles, XLOPER12 *spacings); \
@@ -84,7 +85,7 @@ static int32_t spans_input(XLOPER12 *input, rm_beams_span_load *spans, size_t *n
 #define SEARCH(name) \
     __declspec(dllexport) XLOPER12 *xll_##name(XLOPER12 *beam, double e, double i, XLOPER12 *couples); \
     XLOPER12 *xll_##name(XLOPER12 *beam, double e, double i, XLOPER12 *couples) { \
-        double b[5], cv[256]; size_t nb = 0, nc = 0; rm_beams_extremes_t out = {0}; \
+        double b[5]; double cv[256]; size_t nb = 0; size_t nc = 0; rm_beams_extremes_t out = {0}; \
         int32_t code = numbers(beam, b, 5, &nb); \
         if (code == 0 && (nb != 5 || !(b[0] >= 0 && b[0] <= 16) || b[0] != (double)(uint32_t)b[0])) { code = RM_BEAMS_INVALID_INPUT; } \
         if (code == 0) { code = numbers(couples, cv, 256, &nc); } \
