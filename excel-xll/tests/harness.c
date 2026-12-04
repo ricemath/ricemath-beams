@@ -8,6 +8,7 @@
 #include <minwindef.h>
 #include <libloaderapi.h>
 #include <winnls.h>
+#include <stringapiset.h>
 #include <errhandlingapi.h>
 #include <wchar.h>
 
