@@ -4,7 +4,7 @@
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not published.
 It is not signed and will never be code-signed (owner decision D55).
-The current checkout registers the four influence functions below.
+The current checkout registers the twelve functions below.
 
 ## Which route
 
@@ -30,9 +30,37 @@ positive moment is sagging. At the force position, shear takes the right-side va
 | `BEAMS.INFLUENCE_SHEAR` | span (L), section (L), load_x (L) | `rm_beams_influence_shear` | Shear per unit force (dimensionless) |
 | `BEAMS.INFLUENCE_MOMENT` | span (L), section (L), load_x (L) | `rm_beams_influence_moment` | Moment per unit force (L) |
 
-For a load F, multiply the result by F to obtain a reaction or shear in force units,
-or a moment in force times length. No enum argument is needed by these four UDFs.
-Other beam kinds and support enums in the [C API](c-api.md) are not XLL inputs.
+| `BEAMS.INFLUENCE_DEFLECTION` | span (L), section (L), load_x (L), e (F/L²), i (L⁴) | `rm_beams_influence_deflection` | Upward deflection per unit force (L/F) |
+| `BEAMS.INFLUENCE_SLOPE` | span (L), section (L), load_x (L), e (F/L²), i (L⁴) | `rm_beams_influence_slope` | Counterclockwise slope per unit force (rad/F) |
+| `BEAMS.MOVING_MAX_MOMENT_AT` | span (L), section (L), axles (F), spacings (L) | `rm_beams_moving_max_moment_at` | moment (F L), section (L), front (L) |
+| `BEAMS.MOVING_MAX_MOMENT` | span (L), axles (F), spacings (L) | `rm_beams_moving_max_moment` | moment (F L), section (L), front (L) |
+| `BEAMS.SEARCH_EXTREMES` | beam (kind, args[4]), e (F/L²), i (L⁴), couples (L) | `rm_beams_search_extremes` | moment (F L), position (L), upward deflection (L), position (L) |
+| `BEAMS.CONTINUOUS_SPAN_ENDS` | spans (length (L), w (F/L), p (F), a (L), repeated) | `rm_beams_continuous_span_ends` | Per span: left/right moments (F L), left/right shears (F) |
+| `BEAMS.CONTINUOUS_AT` | spans (as above), span (zero-based index), x (L), e (F/L²), i (L⁴) | `rm_beams_continuous_at` | shear (F), moment (F L), slope (rad), upward deflection (L) |
+| `BEAMS.CONTINUOUS_EXTREMES` | spans (as above), e (F/L²), i (L⁴) | `rm_beams_continuous_extremes` | Per span: moment (F L), position (L), upward deflection (L), position (L) |
+
+For a load F, multiply a reaction, shear or moment influence result by F to obtain
+force or moment. Multiply deflection or slope influence by F to obtain displacement
+or rotation. The first six UDFs take scalar numbers. All stiffness inputs `e` and `i`
+must be finite and greater than zero.
+
+Array arguments are numeric ranges, flattened in row order. Axles and spacings each
+allow at most 256 cells; there must be one fewer spacing than axles. Axles are finite
+and nonnegative, and spacings are finite and positive. The front is the first axle's
+position; following axles trail it by the cumulative spacings.
+A beam range has exactly five cells: kind followed by four constructor arguments
+(unused arguments are ignored). Couples lists every applied couple position and
+allows at most 256 cells. A spans range repeats four cells per span and allows at
+most 16 spans. Array results occupy one row, in the order listed in the table;
+continuous results concatenate the per-span groups.
+
+Beam kind numbers for `SEARCH_EXTREMES` are: 0 SimplePoint, 1 SimpleUniform,
+2 SimplePartialUniform, 3 SimpleTriangular, 4 SimpleCouple, 5 SimpleEndMoments,
+6 CantileverPoint, 7 CantileverUniform, 8 CantileverEndCouple,
+9 CantileverPartialUniform, 10 CantileverTriangular, 11 FixedPoint, 12 FixedUniform,
+13 ProppedPoint, 14 ProppedUniform, 15 OverhangPoint and 16 OverhangUniform.
+The [C API beam table](c-api.md#beam-kinds) gives the constructor arguments and units.
+No load-kind or support enum is an XLL input.
 
 ## Errors
 
@@ -46,7 +74,7 @@ C status before converting it to a cell error:
 | `#VALUE!` | `xlerrValue = 15` | Other C errors, including length mismatch, null pointer, panic or unknown error |
 
 Excel performs argument conversion before calling a numeric UDF and can also return
-its own cell errors. These scalar UDFs do not expose the optional C error-detail struct.
+its own cell errors. The UDFs do not expose the optional C error-detail struct.
 A zero span is an example of `#NUM!`.
 
 ## Build
@@ -126,9 +154,10 @@ WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtm
 
 The prefix stays in `target/xll/wine`; the DLL overrides disable Mono and HTML
 components. The gate generates `target/xll/fixture_results.tsv` first. The current
-harness checks the four registered functions with its numeric and invalid-input
-cases against the C API with bit equality; it does not consume those extra fixture
-arguments or claim to replay every fixture row.
+harness checks the registered functions with its numeric and invalid-input
+cases against the C API with bit equality. It also consumes the results file and
+replays the registered f64 fixture rows with bit equality, reporting unregistered
+f64 rows separately. The XLL accepts f64 inputs, so f32 rows are not replayed.
 It also checks registration, callbacks and ABI facts without requiring Excel.
 This does not replace an owner installation check in Excel.
 
@@ -146,7 +175,7 @@ In Excel, enter each formula below with a leading `=`. The inputs use metres;
 reaction and shear results are dimensionless, and the moment influence is in metres.
 The three successful results exercise reaction, shear and moment influence; the
 fourth call has an invalid zero span. All three belong to the influence module,
-which is the only module currently registered by this XLL.
+and provide a compact scalar example of this XLL.
 The harness prints numbers with `%.12g` (12 significant digits).
 
 <!-- expected output of the XLL harness example -->
