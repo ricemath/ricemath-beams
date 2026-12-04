@@ -1,4 +1,4 @@
-function r = reactions(beam)
+function [r, err] = reactions(beam)
 % REACTIONS  C library reactions.
 %   r = ricemath.beams.reactions(beam)
 %   beam: real array, units length
@@ -10,5 +10,9 @@ function r = reactions(beam)
 %   Output: force_a, force_b, moment_a, moment_b (C field names for structs).
 %   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.
 %   Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_beams_call('reactions', beam);
+    if nargout > 1
+        [r, err] = ricemath_beams_call('reactions', beam);
+    else
+        r = ricemath_beams_call('reactions', beam);
+    end
 end

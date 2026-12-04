@@ -1,4 +1,4 @@
-function r = ricemath_beams_call(name, varargin)
+function [r, err] = ricemath_beams_call(name, varargin)
     % RICEMATH_BEAMS_CALL  Convert real numeric inputs and call the MEX gateway.
     %   r = ricemath_beams_call(name, inputs...); single selects the _f32 export.
     %   Errors: ricemath:beams:argument or ricemath:beams:<C kind name> with detail.
@@ -12,5 +12,21 @@ function r = ricemath_beams_call(name, varargin)
             varargin{k} = double(x);
         end
     end
-    r = ricemath_beams_mex(name, varargin{:});
+    [r, err] = ricemath_beams_mex(name, varargin{:});
+    if ~isempty(err)
+        switch err.kind_name
+            case 'invalid_input'
+                err.message = ['invalid input ' err.field ': ' err.reason];
+            case 'length_mismatch'
+                err.message = sprintf('slice %s has length %u, needed is %u', ...
+                                      err.field, err.found, err.expected);
+            case 'no_value'
+                err.message = ['no value: ' err.reason];
+            otherwise
+                err.message = err.reason;
+        end
+        if nargout < 2
+            error(['ricemath:beams:' err.kind_name], '%s', err.message);
+        end
+    end
 end

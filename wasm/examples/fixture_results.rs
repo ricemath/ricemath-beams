@@ -17,7 +17,7 @@ use core::fmt::Write as _;
 use std::process::ExitCode;
 
 use ricemath_beams::{Error, Float};
-use ricemath_beams_capi::error_status;
+use ricemath_beams_capi::{error_status, fault_of};
 use ricemath_beams_wasm::{FUNCTION_NAMES, Fault, call};
 
 const F64_TEXT: &str = include_str!("../../tests/fixtures/beams.tsv");
@@ -138,8 +138,57 @@ fn run<T: Float>(label: &str, text: &str, expected: usize, failed: &mut usize) -
             *failed += 1;
             eprintln!("{label} {} {} case {}: {why}", f[0], f[1], f[2]);
         }
+        let matlab = std::env::args().any(|arg| arg == "--matlab");
+        let (code, detail) = if matlab {
+            if let Err(Fault::Core(e)) = &result {
+                let inputs: &[&str] = match f[0] {
+                    "influence_reaction_a" | "influence_reaction_b" => &["span", "load_x"],
+                    "influence_shear" | "influence_moment" => &["span", "section", "load_x"],
+                    "moving_max_moment" => {
+                        &["span", "axles", "axle_count", "spacings", "spacing_count"]
+                    }
+                    "moving_max_moment_at" => &[
+                        "span",
+                        "section",
+                        "axles",
+                        "axle_count",
+                        "spacings",
+                        "spacing_count",
+                    ],
+                    "continuous_at" => &["spans", "n", "span", "x", "e", "i"],
+                    "continuous_span_ends" => &["spans", "n"],
+                    _ => match f[1] {
+                        "at" => &["beam", "x", "e", "i"],
+                        "extremes" => &["beam", "e", "i"],
+                        _ => &["beam"],
+                    },
+                };
+                let d = fault_of(e, inputs).detail();
+                let text = |a: &[core::ffi::c_char]| -> String {
+                    a.iter()
+                        .take_while(|v| **v != 0)
+                        .map(|v| char::from(v.to_ne_bytes()[0]))
+                        .collect()
+                };
+                (
+                    d.code,
+                    format!(
+                        "\t{}\t{}\t{}\t{}\t{}",
+                        text(&d.field),
+                        text(&d.reason),
+                        d.set,
+                        d.expected,
+                        d.found
+                    ),
+                )
+            } else {
+                (status, "\t\t\t0\t0\t0".to_string())
+            }
+        } else {
+            (status, String::new())
+        };
         println!(
-            "R\t{label}\t{}\t{}\t{}\t{}\t{status}\t{results}\t{name}",
+            "R\t{label}\t{}\t{}\t{}\t{}\t{code}\t{results}\t{name}{detail}",
             f[0],
             f[1],
             f[2],
