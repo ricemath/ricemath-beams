@@ -91,6 +91,10 @@ export interface Functions {
   influenceReactionB(span: number, loadX: number): number;
   influenceShear(span: number, section: number, loadX: number): number;
   influenceMoment(span: number, section: number, loadX: number): number;
+  influenceDeflection(span: number, section: number, loadX: number, e: number, i: number): number;
+  influenceSlope(span: number, section: number, loadX: number, e: number, i: number): number;
+  searchExtremes(kind: string, args: ArrayLike<number>, e: number, i: number, couples: ArrayLike<number>): Extremes;
+  continuousExtremes(spans: SpanLoad[], e: number, i: number): Extremes[];
   movingMaxMomentAt(span: number, section: number, axles: ArrayLike<number>, spacings: ArrayLike<number>): MovingMoment;
   movingMaxMoment(span: number, axles: ArrayLike<number>, spacings: ArrayLike<number>): MovingMoment;
   continuousSpanEnds(spans: SpanLoad[]): SpanEnds[];
