@@ -48,17 +48,33 @@ end
 %! % Given both precisions, when each core error occurs, then detail is complete.
 %! for convert = {@double, @single}
 %!   cast_value = convert{1};
+%!   maximum = realmax(class(cast_value(1)));
 %!   calls = {@() ricemath.beams.influence_reaction_a(cast_value(-1), 0), ...
 %!            @() ricemath.beams.moving_max_moment(cast_value(8), [10 20], []), ...
-%!            @() ricemath.beams.reactions(cast_value([1 Inf 1 0 0]))};
-%!   codes = [257 1026 257];
-%!   fields = {'span', 'spacings', 'span'};
-%!   reasons = {'must be finite and greater than 0', '', 'must be finite and greater than 0'};
+%!            @() ricemath.beams.reactions(cast_value([1 maximum maximum 0 0]))};
+%!   codes = [257 1026 3];
+%!   fields = {'span', 'spacings', ''};
+%!   reasons = {'must be finite and greater than 0', '', 'a result is not finite in the type'};
 %!   for k = 1:numel(calls)
 %!     [r, err] = calls{k}();
 %!     assert(isempty(r));
 %!     assert(err.status, codes(k));
 %!     assert(err.field, fields{k});
 %!     assert(err.reason, reasons{k});
+%!     if k == 2
+%!       assert(err.expected, uint64(1));
+%!       assert(err.found, uint64(0));
+%!     else
+%!       assert(sort(fieldnames(err)), sort({'status'; 'kind_name'; 'field'; 'reason'; 'message'}));
+%!     end
+%!     caught = false;
+%!     try
+%!       r = calls{k}();
+%!     catch thrown
+%!       caught = true;
+%!       assert(thrown.identifier, ['ricemath:beams:' err.kind_name]);
+%!       assert(thrown.message, err.message);
+%!     end
+%!     assert(caught);
 %!   end
 %! end
