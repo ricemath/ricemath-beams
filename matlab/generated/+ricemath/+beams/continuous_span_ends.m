@@ -2,7 +2,7 @@ function r = continuous_span_ends(spans)
 % CONTINUOUS_SPAN_ENDS  C library continuous span ends.
 %   r = ricemath.beams.continuous_span_ends(spans)
 %   spans: real array, units length
-%   Vectors: axles, spacings, couples (row or column; empty where C allows).
+%   axles, spacings, couples: real vectors; empty where C allows.
 %   spans: N-by-4 [length w p a], 1 <= N <= 16; span index is zero-based.
 %   beam: [kind args(1:4)]; loads: N-by-5 [kind args(1:4)].
 %   Other inputs are scalars; buffer result fields are column vectors.
