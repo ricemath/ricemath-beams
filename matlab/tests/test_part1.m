@@ -64,3 +64,19 @@ end
 %! for k = 1:numel(names)
 %!   assert(exist(fullfile(dirs, [names{k} '.m']), 'file'), 2);
 %! end
+
+%!test
+%! % matching array dimensions allow elementwise evaluation
+%! spans = [8 16; 4 8];
+%! positions = [2 4; 1 2];
+%! assert(ricemath.beams.influence_reaction_a(spans, positions), ones(2) * 0.75);
+
+%!test
+%! % equal element counts with different shapes must be rejected
+%! id = '';
+%! try
+%!   ricemath.beams.influence_reaction_a([8 8], [2; 2]);
+%! catch err
+%!   id = err.identifier;
+%! end
+%! assert(id, 'ricemath:beams:argument');
