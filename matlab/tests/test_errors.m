@@ -7,7 +7,7 @@ end
 %!test
 %! calls = {@() ricemath.beams.influence_reaction_a(-1, 0), ...
 %!          @() ricemath.beams.moving_max_moment(8, [10 20], []), ...
-%!          @() ricemath.beams.influence_moment(realmax, realmax / 2, realmax / 2)};
+%!          @() ricemath.beams.reactions([1 realmax realmax 0 0])};
 %! kinds = {'invalid_input', 'length_mismatch', 'no_value'};
 %! for k = 1:numel(calls)
 %!   [r, err] = calls{k}();
