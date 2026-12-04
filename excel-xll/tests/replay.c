@@ -19,7 +19,7 @@ static XLOPER12 *invoke_train(FARPROC address, enum Shape shape, const double *a
         const size_t k = shape == MOVING ? 1u : 2u;
         if (n < k + 2 || !(a[k] >= 0 && a[k] <= 256 && a[k + 1] >= 0 && a[k + 1] <= 256)) { return NULL; }
         const size_t na = (size_t)a[k]; const size_t ns = (size_t)a[k + 1];
-        if (na > 256 || ns > 256 || n != k + 2 + na + ns) { return NULL; }
+        if (a[k] != (double)na || a[k + 1] != (double)ns || n != k + 2 + na + ns) { return NULL; }
         v[0] = multi(cells[0], a + k + 2, na); v[1] = multi(cells[1], a + k + 2 + na, ns);
         if (shape == MOVING) { CALL((double, XLOPER12 *, XLOPER12 *), (a[0], &v[0], &v[1])); }
         CALL((double, double, XLOPER12 *, XLOPER12 *), (a[0], a[1], &v[0], &v[1]));
@@ -28,24 +28,33 @@ static XLOPER12 *invoke(HMODULE dll, const char *name, enum Shape shape, const d
     char proc[96]; (void)snprintf(proc, sizeof proc, "xll_%s", name);
     FARPROC address = symbol(dll, proc); if (address == NULL) { return NULL; }
     static XLOPER12 cells[3][256]; static XLOPER12 v[3];
-    if (n > 256) { return NULL; }
+    if (n > 256 || (shape == TWO && n != 2) || (shape == THREE && n != 3) ||
+        (shape == FIVE && n != 5)) { return NULL; }
     if (shape == TWO) { CALL((double, double), (a[0], a[1])); }
     if (shape == THREE) { CALL((double, double, double), (a[0], a[1], a[2])); }
     if (shape == FIVE) { CALL((double, double, double, double, double), (a[0], a[1], a[2], a[3], a[4])); }
     if (shape == MOVING || shape == MOVING_AT) { return invoke_train(address, shape, a, n); }
     if (shape == SEARCH) {
+        if (n < 8 || a[7] != (double)(n - 8)) { return NULL; }
         v[0] = multi(cells[0], a, 5); v[1] = multi(cells[1], a + 8, n - 8);
         CALL((XLOPER12 *, double, double, XLOPER12 *), (&v[0], a[5], a[6], &v[1]));
     }
     if (n == 0 || !(a[0] >= 0 && a[0] <= 16)) { return NULL; }
     const size_t count = (size_t)a[0]; const size_t k = 1 + 4 * count;
-    if (count > 16 || n < k) { return NULL; }
+    const size_t tail = shape == ENDS ? 0u : (shape == CONT_EXT ? 2u : 4u);
+    if (a[0] != (double)count || n != k + tail) { return NULL; }
     v[0] = multi(cells[0], a + 1, 4 * count);
     if (shape == ENDS) { CALL((XLOPER12 *), (&v[0])); }
     if (shape == CONT_EXT) { CALL((XLOPER12 *, double, double), (&v[0], a[k], a[k + 1])); }
     CALL((XLOPER12 *, double, double, double, double), (&v[0], a[k], a[k + 1], a[k + 2], a[k + 3]));
 }
 #undef CALL
+static unsigned hex_digit(unsigned char c) {
+    if (c >= '0' && c <= '9') { return (unsigned)(c - '0'); }
+    if (c >= 'a' && c <= 'f') { return (unsigned)(c - 'a') + 10; }
+    if (c >= 'A' && c <= 'F') { return (unsigned)(c - 'A') + 10; }
+    return 16;
+}
 /* A dash means no values; every other field is a complete list of f64 bits. */
 static size_t unhex(const char *text, double *values) {
     if (strcmp(text, "-") == 0) { return 0; }
@@ -53,11 +62,7 @@ static size_t unhex(const char *text, double *values) {
     for (;;) {
         uint64_t bits = 0;
         for (size_t j = 0; j < 16; ++j) {
-            const unsigned char c = (unsigned char)*text;
-            unsigned digit = 16;
-            if (c >= '0' && c <= '9') { digit = (unsigned)(c - '0'); }
-            else if (c >= 'a' && c <= 'f') { digit = (unsigned)(c - 'a') + 10; }
-            else if (c >= 'A' && c <= 'F') { digit = (unsigned)(c - 'A') + 10; }
+            const unsigned digit = hex_digit((unsigned char)*text);
             if (digit == 16) { return 257; }
             bits = (bits << 4) | digit; ++text;
         }
