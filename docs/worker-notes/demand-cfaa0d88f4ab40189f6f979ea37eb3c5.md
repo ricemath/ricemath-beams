@@ -9,3 +9,4 @@ Final count check confirms 387/400 task lines, preserving the API table, build c
 The gate passed Rust and C checks but stopped at staticcheck because its default cache is read-only. Retrying the unchanged gate with XDG_CACHE_HOME in /tmp; no source fix is needed.
 The retry has passed lint, workspace tests and validation-report comparison; no regressions found. It continues through the language-binding gate steps with the temporary cache setting.
 The temporary cache resolved staticcheck. Rust, C, Go and Python gate steps passed; the remaining binding checks are still running.
+Complete: the unchanged project gate exited 0 and ended GATE GREEN with XDG_CACHE_HOME=/tmp/beams-matlab-cache. Task files total 387 lines; all 19 focused Octave test blocks and miss_hit checks pass.
