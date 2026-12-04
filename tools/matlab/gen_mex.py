@@ -64,11 +64,7 @@ def classify(name: str, params: str, structs: dict[str, list[str]]) -> Function 
     if len(args) < 2 or not args[-1].startswith("rm_beams_error_detail *"):
         return None
     out = re.match(r"^(\w+) \*(\w+)$", args[-2])
-    if (
-        out is None
-        or out.group(1) == "size_t"
-        or out.group(1).startswith("rm_beams_beam")
-    ):
+    if out is None or out.group(1) == "size_t" or out.group(1).startswith("rm_beams_beam"):
         return None
     ins = []
     for arg in args[:-2]:
@@ -110,13 +106,10 @@ def call_function(short: str, record: Function) -> str:
     kind = "32" if record["single"] else "64"
     scalar = "float" if record["single"] else "double"
     ins = ", ".join(
-        f"({scalar})a[{n}]" if record["single"] else f"a[{n}]"
-        for n in range(len(record["ins"]))
+        f"({scalar})a[{n}]" if record["single"] else f"a[{n}]" for n in range(len(record["ins"]))
     )
-    head = (
-        f"static int32_t call{kind}_{short}"
-        "(const double *a, double *o, rm_beams_error_detail *d)"
-    )
+    params = "(const double *a, double *o, rm_beams_error_detail *d)"
+    head = f"static int32_t call{kind}_{short}{params}"
     if record["fields"]:
         ctype = record["out"]
         lines = [f"    {ctype} r;", f"    int32_t rc = {record['c']}({ins}, &r, d);"]
@@ -179,9 +172,7 @@ def wrapper(short: str, record: Function) -> str:
         "%     example ricemath:beams:invalid_input; ricemath:beams:argument for a bad class.",
         "%",
         f"%   {COPYRIGHT}",
-        f"    r = ricemath_beams_call('{short}'"
-        + "".join(f", {i}" for i in ins)
-        + ");",
+        f"    r = ricemath_beams_call('{short}'" + "".join(f", {i}" for i in ins) + ");",
         "end",
         "",
     ]
