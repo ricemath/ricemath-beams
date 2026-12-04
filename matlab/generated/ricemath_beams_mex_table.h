@@ -3,10 +3,10 @@ static int32_t call_at(const mxArray *const *a, size_t k, double *o, rm_beams_er
     (void)k;
     require_size(a[0], 5);
     rm_beams_beam beam = {(uint32_t)integer_element(a[0], 0, UINT32_MAX), {0}};
-    for (size_t q = 0; q < 4; q++) beam.args[q] = (double)value_at(a[0], q + 1);
+    for (size_t q = 0; q < 4; q++) beam.args[q] = value_at(a[0], q + 1);
     rm_beams_response r[1];
-    int32_t rc = rm_beams_at(&beam, (double)scalar_value(a[1]), (double)scalar_value(a[2]), (double)scalar_value(a[3]), r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].shear; o[q * 4 + 1] = (double)r[q].moment; o[q * 4 + 2] = (double)r[q].slope; o[q * 4 + 3] = (double)r[q].deflection; }
+    int32_t rc = rm_beams_at(&beam, scalar_value(a[1]), scalar_value(a[2]), scalar_value(a[3]), r, d);
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = r[q].shear; o[q * 4 + 1] = r[q].moment; o[q * 4 + 2] = r[q].slope; o[q * 4 + 3] = r[q].deflection; } }
     
     return rc;
 }
@@ -17,7 +17,7 @@ static int32_t call_at_f32(const mxArray *const *a, size_t k, double *o, rm_beam
     for (size_t q = 0; q < 4; q++) beam.args[q] = (float)value_at(a[0], q + 1);
     rm_beams_response_f32 r[1];
     int32_t rc = rm_beams_at_f32(&beam, (float)scalar_value(a[1]), (float)scalar_value(a[2]), (float)scalar_value(a[3]), r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].shear; o[q * 4 + 1] = (double)r[q].moment; o[q * 4 + 2] = (double)r[q].slope; o[q * 4 + 3] = (double)r[q].deflection; }
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].shear; o[q * 4 + 1] = (double)r[q].moment; o[q * 4 + 2] = (double)r[q].slope; o[q * 4 + 3] = (double)r[q].deflection; } }
     
     return rc;
 }
@@ -25,10 +25,10 @@ static int32_t call_continuous_at(const mxArray *const *a, size_t k, double *o, 
     (void)k;
     size_t spans_n = matrix_rows(a[0], 4, 16);
     rm_beams_span_load *spans = mxCalloc(spans_n + 1, sizeof *spans);
-    for (size_t q = 0; q < spans_n; q++) { spans[q].length = (double)value_at(a[0], q + 0 * spans_n); spans[q].w = (double)value_at(a[0], q + 1 * spans_n); spans[q].p = (double)value_at(a[0], q + 2 * spans_n); spans[q].a = (double)value_at(a[0], q + 3 * spans_n); }
+    for (size_t q = 0; q < spans_n; q++) { spans[q].length = value_at(a[0], q + 0 * spans_n); spans[q].w = value_at(a[0], q + 1 * spans_n); spans[q].p = value_at(a[0], q + 2 * spans_n); spans[q].a = value_at(a[0], q + 3 * spans_n); }
     rm_beams_response r[1];
-    int32_t rc = rm_beams_continuous_at(spans, spans_n, integer_value(a[1], SIZE_MAX), (double)scalar_value(a[2]), (double)scalar_value(a[3]), (double)scalar_value(a[4]), r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].shear; o[q * 4 + 1] = (double)r[q].moment; o[q * 4 + 2] = (double)r[q].slope; o[q * 4 + 3] = (double)r[q].deflection; }
+    int32_t rc = rm_beams_continuous_at(spans, spans_n, integer_value(a[1], SIZE_MAX), scalar_value(a[2]), scalar_value(a[3]), scalar_value(a[4]), r, d);
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = r[q].shear; o[q * 4 + 1] = r[q].moment; o[q * 4 + 2] = r[q].slope; o[q * 4 + 3] = r[q].deflection; } }
     mxFree(spans);
     return rc;
 }
@@ -39,7 +39,7 @@ static int32_t call_continuous_at_f32(const mxArray *const *a, size_t k, double 
     for (size_t q = 0; q < spans_n; q++) { spans[q].length = (float)value_at(a[0], q + 0 * spans_n); spans[q].w = (float)value_at(a[0], q + 1 * spans_n); spans[q].p = (float)value_at(a[0], q + 2 * spans_n); spans[q].a = (float)value_at(a[0], q + 3 * spans_n); }
     rm_beams_response_f32 r[1];
     int32_t rc = rm_beams_continuous_at_f32(spans, spans_n, integer_value(a[1], SIZE_MAX), (float)scalar_value(a[2]), (float)scalar_value(a[3]), (float)scalar_value(a[4]), r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].shear; o[q * 4 + 1] = (double)r[q].moment; o[q * 4 + 2] = (double)r[q].slope; o[q * 4 + 3] = (double)r[q].deflection; }
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].shear; o[q * 4 + 1] = (double)r[q].moment; o[q * 4 + 2] = (double)r[q].slope; o[q * 4 + 3] = (double)r[q].deflection; } }
     mxFree(spans);
     return rc;
 }
@@ -47,10 +47,10 @@ static int32_t call_continuous_extremes(const mxArray *const *a, size_t k, doubl
     (void)k;
     size_t spans_n = matrix_rows(a[0], 4, 16);
     rm_beams_span_load *spans = mxCalloc(spans_n + 1, sizeof *spans);
-    for (size_t q = 0; q < spans_n; q++) { spans[q].length = (double)value_at(a[0], q + 0 * spans_n); spans[q].w = (double)value_at(a[0], q + 1 * spans_n); spans[q].p = (double)value_at(a[0], q + 2 * spans_n); spans[q].a = (double)value_at(a[0], q + 3 * spans_n); }
+    for (size_t q = 0; q < spans_n; q++) { spans[q].length = value_at(a[0], q + 0 * spans_n); spans[q].w = value_at(a[0], q + 1 * spans_n); spans[q].p = value_at(a[0], q + 2 * spans_n); spans[q].a = value_at(a[0], q + 3 * spans_n); }
     rm_beams_extremes_t r[16];
-    int32_t rc = rm_beams_continuous_extremes(spans, spans_n, (double)scalar_value(a[1]), (double)scalar_value(a[2]), r, d);
-    if (rc == 0) for (size_t q = 0; q < spans_n; q++) { o[q * 4 + 0] = (double)r[q].moment_value; o[q * 4 + 1] = (double)r[q].moment_x; o[q * 4 + 2] = (double)r[q].deflection_value; o[q * 4 + 3] = (double)r[q].deflection_x; }
+    int32_t rc = rm_beams_continuous_extremes(spans, spans_n, scalar_value(a[1]), scalar_value(a[2]), r, d);
+    if (rc == 0) { for (size_t q = 0; q < spans_n; q++) { o[q * 4 + 0] = r[q].moment_value; o[q * 4 + 1] = r[q].moment_x; o[q * 4 + 2] = r[q].deflection_value; o[q * 4 + 3] = r[q].deflection_x; } }
     mxFree(spans);
     return rc;
 }
@@ -61,7 +61,7 @@ static int32_t call_continuous_extremes_f32(const mxArray *const *a, size_t k, d
     for (size_t q = 0; q < spans_n; q++) { spans[q].length = (float)value_at(a[0], q + 0 * spans_n); spans[q].w = (float)value_at(a[0], q + 1 * spans_n); spans[q].p = (float)value_at(a[0], q + 2 * spans_n); spans[q].a = (float)value_at(a[0], q + 3 * spans_n); }
     rm_beams_extremes_f32_t r[16];
     int32_t rc = rm_beams_continuous_extremes_f32(spans, spans_n, (float)scalar_value(a[1]), (float)scalar_value(a[2]), r, d);
-    if (rc == 0) for (size_t q = 0; q < spans_n; q++) { o[q * 4 + 0] = (double)r[q].moment_value; o[q * 4 + 1] = (double)r[q].moment_x; o[q * 4 + 2] = (double)r[q].deflection_value; o[q * 4 + 3] = (double)r[q].deflection_x; }
+    if (rc == 0) { for (size_t q = 0; q < spans_n; q++) { o[q * 4 + 0] = (double)r[q].moment_value; o[q * 4 + 1] = (double)r[q].moment_x; o[q * 4 + 2] = (double)r[q].deflection_value; o[q * 4 + 3] = (double)r[q].deflection_x; } }
     mxFree(spans);
     return rc;
 }
@@ -69,10 +69,10 @@ static int32_t call_continuous_span_ends(const mxArray *const *a, size_t k, doub
     (void)k;
     size_t spans_n = matrix_rows(a[0], 4, 16);
     rm_beams_span_load *spans = mxCalloc(spans_n + 1, sizeof *spans);
-    for (size_t q = 0; q < spans_n; q++) { spans[q].length = (double)value_at(a[0], q + 0 * spans_n); spans[q].w = (double)value_at(a[0], q + 1 * spans_n); spans[q].p = (double)value_at(a[0], q + 2 * spans_n); spans[q].a = (double)value_at(a[0], q + 3 * spans_n); }
+    for (size_t q = 0; q < spans_n; q++) { spans[q].length = value_at(a[0], q + 0 * spans_n); spans[q].w = value_at(a[0], q + 1 * spans_n); spans[q].p = value_at(a[0], q + 2 * spans_n); spans[q].a = value_at(a[0], q + 3 * spans_n); }
     rm_beams_span_ends r[16];
     int32_t rc = rm_beams_continuous_span_ends(spans, spans_n, r, d);
-    if (rc == 0) for (size_t q = 0; q < spans_n; q++) { o[q * 4 + 0] = (double)r[q].moment_left; o[q * 4 + 1] = (double)r[q].moment_right; o[q * 4 + 2] = (double)r[q].shear_left; o[q * 4 + 3] = (double)r[q].shear_right; }
+    if (rc == 0) { for (size_t q = 0; q < spans_n; q++) { o[q * 4 + 0] = r[q].moment_left; o[q * 4 + 1] = r[q].moment_right; o[q * 4 + 2] = r[q].shear_left; o[q * 4 + 3] = r[q].shear_right; } }
     mxFree(spans);
     return rc;
 }
@@ -83,7 +83,7 @@ static int32_t call_continuous_span_ends_f32(const mxArray *const *a, size_t k, 
     for (size_t q = 0; q < spans_n; q++) { spans[q].length = (float)value_at(a[0], q + 0 * spans_n); spans[q].w = (float)value_at(a[0], q + 1 * spans_n); spans[q].p = (float)value_at(a[0], q + 2 * spans_n); spans[q].a = (float)value_at(a[0], q + 3 * spans_n); }
     rm_beams_span_ends_f32 r[16];
     int32_t rc = rm_beams_continuous_span_ends_f32(spans, spans_n, r, d);
-    if (rc == 0) for (size_t q = 0; q < spans_n; q++) { o[q * 4 + 0] = (double)r[q].moment_left; o[q * 4 + 1] = (double)r[q].moment_right; o[q * 4 + 2] = (double)r[q].shear_left; o[q * 4 + 3] = (double)r[q].shear_right; }
+    if (rc == 0) { for (size_t q = 0; q < spans_n; q++) { o[q * 4 + 0] = (double)r[q].moment_left; o[q * 4 + 1] = (double)r[q].moment_right; o[q * 4 + 2] = (double)r[q].shear_left; o[q * 4 + 3] = (double)r[q].shear_right; } }
     mxFree(spans);
     return rc;
 }
@@ -91,10 +91,10 @@ static int32_t call_extremes(const mxArray *const *a, size_t k, double *o, rm_be
     (void)k;
     require_size(a[0], 5);
     rm_beams_beam beam = {(uint32_t)integer_element(a[0], 0, UINT32_MAX), {0}};
-    for (size_t q = 0; q < 4; q++) beam.args[q] = (double)value_at(a[0], q + 1);
+    for (size_t q = 0; q < 4; q++) beam.args[q] = value_at(a[0], q + 1);
     rm_beams_extremes_t r[1];
-    int32_t rc = rm_beams_extremes(&beam, (double)scalar_value(a[1]), (double)scalar_value(a[2]), r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].moment_value; o[q * 4 + 1] = (double)r[q].moment_x; o[q * 4 + 2] = (double)r[q].deflection_value; o[q * 4 + 3] = (double)r[q].deflection_x; }
+    int32_t rc = rm_beams_extremes(&beam, scalar_value(a[1]), scalar_value(a[2]), r, d);
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = r[q].moment_value; o[q * 4 + 1] = r[q].moment_x; o[q * 4 + 2] = r[q].deflection_value; o[q * 4 + 3] = r[q].deflection_x; } }
     
     return rc;
 }
@@ -105,14 +105,14 @@ static int32_t call_extremes_f32(const mxArray *const *a, size_t k, double *o, r
     for (size_t q = 0; q < 4; q++) beam.args[q] = (float)value_at(a[0], q + 1);
     rm_beams_extremes_f32_t r[1];
     int32_t rc = rm_beams_extremes_f32(&beam, (float)scalar_value(a[1]), (float)scalar_value(a[2]), r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].moment_value; o[q * 4 + 1] = (double)r[q].moment_x; o[q * 4 + 2] = (double)r[q].deflection_value; o[q * 4 + 3] = (double)r[q].deflection_x; }
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].moment_value; o[q * 4 + 1] = (double)r[q].moment_x; o[q * 4 + 2] = (double)r[q].deflection_value; o[q * 4 + 3] = (double)r[q].deflection_x; } }
     
     return rc;
 }
 static int32_t call_influence_deflection(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
     double r;
-    int32_t rc = rm_beams_influence_deflection((double)value_at(a[0], k), (double)value_at(a[1], k), (double)value_at(a[2], k), (double)value_at(a[3], k), (double)value_at(a[4], k), &r, d);
-    if (rc == 0) { o[0] = (double)r; }
+    int32_t rc = rm_beams_influence_deflection(value_at(a[0], k), value_at(a[1], k), value_at(a[2], k), value_at(a[3], k), value_at(a[4], k), &r, d);
+    if (rc == 0) { o[0] = r; }
     return rc;
 }
 static int32_t call_influence_deflection_f32(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
@@ -123,8 +123,8 @@ static int32_t call_influence_deflection_f32(const mxArray *const *a, size_t k, 
 }
 static int32_t call_influence_moment(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
     double r;
-    int32_t rc = rm_beams_influence_moment((double)value_at(a[0], k), (double)value_at(a[1], k), (double)value_at(a[2], k), &r, d);
-    if (rc == 0) { o[0] = (double)r; }
+    int32_t rc = rm_beams_influence_moment(value_at(a[0], k), value_at(a[1], k), value_at(a[2], k), &r, d);
+    if (rc == 0) { o[0] = r; }
     return rc;
 }
 static int32_t call_influence_moment_f32(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
@@ -135,8 +135,8 @@ static int32_t call_influence_moment_f32(const mxArray *const *a, size_t k, doub
 }
 static int32_t call_influence_reaction_a(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
     double r;
-    int32_t rc = rm_beams_influence_reaction_a((double)value_at(a[0], k), (double)value_at(a[1], k), &r, d);
-    if (rc == 0) { o[0] = (double)r; }
+    int32_t rc = rm_beams_influence_reaction_a(value_at(a[0], k), value_at(a[1], k), &r, d);
+    if (rc == 0) { o[0] = r; }
     return rc;
 }
 static int32_t call_influence_reaction_a_f32(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
@@ -147,8 +147,8 @@ static int32_t call_influence_reaction_a_f32(const mxArray *const *a, size_t k, 
 }
 static int32_t call_influence_reaction_b(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
     double r;
-    int32_t rc = rm_beams_influence_reaction_b((double)value_at(a[0], k), (double)value_at(a[1], k), &r, d);
-    if (rc == 0) { o[0] = (double)r; }
+    int32_t rc = rm_beams_influence_reaction_b(value_at(a[0], k), value_at(a[1], k), &r, d);
+    if (rc == 0) { o[0] = r; }
     return rc;
 }
 static int32_t call_influence_reaction_b_f32(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
@@ -159,8 +159,8 @@ static int32_t call_influence_reaction_b_f32(const mxArray *const *a, size_t k, 
 }
 static int32_t call_influence_shear(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
     double r;
-    int32_t rc = rm_beams_influence_shear((double)value_at(a[0], k), (double)value_at(a[1], k), (double)value_at(a[2], k), &r, d);
-    if (rc == 0) { o[0] = (double)r; }
+    int32_t rc = rm_beams_influence_shear(value_at(a[0], k), value_at(a[1], k), value_at(a[2], k), &r, d);
+    if (rc == 0) { o[0] = r; }
     return rc;
 }
 static int32_t call_influence_shear_f32(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
@@ -171,8 +171,8 @@ static int32_t call_influence_shear_f32(const mxArray *const *a, size_t k, doubl
 }
 static int32_t call_influence_slope(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
     double r;
-    int32_t rc = rm_beams_influence_slope((double)value_at(a[0], k), (double)value_at(a[1], k), (double)value_at(a[2], k), (double)value_at(a[3], k), (double)value_at(a[4], k), &r, d);
-    if (rc == 0) { o[0] = (double)r; }
+    int32_t rc = rm_beams_influence_slope(value_at(a[0], k), value_at(a[1], k), value_at(a[2], k), value_at(a[3], k), value_at(a[4], k), &r, d);
+    if (rc == 0) { o[0] = r; }
     return rc;
 }
 static int32_t call_influence_slope_f32(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
@@ -185,11 +185,11 @@ static int32_t call_loaded_at(const mxArray *const *a, size_t k, double *o, rm_b
     (void)k;
     size_t loads_n = matrix_rows(a[2], 5, SIZE_MAX);
     rm_beams_load *loads = mxCalloc(loads_n + 1, sizeof *loads);
-    for (size_t q = 0; q < loads_n; q++) { loads[q].kind = (uint32_t)integer_element(a[2], q, UINT32_MAX); loads[q].args[0] = (double)value_at(a[2], q + 1 * loads_n); loads[q].args[1] = (double)value_at(a[2], q + 2 * loads_n); loads[q].args[2] = (double)value_at(a[2], q + 3 * loads_n); loads[q].args[3] = (double)value_at(a[2], q + 4 * loads_n); }
-    rm_beams_loaded_beam beam = {(double)scalar_value(a[0]), (uint32_t)integer_value(a[1], UINT32_MAX), loads, loads_n};
+    for (size_t q = 0; q < loads_n; q++) { loads[q].kind = (uint32_t)integer_element(a[2], q, UINT32_MAX); loads[q].args[0] = value_at(a[2], q + 1 * loads_n); loads[q].args[1] = value_at(a[2], q + 2 * loads_n); loads[q].args[2] = value_at(a[2], q + 3 * loads_n); loads[q].args[3] = value_at(a[2], q + 4 * loads_n); }
+    rm_beams_loaded_beam beam = {scalar_value(a[0]), (uint32_t)integer_value(a[1], UINT32_MAX), loads, loads_n};
     rm_beams_response r[1];
-    int32_t rc = rm_beams_loaded_at(&beam, (double)scalar_value(a[3]), (double)scalar_value(a[4]), (double)scalar_value(a[5]), r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].shear; o[q * 4 + 1] = (double)r[q].moment; o[q * 4 + 2] = (double)r[q].slope; o[q * 4 + 3] = (double)r[q].deflection; }
+    int32_t rc = rm_beams_loaded_at(&beam, scalar_value(a[3]), scalar_value(a[4]), scalar_value(a[5]), r, d);
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = r[q].shear; o[q * 4 + 1] = r[q].moment; o[q * 4 + 2] = r[q].slope; o[q * 4 + 3] = r[q].deflection; } }
     mxFree(loads);
     return rc;
 }
@@ -201,7 +201,7 @@ static int32_t call_loaded_at_f32(const mxArray *const *a, size_t k, double *o, 
     rm_beams_loaded_beam_f32 beam = {(float)scalar_value(a[0]), (uint32_t)integer_value(a[1], UINT32_MAX), loads, loads_n};
     rm_beams_response_f32 r[1];
     int32_t rc = rm_beams_loaded_at_f32(&beam, (float)scalar_value(a[3]), (float)scalar_value(a[4]), (float)scalar_value(a[5]), r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].shear; o[q * 4 + 1] = (double)r[q].moment; o[q * 4 + 2] = (double)r[q].slope; o[q * 4 + 3] = (double)r[q].deflection; }
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].shear; o[q * 4 + 1] = (double)r[q].moment; o[q * 4 + 2] = (double)r[q].slope; o[q * 4 + 3] = (double)r[q].deflection; } }
     mxFree(loads);
     return rc;
 }
@@ -209,11 +209,11 @@ static int32_t call_loaded_extremes(const mxArray *const *a, size_t k, double *o
     (void)k;
     size_t loads_n = matrix_rows(a[2], 5, SIZE_MAX);
     rm_beams_load *loads = mxCalloc(loads_n + 1, sizeof *loads);
-    for (size_t q = 0; q < loads_n; q++) { loads[q].kind = (uint32_t)integer_element(a[2], q, UINT32_MAX); loads[q].args[0] = (double)value_at(a[2], q + 1 * loads_n); loads[q].args[1] = (double)value_at(a[2], q + 2 * loads_n); loads[q].args[2] = (double)value_at(a[2], q + 3 * loads_n); loads[q].args[3] = (double)value_at(a[2], q + 4 * loads_n); }
-    rm_beams_loaded_beam beam = {(double)scalar_value(a[0]), (uint32_t)integer_value(a[1], UINT32_MAX), loads, loads_n};
+    for (size_t q = 0; q < loads_n; q++) { loads[q].kind = (uint32_t)integer_element(a[2], q, UINT32_MAX); loads[q].args[0] = value_at(a[2], q + 1 * loads_n); loads[q].args[1] = value_at(a[2], q + 2 * loads_n); loads[q].args[2] = value_at(a[2], q + 3 * loads_n); loads[q].args[3] = value_at(a[2], q + 4 * loads_n); }
+    rm_beams_loaded_beam beam = {scalar_value(a[0]), (uint32_t)integer_value(a[1], UINT32_MAX), loads, loads_n};
     rm_beams_extremes_t r[1];
-    int32_t rc = rm_beams_loaded_extremes(&beam, (double)scalar_value(a[3]), (double)scalar_value(a[4]), r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].moment_value; o[q * 4 + 1] = (double)r[q].moment_x; o[q * 4 + 2] = (double)r[q].deflection_value; o[q * 4 + 3] = (double)r[q].deflection_x; }
+    int32_t rc = rm_beams_loaded_extremes(&beam, scalar_value(a[3]), scalar_value(a[4]), r, d);
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = r[q].moment_value; o[q * 4 + 1] = r[q].moment_x; o[q * 4 + 2] = r[q].deflection_value; o[q * 4 + 3] = r[q].deflection_x; } }
     mxFree(loads);
     return rc;
 }
@@ -225,7 +225,7 @@ static int32_t call_loaded_extremes_f32(const mxArray *const *a, size_t k, doubl
     rm_beams_loaded_beam_f32 beam = {(float)scalar_value(a[0]), (uint32_t)integer_value(a[1], UINT32_MAX), loads, loads_n};
     rm_beams_extremes_f32_t r[1];
     int32_t rc = rm_beams_loaded_extremes_f32(&beam, (float)scalar_value(a[3]), (float)scalar_value(a[4]), r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].moment_value; o[q * 4 + 1] = (double)r[q].moment_x; o[q * 4 + 2] = (double)r[q].deflection_value; o[q * 4 + 3] = (double)r[q].deflection_x; }
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].moment_value; o[q * 4 + 1] = (double)r[q].moment_x; o[q * 4 + 2] = (double)r[q].deflection_value; o[q * 4 + 3] = (double)r[q].deflection_x; } }
     mxFree(loads);
     return rc;
 }
@@ -233,11 +233,11 @@ static int32_t call_loaded_reactions(const mxArray *const *a, size_t k, double *
     (void)k;
     size_t loads_n = matrix_rows(a[2], 5, SIZE_MAX);
     rm_beams_load *loads = mxCalloc(loads_n + 1, sizeof *loads);
-    for (size_t q = 0; q < loads_n; q++) { loads[q].kind = (uint32_t)integer_element(a[2], q, UINT32_MAX); loads[q].args[0] = (double)value_at(a[2], q + 1 * loads_n); loads[q].args[1] = (double)value_at(a[2], q + 2 * loads_n); loads[q].args[2] = (double)value_at(a[2], q + 3 * loads_n); loads[q].args[3] = (double)value_at(a[2], q + 4 * loads_n); }
-    rm_beams_loaded_beam beam = {(double)scalar_value(a[0]), (uint32_t)integer_value(a[1], UINT32_MAX), loads, loads_n};
+    for (size_t q = 0; q < loads_n; q++) { loads[q].kind = (uint32_t)integer_element(a[2], q, UINT32_MAX); loads[q].args[0] = value_at(a[2], q + 1 * loads_n); loads[q].args[1] = value_at(a[2], q + 2 * loads_n); loads[q].args[2] = value_at(a[2], q + 3 * loads_n); loads[q].args[3] = value_at(a[2], q + 4 * loads_n); }
+    rm_beams_loaded_beam beam = {scalar_value(a[0]), (uint32_t)integer_value(a[1], UINT32_MAX), loads, loads_n};
     rm_beams_reactions_t r[1];
     int32_t rc = rm_beams_loaded_reactions(&beam, r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].force_a; o[q * 4 + 1] = (double)r[q].force_b; o[q * 4 + 2] = (double)r[q].moment_a; o[q * 4 + 3] = (double)r[q].moment_b; }
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = r[q].force_a; o[q * 4 + 1] = r[q].force_b; o[q * 4 + 2] = r[q].moment_a; o[q * 4 + 3] = r[q].moment_b; } }
     mxFree(loads);
     return rc;
 }
@@ -249,7 +249,7 @@ static int32_t call_loaded_reactions_f32(const mxArray *const *a, size_t k, doub
     rm_beams_loaded_beam_f32 beam = {(float)scalar_value(a[0]), (uint32_t)integer_value(a[1], UINT32_MAX), loads, loads_n};
     rm_beams_reactions_f32_t r[1];
     int32_t rc = rm_beams_loaded_reactions_f32(&beam, r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].force_a; o[q * 4 + 1] = (double)r[q].force_b; o[q * 4 + 2] = (double)r[q].moment_a; o[q * 4 + 3] = (double)r[q].moment_b; }
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].force_a; o[q * 4 + 1] = (double)r[q].force_b; o[q * 4 + 2] = (double)r[q].moment_a; o[q * 4 + 3] = (double)r[q].moment_b; } }
     mxFree(loads);
     return rc;
 }
@@ -257,13 +257,13 @@ static int32_t call_moving_max_moment(const mxArray *const *a, size_t k, double 
     (void)k;
     size_t axles_n = vector_size(a[1]);
     double *axles = mxCalloc(axles_n + 1, sizeof *axles);
-    for (size_t q = 0; q < axles_n; q++) axles[q] = (double)value_at(a[1], q);
+    for (size_t q = 0; q < axles_n; q++) axles[q] = value_at(a[1], q);
     size_t spacings_n = vector_size(a[2]);
     double *spacings = mxCalloc(spacings_n + 1, sizeof *spacings);
-    for (size_t q = 0; q < spacings_n; q++) spacings[q] = (double)value_at(a[2], q);
+    for (size_t q = 0; q < spacings_n; q++) spacings[q] = value_at(a[2], q);
     rm_beams_moving_moment r[1];
-    int32_t rc = rm_beams_moving_max_moment((double)scalar_value(a[0]), axles, axles_n, spacings, spacings_n, r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 3 + 0] = (double)r[q].value; o[q * 3 + 1] = (double)r[q].section; o[q * 3 + 2] = (double)r[q].front; }
+    int32_t rc = rm_beams_moving_max_moment(scalar_value(a[0]), axles, axles_n, spacings, spacings_n, r, d);
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 3 + 0] = r[q].value; o[q * 3 + 1] = r[q].section; o[q * 3 + 2] = r[q].front; } }
     mxFree(axles); mxFree(spacings);
     return rc;
 }
@@ -271,13 +271,13 @@ static int32_t call_moving_max_moment_at(const mxArray *const *a, size_t k, doub
     (void)k;
     size_t axles_n = vector_size(a[2]);
     double *axles = mxCalloc(axles_n + 1, sizeof *axles);
-    for (size_t q = 0; q < axles_n; q++) axles[q] = (double)value_at(a[2], q);
+    for (size_t q = 0; q < axles_n; q++) axles[q] = value_at(a[2], q);
     size_t spacings_n = vector_size(a[3]);
     double *spacings = mxCalloc(spacings_n + 1, sizeof *spacings);
-    for (size_t q = 0; q < spacings_n; q++) spacings[q] = (double)value_at(a[3], q);
+    for (size_t q = 0; q < spacings_n; q++) spacings[q] = value_at(a[3], q);
     rm_beams_moving_moment r[1];
-    int32_t rc = rm_beams_moving_max_moment_at((double)scalar_value(a[0]), (double)scalar_value(a[1]), axles, axles_n, spacings, spacings_n, r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 3 + 0] = (double)r[q].value; o[q * 3 + 1] = (double)r[q].section; o[q * 3 + 2] = (double)r[q].front; }
+    int32_t rc = rm_beams_moving_max_moment_at(scalar_value(a[0]), scalar_value(a[1]), axles, axles_n, spacings, spacings_n, r, d);
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 3 + 0] = r[q].value; o[q * 3 + 1] = r[q].section; o[q * 3 + 2] = r[q].front; } }
     mxFree(axles); mxFree(spacings);
     return rc;
 }
@@ -291,7 +291,7 @@ static int32_t call_moving_max_moment_at_f32(const mxArray *const *a, size_t k, 
     for (size_t q = 0; q < spacings_n; q++) spacings[q] = (float)value_at(a[3], q);
     rm_beams_moving_moment_f32 r[1];
     int32_t rc = rm_beams_moving_max_moment_at_f32((float)scalar_value(a[0]), (float)scalar_value(a[1]), axles, axles_n, spacings, spacings_n, r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 3 + 0] = (double)r[q].value; o[q * 3 + 1] = (double)r[q].section; o[q * 3 + 2] = (double)r[q].front; }
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 3 + 0] = (double)r[q].value; o[q * 3 + 1] = (double)r[q].section; o[q * 3 + 2] = (double)r[q].front; } }
     mxFree(axles); mxFree(spacings);
     return rc;
 }
@@ -305,7 +305,7 @@ static int32_t call_moving_max_moment_f32(const mxArray *const *a, size_t k, dou
     for (size_t q = 0; q < spacings_n; q++) spacings[q] = (float)value_at(a[2], q);
     rm_beams_moving_moment_f32 r[1];
     int32_t rc = rm_beams_moving_max_moment_f32((float)scalar_value(a[0]), axles, axles_n, spacings, spacings_n, r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 3 + 0] = (double)r[q].value; o[q * 3 + 1] = (double)r[q].section; o[q * 3 + 2] = (double)r[q].front; }
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 3 + 0] = (double)r[q].value; o[q * 3 + 1] = (double)r[q].section; o[q * 3 + 2] = (double)r[q].front; } }
     mxFree(axles); mxFree(spacings);
     return rc;
 }
@@ -313,10 +313,10 @@ static int32_t call_reactions(const mxArray *const *a, size_t k, double *o, rm_b
     (void)k;
     require_size(a[0], 5);
     rm_beams_beam beam = {(uint32_t)integer_element(a[0], 0, UINT32_MAX), {0}};
-    for (size_t q = 0; q < 4; q++) beam.args[q] = (double)value_at(a[0], q + 1);
+    for (size_t q = 0; q < 4; q++) beam.args[q] = value_at(a[0], q + 1);
     rm_beams_reactions_t r[1];
     int32_t rc = rm_beams_reactions(&beam, r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].force_a; o[q * 4 + 1] = (double)r[q].force_b; o[q * 4 + 2] = (double)r[q].moment_a; o[q * 4 + 3] = (double)r[q].moment_b; }
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = r[q].force_a; o[q * 4 + 1] = r[q].force_b; o[q * 4 + 2] = r[q].moment_a; o[q * 4 + 3] = r[q].moment_b; } }
     
     return rc;
 }
@@ -327,7 +327,7 @@ static int32_t call_reactions_f32(const mxArray *const *a, size_t k, double *o, 
     for (size_t q = 0; q < 4; q++) beam.args[q] = (float)value_at(a[0], q + 1);
     rm_beams_reactions_f32_t r[1];
     int32_t rc = rm_beams_reactions_f32(&beam, r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].force_a; o[q * 4 + 1] = (double)r[q].force_b; o[q * 4 + 2] = (double)r[q].moment_a; o[q * 4 + 3] = (double)r[q].moment_b; }
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].force_a; o[q * 4 + 1] = (double)r[q].force_b; o[q * 4 + 2] = (double)r[q].moment_a; o[q * 4 + 3] = (double)r[q].moment_b; } }
     
     return rc;
 }
@@ -335,13 +335,13 @@ static int32_t call_search_extremes(const mxArray *const *a, size_t k, double *o
     (void)k;
     require_size(a[0], 5);
     rm_beams_beam beam = {(uint32_t)integer_element(a[0], 0, UINT32_MAX), {0}};
-    for (size_t q = 0; q < 4; q++) beam.args[q] = (double)value_at(a[0], q + 1);
+    for (size_t q = 0; q < 4; q++) beam.args[q] = value_at(a[0], q + 1);
     size_t couples_n = vector_size(a[3]);
     double *couples = mxCalloc(couples_n + 1, sizeof *couples);
-    for (size_t q = 0; q < couples_n; q++) couples[q] = (double)value_at(a[3], q);
+    for (size_t q = 0; q < couples_n; q++) couples[q] = value_at(a[3], q);
     rm_beams_extremes_t r[1];
-    int32_t rc = rm_beams_search_extremes(&beam, (double)scalar_value(a[1]), (double)scalar_value(a[2]), couples, couples_n, r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].moment_value; o[q * 4 + 1] = (double)r[q].moment_x; o[q * 4 + 2] = (double)r[q].deflection_value; o[q * 4 + 3] = (double)r[q].deflection_x; }
+    int32_t rc = rm_beams_search_extremes(&beam, scalar_value(a[1]), scalar_value(a[2]), couples, couples_n, r, d);
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = r[q].moment_value; o[q * 4 + 1] = r[q].moment_x; o[q * 4 + 2] = r[q].deflection_value; o[q * 4 + 3] = r[q].deflection_x; } }
     mxFree(couples);
     return rc;
 }
@@ -355,7 +355,7 @@ static int32_t call_search_extremes_f32(const mxArray *const *a, size_t k, doubl
     for (size_t q = 0; q < couples_n; q++) couples[q] = (float)value_at(a[3], q);
     rm_beams_extremes_f32_t r[1];
     int32_t rc = rm_beams_search_extremes_f32(&beam, (float)scalar_value(a[1]), (float)scalar_value(a[2]), couples, couples_n, r, d);
-    if (rc == 0) for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].moment_value; o[q * 4 + 1] = (double)r[q].moment_x; o[q * 4 + 2] = (double)r[q].deflection_value; o[q * 4 + 3] = (double)r[q].deflection_x; }
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].moment_value; o[q * 4 + 1] = (double)r[q].moment_x; o[q * 4 + 2] = (double)r[q].deflection_value; o[q * 4 + 3] = (double)r[q].deflection_x; } }
     mxFree(couples);
     return rc;
 }
