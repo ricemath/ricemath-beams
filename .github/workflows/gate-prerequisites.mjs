@@ -99,4 +99,20 @@ if (process.argv[2] === '--check-workflows') {
     }));
   }
   test('absent workflow directory passes', () => sandbox((directory) => checkWorkflows(join(directory, 'absent'))));
+  test('repository workflows use full action hashes', () => checkWorkflows(here));
+  test('CI runs setup, regression tests, then the gate directly', () => {
+    const workflow = readFileSync(join(here, 'release-ci.yml'), 'utf8');
+    const gateJob = workflow.split('\n  gate:\n')[1].split('\n  native:\n')[0];
+    assert.match(gateJob, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
+    assert.doesNotMatch(gateJob, /tee |gate\.log|tail /);
+  });
+  test('only repository-file guards can skip gate steps', () => {
+    const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+    const skips = gate.split('\n').filter((line) => line.includes('SKIPPED'));
+    assert.ok(skips.length > 0);
+    for (const line of skips) {
+      assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present)/);
+    }
+    assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|CGO_ENABLED=0 go test/);
+  });
 }
