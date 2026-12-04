@@ -123,12 +123,11 @@ function checkManifest() {
   )
     fail("Manifest namespace must be BEAMS");
   for (const node of nodes) {
-    for (const [key, value] of Object.entries(node.attrs)) {
-      if (key !== "DefaultValue" || !["bt:Url", "SourceLocation"].includes(node.name)) continue;
-      const url = new URL(value);
+    if (node.attrs.DefaultValue && ["bt:Url", "SourceLocation"].includes(node.name)) {
+      const url = new URL(node.attrs.DefaultValue);
       const path = url.pathname.slice(1);
       if (url.origin !== "https://localhost:3000" || !resources.includes(path))
-        fail(`Missing build resource: ${value}`);
+        fail(`Missing build resource: ${url.href}`);
       const source = path === "excel/src/register.js" ? "excel/src/register.ts" : path;
       if (!existsSync(resolve(root, source))) fail(`Missing source resource: ${source}`);
     }
