@@ -58,7 +58,7 @@ function functionsJson(check) {
       next = output.split("\n");
     const line = next.findIndex((text, i) => text !== old[i]);
     if (line >= 0 || old.length !== next.length) {
-      const index = line >= 0 ? line : next.length - 1;
+      const index = line >= 0 ? line : next.length;
       const preceding = next
         .slice(0, index + 1)
         .join("\n")
