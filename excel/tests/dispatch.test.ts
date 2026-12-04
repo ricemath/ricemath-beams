@@ -25,10 +25,24 @@ await test("influence functions equal f64 wrapper bits at endpoints and shear ju
   for (const span of [1, 7.3, 1e100]) {
     for (const section of [0, span / 3, span]) {
       for (const load_x of [0, section, span / 2, span]) {
-        assert.ok(Object.is(influence_reaction_a(span, load_x), beams.f64.influenceReactionA(span, load_x)));
-        assert.ok(Object.is(influence_reaction_b(span, load_x), beams.f64.influenceReactionB(span, load_x)));
-        assert.ok(Object.is(influence_shear(span, section, load_x), beams.f64.influenceShear(span, section, load_x)));
-        assert.ok(Object.is(influence_moment(span, section, load_x), beams.f64.influenceMoment(span, section, load_x)));
+        assert.ok(
+          Object.is(influence_reaction_a(span, load_x), beams.f64.influenceReactionA(span, load_x)),
+        );
+        assert.ok(
+          Object.is(influence_reaction_b(span, load_x), beams.f64.influenceReactionB(span, load_x)),
+        );
+        assert.ok(
+          Object.is(
+            influence_shear(span, section, load_x),
+            beams.f64.influenceShear(span, section, load_x),
+          ),
+        );
+        assert.ok(
+          Object.is(
+            influence_moment(span, section, load_x),
+            beams.f64.influenceMoment(span, section, load_x),
+          ),
+        );
       }
     }
   }
@@ -42,14 +56,43 @@ await test("invalid inputs map to NUM and preserve input names", (): void => {
 });
 
 await test("error factory maps BeamsError kinds and preserves other exceptions", (): void => {
-  const factory = (code: ExcelErrorCode, message: string): Error => new Error(`${code}: ${message}`);
+  const factory = (code: ExcelErrorCode, message: string): Error =>
+    new Error(`${code}: ${message}`);
   setErrorFactory(factory);
-  for (const status of [STATUS.INVALID_INPUT, STATUS.NO_VALUE, STATUS.LENGTH_MISMATCH, STATUS.BAD_CALL]) {
-    const failure = new BeamsError({ status, code: "test", input: "load_x", reason: "test reason" });
-    const expected = status === STATUS.INVALID_INPUT || status === STATUS.NO_VALUE ? /#NUM!.*load_x/ : /#VALUE!.*load_x/;
-    assert.throws((): never => call((): never => { throw failure; }), expected);
+  for (const status of [
+    STATUS.INVALID_INPUT,
+    STATUS.NO_VALUE,
+    STATUS.LENGTH_MISMATCH,
+    STATUS.BAD_CALL,
+  ]) {
+    const failure = new BeamsError({
+      status,
+      code: "test",
+      input: "load_x",
+      reason: "test reason",
+    });
+    const expected =
+      status === STATUS.INVALID_INPUT || status === STATUS.NO_VALUE
+        ? /#NUM!.*load_x/
+        : /#VALUE!.*load_x/;
+    assert.throws(
+      (): never =>
+        call((): never => {
+          throw failure;
+        }),
+      expected,
+    );
   }
   const failure = new TypeError("unrelated exception");
-  assert.throws((): never => call((): never => { throw failure; }), (error: unknown): boolean => error === failure);
-  assert.equal(call((): number => 42), 42);
+  assert.throws(
+    (): never =>
+      call((): never => {
+        throw failure;
+      }),
+    (error: unknown): boolean => error === failure,
+  );
+  assert.equal(
+    call((): number => 42),
+    42,
+  );
 });
