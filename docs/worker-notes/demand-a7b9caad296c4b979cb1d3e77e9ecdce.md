@@ -7,3 +7,5 @@ Confirmed the original conflict fails C compilation; combined both calls and the
 Resolved harness retains replay-shape checks, documentation checks, extra UDF checks and fixture replay. Full gate has passed fixture/spec/fmt/clippy and is running C lint.
 - 2026-12-04T14:41:15Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: README.md, docs/excel-xll.md, docs/matlab.md, docs/worker-notes/demand-a7b9caad296c4b979cb1d3e77e9ecdce.md, excel-xll/tests/docs.c, excel-xll/tests/harness.c, matlab/examples/example.m, matlab/pkg/DESCRIPTION, matlab/pkg/build_pkg.m, matlab/tests/test_docs.m, matlab/tests/test_pkg.m.
 Gate passed C and script lint checks; Rust test compilation is in progress. Focused harness compilation remains clean; no further source edits needed.
+Gate passed Rust tests in both feature modes, C smoke (401 checks), and wasm fixture replay (10863 matching rows); continuing remaining language and XLL checks.
+Gate stopped at Go staticcheck because its default cache is read-only. Rerun with XDG_CACHE_HOME inside target so checks can write cache without changing source.
