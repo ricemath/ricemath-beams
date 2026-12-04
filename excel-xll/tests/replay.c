@@ -24,12 +24,26 @@ static XLOPER12 *invoke_train(FARPROC address, enum Shape shape, const double *a
         if (shape == MOVING) { CALL((double, XLOPER12 *, XLOPER12 *), (a[0], &v[0], &v[1])); }
         CALL((double, double, XLOPER12 *, XLOPER12 *), (a[0], a[1], &v[0], &v[1]));
 }
+static XLOPER12 *invoke_continuous(FARPROC address, enum Shape shape, const double *a, size_t n) {
+    static XLOPER12 cells[64];
+    XLOPER12 spans = {0};
+    if (n == 0 || !(a[0] >= 0 && a[0] <= 16)) { return NULL; }
+    const size_t count = (size_t)a[0]; const size_t k = 1 + 4 * count;
+    static const size_t tails[] = {0, 4, 2};
+    const size_t tail = tails[shape - ENDS];
+    if (a[0] != (double)count || n != k + tail) { return NULL; }
+    spans = multi(cells, a + 1, 4 * count);
+    if (shape == ENDS) { CALL((XLOPER12 *), (&spans)); }
+    if (shape == CONT_EXT) { CALL((XLOPER12 *, double, double), (&spans, a[k], a[k + 1])); }
+    CALL((XLOPER12 *, double, double, double, double), (&spans, a[k], a[k + 1], a[k + 2], a[k + 3]));
+}
 static XLOPER12 *invoke(HMODULE dll, const char *name, enum Shape shape, const double *a, size_t n) {
     char proc[96]; (void)snprintf(proc, sizeof proc, "xll_%s", name);
     FARPROC address = symbol(dll, proc); if (address == NULL) { return NULL; }
     static XLOPER12 cells[3][256]; static XLOPER12 v[3];
-    if (n > 256 || (shape == TWO && n != 2) || (shape == THREE && n != 3) ||
-        (shape == FIVE && n != 5)) { return NULL; }
+    static const size_t scalar_counts[] = {2, 3, 5};
+    if (n > 256) { return NULL; }
+    if (shape <= FIVE && n != scalar_counts[shape]) { return NULL; }
     if (shape == TWO) { CALL((double, double), (a[0], a[1])); }
     if (shape == THREE) { CALL((double, double, double), (a[0], a[1], a[2])); }
     if (shape == FIVE) { CALL((double, double, double, double, double), (a[0], a[1], a[2], a[3], a[4])); }
@@ -39,14 +53,7 @@ static XLOPER12 *invoke(HMODULE dll, const char *name, enum Shape shape, const d
         v[0] = multi(cells[0], a, 5); v[1] = multi(cells[1], a + 8, n - 8);
         CALL((XLOPER12 *, double, double, XLOPER12 *), (&v[0], a[5], a[6], &v[1]));
     }
-    if (n == 0 || !(a[0] >= 0 && a[0] <= 16)) { return NULL; }
-    const size_t count = (size_t)a[0]; const size_t k = 1 + 4 * count;
-    const size_t tail = shape == ENDS ? 0u : (shape == CONT_EXT ? 2u : 4u);
-    if (a[0] != (double)count || n != k + tail) { return NULL; }
-    v[0] = multi(cells[0], a + 1, 4 * count);
-    if (shape == ENDS) { CALL((XLOPER12 *), (&v[0])); }
-    if (shape == CONT_EXT) { CALL((XLOPER12 *, double, double), (&v[0], a[k], a[k + 1])); }
-    CALL((XLOPER12 *, double, double, double, double), (&v[0], a[k], a[k + 1], a[k + 2], a[k + 3]));
+    return invoke_continuous(address, shape, a, n);
 }
 #undef CALL
 static unsigned hex_digit(unsigned char c) {
