@@ -1,5 +1,4 @@
 #include <stddef.h>
-#include <corecrt.h>
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
@@ -12,7 +11,7 @@
 #include <stringapiset.h>
 #include <errhandlingapi.h>
 #include <wchar.h>
-#include "docs.c"
+#include "docs.c" // NOLINT(bugprone-suspicious-include): The fixed gate builds one harness translation unit.
 
 /* Pin interface facts independently of the declarations used by the XLL. */
 _Static_assert(xlfRegister == 149 && xlFree == 0x4000 && xlGetName == 0x4009 && xlCoerce == 0x4002,

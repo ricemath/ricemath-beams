@@ -1,0 +1,158 @@
+# Excel XLL
+
+## Status
+
+The XLL supports **64-bit Excel for Windows desktop only**. It is not published.
+It is not signed and will never be code-signed (owner decision D55).
+The current checkout registers the four influence functions below.
+
+## Which route
+
+Use the Office.js add-in where it is available for Excel on the web, Mac and Windows.
+Use this XLL on Windows desktop when you want local computation without a web server;
+its native calls avoid the web bridge overhead and suit large sheets. No comparative
+performance benchmark is supplied.
+Both routes use the names `BEAMS.<ID>`: **load only one route at a time** to avoid
+conflicting function registrations.
+
+## Functions
+
+Use one consistent length unit, denoted L (for example metres). All arguments are
+Excel numbers passed as C `double` (f64). `span` must be finite and greater than zero;
+`section` and `load_x` must be finite and in `[0, span]`, measured from left support A.
+The force is a unit downward force at `load_x`. Reactions are positive upward;
+positive moment is sagging. At the force position, shear takes the right-side value.
+
+| Excel name | Arguments in order (units) | C function | Result (units) |
+|---|---|---|---|
+| `BEAMS.INFLUENCE_REACTION_A` | span (L), load_x (L) | `rm_beams_influence_reaction_a` | Left reaction per unit force (dimensionless) |
+| `BEAMS.INFLUENCE_REACTION_B` | span (L), load_x (L) | `rm_beams_influence_reaction_b` | Right reaction per unit force (dimensionless) |
+| `BEAMS.INFLUENCE_SHEAR` | span (L), section (L), load_x (L) | `rm_beams_influence_shear` | Shear per unit force (dimensionless) |
+| `BEAMS.INFLUENCE_MOMENT` | span (L), section (L), load_x (L) | `rm_beams_influence_moment` | Moment per unit force (L) |
+
+For a load F, multiply the result by F to obtain a reaction or shear in force units,
+or a moment in force times length. No enum argument is needed by these four UDFs.
+Other beam kinds and support enums in the [C API](c-api.md) are not XLL inputs.
+
+## Errors
+
+The C error kinds are 0 success, 1 invalid input, 2 length mismatch, 3 no value,
+4 null pointer, 5 panic and 6 unknown error. The XLL decodes the kind from the
+C status before converting it to a cell error:
+
+| Cell error | Excel enum number | Cause |
+|---|---|---|
+| `#NUM!` | `xlerrNum = 36` | Invalid numeric input (kind 1) or a nonfinite computed result (kind 3) |
+| `#VALUE!` | `xlerrValue = 15` | Other C errors, including length mismatch, null pointer, panic or unknown error |
+
+Excel performs argument conversion before calling a numeric UDF and can also return
+its own cell errors. These scalar UDFs do not expose the optional C error-detail struct.
+A zero span is an example of `#NUM!`.
+
+## Build
+
+Run from the repository root on a host with mingw-w64 (`x86_64-w64-mingw32-gcc`),
+the Rust target `x86_64-pc-windows-gnu`, and Wine. The complete project check is:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The XLL steps build the C static library offline with two cargo jobs, cross-build
+`target/xll/ricemath_beams.xll` and `target/xll/harness.exe`, lint both translation
+units, then run the harness. The final line must be `GATE GREEN`; check for
+`SKIPPED` lines too, since missing optional tools or targets skip their checks.
+There is no signing step and no certificate placeholder.
+
+The equivalent focused build commands, from the same folder, are:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-beams-capi
+mkdir -p target/xll
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+NATIVE=$(cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-beams-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+nice -n 10 "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c target/x86_64-pc-windows-gnu/release/libricemath_beams_capi.a $NATIVE -o target/xll/ricemath_beams.xll
+nice -n 10 "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c target/x86_64-pc-windows-gnu/release/libricemath_beams_capi.a $NATIVE -o target/xll/harness.exe
+```
+
+## Install and unblock (owner steps)
+
+1. Obtain the built `ricemath_beams.xll` and copy it to a trusted local folder.
+2. Before adding a downloaded file, right-click the copied XLL in Windows Explorer,
+   select **Properties**, tick **Unblock**, and select **Apply**, then **OK**.
+   Unblock appears only when Windows has marked the file as downloaded.
+3. In 64-bit Excel for Windows, open **File > Options > Add-ins**. In **Manage**,
+   select **Excel Add-ins**, select **Go**, then **Browse** to the copied XLL.
+   Enable its checkbox and select **OK**.
+4. Enter a formula from the example below. Unload the Office.js route first if it
+   registers the same names.
+
+The add-in is never signed (D55). Windows SmartScreen or Excel may warn about an
+unsigned add-in. Unblock does not sign the file or establish its trustworthiness;
+use only the owner's trusted build. Organisation policy can still block loading,
+and these steps do not override that policy.
+
+## The declarations
+
+`excel-xll/src/xll_abi.h` contains the project's own minimal Excel C API declaration
+text for the public interface. No Microsoft SDK file is in the tree or fetched by
+the build. The declarations are covered by this repository's `MIT OR Apache-2.0`
+licence; they are not redistributed SDK headers.
+
+Compile-time size checks pin Windows x64 pointers to 8 bytes, `XLOPER12` to 32 bytes,
+and its type field to byte offset 24. The harness additionally pins array row and
+column offsets to 8 and 12, callback numbers (`xlfRegister = 149`, `xlFree = 16384`,
+`xlGetName = 16393`, `xlCoerce = 16386`) and cell error numbers. `xltypeNum = 1`,
+`xltypeStr = 2`, `xltypeErr = 16` and `xlretSuccess = 0` identify the scalar values
+and callback success used here. These checks are specific to the Windows x64 ABI.
+
+## Lint and tests
+
+GCC uses C11 and the full warning/analyser flags in the build block above, including
+`-Werror` and `-fanalyzer`. The gate runs clang-tidy with `excel-xll/.clang-tidy`,
+a Windows GNU target, and the MinGW system headers. It runs cppcheck with
+`--platform=win64 --enable=warning,style,performance,portability --error-exitcode=1
+--inline-suppr --std=c11 --quiet -D_WIN64`, and both project include directories.
+A lint exception must use `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>`.
+
+The gate's harness command is:
+
+```sh
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_beams.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The prefix stays in `target/xll/wine`; the DLL overrides disable Mono and HTML
+components. The gate generates `target/xll/fixture_results.tsv` first. The current
+harness checks the four registered functions with its numeric and invalid-input
+cases against the C API with bit equality; it does not consume those extra fixture
+arguments or claim to replay every fixture row.
+It also checks registration, callbacks and ABI facts without requiring Excel.
+This does not replace an owner installation check in Excel.
+
+`excel-xll/tests/docs.c` is included in `harness.c`, so it is compiled, linked and
+linted by the existing gate commands. It requires a table row for every registered
+Excel name and compares the example below against calls to the exported XLL UDFs.
+The first differing line is printed with its expected and documented values.
+The check also mutates each example line and the closing fence in memory to verify
+that changes fail comparison. It reads `docs/excel-xll.md` relative to the repository
+root; a missing document fails the check.
+
+## Example
+
+In Excel, enter each formula below with a leading `=`. The inputs use metres;
+reaction and shear results are dimensionless, and the moment influence is in metres.
+The three successful results exercise reaction, shear and moment influence; the
+fourth call has an invalid zero span. All three belong to the influence module,
+which is the only module currently registered by this XLL.
+The harness prints numbers with `%.12g` (12 significant digits).
+
+<!-- expected output of the XLL harness example -->
+```text
+BEAMS.INFLUENCE_REACTION_A(9,3) = 0.666666666667
+BEAMS.INFLUENCE_SHEAR(9,4,3) = -0.333333333333
+BEAMS.INFLUENCE_MOMENT(9,4,3) = 1.66666666667
+BEAMS.INFLUENCE_REACTION_A(0,3) = #NUM!
+```
