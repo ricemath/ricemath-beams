@@ -62,12 +62,15 @@ end
 %! offset = strfind(document, marker);
 %! fences = strfind(document(offset:end), '```') + offset - 1;
 %! finish = fences(2);
+%! output = document(fences(1) + 8:finish - 1);
+%! missing_line = numel(strsplit(output, '\n', 'collapsedelimiters', false)) + 1;
 %! document = [document(1:finish - 1) sprintf('\n') document(finish:end)];
 %! caught = false;
 %! try
 %!   test_docs(document);
 %! catch err
 %!   caught = true;
-%!   assert(~isempty(strfind(err.message, 'example output line 8:')));
+%!   diagnostic = sprintf('example output line %d:', missing_line);
+%!   assert(~isempty(strfind(err.message, diagnostic)));
 %! end
 %! assert(caught, 'an extra expected output line was accepted');
