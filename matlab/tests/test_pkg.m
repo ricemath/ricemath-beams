@@ -30,6 +30,23 @@ function test_pkg(folder)
     assert(rejected, 'builder accepted a repository output directory');
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     assert(exist(archive, 'file'), 2);
+    [~, archive_name] = fileparts(archive);
+    package_name = archive_name(1:end - 4);
+    entries = dir(fullfile(folder, 'build'));
+    assert(sort({entries.name}), sort({'.', '..', [package_name '.tar.gz']}));
+    unpacked = fullfile(folder, 'unpacked');
+    untar(archive, unpacked);
+    staged = fullfile(unpacked, package_name);
+    assert(fileread(fullfile(staged, 'DESCRIPTION')), ...
+           fileread(fullfile(root, 'matlab/pkg/DESCRIPTION')));
+    for licence = {'LICENSE-MIT', 'LICENSE-APACHE'}
+        assert(fileread(fullfile(staged, licence{1})), fileread(fullfile(root, licence{1})));
+    end
+    index = fileread(fullfile(staged, 'INDEX'));
+    for file = dir(fullfile(staged, 'inst/+ricemath/+beams/*.m'))'
+        [~, name] = fileparts(file.name);
+        assert(~isempty(strfind(index, [' ricemath.beams.' name sprintf('\n')])));
+    end
     pkg('install', '-local', archive);
     pkg('load', 'ricemath-beams');
     installed = which('ricemath.beams.influence_reaction_a');
