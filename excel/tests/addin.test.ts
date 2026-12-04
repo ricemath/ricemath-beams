@@ -101,11 +101,7 @@ await test(
       CustomFunctions: {
         associate: associated.set.bind(associated),
         Error,
-        ErrorCode: {
-          invalidNumber: "NUM",
-          notAvailable: "NA",
-          invalidValue: "VALUE",
-        },
+        ErrorCode: { invalidNumber: "NUM", notAvailable: "NA", invalidValue: "VALUE" },
       },
     });
     const previous = globalThis.fetch;
