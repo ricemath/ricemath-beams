@@ -2,8 +2,7 @@
 use ricemath_beams::continuous::{continuous_extremes, continuous_span_ends};
 use ricemath_beams::{Error, Load, SpanEnds, SpanLoad};
 use ricemath_beams_capi::{
-    RmBeamsExtremes, RmBeamsSpanLoad, couple_positions, rm_beams_continuous_extremes,
-    span_ends_dyn,
+    RmBeamsExtremes, RmBeamsSpanLoad, couple_positions, rm_beams_continuous_extremes, span_ends_dyn,
 };
 
 fn span(length: f64) -> SpanLoad<f64> {
@@ -36,7 +35,7 @@ fn couple_positions_keeps_couples_in_load_order() {
         Load::Couple { a: 0.75, m: -2.0 },
     ];
     assert_eq!(couple_positions(&loads), vec![2.5, 0.75]);
-    assert!(couple_positions::<f64>(&[]).is_empty());
+    assert_eq!(couple_positions::<f64>(&[]).len(), 0);
 }
 
 #[test]
@@ -52,7 +51,10 @@ fn span_ends_limit_error_comes_before_length_check() {
     let spans = [span(4.0); 17];
     let mut out: [SpanEnds<f64>; 0] = [];
     let got = span_ends_dyn(&spans, &mut out);
-    assert!(matches!(got, Err(Error::InvalidInput { name: "spans", .. })));
+    assert!(matches!(
+        got,
+        Err(Error::InvalidInput { name: "spans", .. })
+    ));
 }
 
 #[test]
