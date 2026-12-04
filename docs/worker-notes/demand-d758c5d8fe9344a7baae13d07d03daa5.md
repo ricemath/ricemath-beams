@@ -4,3 +4,4 @@ I will inspect repository instructions and the existing implementation, then run
 Consolidated the test sandbox and repeated assertions; focused Node tests are running. The formatter is absent from PATH, so I will check the gate tooling before finalizing the line count.
 The five add-in files now total 398 lines after helper reuse, simpler generator loops and removal of build checks already performed by gate step (f). Focused tests and lint are being checked before the full gate.
 Focused metadata and manifest tests passed, and strict Excel lint passed. The full gate is running; further cleanup removes an unnecessary manifest attribute loop.
+The add-in files total 390 lines and pass formatting. The first gate exited 1; rerunning with visible output to diagnose it. A forced runtime test found no wasm artifact yet; the normal focused run skips that unavailable test.
