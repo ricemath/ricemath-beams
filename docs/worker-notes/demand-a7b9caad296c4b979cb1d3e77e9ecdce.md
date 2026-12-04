@@ -9,3 +9,4 @@ Resolved harness retains replay-shape checks, documentation checks, extra UDF ch
 Gate passed C and script lint checks; Rust test compilation is in progress. Focused harness compilation remains clean; no further source edits needed.
 Gate passed Rust tests in both feature modes, C smoke (401 checks), and wasm fixture replay (10863 matching rows); continuing remaining language and XLL checks.
 Gate stopped at Go staticcheck because its default cache is read-only. Rerun with XDG_CACHE_HOME inside target so checks can write cache without changing source.
+Restarted gate using a writable target cache; cached builds and Rust test reruns are passing. Waiting for the remaining checks.
