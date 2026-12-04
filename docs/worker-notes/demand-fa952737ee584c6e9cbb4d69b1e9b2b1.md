@@ -7,3 +7,4 @@ All 50 prerequisite regression tests pass, including the new Given/When/Then cas
 The full gate passed C lint and reached the workspace tests; no implementation or fixture changes were needed. The launcher has snapshotted the configuration and regression changes.
 Workspace and no_std tests, rustdoc, microcontroller build, and C smoke tests passed. The gate is progressing through WebAssembly and the remaining bindings.
 WebAssembly replay passed all 10863 fixture rows with equal bits; the full gate is running Go and subsequent binding checks.
+The gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
