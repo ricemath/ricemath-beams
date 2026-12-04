@@ -116,8 +116,7 @@ static void check_result(int32_t code, const XLOPER12 *got, double expected) {
 #define UDF(name, id, shape, help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
-#define XLL_REPLAY_IMPLEMENTATION
-#include "udf_list.h"
+#include "replay.c"
 /* Given malformed replay fields, reject them before dispatching a UDF. */
 static void test_replay_fields(void) {
     double values[256] = {0};
