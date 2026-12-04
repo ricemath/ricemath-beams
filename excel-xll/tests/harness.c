@@ -122,11 +122,11 @@ static void test_extra(HMODULE dll) {
     check_result(code, invoke(dll, "influence_deflection", FIVE, influence, 5), scalar);
     code = rm_beams_influence_slope(10, 4, 3, 200, 4, &scalar, NULL);
     check_result(code, invoke(dll, "influence_slope", FIVE, influence, 5), scalar);
-    double train[] = {10, 4, 2, 1, 8, 12, 2}; const double axles[] = {8, 12}; const double spacings[] = {2};
+    const double train[] = {10, 4, 2, 1, 8, 12, 2}; const double axles[] = {8, 12}; const double spacings[] = {2};
     rm_beams_moving_moment moving = {0}; double expected[64] = {0};
     code = rm_beams_moving_max_moment_at(10, 4, axles, 2, spacings, 1, &moving, NULL);
     memcpy(expected, &moving, sizeof moving); check(replay_equal(invoke(dll, "moving_max_moment_at", MOVING_AT, train, 7), code, expected, 3));
-    double train_all[] = {10, 2, 1, 8, 12, 2};
+    const double train_all[] = {10, 2, 1, 8, 12, 2};
     code = rm_beams_moving_max_moment(10, axles, 2, spacings, 1, &moving, NULL);
     memcpy(expected, &moving, sizeof moving); check(replay_equal(invoke(dll, "moving_max_moment", MOVING, train_all, 6), code, expected, 3));
     double search[] = {0, 10, 3, 2, 0, 200, 4, 0}; rm_beams_beam beam = {0, {10, 3, 2, 0}}; rm_beams_extremes_t extremes = {0};
@@ -138,7 +138,7 @@ static void test_extra(HMODULE dll) {
     memcpy(expected, ends, sizeof ends); check(replay_equal(invoke(dll, "continuous_span_ends", ENDS, continuous, 9), code, expected, 8));
     rm_beams_response response = {0}; code = rm_beams_continuous_at(spans, 2, 1, 2, 200, 4, &response, NULL);
     memcpy(expected, &response, sizeof response); check(replay_equal(invoke(dll, "continuous_at", CONT_AT, continuous, 13), code, expected, 4));
-    double continuous_ext[] = {2, 5, 2, 1, 2, 4, 1, 0, 0, 200, 4}; rm_beams_extremes_t ext[2] = {0};
+    const double continuous_ext[] = {2, 5, 2, 1, 2, 4, 1, 0, 0, 200, 4}; rm_beams_extremes_t ext[2] = {0};
     code = rm_beams_continuous_extremes(spans, 2, 200, 4, ext, NULL);
     memcpy(expected, ext, sizeof ext); check(replay_equal(invoke(dll, "continuous_extremes", CONT_EXT, continuous_ext, 11), code, expected, 8));
     influence[3] = 0; check(replay_equal(invoke(dll, "influence_deflection", FIVE, influence, 5), RM_BEAMS_INVALID_INPUT, expected, 0));
