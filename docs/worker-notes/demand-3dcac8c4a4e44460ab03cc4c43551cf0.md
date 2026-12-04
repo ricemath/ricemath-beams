@@ -2,3 +2,4 @@ Implement the MATLAB error forms and fixture replay within the authorized scope.
 Read the repository rules and existing binding before making changes.
 Write error tests first, then repair the helper/gateway only as needed.
 Run focused Octave checks and the project gate; record replay counts and timing.
+Added error-detail checks first; initial Octave run fails because the MEX has not been built. The inherited producer omits twelve supplemental fixture files and default detail columns; extend it without changing the wasm protocol.

@@ -43,3 +43,22 @@ end
 %! assert(err.field, 'span');
 %! [r, err] = ricemath.beams.influence_reaction_a(single(-1), 0);
 %! assert(err.kind_name, 'invalid_input');
+
+%!test
+%! % Given both precisions, when each core error occurs, then detail is complete.
+%! for convert = {@double, @single}
+%!   cast_value = convert{1};
+%!   calls = {@() ricemath.beams.influence_reaction_a(cast_value(-1), 0), ...
+%!            @() ricemath.beams.moving_max_moment(cast_value(8), [10 20], []), ...
+%!            @() ricemath.beams.reactions(cast_value([1 Inf 1 0 0]))};
+%!   codes = [257 1026 257];
+%!   fields = {'span', 'spacings', 'span'};
+%!   reasons = {'must be finite and greater than 0', '', 'must be finite and greater than 0'};
+%!   for k = 1:numel(calls)
+%!     [r, err] = calls{k}();
+%!     assert(isempty(r));
+%!     assert(err.status, codes(k));
+%!     assert(err.field, fields{k});
+%!     assert(err.reason, reasons{k});
+%!   end
+%! end
