@@ -12,3 +12,4 @@ The visible gate run has passed formatting, lint and workspace tests and reached
 Gate stopped at Go staticcheck because its default cache is read-only. Re-running with XDG_CACHE_HOME under /tmp, without changing repository configuration.
 The gate rerun uses the writable temporary cache and is in progress. No binding implementation was changed while awaiting the owner's protected-path decision.
 Waiting for the cache-adjusted gate to finish. Focused error tests and all MATLAB lint checks remain green; full fixture replay has not been implemented because the required public bindings are outside scope.
+Writable-cache gate passed Go lint, race tests and benchmarks and reached cross builds. Full MATLAB fixture replay is still deferred pending the recorded scope decision.
