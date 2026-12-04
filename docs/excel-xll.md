@@ -18,9 +18,11 @@ conflicting function registrations.
 ## Functions
 
 Use one consistent length unit, denoted L (for example metres). All arguments are
-numbers (or numeric ranges as described below), passed as C `double` (f64). `span` must be finite and greater than zero;
+numbers (or numeric ranges as described below), passed as C `double` (f64).
+`span` must be finite and greater than zero;
 `section` and `load_x` must be finite and in `[0, span]`, measured from left support A.
-For influence functions, the force is a unit downward force at `load_x`. Reactions are positive upward;
+For influence functions, the force is a unit downward force at `load_x`.
+Reactions are positive upward;
 positive moment is sagging. At the force position, shear takes the right-side value.
 
 | Excel name | Arguments in order (units) | C function | Result (units) |
