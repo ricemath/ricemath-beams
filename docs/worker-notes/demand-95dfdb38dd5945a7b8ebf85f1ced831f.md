@@ -4,3 +4,4 @@ Keep changes within named XLL files plus this required work record.
 Run focused XLL checks and the full project gate; record results.
 Inspection found only four existing UDFs; the eight requested UDFs and replay remain to be implemented.
 Wrote replay first; it dispatches through DLL symbols and compares scalar or multi-value bits.
+Implemented eight UDF shapes and direct C comparisons, including invalid index and stiffness checks; starting strict compilation.
