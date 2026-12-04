@@ -31,7 +31,6 @@ positive moment is sagging. At the force position, shear takes the right-side va
 | `BEAMS.INFLUENCE_REACTION_B` | span (L), load_x (L) | `rm_beams_influence_reaction_b` | Right reaction per unit force (dimensionless) |
 | `BEAMS.INFLUENCE_SHEAR` | span (L), section (L), load_x (L) | `rm_beams_influence_shear` | Shear per unit force (dimensionless) |
 | `BEAMS.INFLUENCE_MOMENT` | span (L), section (L), load_x (L) | `rm_beams_influence_moment` | Moment per unit force (L) |
-
 | `BEAMS.INFLUENCE_DEFLECTION` | span (L), section (L), load_x (L), e (F/L²), i (L⁴) | `rm_beams_influence_deflection` | Upward deflection per unit force (L/F) |
 | `BEAMS.INFLUENCE_SLOPE` | span (L), section (L), load_x (L), e (F/L²), i (L⁴) | `rm_beams_influence_slope` | Counterclockwise slope per unit force (rad/F) |
 | `BEAMS.MOVING_MAX_MOMENT_AT` | span (L), section (L), axles (F), spacings (L) | `rm_beams_moving_max_moment_at` | moment (F L), section (L), front (L) |
