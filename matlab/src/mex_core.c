@@ -42,7 +42,7 @@ static const mxArray *check_inputs(const rm_mex_entry *e, int nrhs, const mxArra
                 shape = a;
             } else if (!same_dims(shape, a)) {
                 mexErrMsgIdAndTxt(RM_ARG_ID, "inputs must have the same size or be scalars");
-                }
+            }
         }
     }
     return shape;
