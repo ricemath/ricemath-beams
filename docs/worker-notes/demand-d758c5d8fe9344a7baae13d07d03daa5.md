@@ -6,3 +6,4 @@ The five add-in files now total 398 lines after helper reuse, simpler generator 
 Focused metadata and manifest tests passed, and strict Excel lint passed. The full gate is running; further cleanup removes an unnecessary manifest attribute loop.
 The add-in files total 390 lines and pass formatting. The first gate exited 1; rerunning with visible output to diagnose it. A forced runtime test found no wasm artifact yet; the normal focused run skips that unavailable test.
 Focused Node tests, strict TypeScript, ESLint, Prettier, metadata and manifest checks pass. The add-in builds with the specified missing-wasm skip, and all other output files were verified. The full gate has reached Rust tests.
+The gate stopped at Go staticcheck because its default cache is read-only. Rerunning with XDG_CACHE_HOME in /tmp; no project source change is needed for this environment issue.
