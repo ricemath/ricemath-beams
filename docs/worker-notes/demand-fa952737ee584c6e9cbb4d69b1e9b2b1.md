@@ -14,3 +14,4 @@ Go staticcheck/golangci-lint passed with zero issues, and race tests plus benchm
 Go cross builds, 741 Python tests, 162 Perl tests, MATLAB lint and generated-file checks passed. The gate is running Octave, Excel, and XLL checks.
 All binding checks and Windows XLL build/lint passed. Wine alone failed creating its server directory under read-only /run/user/1000; rerunning with XDG_RUNTIME_DIR unset so Wine uses its default temporary directory.
 Final gate rerun is using writable lint caches and the default Wine temporary runtime location; all 50 prerequisite tests passed again.
+The final rerun passed Go lint/race/cross builds and all Python tests; waiting for the remaining binding checks and Wine harness.
