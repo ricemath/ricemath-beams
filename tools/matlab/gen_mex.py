@@ -75,14 +75,17 @@ def wrapper(name: str, inputs: list[str], fields: list[str]) -> str:
     help_inputs = "\n".join(
         f"%   {arg}: real array, units {UNITS.get(arg, 'dimensionless')}" for arg in inputs
     )
-    return (
-        f"function r = {name}({args})\n% {name.upper()}  C library {name.replace('_', ' ')}.\n"
-        f"%   r = ricemath.beams.{name}({args})\n{help_inputs}\n"
-        "%   Scalars broadcast; array shape is kept. Any single input selects _f32.\n"
-        f"%   Output: {', '.join(fields) or 'value'}; numeric output keeps the precision.\n"
-        "%   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.\n"
-        f"%\n%   {COPYRIGHT}\n    r = ricemath_beams_call('{name}'{call});\nend\n"
-    )
+    return f"""function r = {name}({args})
+% {name.upper()}  C library {name.replace("_", " ")}.
+%   r = ricemath.beams.{name}({args})
+{help_inputs}
+%   Scalars broadcast; shape and precision are kept. Any single input selects _f32.
+%   Output: {", ".join(fields) or "value"} (C field names for structs).
+%   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.
+%   {COPYRIGHT}
+    r = ricemath_beams_call('{name}'{call});
+end
+"""
 
 
 def generate(text: str) -> tuple[dict[Path, str], list[str], list[str]]:

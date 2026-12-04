@@ -18,27 +18,23 @@ typedef struct rm_mex_entry {
 } rm_mex_entry;
 #include "ricemath_beams_mex_table.h"
 #define RM_TABLE_SIZE (sizeof rm_mex_table / sizeof rm_mex_table[0])
-
 static int same_dims(const mxArray *a, const mxArray *b)
 {
     const mwSize nd = mxGetNumberOfDimensions(a);
     return nd == mxGetNumberOfDimensions(b) &&
         memcmp(mxGetDimensions(a), mxGetDimensions(b), (size_t)nd * sizeof(mwSize)) == 0;
 }
-
 static const mxArray *check_inputs(const rm_mex_entry *e, int nrhs, const mxArray *prhs[],
                                   int *single)
 {
     if ((size_t)(nrhs - 1) != e->nin) {
         mexErrMsgIdAndTxt(RM_ARG_ID, "%s expects %d inputs", e->name, (int)e->nin);
-        return NULL;
     }
     const mxArray *shape = prhs[1];
     for (size_t j = 0; j < e->nin; j++) {
         const mxArray *a = prhs[j + 1];
         if (mxIsSparse(a) || mxIsComplex(a) || !(mxIsDouble(a) || mxIsSingle(a))) {
             mexErrMsgIdAndTxt(RM_ARG_ID, "inputs must be full real double or single arrays");
-            return NULL;
         }
         *single = *single || mxIsSingle(a);
         if (mxGetNumberOfElements(a) != 1) {
@@ -46,13 +42,11 @@ static const mxArray *check_inputs(const rm_mex_entry *e, int nrhs, const mxArra
                 shape = a;
             } else if (!same_dims(shape, a)) {
                 mexErrMsgIdAndTxt(RM_ARG_ID, "inputs must have the same size or be scalars");
-                return NULL;
-            }
+                }
         }
     }
     return shape;
 }
-
 static void run(const rm_mex_entry *e, const mxArray *prhs[], mxArray *plhs[],
                 const mxArray *shape, int single)
 {
@@ -76,7 +70,6 @@ static void run(const rm_mex_entry *e, const mxArray *prhs[], mxArray *plhs[],
             char id[64];
             (void)snprintf(id, sizeof id, "ricemath:beams:%.40s", rm_beams_error_kind_name(rc));
             mexErrMsgIdAndTxt(id, "%s: %s", d.field, d.reason);
-            return;
         }
         for (size_t f = 0; f < nout; f++) {
             if (single) {
@@ -89,17 +82,13 @@ static void run(const rm_mex_entry *e, const mxArray *prhs[], mxArray *plhs[],
     if (e->nfields == 0) {
         plhs[0] = out[0];
     } else {
-        const char *names[RM_MAX_FIELDS];
+        plhs[0] = mxCreateStructMatrix(1, 1, 0, NULL);
         for (size_t f = 0; f < e->nfields; f++) {
-            names[f] = e->fields[f];
-        }
-        plhs[0] = mxCreateStructMatrix(1, 1, (int)e->nfields, names);
-        for (size_t f = 0; f < e->nfields; f++) {
+            (void)mxAddField(plhs[0], e->fields[f]);
             mxSetFieldByNumber(plhs[0], 0, (int)f, out[f]);
         }
     }
 }
-
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[128];
