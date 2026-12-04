@@ -1,4 +1,4 @@
-function r = influence_moment(span, section, load_x)
+function [r, err] = influence_moment(span, section, load_x)
 % INFLUENCE_MOMENT  C library influence moment.
 %   r = ricemath.beams.influence_moment(span, section, load_x)
 %   span: real array, units length
@@ -8,5 +8,9 @@ function r = influence_moment(span, section, load_x)
 %   Output: value (C field names for structs).
 %   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.
 %   Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_beams_call('influence_moment', span, section, load_x);
+    if nargout > 1
+        [r, err] = ricemath_beams_call('influence_moment', span, section, load_x);
+    else
+        r = ricemath_beams_call('influence_moment', span, section, load_x);
+    end
 end

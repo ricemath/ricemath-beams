@@ -1,4 +1,4 @@
-function r = continuous_at(spans, span, x, e, i)
+function [r, err] = continuous_at(spans, span, x, e, i)
 % CONTINUOUS_AT  C library continuous at.
 %   r = ricemath.beams.continuous_at(spans, span, x, e, i)
 %   spans: real array, units length
@@ -14,5 +14,9 @@ function r = continuous_at(spans, span, x, e, i)
 %   Output: shear, moment, slope, deflection (C field names for structs).
 %   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.
 %   Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_beams_call('continuous_at', spans, span, x, e, i);
+    if nargout > 1
+        [r, err] = ricemath_beams_call('continuous_at', spans, span, x, e, i);
+    else
+        r = ricemath_beams_call('continuous_at', spans, span, x, e, i);
+    end
 end

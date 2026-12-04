@@ -1,4 +1,4 @@
-function r = influence_deflection(span, section, load_x, e, i)
+function [r, err] = influence_deflection(span, section, load_x, e, i)
 % INFLUENCE_DEFLECTION  C library influence deflection.
 %   r = ricemath.beams.influence_deflection(span, section, load_x, e, i)
 %   span: real array, units length
@@ -10,5 +10,9 @@ function r = influence_deflection(span, section, load_x, e, i)
 %   Output: value (C field names for structs).
 %   Errors: ricemath:beams:<kind name> with C detail; argument for bad inputs.
 %   Copyright (c) 2026 Kevin J. Rice
-    r = ricemath_beams_call('influence_deflection', span, section, load_x, e, i);
+    if nargout > 1
+        [r, err] = ricemath_beams_call('influence_deflection', span, section, load_x, e, i);
+    else
+        r = ricemath_beams_call('influence_deflection', span, section, load_x, e, i);
+    end
 end
