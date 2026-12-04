@@ -12,3 +12,4 @@ Gate stopped at Go staticcheck because its default cache is read-only. Rerun wit
 Restarted gate using a writable target cache; cached builds and Rust test reruns are passing. Waiting for the remaining checks.
 Writable cache fixed Go static analysis (0 issues); gate continues through Go tests and remaining bindings before XLL.
 Go tests and race checks passed; gate is still cross-building Go targets. Resolution remains unchanged and ready for XLL runtime validation.
+Gate reached XLL: strict cross-build passed, but clang-tidy rejected the incoming docs.c include. Added the same documented one-translation-unit exception already used for replay.c; rerun gate next.
