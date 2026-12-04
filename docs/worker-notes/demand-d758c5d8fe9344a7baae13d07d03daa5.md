@@ -4,3 +4,4 @@ I will run the configured gate and record any environment limits without changin
 Confirmed the merged scaffold fails on multiline signatures; added a regression test, repaired alias/signature parsing, and registered the eight missing functions.
 Metadata now has all 12 ids and scalar/matrix shapes; adding runtime matrix/error coverage and a build-layout test while the full gate runs.
 Focused Node tests and strict ESLint passed; the full gate has passed fixture checks, Rust/C lint and reached workspace tests. Checking that metadata --check never writes.
+All focused non-wasm tests pass in under four seconds. This host has only the native Rust target, so wasm execution tests will use the gate’s documented skip; build and metadata checks remain executable.
