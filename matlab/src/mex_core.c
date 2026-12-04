@@ -128,11 +128,20 @@ static void store(mxArray *out, size_t k, double value, int single)
         mxGetPr(out)[k] = value;
     }
 }
+static void allocate_outputs(const rm_mex_entry *e, const mxArray *shape,
+                             size_t count, int single, mxArray *out[])
+{
+    const size_t nout = e->nfields > 0 ? e->nfields : 1;
+    const mxClassID cls = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
+    for (size_t f = 0; f < nout; f++) {
+        out[f] = e->mode ? mxCreateNumericMatrix((mwSize)count, 1, cls, mxREAL) :
+            mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape), cls, mxREAL);
+    }
+}
 static void run(const rm_mex_entry *e, const mxArray *prhs[], mxArray *plhs[],
                 const mxArray *shape, int single)
 {
     const size_t nout = e->nfields > 0 ? e->nfields : 1;
-    const mxClassID cls = single ? mxSINGLE_CLASS : mxDOUBLE_CLASS;
     const rm_call_fn call = single ? e->call32 : e->call64;
     mxArray *out[RM_MAX_FIELDS];
     double o[16 * RM_MAX_FIELDS];
@@ -143,10 +152,7 @@ static void run(const rm_mex_entry *e, const mxArray *prhs[], mxArray *plhs[],
         count = e->mode == 2 ? mxGetM(prhs[1]) : 1;
         rc = call(prhs + 1, 0, o, &d);
     }
-    for (size_t f = 0; f < nout; f++) {
-        out[f] = e->mode ? mxCreateNumericMatrix((mwSize)count, 1, cls, mxREAL) :
-            mxCreateNumericArray(mxGetNumberOfDimensions(shape), mxGetDimensions(shape), cls, mxREAL);
-    }
+    allocate_outputs(e, shape, count, single, out);
     for (size_t k = 0; k < count && rc == 0; k++) {
         if (!e->mode) {
             rc = call(prhs + 1, k, o, &d);
