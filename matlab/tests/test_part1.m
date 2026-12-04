@@ -1,9 +1,9 @@
 function test_part1()
-% TEST_PART1  Octave tests of the MEX gateway and the generated wrappers (part 1).
-%   Run by run_tests. Expected bits: exact binary fractions of the closed form of each
-%   influence ordinate (3/4, 1/4 and 1), the same bits as the C library gives.
-%
-%   Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1  Octave tests of the MEX gateway and the generated wrappers (part 1).
+    %   Run by run_tests. Expected bits: exact binary fractions of the closed form of each
+    %   influence ordinate (3/4, 1/4 and 1), the same bits as the C library gives.
+    %
+    %   Copyright (c) 2026 Kevin J. Rice
     test('test_part1');
 end
 

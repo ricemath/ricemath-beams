@@ -273,7 +273,7 @@ if [ -n "$bad_exceptions" ]; then
 fi
 for tool in mh_style mh_lint mh_metric; do
   if have "$tool"; then
-    if [ "$tool" = mh_lint ]; then "$tool" matlab; else "$tool" --ci matlab; fi
+    if [ "$tool" = mh_metric ]; then "$tool" --ci matlab; else "$tool" matlab; fi
   fi
 done
 
