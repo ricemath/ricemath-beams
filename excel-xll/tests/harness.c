@@ -3,6 +3,9 @@
 #include <math.h>
 #include <stdio.h>
 #include <string.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h>
 
 #define TYPE_TWO "QBB$"
 #define TYPE_THREE "QBBB$"
@@ -47,48 +50,58 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out)
 static FARPROC symbol(HMODULE dll, const char *name) {
     FARPROC address = GetProcAddress(dll, name); check(address != NULL); return address;
 }
-#define TEST_TWO(name) do { \
+static void check_result(int32_t code, const XLOPER12 *got, double expected) {
+    uint64_t actual_bits = 0, expected_bits = 0;
+    memcpy(&actual_bits, &got->val.num, sizeof actual_bits);
+    memcpy((void *)&expected_bits, (const void *)&expected, sizeof expected_bits);
+    if (rm_beams_error_kind(code) == RM_BEAMS_OK) { check(got->xltype == xltypeNum && actual_bits == expected_bits); }
+    else { check(got->xltype == xltypeErr && got->val.err == xlerrNum); }
+}
+#define TEST_TWO(name) static void test_##name(HMODULE dll) { \
     XLOPER12 *(*fn)(double, double); FARPROC udf_address = symbol(dll, "xll_" #name); \
-    memcpy(&fn, &udf_address, sizeof fn); \
+    memcpy((void *)&fn, (const void *)&udf_address, sizeof fn); \
     if (fn != NULL) { \
         const double inputs[][2] = {{10, 3}, {10, 0}, {10, 10}, {0, 1}, {10, -1}, {10, 11}, {NAN, 1}, {10, INFINITY}}; \
         for (size_t j = 0; j < sizeof inputs / sizeof inputs[0]; ++j) { \
             double expected = 0; int32_t code = rm_beams_##name(inputs[j][0], inputs[j][1], &expected, NULL); \
-            XLOPER12 *got = fn(inputs[j][0], inputs[j][1]); \
-            check(code == 0 ? got->xltype == xltypeNum && memcmp(&got->val.num, &expected, sizeof expected) == 0 : got->xltype == xltypeErr && got->val.err == xlerrNum); \
+            const XLOPER12 *got = fn(inputs[j][0], inputs[j][1]); \
+            check_result(code, got, expected); \
         } \
     } \
-} while (0)
-#define TEST_THREE(name) do { \
+}
+#define TEST_THREE(name) static void test_##name(HMODULE dll) { \
     XLOPER12 *(*fn)(double, double, double); FARPROC udf_address = symbol(dll, "xll_" #name); \
-    memcpy(&fn, &udf_address, sizeof fn); \
+    memcpy((void *)&fn, (const void *)&udf_address, sizeof fn); \
     if (fn != NULL) { \
         const double inputs[][3] = {{10, 4, 3}, {10, 4, 4}, {10, 0, 0}, {10, 10, 10}, {0, 1, 1}, {10, -1, 3}, {10, 4, 11}, {10, NAN, 1}}; \
         for (size_t j = 0; j < sizeof inputs / sizeof inputs[0]; ++j) { \
             double expected = 0; int32_t code = rm_beams_##name(inputs[j][0], inputs[j][1], inputs[j][2], &expected, NULL); \
-            XLOPER12 *got = fn(inputs[j][0], inputs[j][1], inputs[j][2]); \
-            check(code == 0 ? got->xltype == xltypeNum && memcmp(&got->val.num, &expected, sizeof expected) == 0 : got->xltype == xltypeErr && got->val.err == xlerrNum); \
+            const XLOPER12 *got = fn(inputs[j][0], inputs[j][1], inputs[j][2]); \
+            check_result(code, got, expected); \
         } \
     } \
-} while (0)
+}
+#define UDF(name, id, shape, help) TEST_##shape(name)
+#include "udf_list.h"
+#undef UDF
 int main(int argc, char **argv) {
     if (argc < 2) { return 2; }
     wchar_t path[1024];
     if (MultiByteToWideChar(CP_UTF8, MB_ERR_INVALID_CHARS, argv[1], -1, path, 1024) == 0) { return 2; }
     HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { (void)fprintf(stderr, "XLL load failed: %lu\n", GetLastError()); return 1; }
-    int (*open_fn)(void); FARPROC address = symbol(dll, "xlAutoOpen"); memcpy(&open_fn, &address, sizeof open_fn);
+    int (*open_fn)(void); FARPROC address = symbol(dll, "xlAutoOpen"); memcpy((void *)&open_fn, (const void *)&address, sizeof open_fn);
     if (open_fn == NULL) { return 1; }
     check(open_fn() == 1);
     for (size_t i = 0; i < sizeof seen / sizeof seen[0]; ++i) { check(seen[i] == 1); }
     check(freed == 1);
-#define UDF(name, id, shape, help) TEST_##shape(name);
+#define UDF(name, id, shape, help) test_##name(dll);
 #include "udf_list.h"
 #undef UDF
     reject_registration = 1; check(open_fn() == 0);
-    int (*close_fn)(void); address = symbol(dll, "xlAutoClose"); memcpy(&close_fn, &address, sizeof close_fn);
+    int (*close_fn)(void); address = symbol(dll, "xlAutoClose"); memcpy((void *)&close_fn, (const void *)&address, sizeof close_fn);
     if (close_fn != NULL) { check(close_fn() == 1); }
-    XLOPER12 *(*info_fn)(XLOPER12 *); address = symbol(dll, "xlAddInManagerInfo12"); memcpy(&info_fn, &address, sizeof info_fn);
+    XLOPER12 *(*info_fn)(const XLOPER12 *); address = symbol(dll, "xlAddInManagerInfo12"); memcpy((void *)&info_fn, (const void *)&address, sizeof info_fn);
     if (info_fn != NULL) {
         XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
         check(equal(info_fn(&action), "ricemath beams")); action.val.num = 2;
