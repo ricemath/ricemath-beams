@@ -11,8 +11,18 @@ static XLOPER12 multi(XLOPER12 *cells, const double *values, size_t n) {
     for (size_t j = 0; j < n; ++j) { cells[j].xltype = xltypeNum; cells[j].val.num = values[j]; }
     XLOPER12 value = {.val.array = {cells, 1, (int32_t)n}, .xltype = xltypeMulti}; return value;
 }
-#define CALL(signature, arguments) { XLOPER12 *(*fn) signature; \
+#define CALL(signature, arguments) { XLOPER12 *(*fn) signature; /* NOLINT(bugprone-macro-parentheses): signature is a declaration parameter list. */ \
     memcpy((void *)&fn, (const void *)&address, sizeof fn); return fn arguments; }
+static XLOPER12 *invoke_train(FARPROC address, enum Shape shape, const double *a, size_t n) {
+    static XLOPER12 cells[2][256]; static XLOPER12 v[2];
+        const size_t k = shape == MOVING ? 1u : 2u;
+        if (n < k + 2 || !(a[k] >= 0 && a[k] <= 256 && a[k + 1] >= 0 && a[k + 1] <= 256)) { return NULL; }
+        const size_t na = (size_t)a[k]; const size_t ns = (size_t)a[k + 1];
+        if (na > 256 || ns > 256 || n != k + 2 + na + ns) { return NULL; }
+        v[0] = multi(cells[0], a + k + 2, na); v[1] = multi(cells[1], a + k + 2 + na, ns);
+        if (shape == MOVING) { CALL((double, XLOPER12 *, XLOPER12 *), (a[0], &v[0], &v[1])); }
+        CALL((double, double, XLOPER12 *, XLOPER12 *), (a[0], a[1], &v[0], &v[1]));
+}
 static XLOPER12 *invoke(HMODULE dll, const char *name, enum Shape shape, const double *a, size_t n) {
     char proc[96]; (void)snprintf(proc, sizeof proc, "xll_%s", name);
     FARPROC address = symbol(dll, proc); if (address == NULL) { return NULL; }
@@ -21,15 +31,7 @@ static XLOPER12 *invoke(HMODULE dll, const char *name, enum Shape shape, const d
     if (shape == TWO) { CALL((double, double), (a[0], a[1])); }
     if (shape == THREE) { CALL((double, double, double), (a[0], a[1], a[2])); }
     if (shape == FIVE) { CALL((double, double, double, double, double), (a[0], a[1], a[2], a[3], a[4])); }
-    if (shape == MOVING || shape == MOVING_AT) {
-        const size_t k = shape == MOVING ? 1u : 2u;
-        if (n < k + 2 || !(a[k] >= 0 && a[k] <= 256 && a[k + 1] >= 0 && a[k + 1] <= 256)) { return NULL; }
-        const size_t na = (size_t)a[k]; const size_t ns = (size_t)a[k + 1];
-        if (na > 256 || ns > 256 || n != k + 2 + na + ns) { return NULL; }
-        v[0] = multi(cells[0], a + k + 2, na); v[1] = multi(cells[1], a + k + 2 + na, ns);
-        if (shape == MOVING) { CALL((double, XLOPER12 *, XLOPER12 *), (a[0], &v[0], &v[1])); }
-        CALL((double, double, XLOPER12 *, XLOPER12 *), (a[0], a[1], &v[0], &v[1]));
-    }
+    if (shape == MOVING || shape == MOVING_AT) { return invoke_train(address, shape, a, n); }
     if (shape == SEARCH) {
         v[0] = multi(cells[0], a, 5); v[1] = multi(cells[1], a + 8, n - 8);
         CALL((XLOPER12 *, double, double, XLOPER12 *), (&v[0], a[5], a[6], &v[1]));
