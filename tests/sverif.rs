@@ -168,7 +168,10 @@ fn invalid_span_is_an_error() {
 struct Rng(u64);
 impl Rng {
     fn next(&mut self) -> f64 {
-        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        self.0 = self
+            .0
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         ((self.0 >> 11) as f64) / ((1u64 << 53) as f64)
     }
     fn range(&mut self, lo: f64, hi: f64) -> f64 {
@@ -212,7 +215,10 @@ fn d1_types_construct_in_both_floats() {
         assert!(overhang::OverhangBothPoint::new(f(1.0), f(4.0), f(1.0), f(1.0), f(2.0)).is_ok());
         assert!(fixed::FixedPartialUniform::new(f(4.0), f(1.0), f(3.0), f(2.0)).is_ok());
         assert!(propped::ProppedPartialUniform::new(f(4.0), f(1.0), f(3.0), f(2.0)).is_ok());
-        let loads = [Load::Point { a: f(1.0), p: f(2.0) }];
+        let loads = [Load::Point {
+            a: f(1.0),
+            p: f(2.0),
+        }];
         for s in [
             Supports::SimpleSimple,
             Supports::FixedFree,
@@ -232,7 +238,12 @@ fn d1_types_construct_in_both_floats() {
         let _: (T, T, T) = (m.value, m.section, m.front);
         assert!(moving_max_moment_at(f(6.0), f(2.0), &[f(1.0)], &[]).is_ok());
         for _ in 0..1 {
-            let s = SpanLoad { length: f(3.0), w: f(1.0), p: f(0.0), a: f(0.0) };
+            let s = SpanLoad {
+                length: f(3.0),
+                w: f(1.0),
+                p: f(0.0),
+                a: f(0.0),
+            };
             assert!(continuous_span_ends::<T, 1>(&[s]).is_ok());
             assert!(continuous_span_ends::<T, 2>(&[s, s]).is_ok());
             assert!(continuous_span_ends::<T, 5>(&[s, s, s, s, s]).is_ok());
@@ -254,8 +265,18 @@ fn d1_error_variants_and_display() {
     let c = SimpleUniform::new(1.0e300_f64, 1.0e300)
         .and_then(|b| b.reactions().map(|_| ()))
         .unwrap_err();
-    assert!(matches!(a, Error::InvalidInput { name: "span", .. }) || matches!(a, Error::InvalidInput { name: "length", .. }));
-    assert!(matches!(b, Error::LengthMismatch { name: "spacings", expected: 1, found: 0 }));
+    assert!(
+        matches!(a, Error::InvalidInput { name: "span", .. })
+            || matches!(a, Error::InvalidInput { name: "length", .. })
+    );
+    assert!(matches!(
+        b,
+        Error::LengthMismatch {
+            name: "spacings",
+            expected: 1,
+            found: 0
+        }
+    ));
     assert!(matches!(c, Error::NoValue { .. }));
     for e in [a, b, c] {
         assert!(!format!("{e}").is_empty());
@@ -292,7 +313,10 @@ fn d1_d7_text_scans() {
     assert!(!src.is_empty());
     for (p, t) in &src {
         for l in t.lines().filter(|l| !l.trim_start().starts_with("//")) {
-            assert!(!l.contains("todo!") && !l.contains("unimplemented!"), "{p:?}: {l}");
+            assert!(
+                !l.contains("todo!") && !l.contains("unimplemented!"),
+                "{p:?}: {l}"
+            );
         }
     }
     // D1.19: no unsafe in src (forbid line excepted).
@@ -300,7 +324,10 @@ fn d1_d7_text_scans() {
     walk(&root.join("src"), &[".rs"], &mut core);
     for (p, t) in &core {
         for l in t.lines().filter(|l| !l.trim_start().starts_with("//")) {
-            assert!(!l.contains("unsafe") || l.contains("forbid(unsafe_code)"), "{p:?}: {l}");
+            assert!(
+                !l.contains("unsafe") || l.contains("forbid(unsafe_code)"),
+                "{p:?}: {l}"
+            );
         }
     }
     let cargo = std::fs::read_to_string(root.join("Cargo.toml")).unwrap();
@@ -310,7 +337,10 @@ fn d1_d7_text_scans() {
     walk(&root.join("spec"), &[".yaml"], &mut specs);
     assert_eq!(specs.len(), 35, "spec count");
     for (p, t) in &specs {
-        assert!(t.lines().any(|l| l.trim() == "status: implemented"), "{p:?}");
+        assert!(
+            t.lines().any(|l| l.trim() == "status: implemented"),
+            "{p:?}"
+        );
     }
     // D7.5: every ignore has a reason; every should_panic has an expected text.
     let mut tests = Vec::new();
@@ -320,7 +350,10 @@ fn d1_d7_text_scans() {
         for l in t.lines() {
             let l = l.trim();
             assert!(l != "#[ignore]", "{p:?}: ignore without reason");
-            assert!(l != "#[should_panic]", "{p:?}: should_panic without expected");
+            assert!(
+                l != "#[should_panic]",
+                "{p:?}: should_panic without expected"
+            );
         }
     }
     // D6.10: no absolute machine path in the md and rs files (docs/sverif/dod.md names the
@@ -330,7 +363,10 @@ fn d1_d7_text_scans() {
         walk(&root.join(d), &[".md", ".rs"], &mut docs);
     }
     for (p, t) in &docs {
-        if p.ends_with("dod.md") || p.ends_with("sverif.rs") || p.to_string_lossy().contains("worker-notes") {
+        if p.ends_with("dod.md")
+            || p.ends_with("sverif.rs")
+            || p.to_string_lossy().contains("worker-notes")
+        {
             continue;
         }
         assert!(!t.contains("/home/") && !t.contains("/Users/"), "{p:?}");
@@ -359,8 +395,14 @@ fn d3_input_checks() {
     assert!(SimplePoint::new(l, f64::from_bits(l.to_bits() + 1), 1.0).is_err());
     assert!(SimplePoint::new(l, -f64::from_bits(1), 1.0).is_err());
     // D3.4: partial load a2 <= a1.
-    assert!(is_invalid(SimplePartialUniform::new(l, 2.0, 2.0, 1.0), "a2"));
-    assert!(is_invalid(SimplePartialUniform::new(l, 2.0, 1.0, 1.0), "a2"));
+    assert!(is_invalid(
+        SimplePartialUniform::new(l, 2.0, 2.0, 1.0),
+        "a2"
+    ));
+    assert!(is_invalid(
+        SimplePartialUniform::new(l, 2.0, 1.0, 1.0),
+        "a2"
+    ));
     assert!(SimplePartialUniform::new(l, 2.0, f64::from_bits(2.0f64.to_bits() + 1), 1.0).is_ok());
     // D3.6: bad x, e, i in `at`; D3.5: x is checked first, then e, then i.
     let b = SimpleUniform::new(l, 1.0).unwrap();
@@ -375,11 +417,25 @@ fn d3_input_checks() {
         assert!(is_invalid(b.extremes(v, v), "e"));
     }
     // D3.14: continuous_at span check order.
-    let s = SpanLoad { length: 3.0, w: 1.0, p: 0.0, a: 0.0 };
-    assert!(is_invalid(continuous_at::<f64, 2>(&[s, s], 2, 1.0, 1.0, 1.0), "span"));
-    assert!(is_invalid(continuous_at::<f64, 2>(&[s, s], 2, -1.0, 1.0, 1.0), "span"));
+    let s = SpanLoad {
+        length: 3.0,
+        w: 1.0,
+        p: 0.0,
+        a: 0.0,
+    };
+    assert!(is_invalid(
+        continuous_at::<f64, 2>(&[s, s], 2, 1.0, 1.0, 1.0),
+        "span"
+    ));
+    assert!(is_invalid(
+        continuous_at::<f64, 2>(&[s, s], 2, -1.0, 1.0, 1.0),
+        "span"
+    ));
     let bad = SpanLoad { length: -3.0, ..s };
-    assert!(is_invalid(continuous_at::<f64, 2>(&[s, bad], 5, 1.0, 1.0, 1.0), "spans"));
+    assert!(is_invalid(
+        continuous_at::<f64, 2>(&[s, bad], 5, 1.0, 1.0, 1.0),
+        "spans"
+    ));
 }
 
 /// D3.10 to D3.13, D3.19, D3.21: train rules.
@@ -389,7 +445,11 @@ fn d3_train_rules() {
         let axles = vec![1.0_f64; n];
         let spacings = vec![1.0_f64; sp];
         match moving_max_moment(10.0, &axles, &spacings) {
-            Err(Error::LengthMismatch { name, expected, found }) => {
+            Err(Error::LengthMismatch {
+                name,
+                expected,
+                found,
+            }) => {
                 assert_eq!((name, expected, found), ("spacings", n - 1, sp));
             }
             other => assert!(n - 1 == sp, "{other:?}"),
@@ -397,10 +457,22 @@ fn d3_train_rules() {
     }
     assert!(is_invalid(moving_max_moment(10.0, &[], &[]), "axles"));
     assert!(is_invalid(moving_max_moment(10.0, &[-1.0], &[]), "axles"));
-    assert!(is_invalid(moving_max_moment(10.0, &[f64::NAN], &[]), "axles"));
-    assert!(is_invalid(moving_max_moment(10.0, &[1.0, 1.0], &[0.0]), "spacings"));
-    assert!(is_invalid(moving_max_moment(10.0, &[1.0, 1.0], &[-1.0]), "spacings"));
-    assert!(is_invalid(moving_max_moment(10.0, &[1.0, 1.0], &[f64::INFINITY]), "spacings"));
+    assert!(is_invalid(
+        moving_max_moment(10.0, &[f64::NAN], &[]),
+        "axles"
+    ));
+    assert!(is_invalid(
+        moving_max_moment(10.0, &[1.0, 1.0], &[0.0]),
+        "spacings"
+    ));
+    assert!(is_invalid(
+        moving_max_moment(10.0, &[1.0, 1.0], &[-1.0]),
+        "spacings"
+    ));
+    assert!(is_invalid(
+        moving_max_moment(10.0, &[1.0, 1.0], &[f64::INFINITY]),
+        "spacings"
+    ));
     assert!(moving_max_moment(10.0, &[0.0], &[]).is_ok());
     // D3.19 tie rule: symmetric two-axle train, the smaller front.
     let m = moving_max_moment(10.0, &[1.0, 1.0], &[2.0]).unwrap();
@@ -418,14 +490,20 @@ fn d3_train_rules() {
 /// D3.13, D3.23: bad slice elements name the slice.
 #[test]
 fn d3_slice_names() {
-    let loads = [Load::Point { a: f64::NAN, p: 1.0 }];
+    let loads = [Load::Point {
+        a: f64::NAN,
+        p: 1.0,
+    }];
     assert!(is_invalid(LoadedBeam::simple(4.0, &loads), "loads"));
     let loads = [Load::Point { a: 9.0, p: 1.0 }];
     assert!(is_invalid(LoadedBeam::simple(4.0, &loads), "loads"));
     let b = SimpleUniform::new(4.0_f64, 1.0).unwrap();
     assert!(search_extremes(&b, 1.0, 1.0, &[]).is_ok());
     assert!(search_extremes(&b, 1.0, 1.0, &[2.0]).is_ok());
-    assert!(is_invalid(search_extremes(&b, 1.0, 1.0, &[f64::NAN]), "couples"));
+    assert!(is_invalid(
+        search_extremes(&b, 1.0, 1.0, &[f64::NAN]),
+        "couples"
+    ));
     assert!(is_invalid(search_extremes(&b, 1.0, 1.0, &[5.0]), "couples"));
 }
 
@@ -438,9 +516,16 @@ fn d3_finite_results() {
         let l = 10f64.powf(r.range(-3.0, 3.0));
         let b = SimplePoint::new(l, r.range(0.0, l), sc);
         if let Ok(b) = b {
-            for (e, i) in [(1e-12, 1e15), (f64::MIN_POSITIVE, 1.0), (1e15, 1e-12), (2e5, 3e3)] {
+            for (e, i) in [
+                (1e-12, 1e15),
+                (f64::MIN_POSITIVE, 1.0),
+                (1e15, 1e-12),
+                (2e5, 3e3),
+            ] {
                 match b.at(r.range(0.0, l), e, i) {
-                    Ok(v) => assert!([v.shear, v.moment, v.slope, v.deflection].iter().all(|x| x.is_finite())),
+                    Ok(v) => assert!([v.shear, v.moment, v.slope, v.deflection]
+                        .iter()
+                        .all(|x| x.is_finite())),
                     Err(Error::NoValue { .. }) => {}
                     Err(e) => panic!("{e:?}"),
                 }
@@ -450,21 +535,30 @@ fn d3_finite_results() {
     // D3.26 zero loads
     let z = SimpleUniform::new(4.0_f64, 0.0).unwrap();
     let re = z.reactions().unwrap();
-    assert!([re.force_a, re.force_b, re.moment_a, re.moment_b].iter().all(|&v| v == 0.0));
+    assert!([re.force_a, re.force_b, re.moment_a, re.moment_b]
+        .iter()
+        .all(|&v| v == 0.0));
     let ex = z.extremes(1.0, 1.0).unwrap();
     assert_eq!((ex.moment.value, ex.deflection.value), (0.0, 0.0));
     let a = z.at(1.0, 1.0, 1.0).unwrap();
-    assert!([a.shear, a.moment, a.slope, a.deflection].iter().all(|&v| v == 0.0));
+    assert!([a.shear, a.moment, a.slope, a.deflection]
+        .iter()
+        .all(|&v| v == 0.0));
     // D3.27 -0.0
     let b = SimplePoint::new(4.0_f64, -0.0, -0.0).unwrap();
     let a = b.at(-0.0, 1.0, 1.0).unwrap();
-    assert!([a.shear, a.moment, a.slope, a.deflection].iter().all(|v| v.is_finite()));
+    assert!([a.shear, a.moment, a.slope, a.deflection]
+        .iter()
+        .all(|v| v.is_finite()));
     // D3.9 f32 overflow gives NoValue while f64 is Ok.
     let big = 1.0e30_f64;
     let b64 = SimpleUniform::new(4.0, big).unwrap();
     assert!(b64.at(2.0, 1.0, 1e-12).is_ok());
     let b32 = SimpleUniform::new(4.0_f32, big as f32).unwrap();
-    assert!(matches!(b32.at(2.0, 1.0, 1e-12), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        b32.at(2.0, 1.0, 1e-12),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 /// D3.20: an axle outside the span carries no load.
@@ -495,7 +589,10 @@ fn d4_equilibrium() {
         assert!((re.force_a + re.force_b - w * l).abs() <= tol(w * l));
         let re = SimpleTriangular::new(l, w).unwrap().reactions().unwrap();
         assert!((re.force_a + re.force_b - w * l / 2.0).abs() <= tol(w * l));
-        let re = SimplePartialUniform::new(l, a, a + (l - a) * 0.5, w).unwrap().reactions().unwrap();
+        let re = SimplePartialUniform::new(l, a, a + (l - a) * 0.5, w)
+            .unwrap()
+            .reactions()
+            .unwrap();
         assert!((re.force_a + re.force_b - w * (l - a) * 0.5).abs() <= tol(w * l));
         let re = FixedPoint::new(l, a, p).unwrap().reactions().unwrap();
         assert!((re.force_a + re.force_b - p).abs() <= tol(p));
@@ -506,9 +603,15 @@ fn d4_equilibrium() {
         assert!((re.force_a + re.force_b - p).abs() <= tol(p));
         let re = ProppedUniform::new(l, w).unwrap().reactions().unwrap();
         assert!((re.force_a + re.force_b - w * l).abs() <= tol(w * l));
-        let re = OverhangPoint::new(l, l * 0.3, p).unwrap().reactions().unwrap();
+        let re = OverhangPoint::new(l, l * 0.3, p)
+            .unwrap()
+            .reactions()
+            .unwrap();
         assert!((re.force_a + re.force_b - p).abs() <= tol(p));
-        let re = OverhangUniform::new(l, l * 0.3, w).unwrap().reactions().unwrap();
+        let re = OverhangUniform::new(l, l * 0.3, w)
+            .unwrap()
+            .reactions()
+            .unwrap();
         assert!((re.force_a + re.force_b - w * l * 1.3).abs() <= tol(w * l));
         // D4.3 cantilever
         let re = CantileverPoint::new(l, a, p).unwrap().reactions().unwrap();
@@ -518,7 +621,15 @@ fn d4_equilibrium() {
         assert!((re.force_a - w * l).abs() <= tol(w * l));
         assert!((re.moment_a.abs() - w * l * l / 2.0).abs() <= tol(w * l * l));
         // D4.1 LoadedBeam
-        let loads = [Load::Point { a, p }, Load::Distributed { a1: 0.0, a2: l, w1: w, w2: w }];
+        let loads = [
+            Load::Point { a, p },
+            Load::Distributed {
+                a1: 0.0,
+                a2: l,
+                w1: w,
+                w2: w,
+            },
+        ];
         let _ = loads;
     }
 }
@@ -528,15 +639,35 @@ fn d4_equilibrium() {
 fn d4_textbook_values() {
     let mut r = Rng(5);
     for _ in 0..50 {
-        let (l, w, e, i) = (r.range(1.0, 30.0), r.range(0.5, 40.0), r.range(1e3, 1e6), r.range(1e2, 1e5));
+        let (l, w, e, i) = (
+            r.range(1.0, 30.0),
+            r.range(0.5, 40.0),
+            r.range(1e3, 1e6),
+            r.range(1e2, 1e5),
+        );
         let s = SimpleUniform::new(l, w).unwrap();
         let m = s.at(l / 2.0, e, i).unwrap();
         assert!(close(m.moment, w * l * l / 8.0, w * l * l, 64.0));
-        assert!(close(m.deflection.abs(), 5.0 * w * l.powi(4) / (384.0 * e * i), 5.0 * w * l.powi(4) / (384.0 * e * i), 64.0));
+        assert!(close(
+            m.deflection.abs(),
+            5.0 * w * l.powi(4) / (384.0 * e * i),
+            5.0 * w * l.powi(4) / (384.0 * e * i),
+            64.0
+        ));
         let c = CantileverUniform::new(l, w).unwrap().at(l, e, i).unwrap();
-        assert!(close(c.deflection.abs(), w * l.powi(4) / (8.0 * e * i), w * l.powi(4) / (8.0 * e * i), 64.0));
+        assert!(close(
+            c.deflection.abs(),
+            w * l.powi(4) / (8.0 * e * i),
+            w * l.powi(4) / (8.0 * e * i),
+            64.0
+        ));
         let p = CantileverPoint::new(l, l, w).unwrap().at(l, e, i).unwrap();
-        assert!(close(p.deflection.abs(), w * l.powi(3) / (3.0 * e * i), w * l.powi(3) / (3.0 * e * i), 64.0));
+        assert!(close(
+            p.deflection.abs(),
+            w * l.powi(3) / (3.0 * e * i),
+            w * l.powi(3) / (3.0 * e * i),
+            64.0
+        ));
         let f = FixedUniform::new(l, w).unwrap().reactions().unwrap();
         assert!(close(f.moment_a.abs(), w * l * l / 12.0, w * l * l, 64.0));
         let pr = ProppedUniform::new(l, w).unwrap().reactions().unwrap();
@@ -563,7 +694,9 @@ fn d4_differential_and_boundary() {
         assert!(((p.moment - m.moment) / (2.0 * h) - v.shear).abs() < 1e-6 * scale);
         assert!(((p.shear - m.shear) / (2.0 * h) + w).abs() < 1e-6 * w);
         let d = (p.deflection - m.deflection) / (2.0 * h);
-        assert!((d - v.slope).abs() < 1e-5 * v.slope.abs().max(1e-12) + 1e-9 * w * l.powi(3) / (e * i));
+        assert!(
+            (d - v.slope).abs() < 1e-5 * v.slope.abs().max(1e-12) + 1e-9 * w * l.powi(3) / (e * i)
+        );
         // boundary
         let a0 = b.at(0.0, e, i).unwrap();
         let a1 = b.at(l, e, i).unwrap();
@@ -601,10 +734,19 @@ fn d4_influence_and_moving() {
         assert!(influence_moment(l, s, l).unwrap().abs() < 1e-12);
         // mirror
         let p1 = SimplePoint::new(l, a, 1.0).unwrap().reactions().unwrap();
-        let p2 = SimplePoint::new(l, l - a, 1.0).unwrap().reactions().unwrap();
+        let p2 = SimplePoint::new(l, l - a, 1.0)
+            .unwrap()
+            .reactions()
+            .unwrap();
         assert!(close(p1.force_a, p2.force_b, 1.0, 16.0));
-        let m1 = SimplePoint::new(l, a, 1.0).unwrap().at(s, 1.0, 1.0).unwrap();
-        let m2 = SimplePoint::new(l, l - a, 1.0).unwrap().at(l - s, 1.0, 1.0).unwrap();
+        let m1 = SimplePoint::new(l, a, 1.0)
+            .unwrap()
+            .at(s, 1.0, 1.0)
+            .unwrap();
+        let m2 = SimplePoint::new(l, l - a, 1.0)
+            .unwrap()
+            .at(l - s, 1.0, 1.0)
+            .unwrap();
         assert!(close(m1.moment, m2.moment, l, 64.0));
         // Maxwell-Betti
         let d1 = influence::influence_deflection(l, s, a, 3.0, 5.0).unwrap();
@@ -629,7 +771,9 @@ fn d4_influence_and_moving() {
     // D4.14 monotone in an axle load and in a new axle
     let a = moving_max_moment(l, &[1.0, 2.0], &[1.5]).unwrap().value;
     let b = moving_max_moment(l, &[1.0, 3.0], &[1.5]).unwrap().value;
-    let c = moving_max_moment(l, &[1.0, 2.0, 1.0], &[1.5, 1.5]).unwrap().value;
+    let c = moving_max_moment(l, &[1.0, 2.0, 1.0], &[1.5, 1.5])
+        .unwrap()
+        .value;
     assert!(b >= a && c >= a);
 }
 
@@ -645,20 +789,44 @@ fn d4_superposition_and_limits() {
         let l1 = [Load::Point { a, p }];
         let l2 = [Load::Couple { a: l * 0.4, m: p }];
         let both = [l1[0], l2[0]];
-        for s in [Supports::SimpleSimple, Supports::FixedFree, Supports::FixedFixed, Supports::FixedSimple] {
+        for s in [
+            Supports::SimpleSimple,
+            Supports::FixedFree,
+            Supports::FixedFixed,
+            Supports::FixedSimple,
+        ] {
             let b1 = LoadedBeam::new(l, s, &l1).unwrap().at(x, e, i).unwrap();
             let b2 = LoadedBeam::new(l, s, &l2).unwrap().at(x, e, i).unwrap();
             let bb = LoadedBeam::new(l, s, &both).unwrap().at(x, e, i).unwrap();
             let sc = (b1.moment.abs() + b2.moment.abs()).max(1e-9);
-            assert!((bb.moment - b1.moment - b2.moment).abs() < 1e-9 * (sc + p * l), "{s:?} {} {} {}", bb.moment, b1.moment, b2.moment);
-            assert!(close(bb.shear, b1.shear + b2.shear, b1.shear.abs() + b2.shear.abs(), 256.0));
+            assert!(
+                (bb.moment - b1.moment - b2.moment).abs() < 1e-9 * (sc + p * l),
+                "{s:?} {} {} {}",
+                bb.moment,
+                b1.moment,
+                b2.moment
+            );
+            assert!(close(
+                bb.shear,
+                b1.shear + b2.shear,
+                b1.shear.abs() + b2.shear.abs(),
+                256.0
+            ));
         }
         // single load equals the closed form
         let eng = LoadedBeam::simple(l, &l1).unwrap().at(x, e, i).unwrap();
         let cf = SimplePoint::new(l, a, p).unwrap().at(x, e, i).unwrap();
         assert!(close(eng.moment, cf.moment, p * l, 1024.0));
-        assert!(close(eng.deflection, cf.deflection, cf.deflection.abs().max(1e-30), 1024.0));
-        let eng = LoadedBeam::new(l, Supports::FixedFixed, &l1).unwrap().at(x, e, i).unwrap();
+        assert!(close(
+            eng.deflection,
+            cf.deflection,
+            cf.deflection.abs().max(1e-30),
+            1024.0
+        ));
+        let eng = LoadedBeam::new(l, Supports::FixedFixed, &l1)
+            .unwrap()
+            .at(x, e, i)
+            .unwrap();
         let cf = FixedPoint::new(l, a, p).unwrap().at(x, e, i).unwrap();
         assert!(close(eng.moment, cf.moment, p * l, 1024.0));
         // D4.20 / D4.21 extremes bound the response; x inside the beam
@@ -674,13 +842,22 @@ fn d4_superposition_and_limits() {
         assert!(close(at.moment, ex.moment.value, p * l, 256.0));
         // D4.23 partial = full
         let full = SimpleUniform::new(l, p).unwrap().at(x, e, i).unwrap();
-        let part = SimplePartialUniform::new(l, 0.0, l, p).unwrap().at(x, e, i).unwrap();
+        let part = SimplePartialUniform::new(l, 0.0, l, p)
+            .unwrap()
+            .at(x, e, i)
+            .unwrap();
         assert!(close(part.moment, full.moment, p * l * l, 256.0));
         let full = FixedUniform::new(l, p).unwrap().at(x, e, i).unwrap();
-        let part = fixed::FixedPartialUniform::new(l, 0.0, l, p).unwrap().at(x, e, i).unwrap();
+        let part = fixed::FixedPartialUniform::new(l, 0.0, l, p)
+            .unwrap()
+            .at(x, e, i)
+            .unwrap();
         assert!(close(part.moment, full.moment, p * l * l, 256.0));
         // D4.24 tiny overhang
-        let ov = OverhangUniform::new(l, 1e-9 * l, p).unwrap().at(x, e, i).unwrap();
+        let ov = OverhangUniform::new(l, 1e-9 * l, p)
+            .unwrap()
+            .at(x, e, i)
+            .unwrap();
         let sp = SimpleUniform::new(l, p).unwrap().at(x, e, i).unwrap();
         assert!((ov.moment - sp.moment).abs() <= 1e-6 * p * l * l);
     }
@@ -691,11 +868,20 @@ fn d4_superposition_and_limits() {
 fn d4_continuous() {
     let (e, i) = EI;
     let s = |l: f64, w: f64, p: f64, a: f64| SpanLoad { length: l, w, p, a };
-    let spans = [s(4.0, 3.0, 0.0, 0.0), s(5.0, 2.0, 6.0, 2.0), s(3.0, 4.0, 0.0, 0.0)];
+    let spans = [
+        s(4.0, 3.0, 0.0, 0.0),
+        s(5.0, 2.0, 6.0, 2.0),
+        s(3.0, 4.0, 0.0, 0.0),
+    ];
     let ends = continuous_span_ends::<f64, 3>(&spans).unwrap();
     assert!(ends[0].moment_left.abs() < 1e-12 && ends[2].moment_right.abs() < 1e-12);
     for q in 0..2 {
-        assert!(close(ends[q].moment_right, ends[q + 1].moment_left, 10.0, 64.0));
+        assert!(close(
+            ends[q].moment_right,
+            ends[q + 1].moment_left,
+            10.0,
+            64.0
+        ));
         let a = continuous_at::<f64, 3>(&spans, q, spans[q].length, e, i).unwrap();
         let b = continuous_at::<f64, 3>(&spans, q + 1, 0.0, e, i).unwrap();
         assert!(close(a.moment, b.moment, 10.0, 256.0));
@@ -713,15 +899,24 @@ fn d4_continuous() {
     let one = [s(6.0, 2.0, 0.0, 0.0)];
     let c = continuous_at::<f64, 1>(&one, 0, 2.0, e, i).unwrap();
     let sb = SimpleUniform::new(6.0, 2.0).unwrap().at(2.0, e, i).unwrap();
-    assert!(close(c.moment, sb.moment, 12.0, 64.0) && close(c.deflection, sb.deflection, sb.deflection, 64.0));
+    assert!(
+        close(c.moment, sb.moment, 12.0, 64.0)
+            && close(c.deflection, sb.deflection, sb.deflection, 64.0)
+    );
 }
 
 /// D4.19: f32 against f64 for exactly representable inputs.
 #[test]
 fn d4_f32_agrees_with_f64() {
     for (l, a, p) in [(4.0, 1.0, 2.0), (8.0, 3.0, 5.0), (16.0, 0.5, 1.0)] {
-        let x = SimplePoint::new(l, a, p).unwrap().at(l / 2.0, 4.0, 2.0).unwrap();
-        let y = SimplePoint::new(l as f32, a as f32, p as f32).unwrap().at(l as f32 / 2.0, 4.0, 2.0).unwrap();
+        let x = SimplePoint::new(l, a, p)
+            .unwrap()
+            .at(l / 2.0, 4.0, 2.0)
+            .unwrap();
+        let y = SimplePoint::new(l as f32, a as f32, p as f32)
+            .unwrap()
+            .at(l as f32 / 2.0, 4.0, 2.0)
+            .unwrap();
         let s = p * l;
         assert!((x.moment - y.moment as f64).abs() <= 64.0 * f32::EPSILON as f64 * s);
         assert!((x.shear - y.shear as f64).abs() <= 64.0 * f32::EPSILON as f64 * p);
@@ -732,10 +927,29 @@ fn d4_f32_agrees_with_f64() {
 /// compile when a field is missing or added).
 #[test]
 fn d1_result_fields_are_exact() {
-    let _ = Response { shear: 0.0_f64, moment: 0.0, slope: 0.0, deflection: 0.0 };
-    let _ = Reactions { force_a: 0.0_f64, force_b: 0.0, moment_a: 0.0, moment_b: 0.0 };
-    let _ = Extreme { value: 0.0_f64, x: 0.0 };
-    let _ = Extremes { moment: Extreme { value: 0.0_f64, x: 0.0 }, deflection: Extreme { value: 0.0, x: 0.0 } };
+    let _ = Response {
+        shear: 0.0_f64,
+        moment: 0.0,
+        slope: 0.0,
+        deflection: 0.0,
+    };
+    let _ = Reactions {
+        force_a: 0.0_f64,
+        force_b: 0.0,
+        moment_a: 0.0,
+        moment_b: 0.0,
+    };
+    let _ = Extreme {
+        value: 0.0_f64,
+        x: 0.0,
+    };
+    let _ = Extremes {
+        moment: Extreme {
+            value: 0.0_f64,
+            x: 0.0,
+        },
+        deflection: Extreme { value: 0.0, x: 0.0 },
+    };
 }
 
 /// D2.12, D3.16: sign rules and the side values at a point force and at a couple (textbook statics).
@@ -749,18 +963,42 @@ fn d3_side_values_and_signs() {
     // V at the force is the right-side value: -(p * a / l); V just left is p * (l - a) / l
     let right = b.at(a, 1.0, 1.0).unwrap().shear;
     assert!(close(right, -p * a / l, p, 16.0));
-    let left = b.at(f64::from_bits(a.to_bits() - 1), 1.0, 1.0).unwrap().shear;
+    let left = b
+        .at(f64::from_bits(a.to_bits() - 1), 1.0, 1.0)
+        .unwrap()
+        .shear;
     assert!(close(left, p * (l - a) / l, p, 16.0));
     // V at x = length (left of the support) is the right-hand shear of the span
     assert!(close(b.at(l, 1.0, 1.0).unwrap().shear, -p * a / l, p, 16.0));
     // M at a couple is the right-side value: m a / l at x = a for a clockwise couple m
     let c = SimpleCouple::new(l, a, 5.0).unwrap();
     let rv = c.at(a, 1.0, 1.0).unwrap().moment;
-    let lv = c.at(f64::from_bits(a.to_bits() - 1), 1.0, 1.0).unwrap().moment;
-    assert!((rv - lv - (-5.0)).abs() < 1e-6 || (rv - lv - 5.0).abs() < 1e-6, "jump {}", rv - lv);
+    let lv = c
+        .at(f64::from_bits(a.to_bits() - 1), 1.0, 1.0)
+        .unwrap()
+        .moment;
+    assert!(
+        (rv - lv - (-5.0)).abs() < 1e-6 || (rv - lv - 5.0).abs() < 1e-6,
+        "jump {}",
+        rv - lv
+    );
     // moment_a of a fixed support is negative for a downward load
-    assert!(FixedUniform::new(l, 2.0).unwrap().reactions().unwrap().moment_a < 0.0);
-    assert!(CantileverUniform::new(l, 2.0).unwrap().reactions().unwrap().moment_a < 0.0);
+    assert!(
+        FixedUniform::new(l, 2.0)
+            .unwrap()
+            .reactions()
+            .unwrap()
+            .moment_a
+            < 0.0
+    );
+    assert!(
+        CantileverUniform::new(l, 2.0)
+            .unwrap()
+            .reactions()
+            .unwrap()
+            .moment_a
+            < 0.0
+    );
     // D3.22: search_extremes keeps the sign; a couple at mid-span counts on both sides
     let s = SimpleUniform::new(l, 2.0).unwrap();
     let e = search_extremes(&s, 1.0, 1.0, &[0.5 * l]).unwrap();
