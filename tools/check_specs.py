@@ -54,12 +54,6 @@ READ = {"direct", "via", "none"}
 ITEM = re.compile(r"^pub (?:fn|struct|enum|trait) (\w+)")
 
 
-def code_of(path: pathlib.Path) -> str:
-    """Return the lines of a Rust file that are not comment lines."""
-    lines = path.read_text(encoding="utf-8").splitlines()
-    return "\n".join(ln for ln in lines if not ln.lstrip().startswith("//"))
-
-
 def module_code(errors: list[str]) -> tuple[dict[str, str], dict[tuple[str, str], bool]]:
     """Read declared modules and collect their public items."""
     lib = (ROOT / "src" / "lib.rs").read_text(encoding="utf-8")
@@ -69,7 +63,8 @@ def module_code(errors: list[str]) -> tuple[dict[str, str], dict[tuple[str, str]
         if not path.is_file() or f"pub mod {mod};" not in lib:
             errors.append(f"module {mod}: src/{mod}.rs missing or not declared in src/lib.rs")
             continue
-        code[mod] = code_of(path)
+        lines = path.read_text(encoding="utf-8").splitlines()
+        code[mod] = "\n".join(ln for ln in lines if not ln.lstrip().startswith("//"))
         for line in code[mod].splitlines():
             m = ITEM.match(line)
             if m:
