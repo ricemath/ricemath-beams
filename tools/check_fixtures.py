@@ -16,23 +16,6 @@ FIX = ROOT / "tests" / "fixtures"
 HEADER = "# generator: tools/oracle/gen_fixtures.py "
 
 
-def check_fixture(
-    path: pathlib.Path,
-    data: bytes,
-    rel: str,
-    rows: str,
-    errors: list[str],
-) -> None:
-    """Check the header and data row count for a listed fixture."""
-    if path.parent == FIX:
-        text = data.decode("utf-8").splitlines()
-        if not text or not text[0].startswith(HEADER):
-            errors.append(f"{rel}: first line is not the generator header")
-        body = [t for t in text if not t.startswith("#")]
-        if len(body) - 1 != int(rows):
-            errors.append(f"{rel}: {len(body) - 1} data rows, MANIFEST says {rows}")
-
-
 def main() -> None:
     """Verify manifest hashes and fixture coverage, reporting any failures."""
     errors, listed = [], set()
@@ -49,7 +32,13 @@ def main() -> None:
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != digest:
             errors.append(f"{rel}: sha256 differs from MANIFEST (hand edit, or generator not run)")
-        check_fixture(path, data, rel, rows, errors)
+        if path.parent == FIX:
+            text = data.decode("utf-8").splitlines()
+            if not text or not text[0].startswith(HEADER):
+                errors.append(f"{rel}: first line is not the generator header")
+            body = [t for t in text if not t.startswith("#")]
+            if len(body) - 1 != int(rows):
+                errors.append(f"{rel}: {len(body) - 1} data rows, MANIFEST says {rows}")
     errors.extend(
         f"{path.relative_to(ROOT)}: not listed in tests/fixtures/MANIFEST"
         for path in sorted(FIX.iterdir())
