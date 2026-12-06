@@ -8,3 +8,5 @@ CRITERIA:
 1. Given docs/sverif/report.md, when it is read, then no statement of D1, D3, D4, D6 or D7 is SKIPPED without a named missing tool.
 2. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then every test that is not ignored passes.
 3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+
+SVERIF-FIX-1 followup: replace the bare 1e-5 and 1e-12 bounds of tests/*.rs by a bound from tests/common (k * eps * scale, route X stated), and run the D2 oracle points (engine, moving, continuous, influence_deflection, influence_slope) with the oracle venv.
