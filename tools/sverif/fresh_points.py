@@ -12,6 +12,7 @@ the function name with the suffix `@f32`.
 from __future__ import annotations
 
 import argparse
+import importlib
 import random
 import sys
 from pathlib import Path
@@ -19,10 +20,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
-import formulas as fm  # noqa: E402
-import gen_fixtures as gf  # noqa: E402
-import mpmath  # noqa: E402
-from mpmath import mpf  # noqa: E402
+fm = importlib.import_module("formulas")
+gf = importlib.import_module("gen_fixtures")
+mpmath = importlib.import_module("mpmath")
+mpf = mpmath.mpf
 
 OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 COLUMNS = "function\twhat\tcase\targs\to\tscale\tk"
@@ -42,7 +43,7 @@ def load_fixtures() -> tuple[set[tuple[str, str]], dict[tuple[str, str], int]]:
     return seen, ks
 
 
-def rnd_ctor(case: fm.Case, rng: random.Random, kind: str) -> list[float] | None:
+def rnd_ctor(case, rng: random.Random, kind: str) -> list[float] | None:
     """Draw one valid constructor input list of a beam case, rounded to the type."""
     c: list[float] = []
     for k in case.kinds:
@@ -60,7 +61,7 @@ def rnd_ctor(case: fm.Case, rng: random.Random, kind: str) -> list[float] | None
     return c if case.check(c) is None else None
 
 
-def positions(case: fm.Case, c: list[float], kind: str, rng: random.Random) -> list[list[float]]:
+def positions(case, c: list[float], kind: str, rng: random.Random) -> list[list[float]]:
     """Return two groups of x values: main range and range ends; the two sides of a load point."""
     length = case.length(c)
 
@@ -83,6 +84,43 @@ def fmt(values: list) -> str:
     return ",".join(repr(float(x)) for x in values)
 
 
+def draw_beams(add, seed: int, kind: str, suffix: str) -> None:
+    """Add the reaction and value rows of every beam case."""
+    for case in fm.CASES:
+        rng = random.Random(f"{seed}{case.name}{kind}")
+        for group in range(2):
+            c = None
+            while c is None:
+                c = rnd_ctor(case, rng, kind)
+            cs = ",".join(repr(v) for v in c)
+            mc = [mpf(v) for v in c]
+            o, sc, _ = gf.cond_scale(lambda v, case=case: case.react(fm.MP, v), mc)
+            add(case.name + suffix, "reactions", f"{cs};-", o, sc)
+            e = gf.to_type(rng.uniform(0.5, 4), kind)
+            i = gf.to_type(rng.uniform(0.5, 4), kind)
+            for x in positions(case, c, kind, rng)[group]:
+                vals = [*mc, mpf(x), mpf(e), mpf(i)]
+                o, sc, _ = gf.cond_scale(lambda v, case=case: case.at(fm.MP, v), vals)
+                add(case.name + suffix, "at", f"{cs};{x!r},{e!r},{i!r}", o, sc)
+
+
+def draw_influence(add, seed: int, kind: str, suffix: str) -> None:
+    """Add the rows of every influence function."""
+    for spec in fm.FUNCTIONS:
+        if not spec.name.startswith("influence_"):
+            continue
+        rng = random.Random(f"{seed}{spec.name}{kind}")
+        n = len(spec.configs[0])
+        for _ in range(4):
+            span = gf.to_type(10 ** rng.uniform(-1, 2), kind)
+            a = [span] + [gf.to_type(span * rng.uniform(0.02, 0.98), kind) for _ in range(n - 1)]
+            if spec.check(a) is not None:
+                continue
+            margs = [mpf(v) for v in a]
+            o, sc, _ = gf.cond_scale(lambda v, spec=spec: spec.value(fm.MP, v), margs)
+            add(spec.name + suffix, "value", ",".join(repr(v) for v in a) + ";-", o, sc)
+
+
 def main() -> None:
     """Write the fresh points file."""
     ap = argparse.ArgumentParser()
@@ -90,7 +128,6 @@ def main() -> None:
     ap.add_argument("--seed", type=int, default=20261206)
     ap.add_argument("--upstream-src", default=None)
     args = ap.parse_args()
-    mpmath.mp.dps = gf.DPS
     seen, ks = load_fixtures()
     rows: list[str] = []
     count: dict[str, int] = {}
@@ -103,37 +140,11 @@ def main() -> None:
         k = ks.get((base, what), 16)
         rows.append("\t".join([fn, what, str(count[fn]), a, fmt(o), fmt(sc), str(k)]))
 
-    for kind in ("f64", "f32"):
-        suffix = "@f32" if kind == "f32" else ""
-        for case in fm.CASES:
-            rng = random.Random(f"{args.seed}{case.name}{kind}")
-            for group in range(2):
-                c = None
-                while c is None:
-                    c = rnd_ctor(case, rng, kind)
-                cs = ",".join(repr(v) for v in c)
-                mc = [mpf(v) for v in c]
-                o, sc, _ = gf.cond_scale(lambda v, case=case: case.react(fm.MP, v), mc)
-                add(case.name + suffix, "reactions", f"{cs};-", o, sc)
-                e = gf.to_type(rng.uniform(0.5, 4), kind)
-                i = gf.to_type(rng.uniform(0.5, 4), kind)
-                for x in positions(case, c, kind, rng)[group]:
-                    vals = [*mc, mpf(x), mpf(e), mpf(i)]
-                    o, sc, _ = gf.cond_scale(lambda v, case=case: case.at(fm.MP, v), vals)
-                    add(case.name + suffix, "at", f"{cs};{x!r},{e!r},{i!r}", o, sc)
-        for spec in fm.FUNCTIONS:
-            if not spec.name.startswith("influence_"):
-                continue
-            rng = random.Random(f"{args.seed}{spec.name}{kind}")
-            n = len(spec.configs[0])
-            for _ in range(4):
-                span = gf.to_type(10 ** rng.uniform(-1, 2), kind)
-                a = [span] + [gf.to_type(span * rng.uniform(0.02, 0.98), kind) for _ in range(n - 1)]
-                if spec.check(a) is not None:
-                    continue
-                margs = [mpf(v) for v in a]
-                o, sc, _ = gf.cond_scale(lambda v, spec=spec: spec.value(fm.MP, v), margs)
-                add(spec.name + suffix, "value", ",".join(repr(v) for v in a) + ";-", o, sc)
+    with mpmath.workdps(gf.DPS):
+        for kind in ("f64", "f32"):
+            suffix = "@f32" if kind == "f32" else ""
+            draw_beams(add, args.seed, kind, suffix)
+            draw_influence(add, args.seed, kind, suffix)
     up = "upstream none"
     if args.upstream_src:
         up += " (path given, no code read)"
