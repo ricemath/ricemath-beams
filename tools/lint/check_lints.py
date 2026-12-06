@@ -137,21 +137,6 @@ def rust_exceptions(text: str, fault: Callable[[str | Path, str], None], rel: st
     return count
 
 
-def add_baseline(baseline: dict[str, int], name: str, number: int) -> None:
-    """Add one unique, positive exception count or reject the line."""
-    if name in baseline or number <= 0:
-        raise ValueError
-    baseline[name] = number
-
-
-class RuffError(ValueError):
-    """Report failure to execute Ruff successfully."""
-
-    def __init__(self, stderr: str) -> None:
-        """Include Ruff stderr in the policy failure."""
-        super().__init__(f"ruff failed: {stderr.strip()}")
-
-
 def check_baseline(root: Path, counts: dict, fault: Callable[[str | Path, str], None]) -> None:
     """Require exact per-file exception counts, with no duplicate paths."""
     rel = "tools/lint/baseline.txt"
@@ -162,9 +147,13 @@ def check_baseline(root: Path, counts: dict, fault: Callable[[str | Path, str], 
         try:
             name, number = line.split()
             number = int(number)
-            add_baseline(baseline, name, number)
         except ValueError:
             fault(rel, f"invalid baseline line: {line}")
+            continue
+        if name in baseline or number <= 0:
+            fault(rel, f"invalid baseline line: {line}")
+        else:
+            baseline[name] = number
     if baseline != counts:
         for name in sorted(baseline.keys() | counts.keys()):
             if baseline.get(name, 0) != counts.get(name, 0):
@@ -199,7 +188,8 @@ def python_pairs(root: Path) -> set[tuple[str, str]]:
         check=False,
     )
     if result.returncode not in (0, 1):
-        raise RuffError(result.stderr)
+        message = f"ruff failed: {result.stderr.strip()}"
+        raise ValueError(message)
     return {
         (Path(item["filename"]).relative_to(root).as_posix(), item["code"])
         for item in json.loads(result.stdout)
