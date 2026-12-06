@@ -15,3 +15,4 @@ The rerun has cleared the shared lint checks again and is progressing through fi
 The final rerun has passed Go static analysis using writable caches and is continuing through the remaining binding tests toward Wine.
 Python and Perl tests pass again; the final gate rerun is executing MATLAB, Excel, and XLL checks with the writable runtime directory.
 The final rerun has cleared MATLAB and Excel checks and is reaching the XLL harness. All requested source fixes remain complete.
+Final: all seven reported findings are fixed; Ruff, Refurb, manifest, lint baseline, Clippy, Rust/C/wasm and binding checks pass. The full gate remains blocked only at the Wine XLL harness because wineserver still writes to read-only /run/user/1000 despite XDG_RUNTIME_DIR; Pyright has only missing mpmath/sympy import errors. No further source change is needed.
