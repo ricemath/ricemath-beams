@@ -1,6 +1,6 @@
 //! Fixture replays and route P properties for the two cantilever load cases.
 
-mod common;
+pub mod common;
 
 use ricemath_beams::cantilever::{CantileverPoint, CantileverUniform};
 use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};

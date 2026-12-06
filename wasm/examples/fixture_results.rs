@@ -50,7 +50,7 @@ fn tag(e: &Error) -> String {
     }
 }
 
-fn outcome(result: &Result<(), Fault>, oracle: &str, out: &[f64]) -> Result<(u32, String, String, Option<String>), Box<dyn std::error::Error>> {
+fn outcome(result: &Result<(), Fault>, oracle: &str, out: &[f64]) -> Result<(i32, String, String, Option<String>), Box<dyn std::error::Error>> {
     let summary = match (result, oracle.strip_prefix("err:")) {
             (Err(Fault::Core(e)), Some(want)) => {
                 let got = tag(e);
@@ -99,7 +99,7 @@ fn outcome(result: &Result<(), Fault>, oracle: &str, out: &[f64]) -> Result<(u32
     Ok(summary)
 }
 
-fn details(result: &Result<(), Fault>, function: &str, what: &str, status: u32, matlab: bool) -> (u32, String) {
+fn details(result: &Result<(), Fault>, function: &str, what: &str, status: i32, matlab: bool) -> (i32, String) {
         let (code, detail) = if matlab {
             if let Err(Fault::Core(e)) = result {
                 let inputs: &[&str] = match function {
