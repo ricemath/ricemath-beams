@@ -173,21 +173,20 @@ def check_baseline(root: Path, counts: dict, fault: Callable[[str | Path, str], 
 
 def python_pairs(root: Path) -> set[tuple[str, str]]:
     """Ask Ruff for the unique file/code findings of the strict configuration."""
-    paths = [
-        str(p.relative_to(root))
-        for folder in ("tools", "tests")
-        for p in files(root / folder)
-        if p.suffix == ".py"
-    ]
     result = subprocess.run(
         args=[
-            str(Path(shutil.which("ruff") or "ruff").absolute()),
+            "/usr/bin/env",
+            "ruff",
             "check",
             "--config",
             "tools/lint/ruff.toml",
             "--output-format",
             "json",
-            *paths,
+            "--no-respect-gitignore",
+            "--exclude",
+            "target,.git,node_modules,.codegraph,.aws,.codex,.agents",
+            "tools",
+            "tests",
         ],
         cwd=root,
         capture_output=True,
@@ -273,7 +272,8 @@ def check_workspace(root: Path, fault: Callable[[str | Path, str], None]) -> Non
     # Cargo metadata resolves workspace membership, including globs and exclusions.
     metadata = subprocess.run(
         args=[
-            str(Path(shutil.which("cargo") or "cargo").absolute()),
+            "/usr/bin/env",
+            "cargo",
             "metadata",
             "--offline",
             "--locked",
