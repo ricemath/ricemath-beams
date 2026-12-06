@@ -11,8 +11,11 @@ import subprocess
 import tempfile
 import tokenize
 import tomllib
-from collections.abc import Callable, Iterator
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
 
 RUST_TABLE = (
     'rust_2018_idioms = { level = "deny", priority = -1 }\n'
@@ -145,6 +148,7 @@ class RuffError(ValueError):
     """Report failure to execute Ruff successfully."""
 
     def __init__(self, stderr: str) -> None:
+        """Include Ruff stderr in the policy failure."""
         super().__init__(f"ruff failed: {stderr.strip()}")
 
 
@@ -176,8 +180,8 @@ def python_pairs(root: Path) -> set[tuple[str, str]]:
         if p.suffix == ".py"
     ]
     result = subprocess.run(
-        [
-            str(Path(shutil.which("ruff") or "ruff").resolve()),
+        args=[
+            str(Path(shutil.which("ruff") or "ruff").absolute()),
             "check",
             "--config",
             "tools/lint/ruff.toml",
@@ -268,8 +272,8 @@ def check_workspace(root: Path, fault: Callable[[str | Path, str], None]) -> Non
     """Require each resolved workspace member to inherit the lint tables."""
     # Cargo metadata resolves workspace membership, including globs and exclusions.
     metadata = subprocess.run(
-        [
-            str(Path(shutil.which("cargo") or "cargo").resolve()),
+        args=[
+            str(Path(shutil.which("cargo") or "cargo").absolute()),
             "metadata",
             "--offline",
             "--locked",
