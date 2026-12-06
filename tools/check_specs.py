@@ -117,6 +117,7 @@ def check_status(
     code: str,
     declared: dict[tuple[str, str], bool],
     tests: list[str],
+    *,
     where: pathlib.Path,
     errors: list[str],
 ) -> int:
@@ -163,7 +164,7 @@ def main() -> None:
             errors.append(f"{where}: module {mod} is not a function module")
             continue
         tests = check_content(top, text, where, fixture_names, errors)
-        implemented += check_status(top, code[mod], declared, tests, where, errors)
+        implemented += check_status(top, code[mod], declared, tests, where=where, errors=errors)
     errors += [
         f"src/{mod}.rs: the public item {n} has no spec"
         for (mod, n), ok in declared.items()
