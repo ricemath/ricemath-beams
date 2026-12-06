@@ -10,3 +10,4 @@ Gate workspace tests, C ABI bit checks, fixture replays, documentation tests and
 Gate passed no_std host tests, warnings-as-errors rustdoc, microcontroller build and C smoke checks (401 checks). WebAssembly build and Node bit-identical fixture replay are now in progress.
 WebAssembly replay passed all 10,863 fixture rows with equal native bits, plus wrapper/type checks. Go build, vet and formatting passed; remaining gate checks continue without code changes.
 Gate stopped at Staticcheck because its default home cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to writable target/ caches; this changes only command environment, not repository settings.
+Second gate run is in progress with writable tool caches. The refactor and manifest are unchanged; the first run already established native/wasm replay parity and C/API checks.
