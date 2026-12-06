@@ -79,7 +79,10 @@ func replay[T Float](t *testing.T, function, what string, f func(ctor, call []T)
 			continue
 		}
 		o, scale := parseList(t, r[4]), parseList(t, r[5])
-		k, _, _ := fixture.Float(r[6])
+		k, ok, err := fixture.Float(r[6])
+		if err != nil || !ok {
+			t.Fatalf("%s: invalid tolerance %q: %v", at, r[6], err)
+		}
 		if err != nil || len(res) != len(o) || len(scale) != len(o) {
 			fails = append(fails, at+": error or length mismatch")
 			continue

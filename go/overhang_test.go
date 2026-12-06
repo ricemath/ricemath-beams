@@ -21,7 +21,11 @@ func rowReplay[T Float](t *testing.T, name, path string, build func([]T) (Beam[T
 				r, err := b.At(a[0], a[1], a[2])
 				return []T{r.Shear, r.Moment, r.Slope, r.Deflection}, err
 			default:
-				r, err := b.(ClosedFormExtremes[T]).Extremes(a[0], a[1])
+				closed, ok := b.(ClosedFormExtremes[T])
+				if !ok {
+					t.Fatalf("%s: beam does not implement ClosedFormExtremes", name)
+				}
+				r, err := closed.Extremes(a[0], a[1])
 				return []T{r.Moment.Value, r.Moment.X, r.Deflection.Value, r.Deflection.X}, err
 			}
 		})

@@ -22,7 +22,10 @@ func TestFixedPartialUniform(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	u, _ := NewFixedUniform(8.0, 2.5)
+	u, err := NewFixedUniform(8.0, 2.5)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, x := range []float64{0, 1, 4, 7, 8} {
 		a, err := p.At(x, 3, 0.5)
 		a = must(t, a, err)
