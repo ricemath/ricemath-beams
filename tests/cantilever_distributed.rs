@@ -29,6 +29,7 @@ fn equilibrium<T: Float>(r: &common::BeamReport, partial: bool) {
 fn replay_partial<T: Float>(counts: [(usize, usize); 4]) {
     let r =
         common::replay_beam::<T, _, _>("cantilever_partial_uniform", cantilever_partial_uniform);
+    assert!(r.max_o_err().is_finite());
     assert_eq!(r.counts(), [counts[0], counts[1], counts[2]]);
     let x = common::replay_extremes::<T, _, _, _>(
         "cantilever_partial_uniform",
@@ -40,6 +41,7 @@ fn replay_partial<T: Float>(counts: [(usize, usize); 4]) {
 }
 fn replay_triangular<T: Float>(counts: [(usize, usize); 4]) {
     let r = common::replay_beam::<T, _, _>("cantilever_triangular", cantilever_triangular);
+    assert!(r.max_o_err().is_finite());
     assert_eq!(r.counts(), [counts[0], counts[1], counts[2]]);
     let x = common::replay_extremes::<T, _, _, _>(
         "cantilever_triangular",
@@ -134,4 +136,28 @@ fn scaling_and_boundaries<T: Float>() {
 fn p_scaling_and_boundaries() {
     scaling_and_boundaries::<f64>();
     scaling_and_boundaries::<f32>();
+}
+
+// Given a malformed record, when decoded, then the shared reader rejects it.
+#[test]
+fn fixture_loads_rejects_malformed_record() {
+    assert!(std::panic::catch_unwind(|| common::loads(&[1.0_f64])).is_err());
+}
+
+// Given a malformed record, when decoded, then the shared reader rejects it.
+#[test]
+fn fixture_supports_rejects_malformed_record() {
+    assert!(std::panic::catch_unwind(|| common::supports(4.0)).is_err());
+}
+
+// Given a malformed record, when decoded, then the shared reader rejects it.
+#[test]
+fn fixture_train_rejects_malformed_record() {
+    assert!(std::panic::catch_unwind(|| common::train(&[1.0_f64, 0.0])).is_err());
+}
+
+// Given a malformed record, when decoded, then the shared reader rejects it.
+#[test]
+fn fixture_spans_rejects_malformed_record() {
+    assert!(std::panic::catch_unwind(|| common::spans(&[1.0_f64])).is_err());
 }

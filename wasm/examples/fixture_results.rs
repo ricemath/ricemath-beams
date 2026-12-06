@@ -22,7 +22,8 @@ fn numbers(field: &str) -> Result<Vec<f64>, String> {
     field
         .split(',')
         .map(|v| {
-            v.parse::<f64>().map_err(|e| format!("bad number {v:?}: {e}"))
+            v.parse::<f64>()
+                .map_err(|e| format!("bad number {v:?}: {e}"))
         })
         .collect()
 }
@@ -50,108 +51,128 @@ fn tag(e: &Error) -> String {
     }
 }
 
-fn outcome(result: &Result<(), Fault>, oracle: &str, out: &[f64]) -> Result<(i32, String, String, Option<String>), Box<dyn std::error::Error>> {
+type Outcome = (i32, String, String, Option<String>);
+
+fn outcome(
+    result: &Result<(), Fault>,
+    oracle: &str,
+    out: &[f64],
+) -> Result<Outcome, Box<dyn core::error::Error>> {
     let summary = match (result, oracle.strip_prefix("err:")) {
-            (Err(Fault::Core(e)), Some(want)) => {
-                let got = tag(e);
-                let bad = (got != want).then(|| format!("expected err:{want}, got {got}"));
-                let name = match e {
-                    Error::InvalidInput { name, .. } | Error::LengthMismatch { name, .. } => *name,
-                    _ => "-",
-                };
-                (error_status(e), "-".to_string(), name.to_string(), bad)
-            }
-            (Err(Fault::Core(e)), None) => {
-                let name = match e {
-                    Error::InvalidInput { name, .. } | Error::LengthMismatch { name, .. } => *name,
-                    _ => "-",
-                };
-                (
-                    error_status(e),
-                    "-".to_string(),
-                    name.to_string(),
-                    Some(format!("error {e}")),
-                )
-            }
-            (Err(Fault::BadCall(why)), _) => (
-                100,
+        (Err(Fault::Core(e)), Some(want)) => {
+            let got = tag(e);
+            let bad = (got != want).then(|| format!("expected err:{want}, got {got}"));
+            let name = match e {
+                Error::InvalidInput { name, .. } | Error::LengthMismatch { name, .. } => *name,
+                _ => "-",
+            };
+            (error_status(e), "-".to_string(), name.to_string(), bad)
+        }
+        (Err(Fault::Core(e)), None) => {
+            let name = match e {
+                Error::InvalidInput { name, .. } | Error::LengthMismatch { name, .. } => *name,
+                _ => "-",
+            };
+            (
+                error_status(e),
                 "-".to_string(),
-                "-".to_string(),
-                Some(format!("bad call: {why}")),
-            ),
-            (Ok(()), want) => {
-                let bad = if let Some(tag) = want {
-                    Some(format!("expected err:{tag}, got values"))
-                } else if out.len() != numbers(oracle)?.len() {
-                    Some(format!(
-                        "{} values, the fixture has {}",
-                        out.len(),
-                        numbers(oracle)?.len()
-                    ))
-                } else if out.iter().any(|v| !v.is_finite()) {
-                    Some("a value is not finite".to_string())
-                } else {
-                    None
-                };
-                (0, hex(out)?, "-".to_string(), bad)
-            }
-        };
+                name.to_string(),
+                Some(format!("error {e}")),
+            )
+        }
+        (Err(Fault::BadCall(why)), _) => (
+            100,
+            "-".to_string(),
+            "-".to_string(),
+            Some(format!("bad call: {why}")),
+        ),
+        (Ok(()), want) => {
+            let bad = if let Some(tag) = want {
+                Some(format!("expected err:{tag}, got values"))
+            } else if out.len() != numbers(oracle)?.len() {
+                Some(format!(
+                    "{} values, the fixture has {}",
+                    out.len(),
+                    numbers(oracle)?.len()
+                ))
+            } else if out.iter().any(|v| !v.is_finite()) {
+                Some("a value is not finite".to_string())
+            } else {
+                None
+            };
+            (0, hex(out)?, "-".to_string(), bad)
+        }
+    };
     Ok(summary)
 }
 
-fn details(result: &Result<(), Fault>, function: &str, what: &str, status: i32, matlab: bool) -> (i32, String) {
-        let (code, detail) = if matlab {
-            if let Err(Fault::Core(e)) = result {
-                let inputs: &[&str] = match function {
-                    "influence_reaction_a" | "influence_reaction_b" => &["span", "load_x"],
-                    "influence_shear" | "influence_moment" => &["span", "section", "load_x"],
-                    "moving_max_moment" => {
-                        &["span", "axles", "axle_count", "spacings", "spacing_count"]
-                    }
-                    "moving_max_moment_at" => &[
-                        "span",
-                        "section",
-                        "axles",
-                        "axle_count",
-                        "spacings",
-                        "spacing_count",
-                    ],
-                    "continuous_at" => &["spans", "n", "span", "x", "e", "i"],
-                    "continuous_span_ends" => &["spans", "n"],
-                    _ => match what {
-                        "at" => &["beam", "x", "e", "i"],
-                        "extremes" => &["beam", "e", "i"],
-                        _ => &["beam"],
-                    },
-                };
-                let d = fault_of(e, inputs).detail();
-                let text = |a: &[core::ffi::c_char]| -> String {
-                    a.iter()
-                        .take_while(|v| **v != 0)
-                        .map(|v| char::from(v.to_ne_bytes()[0]))
-                        .collect()
-                };
-                (
-                    d.code,
-                    format!(
-                        "\t{}\t{}\t{}\t{}\t{}",
-                        text(&d.field),
-                        text(&d.reason),
-                        d.set,
-                        d.expected,
-                        d.found
-                    ),
-                )
-            } else {
-                (status, "\t\t\t0\t0\t0".to_string())
-            }
+fn details(
+    result: &Result<(), Fault>,
+    function: &str,
+    what: &str,
+    status: i32,
+    matlab: bool,
+) -> (i32, String) {
+    let (code, detail) = if matlab {
+        if let Err(Fault::Core(e)) = result {
+            let inputs: &[&str] = match function {
+                "influence_reaction_a" | "influence_reaction_b" => &["span", "load_x"],
+                "influence_shear" | "influence_moment" => &["span", "section", "load_x"],
+                "moving_max_moment" => {
+                    &["span", "axles", "axle_count", "spacings", "spacing_count"]
+                }
+                "moving_max_moment_at" => &[
+                    "span",
+                    "section",
+                    "axles",
+                    "axle_count",
+                    "spacings",
+                    "spacing_count",
+                ],
+                "continuous_at" => &["spans", "n", "span", "x", "e", "i"],
+                "continuous_span_ends" => &["spans", "n"],
+                _ => match what {
+                    "at" => &["beam", "x", "e", "i"],
+                    "extremes" => &["beam", "e", "i"],
+                    _ => &["beam"],
+                },
+            };
+            let d = fault_of(e, inputs).detail();
+            let text = |a: &[core::ffi::c_char]| -> String {
+                a.iter()
+                    .take_while(|v| **v != 0)
+                    .map(|v| char::from(v.to_ne_bytes()[0]))
+                    .collect()
+            };
+            (
+                d.code,
+                format!(
+                    "\t{}\t{}\t{}\t{}\t{}",
+                    text(&d.field),
+                    text(&d.reason),
+                    d.set,
+                    d.expected,
+                    d.found
+                ),
+            )
         } else {
-            (status, String::new())
-        };
+            (status, "\t\t\t0\t0\t0".to_string())
+        }
+    } else {
+        (status, String::new())
+    };
     (code, detail)
 }
 
-fn run<T: Float>(label: &str, text: &str, expected: usize, failed: &mut usize, output: &mut impl io::Write, errors: &mut impl io::Write, matlab: bool) -> Result<usize, Box<dyn std::error::Error>> {
+fn run<T: Float>(
+    label: &str,
+    text: &str,
+    expected: usize,
+    failed: &mut usize,
+    output: &mut impl io::Write,
+    errors: &mut impl io::Write,
+    matlab: bool,
+) -> Result<usize, Box<dyn core::error::Error>> {
     let mut lines = text.lines().filter(|l| !l.starts_with('#'));
     if lines.next() != Some("function\twhat\tcase\targs\to\tscale\tk") {
         return Err(format!("{label}: column line").into());
@@ -166,9 +187,13 @@ fn run<T: Float>(label: &str, text: &str, expected: usize, failed: &mut usize, o
         let (ctor, tail) = args_field.split_once(';').ok_or("args with ';'")?;
         let mut args = numbers(ctor)?;
         args.extend(numbers(tail)?);
-        let function = FUNCTION_NAMES.iter().position(|n| n.to_str() == Ok(*function_name))
+        let function = FUNCTION_NAMES
+            .iter()
+            .position(|n| n.to_str() == Ok(*function_name))
             .ok_or_else(|| format!("{label}: unknown function {function_name}"))?;
-        let what = WHATS.iter().position(|w| w == what_name)
+        let what = WHATS
+            .iter()
+            .position(|w| w == what_name)
             .ok_or_else(|| format!("{label}: unknown what {what_name}"))?;
         let result = call::<T>(
             u32::try_from(function)?,
@@ -179,10 +204,14 @@ fn run<T: Float>(label: &str, text: &str, expected: usize, failed: &mut usize, o
         let (status, results, name, problem) = outcome(&result, oracle, &out)?;
         if let Some(why) = problem {
             *failed += 1;
-            writeln!(errors, "{label} {function_name} {what_name} case {case}: {why}")?;
+            writeln!(
+                errors,
+                "{label} {function_name} {what_name} case {case}: {why}"
+            )?;
         }
         let (code, detail) = details(&result, function_name, what_name, status, matlab);
-        writeln!(output,
+        writeln!(
+            output,
             "R\t{label}\t{function_name}\t{what_name}\t{case}\t{}\t{code}\t{results}\t{name}{detail}",
             hex(&args)?
         )?;
@@ -194,7 +223,11 @@ fn run<T: Float>(label: &str, text: &str, expected: usize, failed: &mut usize, o
     Ok(count)
 }
 
-fn replay(output: &mut impl io::Write, errors: &mut impl io::Write, matlab: bool) -> Result<bool, Box<dyn std::error::Error>> {
+fn replay(
+    output: &mut impl io::Write,
+    errors: &mut impl io::Write,
+    matlab: bool,
+) -> Result<bool, Box<dyn core::error::Error>> {
     let mut failed = 0;
     let total = run::<f64>("f64", F64_TEXT, 5489, &mut failed, output, errors, matlab)?
         + run::<f32>("f32", F32_TEXT, 5374, &mut failed, output, errors, matlab)?;
