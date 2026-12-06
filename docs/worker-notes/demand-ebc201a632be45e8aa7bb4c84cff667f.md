@@ -13,3 +13,4 @@ The second gate run passed through XLL lint, then Wine could not create its serv
 The final gate rerun is in progress with writable cache and runtime directories; code and fixture changes remain limited to the reported fixes and generator hash.
 The rerun has cleared the shared lint checks again and is progressing through fixture replay and binding checks; no additional code changes are planned.
 The final rerun has passed Go static analysis using writable caches and is continuing through the remaining binding tests toward Wine.
+Python and Perl tests pass again; the final gate rerun is executing MATLAB, Excel, and XLL checks with the writable runtime directory.
