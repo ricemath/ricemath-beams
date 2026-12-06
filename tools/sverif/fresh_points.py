@@ -12,10 +12,11 @@ the function name with the suffix `@f32`.
 from __future__ import annotations
 
 import argparse
+import hashlib
 import importlib
-import random
 import sys
 from pathlib import Path
+from typing import Any, Callable
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -29,11 +30,35 @@ OUT = ROOT / "tests" / "sverif" / "generated" / "fresh_points.tsv"
 COLUMNS = "function\twhat\tcase\targs\to\tscale\tk"
 
 
+class Rng:
+    """Small deterministic generator seeded from a string (SHA-256 counter mode)."""
+
+    def __init__(self, seed: str) -> None:
+        """Start the stream from a seed string."""
+        self.seed = seed
+        self.n = 0
+
+    def unit(self) -> float:
+        """Return the next number in [0, 1)."""
+        self.n += 1
+        digest = hashlib.sha256(f"{self.seed}/{self.n}".encode()).digest()
+        return int.from_bytes(digest[:7], "big") / float(1 << 56)
+
+    def uniform(self, lo: float, hi: float) -> float:
+        """Return a number in [lo, hi)."""
+        return lo + (hi - lo) * self.unit()
+
+    def choice(self, items: list[int]) -> int:
+        """Return one item of the list."""
+        return items[int(self.unit() * len(items))]
+
+
 def load_fixtures() -> tuple[set[tuple[str, str]], dict[tuple[str, str], int]]:
     """Return the (function, args) pairs of both fixture files and the largest k per row kind."""
     seen, ks = set(), {}
     for name in ("beams.tsv", "beams_f32.tsv"):
-        for line in (ROOT / "tests" / "fixtures" / name).read_text().splitlines():
+        text = (ROOT / "tests" / "fixtures" / name).read_text(encoding="utf-8")
+        for line in text.splitlines():
             f = line.split("\t")
             if line.startswith("#") or len(f) != 7 or f[0] == "function":
                 continue
@@ -43,7 +68,7 @@ def load_fixtures() -> tuple[set[tuple[str, str]], dict[tuple[str, str], int]]:
     return seen, ks
 
 
-def rnd_ctor(case, rng: random.Random, kind: str) -> list[float] | None:
+def rnd_ctor(case: Any, rng: Rng, kind: str) -> list[float] | None:
     """Draw one valid constructor input list of a beam case, rounded to the type."""
     c: list[float] = []
     for k in case.kinds:
@@ -61,7 +86,7 @@ def rnd_ctor(case, rng: random.Random, kind: str) -> list[float] | None:
     return c if case.check(c) is None else None
 
 
-def positions(case, c: list[float], kind: str, rng: random.Random) -> list[list[float]]:
+def positions(case: Any, c: list[float], kind: str, rng: Rng) -> list[list[float]]:
     """Return two groups of x values: main range and range ends; the two sides of a load point."""
     length = case.length(c)
 
@@ -84,10 +109,10 @@ def fmt(values: list) -> str:
     return ",".join(repr(float(x)) for x in values)
 
 
-def draw_beams(add, seed: int, kind: str, suffix: str) -> None:
+def draw_beams(add: Callable[..., None], seed: int, kind: str, suffix: str) -> None:
     """Add the reaction and value rows of every beam case."""
     for case in fm.CASES:
-        rng = random.Random(f"{seed}{case.name}{kind}")
+        rng = Rng(f"{seed}{case.name}{kind}")
         for group in range(2):
             c = None
             while c is None:
@@ -104,16 +129,17 @@ def draw_beams(add, seed: int, kind: str, suffix: str) -> None:
                 add(case.name + suffix, "at", f"{cs};{x!r},{e!r},{i!r}", o, sc)
 
 
-def draw_influence(add, seed: int, kind: str, suffix: str) -> None:
+def draw_influence(add: Callable[..., None], seed: int, kind: str, suffix: str) -> None:
     """Add the rows of every influence function."""
     for spec in fm.FUNCTIONS:
         if not spec.name.startswith("influence_"):
             continue
-        rng = random.Random(f"{seed}{spec.name}{kind}")
+        rng = Rng(f"{seed}{spec.name}{kind}")
         n = len(spec.configs[0])
         for _ in range(4):
             span = gf.to_type(10 ** rng.uniform(-1, 2), kind)
-            a = [span] + [gf.to_type(span * rng.uniform(0.02, 0.98), kind) for _ in range(n - 1)]
+            rest = [gf.to_type(span * rng.uniform(0.02, 0.98), kind) for _ in range(n - 1)]
+            a = [span, *rest]
             if spec.check(a) is not None:
                 continue
             margs = [mpf(v) for v in a]
@@ -148,7 +174,8 @@ def main() -> None:
     up = "upstream none"
     if args.upstream_src:
         up += " (path given, no code read)"
-    header = f"# generator: tools/sverif/fresh_points.py {args.date} mpmath {mpmath.__version__} {up}\n"
+    tool = "tools/sverif/fresh_points.py"
+    header = f"# generator: {tool} {args.date} mpmath {mpmath.__version__} {up}\n"
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(header + COLUMNS + "\n" + "\n".join(rows) + "\n", encoding="utf-8")
     print(f"{len(rows)} rows")
