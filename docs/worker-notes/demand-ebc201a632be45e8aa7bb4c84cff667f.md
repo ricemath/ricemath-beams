@@ -3,3 +3,4 @@ Read repository plan and provenance before changing code; preserve all generated
 Use focused Ruff checks, update only the permitted generator SHA256 manifest line, and run tools/gate.sh.
 Keep scope to the oracle, its lint baseline, the permitted manifest hash, and this required work record.
 Confirmed all 78 strict Ruff findings before editing; implemented types, docs, constructor preservation via dataclasses and ordered list transformations. SymPy is absent from the default Python environment; next verify lint and gate prerequisites.
+Strict Ruff and lint-policy checks pass; removed exact.py baseline pairs and updated only its sha256sum manifest entry. Standard-library differential checks confirm unchanged arithmetic expression trees and public constructor argument names, positions and defaults. Full gate is running; workspace Clippy passed.
