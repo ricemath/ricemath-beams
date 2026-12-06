@@ -1,2 +1,3 @@
 - Task: write docs/sverif/dod.md only (definitions of done from PLAN.md, spec/, PROVENANCE.md, public signatures).
 - Read PLAN.md, PROVENANCE.md, spec signatures. Next: binding signatures, then write the file, then run gate.
+- 2026-12-06T21:20:50Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-1f05be6f1be448bab0e3b639b50e0a8a.md.
