@@ -1,6 +1,5 @@
 //! `LoadedBeam` fixture replay (routes O/S) and superposition properties (route P).
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_beams::superposition::LoadedBeam;
@@ -197,4 +196,43 @@ fn input_check_order() {
         assert!(matches!(beam.at(x, e, i),
             Err(Error::InvalidInput { name: got, .. }) if got == name));
     }
+}
+
+// Given malformed supports data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_supports_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::supports(4.0)).is_err());
+}
+
+// Given malformed train data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_train_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::train(&[1.0_f64, 0.0])).is_err());
+}
+
+// Given malformed spans data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_spans_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::spans(&[1.0_f64])).is_err());
+}
+
+// Given valid point fixtures, when replayed as a beam, then counts and oracle errors agree.
+#[test]
+fn fixture_beam_report_accepts_valid_point_rows() {
+    let r =
+        common::replay_beam::<f64, _, _>("simple_point", |c| SimplePoint::new(c[0], c[1], c[2]));
+    assert_eq!(r.counts(), [(9, 9), (23, 0), (318, 9)]);
+    assert!(r.max_o_err().is_finite());
+}
+
+// Given valid extreme fixtures, when replayed, then value and error row counts agree.
+#[test]
+fn fixture_extremes_accepts_valid_point_rows() {
+    let r = common::replay_extremes::<f64, _, _, _>(
+        "simple_point",
+        |c| SimplePoint::new(c[0], c[1], c[2]),
+        ricemath_beams::ClosedFormExtremes::extremes,
+    );
+    assert_eq!((r.rows, r.errors), (25, 2));
+    assert!(r.max_o_err.is_finite());
 }
