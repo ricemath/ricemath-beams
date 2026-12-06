@@ -1,0 +1,2 @@
+- Task: write docs/sverif/dod.md only (definitions of done from PLAN.md, spec/, PROVENANCE.md, public signatures).
+- Read PLAN.md, PROVENANCE.md, spec signatures. Next: binding signatures, then write the file, then run gate.
