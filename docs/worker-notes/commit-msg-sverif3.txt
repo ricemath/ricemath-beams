@@ -1,0 +1,6 @@
+BEAMS-SVERIF-3-EXPAND: expansion plan and six draft specs
+
+docs/sverif/expansion.md: 20 candidates, ranked list.
+docs/sverif/proposed/: six draft specs, status proposed.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
