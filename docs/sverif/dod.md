@@ -121,7 +121,7 @@ Tolerance for all D2 rows: B11, `abs(y - o) <= k * eps * scale`, `k` at least th
 | D4.12 | Influence-line integral: the area of `influence_reaction_a` over `load_x` is `span / 2`; `influence_moment` area at the middle is `span^2 / 8`. | beam theory | PRP: numeric integration |
 | D4.13 | Moving loads: `moving_max_moment_at` for one unit axle equals `influence_moment` maximum over `load_x`; `moving_max_moment` is at least `moving_max_moment_at` for every section. | B10 | PRP |
 | D4.14 | Moving loads: the result grows (never falls) when one axle load grows or when a new axle is added. | B10 | PRP |
-| D4.15 | Moving loads: a train of equal axles with growing spacing has a non-increasing absolute maximum once all axles fit on the span only after the spacing change (monotone in the spacing limit case 1 axle). | B10 | PRP: stated as a limit check for one axle |
+| D4.15 | Moving loads: limit: a train whose spacings all exceed the span has the absolute maximum of its heaviest single axle, `P * span / 4`. | B10 | PRP |
 | D4.16 | Known textbook values: simple span uniform load mid-span `M = w L^2 / 8`, deflection `5 w L^4 / (384 E I)`; cantilever end deflection `P L^3 / (3 E I)` and `w L^4 / (8 E I)`; fixed-fixed uniform end moment `w L^2 / 12`; propped uniform `R = 3wL/8`, `5wL/8`. | PLAN.md B5 | ORC: oracle at new `w`, `L`, `e`, `i`, not typed constants |
 | D4.17 | Continuous beam: moment at an end support is 0; the three-moment equation residual at each inner support is within `k * eps * scale`; the sum of vertical reactions equals the total load. | B9 | PRP |
 | D4.18 | Continuous beam: `continuous_at` at the left end of span `q + 1` equals `continuous_at` at the right end of span `q` for `moment` and `deflection`. | B9 | PRP |
