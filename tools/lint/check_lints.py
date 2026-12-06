@@ -67,23 +67,23 @@ CONFIGS = {
         "\n"
         "[lint]\n"
         'select = ["ALL"]\n'
-        'ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR20'
-        '04", "CPY001", "INP001", "S101", "T201"]\n'
+        'ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004"'
+        ', "CPY001", "INP001", "S101", "T201"]\n'
     ),
     "tools/lint/tsconfig.lint.json": (
-        '{"compilerOptions":{"strict":true,"allowJs":true,"checkJs":true,"noEmit":tru'
-        'e,"noUnusedLocals":true,"noUnusedParameters":true,"noImplicitReturns":true,"'
-        'noFallthroughCasesInSwitch":true,"exactOptionalPropertyTypes":true,"noImplic'
-        'itOverride":true,"target":"es2022","lib":["es2022","dom"],"module":"nodenext'
-        '","moduleResolution":"nodenext","types":[]},\n'
+        '{"compilerOptions":{"strict":true,"allowJs":true,"checkJs":true,"noEmit":true'
+        ',"noUnusedLocals":true,"noUnusedParameters":true,"noImplicitReturns":true'
+        ',"noFallthroughCasesInSwitch":true,"exactOptionalPropertyTypes":true'
+        ',"noImplicitOverride":true,"target":"es2022","lib":["es2022","dom"]'
+        ',"module":"nodenext","moduleResolution":"nodenext","types":[]},\n'
         '"include":["../../wasm/js/*.js","../../wasm/js/*.d.ts"]}\n'
     ),
     "tools/lint/clang-tidy.yaml": (
-        "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,r"
-        "eadability-*,-bugprone-easily-swappable-parameters,-readability-identifier-l"
-        "ength,-readability-magic-numbers,-readability-math-missing-parentheses,-read"
-        "ability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.inse"
-        "cureAPI.DeprecatedOrUnsafeBufferHandling'\n"
+        "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*"
+        ",readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length"
+        ",-readability-magic-numbers,-readability-math-missing-parentheses"
+        ",-readability-uppercase-literal-suffix,-cert-err33-c"
+        ",-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\n"
         "WarningsAsErrors: '*'\n"
         "HeaderFilterRegex: 'capi/'\n"
         "CheckOptions:\n"
@@ -186,7 +186,10 @@ def python_pairs(root: Path) -> set[tuple[str, str]]:
             "--config",
             "include = ['*.py']",
             "--config",
-            "exclude = ['target', '.git', 'node_modules', '.codegraph', '.aws', '.codex', '.agents']",
+            (
+                "exclude = ['target', '.git', 'node_modules', '.codegraph', "
+                "'.aws', '.codex', '.agents']"
+            ),
             "tools",
             "tests",
         ],
