@@ -19,3 +19,4 @@ Go cross builds passed, followed by all 741 Python binding tests. Perl syntax, d
 All 162 Perl tests passed; MATLAB generated-header consistency, style, lint and metrics checks also passed. Waiting for gateway replay and Excel/XLL checks to complete the gate.
 MATLAB/Octave tests and all 16 Excel Node tests passed, including replay checks. Excel build passed; gate is building and testing the Windows XLL static-library binding.
 XLL cross-build with warnings as errors passed; XLL clang-tidy/cppcheck and harness checks are in progress. No additional source edits were needed during validation.
+Second gate run reached the final XLL harness but Wine could not create its runtime socket under read-only /run/user/1000. Rerunning with XDG_RUNTIME_DIR directed to a private writable target/runtime directory, retaining the writable lint caches; no gate or source change.
