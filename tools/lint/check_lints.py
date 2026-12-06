@@ -118,11 +118,6 @@ def normalized(text: str) -> list[str]:
     ]
 
 
-def read_toml(path: Path) -> dict:
-    """Read a UTF-8 TOML document."""
-    return tomllib.loads(path.read_text(encoding="utf-8"))
-
-
 def rust_exceptions(text: str, fault: Callable[[str | Path, str], None], rel: str) -> int:
     """Check attributes, including cfg_attr, and count expected lint names."""
     count = 0
@@ -160,8 +155,31 @@ def check_baseline(root: Path, counts: dict, fault: Callable[[str | Path, str], 
                 fault(name, f"exceptions {counts.get(name, 0)}, baseline {baseline.get(name, 0)}")
 
 
-def python_pairs(root: Path) -> set[tuple[str, str]]:
-    """Ask Ruff for the unique file/code findings of the strict configuration."""
+def check_ruff(root: Path, fault: Callable[[str | Path, str], None]) -> None:
+    """Require the Ruff baseline to describe exactly the current findings."""
+    rel = "tools/lint/ruff-baseline.toml"
+    data = tomllib.loads((root / rel).read_text(encoding="utf-8"))
+    lint = data.get("lint", {})
+    ignores = lint.get("extend-per-file-ignores", {})
+    if (
+        set(data) != {"extend", "lint"}
+        or data["extend"] != "ruff.toml"
+        or set(lint) != {"extend-per-file-ignores"}
+        or not isinstance(ignores, dict)
+    ):
+        fault(rel, "expected only extend and lint.extend-per-file-ignores")
+        return
+    pairs = set()
+    for name, codes in ignores.items():
+        if not isinstance(codes, list) or not all(isinstance(code, str) for code in codes):
+            fault(rel, f"invalid codes for {name}")
+            continue
+        relpath = name
+        pairs.update((relpath, code) for code in codes)
+        if len(set(codes)) != len(codes):
+            fault(rel, f"duplicate codes for {name}")
+    if not shutil.which("ruff"):
+        return
     result = subprocess.run(
         args=[
             "/usr/bin/env",
@@ -190,36 +208,11 @@ def python_pairs(root: Path) -> set[tuple[str, str]]:
     if result.returncode not in (0, 1):
         message = f"ruff failed: {result.stderr.strip()}"
         raise ValueError(message)
-    return {
+    actual = {
         (Path(item["filename"]).relative_to(root).as_posix(), item["code"])
         for item in json.loads(result.stdout)
     }
-
-
-def check_ruff(root: Path, fault: Callable[[str | Path, str], None]) -> None:
-    """Require the Ruff baseline to describe exactly the current findings."""
-    rel = "tools/lint/ruff-baseline.toml"
-    data = read_toml(root / rel)
-    lint = data.get("lint", {})
-    ignores = lint.get("extend-per-file-ignores", {})
-    if (
-        set(data) != {"extend", "lint"}
-        or data["extend"] != "ruff.toml"
-        or set(lint) != {"extend-per-file-ignores"}
-        or not isinstance(ignores, dict)
-    ):
-        fault(rel, "expected only extend and lint.extend-per-file-ignores")
-        return
-    pairs = set()
-    for name, codes in ignores.items():
-        if not isinstance(codes, list) or not all(isinstance(code, str) for code in codes):
-            fault(rel, f"invalid codes for {name}")
-            continue
-        relpath = name
-        pairs.update((relpath, code) for code in codes)
-        if len(set(codes)) != len(codes):
-            fault(rel, f"duplicate codes for {name}")
-    if shutil.which("ruff") and pairs != python_pairs(root):
+    if pairs != actual:
         fault(rel, "file/code pairs differ from strict Ruff findings")
 
 
@@ -289,7 +282,8 @@ def check_workspace(root: Path, fault: Callable[[str | Path, str], None]) -> Non
         for package in data["packages"]:
             if package["id"] in members:
                 manifest = Path(package["manifest_path"])
-                if read_toml(manifest).get("lints") != {"workspace": True}:
+                lints = tomllib.loads(manifest.read_text(encoding="utf-8")).get("lints")
+                if lints != {"workspace": True}:
                     fault(manifest.relative_to(root), "expected [lints] workspace = true")
 
 
@@ -302,7 +296,7 @@ def check(root: Path, *, quiet: bool = False) -> bool:
 
     counts = {}
     try:
-        cargo = read_toml(root / "Cargo.toml")
+        cargo = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))
         expected = tomllib.loads("[rust]\n" + RUST_TABLE + "\n[clippy]\n" + CLIPPY_TABLE)
         if cargo.get("workspace", {}).get("lints") != expected:
             fault("Cargo.toml", "workspace lint tables differ from standard v1")
