@@ -45,7 +45,11 @@ func portReplays[T Float](t *testing.T) {
 				if what == "search" {
 					r, err = SearchExtremes(b, a[0], a[1], nil)
 				} else {
-					r, err = b.(ClosedFormExtremes[T]).Extremes(a[0], a[1])
+					closed, ok := b.(ClosedFormExtremes[T])
+					if !ok {
+						t.Fatalf("%s: beam does not implement ClosedFormExtremes", tc.name)
+					}
+					r, err = closed.Extremes(a[0], a[1])
 				}
 				return []T{r.Moment.Value, r.Moment.X, r.Deflection.Value, r.Deflection.X}, err
 			})
