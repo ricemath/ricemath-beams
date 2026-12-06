@@ -205,6 +205,10 @@ fn d1_types_construct_in_both_floats() {
         assert!(CantileverEndCouple::new(f(4.0), f(2.0)).is_ok());
         assert!(CantileverPartialUniform::new(f(4.0), f(1.0), f(3.0), f(2.0)).is_ok());
         assert!(CantileverTriangular::new(f(4.0), f(2.0)).is_ok());
+        part::<T>();
+    }
+    fn part<T: Float>() {
+        let f = |v: f64| T::from_f64(v);
         assert!(FixedPoint::new(f(4.0), f(1.0), f(2.0)).is_ok());
         assert!(FixedUniform::new(f(4.0), f(2.0)).is_ok());
         assert!(ProppedPoint::new(f(4.0), f(1.0), f(2.0)).is_ok());
