@@ -9,10 +9,6 @@
         reason = "fixture validation executable uses the shared test assertions to reject invalid rows"
     )
 )]
-#[expect(
-    dead_code,
-    reason = "the validation report uses report fields directly rather than the test summary methods"
-)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 use core::fmt::Write;

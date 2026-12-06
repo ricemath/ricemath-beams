@@ -1,7 +1,6 @@
 //! Checks of the fixture files themselves: both types hold the same functions, every function
 //! of the plan has rows, and every value row has one scale for each value and k >= 16.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 const FUNCTIONS: [&str; 27] = [
