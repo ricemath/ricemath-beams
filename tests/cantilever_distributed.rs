@@ -1,6 +1,5 @@
 //! Fixture replay and route P checks for distributed cantilever loads.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 use ricemath_beams::cantilever_distributed::{CantileverPartialUniform, CantileverTriangular};
 use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};

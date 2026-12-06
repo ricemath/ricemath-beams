@@ -3,16 +3,6 @@
 //! Stdout has one tab-separated line for each row: `R`, type, function, what, case, arguments
 //! (16 hex digits of `f64::to_bits`, joined by `,`), status, results (hex), error name. The last
 //! line is `END <count>`. `wasm/tests/replay.mjs` compares the WebAssembly build with these lines.
-#![expect(
-    clippy::expect_used,
-    clippy::indexing_slicing,
-    clippy::panic,
-    clippy::print_stdout,
-    clippy::print_stderr,
-    clippy::too_many_lines,
-    reason = "fixture replay executable: its output is the proof, and a bad fixture row must stop it"
-)]
-
 use core::fmt::Write as _;
 use std::process::ExitCode;
 

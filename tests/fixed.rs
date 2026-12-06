@@ -1,6 +1,5 @@
 //! Fixture replays and route P properties for a span fixed at each end.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_beams::fixed::{FixedPoint, FixedUniform};
