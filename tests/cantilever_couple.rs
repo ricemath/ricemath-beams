@@ -1,6 +1,5 @@
 //! Fixture replay (routes O, S and X) and route P properties for the end couple.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_beams::cantilever_couple::CantileverEndCouple;
@@ -12,6 +11,7 @@ fn cantilever_end_couple<T: Float>(c: &[T]) -> Result<CantileverEndCouple<T>, Er
 
 fn replay<T: Float>(at_count: usize) {
     let r = common::replay_beam::<T, _, _>("cantilever_end_couple", cantilever_end_couple);
+    assert!(r.max_o_err().is_finite());
     assert_eq!(r.counts(), [(6, 6), (12, 0), (at_count, 9)]);
     let x = common::replay_extremes::<T, _, _, _>(
         "cantilever_end_couple",
@@ -99,4 +99,28 @@ fn properties<T: Float>() {
 fn p_scaling_and_boundary_conditions() {
     properties::<f64>();
     properties::<f32>();
+}
+
+// Given a malformed record, when decoded, then the shared reader rejects it.
+#[test]
+fn fixture_loads_rejects_malformed_record() {
+    assert!(std::panic::catch_unwind(|| common::loads(&[1.0_f64])).is_err());
+}
+
+// Given a malformed record, when decoded, then the shared reader rejects it.
+#[test]
+fn fixture_supports_rejects_malformed_record() {
+    assert!(std::panic::catch_unwind(|| common::supports(4.0)).is_err());
+}
+
+// Given a malformed record, when decoded, then the shared reader rejects it.
+#[test]
+fn fixture_train_rejects_malformed_record() {
+    assert!(std::panic::catch_unwind(|| common::train(&[1.0_f64, 0.0])).is_err());
+}
+
+// Given a malformed record, when decoded, then the shared reader rejects it.
+#[test]
+fn fixture_spans_rejects_malformed_record() {
+    assert!(std::panic::catch_unwind(|| common::spans(&[1.0_f64])).is_err());
 }

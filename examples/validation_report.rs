@@ -9,10 +9,6 @@
         reason = "fixture validation executable uses the shared test assertions to reject invalid rows"
     )
 )]
-#[expect(
-    dead_code,
-    reason = "the validation report uses report fields directly rather than the test summary methods"
-)]
 #[path = "../tests/common/mod.rs"]
 mod common;
 use core::fmt::Write;
@@ -73,6 +69,8 @@ fn beam<T: Float, B: Beam<T>>(
     closed: Closed<T, B>,
 ) -> Entry {
     let r = common::replay_beam(name, &make);
+    assert!(r.counts().iter().all(|(rows, errors)| rows >= errors));
+    assert!(r.max_o_err().is_finite());
     let mut entry = Entry::default();
     for report in [&r.new, &r.reactions, &r.at] {
         entry.add(report);
