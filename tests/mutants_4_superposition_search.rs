@@ -11,7 +11,11 @@ fn point_load_deflection_beyond_the_load() {
     let beam = LoadedBeam::simple(10.0, &loads).unwrap();
     let r = beam.at(7.0, 1.0, 1.0).unwrap();
     let exact = 3.0 * 3.0 * (140.0 - 49.0 - 9.0) / 60.0;
-    assert!((r.deflection.abs() - exact).abs() < 1e-9, "{}", r.deflection);
+    assert!(
+        (r.deflection.abs() - exact).abs() < 1e-9,
+        "{}",
+        r.deflection
+    );
 }
 
 #[test]
@@ -21,5 +25,9 @@ fn couple_deflection_beyond_the_couple() {
     let beam = LoadedBeam::simple(10.0, &loads).unwrap();
     let r = beam.at(7.5, 1.0, 1.0).unwrap();
     let exact = 2.5 * (25.0 - 6.25) / 60.0;
-    assert!((r.deflection.abs() - exact).abs() < 1e-9, "{}", r.deflection);
+    assert!(
+        (r.deflection.abs() - exact).abs() < 1e-9,
+        "{}",
+        r.deflection
+    );
 }
