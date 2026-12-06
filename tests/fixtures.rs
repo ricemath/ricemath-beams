@@ -151,5 +151,5 @@ fn fixture_beam_reports_cover_all_rows() {
     );
     assert!(extremes.rows > extremes.errors);
     assert!(extremes.max_o_err.is_finite());
-    assert!(!extremes.values.is_empty());
+    assert_eq!(extremes.values.len(), extremes.rows - extremes.errors);
 }
