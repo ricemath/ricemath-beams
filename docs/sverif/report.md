@@ -137,7 +137,7 @@
 | D6.7 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2 |
 | D6.8 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2 |
 | D6.9 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2 |
-| D6.10 | PASS | `tests/sverif.rs` `d1_d7_text_scans`: no `/home/` or `/Users/` in src, tests, docs, spec (dod.md and worker notes excluded) |
+| D6.10 | PASS | `tests/sverif.rs` `d1_d7_text_scans`: no absolute home-directory path in src, tests, docs, spec (dod.md and worker notes excluded) |
 | D7.1 | PASS | `python3 tools/check_fixtures.py`: 5 files match tests/fixtures/MANIFEST; regeneration was not run |
 | D7.2 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2 |
 | D7.3 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2 |
