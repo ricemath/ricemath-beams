@@ -14,3 +14,5 @@ Second gate run is in progress with writable tool caches. The refactor and manif
 The second gate run has repeated fixture integrity, lint policy and workspace tests successfully. Continuing through cached target builds and then the writable-cache Go lint run.
 Writable-cache rerun passed Staticcheck and golangci-lint (0 issues), confirming the earlier failure was environmental. Go race tests and downstream bindings are running; no changes to source since strict lint and fixture-hash validation.
 Go race tests and one-iteration benchmarks passed; the gate is checking the listed cross-compilation targets before Python, Perl, MATLAB and Excel wrappers.
+Cross-target Go builds remain in progress with no reported failure. All task edits are complete; waiting for the full gate's remaining binding/platform checks.
+Go cross builds passed, followed by all 741 Python binding tests. Perl syntax, documentation and critic checks passed. Verified cumulative changes against the original source snapshot stay within the oracle, baseline, manifest hash and required work notes.
