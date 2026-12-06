@@ -251,3 +251,70 @@ fn main() -> ExitCode {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{hex, numbers, run};
+
+    const HEADER: &str = "function\twhat\tcase\targs\to\tscale\tk\n";
+
+    // Given malformed fixture input, when replayed, then it fails without emitting a row.
+    #[test]
+    fn rejects_malformed_fixture_rows() {
+        for body in [
+            "unknown\tnew\t1\t-;-\terr:NoValue\t-\t-\n",
+            "simple_point\tunknown\t1\t-;-\terr:NoValue\t-\t-\n",
+            "simple_point\tnew\t1\tmissing-separator\terr:NoValue\t-\t-\n",
+            "short\trow\n",
+            "simple_point\tnew\t1\tnot-a-number;-\terr:NoValue\t-\t-\n",
+        ] {
+            let mut output = Vec::new();
+            let mut errors = Vec::new();
+            assert!(
+                run::<f64>(
+                    "f64",
+                    &(HEADER.to_string() + body),
+                    1,
+                    &mut 0,
+                    &mut output,
+                    &mut errors,
+                    false
+                )
+                .is_err()
+            );
+            assert_eq!(output, []);
+        }
+    }
+
+    // Given an invalid header or row count, when replayed, then validation fails.
+    #[test]
+    fn rejects_bad_header_and_count() {
+        for text in ["", "wrong\n", HEADER] {
+            assert!(
+                run::<f64>(
+                    "f64",
+                    text,
+                    1,
+                    &mut 0,
+                    &mut Vec::new(),
+                    &mut Vec::new(),
+                    false
+                )
+                .is_err()
+            );
+        }
+    }
+
+    // Given signed zeros and finite values, when encoded, then their exact bits are retained.
+    #[test]
+    fn preserves_number_bits() {
+        let values = numbers("0,-0,1").unwrap();
+        assert_eq!(
+            hex(&values).unwrap(),
+            "0000000000000000,8000000000000000,3ff0000000000000"
+        );
+        assert_eq!(numbers("-").unwrap(), []);
+        assert_eq!(hex(&[]).unwrap(), "-");
+        assert!(numbers("invalid").is_err());
+    }
+}
