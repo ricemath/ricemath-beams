@@ -6,3 +6,4 @@ Ruff and Refurb pass; all four Pyright attribute errors are gone, leaving only t
 AST comparison confirms only the rational local rename and ordered append grouping changed. The gate has passed Clippy, lint checks, Rust tests, and doctests; remaining language and platform checks are running.
 The gate passed C checks and all 10,863 wasm fixture rows with equal bits, then staticcheck failed writing its read-only home cache. Rerunning the unchanged gate with caches redirected under target/.
 The base already has exact.py removed from the Ruff baseline and no Rust exception count for this Python file, so no baseline edit is needed for this repair.
+The gate rerun has again passed Rust, C, and bit-identical wasm replay checks and reached Go static analysis with writable caches; no source changes were needed for the environment failure.
