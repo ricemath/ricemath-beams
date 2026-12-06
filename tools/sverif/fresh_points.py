@@ -106,7 +106,8 @@ def positions(case: BeamCase, c: list[float], kind: str, rng: Rng) -> list[list[
         return gf.to_type(f * length, kind)
 
     first = [t(rng.uniform(0.3, 0.7)), t(1e-6), t(1 - 1e-6)]
-    specials = [s for s in case.specials(c) if s > 0]
+    spec_fn = case.specials or (lambda _c: [])
+    specials = [s for s in spec_fn(c) if s > 0]
     if specials:
         s = specials[0]
         lo, hi = gf.nxt(s, up=False, kind=kind), gf.nxt(s, up=True, kind=kind)
