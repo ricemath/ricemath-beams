@@ -22,3 +22,4 @@ XLL cross-build with warnings as errors passed; XLL clang-tidy/cppcheck and harn
 Second gate run reached the final XLL harness but Wine could not create its runtime socket under read-only /run/user/1000. Rerunning with XDG_RUNTIME_DIR directed to a private writable target/runtime directory, retaining the writable lint caches; no gate or source change.
 Third gate run is progressing with both lint caches and Wine runtime sockets directed inside target/. All task code and baseline edits remain complete; only full-gate confirmation remains.
 The third run again passes native fixture replays, Clippy, lint policy and no_std checks. Continuing the unchanged gate through the cached language bindings to its Wine harness.
+Third run passed Go lint, race tests and cross builds again; Python/Perl/MATLAB/Excel checks are repeating before the final harness. No production edits or fixture regeneration during these environment retries.
