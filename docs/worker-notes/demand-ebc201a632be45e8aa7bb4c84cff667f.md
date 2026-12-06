@@ -9,3 +9,4 @@ The base already has exact.py removed from the Ruff baseline and no Rust excepti
 The gate rerun has again passed Rust, C, and bit-identical wasm replay checks and reached Go static analysis with writable caches; no source changes were needed for the environment failure.
 Writable caches resolved the staticcheck failure; Go lint, race tests, and cross builds pass. The gate is continuing through Python and other bindings.
 Python package tests (741), Perl tests (162), Octave tests, and Excel tests now pass. The gate has reached the final XLL cross-build and validation steps.
+The second gate run passed through XLL lint, then Wine could not create its server directory under read-only /run/user/1000. Rerunning with XDG_RUNTIME_DIR under target/ as well as writable caches.
