@@ -1,0 +1,28 @@
+# Draft spec (status proposed); not in spec/. Candidate C-3 of docs/sverif/expansion.md.
+name: simple_uniform_min_ei
+module: simple
+status: proposed
+row: BEAMS-EXPAND-C3
+item: "pub struct SimpleUniform<"
+signature: "pub fn min_ei_for_limit(span: T, w: T, limit: T) -> Result<T, Error>"
+traits: ""
+summary: "The least stiffness E I for which the largest deflection of a simply supported span under a full uniform load does not pass a given length limit."
+case: "supports at x = 0 and x = span; uniform intensity w; limit is a length, not a ratio"
+args: "span, w, limit"
+fixture: simple_uniform_min_ei
+formula: "inverse of the checked deflection form of simple_uniform (tools/oracle/formulas.py); written in ratios so that no L^4 is formed (B5)"
+rules: "span: I2; w: I1; limit: I2 (positive, finite); NoValue (I7)"
+extremes: "none"
+k_min: 16
+citations:
+  - source: "Maximum deflection of a simply supported beam under uniform load, as the standard textbooks give it. Not read."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits, solve for E I from the exact deflection form; |y - o| <= k * eps * scale"
+    test: tests/simple.rs
+  - route: P
+    what: "round trip: SimpleUniform with the returned E I has a largest deflection equal to the limit within k * eps; a limit times 2 gives E I divided by 2"
+    test: tests/simple.rs
+types: [f32, f64]

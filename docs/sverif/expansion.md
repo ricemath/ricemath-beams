@@ -63,8 +63,8 @@ STRUCT-2.
 | A-5 | 2-D frame and truss stiffness | Plan rows STRUCT-3 and after | Frame crate (STRUCT-3) | Textbook topic; not code | O, S, P | F 6+ | Another crate; not this one |
 | A-6 | Natural frequencies of beams (Euler-Bernoulli modes) | Vibration check of a span (textbook topic) | A vibration or dynamics crate | Textbook topic; not code | O, P | F 2, B 1 | Root finder; new crate or owner decision |
 
-16 candidates in all (C-1 to C-6, S-1 to S-8 with S-7 and S-8 as no-row entries, A-1 to A-6 is 6, that is 20
-lines; the count of work candidates is 16: C-1 to C-6, S-1 to S-6, A-1 to A-4).
+There are 20 candidates: C-1 to C-6, S-1 to S-8 and A-1 to A-6. S-7 (stale PLAN line) and S-8 (out of scope)
+need no function row.
 
 ## Draft specs
 

@@ -1,0 +1,28 @@
+# Draft spec (status proposed); not in spec/. Candidate C-1 of docs/sverif/expansion.md.
+name: simple_uniform_total
+module: simple
+status: proposed
+row: BEAMS-EXPAND-C1
+item: "pub struct SimpleUniform<"
+signature: "pub fn from_total(span: T, total: T) -> Result<Self, Error>"
+traits: "Beam, ClosedFormExtremes"
+summary: "A simply supported span with a full uniform load given as the total load W, so that the intensity is W / span."
+case: "supports at x = 0 and x = span; total load W spread over the span"
+args: "span, total"
+fixture: simple_uniform_total
+formula: "to be written in tools/oracle/formulas.py by a generator row; the result equals SimpleUniform::new with w = total / span"
+rules: "from_total: I2 (span), I1 (total); then as SimpleUniform; NoValue (I7)"
+extremes: "closed form (trait ClosedFormExtremes)"
+k_min: 16
+citations:
+  - source: "Uniform load on a simply supported beam, as the standard mechanics of materials textbooks give it. Not read."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits; fixture rows made by the generator; |y - o| <= k * eps * scale"
+    test: tests/simple.rs
+  - route: P
+    what: "from_total(span, W) gives the same reactions and the same response at x as new(span, W / span); total times 2 gives each value times 2"
+    test: tests/simple.rs
+types: [f32, f64]

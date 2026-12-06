@@ -1,0 +1,34 @@
+# Draft spec (status proposed); not in spec/. Candidate S-1 of docs/sverif/expansion.md.
+name: overhang_left_uniform
+module: overhang
+status: proposed
+row: BEAMS-EXPAND-S1
+item: "pub struct OverhangLeftUniform<"
+signature: "pub fn new(span: T, overhang: T, w: T) -> Result<Self, Error>"
+traits: "Beam, ClosedFormExtremes"
+summary: "A beam with two supports and an overhang at the left end, under a full uniform load on the whole length."
+case: "free end at x = 0; supports at x = overhang and x = overhang + span; uniform intensity w"
+args: "span, overhang, w"
+fixture: overhang_left_uniform
+formula: "mirror of the checked form of OverhangUniform (tools/oracle/formulas.py); sign rules S1 to S7 of PLAN.md unchanged"
+rules: "new: I2 (span), I2 (overhang), I1 (w); at: I4 (x, e, i); extremes: I4 (e, i); NoValue (I7)"
+extremes: "closed form (trait ClosedFormExtremes)"
+k_min: 16
+citations:
+  - source: "Overhanging beam under uniform load, as the standard mechanics of materials textbooks give it. Not read."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits; new fixture rows made by the generator; |y - o| <= k * eps * scale"
+    test: tests/overhang.rs
+  - route: S
+    what: "generator check: exact piecewise integration with sympy rationals"
+    test: tests/overhang.rs
+  - route: X
+    what: "generator check, coarse: finite differences of the numpy float64 deflection give back the moment and the shear"
+    test: tests/overhang.rs
+  - route: P
+    what: "equilibrium of reactions; the result equals OverhangUniform at the mirror position x -> total length - x with shear sign changed by S rules; load times 2 gives each value times 2"
+    test: tests/overhang.rs
+types: [f32, f64]
