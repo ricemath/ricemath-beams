@@ -1,0 +1,28 @@
+# Draft spec (status proposed); not in spec/. Candidate C-2 of docs/sverif/expansion.md.
+name: influence_moment_many
+module: influence
+status: proposed
+row: BEAMS-EXPAND-C2
+item: "pub fn influence_moment_many"
+signature: "pub fn influence_moment_many<T: Float>(span: T, section: T, load_xs: &[T], out: &mut [T]) -> Result<(), Error>"
+traits: ""
+summary: "The influence ordinate of the bending moment at a section for many unit load positions, written to a caller slice. No allocation."
+case: "simple span, section at x = section, unit load at each position of load_xs"
+args: "span, section, load_xs, out"
+fixture: influence_moment
+formula: "the same checked form as influence_moment (tools/oracle/formulas.py); the loop checks span and section once"
+rules: "span: I2; section: I3; each load_xs element: I4 with the name load_xs; out.len() != load_xs.len(): LengthMismatch (I6 style); NoValue (I7)"
+extremes: "none"
+k_min: 16
+citations:
+  - source: "Influence lines of a simply supported beam, as the standard textbooks give them. Not read."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the existing influence_moment fixture rows replayed through the batch form; |y - o| <= k * eps * scale"
+    test: tests/influence.rs
+  - route: P
+    what: "out[i] equals influence_moment(span, section, load_xs[i]) bit for bit; an error leaves out unspecified and is the same error as the single call for the first bad element"
+    test: tests/influence.rs
+types: [f32, f64]
