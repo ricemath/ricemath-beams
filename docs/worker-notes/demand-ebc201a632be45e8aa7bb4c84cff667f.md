@@ -16,3 +16,4 @@ Writable-cache rerun passed Staticcheck and golangci-lint (0 issues), confirming
 Go race tests and one-iteration benchmarks passed; the gate is checking the listed cross-compilation targets before Python, Perl, MATLAB and Excel wrappers.
 Cross-target Go builds remain in progress with no reported failure. All task edits are complete; waiting for the full gate's remaining binding/platform checks.
 Go cross builds passed, followed by all 741 Python binding tests. Perl syntax, documentation and critic checks passed. Verified cumulative changes against the original source snapshot stay within the oracle, baseline, manifest hash and required work notes.
+All 162 Perl tests passed; MATLAB generated-header consistency, style, lint and metrics checks also passed. Waiting for gateway replay and Excel/XLL checks to complete the gate.
