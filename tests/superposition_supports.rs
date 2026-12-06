@@ -1,9 +1,5 @@
 //! Support-pair fixture replay (routes O/S) and equilibrium constraints (route P).
 
-#[expect(
-    dead_code,
-    reason = "shared fixture helpers include replay routes unused by these support tests"
-)]
 mod common;
 
 use ricemath_beams::superposition::LoadedBeam;

@@ -1,6 +1,5 @@
 //! `search_extremes` against the rows `extremes` of the two seed beams, and the route P checks.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_beams::search::search_extremes;

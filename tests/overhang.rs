@@ -1,6 +1,5 @@
 //! Overhang fixture replay (O) and equilibrium, derivatives, scaling and boundaries (P).
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 use ricemath_beams::overhang::{OverhangPoint, OverhangUniform};
 use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};
