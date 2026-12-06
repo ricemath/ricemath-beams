@@ -727,3 +727,45 @@ fn d4_f32_agrees_with_f64() {
         assert!((x.shear - y.shear as f64).abs() <= 64.0 * f32::EPSILON as f64 * p);
     }
 }
+
+/// D1.13: the four result types have exactly the fields of B4 (a struct literal with no `..` fails to
+/// compile when a field is missing or added).
+#[test]
+fn d1_result_fields_are_exact() {
+    let _ = Response { shear: 0.0_f64, moment: 0.0, slope: 0.0, deflection: 0.0 };
+    let _ = Reactions { force_a: 0.0_f64, force_b: 0.0, moment_a: 0.0, moment_b: 0.0 };
+    let _ = Extreme { value: 0.0_f64, x: 0.0 };
+    let _ = Extremes { moment: Extreme { value: 0.0_f64, x: 0.0 }, deflection: Extreme { value: 0.0, x: 0.0 } };
+}
+
+/// D2.12, D3.16: sign rules and the side values at a point force and at a couple (textbook statics).
+#[test]
+fn d3_side_values_and_signs() {
+    let (l, a, p) = (10.0_f64, 4.0, 6.0);
+    let b = SimplePoint::new(l, a, p).unwrap();
+    // downward load: negative deflection, positive moment (sagging)
+    let mid = b.at(a, 1.0, 1.0).unwrap();
+    assert!(mid.deflection < 0.0 && mid.moment > 0.0);
+    // V at the force is the right-side value: -(p * a / l); V just left is p * (l - a) / l
+    let right = b.at(a, 1.0, 1.0).unwrap().shear;
+    assert!(close(right, -p * a / l, p, 16.0));
+    let left = b.at(f64::from_bits(a.to_bits() - 1), 1.0, 1.0).unwrap().shear;
+    assert!(close(left, p * (l - a) / l, p, 16.0));
+    // V at x = length (left of the support) is the right-hand shear of the span
+    assert!(close(b.at(l, 1.0, 1.0).unwrap().shear, -p * a / l, p, 16.0));
+    // M at a couple is the right-side value: m a / l at x = a for a clockwise couple m
+    let c = SimpleCouple::new(l, a, 5.0).unwrap();
+    let rv = c.at(a, 1.0, 1.0).unwrap().moment;
+    let lv = c.at(f64::from_bits(a.to_bits() - 1), 1.0, 1.0).unwrap().moment;
+    assert!((rv - lv - (-5.0)).abs() < 1e-6 || (rv - lv - 5.0).abs() < 1e-6, "jump {}", rv - lv);
+    // moment_a of a fixed support is negative for a downward load
+    assert!(FixedUniform::new(l, 2.0).unwrap().reactions().unwrap().moment_a < 0.0);
+    assert!(CantileverUniform::new(l, 2.0).unwrap().reactions().unwrap().moment_a < 0.0);
+    // D3.22: search_extremes keeps the sign; a couple at mid-span counts on both sides
+    let s = SimpleUniform::new(l, 2.0).unwrap();
+    let e = search_extremes(&s, 1.0, 1.0, &[0.5 * l]).unwrap();
+    assert!(e.moment.value > 0.0 && e.deflection.value < 0.0);
+    // D3.2: OverhangBoth accepts 0 and rejects negative
+    assert!(overhang::OverhangBothUniform::new(0.0_f64, 4.0, 0.0, 1.0).is_ok());
+    assert!(overhang::OverhangBothUniform::new(-1.0_f64, 4.0, 0.0, 1.0).is_err());
+}
