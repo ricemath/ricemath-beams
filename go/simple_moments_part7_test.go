@@ -106,7 +106,10 @@ func TestLoadedBeamSingularityValues(t *testing.T) {
 func part7Tag[T any](_ T, e error) string { return errTag(e) }
 func TestLoadedBeamInputCheckOrder(t *testing.T) {
 	loads := []Load[float64]{NewPointLoad(-1.0, math.NaN())}
-	b, _ := LoadedBeamSimple[float64](6, nil)
+	b, err := LoadedBeamSimple[float64](6, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
 	for _, c := range [][2]string{{part7Tag(LoadedBeamSimple(0, loads)), "InvalidInput:length"}, {part7Tag(LoadedBeamSimple(6, loads)), "InvalidInput:loads"}, {part7Tag(b.At(7, 0, 0)), "InvalidInput:x"}, {part7Tag(b.At(0, 0, 0)), "InvalidInput:e"}, {part7Tag(b.At(0, 1, 0)), "InvalidInput:i"}} {
 		if c[0] != c[1] {
 			t.Fatal(c)
