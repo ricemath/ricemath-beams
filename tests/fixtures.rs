@@ -124,3 +124,32 @@ fn the_row_helpers_read_the_engine_train_and_span_rows() {
         assert_eq!((loads, axles, spans), want, "{file}");
     }
 }
+
+// Given point-beam fixtures, when replayed through both helpers, then coverage and error summaries agree.
+#[test]
+fn fixture_beam_reports_cover_all_rows() {
+    let make = |c: &[f64]| ricemath_beams::SimplePoint::new(c[0], c[1], c[2]);
+    let report = common::replay_beam("simple_point", make);
+    let counts = report.counts();
+    assert!(
+        counts
+            .iter()
+            .all(|(rows, errors)| rows >= errors && *rows > 0)
+    );
+    assert_eq!(
+        report.max_o_err(),
+        report
+            .new
+            .max_o_err
+            .max(report.reactions.max_o_err)
+            .max(report.at.max_o_err)
+    );
+    let extremes = common::replay_extremes(
+        "simple_point",
+        make,
+        ricemath_beams::ClosedFormExtremes::extremes,
+    );
+    assert!(extremes.rows > extremes.errors);
+    assert!(extremes.max_o_err.is_finite());
+    assert!(!extremes.values.is_empty());
+}
