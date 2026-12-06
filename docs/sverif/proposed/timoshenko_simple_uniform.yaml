@@ -1,0 +1,31 @@
+# Draft spec (status proposed); not in spec/. Candidate S-2 of docs/sverif/expansion.md.
+name: timoshenko_simple_uniform
+module: timoshenko
+status: proposed
+row: BEAMS-EXPAND-S2
+item: "pub struct TimoshenkoSimpleUniform<"
+signature: "pub fn new(span: T, w: T, g_as: T) -> Result<Self, Error>"
+traits: "Beam"
+summary: "A simply supported span with a full uniform load, with the shear deformation added to the deflection and the slope. g_as is the shear stiffness G A_s."
+case: "supports at x = 0 and x = span; uniform intensity w; shear stiffness g_as"
+args: "span, w, g_as"
+fixture: timoshenko_simple_uniform
+formula: "Euler-Bernoulli deflection of simple_uniform plus the shear term; to be written in tools/oracle/formulas.py. The Euler-Bernoulli part is not formed with E * I (B5)"
+rules: "new: I2 (span), I1 (w), I2 (g_as: positive, finite; new rule I8 only if the owner wants a name); at: I4 (x, e, i); NoValue (I7)"
+extremes: "none in the first row (search_extremes works through the Beam trait)"
+k_min: 24
+citations:
+  - source: "Timoshenko beam theory, shear deformation of a simply supported beam, as the standard textbooks give it. Not read."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits; fixture rows made by the generator; |y - o| <= k * eps * scale"
+    test: tests/timoshenko.rs
+  - route: S
+    what: "generator check: exact piecewise integration of the load, with the shear strain added, in sympy rationals"
+    test: tests/timoshenko.rs
+  - route: P
+    what: "moment and shear equal SimpleUniform; the deflection is not smaller than SimpleUniform; g_as very large gives the SimpleUniform deflection within k * eps; load times 2 gives each value times 2"
+    test: tests/timoshenko.rs
+types: [f32, f64]
