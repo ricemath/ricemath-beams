@@ -1,0 +1,28 @@
+# Draft spec (status proposed); not in spec/. Candidate C-4 of docs/sverif/expansion.md.
+name: moving_max_shear_at
+module: moving
+status: proposed
+row: BEAMS-EXPAND-C4
+item: "pub fn moving_max_shear_at"
+signature: "pub fn moving_max_shear_at<T: Float>(span: T, axles: &[T], spacings: &[T], section: T) -> Result<MovingShear<T>, Error>"
+traits: ""
+summary: "The largest shear at one section of a simple span while a train of axle loads crosses it, with the train position that gives it."
+case: "simple span; axle loads in a fixed train with given spacings; section at x = section"
+args: "span, axles, spacings, section"
+fixture: moving_max_shear_at
+formula: "uses influence_shear at each axle; the largest value is at a train position where an axle is at the section or at a support (to be written in tools/oracle/formulas.py)"
+rules: "span: I2; section: I3; axles: I1 per element (InvalidInput, name axles); spacings.len() = axles.len() - 1 (I6); NoValue (I7)"
+extremes: "none"
+k_min: 32
+citations:
+  - source: "Moving loads and influence lines, as the standard structural analysis textbooks give them. Not read."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 80 digits: enumerate every critical train position, sum the axle times the influence ordinate; |y - o| <= k * eps * scale"
+    test: tests/moving.rs
+  - route: P
+    what: "one axle gives the largest influence ordinate times the load; the reversed train gives the same value at the mirror section; axles times 2 give the value times 2"
+    test: tests/moving.rs
+types: [f32, f64]
