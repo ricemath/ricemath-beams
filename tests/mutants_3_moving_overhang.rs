@@ -1,14 +1,17 @@
 //! Boundary regressions for moving, overhang, continuous, fixed and propped beams.
-use ricemath_beams::{
-    Beam, SimplePoint, moving_max_moment, overhang::OverhangBothPoint, propped::ProppedPartialUniform,
-};
 use ricemath_beams::fixed::FixedPartialUniform;
+use ricemath_beams::{
+    Beam, SimplePoint, moving_max_moment, overhang::OverhangBothPoint,
+    propped::ProppedPartialUniform,
+};
 
 // Largest moment over fronts and sections on a 1/64 grid, built from the plain
 // influence ordinate of a simple span (axle at c, section s, unit load).
 fn grid_best(span: f64, axles: &[f64], spacings: &[f64]) -> f64 {
     let step = 1.0 / 64.0;
-    let offs: Vec<f64> = (0..axles.len()).map(|k| spacings.iter().take(k).sum()).collect();
+    let offs: Vec<f64> = (0..axles.len())
+        .map(|k| spacings.iter().take(k).sum())
+        .collect();
     let total = span + offs[offs.len() - 1];
     let mut best = 0.0_f64;
     let mut f = 0.0;
@@ -22,7 +25,11 @@ fn grid_best(span: f64, axles: &[f64], spacings: &[f64]) -> f64 {
             for (p, &oq) in axles.iter().zip(&offs) {
                 let c = f - oq;
                 if (0.0..=span).contains(&c) {
-                    m += p * if c <= s { c * (span - s) / span } else { s * (span - c) / span };
+                    m += p * if c <= s {
+                        c * (span - s) / span
+                    } else {
+                        s * (span - c) / span
+                    };
                 }
             }
             best = best.max(m);
@@ -47,7 +54,11 @@ fn moving_peak_matches_a_grid_search_for_many_trains() {
         &[1.0, 8.0],
         &[4.0, 6.0, 1.0],
     ];
-    let weight_sets = [[1.0, 1.0, 1.0, 1.0], [3.0, 1.0, 2.0, 1.0], [1.0, 4.0, 1.0, 3.0]];
+    let weight_sets = [
+        [1.0, 1.0, 1.0, 1.0],
+        [3.0, 1.0, 2.0, 1.0],
+        [1.0, 4.0, 1.0, 3.0],
+    ];
     let mut checked = 0;
     for sp in spacing_sets {
         for w in weight_sets {
@@ -55,8 +66,16 @@ fn moving_peak_matches_a_grid_search_for_many_trains() {
                 let axles = &w[..=sp.len()];
                 let m = moving_max_moment(span, axles, sp).unwrap();
                 let g = grid_best(span, axles, sp);
-                assert!(m.value >= g - 1e-9, "{sp:?} {w:?} {span}: {} < {g}", m.value);
-                assert!(m.value <= g + 0.05, "{sp:?} {w:?} {span}: {} > {g}", m.value);
+                assert!(
+                    m.value >= g - 1e-9,
+                    "{sp:?} {w:?} {span}: {} < {g}",
+                    m.value
+                );
+                assert!(
+                    m.value <= g + 0.05,
+                    "{sp:?} {w:?} {span}: {} > {g}",
+                    m.value
+                );
                 checked += 1;
             }
         }
@@ -87,7 +106,10 @@ fn fixed_partial_uniform_matches_superposition_at_the_load_ends() {
             (a.deflection, d.deflection - b.deflection - c.deflection),
         ];
         for (got, want) in pairs {
-            assert!((got - want).abs() <= 1e-12 * (1.0 + want.abs()), "x {x}: {got} {want}");
+            assert!(
+                (got - want).abs() <= 1e-12 * (1.0 + want.abs()),
+                "x {x}: {got} {want}"
+            );
         }
     }
     let r = mid.reactions().unwrap();
@@ -133,7 +155,12 @@ fn propped_partial_uniform_is_continuous_across_the_load_ends() {
         let lo = b.at(f64::from_bits(x.to_bits() - 1), 1.0, 1.0).unwrap();
         let at = b.at(x, 1.0, 1.0).unwrap();
         let hi = b.at(f64::from_bits(x.to_bits() + 1), 1.0, 1.0).unwrap();
-        for (p, q) in [(lo.moment, at.moment), (hi.moment, at.moment), (lo.deflection, at.deflection), (hi.deflection, at.deflection)] {
+        for (p, q) in [
+            (lo.moment, at.moment),
+            (hi.moment, at.moment),
+            (lo.deflection, at.deflection),
+            (hi.deflection, at.deflection),
+        ] {
             assert!((p - q).abs() < 1e-12);
         }
     }
