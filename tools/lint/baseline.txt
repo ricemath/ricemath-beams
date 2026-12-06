@@ -2,12 +2,3 @@
 excel-xll/tests/harness.c 1
 examples/validation_report.rs 4
 src/float.rs 1
-tests/overhang.rs 1
-tests/propped.rs 1
-tests/replay_guard.rs 1
-tests/search.rs 1
-tests/simple.rs 1
-tests/simple_distributed.rs 1
-tests/simple_moments.rs 1
-tests/superposition.rs 1
-tests/superposition_supports.rs 1

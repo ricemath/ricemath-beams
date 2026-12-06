@@ -1,7 +1,6 @@
 //! `ProppedPoint` and `ProppedUniform` against every fixture row (routes O and P; see
 //! `tests/common/mod.rs`), for f64 and f32. Routes S and X are generator checks.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_beams::propped::{ProppedPoint, ProppedUniform};
@@ -202,4 +201,28 @@ fn p_support_values() {
         assert!(right.deflection.abs() <= eps * peak[3]);
         assert!(right.moment.abs() <= eps * peak[1]);
     }
+}
+
+// Given malformed loads data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_loads_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::loads(&[1.0_f64])).is_err());
+}
+
+// Given malformed supports data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_supports_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::supports(4.0)).is_err());
+}
+
+// Given malformed train data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_train_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::train(&[1.0_f64, 0.0])).is_err());
+}
+
+// Given malformed spans data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_spans_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::spans(&[1.0_f64])).is_err());
 }
