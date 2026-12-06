@@ -12,6 +12,10 @@ import tempfile
 import tokenize
 import tomllib
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
 
 RUST_TABLE = (
     'rust_2018_idioms = { level = "deny", priority = -1 }\n'
@@ -63,14 +67,23 @@ CONFIGS = {
         "\n"
         "[lint]\n"
         'select = ["ALL"]\n'
-        'ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n'
+        'ignore = ["D203", "D213", "COM812", "ISC001", "N802", "N803", "N806", "PLR2004"'
+        ', "CPY001", "INP001", "S101", "T201"]\n'
     ),
     "tools/lint/tsconfig.lint.json": (
-        '{"compilerOptions":{"strict":true,"allowJs":true,"checkJs":true,"noEmit":true,"noUnusedLocals":true,"noUnusedParameters":true,"noImplicitReturns":true,"noFallthroughCasesInSwitch":true,"exactOptionalPropertyTypes":true,"noImplicitOverride":true,"target":"es2022","lib":["es2022","dom"],"module":"nodenext","moduleResolution":"nodenext","types":[]},\n'
+        '{"compilerOptions":{"strict":true,"allowJs":true,"checkJs":true,"noEmit":true'
+        ',"noUnusedLocals":true,"noUnusedParameters":true,"noImplicitReturns":true'
+        ',"noFallthroughCasesInSwitch":true,"exactOptionalPropertyTypes":true'
+        ',"noImplicitOverride":true,"target":"es2022","lib":["es2022","dom"]'
+        ',"module":"nodenext","moduleResolution":"nodenext","types":[]},\n'
         '"include":["../../wasm/js/*.js","../../wasm/js/*.d.ts"]}\n'
     ),
     "tools/lint/clang-tidy.yaml": (
-        "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length,-readability-magic-numbers,-readability-math-missing-parentheses,-readability-uppercase-literal-suffix,-cert-err33-c,-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\n"
+        "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*"
+        ",readability-*,-bugprone-easily-swappable-parameters,-readability-identifier-length"
+        ",-readability-magic-numbers,-readability-math-missing-parentheses"
+        ",-readability-uppercase-literal-suffix,-cert-err33-c"
+        ",-clang-analyzer-security.insecureAPI.DeprecatedOrUnsafeBufferHandling'\n"
         "WarningsAsErrors: '*'\n"
         "HeaderFilterRegex: 'capi/'\n"
         "CheckOptions:\n"
@@ -85,7 +98,7 @@ ATTRIBUTE = re.compile(r"#!?\s*\[(.*?)]", re.DOTALL)
 MARKER = re.compile(r"\b(?:NOLINTNEXTLINE|NOLINT)\b|cppcheck-suppress|//\s*nolint:")
 
 
-def files(root: Path):
+def files(root: Path) -> Iterator[Path]:
     """Walk source files without build or vendor directories."""
     for child in sorted(root.iterdir()):
         if child.is_symlink() or child.name in SKIP:
@@ -105,12 +118,7 @@ def normalized(text: str) -> list[str]:
     ]
 
 
-def read_toml(path: Path) -> dict:
-    """Read a UTF-8 TOML document."""
-    return tomllib.loads(path.read_text(encoding="utf-8"))
-
-
-def rust_exceptions(text: str, fault, rel: str) -> int:
+def rust_exceptions(text: str, fault: Callable[[str | Path, str], None], rel: str) -> int:
     """Check attributes, including cfg_attr, and count expected lint names."""
     count = 0
     for attribute in ATTRIBUTE.findall(text):
@@ -124,7 +132,7 @@ def rust_exceptions(text: str, fault, rel: str) -> int:
     return count
 
 
-def check_baseline(root: Path, counts: dict, fault) -> None:
+def check_baseline(root: Path, counts: dict, fault: Callable[[str | Path, str], None]) -> None:
     """Require exact per-file exception counts, with no duplicate paths."""
     rel = "tools/lint/baseline.txt"
     baseline = {}
@@ -134,44 +142,23 @@ def check_baseline(root: Path, counts: dict, fault) -> None:
         try:
             name, number = line.split()
             number = int(number)
-            if name in baseline or number <= 0:
-                raise ValueError
-            baseline[name] = number
         except ValueError:
             fault(rel, f"invalid baseline line: {line}")
+            continue
+        if name in baseline or number <= 0:
+            fault(rel, f"invalid baseline line: {line}")
+        else:
+            baseline[name] = number
     if baseline != counts:
         for name in sorted(baseline.keys() | counts.keys()):
             if baseline.get(name, 0) != counts.get(name, 0):
                 fault(name, f"exceptions {counts.get(name, 0)}, baseline {baseline.get(name, 0)}")
 
 
-def python_pairs(root: Path) -> set[tuple[str, str]]:
-    """Ask Ruff for the unique file/code findings of the strict configuration."""
-    paths = [
-        str(p.relative_to(root))
-        for folder in ("tools", "tests")
-        for p in files(root / folder)
-        if p.suffix == ".py"
-    ]
-    result = subprocess.run(
-        ["ruff", "check", "--config", "tools/lint/ruff.toml", "--output-format", "json", *paths],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    if result.returncode not in (0, 1):
-        raise ValueError(f"ruff failed: {result.stderr.strip()}")
-    return {
-        (Path(item["filename"]).relative_to(root).as_posix(), item["code"])
-        for item in json.loads(result.stdout)
-    }
-
-
-def check_ruff(root: Path, fault) -> None:
+def check_ruff(root: Path, fault: Callable[[str | Path, str], None]) -> None:
     """Require the Ruff baseline to describe exactly the current findings."""
     rel = "tools/lint/ruff-baseline.toml"
-    data = read_toml(root / rel)
+    data = tomllib.loads((root / rel).read_text(encoding="utf-8"))
     lint = data.get("lint", {})
     ignores = lint.get("extend-per-file-ignores", {})
     if (
@@ -191,20 +178,125 @@ def check_ruff(root: Path, fault) -> None:
         pairs.update((relpath, code) for code in codes)
         if len(set(codes)) != len(codes):
             fault(rel, f"duplicate codes for {name}")
-    if shutil.which("ruff") and pairs != python_pairs(root):
+    if not shutil.which("ruff"):
+        return
+    result = subprocess.run(
+        args=[
+            "/usr/bin/env",
+            "ruff",
+            "check",
+            "--config",
+            "tools/lint/ruff.toml",
+            "--output-format",
+            "json",
+            "--no-respect-gitignore",
+            "--config",
+            "include = ['*.py']",
+            "--config",
+            (
+                "exclude = ['target', '.git', 'node_modules', '.codegraph', "
+                "'.aws', '.codex', '.agents']"
+            ),
+            "tools",
+            "tests",
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode not in (0, 1):
+        message = f"ruff failed: {result.stderr.strip()}"
+        raise ValueError(message)
+    actual = {
+        (Path(item["filename"]).relative_to(root).as_posix(), item["code"])
+        for item in json.loads(result.stdout)
+    }
+    if pairs != actual:
         fault(rel, "file/code pairs differ from strict Ruff findings")
+
+
+def source_counts(root: Path, fault: Callable[[str | Path, str], None]) -> dict[str, int]:
+    """Check source suppressions and count exceptions for each file."""
+    counts = {}
+    for path in files(root):
+        rel = path.relative_to(root).as_posix()
+        if path.suffix not in {
+            ".rs",
+            ".py",
+            ".c",
+            ".h",
+            ".cpp",
+            ".hpp",
+            ".js",
+            ".mjs",
+            ".ts",
+            ".go",
+            ".sh",
+        }:
+            continue
+        text = path.read_text(encoding="utf-8")
+        count = rust_exceptions(text, fault, rel) if path.suffix == ".rs" else 0
+        # Only source comments carry suppression markers; Python strings documenting
+        # these markers (including this checker) are not suppressions.
+        if path.suffix == ".py":
+            comments = (
+                token.string
+                for token in tokenize.generate_tokens(io.StringIO(text).readline)
+                if token.type == tokenize.COMMENT
+            )
+            count += sum(len(MARKER.findall(comment)) for comment in comments)
+        else:
+            count += len(MARKER.findall(text))
+        if path.suffix == ".py" and re.search(r"#\s*noqa\b", text):
+            fault(rel, "noqa comment is forbidden")
+        if count:
+            counts[rel] = count
+    return counts
+
+
+def check_workspace(root: Path, fault: Callable[[str | Path, str], None]) -> None:
+    """Require each resolved workspace member to inherit the lint tables."""
+    # Cargo metadata resolves workspace membership, including globs and exclusions.
+    metadata = subprocess.run(
+        args=[
+            "/usr/bin/env",
+            "cargo",
+            "metadata",
+            "--offline",
+            "--locked",
+            "--no-deps",
+            "--format-version",
+            "1",
+        ],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if metadata.returncode:
+        fault("Cargo.toml", "cannot resolve workspace metadata")
+    else:
+        data = json.loads(metadata.stdout)
+        members = set(data["workspace_members"])
+        for package in data["packages"]:
+            if package["id"] in members:
+                manifest = Path(package["manifest_path"])
+                lints = tomllib.loads(manifest.read_text(encoding="utf-8")).get("lints")
+                if lints != {"workspace": True}:
+                    fault(manifest.relative_to(root), "expected [lints] workspace = true")
 
 
 def check(root: Path, *, quiet: bool = False) -> bool:
     """Validate tables, fixed configurations, attributes, and both baselines."""
     faults = []
 
-    def fault(path, message):
+    def fault(path: str | Path, message: str) -> None:
         faults.append(f"check_lints: {path}: {message}")
 
     counts = {}
     try:
-        cargo = read_toml(root / "Cargo.toml")
+        cargo = tomllib.loads((root / "Cargo.toml").read_text(encoding="utf-8"))
         expected = tomllib.loads("[rust]\n" + RUST_TABLE + "\n[clippy]\n" + CLIPPY_TABLE)
         if cargo.get("workspace", {}).get("lints") != expected:
             fault("Cargo.toml", "workspace lint tables differ from standard v1")
@@ -219,57 +311,8 @@ def check(root: Path, *, quiet: bool = False) -> bool:
                 fault(rel, "configuration differs from standard v1")
         if "#![forbid(unsafe_code)]" not in (root / "src/lib.rs").read_text(encoding="utf-8"):
             fault("src/lib.rs", "missing forbid(unsafe_code)")
-        # Cargo metadata resolves workspace membership, including globs and exclusions.
-        metadata = subprocess.run(
-            ["cargo", "metadata", "--offline", "--locked", "--no-deps", "--format-version", "1"],
-            cwd=root,
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        if metadata.returncode:
-            fault("Cargo.toml", "cannot resolve workspace metadata")
-        else:
-            data = json.loads(metadata.stdout)
-            members = set(data["workspace_members"])
-            for package in data["packages"]:
-                if package["id"] in members:
-                    manifest = Path(package["manifest_path"])
-                    if read_toml(manifest).get("lints") != {"workspace": True}:
-                        fault(manifest.relative_to(root), "expected [lints] workspace = true")
-        for path in files(root):
-            rel = path.relative_to(root).as_posix()
-            if path.suffix not in {
-                ".rs",
-                ".py",
-                ".c",
-                ".h",
-                ".cpp",
-                ".hpp",
-                ".js",
-                ".mjs",
-                ".ts",
-                ".go",
-                ".sh",
-            }:
-                continue
-            text = path.read_text(encoding="utf-8")
-            count = rust_exceptions(text, fault, rel) if path.suffix == ".rs" else 0
-            # Only source comments carry suppression markers; Python strings documenting
-            # these markers (including this checker) are not suppressions.
-            if path.suffix == ".py":
-                comments = (
-                    token.string
-                    for token in tokenize.generate_tokens(io.StringIO(text).readline)
-                    if token.type == tokenize.COMMENT
-                )
-                count += sum(len(MARKER.findall(comment)) for comment in comments)
-            else:
-                count += len(MARKER.findall(text))
-            if path.suffix == ".py" and re.search(r"#\s*noqa\b", text):
-                fault(rel, "noqa comment is forbidden")
-            if count:
-                counts[rel] = count
+        check_workspace(root, fault)
+        counts = source_counts(root, fault)
         check_baseline(root, counts, fault)
         check_ruff(root, fault)
     except (OSError, ValueError, TypeError, KeyError) as error:

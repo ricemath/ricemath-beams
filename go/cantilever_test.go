@@ -113,8 +113,14 @@ func TestBeamPLoadDoubling(t *testing.T) {
 	p1, u1 := mustBeams(t, 3, 2.75, 0.375)
 	p2, u2 := mustBeams(t, 3, 5.5, 0.75)
 	for _, pair := range [][2]Beam[float64]{{p1, p2}, {u1, u2}} {
-		r, _ := pair[0].Reactions()
-		s, _ := pair[1].Reactions()
+		r, err := pair[0].Reactions()
+		if err != nil {
+			t.Fatal(err)
+		}
+		s, err := pair[1].Reactions()
+		if err != nil {
+			t.Fatal(err)
+		}
 		if s != (Reactions[float64]{2 * r.ForceA, 2 * r.ForceB, 2 * r.MomentA, 2 * r.MomentB}) {
 			t.Fatal(r, s)
 		}
@@ -166,8 +172,14 @@ func TestBeamPBoundaries(t *testing.T) {
 // Given two unit forces, when deflections are swapped, then Maxwell-Betti reciprocity holds.
 func TestBeamPMaxwellBetti(t *testing.T) {
 	for _, ab := range [][2]float64{{0, 8}, {0.25, 7.5}, {3, 4}, {6, 2}, {5, 5}} {
-		pa, _ := NewCantileverPoint(8.0, ab[0], 1)
-		pb, _ := NewCantileverPoint(8.0, ab[1], 1)
+		pa, err := NewCantileverPoint(8.0, ab[0], 1)
+		if err != nil {
+			t.Fatal(err)
+		}
+		pb, err := NewCantileverPoint(8.0, ab[1], 1)
+		if err != nil {
+			t.Fatal(err)
+		}
 		atB, err := pa.At(ab[1], 3, 0.5)
 		atB = must(t, atB, err)
 		atA, err := pb.At(ab[0], 3, 0.5)
