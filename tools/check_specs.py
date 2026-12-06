@@ -116,12 +116,11 @@ def check_status(
     top: dict[str, str],
     code: str,
     declared: dict[tuple[str, str], bool],
-    tests: list[str],
     *,
     where: pathlib.Path,
     errors: list[str],
 ) -> int:
-    """Check implementation status and test paths, and mark the declared item."""
+    """Check implementation status and mark the declared item."""
     item, mod, status = top["item"].strip('"'), top["module"], top["status"]
     exists = item in code
     m = ITEM.match(item)
@@ -134,7 +133,6 @@ def check_status(
             f"{where}: status {status}, but the item '{item}' in src/{mod}.rs exists: {exists}"
         )
     elif status == "implemented":
-        errors += [f"{where}: test file {t} missing" for t in tests if not (ROOT / t).is_file()]
         return 1
     return 0
 
@@ -164,7 +162,9 @@ def main() -> None:
             errors.append(f"{where}: module {mod} is not a function module")
             continue
         tests = check_content(top, text, where, fixture_names, errors)
-        implemented += check_status(top, code[mod], declared, tests, where=where, errors=errors)
+        if check_status(top, code[mod], declared, where=where, errors=errors):
+            implemented += 1
+            errors += [f"{where}: test file {t} missing" for t in tests if not (ROOT / t).is_file()]
     errors += [
         f"src/{mod}.rs: the public item {n} has no spec"
         for (mod, n), ok in declared.items()
