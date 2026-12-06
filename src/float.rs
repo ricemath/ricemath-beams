@@ -96,7 +96,7 @@ impl_float!(
     #[inline]
     #[expect(
         clippy::cast_possible_truncation,
-        reason = "the narrowing to f32 is the defined rounding of Float::from_f64"
+        reason = "Float::from_f64 requires native f64-to-f32 rounding; precision loss is intentional"
     )]
     fn from_f64(v: f64) -> Self {
         v as f32
