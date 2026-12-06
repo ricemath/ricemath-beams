@@ -68,7 +68,7 @@ need no function row.
 
 ## Draft specs
 
-Six drafts are in `docs/sverif/proposed/`, `status: proposed`, in the form of `spec/`. They are not in `spec/`:
+Five drafts are in `docs/sverif/proposed/`, `status: proposed`, in the form of `spec/`. They are not in `spec/`:
 `tools/check_specs.py` checks that folder. A later row moves a draft to `spec/` and sets `status: implemented`
 when the item exists. Each draft has `citations` with `read: none` and `locator: missing`.
 
@@ -84,9 +84,8 @@ when the item exists. Each draft has `citations` with `read: none` and `locator:
    (x = 0, sign rules S1 to S7 unchanged); mirror of the right-end form or its own formula.
 5. C-4 `moving_max_shear_at` (`proposed/moving_max_shear_at.yaml`). Decide: the shear sign and the result
    struct; one row for `_at` and the search form.
-6. S-2 `timoshenko_simple_uniform` (`proposed/timoshenko_simple_uniform.yaml`). Decide: the input rule for
-   `g_as` (I8); the supports in the first row; the owner reads the plan note on 0.1 scope.
 
-Not drafted, in order of interest after those six: S-3 (settlements), A-1 (sections; owner decides the crate and
+Not drafted, in order of interest after those five: S-2 (Timoshenko; decide the input rule for `g_as` (I8) and the
+supports in the first row), S-3 (settlements), A-1 (sections; owner decides the crate and
 tables), A-2, A-3, A-4, S-4, S-5, S-6 (release 0.2), A-5, A-6, C-5, C-6. S-7 needs a PLAN.md line fix by a core
 row; S-8 is not a candidate.
