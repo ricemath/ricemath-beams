@@ -200,9 +200,8 @@ fn fixture_spans_rejects_malformed_input() {
 // Given valid point fixtures, when replayed as a beam, then counts and oracle errors agree.
 #[test]
 fn fixture_beam_report_accepts_valid_point_rows() {
-    let r = common::replay_beam::<f64, _, _>("simple_point", |c| {
-        ricemath_beams::SimplePoint::new(c[0], c[1], c[2])
-    });
+    let r =
+        common::replay_beam::<f64, _, _>("simple_point", |c| SimplePoint::new(c[0], c[1], c[2]));
     assert_eq!(r.counts(), [(9, 9), (23, 0), (318, 9)]);
     assert!(r.max_o_err().is_finite());
 }
