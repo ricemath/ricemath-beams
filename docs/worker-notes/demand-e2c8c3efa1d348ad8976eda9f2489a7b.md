@@ -13,3 +13,4 @@ Plan: read AGENTS.md, write tests/mutants_3_moving_overhang.rs killing listed mu
 Wrote tests/mutants_3_moving_overhang.rs (grid search, superposition, boundary); next: see mutant results, add tests, doc equivalents.
 - 2026-12-06T20:41:59Z launcher: no commit for 61 s; 867 s elapsed. Files changed so far: docs/worker-notes/demand-e2c8c3efa1d348ad8976eda9f2489a7b.md, tests/mutants_3_moving_overhang.rs.
 - 2026-12-06T20:43:03Z launcher: no commit for 60 s; 931 s elapsed. Files changed so far: docs/worker-notes/demand-e2c8c3efa1d348ad8976eda9f2489a7b.md, tests/mutants_3_moving_overhang.rs.
+- 2026-12-06T20:44:07Z launcher: no commit for 62 s; 994 s elapsed. Files changed so far: docs/worker-notes/demand-e2c8c3efa1d348ad8976eda9f2489a7b.md, tests/mutants_3_moving_overhang.rs.
