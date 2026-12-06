@@ -11,3 +11,4 @@ Writable caches resolved the staticcheck failure; Go lint, race tests, and cross
 Python package tests (741), Perl tests (162), Octave tests, and Excel tests now pass. The gate has reached the final XLL cross-build and validation steps.
 The second gate run passed through XLL lint, then Wine could not create its server directory under read-only /run/user/1000. Rerunning with XDG_RUNTIME_DIR under target/ as well as writable caches.
 The final gate rerun is in progress with writable cache and runtime directories; code and fixture changes remain limited to the reported fixes and generator hash.
+The rerun has cleared the shared lint checks again and is progressing through fixture replay and binding checks; no additional code changes are planned.
