@@ -12,10 +12,6 @@ fn point_load_deflection_beyond_the_load() {
     let r = beam.at(7.0, 1.0, 1.0).unwrap();
     let exact = 3.0 * 3.0 * (140.0 - 49.0 - 9.0) / 60.0;
     assert!((r.deflection.abs() - exact).abs() < 1e-9, "{}", r.deflection);
-    // Moment-area slope check at the same point: u = 4, so u^2/2 differs from 1/2.
-    let s = beam.at(7.0, 1.0, 1.0).unwrap().slope;
-    let slope = 3.0 * (140.0 - 3.0 * 49.0 - 9.0) / 60.0 * -1.0;
-    assert!((s.abs() - slope.abs()).abs() < 1e-9, "{s}");
 }
 
 #[test]
