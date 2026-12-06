@@ -2,6 +2,15 @@
 //! (inputs that are not in `tests/fixtures/`) with the route O tolerance of `tests/common/mod.rs`:
 //! each element `|y - o| <= k * eps * scale`.
 
+#![allow(
+    clippy::pedantic,
+    clippy::nursery,
+    clippy::cognitive_complexity,
+    clippy::std_instead_of_core,
+    clippy::allow_attributes_without_reason,
+    reason = "SVERIF test file: long property tests, written for clarity"
+)]
+
 use ricemath_beams::*;
 use std::path::PathBuf;
 
