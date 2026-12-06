@@ -15,9 +15,20 @@ import argparse
 import hashlib
 import importlib
 import sys
-from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any, Protocol
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
+
+
+class BeamCase(Protocol):
+    """Fields of an oracle beam case that this script reads."""
+
+    kinds: Any
+    check: Any
+    length: Any
+
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -69,7 +80,7 @@ def load_fixtures() -> tuple[set[tuple[str, str]], dict[tuple[str, str], int]]:
     return seen, ks
 
 
-def rnd_ctor(case: Any, rng: Rng, kind: str) -> list[float] | None:
+def rnd_ctor(case: BeamCase, rng: Rng, kind: str) -> list[float] | None:
     """Draw one valid constructor input list of a beam case, rounded to the type."""
     c: list[float] = []
     for k in case.kinds:
@@ -87,7 +98,7 @@ def rnd_ctor(case: Any, rng: Rng, kind: str) -> list[float] | None:
     return c if case.check(c) is None else None
 
 
-def positions(case: Any, c: list[float], kind: str, rng: Rng) -> list[list[float]]:
+def positions(case: BeamCase, c: list[float], kind: str, rng: Rng) -> list[list[float]]:
     """Return two groups of x values: main range and range ends; the two sides of a load point."""
     length = case.length(c)
 
@@ -160,7 +171,7 @@ def main() -> None:
     count: dict[str, int] = {}
 
     def add(fn: str, what: str, a: str, o: list, sc: list) -> None:
-        base = fn.split("@")[0]
+        base = fn.split("@", 1)[0]
         if (base, a) in seen:
             return
         count[fn] = count.get(fn, 0) + 1
