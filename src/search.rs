@@ -237,6 +237,13 @@ mod mutant_tests {
         assert!(strict_sign(-1.0_f64, -1.0));
     }
 
+    #[test]
+    fn zero_reference_selects_the_negative_side() {
+        assert!(strict_sign(-1.0_f64, 0.0));
+        assert!(!strict_sign(1.0_f64, 0.0));
+        assert!(!strict_sign(0.0_f64, 0.0));
+    }
+
     struct Count {
         calls: Cell<u32>,
         left: f64,
