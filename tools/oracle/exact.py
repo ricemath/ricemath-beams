@@ -114,8 +114,8 @@ def _roots(poly: sympy.Poly, x0: Scalar, x1: Scalar) -> list[mpf]:
 
 
 def _mp(r: Scalar) -> mpf:
-    r = Q(r)
-    return mpf(int(r.p)) / mpf(int(r.q))
+    rational = Q(r)
+    return mpf(int(rational.p)) / mpf(int(rational.q))
 
 
 def _horner(poly: sympy.Poly, x: mpf) -> mpf:
@@ -213,8 +213,10 @@ class Solution:
         out = []
         for k, (_, _, tp, dp) in enumerate(self.segs):
             x0, x1 = self.breaks[k], self.breaks[k + 1]
-            out.append((_mp(dp.eval(x0)), _mp(x0), "break"))
-            out.append((_mp(dp.eval(x1)), _mp(x1), "break"))
+            out.extend((
+                (_mp(dp.eval(x0)), _mp(x0), "break"),
+                (_mp(dp.eval(x1)), _mp(x1), "break"),
+            ))
             out.extend((_horner(dp, r), r, "stat") for r in _roots(tp, x0, x1))
         return out
 
@@ -238,8 +240,10 @@ def solve(model: Model) -> Solution:
         if kind == "fix":
             bases.append(_integrate(breaks, [], [(pos, Q(1))], []))
             labels.append(("M", pos))
-    bases.append(_integrate(breaks, [], [], [], initial=(1, 0)))
-    bases.append(_integrate(breaks, [], [], [], initial=(0, 1)))
+    bases.extend((
+        _integrate(breaks, [], [], [], initial=(1, 0)),
+        _integrate(breaks, [], [], [], initial=(0, 1)),
+    ))
 
     def val(load: Integration, pos: sympy.Rational, which: int) -> sympy.Rational:
         segs, left, _ = load
@@ -252,8 +256,7 @@ def solve(model: Model) -> Solution:
         eqs.append(lambda ld, pos=pos: val(ld, pos, 3))
         if kind == "fix":
             eqs.append(lambda ld, pos=pos: val(ld, pos, 2))
-    eqs.append(lambda ld: ld[2][0])
-    eqs.append(lambda ld: ld[2][1])
+    eqs.extend((lambda ld: ld[2][0], lambda ld: ld[2][1]))
     a = sympy.Matrix([[eq(b) for b in bases] for eq in eqs])
     rhs = sympy.Matrix([-eq(part) for eq in eqs])
     u = list(a.LUsolve(rhs))
