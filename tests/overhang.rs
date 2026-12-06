@@ -25,6 +25,7 @@ fn replay<T: Float>(at_rows: usize, point: bool) {
         common::replay_beam::<T, _, _>("overhang_uniform", overhang_uniform)
     };
     assert_eq!(r.counts(), [(10, 10), (16, 0), (at_rows, 9)]);
+    assert!(r.max_o_err().is_finite());
     let eps = T::EPSILON.to_f64();
     for (row, y) in &r.reactions.values {
         let (span, c, load) = (row.ctor[0], row.ctor[1], row.ctor[2]);
@@ -146,4 +147,28 @@ fn moment_derivative() {
             assert!(((hi.moment - lo.moment) / (2.0 * h) - mid.shear).abs() <= 1e-5 * vmax);
         }
     }
+}
+
+// Given malformed loads data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_loads_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::loads(&[1.0_f64])).is_err());
+}
+
+// Given malformed supports data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_supports_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::supports(4.0)).is_err());
+}
+
+// Given malformed train data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_train_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::train(&[1.0_f64, 0.0])).is_err());
+}
+
+// Given malformed spans data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_spans_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::spans(&[1.0_f64])).is_err());
 }

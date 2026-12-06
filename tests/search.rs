@@ -172,3 +172,37 @@ fn returns_the_error_of_at() {
         }
     );
 }
+
+// Given malformed loads data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_loads_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::loads(&[1.0_f64])).is_err());
+}
+
+// Given malformed supports data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_supports_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::supports(4.0)).is_err());
+}
+
+// Given malformed train data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_train_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::train(&[1.0_f64, 0.0])).is_err());
+}
+
+// Given malformed spans data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_spans_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::spans(&[1.0_f64])).is_err());
+}
+
+// Given valid point fixtures, when replayed as a beam, then counts and oracle errors agree.
+#[test]
+fn fixture_beam_report_accepts_valid_point_rows() {
+    let r = common::replay_beam::<f64, _, _>("simple_point", |c| {
+        ricemath_beams::SimplePoint::new(c[0], c[1], c[2])
+    });
+    assert_eq!(r.counts(), [(9, 9), (23, 0), (318, 9)]);
+    assert!(r.max_o_err().is_finite());
+}
