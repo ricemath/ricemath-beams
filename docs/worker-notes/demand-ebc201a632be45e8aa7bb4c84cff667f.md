@@ -17,3 +17,5 @@ Go race tests and one-iteration benchmarks passed; the gate is checking the list
 Cross-target Go builds remain in progress with no reported failure. All task edits are complete; waiting for the full gate's remaining binding/platform checks.
 Go cross builds passed, followed by all 741 Python binding tests. Perl syntax, documentation and critic checks passed. Verified cumulative changes against the original source snapshot stay within the oracle, baseline, manifest hash and required work notes.
 All 162 Perl tests passed; MATLAB generated-header consistency, style, lint and metrics checks also passed. Waiting for gateway replay and Excel/XLL checks to complete the gate.
+MATLAB/Octave tests and all 16 Excel Node tests passed, including replay checks. Excel build passed; gate is building and testing the Windows XLL static-library binding.
+XLL cross-build with warnings as errors passed; XLL clang-tidy/cppcheck and harness checks are in progress. No additional source edits were needed during validation.
