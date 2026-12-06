@@ -1,7 +1,6 @@
 //! `ProppedPoint` and `ProppedUniform` against every fixture row (routes O and P; see
 //! `tests/common/mod.rs`), for f64 and f32. Routes S and X are generator checks.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_beams::propped::{ProppedPoint, ProppedUniform};
