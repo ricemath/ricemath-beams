@@ -1,0 +1,5 @@
+BEAMS-SVERIF-3-EXPAND: cut drafts to five to meet the file budget
+
+Remove the Timoshenko draft; S-2 stays a candidate in the table and the ranked list notes it as not drafted.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
