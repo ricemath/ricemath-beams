@@ -1,7 +1,6 @@
 //! SVERIF row 2: replay the fresh oracle points of `tests/sverif/generated/fresh_points.tsv`
 //! (inputs that are not in `tests/fixtures/`) with the route O tolerance of `tests/common/mod.rs`:
 //! each element `|y - o| <= k * eps * scale`.
-mod common;
 
 use ricemath_beams::*;
 use std::path::PathBuf;
