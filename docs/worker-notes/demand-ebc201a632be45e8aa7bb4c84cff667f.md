@@ -7,3 +7,4 @@ AST comparison confirms only the rational local rename and ordered append groupi
 The gate passed C checks and all 10,863 wasm fixture rows with equal bits, then staticcheck failed writing its read-only home cache. Rerunning the unchanged gate with caches redirected under target/.
 The base already has exact.py removed from the Ruff baseline and no Rust exception count for this Python file, so no baseline edit is needed for this repair.
 The gate rerun has again passed Rust, C, and bit-identical wasm replay checks and reached Go static analysis with writable caches; no source changes were needed for the environment failure.
+Writable caches resolved the staticcheck failure; Go lint, race tests, and cross builds pass. The gate is continuing through Python and other bindings.
