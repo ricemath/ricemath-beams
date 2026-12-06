@@ -13,11 +13,13 @@ fn simple_triangular<T: Float>(c: &[T]) -> Result<SimpleTriangular<T>, Error> {
 
 fn replay_partial<T: Float>(at: usize) {
     let r = common::replay_beam::<T, _, _>("simple_partial_uniform", simple_partial_uniform);
+    assert!(r.max_o_err().is_finite());
     assert_eq!(r.counts(), [(12, 12), (22, 0), (at, 9)]);
     equilibrium(&r.reactions, T::EPSILON.to_f64(), true);
 }
 fn replay_triangular<T: Float>(at: usize) {
     let r = common::replay_beam::<T, _, _>("simple_triangular", simple_triangular);
+    assert!(r.max_o_err().is_finite());
     assert_eq!(r.counts(), [(6, 6), (12, 0), (at, 9)]);
     let x =
         common::replay_extremes::<T, _, _, _>("simple_triangular", simple_triangular, |b, e, i| {
@@ -166,4 +168,28 @@ fn uniform_limits<T: Float>() {
 fn p_uniform_limits() {
     uniform_limits::<f64>();
     uniform_limits::<f32>();
+}
+
+// Given malformed loads data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_loads_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::loads(&[1.0_f64])).is_err());
+}
+
+// Given malformed supports data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_supports_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::supports(4.0)).is_err());
+}
+
+// Given malformed train data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_train_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::train(&[1.0_f64, 0.0])).is_err());
+}
+
+// Given malformed spans data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_spans_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::spans(&[1.0_f64])).is_err());
 }

@@ -26,6 +26,7 @@ fn replay<T: Float>(couple: bool) {
         [(8, 8), (20, 0), (229, 9)]
     };
     assert_eq!(r.counts(), counts);
+    assert!(r.max_o_err().is_finite());
     let eps = T::EPSILON.to_f64();
     for (row, y) in &r.reactions.values {
         assert!((y[0] + y[1]).abs() <= 16.0 * eps * (y[0].abs() + y[1].abs()));
@@ -153,4 +154,40 @@ fn p_supports_and_moments() {
         (right.moment - left.moment - 7.0).abs()
             <= 64.0 * f64::EPSILON * right.moment.abs().max(left.moment.abs())
     );
+}
+
+// Given malformed loads data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_loads_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::loads(&[1.0_f64])).is_err());
+}
+
+// Given malformed supports data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_supports_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::supports(4.0)).is_err());
+}
+
+// Given malformed train data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_train_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::train(&[1.0_f64, 0.0])).is_err());
+}
+
+// Given malformed spans data, when decoded, then the fixture helper rejects it.
+#[test]
+fn fixture_spans_rejects_malformed_input() {
+    assert!(std::panic::catch_unwind(|| common::spans(&[1.0_f64])).is_err());
+}
+
+// Given valid extreme fixtures, when replayed, then value and error row counts agree.
+#[test]
+fn fixture_extremes_accepts_valid_point_rows() {
+    let r = common::replay_extremes::<f64, _, _, _>(
+        "simple_point",
+        |c| ricemath_beams::SimplePoint::new(c[0], c[1], c[2]),
+        ricemath_beams::ClosedFormExtremes::extremes,
+    );
+    assert_eq!((r.rows, r.errors), (25, 2));
+    assert!(r.max_o_err.is_finite());
 }
