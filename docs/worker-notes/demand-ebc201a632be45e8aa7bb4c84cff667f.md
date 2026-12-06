@@ -8,3 +8,4 @@ The gate passed C checks and all 10,863 wasm fixture rows with equal bits, then 
 The base already has exact.py removed from the Ruff baseline and no Rust exception count for this Python file, so no baseline edit is needed for this repair.
 The gate rerun has again passed Rust, C, and bit-identical wasm replay checks and reached Go static analysis with writable caches; no source changes were needed for the environment failure.
 Writable caches resolved the staticcheck failure; Go lint, race tests, and cross builds pass. The gate is continuing through Python and other bindings.
+Python package tests (741), Perl tests (162), Octave tests, and Excel tests now pass. The gate has reached the final XLL cross-build and validation steps.
