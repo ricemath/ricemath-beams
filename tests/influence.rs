@@ -1,7 +1,6 @@
 //! Influence lines against every fixture row (routes O and P; see `tests/common/mod.rs`), for
 //! f64 and f32. Routes S and X are generator checks.
 
-#[expect(dead_code, reason = "lint standard v1 baseline: refactory clears it")]
 mod common;
 
 use ricemath_beams::influence::{
@@ -142,4 +141,57 @@ fn p_moment() {
             y[0]
         );
     }
+}
+
+// Given a malformed record, when decoded, then the shared reader rejects it.
+#[test]
+fn fixture_loads_rejects_malformed_record() {
+    assert!(std::panic::catch_unwind(|| common::loads(&[1.0_f64])).is_err());
+}
+
+// Given a malformed record, when decoded, then the shared reader rejects it.
+#[test]
+fn fixture_supports_rejects_malformed_record() {
+    assert!(std::panic::catch_unwind(|| common::supports(4.0)).is_err());
+}
+
+// Given a malformed record, when decoded, then the shared reader rejects it.
+#[test]
+fn fixture_train_rejects_malformed_record() {
+    assert!(std::panic::catch_unwind(|| common::train(&[1.0_f64, 0.0])).is_err());
+}
+
+// Given a malformed record, when decoded, then the shared reader rejects it.
+#[test]
+fn fixture_spans_rejects_malformed_record() {
+    assert!(std::panic::catch_unwind(|| common::spans(&[1.0_f64])).is_err());
+}
+
+// Given point-beam fixtures, when replayed through both helpers, then coverage and error summaries agree.
+#[test]
+fn fixture_beam_reports_cover_all_rows() {
+    let make = |c: &[f64]| SimplePoint::new(c[0], c[1], c[2]);
+    let report = common::replay_beam("simple_point", make);
+    let counts = report.counts();
+    assert!(
+        counts
+            .iter()
+            .all(|(rows, errors)| rows >= errors && *rows > 0)
+    );
+    assert_eq!(
+        report.max_o_err(),
+        report
+            .new
+            .max_o_err
+            .max(report.reactions.max_o_err)
+            .max(report.at.max_o_err)
+    );
+    let extremes = common::replay_extremes(
+        "simple_point",
+        make,
+        ricemath_beams::ClosedFormExtremes::extremes,
+    );
+    assert!(extremes.rows > extremes.errors);
+    assert!(extremes.max_o_err.is_finite());
+    assert_eq!(extremes.values.len(), extremes.rows - extremes.errors);
 }
