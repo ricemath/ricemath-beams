@@ -40,6 +40,15 @@ func parseList(t *testing.T, s string) []float64 {
 	return v
 }
 
+func replayTolerance(t *testing.T, at, text string) float64 {
+	t.Helper()
+	k, ok, err := fixture.Float(text)
+	if err != nil || !ok {
+		t.Fatalf("%s: invalid tolerance %q: %v", at, text, err)
+	}
+	return k
+}
+
 func toT[T Float](v []float64) []T {
 	out := make([]T, len(v))
 	for i, x := range v {
@@ -79,10 +88,7 @@ func replay[T Float](t *testing.T, function, what string, f func(ctor, call []T)
 			continue
 		}
 		o, scale := parseList(t, r[4]), parseList(t, r[5])
-		k, ok, err := fixture.Float(r[6])
-		if err != nil || !ok {
-			t.Fatalf("%s: invalid tolerance %q: %v", at, r[6], err)
-		}
+		k := replayTolerance(t, at, r[6])
 		if err != nil || len(res) != len(o) || len(scale) != len(o) {
 			fails = append(fails, at+": error or length mismatch")
 			continue
