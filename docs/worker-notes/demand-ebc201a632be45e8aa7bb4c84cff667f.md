@@ -12,3 +12,4 @@ WebAssembly replay passed all 10,863 fixture rows with equal native bits, plus w
 Gate stopped at Staticcheck because its default home cache is read-only in this sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE directed to writable target/ caches; this changes only command environment, not repository settings.
 Second gate run is in progress with writable tool caches. The refactor and manifest are unchanged; the first run already established native/wasm replay parity and C/API checks.
 The second gate run has repeated fixture integrity, lint policy and workspace tests successfully. Continuing through cached target builds and then the writable-cache Go lint run.
+Writable-cache rerun passed Staticcheck and golangci-lint (0 issues), confirming the earlier failure was environmental. Go race tests and downstream bindings are running; no changes to source since strict lint and fixture-hash validation.
