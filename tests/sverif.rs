@@ -23,9 +23,12 @@ fn list(s: &str) -> Vec<f64> {
 }
 
 fn read() -> Vec<Fresh> {
-    let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests/sverif/generated/fresh_points.tsv"]
-        .iter()
-        .collect();
+    let path: PathBuf = [
+        env!("CARGO_MANIFEST_DIR"),
+        "tests/sverif/generated/fresh_points.tsv",
+    ]
+    .iter()
+    .collect();
     let text = std::fs::read_to_string(path).expect("fresh_points.tsv");
     assert!(text.starts_with("# generator: tools/sverif/fresh_points.py "));
     text.lines()
@@ -111,7 +114,7 @@ fn run<T: Float>(suffix: &str) -> usize {
             Ok(y) => {
                 for (j, v) in y.iter().enumerate().take(r.o.len()) {
                     let (v, o, s) = (v.to_f64(), r.o[j], r.scale[j]);
-                    if s.is_finite() && !((v - o).abs() <= r.k * eps * s) {
+                    if s.is_finite() && ((v - o).abs().is_nan() || (v - o).abs() > r.k * eps * s) {
                         fails.push(format!(
                             "{name} {} {:?} {:?}[{j}]: got {v:e}, oracle {o:e}",
                             r.what, r.ctor, r.call
@@ -121,7 +124,12 @@ fn run<T: Float>(suffix: &str) -> usize {
             }
         }
     }
-    assert!(fails.is_empty(), "{} of {n} rows fail:\n{}", fails.len(), fails.join("\n"));
+    assert!(
+        fails.is_empty(),
+        "{} of {n} rows fail:\n{}",
+        fails.len(),
+        fails.join("\n")
+    );
     n
 }
 
@@ -137,7 +145,16 @@ fn fresh_points_f32() {
 
 #[test]
 fn invalid_span_is_an_error() {
-    assert!(matches!(SimpleUniform::new(0.0_f64, 1.0), Err(Error::InvalidInput { .. })));
-    assert!(matches!(SimpleUniform::new(f64::NAN, 1.0), Err(Error::InvalidInput { .. })));
-    assert!(matches!(influence_reaction_a(-1.0_f64, 0.5), Err(Error::InvalidInput { .. })));
+    assert!(matches!(
+        SimpleUniform::new(0.0_f64, 1.0),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        SimpleUniform::new(f64::NAN, 1.0),
+        Err(Error::InvalidInput { .. })
+    ));
+    assert!(matches!(
+        influence_reaction_a(-1.0_f64, 0.5),
+        Err(Error::InvalidInput { .. })
+    ));
 }
