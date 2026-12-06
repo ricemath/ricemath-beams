@@ -523,9 +523,11 @@ fn d3_finite_results() {
                 (2e5, 3e3),
             ] {
                 match b.at(r.range(0.0, l), e, i) {
-                    Ok(v) => assert!([v.shear, v.moment, v.slope, v.deflection]
-                        .iter()
-                        .all(|x| x.is_finite())),
+                    Ok(v) => assert!(
+                        [v.shear, v.moment, v.slope, v.deflection]
+                            .iter()
+                            .all(|x| x.is_finite())
+                    ),
                     Err(Error::NoValue { .. }) => {}
                     Err(e) => panic!("{e:?}"),
                 }
@@ -535,21 +537,27 @@ fn d3_finite_results() {
     // D3.26 zero loads
     let z = SimpleUniform::new(4.0_f64, 0.0).unwrap();
     let re = z.reactions().unwrap();
-    assert!([re.force_a, re.force_b, re.moment_a, re.moment_b]
-        .iter()
-        .all(|&v| v == 0.0));
+    assert!(
+        [re.force_a, re.force_b, re.moment_a, re.moment_b]
+            .iter()
+            .all(|&v| v == 0.0)
+    );
     let ex = z.extremes(1.0, 1.0).unwrap();
     assert_eq!((ex.moment.value, ex.deflection.value), (0.0, 0.0));
     let a = z.at(1.0, 1.0, 1.0).unwrap();
-    assert!([a.shear, a.moment, a.slope, a.deflection]
-        .iter()
-        .all(|&v| v == 0.0));
+    assert!(
+        [a.shear, a.moment, a.slope, a.deflection]
+            .iter()
+            .all(|&v| v == 0.0)
+    );
     // D3.27 -0.0
     let b = SimplePoint::new(4.0_f64, -0.0, -0.0).unwrap();
     let a = b.at(-0.0, 1.0, 1.0).unwrap();
-    assert!([a.shear, a.moment, a.slope, a.deflection]
-        .iter()
-        .all(|v| v.is_finite()));
+    assert!(
+        [a.shear, a.moment, a.slope, a.deflection]
+            .iter()
+            .all(|v| v.is_finite())
+    );
     // D3.9 f32 overflow gives NoValue while f64 is Ok.
     let big = 1.0e30_f64;
     let b64 = SimpleUniform::new(4.0, big).unwrap();
