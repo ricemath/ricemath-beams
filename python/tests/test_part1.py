@@ -11,7 +11,7 @@ import sys
 from pathlib import Path
 
 import pytest
-import ricemath_beams as beams
+import pyrmbeams as beams
 
 
 def verify(condition: object) -> None:
@@ -65,7 +65,7 @@ def test_core_bits(name: str, args: list, result: str, precision: str, _number: 
 
 def test_package_contract() -> None:
     """Given exports, when inspected, then stubs, signatures and version match."""
-    body = ast.parse((ROOT / "python/ricemath_beams/__init__.pyi").read_text()).body
+    body = ast.parse((ROOT / "python/pyrmbeams/__init__.pyi").read_text()).body
     functions = {n.name: n for n in body if isinstance(n, ast.FunctionDef)}
     classes = {n.name for n in body if isinstance(n, ast.ClassDef)}
     for name in beams.__all__:
@@ -96,10 +96,10 @@ def test_error_fields(name: str, args: tuple) -> None:
 
 
 def test_missing_library(tmp_path: Path) -> None:
-    """Given a missing override, when imported, then the loader names both paths."""
+    """Given a missing override, when imported, then the loader names all three paths."""
     missing = tmp_path / "absent.so"
     process = subprocess.run(
-        [sys.executable, "-c", "import ricemath_beams"],
+        [sys.executable, "-c", "import pyrmbeams"],
         env={**os.environ, "RICEMATH_BEAMS_LIB": str(missing)},
         capture_output=True,
         text=True,
@@ -109,6 +109,6 @@ def test_missing_library(tmp_path: Path) -> None:
     verify(
         all(
             text in process.stderr
-            for text in ("LibraryNotFoundError", str(missing), "target/release")
+            for text in ("LibraryNotFoundError", str(missing), "_lib", "target/release")
         ),
     )
