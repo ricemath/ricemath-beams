@@ -36,28 +36,28 @@ fn moment<T: Scalar>(py: Python<'_>, span: T, section: T, load_x: T) -> PyResult
 }
 
 twin!(
-    "Evaluate influence_reaction_a; raise BeamsError on failure.",
+    "Evaluate `influence_reaction_a`; raise `BeamsError` on failure.",
     influence_reaction_a,
     influence_reaction_a_f32,
     reaction_a,
     (span: T, load_x: T)
 );
 twin!(
-    "Evaluate influence_reaction_b; raise BeamsError on failure.",
+    "Evaluate `influence_reaction_b`; raise `BeamsError` on failure.",
     influence_reaction_b,
     influence_reaction_b_f32,
     reaction_b,
     (span: T, load_x: T)
 );
 twin!(
-    "Evaluate influence_shear; raise BeamsError on failure.",
+    "Evaluate `influence_shear`; raise `BeamsError` on failure.",
     influence_shear,
     influence_shear_f32,
     shear,
     (span: T, section: T, load_x: T)
 );
 twin!(
-    "Evaluate influence_moment; raise BeamsError on failure.",
+    "Evaluate `influence_moment`; raise `BeamsError` on failure.",
     influence_moment,
     influence_moment_f32,
     moment,

@@ -88,14 +88,14 @@ fn at<T: Scalar>(
 }
 
 twin!(
-    "Evaluate continuous_span_ends; raise BeamsError on failure.",
+    "Evaluate `continuous_span_ends`; raise `BeamsError` on failure.",
     continuous_span_ends,
     continuous_span_ends_f32,
     span_ends,
     (spans: obj)
 );
 twin!(
-    "Evaluate continuous_at; raise BeamsError on failure.",
+    "Evaluate `continuous_at`; raise `BeamsError` on failure.",
     continuous_at,
     continuous_at_f32,
     at,

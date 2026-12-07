@@ -42,9 +42,7 @@ pub(crate) fn floats<T: Scalar>(obj: &Bound<'_, PyAny>) -> PyResult<Vec<T>> {
             return buffer.to_vec(obj.py());
         }
     }
-    obj.try_iter()?
-        .map(|item| T::extract_one(&item?))
-        .collect()
+    obj.try_iter()?.map(|item| T::extract_one(&item?)).collect()
 }
 
 /// Read the span records: each is a `SpanLoad` or a sequence of at most 4 numbers (missing

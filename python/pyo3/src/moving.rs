@@ -61,14 +61,14 @@ fn max<T: Scalar>(
 }
 
 twin!(
-    "Evaluate moving_max_moment_at; raise BeamsError on failure.",
+    "Evaluate `moving_max_moment_at`; raise `BeamsError` on failure.",
     moving_max_moment_at,
     moving_max_moment_at_f32,
     max_at,
     (span: T, section: T, axles: obj, spacings: obj)
 );
 twin!(
-    "Evaluate moving_max_moment; raise BeamsError on failure.",
+    "Evaluate `moving_max_moment`; raise `BeamsError` on failure.",
     moving_max_moment,
     moving_max_moment_f32,
     max,
