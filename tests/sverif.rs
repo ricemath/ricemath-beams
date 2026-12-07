@@ -64,6 +64,58 @@ fn beam_values<T: Float, B: Beam<T>>(
     }
 }
 
+fn size(v: f64) -> usize {
+    v.to_string().parse().expect("integer field")
+}
+
+fn loads<T: Float>(c: &[T]) -> Vec<Load<T>> {
+    assert_eq!(c.len(), 1 + 5 * size(c[0].to_f64()));
+    c[1..]
+        .chunks_exact(5)
+        .map(|v| match size(v[0].to_f64()) {
+            0 => Load::Point { a: v[1], p: v[2] },
+            1 => Load::Couple { a: v[1], m: v[2] },
+            2 => Load::Distributed {
+                a1: v[1],
+                a2: v[2],
+                w1: v[3],
+                w2: v[4],
+            },
+            n => panic!("unknown load {n}"),
+        })
+        .collect()
+}
+
+fn train<T: Float>(c: &[T]) -> (Vec<T>, Vec<T>) {
+    let n = size(c[0].to_f64());
+    assert_eq!(c.len(), 2 + n + size(c[1].to_f64()));
+    (c[2..2 + n].to_vec(), c[2 + n..].to_vec())
+}
+
+fn spans<T: Float>(c: &[T]) -> (Vec<SpanLoad<T>>, &[T]) {
+    let n = size(c[0].to_f64());
+    assert_eq!(c.len(), 1 + 4 * n + 4);
+    let spans = c[1..=4 * n]
+        .chunks_exact(4)
+        .map(|v| SpanLoad {
+            length: v[0],
+            w: v[1],
+            p: v[2],
+            a: v[3],
+        })
+        .collect();
+    (spans, &c[1 + 4 * n..])
+}
+
+fn continuous_values<T: Float, const N: usize>(
+    spans: Vec<SpanLoad<T>>,
+    rest: &[T],
+) -> Result<Vec<T>, Error> {
+    let spans: [SpanLoad<T>; N] = spans.try_into().expect("N spans");
+    let r = continuous_at(&spans, size(rest[0].to_f64()), rest[1], rest[2], rest[3])?;
+    Ok(vec![r.shear, r.moment, r.slope, r.deflection])
+}
+
 fn compute<T: Float>(f: &str, what: &str, c: &[T], a: &[T]) -> Result<Vec<T>, Error> {
     macro_rules! b {
         ($t:ident, $($i:expr),+) => { beam_values($t::new($(c[$i]),+), what, a) };
@@ -90,6 +142,31 @@ fn compute<T: Float>(f: &str, what: &str, c: &[T], a: &[T]) -> Result<Vec<T>, Er
         "influence_reaction_b" => influence_reaction_b(c[0], c[1]).map(|v| vec![v]),
         "influence_shear" => influence_shear(c[0], c[1], c[2]).map(|v| vec![v]),
         "influence_moment" => influence_moment(c[0], c[1], c[2]).map(|v| vec![v]),
+        "loaded_beam" => {
+            let loads = loads(&c[1..]);
+            beam_values(LoadedBeam::simple(c[0], &loads), what, a)
+        }
+        "moving_max_moment" => {
+            let (axles, spacings) = train(&c[1..]);
+            let r = moving_max_moment(c[0], &axles, &spacings)?;
+            Ok(vec![r.value, r.section, r.front])
+        }
+        "continuous_at" => {
+            let (spans, rest) = spans(c);
+            match spans.len() {
+                1 => continuous_values::<T, 1>(spans, rest),
+                2 => continuous_values::<T, 2>(spans, rest),
+                3 => continuous_values::<T, 3>(spans, rest),
+                5 => continuous_values::<T, 5>(spans, rest),
+                n => panic!("unsupported span count {n}"),
+            }
+        }
+        "influence_deflection" => {
+            influence::influence_deflection(c[0], c[1], c[2], c[3], c[4]).map(|v| vec![v])
+        }
+        "influence_slope" => {
+            influence::influence_slope(c[0], c[1], c[2], c[3], c[4]).map(|v| vec![v])
+        }
         other => panic!("unknown function {other}"),
     }
 }
@@ -112,9 +189,15 @@ fn run<T: Float>(suffix: &str) -> usize {
         match compute::<T>(&name, &r.what, &c, &a) {
             Err(e) => fails.push(format!("{name} {:?} {:?}: error {e:?}", r.ctor, r.call)),
             Ok(y) => {
-                for (j, v) in y.iter().enumerate().take(r.o.len()) {
+                assert_eq!(y.len(), r.o.len(), "{name} output count");
+                assert_eq!(r.scale.len(), r.o.len(), "{name} scale count");
+                for (j, v) in y.iter().enumerate() {
                     let (v, o, s) = (v.to_f64(), r.o[j], r.scale[j]);
-                    if s.is_finite() && ((v - o).abs().is_nan() || (v - o).abs() > r.k * eps * s) {
+                    assert!(
+                        o.is_finite() && !s.is_nan() && s >= 0.0,
+                        "{name} oracle field {j}"
+                    );
+                    if !v.is_finite() || (s.is_finite() && (v - o).abs() > r.k * eps * s) {
                         fails.push(format!(
                             "{name} {} {:?} {:?}[{j}]: got {v:e}, oracle {o:e}",
                             r.what, r.ctor, r.call
@@ -141,6 +224,27 @@ fn fresh_points_f64() {
 #[test]
 fn fresh_points_f32() {
     assert!(run::<f32>("f32") >= 100);
+}
+
+// Given generated points, when inspected, then every requested function has both precisions.
+#[test]
+fn fresh_points_cover_requested_functions() {
+    let rows = read();
+    for base in [
+        "loaded_beam",
+        "moving_max_moment",
+        "continuous_at",
+        "influence_deflection",
+        "influence_slope",
+    ] {
+        for suffix in ["", "@f32"] {
+            let name = format!("{base}{suffix}");
+            assert!(
+                rows.iter().filter(|r| r.function == name).count() >= 20,
+                "{name}"
+            );
+        }
+    }
 }
 
 #[test]
