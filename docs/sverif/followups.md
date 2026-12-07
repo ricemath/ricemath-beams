@@ -30,3 +30,9 @@ The implementation and focused checks are complete. The full gate passes every s
 final XLL Wine harness, which cannot create its server directory under the sandbox's read-only
 `/run/user/1000/wine`. Runtime overrides and a private namespace attempt did not resolve this
 machine limitation. The gate remains unchanged; `GATE GREEN` is not claimed.
+
+Post-check correction: the fresh-point generator now uses a protocol for the dynamically imported
+oracle function specification, `chain.from_iterable` for load flattening, and tuples for fixed
+iteration sequences. Pyright, refurb, Ruff check and Ruff format all pass. Regeneration through
+`target/sverif-oracle/bin/python3 -I` with the recorded date and seed leaves the 640-row table
+byte-identical, and the focused Rust suite again passes all 25 tests with none ignored.
