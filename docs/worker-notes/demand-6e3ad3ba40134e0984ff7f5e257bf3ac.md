@@ -23,3 +23,4 @@ Unchanged gate rerun continues with writable caches; waiting for remaining check
 Unchanged gate rerun continues with writable caches; waiting for remaining checks.
 Unchanged gate rerun continues with writable caches; waiting for remaining checks.
 Gate reached the final XLL harness; Wine could not write /run/user/1000. Rerunning unchanged gate with task-local XDG_RUNTIME_DIR in addition to writable caches.
+Final gate run continues with writable task-local caches and Wine runtime directory; no new failure reported.
