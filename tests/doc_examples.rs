@@ -1,9 +1,6 @@
 //! Executable README examples and documentation acceptance checks.
 
 /// Indent a doc block the way it appears inside a test function body.
-/// Route H (hand value from the guide): the bound is `|y - hand| < k_h * |hand|` with `k_h = K_H`.
-const K_H: f64 = 1e-12;
-
 fn indent(body: &str) -> String {
     let mut out = String::new();
     for line in body.lines() {
@@ -238,6 +235,8 @@ fn overhanging_beam_deflection_block_1() -> Result<(), ricemath_beams::Error> {
     main()
 }
 
+// Route H (hand value): the body below is replayed from the guide, so its bounds are fixed text.
+// Each bound `< 1e-12` is `k_h = 1e-12` times a hand value of 1 kN or more, within a few dozen eps.
 // Given valid loads, when the superposition guide runs, then reactions and moment add up.
 #[test]
 fn beam_load_superposition_block_1() -> Result<(), ricemath_beams::Error> {
@@ -258,17 +257,18 @@ fn beam_load_superposition_block_1() -> Result<(), ricemath_beams::Error> {
         ];
         let beam = LoadedBeam::simple(6.0, &loads)?;
         let reactions = beam.reactions()?;
-        // Route H (hand value), k_h = K_H, scale = the hand value itself.
-        assert!((reactions.force_a - 14.0).abs() < K_H * 14.0);
-        assert!((reactions.force_b - 10.0).abs() < K_H * 10.0);
+        assert!((reactions.force_a - 14.0).abs() < 1e-12);
+        assert!((reactions.force_b - 10.0).abs() < 1e-12);
         let response = beam.at(2.0, 210.0e6, 8.0e-5)?;
-        assert!((response.moment - 24.0).abs() < K_H * 24.0); // kN·m, sagging
+        assert!((response.moment - 24.0).abs() < 1e-12); // kN·m, sagging
         assert!(LoadedBeam::simple(6.0, &[Load::Point { a: 7.0, p: 1.0 }]).is_err());
         Ok(())
     }
     main()
 }
 
+// Route H (hand value): the body below is replayed from the guide, so its bounds are fixed text.
+// Each bound `< 1e-12` is `k_h = 1e-12` times a hand value of order 1 m per unit force.
 // Given a simple span, when the influence guide runs, then ordinates match hand values.
 #[test]
 fn beam_influence_lines_block_1() -> Result<(), ricemath_beams::Error> {
@@ -281,10 +281,9 @@ fn beam_influence_lines_block_1() -> Result<(), ricemath_beams::Error> {
         let rb = influence_reaction_b(10.0_f64, 6.0)?;
         let v = influence_shear(10.0_f64, 4.0, 6.0)?;
         let m = influence_moment(10.0_f64, 4.0, 6.0)?; // metres per unit force
-        // Route H (hand value), k_h = K_H, scale = the hand value itself.
-        assert!((ra - 0.4).abs() < K_H * 0.4 && (rb - 0.6).abs() < K_H * 0.6);
-        assert!((v - 0.4).abs() < K_H * 0.4);
-        assert!((m - 1.6).abs() < K_H * 1.6);
+        assert!((ra - 0.4).abs() < 1e-12 && (rb - 0.6).abs() < 1e-12);
+        assert!((v - 0.4).abs() < 1e-12);
+        assert!((m - 1.6).abs() < 1e-12);
         assert!(influence_moment(10.0_f64, 4.0, 11.0).is_err());
         Ok(())
     }
@@ -307,6 +306,8 @@ fn moving_load_maximum_bending_moment_block_1() -> Result<(), ricemath_beams::Er
     main()
 }
 
+// Route H (hand value): the body below is replayed from the guide, so its bounds are fixed text.
+// Each bound `< 1e-12` is `k_h = 1e-12` times a hand value of 4.5 kN or more.
 // Given two equal spans, when the three-moment guide runs, then support moment and shear match.
 #[test]
 fn continuous_beam_three_moment_equation_block_1() -> Result<(), ricemath_beams::Error> {
@@ -320,11 +321,10 @@ fn continuous_beam_three_moment_equation_block_1() -> Result<(), ricemath_beams:
             a: 0.0,
         }; 2];
         let ends = continuous_span_ends(&spans)?;
-        // Route H (hand value), k_h = K_H, scale = the hand value itself.
-        assert!((ends[0].moment_right + 6.0).abs() < K_H * 6.0); // kN·m, hogging
-        assert!((ends[0].shear_left - 4.5).abs() < K_H * 4.5); // kN
+        assert!((ends[0].moment_right + 6.0).abs() < 1e-12); // kN·m, hogging
+        assert!((ends[0].shear_left - 4.5).abs() < 1e-12); // kN
         let at = continuous_at(&spans, 0, 4.0, 210.0e6, 8.0e-5)?;
-        assert!((at.moment + 6.0).abs() < K_H * 6.0);
+        assert!((at.moment + 6.0).abs() < 1e-12);
         assert!(continuous_at(&spans, 2, 1.0, 210.0e6, 8.0e-5).is_err());
         Ok(())
     }
