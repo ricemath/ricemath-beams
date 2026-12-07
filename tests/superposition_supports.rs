@@ -5,6 +5,10 @@ mod common;
 use ricemath_beams::superposition::LoadedBeam;
 use ricemath_beams::{Beam, Error, Float, Load, Supports};
 
+/// Route P (property check on f64): the bound is `|lhs - rhs| <= k_p * scale` with `k_p = K_P`, the
+/// relative multiplier of the scale (about 4500 eps for f64). `scale` is stated at each use.
+const K_P: f64 = 1e-12;
+
 fn replay<T: Float>(at_rows: usize) {
     let r = common::replay::<T, _>("loaded_beam_supports", "new", |c, _| {
         let loads = common::loads(&c[2..]);
@@ -132,7 +136,7 @@ fn p_fixed_fixed_symmetry() {
         .unwrap()
         .reactions()
         .unwrap();
-    assert!((r.moment_a - r.moment_b).abs() <= 1e-12 * r.moment_a.abs());
+    assert!((r.moment_a - r.moment_b).abs() <= K_P * r.moment_a.abs()); // route P, k_p = K_P, scale = |moment_a|
 }
 
 // Given invalid length and loads, when constructed, then length is checked first.

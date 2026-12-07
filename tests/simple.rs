@@ -117,7 +117,9 @@ fn p_derivatives() {
             assert!((d(lo.moment, hi.moment) - mid.shear).abs() <= 1e-10 * m_scale);
             // The slope has degree 3 and the deflection degree 4: the error is of the order h^2.
             let t_scale = m_scale * span / (e * i);
-            assert!((d(lo.slope, hi.slope) - mid.moment / (e * i)).abs() <= K_X_FD * t_scale / span); // route X, k_x = K_X_FD
+            assert!(
+                (d(lo.slope, hi.slope) - mid.moment / (e * i)).abs() <= K_X_FD * t_scale / span
+            ); // route X, k_x = K_X_FD
             assert!((d(lo.deflection, hi.deflection) - mid.slope).abs() <= K_X_FD * t_scale); // route X, k_x = K_X_FD
         }
     }
