@@ -149,7 +149,10 @@ fn core_error(py: Python<'_>, e: &Error) -> PyErr {
 #[pyfunction]
 #[pyo3(signature = (status, field = "", reason = "", expected = None, found = None, index = None,
     expected_value = None, found_value = None))]
-#[expect(clippy::too_many_arguments, reason = "one keyword per field of the C detail record")]
+#[expect(
+    clippy::too_many_arguments,
+    reason = "one keyword per field of the C detail record"
+)]
 fn check(
     py: Python<'_>,
     status: i32,
