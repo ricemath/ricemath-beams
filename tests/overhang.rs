@@ -4,6 +4,10 @@ mod common;
 use ricemath_beams::overhang::{OverhangPoint, OverhangUniform};
 use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};
 
+/// Route X (central finite difference of the moment against the shear): the bound is
+/// `|fd - shear| <= k_x * scale` with `k_x = K_X_FD`. It is coarse, not a `k * eps * scale` bound.
+const K_X_FD: f64 = 1e-5;
+
 fn overhang_point<T: Float>(c: &[T]) -> Result<OverhangPoint<T>, Error> {
     OverhangPoint::new(c[0], c[1], c[2])
 }
@@ -144,7 +148,7 @@ fn moment_derivative() {
             let lo = b.at(x - h, 2.0, 4.0).unwrap();
             let hi = b.at(x + h, 2.0, 4.0).unwrap();
             let mid = b.at(x, 2.0, 4.0).unwrap();
-            assert!(((hi.moment - lo.moment) / (2.0 * h) - mid.shear).abs() <= 1e-5 * vmax);
+            assert!(((hi.moment - lo.moment) / (2.0 * h) - mid.shear).abs() <= K_X_FD * vmax); // route X, k_x = K_X_FD
         }
     }
 }

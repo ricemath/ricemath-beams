@@ -4,6 +4,10 @@ use ricemath_beams::simple_distributed::{SimplePartialUniform, SimpleTriangular}
 use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};
 use ricemath_beams::{Response, SimpleUniform};
 
+/// Route X (central finite difference of the moment against the shear): the bound is
+/// `|fd - shear| <= k_x * scale` with `k_x = K_X_FD`. It is coarse, not a `k * eps * scale` bound.
+const K_X_FD: f64 = 1e-5;
+
 fn simple_partial_uniform<T: Float>(c: &[T]) -> Result<SimplePartialUniform<T>, Error> {
     SimplePartialUniform::new(c[0], c[1], c[2], c[3])
 }
@@ -79,7 +83,7 @@ fn p_derivatives() {
             let left = b.at(x - h, 3.0, 0.5).unwrap();
             let right = b.at(x + h, 3.0, 0.5).unwrap();
             let v = b.at(x, 3.0, 0.5).unwrap().shear;
-            assert!(((right.moment - left.moment) / (2.0 * h) - v).abs() <= 1e-5 * max_v);
+            assert!(((right.moment - left.moment) / (2.0 * h) - v).abs() <= K_X_FD * max_v); // route X, k_x = K_X_FD
         }
     }
     check(&SimplePartialUniform::new(8.0, 2.0, 6.0, 3.0).unwrap());
