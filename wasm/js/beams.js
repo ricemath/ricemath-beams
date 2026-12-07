@@ -56,14 +56,38 @@ function text(bytes) {
   return new TextDecoder().decode(bytes.slice(0, end < 0 ? bytes.length : end));
 }
 
+// The file name of the module in the npm package, next to this file.
+const WASM_FILE = "beams.wasm";
+
+/**
+ * The bytes of the packaged module: readFile in Node, fetch in a browser.
+ * @returns {Promise<BufferSource>}
+ */
+async function packagedBytes() {
+  const url = new URL(WASM_FILE, import.meta.url);
+  if (url.protocol === "file:") {
+    // Variable specifiers keep browser bundlers and the type check free of Node modules.
+    const fsName = "node:fs/promises";
+    const urlName = "node:url";
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return /** @type {Uint8Array} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
 /**
  * Instantiate the module.
- * @param {BufferSource | WebAssembly.Module} source the `.wasm` bytes or module
+ * @param {BufferSource | WebAssembly.Module} [source] the `.wasm` bytes or module;
+ *   with no argument, the `beams.wasm` file packaged next to this file
  * @returns {Promise<import("./beams.js").Beams>}
  *   the type `Beams` of beams.d.ts
  */
 export async function load(source) {
-  const module = source instanceof WebAssembly.Module ? source : await WebAssembly.compile(source);
+  const input = source === undefined ? await packagedBytes() : source;
+  const module = input instanceof WebAssembly.Module ? input : await WebAssembly.compile(input);
   const instance = await WebAssembly.instantiate(module, {});
   // These exports are the ABI of the ricemath-beams module.
   const wasm = /** @type {WebAssembly.Exports & {

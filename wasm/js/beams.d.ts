@@ -29,7 +29,8 @@ export declare class BeamsError extends Error {
   found: number;
 }
 
-export declare function load(source: BufferSource | WebAssembly.Module): Promise<Beams>;
+/** With no argument, loads the beams.wasm file packaged next to beams.js. */
+export declare function load(source?: BufferSource | WebAssembly.Module): Promise<Beams>;
 
 export type What = "new" | "reactions" | "at" | "extremes" | "value";
 
