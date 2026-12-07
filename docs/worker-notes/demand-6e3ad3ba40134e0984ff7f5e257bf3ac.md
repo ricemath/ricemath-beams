@@ -9,3 +9,4 @@ Full gate passed C, JavaScript, Python and shell lint stages and is running the 
 The gate passes Rust workspace/no_std, C and WebAssembly tests, then staticcheck cannot write its home cache. Retrying with existing task-local cache directories, as documented by the prior attempt; gate source is unchanged.
 Recorded post-check fixes and passing checks in followups. The cache-local gate retry is still running; no implementation or fixture changes are needed.
 The writable-cache gate retry passed Go lint/race checks and all 741 Python binding tests; Perl and the remaining bindings are next.
+Perl (162 tests), MATLAB/Octave and Office.js (16 tests) have passed. Waiting for the final XLL checks; the documented Wine sandbox limitation may still prevent GATE GREEN.
