@@ -10,7 +10,7 @@ from ._errors import (
     PanicError,
     UnknownError,
 )
-from ._functions import FUNCTIONS, RESULTS, BeamKind, pair
+from ._functions import RESULTS, BeamKind, pair
 from ._native import LIB, LibraryNotFoundError
 
 __version__ = LIB.rm_beams_version().decode()
