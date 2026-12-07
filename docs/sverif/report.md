@@ -47,6 +47,13 @@
   unverified requirements remain identified below; this change does not claim all D2 statements pass.
   F2 and the overall grade D are unchanged.
 
+## Fix R3 2 (SVERIF-FIX-R3-2-ORACLE-REMAINING)
+
+- sympy 1.14.0 was installed from a wheel into a scratch directory outside the repository, so `tools/oracle/exact.py` imports. The generator was run with that directory on `sys.path` (`python3 -I` ignores `PYTHONPATH`).
+- `tools/sverif/fresh_points.py` now draws rows for `loaded_beam_supports` (reactions, sections, extremes), `moving_max_moment_at`, `continuous_span_ends` and short partial-uniform loads (`simple_partial_uniform`, `cantilever_partial_uniform`). The table grew from 640 to 1130 rows; the 640 earlier rows are unchanged.
+- `cargo test --offline --test sverif`: 26 passed, 0 failed, 0 ignored. Every new row passes with the shared route O tolerance; no test was ignored.
+- F1 stays open at grade B: the D2 statements still ask for 20 points per beam type, route S random points and `continuous_extremes`, `influence` and large-span cases that are not drawn. No code was found wrong.
+
 ## Recheck 2 (SVERIF-4-RECHECK-2)
 
 - `cargo test --offline --test sverif`: 25 passed, 0 failed, 0 ignored. No test was ignored, so no `#[ignore]` was removed.
@@ -94,18 +101,18 @@
 | D2.1 | SKIPPED | Fresh route O section rows cover the original 17 beam types and LoadedBeam; the 20-point requirement for every type is not met. |
 | D2.2 | SKIPPED | Both replay tests pass on type-rounded inputs, including the five added functions; the full D2.1 scope remains incomplete. |
 | D2.3 | SKIPPED | Fresh reaction rows cover the original 17 beam types and LoadedBeam; not every type in D2.1 is covered. |
-| D2.4 | SKIPPED | Fresh extremes rows have not been generated. |
-| D2.5 | SKIPPED | LoadedBeam has 24 new route O section points per precision for simple supports; random route S points for all four support pairs remain unverified. |
+| D2.4 | SKIPPED | Fresh `loaded_beam_supports` extremes rows (15 per precision, search route) pass; fresh extremes rows for the closed-form beam types and `continuous_extremes` are still absent. |
+| D2.5 | SKIPPED | LoadedBeam with fixed-end supports now has 15 reaction rows, 75 section rows and 15 extremes rows per precision (route O, three support pairs); the count of 20 points per support pair and route S random points remain unmet. |
 | D2.6 | PASS | `tests/sverif.rs` `d4_superposition_and_limits`: engine equals SimplePoint and FixedPoint at 30 random positions (2 of the 9 listed pairs) |
 | D2.7 | SKIPPED | The four original influence functions have four fresh points each per precision, below the required 20. |
 | D2.8 | PASS | `fresh_points_f64` and `fresh_points_f32`: 24 new route O points each for influence_deflection and influence_slope; `tests/influence_deflection.rs` checks unit-force equivalence and reciprocity |
-| D2.9 | SKIPPED | moving_max_moment has 24 fresh route O rows per precision with 1 to 6 axles and all three output fields; fresh route S coverage and moving_max_moment_at remain unverified. |
-| D2.10 | SKIPPED | continuous_at has 66 fresh route O rows per precision for N = 1, 2, 3, 5; fresh continuous_span_ends rows remain absent. |
+| D2.9 | SKIPPED | moving_max_moment and moving_max_moment_at have 24 fresh route O rows each per precision; fresh route S coverage remains unverified. |
+| D2.10 | SKIPPED | continuous_at has 66 and continuous_span_ends has 20 fresh route O rows per precision (N = 1, 2, 3, 5); fresh continuous_extremes rows remain absent. |
 | D2.11 | SKIPPED | Fresh continuous_extremes rows remain absent. |
 | D2.12 | PASS | `tests/sverif.rs` `d3_side_values_and_signs` |
 | D2.13 | SKIPPED | The specified large-span and extreme-stiffness oracle cases remain absent. |
 | D2.14 | SKIPPED | The specified near-support point-force oracle cases remain absent. |
-| D2.15 | SKIPPED | The specified short partial-uniform-load oracle cases remain absent. |
+| D2.15 | SKIPPED | simple_partial_uniform and cantilever_partial_uniform have short-load rows (loaded length 1e-5 to 1e-2 of the span) for reactions and sections, per precision; they pass. Extremes of the short cases are not drawn. |
 | D3.1 | PASS | `tests/sverif.rs` `d3_input_checks`: NaN, +inf, -inf for 4 of the 21 types and 4 argument names (not all 21 types) |
 | D3.2 | PASS | `tests/sverif.rs` `d3_input_checks`, `d3_side_values_and_signs`: 0 and negative for `span`, `length`, `overhang`; OverhangBothUniform accepts 0, rejects negative |
 | D3.3 | PASS | `tests/sverif.rs` `d3_input_checks`: 0, length, -0.0 pass; next float outside fails; `a2 == a1` fails with name `a2`, `a1 + 1 ulp` passes |

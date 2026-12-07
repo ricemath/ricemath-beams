@@ -297,6 +297,123 @@ def draw_elastic_influence(add: Callable[..., None], seed: int, kind: str, suffi
             add(name + suffix, "value", fmt(args) + ";-", o, sc)
 
 
+def draw_supports(add: Callable[..., None], seed: int, kind: str, suffix: str) -> None:
+    """Draw engine rows for the three fixed-end support pairs: reactions, sections, extremes."""
+    for sup in (1, 2, 3):
+        rng = Rng(f"{seed}loaded_beam_supports{sup}{kind}")
+
+        def t(v: float) -> float:
+            return gf.to_type(v, kind)
+
+        for n in range(1, 6):
+            length = t(10 ** rng.uniform(-1, 2))
+            loads = []
+            for q in range(n):
+                a = t(length * rng.uniform(0.1, 0.6))
+                p = t(rng.choice([-1, 1]) * rng.uniform(0.5, 20))
+                if q % 3 == 2:
+                    end = t(a + (length - a) * rng.uniform(0.2, 0.9))
+                    loads.append([2, a, end, p, t(-p / 2)])
+                else:
+                    loads.append([q % 3, a, p, 0, 0])
+            if fm.engine_check(length, loads) is not None:
+                continue
+            ctor = fmt([sup, length, n, *chain.from_iterable(loads)])
+            o, sc = fm.engine_react_scale(sup, mpf(length), loads)
+            add("loaded_beam_supports" + suffix, "reactions", ctor + ";-", o, sc)
+            e, i = t(rng.uniform(0.5, 4)), t(rng.uniform(0.5, 4))
+            a = loads[0][1]
+            for x in (
+                t(length * rng.uniform(0.2, 0.8)),
+                gf.nxt(a, up=False, kind=kind),
+                a,
+                gf.nxt(a, up=True, kind=kind),
+                length,
+            ):
+                o, sc = fm.engine_at_scale(sup, mpf(length), loads, mpf(x), mpf(e), mpf(i))
+                add("loaded_beam_supports" + suffix, "at", ctor + ";" + fmt([x, e, i]), o, sc)
+            sol = gf.exact.solve(fm.engine_model(sup, length, loads))
+            ex = gf.extreme_row(
+                fm.ENGINE,
+                sol,
+                ([length], e, i),
+                lambda v, loads=loads, sup=sup: fm.engine_at(
+                    fm.MP, sup, v[0], fm.typed(loads, v[0]), *v[1:]
+                ),
+                lambda v, loads=loads, sup=sup: fm.engine_at_scale(sup, v[0], loads, *v[1:]),
+            )
+            if ex is not None:
+                add("loaded_beam_supports" + suffix, "extremes", ctor + ";" + fmt([e, i]), *ex)
+
+
+def draw_short_partial(add: Callable[..., None], seed: int, kind: str, suffix: str) -> None:
+    """Draw partial-uniform rows whose loaded length is 1e-2 to 1e-5 of the span."""
+    for case in fm.CASES:
+        if case.name not in ("simple_partial_uniform", "cantilever_partial_uniform"):
+            continue
+        rng = Rng(f"{seed}short{case.name}{kind}")
+        for _ in range(8):
+            length = gf.to_type(10 ** rng.uniform(-1, 2), kind)
+            a1 = gf.to_type(length * rng.uniform(0.1, 0.8), kind)
+            a2 = gf.to_type(a1 + length * 10 ** rng.uniform(-5, -2), kind)
+            w = gf.to_type(rng.choice([-1, 1]) * 10 ** rng.uniform(-0.5, 2), kind)
+            c = [length, a1, a2, w]
+            if case.check(c) is not None:
+                continue
+            cs = ",".join(repr(v) for v in c)
+            mc = [mpf(v) for v in c]
+            o, sc, _ = gf.cond_scale(lambda v, case=case: case.react(fm.MP, v), mc)
+            add(case.name + suffix, "reactions", f"{cs};-", o, sc)
+            e = gf.to_type(rng.uniform(0.5, 4), kind)
+            i = gf.to_type(rng.uniform(0.5, 4), kind)
+            xs = [
+                gf.nxt(a1, up=False, kind=kind),
+                a1,
+                (a1 + a2) / 2,
+                a2,
+                gf.nxt(a2, up=True, kind=kind),
+            ]
+            for raw in xs:
+                x = gf.to_type(raw, kind)
+                if not 0 <= x < length:
+                    continue
+                vals = [*mc, mpf(x), mpf(e), mpf(i)]
+                o, sc, _ = gf.cond_scale(lambda v, case=case: case.at(fm.MP, v), vals)
+                add(case.name + suffix, "at", f"{cs};{x!r},{e!r},{i!r}", o, sc)
+
+
+def draw_remaining(add: Callable[..., None], seed: int, kind: str, suffix: str) -> None:
+    """Draw moving_max_moment_at and continuous_span_ends rows."""
+    specs = {s.name: s for s in fm.FUNCTIONS}
+    rng = Rng(f"{seed}moving_max_moment_at{kind}")
+
+    def t(v: float) -> float:
+        return gf.to_type(v, kind)
+
+    for q in range(24):
+        n = 1 + q % 6
+        length = t(10 ** rng.uniform(-1, 2))
+        axles = [t(rng.uniform(0.5, 30)) for _ in range(n)]
+        spacings = [t(length * rng.uniform(0.05, 1.0)) for _ in range(n - 1)]
+        section = t(length * rng.uniform(0.05, 0.95))
+        args = [length, section, n, n - 1, *axles, *spacings]
+        add_function(add, specs["moving_max_moment_at"], args, suffix)
+    rng = Rng(f"{seed}continuous_span_ends{kind}")
+    for n in (1, 2, 3, 5) * 5:
+        spans = []
+        for _ in range(n):
+            length = t(10 ** rng.uniform(-0.5, 1.5))
+            spans.extend(
+                [
+                    length,
+                    t(rng.uniform(-3, 10)),
+                    t(rng.uniform(-5, 20)),
+                    t(length * rng.uniform(0.1, 0.9)),
+                ]
+            )
+        add_function(add, specs["continuous_span_ends"], [n, *spans], suffix)
+
+
 def main() -> None:
     """Write the fresh points file."""
     ap = argparse.ArgumentParser()
@@ -324,6 +441,9 @@ def main() -> None:
             draw_engine(add, args.seed, kind, suffix)
             draw_moving_continuous(add, args.seed, kind, suffix)
             draw_elastic_influence(add, args.seed, kind, suffix)
+            draw_supports(add, args.seed, kind, suffix)
+            draw_short_partial(add, args.seed, kind, suffix)
+            draw_remaining(add, args.seed, kind, suffix)
     up = "upstream none"
     if args.upstream_src:
         up += " (path given, no code read)"
