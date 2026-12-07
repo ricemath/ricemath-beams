@@ -32,6 +32,16 @@ class BeamCase(Protocol):
     specials: Any
 
 
+class FunctionSpec(Protocol):
+    """Fields of an oracle function that condition-scale evaluation reads."""
+
+    name: str
+    ints: list[int]
+    check: Any
+    value: Any
+    scale: Any
+
+
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 
@@ -196,7 +206,7 @@ def draw_engine(add: Callable[..., None], seed: int, kind: str, suffix: str) -> 
             add("loaded_beam" + suffix, "at", ctor + ";" + fmt([x, e, i]), o, sc)
 
 
-def add_function(add: Callable[..., None], spec: Any, a: list, suffix: str) -> None:
+def add_function(add: Callable[..., None], spec: FunctionSpec, a: list, suffix: str) -> None:
     """Freeze integer topology fields when computing the established condition scale."""
     assert spec.check(a) is None
     margs = [mpf(v) for v in a]
