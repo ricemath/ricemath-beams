@@ -6,6 +6,10 @@ mod common;
 use ricemath_beams::propped::{ProppedPoint, ProppedUniform};
 use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};
 
+/// Route X (central finite difference of the moment against the shear): the bound is
+/// `|fd - shear| <= k_x * scale` with `k_x = K_X_FD`. It is coarse, not a `k * eps * scale` bound.
+const K_X_FD: f64 = 1e-5;
+
 fn propped_point<T: Float>(c: &[T]) -> Result<ProppedPoint<T>, Error> {
     ProppedPoint::new(c[0], c[1], c[2])
 }
@@ -126,7 +130,7 @@ fn p_moment_slope_matches_shear() {
                 beam.at(x + h, e, i).unwrap(),
             );
             let d_m = (hi.moment - lo.moment) / (2.0 * h);
-            assert!((d_m - mid.shear).abs() <= 1e-5 * shear, "x = {x}");
+            assert!((d_m - mid.shear).abs() <= K_X_FD * shear, "x = {x}"); // route X, k_x = K_X_FD
         }
     }
 }

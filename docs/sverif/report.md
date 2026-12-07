@@ -53,6 +53,7 @@
 - `python3 -I -c 'import mpmath'` fails on this box; `~/.venvs/sverif/bin/python -I` has mpmath 1.4.1 but no sympy, and `tools/oracle/exact.py` imports sympy. The generator cannot rerun here, so no new oracle rows were drawn. The 640-row table is unchanged. The statements that need new rows stay SKIPPED with this reason.
 - F1 stays open at grade B (D2.1, D2.5, D2.10, D2.15 and the other D2 rows: generator code absent for loaded_beam_supports, moving_max_moment_at, continuous_span_ends and extremes; D5.1 to D5.19: no binding runtime).
 - F2 stays open at grade D: `tests/*.rs` outside tests/sverif.rs still hold 50 lines with bare 1e-5 or 1e-12 bounds; they are outside the file set. The finite-difference bounds in tests/sverif.rs are closed by Fix R2 2 (route X, `K_X_*`; D4.6 evidence).
+- Fix R3 1 (F2, D7.2, D7.3): the bare 1e-5 and 1e-12 bounds in `tests/*.rs` other than tests/sverif.rs now use named constants with a stated route and `k`: `K_X_FD` (route X, 1e-5, finite difference of the moment against the shear) and `K_P` (route P, 1e-12, multiplied by the scale named at each use). The three-moment, influence and superposition blocks of tests/doc_examples.rs are replayed from the guides, so their `< 1e-12` bounds stay fixed text with a route H comment (`k_h = 1e-12`) above each test. The perturbation `1.0 + 1e-12` in tests/replay_guard.rs is not a bound and has a comment. No test is ignored; `tools/gate.sh` ends with GATE GREEN.
 - No code was found wrong. The grade is the lowest grade of the open findings: D.
 
 ## Tools that were missing

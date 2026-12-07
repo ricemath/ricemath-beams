@@ -5,6 +5,10 @@ mod common;
 use ricemath_beams::superposition::LoadedBeam;
 use ricemath_beams::{Beam, Error, Float, Load, Supports};
 
+/// Route P (property check on f64): the bound is `|lhs - rhs| <= k_p * scale` with `k_p = K_P`, the
+/// relative multiplier of the scale (about 4500 eps for f64). `scale` is stated at each use.
+const K_P: f64 = 1e-12;
+
 fn replay<T: Float>(at_rows: usize) {
     let r = common::replay::<T, _>("loaded_beam_supports", "new", |c, _| {
         let loads = common::loads(&c[2..]);
@@ -71,26 +75,30 @@ fn p_support_constraints() {
     ] {
         let beam = LoadedBeam::new(6.0, supports, &loads).unwrap();
         let r = beam.reactions().unwrap();
-        assert!((r.force_a + r.force_b - total).abs() <= 1e-12 * total.abs());
+        // route P, k_p = K_P, scale = total load
+        assert!((r.force_a + r.force_b - total).abs() <= K_P * total.abs());
         let values = XS.map(|x| beam.at(x, 3.0, 0.5).unwrap());
         let slope_scale = values.iter().map(|r| r.slope.abs()).fold(0.0, f64::max);
         let deflection_scale = values
             .iter()
             .map(|r| r.deflection.abs())
             .fold(0.0, f64::max);
-        assert!(values[0].slope.abs() <= 1e-12 * slope_scale);
-        assert!(values[0].deflection.abs() <= 1e-12 * deflection_scale);
+        // route P, k_p = K_P, scale = max |slope| and max |deflection| over the sample points
+        assert!(values[0].slope.abs() <= K_P * slope_scale);
+        assert!(values[0].deflection.abs() <= K_P * deflection_scale);
         match supports {
             Supports::FixedFree => {
                 assert_eq!(r.force_b, 0.0);
                 assert_eq!(r.moment_b, 0.0);
             }
             Supports::FixedFixed => {
-                assert!(values[4].slope.abs() <= 1e-12 * slope_scale);
-                assert!(values[4].deflection.abs() <= 1e-12 * deflection_scale);
+                // route P, k_p = K_P, same scales as above
+                assert!(values[4].slope.abs() <= K_P * slope_scale);
+                assert!(values[4].deflection.abs() <= K_P * deflection_scale);
             }
             Supports::FixedSimple => {
-                assert!(values[4].deflection.abs() <= 1e-12 * deflection_scale);
+                // route P, k_p = K_P, same deflection scale as above
+                assert!(values[4].deflection.abs() <= K_P * deflection_scale);
                 assert_eq!(r.moment_b, 0.0);
             }
             Supports::SimpleSimple => panic!("fixed-support test received simple supports"),
@@ -128,7 +136,7 @@ fn p_fixed_fixed_symmetry() {
         .unwrap()
         .reactions()
         .unwrap();
-    assert!((r.moment_a - r.moment_b).abs() <= 1e-12 * r.moment_a.abs());
+    assert!((r.moment_a - r.moment_b).abs() <= K_P * r.moment_a.abs()); // route P, k_p = K_P, scale = |moment_a|
 }
 
 // Given invalid length and loads, when constructed, then length is checked first.

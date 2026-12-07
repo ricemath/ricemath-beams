@@ -6,6 +6,10 @@ use ricemath_beams::{
     Beam, Error, Float, Reactions, Response, SimplePoint, SimpleUniform, SpanLoad, search_extremes,
 };
 
+/// Route P (property check against `search_extremes` on f64): the bound is `|g - w| <= k_p * scale`
+/// with `k_p = K_P`, the relative multiplier of the scale (about 4500 eps for f64).
+const K_P: f64 = 1e-12;
+
 const F64_DATA: &str = include_str!("data/continuous_extremes.tsv");
 const F32_DATA: &str = include_str!("data/continuous_extremes_f32.tsv");
 
@@ -217,7 +221,7 @@ fn one_span_equals_simple_search() {
             (got.deflection.x, want.deflection.x),
         ] {
             assert!(
-                (g - w).abs() <= 1e-12 * (1.0 + w.abs()),
+                (g - w).abs() <= K_P * (1.0 + w.abs()), // route P, k_p = K_P, scale = 1 + |w|
                 "{}: {g} vs {w}",
                 r.case
             );

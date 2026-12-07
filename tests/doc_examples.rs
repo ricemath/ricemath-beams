@@ -235,6 +235,8 @@ fn overhanging_beam_deflection_block_1() -> Result<(), ricemath_beams::Error> {
     main()
 }
 
+// Route H (hand value): the body below is replayed from the guide, so its bounds are fixed text.
+// Each bound `< 1e-12` is `k_h = 1e-12` times a hand value of 1 kN or more, within a few dozen eps.
 // Given valid loads, when the superposition guide runs, then reactions and moment add up.
 #[test]
 fn beam_load_superposition_block_1() -> Result<(), ricemath_beams::Error> {
@@ -265,6 +267,8 @@ fn beam_load_superposition_block_1() -> Result<(), ricemath_beams::Error> {
     main()
 }
 
+// Route H (hand value): the body below is replayed from the guide, so its bounds are fixed text.
+// Each bound `< 1e-12` is `k_h = 1e-12` times a hand value of order 1 m per unit force.
 // Given a simple span, when the influence guide runs, then ordinates match hand values.
 #[test]
 fn beam_influence_lines_block_1() -> Result<(), ricemath_beams::Error> {
@@ -302,6 +306,8 @@ fn moving_load_maximum_bending_moment_block_1() -> Result<(), ricemath_beams::Er
     main()
 }
 
+// Route H (hand value): the body below is replayed from the guide, so its bounds are fixed text.
+// Each bound `< 1e-12` is `k_h = 1e-12` times a hand value of 4.5 kN or more.
 // Given two equal spans, when the three-moment guide runs, then support moment and shear match.
 #[test]
 fn continuous_beam_three_moment_equation_block_1() -> Result<(), ricemath_beams::Error> {

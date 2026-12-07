@@ -5,6 +5,10 @@ mod common;
 use ricemath_beams::fixed::{FixedPoint, FixedUniform};
 use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float, Response};
 
+/// Route X (central finite difference of the moment against the shear): the bound is
+/// `|fd - shear| <= k_x * scale` with `k_x = K_X_FD`. It is coarse, not a `k * eps * scale` bound.
+const K_X_FD: f64 = 1e-5;
+
 fn fixed_point<T: Float>(c: &[T]) -> Result<FixedPoint<T>, Error> {
     FixedPoint::new(c[0], c[1], c[2])
 }
@@ -111,7 +115,7 @@ fn p_dm_dx_is_shear() {
             let lo = beam.at(x - h, e, i).unwrap();
             let mid = beam.at(x, e, i).unwrap();
             let hi = beam.at(x + h, e, i).unwrap();
-            assert!(((hi.moment - lo.moment) / (2.0 * h) - mid.shear).abs() <= 1e-5 * scale);
+            assert!(((hi.moment - lo.moment) / (2.0 * h) - mid.shear).abs() <= K_X_FD * scale); // route X, k_x = K_X_FD
         }
     }
 }

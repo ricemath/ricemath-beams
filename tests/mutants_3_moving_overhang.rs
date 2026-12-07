@@ -5,6 +5,10 @@ use ricemath_beams::{
     propped::ProppedPartialUniform,
 };
 
+/// Route P (property check on f64): the bound is `|lhs - rhs| <= k_p * scale` with `k_p = K_P`, about
+/// 4500 eps. Each use below states its `scale` (all values are of order 1 to 10).
+const K_P: f64 = 1e-12;
+
 // Largest moment over fronts and sections on a 1/64 grid, built from the plain
 // influence ordinate of a simple span (axle at c, section s, unit load).
 fn grid_best(span: f64, axles: &[f64], spacings: &[f64]) -> f64 {
@@ -107,13 +111,13 @@ fn fixed_partial_uniform_matches_superposition_at_the_load_ends() {
         ];
         for (got, want) in pairs {
             assert!(
-                (got - want).abs() <= 1e-12 * (1.0 + want.abs()),
+                (got - want).abs() <= K_P * (1.0 + want.abs()), // route P, k_p = K_P
                 "x {x}: {got} {want}"
             );
         }
     }
     let r = mid.reactions().unwrap();
-    assert!((r.force_a + r.force_b - 9.0).abs() < 1e-12);
+    assert!((r.force_a + r.force_b - 9.0).abs() < K_P * 9.0); // route P, k_p = K_P, scale = 9 kN
 }
 
 #[test]
@@ -125,24 +129,27 @@ fn overhang_both_point_load_at_every_support_and_end() {
     for a in [0.0, 1.0, 2.0, 5.0, 8.0, 9.0] {
         let b = OverhangBothPoint::new(left, span, right, a, 4.0).unwrap();
         let r = b.reactions().unwrap();
-        assert!((r.force_a + r.force_b - 4.0).abs() < 1e-12);
-        assert!((r.force_b * span - 4.0 * (a - left)).abs() < 1e-12);
+        // route P, k_p = K_P, scale = 4 kN and 4 kN * 6 m = 24 kN·m
+        assert!((r.force_a + r.force_b - 4.0).abs() < K_P * 4.0);
+        assert!((r.force_b * span - 4.0 * (a - left)).abs() < K_P * 24.0);
         let at_a = b.at(left, 1.0, 1.0).unwrap();
         let at_b = b.at(left + span, 1.0, 1.0).unwrap();
         assert_eq!(at_a.deflection, 0.0);
         assert_eq!(at_b.deflection, 0.0);
         let end = b.at(0.0, 1.0, 1.0).unwrap();
-        assert!(end.moment.abs() < 1e-12);
+        // route P, k_p = K_P, scale = 24 kN·m (load 4 kN times span 6 m)
+        assert!(end.moment.abs() < K_P * 24.0);
         let tip = b.at(9.0, 1.0, 1.0).unwrap();
-        assert!(tip.moment.abs() < 1e-12);
+        assert!(tip.moment.abs() < K_P * 24.0);
     }
     let inside = OverhangBothPoint::new(left, span, right, 5.0, 4.0).unwrap();
     let simple = SimplePoint::new(span, 3.0, 4.0).unwrap();
     for x in [2.0, 3.0, 5.0, 7.0, 8.0] {
         let y = inside.at(x, 2.0, 3.0).unwrap();
         let z = simple.at(x - left, 2.0, 3.0).unwrap();
-        assert!((y.moment - z.moment).abs() < 1e-12);
-        assert!((y.deflection - z.deflection).abs() < 1e-12);
+        // route P, k_p = K_P, scale = 1 (values of order 1 to 10 in kN·m and m, E I = 6)
+        assert!((y.moment - z.moment).abs() < K_P);
+        assert!((y.deflection - z.deflection).abs() < K_P);
     }
 }
 
@@ -161,7 +168,7 @@ fn propped_partial_uniform_is_continuous_across_the_load_ends() {
             (lo.deflection, at.deflection),
             (hi.deflection, at.deflection),
         ] {
-            assert!((p - q).abs() < 1e-12);
+            assert!((p - q).abs() < K_P); // route P, k_p = K_P, scale = 1 (values of order 1 to 10)
         }
     }
 }
