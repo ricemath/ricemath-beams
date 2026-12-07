@@ -26,3 +26,4 @@ Gate reached the final XLL harness; Wine could not write /run/user/1000. Rerunni
 Final gate run continues with writable task-local caches and Wine runtime directory; no new failure reported.
 Final gate run continues with writable task-local caches and Wine runtime directory; no new failure reported.
 Final gate run continues with writable task-local caches and Wine runtime directory; no new failure reported.
+Wine still chose /run/user/1000 despite the runtime override; inspecting the declared gate Wine invocation before another run. All other checks remain green.
