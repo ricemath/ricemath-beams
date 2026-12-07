@@ -7,6 +7,14 @@
 - `grep -rnE 'todo!|unimplemented!|panic!' src/`: no stub or panic found in non-comment lines.
 - `cargo test --offline --test sverif -- --ignored`: no ignored test exists, because there is no finding of grade C, D or F.
 
+## Recheck 1 (SVERIF-4-RECHECK-1)
+
+- `cargo test --offline --test sverif`: 24 passed, 0 failed, 0 ignored. No test was ignored before this row, so no `#[ignore]` was removed.
+- `python3 -I -c 'import mpmath'` works (mpmath 1.3.0), so the oracle tool exists. The generator `tools/sverif/fresh_points.py` still covers only the 21 functions listed below; it has no rows for the engine, moving, continuous and influence_deflection/slope functions. The D2 statements that need those rows stay SKIPPED, now with the reason "the generator has no code for these functions", not a missing tool.
+- F1 stays open at grade B: the SKIPPED statements are unchanged (no statement was found wrong). F2 stays open at grade D: the bare bounds in tests/*.rs are unchanged (src and tests/common are outside this row).
+- The grade is the lowest grade of the open findings: D.
+- No code was found wrong in this recheck.
+
 ## Tools that were missing
 
 - `cargo public-api`, `cargo llvm-cov`: SKIPPED (not run; coverage is not correctness evidence).
@@ -149,4 +157,4 @@
 | D7.9 | SKIPPED | SKIPPED: missing tool `cargo mutants` is not run here (a rerun is slow); docs/mutants/*.md list equivalent mutants with a reason, which was not audited |
 | D7.10 | SKIPPED | SKIPPED: missing tool: the fixture scan script for the B11 ranges and the row counts is not written; the header of beams_f32.tsv states 99 and 11 left-out rows |
 
-SVERIF: B 2026-12-06 bf694cb4d15b
+SVERIF: D 2026-12-06 1b93b5b8987a
