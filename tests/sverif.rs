@@ -2,8 +2,6 @@
 //! (inputs that are not in `tests/fixtures/`) with the route O tolerance of `tests/common/mod.rs`:
 //! each element `|y - o| <= k * eps * scale`.
 
-mod common;
-
 use ricemath_beams::*;
 use std::path::PathBuf;
 
@@ -66,18 +64,55 @@ fn beam_values<T: Float, B: Beam<T>>(
     }
 }
 
+fn size(v: f64) -> usize {
+    v.to_string().parse().expect("integer field")
+}
+
+fn loads<T: Float>(c: &[T]) -> Vec<Load<T>> {
+    assert_eq!(c.len(), 1 + 5 * size(c[0].to_f64()));
+    c[1..]
+        .chunks_exact(5)
+        .map(|v| match size(v[0].to_f64()) {
+            0 => Load::Point { a: v[1], p: v[2] },
+            1 => Load::Couple { a: v[1], m: v[2] },
+            2 => Load::Distributed {
+                a1: v[1],
+                a2: v[2],
+                w1: v[3],
+                w2: v[4],
+            },
+            n => panic!("unknown load {n}"),
+        })
+        .collect()
+}
+
+fn train<T: Float>(c: &[T]) -> (Vec<T>, Vec<T>) {
+    let n = size(c[0].to_f64());
+    assert_eq!(c.len(), 2 + n + size(c[1].to_f64()));
+    (c[2..2 + n].to_vec(), c[2 + n..].to_vec())
+}
+
+fn spans<T: Float>(c: &[T]) -> (Vec<SpanLoad<T>>, &[T]) {
+    let n = size(c[0].to_f64());
+    assert_eq!(c.len(), 1 + 4 * n + 4);
+    let spans = c[1..1 + 4 * n]
+        .chunks_exact(4)
+        .map(|v| SpanLoad {
+            length: v[0],
+            w: v[1],
+            p: v[2],
+            a: v[3],
+        })
+        .collect();
+    (spans, &c[1 + 4 * n..])
+}
+
 fn continuous_values<T: Float, const N: usize>(
     spans: Vec<SpanLoad<T>>,
     rest: &[T],
 ) -> Result<Vec<T>, Error> {
     let spans: [SpanLoad<T>; N] = spans.try_into().expect("N spans");
-    let r = continuous_at(
-        &spans,
-        common::size(rest[0].to_f64()),
-        rest[1],
-        rest[2],
-        rest[3],
-    )?;
+    let r = continuous_at(&spans, size(rest[0].to_f64()), rest[1], rest[2], rest[3])?;
     Ok(vec![r.shear, r.moment, r.slope, r.deflection])
 }
 
@@ -108,21 +143,21 @@ fn compute<T: Float>(f: &str, what: &str, c: &[T], a: &[T]) -> Result<Vec<T>, Er
         "influence_shear" => influence_shear(c[0], c[1], c[2]).map(|v| vec![v]),
         "influence_moment" => influence_moment(c[0], c[1], c[2]).map(|v| vec![v]),
         "loaded_beam" => {
-            let loads = common::loads(&c[1..]);
+            let loads = loads(&c[1..]);
             beam_values(LoadedBeam::simple(c[0], &loads), what, a)
         }
         "moving_max_moment" => {
-            let (axles, spacings) = common::train(&c[1..]);
+            let (axles, spacings) = train(&c[1..]);
             let r = moving_max_moment(c[0], &axles, &spacings)?;
             Ok(vec![r.value, r.section, r.front])
         }
         "continuous_at" => {
-            let (spans, rest) = common::spans(c);
+            let (spans, rest) = spans(c);
             match spans.len() {
-                1 => continuous_values::<T, 1>(spans, &rest),
-                2 => continuous_values::<T, 2>(spans, &rest),
-                3 => continuous_values::<T, 3>(spans, &rest),
-                5 => continuous_values::<T, 5>(spans, &rest),
+                1 => continuous_values::<T, 1>(spans, rest),
+                2 => continuous_values::<T, 2>(spans, rest),
+                3 => continuous_values::<T, 3>(spans, rest),
+                5 => continuous_values::<T, 5>(spans, rest),
                 n => panic!("unsupported span count {n}"),
             }
         }
