@@ -3,6 +3,7 @@
 
 from collections.abc import Callable
 from functools import wraps
+from importlib import import_module
 from types import ModuleType
 from typing import Any
 
@@ -22,7 +23,8 @@ from ._native import LIB, LibraryNotFoundError
 
 _pyo3: ModuleType | None
 try:
-    from . import _native_pyo3 as _pyo3
+    # Loaded by name: the extension exists only in a built wheel, the repository has its stub.
+    _pyo3 = import_module(f"{__name__}._native_pyo3")
 except ImportError:
     _pyo3 = None
 # "pyo3" when the compiled module is in use, "ctypes" when it cannot be imported.

@@ -37,10 +37,11 @@ def verify(condition: object, message: str) -> None:
         pytest.fail(message)
 
 
-def compiled() -> object:
+def compiled() -> ModuleType:
     """Return the compiled module in use, or fail."""
     module = sys.modules.get("pyrmbeams._native_pyo3")
-    verify(module is not None, "pyrmbeams._native_pyo3 is not imported")
+    if module is None:
+        pytest.fail("pyrmbeams._native_pyo3 is not imported")
     return module
 
 
