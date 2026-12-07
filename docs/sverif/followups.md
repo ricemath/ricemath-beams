@@ -26,3 +26,7 @@ The five requested functions now have generated mpmath references and Rust repla
 precisions. The table has 640 rows; the focused suite passes all 25 tests with none ignored.
 `docs/sverif/report.md` records the sample counts, boundary cases and remaining F1 scope.
 The original criteria above are retained.
+The implementation and focused checks are complete. The full gate passes every stage before the
+final XLL Wine harness, which cannot create its server directory under the sandbox's read-only
+`/run/user/1000/wine`. Runtime overrides and a private namespace attempt did not resolve this
+machine limitation. The gate remains unchanged; `GATE GREEN` is not claimed.

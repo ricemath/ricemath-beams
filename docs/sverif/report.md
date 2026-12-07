@@ -26,7 +26,7 @@
   `moving_max_moment` (24), `continuous_at` (66), `influence_deflection` (24), and `influence_slope` (24).
   Engine slices contain 1 to 6 loads and cover point, couple and linearly distributed loads;
   sections include a point force and its adjacent floats. Trains have 1 to 6 axles,
-  including zero axles and spacings longer than the span. Continuous beams have N = 1, 2, 3, 5,
+  including axles carrying zero load and spacings longer than the span. Continuous beams have N = 1, 2, 3, 5,
   with each span checked at both ends, an interior point and the point force and its adjacent floats.
   Elastic influence points include both supports and both sides of the unit force.
 - `tests/sverif.rs` `fresh_points_cover_requested_functions` requires at least 20 rows for each
@@ -36,6 +36,13 @@
   functions, and its existing additional component/tie scales for continuous/moving functions.
   Tied moving-load positions retain the oracle's infinite scale; the moment is still checked.
 - `cargo test --offline --locked -j 2 --test sverif`: 25 passed, 0 failed, 0 ignored (0.04 s).
+- Full `tools/gate.sh` runs pass all stages before the final XLL Wine harness, including
+  workspace/no_std tests, strict linting, C, WebAssembly, Go, Python, Perl, MATLAB/Octave and Office.js.
+  The gate exits 1 at Wine: `wineserver: mkdir /run/user/1000/wine/server-fc02-140e009f: Read-only file system`.
+  Writable task-local `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` resolve the earlier staticcheck
+  cache failure. Wine still selects `/run/user/1000/wine` with local `XDG_RUNTIME_DIR` and `TMPDIR`;
+  the sandbox also rejects creation of a private mount namespace. This machine has therefore
+  **not** produced `GATE GREEN`. No gate step or test was changed or skipped for this limitation.
 - F1 is narrowed: the five requested functions now have fresh route O coverage. The other
   unverified requirements remain identified below; this change does not claim all D2 statements pass.
   F2 and the overall grade D are unchanged.
