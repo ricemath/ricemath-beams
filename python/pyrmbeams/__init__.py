@@ -44,7 +44,7 @@ def _compiled(function: Callable[..., Any]) -> Callable[..., Any]:
     compiled_error = _pyo3.BeamsError if _pyo3 is not None else BeamsError
 
     @wraps(function)
-    def call(*args: Any, **kwargs: Any) -> Any:  # noqa: ANN401
+    def call(*args: object, **kwargs: object) -> object:
         try:
             return function(*args, **kwargs)
         except compiled_error as error:

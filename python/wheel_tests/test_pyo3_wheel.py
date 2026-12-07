@@ -5,9 +5,9 @@ The gate runs this file in its wheel step, against the installed wheel, with the
 variables RICEMATH_BEAMS_WHEEL (the wheel file) and RICEMATH_BEAMS_ROOT (the repository).
 """
 
+import importlib
 import inspect
 import os
-import subprocess
 import sys
 import zipfile
 from pathlib import Path
@@ -57,20 +57,24 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
 
 def test_fallback_to_the_ctypes_layer() -> None:
     """Given _native_pyo3 cannot be imported, when pyrmbeams is imported, then ctypes is used."""
-    script = (
-        "import sys\n"
-        "sys.modules['pyrmbeams._native_pyo3'] = None\n"
-        "import pyrmbeams\n"
-        "missing = [n for n in pyrmbeams.__all__ if not hasattr(pyrmbeams, n)]\n"
-        "assert pyrmbeams._BACKEND == 'ctypes', pyrmbeams._BACKEND\n"
-        "assert not missing, missing\n"
-        "assert not hasattr(pyrmbeams.influence_moment, '__wrapped__')\n"
-        "assert pyrmbeams.influence_moment(10.0, 4.0, 6.0) == 2.4000000000000004\n"
+    saved = {k: v for k, v in sys.modules.items() if k.split(".")[0] == "pyrmbeams"}
+    for name in saved:
+        del sys.modules[name]
+    sys.modules["pyrmbeams._native_pyo3"] = None  # type: ignore[assignment]
+    try:
+        fallback = importlib.import_module("pyrmbeams")
+    finally:
+        for name in [k for k in sys.modules if k.split(".")[0] == "pyrmbeams"]:
+            del sys.modules[name]
+        sys.modules.update(saved)
+    missing = [n for n in pyrmbeams.__all__ if not hasattr(fallback, n)]
+    verify(vars(fallback)["_BACKEND"] == "ctypes", "the fallback does not use ctypes")
+    verify(not missing, f"names missing in the ctypes fallback: {missing}")
+    verify(not hasattr(fallback.influence_moment, "__wrapped__"), "influence_moment is not ctypes")
+    verify(
+        fallback.influence_moment(10.0, 4.0, 6.0) == pyrmbeams.influence_moment(10.0, 4.0, 6.0),
+        "ctypes and pyo3 results differ",
     )
-    done = subprocess.run(  # noqa: S603
-        [sys.executable, "-c", script], capture_output=True, text=True, check=False, timeout=50
-    )
-    verify(done.returncode == 0, done.stderr)
 
 
 def test_replay_runs_through_the_pyo3_module() -> None:
