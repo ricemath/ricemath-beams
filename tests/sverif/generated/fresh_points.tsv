@@ -1,4 +1,5 @@
-# generator: tools/sverif/fresh_points.py 2026-12-06 mpmath 1.4.1 upstream none
+# generator: tools/sverif/fresh_points.py 2026-12-06 mpmath 1.3.0 upstream none
+# Python: 3.14.4; sympy: 1.14.0; numpy: 2.3.5
 # seed: 20261206; precision: 80 digits; route O; k from fixture row kinds
 function	what	case	args	o	scale	k
 simple_point	reactions	1	0.09841735401146683,0.08321013612702836,-15.628181647423535;-	-2.414829842125828,-13.213351805297707,0.0,0.0	31.25636329484707,52.85340722119083,0.0,0.0	16
