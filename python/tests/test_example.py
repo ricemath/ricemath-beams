@@ -9,7 +9,7 @@ import sys
 from pathlib import Path
 
 import pytest
-import ricemath_beams as beams
+import pyrmbeams as beams
 
 ROOT = Path(__file__).resolve().parents[2]
 

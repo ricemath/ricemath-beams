@@ -9,9 +9,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-import ricemath_beams as beams
-from ricemath_beams import _native as native
-from ricemath_beams._errors import check
+import pyrmbeams as beams
+from pyrmbeams import _native as native
+from pyrmbeams._errors import check
 
 VARIABLE = "RICEMATH_BEAMS_RESULTS"
 BEAM_NAMES = [
