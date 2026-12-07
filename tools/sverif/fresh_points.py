@@ -393,7 +393,7 @@ def draw_remaining(add: Callable[..., None], seed: int, kind: str, suffix: str) 
         args = [length, section, n, n - 1, *axles, *spacings]
         add_function(add, specs["moving_max_moment_at"], args, suffix)
     rng = Rng(f"{seed}continuous_span_ends{kind}")
-    for n in (1, 2, 3, 5, 5, 3):
+    for n in (1, 2, 3, 5) * 5:
         spans = []
         for _ in range(n):
             length = t(10 ** rng.uniform(-0.5, 1.5))
