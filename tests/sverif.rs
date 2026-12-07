@@ -717,8 +717,8 @@ fn d4_textbook_values() {
 }
 
 /// Route X (B12, central finite difference, step h = 1e-4 * l, truncation error of order (h/l)^2 = 1e-8):
-/// the bound is `|fd - y| <= k_x * scale`. `K_X_FORCE` is k_x for the moment and shear differences (scale
-/// `w * l` and `w`), `K_X_SLOPE` is k_x of the slope difference relative to `|slope|`, and `K_X_SLOPE_FLOOR`
+/// the bound is `|fd - y| <= k_x * scale`. `K_X_FORCE` is `k_x` for the moment and shear differences (scale
+/// `w * l` and `w`), `K_X_SLOPE` is `k_x` of the slope difference relative to `|slope|`, and `K_X_SLOPE_FLOOR`
 /// is its floor, in units of `w * l^3 / (E I)`. These are not `k * eps * scale` bounds: route X is coarse.
 const K_X_FORCE: f64 = 1e-6;
 const K_X_SLOPE: f64 = 1e-5;
