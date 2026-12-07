@@ -183,14 +183,14 @@ fn check(
 fn raise_core_error(
     py: Python<'_>,
     variant: &str,
-    name: String,
-    reason: String,
+    name: &str,
+    reason: &str,
     expected: usize,
     found: usize,
 ) -> PyResult<()> {
     // The crate error holds static texts: leak the two short texts of this test helper.
-    let name: &'static str = Box::leak(name.into_boxed_str());
-    let reason: &'static str = Box::leak(reason.into_boxed_str());
+    let name: &'static str = Box::leak(name.into());
+    let reason: &'static str = Box::leak(reason.into());
     let e = match variant {
         "invalid_input" => Error::InvalidInput { name, reason },
         "length_mismatch" => Error::LengthMismatch {
@@ -218,8 +218,8 @@ fn make_class<'py>(
 }
 
 /// The module `pyrmbeams._native_pyo3`.
-#[pymodule]
-fn _native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();
     let base = make_class(
         py,
