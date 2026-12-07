@@ -15,6 +15,7 @@ import argparse
 import hashlib
 import importlib
 import sys
+from itertools import chain
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
@@ -180,22 +181,22 @@ def draw_engine(add: Callable[..., None], seed: int, kind: str, suffix: str) -> 
             else:
                 loads.append([q % 3, a, p, 0, 0])
         assert fm.engine_check(length, loads) is None
-        ctor = fmt([length, n, *(v for ld in loads for v in ld)])
+        ctor = fmt([length, n, *chain.from_iterable(loads)])
         o, sc = fm.engine_react_scale(0, mpf(length), loads)
         add("loaded_beam" + suffix, "reactions", ctor + ";-", o, sc)
         e, i = t(rng.uniform(0.5, 4)), t(rng.uniform(0.5, 4))
         a = loads[0][1]
-        for x in [
+        for x in (
             t(length * rng.uniform(0.2, 0.8)),
             gf.nxt(a, up=False, kind=kind),
             a,
             gf.nxt(a, up=True, kind=kind),
-        ]:
+        ):
             o, sc = fm.engine_at_scale(0, mpf(length), loads, mpf(x), mpf(e), mpf(i))
             add("loaded_beam" + suffix, "at", ctor + ";" + fmt([x, e, i]), o, sc)
 
 
-def add_function(add: Callable[..., None], spec: fm.Function, a: list, suffix: str) -> None:
+def add_function(add: Callable[..., None], spec: Any, a: list, suffix: str) -> None:
     """Freeze integer topology fields when computing the established condition scale."""
     assert spec.check(a) is None
     margs = [mpf(v) for v in a]
@@ -229,7 +230,7 @@ def draw_moving_continuous(add: Callable[..., None], seed: int, kind: str, suffi
         spacings = [t(length * rng.uniform(0.05, 1.5)) for _ in range(n - 1)]
         add_function(add, specs["moving_max_moment"], [length, n, n - 1, *axles, *spacings], suffix)
     rng = Rng(f"{seed}continuous_at{kind}")
-    for n in [1, 2, 3, 5]:
+    for n in (1, 2, 3, 5):
         spans = []
         for _ in range(n):
             length = t(10 ** rng.uniform(-0.5, 1.5))
@@ -243,14 +244,14 @@ def draw_moving_continuous(add: Callable[..., None], seed: int, kind: str, suffi
             )
         for k in range(n):
             length, _, _, a = spans[4 * k : 4 * k + 4]
-            for x in [
+            for x in (
                 0.0,
                 t(length * rng.uniform(0.2, 0.8)),
                 gf.nxt(a, up=False, kind=kind),
                 a,
                 gf.nxt(a, up=True, kind=kind),
                 length,
-            ]:
+            ):
                 args = [n, *spans, k, x, t(rng.uniform(0.5, 4)), t(rng.uniform(0.5, 4))]
                 add_function(add, specs["continuous_at"], args, suffix)
 
@@ -276,7 +277,7 @@ def draw_elastic_influence(add: Callable[..., None], seed: int, kind: str, suffi
         x = sections[q % len(sections)]
         e, i = t(rng.uniform(0.5, 4)), t(rng.uniform(0.5, 4))
         args = [length, x, load_x, e, i]
-        for name, index in [("influence_deflection", 3), ("influence_slope", 2)]:
+        for name, index in (("influence_deflection", 3), ("influence_slope", 2)):
 
             def value(v: list, index: int = index) -> list:
                 length, x, a, e, i = v
