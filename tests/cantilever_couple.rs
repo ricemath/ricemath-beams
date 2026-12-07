@@ -52,7 +52,7 @@ fn p_moment_derivative() {
         let lo = beam.at(x - h, 3.0, 0.5).unwrap();
         let mid = beam.at(x, 3.0, 0.5).unwrap();
         let hi = beam.at(x + h, 3.0, 0.5).unwrap();
-        assert!(((hi.moment - lo.moment) / (2.0 * h) - mid.shear).abs() <= 1e-5 * shear_scale);
+        assert!(((hi.moment - lo.moment) / (2.0 * h) - mid.shear).abs() <= K_X_FD * shear_scale); // route X, k_x = K_X_FD
     }
 }
 
