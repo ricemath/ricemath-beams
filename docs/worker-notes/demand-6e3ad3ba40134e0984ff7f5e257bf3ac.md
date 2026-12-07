@@ -5,3 +5,4 @@ Read oracle encodings and scales; added a failing coverage test before generatio
 Coverage test failed on loaded_beam as expected. Added replay dispatch and independent mpmath generation with load boundaries, 1–6 axles, and N=1,2,3,5 spans.
 First gate reached clippy and found unused shared helper items after adding mod common; replaced the import with local decoders and kept warnings strict.
 Focused suite ran: 24 passed, only new coverage check failed pending regeneration. Oracle generation is waiting for locally cached SymPy; no network used.
+Recovered SymPy from the local pip wheel cache; isolated generator wrote 640 rows. Focused replay and clippy are running against the generated table.
