@@ -10,3 +10,4 @@ The gate passes Rust workspace/no_std, C and WebAssembly tests, then staticcheck
 Recorded post-check fixes and passing checks in followups. The cache-local gate retry is still running; no implementation or fixture changes are needed.
 The writable-cache gate retry passed Go lint/race checks and all 741 Python binding tests; Perl and the remaining bindings are next.
 Perl (162 tests), MATLAB/Octave and Office.js (16 tests) have passed. Waiting for the final XLL checks; the documented Wine sandbox limitation may still prevent GATE GREEN.
+Finished: all six findings fixed; Pyright, refurb, Ruff and 25 SVERIF tests pass; regeneration is byte-identical. Full gate passes through XLL build/lint, then fails only because Wine cannot create its server directory on read-only /run/user/1000. Recorded the limitation in followups; no gate changes made.
