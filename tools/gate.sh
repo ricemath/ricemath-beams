@@ -102,11 +102,8 @@ import tempfile
 from pathlib import Path
 
 # Extra paths of the Cargo.toml include list that tests read; a name ending in "/" is a folder.
-EXTRA = (
-    "docs/metadata.toml", "docs/guide/", "docs/c-api.md", "docs/excel.md", "docs/excel-xll.md",
-    "docs/go.md", "docs/matlab.md", "docs/perl.md", "docs/python.md", "docs/wasm.md",
-    "docs/validation-report.json", "PLAN.md", "spec/", "tools/oracle/gen_fixtures.py",
-)
+# Empty: the tests of the crate's functions read only files under src/ and tests/.
+EXTRA = ()
 ROOT_FILES = {
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md", "LICENSE-MIT",
     "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
