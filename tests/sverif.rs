@@ -820,6 +820,14 @@ fn d4_textbook_values() {
     }
 }
 
+/// Route X (B12, central finite difference, step h = 1e-4 * l, truncation error of order (h/l)^2 = 1e-8):
+/// the bound is `|fd - y| <= k_x * scale`. `K_X_FORCE` is `k_x` for the moment and shear differences (scale
+/// `w * l` and `w`), `K_X_SLOPE` is `k_x` of the slope difference relative to `|slope|`, and `K_X_SLOPE_FLOOR`
+/// is its floor, in units of `w * l^3 / (E I)`. These are not `k * eps * scale` bounds: route X is coarse.
+const K_X_FORCE: f64 = 1e-6;
+const K_X_SLOPE: f64 = 1e-5;
+const K_X_SLOPE_FLOOR: f64 = 1e-9;
+
 /// D4.4 to D4.7: differential relations, boundary conditions, linearity (simple uniform and fixed point).
 #[test]
 fn d4_differential_and_boundary() {
@@ -833,11 +841,13 @@ fn d4_differential_and_boundary() {
         let (p, m) = (b.at(x + h, e, i).unwrap(), b.at(x - h, e, i).unwrap());
         let v = b.at(x, e, i).unwrap();
         let scale = w * l;
-        assert!(((p.moment - m.moment) / (2.0 * h) - v.shear).abs() < 1e-6 * scale);
-        assert!(((p.shear - m.shear) / (2.0 * h) + w).abs() < 1e-6 * w);
+        assert!(((p.moment - m.moment) / (2.0 * h) - v.shear).abs() < K_X_FORCE * scale); // route X, k_x = K_X_FORCE
+        assert!(((p.shear - m.shear) / (2.0 * h) + w).abs() < K_X_FORCE * w); // route X, k_x = K_X_FORCE
         let d = (p.deflection - m.deflection) / (2.0 * h);
         assert!(
-            (d - v.slope).abs() < 1e-5 * v.slope.abs().max(1e-12) + 1e-9 * w * l.powi(3) / (e * i)
+            // route X, k_x = K_X_SLOPE with floor K_X_SLOPE_FLOOR
+            (d - v.slope).abs()
+                < K_X_SLOPE * v.slope.abs().max(1e-12) + K_X_SLOPE_FLOOR * w * l.powi(3) / (e * i)
         );
         // boundary
         let a0 = b.at(0.0, e, i).unwrap();
