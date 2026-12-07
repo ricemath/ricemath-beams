@@ -39,16 +39,13 @@ const KIND_NAMES: [&str; 7] = [
 /// The fallback class index for a kind with no class (as `_errors.check`).
 const FALLBACK: usize = 6;
 
-/// The detail record of one error: the fields of the C detail record that the classes copy.
+/// The detail record of one error: the fields of the C detail record that the C library fills.
 #[derive(Debug, Default, Clone, Copy)]
 struct Detail<'a> {
     field: &'a str,
     reason: &'a str,
     expected: Option<u64>,
     found: Option<u64>,
-    index: Option<u64>,
-    expected_value: Option<f64>,
-    found_value: Option<f64>,
 }
 
 /// The error kind of a complete status (the low 8 bits).
@@ -128,15 +125,6 @@ fn status_error(py: Python<'_>, status: i32, detail: &Detail<'_>) -> PyResult<Py
     if let Some(v) = detail.found {
         value.setattr("found", v)?;
     }
-    if let Some(v) = detail.index {
-        value.setattr("index", v)?;
-    }
-    if let Some(v) = detail.expected_value {
-        value.setattr("expected_value", v)?;
-    }
-    if let Some(v) = detail.found_value {
-        value.setattr("found_value", v)?;
-    }
     Ok(PyErr::from_value(value))
 }
 
@@ -147,12 +135,7 @@ fn core_error(py: Python<'_>, e: &Error) -> PyErr {
 
 /// Raise the class selected by a nonzero C status, as `_errors.check`; return for status 0.
 #[pyfunction]
-#[pyo3(signature = (status, field = "", reason = "", expected = None, found = None, index = None,
-    expected_value = None, found_value = None))]
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one keyword per field of the C detail record"
-)]
+#[pyo3(signature = (status, field = "", reason = "", expected = None, found = None))]
 fn check(
     py: Python<'_>,
     status: i32,
@@ -160,9 +143,6 @@ fn check(
     reason: &str,
     expected: Option<u64>,
     found: Option<u64>,
-    index: Option<u64>,
-    expected_value: Option<f64>,
-    found_value: Option<f64>,
 ) -> PyResult<()> {
     if status == 0 {
         return Ok(());
@@ -172,9 +152,6 @@ fn check(
         reason,
         expected,
         found,
-        index,
-        expected_value,
-        found_value,
     };
     Err(status_error(py, status, &detail)?)
 }
