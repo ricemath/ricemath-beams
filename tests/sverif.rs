@@ -116,6 +116,14 @@ fn continuous_values<T: Float, const N: usize>(
     Ok(vec![r.shear, r.moment, r.slope, r.deflection])
 }
 
+fn ends<T: Float, const N: usize>(spans: Vec<SpanLoad<T>>) -> Result<Vec<T>, Error> {
+    let spans: [SpanLoad<T>; N] = spans.try_into().expect("N spans");
+    Ok(continuous_span_ends(&spans)?
+        .iter()
+        .flat_map(|r| [r.moment_left, r.moment_right, r.shear_left, r.shear_right])
+        .collect())
+}
+
 fn compute<T: Float>(f: &str, what: &str, c: &[T], a: &[T]) -> Result<Vec<T>, Error> {
     macro_rules! b {
         ($t:ident, $($i:expr),+) => { beam_values($t::new($(c[$i]),+), what, a) };
@@ -145,6 +153,46 @@ fn compute<T: Float>(f: &str, what: &str, c: &[T], a: &[T]) -> Result<Vec<T>, Er
         "loaded_beam" => {
             let loads = loads(&c[1..]);
             beam_values(LoadedBeam::simple(c[0], &loads), what, a)
+        }
+        "loaded_beam_supports" => {
+            let sup = match size(c[0].to_f64()) {
+                1 => Supports::FixedFree,
+                2 => Supports::FixedFixed,
+                3 => Supports::FixedSimple,
+                k => panic!("support code {k}"),
+            };
+            let loads = loads(&c[2..]);
+            let beam = LoadedBeam::new(c[1], sup, &loads);
+            if what == "extremes" {
+                let couples: Vec<T> = loads
+                    .iter()
+                    .filter_map(|l| match l {
+                        Load::Couple { a, .. } => Some(*a),
+                        _ => None,
+                    })
+                    .collect();
+                let r = search_extremes(&beam?, a[0], a[1], &couples)?;
+                Ok(vec![r.moment.value, r.moment.x, r.deflection.value, r.deflection.x])
+            } else {
+                beam_values(beam, what, a)
+            }
+        }
+        "moving_max_moment_at" => {
+            let (axles, spacings) = train(&c[2..]);
+            let r = moving_max_moment_at(c[0], c[1], &axles, &spacings)?;
+            Ok(vec![r.value, r.section, r.front])
+        }
+        "continuous_span_ends" => {
+            let n = size(c[0].to_f64());
+            assert_eq!(c.len(), 1 + 4 * n);
+            let (s, _) = spans(&[c, &[T::ZERO; 4]].concat());
+            match n {
+                1 => ends::<T, 1>(s),
+                2 => ends::<T, 2>(s),
+                3 => ends::<T, 3>(s),
+                5 => ends::<T, 5>(s),
+                n => panic!("unsupported span count {n}"),
+            }
         }
         "moving_max_moment" => {
             let (axles, spacings) = train(&c[1..]);
@@ -232,8 +280,11 @@ fn fresh_points_cover_requested_functions() {
     let rows = read();
     for base in [
         "loaded_beam",
+        "loaded_beam_supports",
         "moving_max_moment",
+        "moving_max_moment_at",
         "continuous_at",
+        "continuous_span_ends",
         "influence_deflection",
         "influence_slope",
     ] {
