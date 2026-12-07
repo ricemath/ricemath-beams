@@ -53,9 +53,10 @@ def pairs() -> list[tuple[str, Callable[..., Any], Callable[..., Any]]]:
 
 def outcome(function: Callable[..., Any], *args: object) -> tuple[str, object]:
     """The result, or the class name, arguments and fields of the exception."""
+    caught = (TypeError, ValueError, ArithmeticError, pyrmbeams.BeamsError, native().BeamsError)
     try:
         return ("ok", function(*args))
-    except Exception as error:  # noqa: BLE001 - the class is the observed value
+    except caught as error:
         fields = {k: v for k, v in vars(error).items() if not k.startswith("_")}
         return (type(error).__name__, (error.args, fields))
 
