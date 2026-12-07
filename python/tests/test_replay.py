@@ -8,8 +8,8 @@ import struct
 from pathlib import Path
 from typing import Any
 
-import pytest
 import pyrmbeams as beams
+import pytest
 from pyrmbeams import _native as native
 from pyrmbeams._errors import check
 

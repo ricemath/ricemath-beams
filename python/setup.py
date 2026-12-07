@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
 """Build the C library of capi/ with cargo and put it inside a platform wheel of pyrmbeams."""
 

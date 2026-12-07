@@ -10,8 +10,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
 import pyrmbeams as beams
+import pytest
 
 
 def verify(condition: object) -> None:
