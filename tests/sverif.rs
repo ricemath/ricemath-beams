@@ -193,7 +193,11 @@ fn run<T: Float>(suffix: &str) -> usize {
                 assert_eq!(r.scale.len(), r.o.len(), "{name} scale count");
                 for (j, v) in y.iter().enumerate() {
                     let (v, o, s) = (v.to_f64(), r.o[j], r.scale[j]);
-                    if s.is_finite() && ((v - o).abs().is_nan() || (v - o).abs() > r.k * eps * s) {
+                    assert!(
+                        o.is_finite() && !s.is_nan() && s >= 0.0,
+                        "{name} oracle field {j}"
+                    );
+                    if !v.is_finite() || (s.is_finite() && (v - o).abs() > r.k * eps * s) {
                         fails.push(format!(
                             "{name} {} {:?} {:?}[{j}]: got {v:e}, oracle {o:e}",
                             r.what, r.ctor, r.call
