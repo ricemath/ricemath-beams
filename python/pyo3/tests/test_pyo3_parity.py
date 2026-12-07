@@ -39,12 +39,12 @@ def native() -> ModuleType:
 
 
 def ctypes_names() -> list[str]:
-    """The public function names of the ctypes layer."""
+    """Return the public function names of the ctypes layer."""
     return [n for n in pyrmbeams.__all__ if n.islower() and callable(getattr(pyrmbeams, n))]
 
 
 def pairs() -> list[tuple[str, Callable[..., Any], Callable[..., Any]]]:
-    """Each bound function: name, ctypes function and pyo3 function."""
+    """Return each bound function: name, ctypes function and pyo3 function."""
     module = native()
     return [
         (n, getattr(pyrmbeams, n), getattr(module, n)) for n in ctypes_names() if n not in PENDING
@@ -52,7 +52,7 @@ def pairs() -> list[tuple[str, Callable[..., Any], Callable[..., Any]]]:
 
 
 def outcome(function: Callable[..., Any], *args: object) -> tuple[str, object]:
-    """The result, or the class name, arguments and fields of the exception."""
+    """Return the result, or the class name, arguments and fields of the exception."""
     caught = (TypeError, ValueError, ArithmeticError, pyrmbeams.BeamsError, native().BeamsError)
     try:
         return ("ok", function(*args))
