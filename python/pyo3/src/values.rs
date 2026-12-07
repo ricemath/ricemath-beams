@@ -1,10 +1,11 @@
 // Copyright (c) 2026 Kevin J. Rice
 //! Input and output values: slices through the buffer protocol, span records and result records.
 
+use pyo3::IntoPyObjectExt;
 use pyo3::buffer::{Element, PyBuffer};
 use pyo3::exceptions::PyTypeError;
 use pyo3::prelude::*;
-use pyo3::types::{PyFloat, PyTuple};
+use pyo3::types::PyTuple;
 use ricemath_beams::{Float, SpanLoad};
 
 /// A float type of the C library: `f64` (no suffix) or `f32` (suffix `_f32`).
@@ -74,13 +75,17 @@ pub(crate) fn spans<T: Scalar>(obj: &Bound<'_, PyAny>) -> PyResult<Vec<SpanLoad<
 
 /// One Python float.
 pub(crate) fn float<T: Scalar>(py: Python<'_>, value: &T) -> PyResult<Py<PyAny>> {
-    Ok(PyFloat::new(py, value.wide()).into_any().unbind())
+    value.wide().into_py_any(py)
 }
 
 /// One result record of the package (`pyrmbeams.<class>`), the class the ctypes layer returns.
 pub(crate) fn record<T: Scalar>(py: Python<'_>, class: &str, fields: &[T]) -> PyResult<Py<PyAny>> {
     let args = PyTuple::new(py, fields.iter().map(|v| v.wide()))?;
-    Ok(py.import("pyrmbeams")?.getattr(class)?.call1(args)?.unbind())
+    Ok(py
+        .import("pyrmbeams")?
+        .getattr(class)?
+        .call1(args)?
+        .unbind())
 }
 
 /// Make the f64 and f32 Python function of each row, and `register` for the group. A row: f64

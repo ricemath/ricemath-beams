@@ -7,7 +7,14 @@ use pyo3::prelude::*;
 use ricemath_beams::{self as rb, MovingMoment};
 
 /// The C argument names of `rm_beams_moving_max_moment_at`, for the error position.
-const AT: &[&str] = &["span", "section", "axles", "axle_count", "spacings", "spacing_count"];
+const AT: &[&str] = &[
+    "span",
+    "section",
+    "axles",
+    "axle_count",
+    "spacings",
+    "spacing_count",
+];
 /// The C argument names of `rm_beams_moving_max_moment`, for the error position.
 const MAX: &[&str] = &["span", "axles", "axle_count", "spacings", "spacing_count"];
 

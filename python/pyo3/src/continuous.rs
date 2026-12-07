@@ -37,7 +37,11 @@ macro_rules! dispatch {
 /// The span end values of each span (an error for no span, as the C library).
 fn ends<T: Scalar>(spans: &[SpanLoad<T>]) -> Result<Vec<SpanEnds<T>>, Error> {
     let ends = dispatch!(spans, a => rb::continuous_span_ends(a).map(|e| e.to_vec()))?;
-    if ends.is_empty() { Err(SPAN_LIMIT) } else { Ok(ends) }
+    if ends.is_empty() {
+        Err(SPAN_LIMIT)
+    } else {
+        Ok(ends)
+    }
 }
 
 /// The response at one point of one span.
@@ -49,7 +53,9 @@ fn at<T: Scalar>(s: &[SpanLoad<T>], span: usize, x: T, e: T, i: T) -> Result<Res
 fn ends_out<T: Scalar>(py: Python<'_>, ends: &[SpanEnds<T>]) -> PyResult<Py<PyAny>> {
     let fields = |v: &SpanEnds<T>| [v.moment_left, v.moment_right, v.shear_left, v.shear_right];
     let items = ends.iter().map(|v| record(py, "SpanEnds", &fields(v)));
-    Ok(PyTuple::new(py, items.collect::<PyResult<Vec<_>>>()?)?.into_any().unbind())
+    Ok(PyTuple::new(py, items.collect::<PyResult<Vec<_>>>()?)?
+        .into_any()
+        .unbind())
 }
 
 /// The `pyrmbeams.Response` record.
