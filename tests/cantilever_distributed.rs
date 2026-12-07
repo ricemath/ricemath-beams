@@ -80,7 +80,7 @@ fn p_moment_derivative_is_shear() {
             let lo = b.at(x - h, 3.0, 0.5).unwrap();
             let hi = b.at(x + h, 3.0, 0.5).unwrap();
             let mid = b.at(x, 3.0, 0.5).unwrap();
-            assert!(((hi.moment - lo.moment) / (2.0 * h) - mid.shear).abs() <= 1e-5 * scale);
+            assert!(((hi.moment - lo.moment) / (2.0 * h) - mid.shear).abs() <= K_X_FD * scale); // route X, k_x = K_X_FD
         }
     }
 }

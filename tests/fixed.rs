@@ -111,7 +111,7 @@ fn p_dm_dx_is_shear() {
             let lo = beam.at(x - h, e, i).unwrap();
             let mid = beam.at(x, e, i).unwrap();
             let hi = beam.at(x + h, e, i).unwrap();
-            assert!(((hi.moment - lo.moment) / (2.0 * h) - mid.shear).abs() <= 1e-5 * scale);
+            assert!(((hi.moment - lo.moment) / (2.0 * h) - mid.shear).abs() <= K_X_FD * scale); // route X, k_x = K_X_FD
         }
     }
 }
