@@ -5,6 +5,10 @@ mod common;
 use ricemath_beams::superposition::LoadedBeam;
 use ricemath_beams::{Beam, Error, Float, Load, SimplePoint, SimpleUniform};
 
+/// Route P (property check on f64): the bound is `|lhs - rhs| <= k_p * scale` with `k_p = K_P`, the
+/// relative multiplier of the scale (about 4500 eps for f64). `scale` is stated at each use.
+const K_P: f64 = 1e-12;
+
 fn replay_new<T: Float>() {
     let r = common::replay::<T, _>("loaded_beam", "new", |c, _| {
         let l = common::loads(&c[1..]);
@@ -64,7 +68,7 @@ fn close(actual: &[[f64; 4]], expected: &[[f64; 4]]) {
         let scale = expected.iter().map(|r| r[field].abs()).fold(0.0, f64::max);
         for (a, b) in actual.iter().zip(expected) {
             assert!(
-                (a[field] - b[field]).abs() <= 1e-12 * scale,
+                (a[field] - b[field]).abs() <= K_P * scale, // route P, k_p = K_P, scale as computed above
                 "field {field}: {} vs {}, scale {scale}",
                 a[field],
                 b[field]
@@ -148,7 +152,7 @@ fn p_couple_sign_and_jump() {
     assert!((r.force_a + r.force_b).abs() <= tol);
     let right = beam.at(2.5, 3.0, 0.5).unwrap();
     let left = beam.at(2.5 * (1.0 - f64::EPSILON), 3.0, 0.5).unwrap();
-    assert!((right.moment - left.moment - 4.0).abs() <= 1e-12);
+    assert!((right.moment - left.moment - 4.0).abs() <= K_P * 4.0); // route P, k_p = K_P, scale = 4 kN·m couple
 }
 
 // Given doubled loads, when evaluated, then every field doubles exactly.

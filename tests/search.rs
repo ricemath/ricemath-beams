@@ -5,6 +5,10 @@ mod common;
 use ricemath_beams::search::search_extremes;
 use ricemath_beams::{Beam, Error, Extremes, Reactions, Response, SimplePoint, SimpleUniform};
 
+/// Route P (property check on f64): the bound is `|lhs - rhs| <= k_p * scale` with `k_p = K_P`, the
+/// relative multiplier of the scale (about 4500 eps for f64). `scale` is stated at each use.
+const K_P: f64 = 1e-12;
+
 #[test]
 fn simple_point_f64() {
     let x = common::replay_extremes::<f64, _, _, _>(
@@ -59,12 +63,12 @@ fn mirror_deflection() {
         )
         .unwrap();
         assert!(
-            (left.deflection.x + right.deflection.x - 10.0).abs() <= 1e-12,
+            (left.deflection.x + right.deflection.x - 10.0).abs() <= K_P * 10.0, // route P, scale = span 10 m
             "a = {a}"
         );
         let scale = left.deflection.value.abs();
         assert!(
-            (left.deflection.value - right.deflection.value).abs() <= 1e-12 * scale,
+            (left.deflection.value - right.deflection.value).abs() <= K_P * scale, // route P, k_p = K_P, scale = |deflection|
             "a = {a}"
         );
     }
@@ -129,7 +133,7 @@ impl Beam<f64> for JumpBeam {
 fn couples_reach_the_left_of_the_jump() {
     let beam = JumpBeam;
     let with: Extremes<f64> = search_extremes(&beam, 1.0, 1.0, &[2.5]).unwrap();
-    assert!((with.moment.value - 2.5).abs() <= 1e-12);
+    assert!((with.moment.value - 2.5).abs() <= K_P * 2.5); // route P, k_p = K_P, scale = 2.5
     assert!(with.moment.x < 2.5);
     // Without the couple the left limit is missed. The moment at x = 4 is 2, but the panel
     // end 4 * 39/64 = 2.4375 lies on the left of the jump and is larger, so that end wins.

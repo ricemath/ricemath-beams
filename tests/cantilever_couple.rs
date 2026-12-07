@@ -5,6 +5,10 @@ mod common;
 use ricemath_beams::cantilever_couple::CantileverEndCouple;
 use ricemath_beams::{Beam, Error, Float};
 
+/// Route X (central finite difference of the moment against the shear): the bound is
+/// `|fd - shear| <= k_x * scale` with `k_x = K_X_FD`. It is coarse, not a `k * eps * scale` bound.
+const K_X_FD: f64 = 1e-5;
+
 fn cantilever_end_couple<T: Float>(c: &[T]) -> Result<CantileverEndCouple<T>, Error> {
     CantileverEndCouple::new(c[0], c[1])
 }
@@ -52,7 +56,7 @@ fn p_moment_derivative() {
         let lo = beam.at(x - h, 3.0, 0.5).unwrap();
         let mid = beam.at(x, 3.0, 0.5).unwrap();
         let hi = beam.at(x + h, 3.0, 0.5).unwrap();
-        assert!(((hi.moment - lo.moment) / (2.0 * h) - mid.shear).abs() <= 1e-5 * shear_scale);
+        assert!(((hi.moment - lo.moment) / (2.0 * h) - mid.shear).abs() <= K_X_FD * shear_scale); // route X, k_x = K_X_FD
     }
 }
 

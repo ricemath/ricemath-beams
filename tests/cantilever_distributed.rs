@@ -4,6 +4,10 @@ mod common;
 use ricemath_beams::cantilever_distributed::{CantileverPartialUniform, CantileverTriangular};
 use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};
 
+/// Route X (central finite difference of the moment against the shear): the bound is
+/// `|fd - shear| <= k_x * scale` with `k_x = K_X_FD`. It is coarse, not a `k * eps * scale` bound.
+const K_X_FD: f64 = 1e-5;
+
 fn cantilever_partial_uniform<T: Float>(c: &[T]) -> Result<CantileverPartialUniform<T>, Error> {
     CantileverPartialUniform::new(c[0], c[1], c[2], c[3])
 }
@@ -80,7 +84,7 @@ fn p_moment_derivative_is_shear() {
             let lo = b.at(x - h, 3.0, 0.5).unwrap();
             let hi = b.at(x + h, 3.0, 0.5).unwrap();
             let mid = b.at(x, 3.0, 0.5).unwrap();
-            assert!(((hi.moment - lo.moment) / (2.0 * h) - mid.shear).abs() <= 1e-5 * scale);
+            assert!(((hi.moment - lo.moment) / (2.0 * h) - mid.shear).abs() <= K_X_FD * scale); // route X, k_x = K_X_FD
         }
     }
 }

@@ -4,6 +4,10 @@ use ricemath_beams::influence::influence_moment;
 use ricemath_beams::moving::{moving_max_moment, moving_max_moment_at};
 use ricemath_beams::{Error, Float};
 
+/// Route P (property check on f64): the bound is `|lhs - rhs| <= k_p * scale` with `k_p = K_P`, the
+/// relative multiplier of the scale (about 4500 eps for f64). `scale` is stated at each use.
+const K_P: f64 = 1e-12;
+
 fn replay_at<T: Float>() -> common::Report {
     common::replay::<T, _>("moving_max_moment_at", "value", |c, _| {
         let (ax, sp) = common::train(&c[2..]);
@@ -57,7 +61,7 @@ fn train_moment(span: f64, section: f64, front: f64) -> Result<f64, Error> {
 fn p_at_matches_influence_and_bounds_front_grid() {
     for section in [15.0, 30.0, 36.0] {
         let m = moving_max_moment_at(60.0, section, &[8.0, 32.0, 32.0], &[14.0, 14.0]).unwrap();
-        let tolerance = 1e-12 * m.value;
+        let tolerance = K_P * m.value; // route P, k_p = K_P, scale = the maximum moment
         assert!((m.value - train_moment(60.0, section, m.front).unwrap()).abs() <= tolerance);
         for j in 0..=2000 {
             let front = f64::from(j) * 88.0 / 2000.0;
@@ -78,7 +82,7 @@ fn p_absolute_bounds_section_grid_and_is_attained() {
         let axles = [8.0, 32.0, 32.0];
         let spacings = [14.0, 14.0];
         let m = moving_max_moment(span, &axles, &spacings).unwrap();
-        let tolerance = 1e-12 * m.value;
+        let tolerance = K_P * m.value; // route P, k_p = K_P, scale = the maximum moment
         for j in 0..=200 {
             let section = f64::from(j) * span / 200.0;
             let at = moving_max_moment_at(span, section, &axles, &spacings).unwrap();
