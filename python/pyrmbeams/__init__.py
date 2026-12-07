@@ -14,8 +14,21 @@ from ._functions import FUNCTIONS, RESULTS, BeamKind, pair
 from ._native import LIB, LibraryNotFoundError
 
 __version__ = LIB.rm_beams_version().decode()
-_PUBLIC = {f: g for n in FUNCTIONS for f, g in zip((n, n + "_f32"), pair(n), strict=True)}
-globals().update(RESULTS, **_PUBLIC)
+Extremes = RESULTS["Extremes"]
+MovingMoment = RESULTS["MovingMoment"]
+Reactions = RESULTS["Reactions"]
+Response = RESULTS["Response"]
+SpanEnds = RESULTS["SpanEnds"]
+SpanLoad = RESULTS["SpanLoad"]
+continuous_at, continuous_at_f32 = pair("continuous_at")
+continuous_span_ends, continuous_span_ends_f32 = pair("continuous_span_ends")
+influence_moment, influence_moment_f32 = pair("influence_moment")
+influence_reaction_a, influence_reaction_a_f32 = pair("influence_reaction_a")
+influence_reaction_b, influence_reaction_b_f32 = pair("influence_reaction_b")
+influence_shear, influence_shear_f32 = pair("influence_shear")
+moving_max_moment, moving_max_moment_f32 = pair("moving_max_moment")
+moving_max_moment_at, moving_max_moment_at_f32 = pair("moving_max_moment_at")
+search_extremes, search_extremes_f32 = pair("search_extremes")
 __all__ = [
     "BeamKind",
     "BeamsError",

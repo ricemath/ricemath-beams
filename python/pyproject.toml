@@ -9,7 +9,7 @@ description = "Closed-form beam formulas of the ricemath-beams Rust core, throug
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.10"
-readme = "README.md"
+readme = { text = "Python package of the ricemath-beams Rust core. The wheel holds the C library of the crate and calls it through ctypes, with no runtime dependency. Install with `pip install pyrmbeams`, then `import pyrmbeams`. Licensed under MIT OR Apache-2.0.", content-type = "text/markdown" }
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",

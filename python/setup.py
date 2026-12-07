@@ -6,7 +6,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from setuptools import Distribution, setup
+from setuptools import setup
 from setuptools.command.bdist_wheel import bdist_wheel
 from setuptools.command.build_py import build_py
 
@@ -43,16 +43,13 @@ class BuildWithLibrary(build_py):
         shutil.copy2(source, destination / LIBRARY)
 
 
-class PlatformDistribution(Distribution):
-    """A distribution with a native part, so the wheel has a platform tag and never `-any`."""
-
-    def has_ext_modules(self) -> bool:
-        """Report the bundled C library as a native part."""
-        return True
-
-
 class PlatformWheel(bdist_wheel):
     """Wheel with the tag `py3-none-<platform>`: ctypes needs no Python ABI."""
+
+    def finalize_options(self) -> None:
+        """Mark the wheel as not pure, since it holds the C library, so it is never `-any`."""
+        super().finalize_options()
+        self.root_is_pure = False
 
     def get_tag(self) -> tuple[str, str, str]:
         """Keep the platform part and drop the Python ABI part."""
@@ -61,7 +58,6 @@ class PlatformWheel(bdist_wheel):
 
 BUILD.mkdir(parents=True, exist_ok=True)
 setup(
-    distclass=PlatformDistribution,
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
     options={
         "build": {"build_base": str(BUILD / "build")},
