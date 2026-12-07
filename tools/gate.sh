@@ -306,7 +306,7 @@ mkdir -p target/wheels
 find target/wheels -maxdepth 1 -name 'pyrmbeams-*.whl' -delete
 CARGO_NET_OFFLINE=true python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
 # python/setup.py copies the root licence files into python/ (gitignored copies) for the wheel;
-# check them only after the build, because a clean checkout does not have them.
+# check them only after the build, because a clean checkout lacks them.
 for f in LICENSE-MIT LICENSE-APACHE; do
   cmp -s "$f" "python/$f" || fail "python/$f differs from $f"
 done
