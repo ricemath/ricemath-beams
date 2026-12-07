@@ -60,7 +60,7 @@ def test_fallback_to_the_ctypes_layer() -> None:
     saved = {k: v for k, v in sys.modules.items() if k.split(".")[0] == "pyrmbeams"}
     for name in saved:
         del sys.modules[name]
-    sys.modules["pyrmbeams._native_pyo3"] = None  # type: ignore[assignment]
+    sys.modules["pyrmbeams._native_pyo3"] = None
     try:
         fallback = importlib.import_module("pyrmbeams")
     finally:

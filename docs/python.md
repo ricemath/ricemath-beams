@@ -2,10 +2,11 @@
 
 ## Status
 
-The package `python/pyrmbeams/` goes to PyPI as `pyrmbeams`, a platform wheel with the C library
-inside (`pyrmbeams/_lib/`). It needs Python 3.10 or later and the standard library only. The owner
-does the first upload; `.github/workflows/wheels.yml` builds and tests the wheels, but it does not
-publish them.
+The package `python/pyrmbeams/` goes to PyPI as `pyrmbeams`, an abi3 platform wheel built with
+maturin. The wheel uses the compiled module `pyrmbeams._native_pyo3` (pyo3, `python/pyo3/`), and it
+also holds the ctypes layer with the C library inside (`pyrmbeams/_lib/`). It needs CPython 3.11 or
+later and has no runtime dependency. The owner does the first upload; `.github/workflows/wheels.yml`
+builds and tests the wheels with maturin-action, but it does not publish them.
 
 ## Install
 
@@ -17,13 +18,26 @@ pip install pyrmbeams
 import pyrmbeams
 ```
 
-To build the wheel from this repository (cargo is required):
-`python3 -m pip wheel --no-deps -w target/wheels ./python`.
+To build the wheel from this repository (cargo and maturin are required), first copy the C library
+into `python/pyrmbeams/_lib/` and the root licence files into `python/`, then run
+`maturin build --release --out ../target/wheels` in `python/`. The wheel step of `tools/gate.sh` does
+all three, installs the wheel in a fresh virtual environment, checks that `pyrmbeams._native_pyo3` is
+the module in use, and runs the replay.
 
-## Why ctypes
+## Compiled module and ctypes layer
 
-The package calls the C library of `capi/` (see [c-api.md](c-api.md)) through `ctypes`. It has no
-compiled part of its own and no dependency, and the numbers are the numbers of the Rust core.
+`import pyrmbeams` imports the compiled module `pyrmbeams._native_pyo3` when it is present, and uses
+its functions for every name that it has. When it cannot be imported (for example a source checkout
+with `PYTHONPATH=python`), the package uses the ctypes layer over the C library of `capi/` (see
+[c-api.md](c-api.md)). The public names, the error classes, the fields and the messages are the same in
+both cases: an error of the compiled module is raised as the class of the ctypes layer, with the same
+fields. The numbers are the numbers of the Rust core in both cases.
+
+Call overhead, ctypes vs pyo3: a ctypes call converts each argument and builds the result and detail
+records in Python; the pyo3 module converts the arguments in compiled code. For a small function such
+as `influence_moment`, the call through the compiled module takes less time than the call through
+ctypes; the work of the Rust core is the same. The numbers measured on one machine are in the commit
+message of the change that made the switch.
 
 ## Setup from the repository
 
