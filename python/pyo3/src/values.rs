@@ -9,30 +9,9 @@ use pyo3::types::PyTuple;
 use ricemath_beams::{Float, SpanLoad};
 
 /// A float type of the C library: `f64` (no suffix) or `f32` (suffix `_f32`).
-pub(crate) trait Scalar: Float + Element + Copy + Send + Sync + 'static {
-    /// Convert one Python number, as a ctypes scalar does.
-    fn extract_one(obj: &Bound<'_, PyAny>) -> PyResult<Self>;
-    /// The value as a Python float value.
-    fn wide(self) -> f64;
-}
+pub(crate) trait Scalar: Float + Element + Send + Sync {}
 
-impl Scalar for f64 {
-    fn extract_one(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
-        obj.extract()
-    }
-    fn wide(self) -> f64 {
-        self
-    }
-}
-
-impl Scalar for f32 {
-    fn extract_one(obj: &Bound<'_, PyAny>) -> PyResult<Self> {
-        obj.extract()
-    }
-    fn wide(self) -> f64 {
-        f64::from(self)
-    }
-}
+impl<T: Float + Element + Send + Sync> Scalar for T {}
 
 /// Read a slice input: a C-contiguous buffer of the same float type is copied through the buffer
 /// protocol; any other object (another format, a strided view, a list) is read item by item, as
@@ -43,7 +22,9 @@ pub(crate) fn floats<T: Scalar>(obj: &Bound<'_, PyAny>) -> PyResult<Vec<T>> {
             return buffer.to_vec(obj.py());
         }
     }
-    obj.try_iter()?.map(|item| T::extract_one(&item?)).collect()
+    obj.try_iter()?
+        .map(|item| Ok(T::from_f64(item?.extract()?)))
+        .collect()
 }
 
 /// Read the span records: each is a `SpanLoad` or a sequence of at most 4 numbers (missing
@@ -75,12 +56,12 @@ pub(crate) fn spans<T: Scalar>(obj: &Bound<'_, PyAny>) -> PyResult<Vec<SpanLoad<
 
 /// One Python float.
 pub(crate) fn float<T: Scalar>(py: Python<'_>, value: &T) -> PyResult<Py<PyAny>> {
-    value.wide().into_py_any(py)
+    value.to_f64().into_py_any(py)
 }
 
 /// One result record of the package (`pyrmbeams.<class>`), the class the ctypes layer returns.
 pub(crate) fn record<T: Scalar>(py: Python<'_>, class: &str, fields: &[T]) -> PyResult<Py<PyAny>> {
-    let args = PyTuple::new(py, fields.iter().map(|v| v.wide()))?;
+    let args = PyTuple::new(py, fields.iter().map(|v| v.to_f64()))?;
     Ok(py
         .import("pyrmbeams")?
         .getattr(class)?
