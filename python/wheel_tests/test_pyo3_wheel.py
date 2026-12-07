@@ -50,7 +50,10 @@ def compiled() -> ModuleType:
 def test_installed_wheel_uses_the_pyo3_module() -> None:
     """Given the installed wheel, when pyrmbeams is imported, then _native_pyo3 is in use."""
     module = compiled()
-    origin = Path(module.__file__)
+    location = module.__file__
+    if location is None:
+        pytest.fail("pyrmbeams._native_pyo3 has no file location")
+    origin = Path(location)
     backend = vars(pyrmbeams)["_BACKEND"]
     verify(backend == "pyo3", f"backend is {backend}")
     verify(".abi3." in origin.name, f"{origin} is not an abi3 extension")
