@@ -1,0 +1,66 @@
+# Platform wheels of the Python package pyrmbeams (C library of capi/ inside, ctypes).
+# Builds and tests only: the wheels are kept as workflow artifacts. No publish step, no secret.
+name: wheels
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.archs }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            archs: x86_64
+          - os: ubuntu-24.04-arm
+            archs: aarch64
+          - os: macos-13
+            archs: x86_64
+          - os: macos-14
+            archs: arm64
+          - os: windows-2022
+            archs: AMD64
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - name: Build and test wheels
+        shell: bash
+        env:
+          CIBW_ARCHS: ${{ matrix.archs }}
+          # One py3-none-<platform> wheel serves every Python 3.10+; build it once per platform.
+          CIBW_BUILD: "cp312-*"
+          CIBW_SKIP: "*-win32 *-manylinux_i686 *-musllinux_i686"
+          CIBW_BEFORE_ALL_LINUX: >-
+            curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal &&
+            $HOME/.cargo/bin/cargo run --release --locked -p ricemath-beams-wasm --example fixture_results
+            > {project}/fixture_results.tsv
+          CIBW_BEFORE_ALL_MACOS: >-
+            cargo run --release --locked -p ricemath-beams-wasm --example fixture_results
+            > {project}/fixture_results.tsv
+          CIBW_BEFORE_ALL_WINDOWS: >-
+            cargo run --release --locked -p ricemath-beams-wasm --example fixture_results
+            > {project}/fixture_results.tsv
+          CIBW_ENVIRONMENT_LINUX: >-
+            PATH="$HOME/.cargo/bin:$PATH" RICEMATH_BEAMS_RESULTS=/project/fixture_results.tsv
+          CIBW_ENVIRONMENT_MACOS: >-
+            RICEMATH_BEAMS_RESULTS="${{ github.workspace }}/fixture_results.tsv"
+            MACOSX_DEPLOYMENT_TARGET=11.0
+          CIBW_ENVIRONMENT_WINDOWS: >-
+            RICEMATH_BEAMS_RESULTS="${{ github.workspace }}/fixture_results.tsv"
+          CIBW_TEST_REQUIRES: pytest
+          # The replay test of the gate, run from a folder outside python/ against the installed wheel.
+          CIBW_TEST_COMMAND: >-
+            python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+        # cibuildwheel 2.23.3: the owner pins it by commit before the first tag (see the row notes).
+        run: pipx run cibuildwheel==2.23.3 --output-dir wheelhouse python
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.archs }}
+          path: wheelhouse/*.whl
