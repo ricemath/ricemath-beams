@@ -302,12 +302,14 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_BEAMS_LIB="$PWD/target/rele
 step "Python: wheel build, install and replay"
 # Only repository-file guards may skip a gate step, so setuptools and wheel are required here.
 python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are missing"
-for f in LICENSE-MIT LICENSE-APACHE; do
-  cmp -s "$f" "python/$f" || fail "python/$f differs from $f"
-done
 mkdir -p target/wheels
 find target/wheels -maxdepth 1 -name 'pyrmbeams-*.whl' -delete
 CARGO_NET_OFFLINE=true python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+# python/setup.py copies the root licence files into python/ (gitignored copies) for the wheel;
+# check them only after the build, because a clean checkout does not have them.
+for f in LICENSE-MIT LICENSE-APACHE; do
+  cmp -s "$f" "python/$f" || fail "python/$f differs from $f"
+done
 mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmbeams-0.1.0-py3-none-*.whl')
 [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmbeams-0.1.0-py3-none-*.whl, found ${#WHEELS[@]}"
 WHEEL="${WHEELS[0]}"

@@ -100,7 +100,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = tmp_path / "absent.so"
     process = subprocess.run(
         [sys.executable, "-c", "import pyrmbeams"],
-        env={**os.environ, "RICEMATH_BEAMS_LIB": str(missing)},
+        env=os.environ | {"RICEMATH_BEAMS_LIB": str(missing)},
         capture_output=True,
         text=True,
         check=False,
