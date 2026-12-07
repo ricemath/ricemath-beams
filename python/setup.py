@@ -53,10 +53,15 @@ class PlatformWheel(bdist_wheel):
 
     def get_tag(self) -> tuple[str, str, str]:
         """Keep the platform part and drop the Python ABI part."""
+        if self.root_is_pure:
+            message = "the pyrmbeams wheel must be a platform wheel"
+            raise RuntimeError(message)
         return ("py3", "none", super().get_tag()[2])
 
 
 BUILD.mkdir(parents=True, exist_ok=True)
+for licence in ("LICENSE-MIT", "LICENSE-APACHE"):
+    shutil.copyfile(ROOT / licence, HERE / licence)
 setup(
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
     options={
