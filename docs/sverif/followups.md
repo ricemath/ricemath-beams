@@ -36,3 +36,7 @@ oracle function specification, `chain.from_iterable` for load flattening, and tu
 iteration sequences. Pyright, refurb, Ruff check and Ruff format all pass. Regeneration through
 `target/sverif-oracle/bin/python3 -I` with the recorded date and seed leaves the 640-row table
 byte-identical, and the focused Rust suite again passes all 25 tests with none ignored.
+The post-check gate retry used writable `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` paths.
+It passed all stages through XLL cross-build and lint, then exited 1 at the final Wine harness:
+`wineserver: mkdir /run/user/1000/wine/server-fc02-140e009f: Read-only file system`.
+The existing sandbox limitation remains; no gate checks were weakened or skipped.
