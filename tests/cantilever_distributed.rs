@@ -4,6 +4,10 @@ mod common;
 use ricemath_beams::cantilever_distributed::{CantileverPartialUniform, CantileverTriangular};
 use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float};
 
+/// Route X (central finite difference of the moment against the shear): the bound is
+/// `|fd - shear| <= k_x * scale` with `k_x = K_X_FD`. It is coarse, not a `k * eps * scale` bound.
+const K_X_FD: f64 = 1e-5;
+
 fn cantilever_partial_uniform<T: Float>(c: &[T]) -> Result<CantileverPartialUniform<T>, Error> {
     CantileverPartialUniform::new(c[0], c[1], c[2], c[3])
 }

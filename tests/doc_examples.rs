@@ -255,10 +255,11 @@ fn beam_load_superposition_block_1() -> Result<(), ricemath_beams::Error> {
         ];
         let beam = LoadedBeam::simple(6.0, &loads)?;
         let reactions = beam.reactions()?;
-        assert!((reactions.force_a - 14.0).abs() < 1e-12);
-        assert!((reactions.force_b - 10.0).abs() < 1e-12);
+        // Route H (hand value), k_h = K_H, scale = the hand value itself.
+        assert!((reactions.force_a - 14.0).abs() < K_H * 14.0);
+        assert!((reactions.force_b - 10.0).abs() < K_H * 10.0);
         let response = beam.at(2.0, 210.0e6, 8.0e-5)?;
-        assert!((response.moment - 24.0).abs() < 1e-12); // kN·m, sagging
+        assert!((response.moment - 24.0).abs() < K_H * 24.0); // kN·m, sagging
         assert!(LoadedBeam::simple(6.0, &[Load::Point { a: 7.0, p: 1.0 }]).is_err());
         Ok(())
     }
@@ -277,9 +278,10 @@ fn beam_influence_lines_block_1() -> Result<(), ricemath_beams::Error> {
         let rb = influence_reaction_b(10.0_f64, 6.0)?;
         let v = influence_shear(10.0_f64, 4.0, 6.0)?;
         let m = influence_moment(10.0_f64, 4.0, 6.0)?; // metres per unit force
-        assert!((ra - 0.4).abs() < 1e-12 && (rb - 0.6).abs() < 1e-12);
-        assert!((v - 0.4).abs() < 1e-12);
-        assert!((m - 1.6).abs() < 1e-12);
+        // Route H (hand value), k_h = K_H, scale = the hand value itself.
+        assert!((ra - 0.4).abs() < K_H * 0.4 && (rb - 0.6).abs() < K_H * 0.6);
+        assert!((v - 0.4).abs() < K_H * 0.4);
+        assert!((m - 1.6).abs() < K_H * 1.6);
         assert!(influence_moment(10.0_f64, 4.0, 11.0).is_err());
         Ok(())
     }

@@ -5,6 +5,10 @@ mod common;
 use ricemath_beams::continuous::{continuous_at, continuous_span_ends};
 use ricemath_beams::{Error, Float, SpanLoad};
 
+/// Route P (property check on f64): the bound is `|lhs - rhs| <= k_p * scale` with `k_p = K_P`, the
+/// relative multiplier of the scale (about 4500 eps for f64). `scale` is stated at each use.
+const K_P: f64 = 1e-12;
+
 fn ends_n<T: Float, const N: usize>(s: Vec<SpanLoad<T>>) -> Result<Vec<T>, Error> {
     let a: [SpanLoad<T>; N] = s.try_into().expect("N spans");
     Ok(continuous_span_ends(&a)?
@@ -128,7 +132,7 @@ fn p_known_spans() {
         a: 0.0,
     };
     let r = continuous_span_ends(&[s; 2]).unwrap();
-    assert!((r[0].moment_right + 6.0).abs() <= 1e-12);
+    assert!((r[0].moment_right + 6.0).abs() <= K_P * 6.0); // route P, k_p = K_P, scale = 6 kN·m
 }
 
 // Given unequal loaded spans, when solved, then moments are shared and support forces balance.
@@ -142,7 +146,7 @@ fn p_equilibrium() {
         force += r[q + 1].shear_left - r[q].shear_right;
     }
     let total: f64 = s.iter().map(|s| s.w * s.length + s.p).sum();
-    assert!((force - total).abs() <= 1e-12 * total);
+    assert!((force - total).abs() <= K_P * total); // route P, k_p = K_P, scale = total load
 }
 
 // Given unequal spans, when evaluated at supports, then deflections, slopes and moments agree.
@@ -171,12 +175,15 @@ fn p_support_conditions() {
     }
     for q in 0..3 {
         for r in responses[q] {
-            assert!(r.deflection.abs() <= 1e-12 * scales[2]);
+            // route P, k_p = K_P, scale = max |deflection|
+            assert!(r.deflection.abs() <= K_P * scales[2]);
         }
-        assert!((responses[q][0].moment - ends[q].moment_left).abs() <= 1e-12 * scales[0]);
-        assert!((responses[q][1].moment - ends[q].moment_right).abs() <= 1e-12 * scales[0]);
+        // route P, k_p = K_P, scale = max |moment|
+        assert!((responses[q][0].moment - ends[q].moment_left).abs() <= K_P * scales[0]);
+        assert!((responses[q][1].moment - ends[q].moment_right).abs() <= K_P * scales[0]);
         if q < 2 {
-            assert!((responses[q][1].slope - responses[q + 1][0].slope).abs() <= 1e-12 * scales[1]);
+            // route P, k_p = K_P, scale = max |slope|
+            assert!((responses[q][1].slope - responses[q + 1][0].slope).abs() <= K_P * scales[1]);
         }
     }
 }
