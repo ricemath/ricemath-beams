@@ -114,3 +114,40 @@ The list below is its file output, including Cargo-generated entries.
 
 `tests/fixtures/` is included in the package file list.
 `tools/` is included in the package file list.
+
+## crates.io package
+
+The `include` list of `Cargo.toml` sets the package files. The list above is from an earlier run, before
+that list existed. The gate step `crates.io package: file list and size` fails when the list adds a path
+that is not allowed, drops a required file, or the archive is larger than 5000000 bytes. Its output line:
+
+    crates.io package: 135 files, archive 825716 bytes
+
+Extra paths (the `EXTRA` tuple of the step) and the test that reads each:
+
+- `docs/metadata.toml`: `tests/doc_examples.rs` (`include_str!`).
+- `docs/guide/**`: `tests/doc_examples.rs` (guide pages and their links).
+- `docs/c-api.md`, `docs/excel.md`, `docs/excel-xll.md`, `docs/go.md`, `docs/matlab.md`, `docs/perl.md`,
+  `docs/python.md`, `docs/wasm.md`, `docs/validation-report.json`, `PLAN.md`, `spec/**`:
+  `tests/doc_examples.rs`, test `all_guide_links_resolve_and_blocks_are_replayed` (README and guide links).
+- `tools/oracle/gen_fixtures.py`: `tests/oracle_density.rs` (parses the generator).
+
+Trusted publishing (owner, after the first publish by hand):
+
+1. crates.io: crate `ricemath-beams`, Settings, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-beams-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub: repository Settings, Environments: add environment `crates-io` with required reviewers.
+3. For a later version: set the version in `Cargo.toml`, then push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` runs the gate, checks the tag, and publishes only a version that
+   crates.io does not have yet. It uses no stored token.
+
+Proof run (once, not a gate step):
+
+- `cargo package --allow-dirty --offline`, last line:
+  ``    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.68s``
+- `cargo test --offline` in a copy of `package/ricemath-beams-0.1.0/` outside the repository, last line:
+  `error: test failed, to rerun pass `--test doc_examples``
+  One test fails: `all_guide_links_resolve_and_blocks_are_replayed` (`README.md: broken link capi/`).
+  Cargo never packs `capi/`: it has its own `Cargo.toml`, so it is a separate package. The include list
+  cannot correct this. The owner must choose a fix in `README.md` or in `tests/doc_examples.rs` (see
+  `NEEDS_OWNER.json`). All other tests pass. The temporary folder was removed.
