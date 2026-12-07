@@ -79,7 +79,7 @@
 ## Findings
 
 - F1 (grade B, narrowed by SVERIF-FIX-1): the statements of D1, D3, D4, D6 and D7 and the D2 statements of the engine, moving and continuous functions were checked against the code where a Rust test or a command could do it. Each statement left SKIPPED now names the missing tool. No statement was found wrong. Statements that pass with a weaker bound than the statement are marked in the Evidence column.
-  Proof: tests/sverif.rs (25 tests, 0 ignored) and the table below. The oracle-point recheck adds fresh route O coverage for the five requested functions. D5 (bindings) and the remaining D2 requirements stay SKIPPED as listed in the table.
+  Proof: tests/sverif.rs (26 tests, 0 ignored, Recheck 3) and the table below. The oracle-point recheck adds fresh route O coverage for the five requested functions. D5 (bindings) and the remaining D2 requirements stay SKIPPED as listed in the table.
 - F2 (closed by Fix R3 1, evidence in Recheck 3; was grade D, test hygiene, no code wrong): tests/*.rs use bare absolute tolerances (`1e-5`, `1e-12`) for finite-difference and equilibrium checks. D7.3 asks for a stated route and `k * eps * scale`. The route is X (B12) for the finite differences; the bare bounds are not tied to a `k_min`. Fix R2 2: the finite-difference bounds in tests/sverif.rs (d4_differential_and_boundary) now state route X and their k_x (`K_X_FORCE`, `K_X_SLOPE`, `K_X_SLOPE_FLOOR`). The bare 1e-5 and 1e-12 bounds in other tests/*.rs files are outside the file set of this row and need the same change in a later row. Followup in docs/sverif/followups.md.
 
 ## Statements
