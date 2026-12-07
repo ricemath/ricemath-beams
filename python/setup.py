@@ -6,7 +6,7 @@ import shutil
 import sys
 from pathlib import Path
 
-from setuptools import setup
+from setuptools import Distribution, setup
 from setuptools.command.bdist_wheel import bdist_wheel
 from setuptools.command.build_py import build_py
 
@@ -43,17 +43,20 @@ class BuildWithLibrary(build_py):
         shutil.copy2(source, destination / LIBRARY)
 
 
+class PlatformDistribution(Distribution):
+    """Distribution with a C library, so setuptools builds and installs it as platlib."""
+
+    def has_ext_modules(self) -> bool:
+        """Report a native part: the C library in pyrmbeams/_lib/."""
+        return True
+
+
 class PlatformWheel(bdist_wheel):
     """Wheel with the tag `py3-none-<platform>`: ctypes needs no Python ABI."""
 
-    def finalize_options(self) -> None:
-        """Mark the wheel as not pure, since it holds the C library, so it is never `-any`."""
-        super().finalize_options()
-        self.root_is_pure = False
-
     def get_tag(self) -> tuple[str, str, str]:
-        """Keep the platform part and drop the Python ABI part."""
-        if self.root_is_pure:
+        """Keep the platform part and drop the Python ABI part; never `-any`."""
+        if not self.distribution.has_ext_modules():
             message = "the pyrmbeams wheel must be a platform wheel"
             raise RuntimeError(message)
         return ("py3", "none", super().get_tag()[2])
@@ -63,6 +66,7 @@ BUILD.mkdir(parents=True, exist_ok=True)
 for licence in ("LICENSE-MIT", "LICENSE-APACHE"):
     shutil.copyfile(ROOT / licence, HERE / licence)
 setup(
+    distclass=PlatformDistribution,
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
     options={
         "build": {"build_base": str(BUILD / "build")},
