@@ -1,7 +1,13 @@
 # Copyright (c) 2026 Kevin J. Rice
-"""Checked beam calculations through the repository C library (Python 3.10+)."""
+"""Checked beam calculations: the compiled pyo3 module when present, else ctypes (Python 3.11+)."""
+
+from collections.abc import Callable
+from functools import wraps
+from types import ModuleType
+from typing import Any
 
 from ._errors import (
+    ERRORS,
     BeamsError,
     InvalidInputError,
     LengthMismatchError,
@@ -10,8 +16,49 @@ from ._errors import (
     PanicError,
     UnknownError,
 )
-from ._functions import RESULTS, BeamKind, pair
+from ._functions import RESULTS, BeamKind
+from ._functions import pair as _ctypes_pair
 from ._native import LIB, LibraryNotFoundError
+
+_pyo3: ModuleType | None
+try:
+    from . import _native_pyo3 as _pyo3
+except ImportError:
+    _pyo3 = None
+# "pyo3" when the compiled module is in use, "ctypes" when it cannot be imported.
+_BACKEND = "ctypes" if _pyo3 is None else "pyo3"
+
+
+def _same_error(error: Exception) -> BeamsError:
+    """Return the public exception class of the package with the fields of a pyo3 exception."""
+    classes = list(_pyo3.ERRORS) if _pyo3 is not None else []
+    kind = ERRORS[classes.index(type(error))] if type(error) in classes else UnknownError
+    result = kind.__new__(kind)
+    Exception.__init__(result, *error.args)
+    vars(result).update(vars(error))
+    return result
+
+
+def _compiled(function: Callable[..., Any]) -> Callable[..., Any]:
+    """Wrap one pyo3 function so that it raises the public exception classes of the package."""
+    compiled_error = _pyo3.BeamsError if _pyo3 is not None else BeamsError
+
+    @wraps(function)
+    def call(*args: Any, **kwargs: Any) -> Any:  # noqa: ANN401
+        try:
+            return function(*args, **kwargs)
+        except compiled_error as error:
+            raise _same_error(error) from None
+
+    return call
+
+
+def pair(name: str) -> tuple[Callable[..., Any], Callable[..., Any]]:
+    """Return the f64 function and its f32 twin: from pyo3 when it has both, else from ctypes."""
+    if _pyo3 is not None and hasattr(_pyo3, name) and hasattr(_pyo3, name + "_f32"):
+        return _compiled(getattr(_pyo3, name)), _compiled(getattr(_pyo3, name + "_f32"))
+    return _ctypes_pair(name)
+
 
 __version__ = LIB.rm_beams_version().decode()
 Extremes = RESULTS["Extremes"]
