@@ -73,37 +73,51 @@ pub(crate) fn spans<T: Scalar>(obj: &Bound<'_, PyAny>) -> PyResult<Vec<SpanLoad<
 }
 
 /// One Python float.
-pub(crate) fn float<T: Scalar>(py: Python<'_>, value: T) -> Py<PyAny> {
-    PyFloat::new(py, value.wide()).into_any().unbind()
+pub(crate) fn float<T: Scalar>(py: Python<'_>, value: &T) -> PyResult<Py<PyAny>> {
+    Ok(PyFloat::new(py, value.wide()).into_any().unbind())
 }
 
 /// One result record of the package (`pyrmbeams.<class>`), the class the ctypes layer returns.
-pub(crate) fn record<'py, T: Scalar>(
-    py: Python<'py>,
-    class: &str,
-    fields: &[T],
-) -> PyResult<Bound<'py, PyAny>> {
+pub(crate) fn record<T: Scalar>(py: Python<'_>, class: &str, fields: &[T]) -> PyResult<Py<PyAny>> {
     let args = PyTuple::new(py, fields.iter().map(|v| v.wide()))?;
-    py.import("pyrmbeams")?.getattr(class)?.call1(args)
+    Ok(py.import("pyrmbeams")?.getattr(class)?.call1(args)?.unbind())
 }
 
-/// Make the f64 and the f32 Python function of one generic implementation. A parameter kind is
-/// `T` (a float of the form), `obj` (a slice or record input) or `usize`.
+/// Make the f64 and f32 Python function of each row, and `register` for the group. A row: f64
+/// name, f32 name, `[parameter: kind, ...]`, the C argument names (for the error position), the
+/// core call (run without the GIL) and the output conversion. A kind is `T` (a float of the
+/// form), `slice` (floats through the buffer protocol), `spans` or `usize`.
 macro_rules! twin {
-    ($doc:literal, $f64:ident, $f32:ident, $imp:ident, ($($arg:ident: $kind:tt),*)) => {
-        $crate::values::twin!(@one $doc, $f64, f64, $imp, ($($arg: $kind),*));
-        $crate::values::twin!(@one $doc, $f32, f32, $imp, ($($arg: $kind),*));
+    ($($f64:ident $f32:ident [$($arg:ident: $kind:tt),*] $c:ident => $call:expr, $out:ident;)*) => {
+        $(
+            $crate::values::twin!(@one $f64, f64, [$($arg: $kind),*], $c, $call, $out);
+            $crate::values::twin!(@one $f32, f32, [$($arg: $kind),*], $c, $call, $out);
+        )*
+        /// Add the functions of this group to the module.
+        pub(crate) fn register(m: &Bound<'_, PyModule>) -> PyResult<()> {
+            $(
+                m.add_function(wrap_pyfunction!($f64, m)?)?;
+                m.add_function(wrap_pyfunction!($f32, m)?)?;
+            )*
+            Ok(())
+        }
     };
-    (@one $doc:literal, $name:ident, $t:ty, $imp:ident, ($($arg:ident: $kind:tt),*)) => {
-        #[doc = $doc]
+    (@one $name:ident, $t:ty, [$($arg:ident: $kind:tt),*], $c:ident, $call:expr, $out:ident) => {
+        #[doc = concat!("Evaluate `", stringify!($name), "`; raise `BeamsError` on failure.")]
         #[pyfunction]
         #[pyo3(signature = ($($arg),*))]
         fn $name(py: Python<'_>, $($arg: $crate::values::twin!(@ty $kind, $t)),*) -> PyResult<Py<PyAny>> {
-            $imp::<$t>(py, $($arg),*)
+            type T = $t;
+            $(let $arg = $crate::values::twin!(@in $kind, $arg);)*
+            let value = py.detach(|| $call).map_err(|e| $crate::core_error_at(py, &e, $c))?;
+            $out::<T>(py, &value)
         }
     };
     (@ty T, $t:ty) => { $t };
-    (@ty obj, $t:ty) => { &Bound<'_, PyAny> };
     (@ty usize, $t:ty) => { usize };
+    (@ty $other:tt, $t:ty) => { &Bound<'_, PyAny> };
+    (@in slice, $arg:ident) => { $crate::values::floats::<T>($arg)? };
+    (@in spans, $arg:ident) => { $crate::values::spans::<T>($arg)? };
+    (@in $other:tt, $arg:ident) => { $arg };
 }
 pub(crate) use twin;
