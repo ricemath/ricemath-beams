@@ -30,10 +30,8 @@ class BuildWithLibrary(build_py):
             message = "cargo is required to build the pyrmbeams wheel"
             raise RuntimeError(message)
         manifest = str(ROOT / "Cargo.toml")
-        self.spawn(
-            [cargo, "build", "--release", "--locked", "--manifest-path", manifest]
-            + ["-p", "ricemath-beams-capi"],
-        )
+        command = [cargo, "build", "--release", "--locked", "--manifest-path", manifest]
+        self.spawn([*command, "-p", "ricemath-beams-capi"])
         triple = os.environ.get("CARGO_BUILD_TARGET")
         release = ROOT / "target" / triple / "release" if triple else ROOT / "target" / "release"
         source = release / LIBRARY
@@ -53,24 +51,18 @@ class PlatformDistribution(Distribution):
         return True
 
 
-def wheel_command() -> type:
-    """Return bdist_wheel with the tag `py3-none-<platform>`: ctypes needs no Python ABI."""
-    from setuptools.command.bdist_wheel import bdist_wheel  # noqa: PLC0415
+class PlatformWheel(bdist_wheel):
+    """Wheel with the tag `py3-none-<platform>`: ctypes needs no Python ABI."""
 
-    class PlatformWheel(bdist_wheel):
-        """Wheel for any Python 3 on one platform."""
-
-        def get_tag(self) -> tuple[str, str, str]:
-            """Keep the platform part and drop the Python ABI part."""
-            return ("py3", "none", super().get_tag()[2])
-
-    return PlatformWheel
+    def get_tag(self) -> tuple[str, str, str]:
+        """Keep the platform part and drop the Python ABI part."""
+        return ("py3", "none", super().get_tag()[2])
 
 
 BUILD.mkdir(parents=True, exist_ok=True)
 setup(
     distclass=PlatformDistribution,
-    cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": wheel_command()},
+    cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
     options={
         "build": {"build_base": str(BUILD / "build")},
         "egg_info": {"egg_base": str(BUILD)},
