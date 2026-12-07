@@ -4,3 +4,4 @@ I will run the focused Rust verification test and the declared project gate.
 Fixed all six reported findings; Pyright and refurb pass, and all 25 focused Rust tests pass. System Python lacks mpmath; checking the existing oracle environment next.
 Added an oracle-function protocol to satisfy both Pyright and Ruff. All targeted linters pass; the oracle environment regenerated 640 byte-identical rows. The gate stops at the strict Ruff baseline comparison; investigating without changing protected baseline files.
 The baseline mismatch came from the gate overlapping the annotation edit. The exact lint baseline check now passes, as do Pyright, refurb and Ruff; restarted the unmodified full gate.
+Regenerated output is unchanged and the focused suite again passes all 25 tests. The restarted gate has passed its exact lint baseline and self-tests and is running the C checks.
