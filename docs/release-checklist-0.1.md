@@ -121,16 +121,19 @@ The `include` list of `Cargo.toml` sets the package files. The list above is fro
 that list existed. The gate step `crates.io package: file list and size` fails when the list adds a path
 that is not allowed, drops a required file, or the archive is larger than 5000000 bytes. Its output line:
 
-    crates.io package: 135 files, archive 825716 bytes
+    crates.io package: 75 files, archive 743972 bytes
 
-Extra paths (the `EXTRA` tuple of the step) and the test that reads each:
+Extra paths (the `EXTRA` tuple of the step): none. The tests of the crate's functions read only files
+under `src/` and `tests/`.
 
-- `docs/metadata.toml`: `tests/doc_examples.rs` (`include_str!`).
-- `docs/guide/**`: `tests/doc_examples.rs` (guide pages and their links).
-- `docs/c-api.md`, `docs/excel.md`, `docs/excel-xll.md`, `docs/go.md`, `docs/matlab.md`, `docs/perl.md`,
-  `docs/python.md`, `docs/wasm.md`, `docs/validation-report.json`, `PLAN.md`, `spec/**`:
-  `tests/doc_examples.rs`, test `all_guide_links_resolve_and_blocks_are_replayed` (README and guide links).
-- `tools/oracle/gen_fixtures.py`: `tests/oracle_density.rs` (parses the generator).
+Test files left out of the package (`"!/tests/<file>.rs"` entries at the end of `include`, owner answer
+2026-12-07): each checks the repository, not the crate, and does not pass in the packed copy.
+
+- `tests/doc_examples.rs`: reads `docs/`, `PLAN.md`, `spec/` and checks the README links to `capi/`, a
+  separate package that cargo does not pack.
+- `tests/oracle_density.rs`: runs `python3` on `tools/oracle/gen_fixtures.py`.
+- `tests/sverif.rs`: scans `spec/`, `docs/`, `capi/src` and `wasm/src`, and reads `publish = false` from the
+  `Cargo.toml` that cargo rewrites.
 
 Trusted publishing (owner, after the first publish by hand):
 
@@ -144,10 +147,7 @@ Trusted publishing (owner, after the first publish by hand):
 Proof run (once, not a gate step):
 
 - `cargo package --allow-dirty --offline`, last line:
-  ``    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.68s``
+  ``    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.11s``
 - `cargo test --offline` in a copy of `package/ricemath-beams-0.1.0/` outside the repository, last line:
-  `error: test failed, to rerun pass `--test doc_examples``
-  One test fails: `all_guide_links_resolve_and_blocks_are_replayed` (`README.md: broken link capi/`).
-  Cargo never packs `capi/`: it has its own `Cargo.toml`, so it is a separate package. The include list
-  cannot correct this. The owner must choose a fix in `README.md` or in `tests/doc_examples.rs` (see
-  `NEEDS_OWNER.json`). All other tests pass. The temporary folder was removed.
+  `all doctests ran in 0.70s; merged doctests compilation took 0.65s`
+  All tests pass (no `FAILED` line). The temporary folder was removed.
