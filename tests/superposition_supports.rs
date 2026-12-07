@@ -71,26 +71,30 @@ fn p_support_constraints() {
     ] {
         let beam = LoadedBeam::new(6.0, supports, &loads).unwrap();
         let r = beam.reactions().unwrap();
-        assert!((r.force_a + r.force_b - total).abs() <= 1e-12 * total.abs());
+        // route P, k_p = K_P, scale = total load
+        assert!((r.force_a + r.force_b - total).abs() <= K_P * total.abs());
         let values = XS.map(|x| beam.at(x, 3.0, 0.5).unwrap());
         let slope_scale = values.iter().map(|r| r.slope.abs()).fold(0.0, f64::max);
         let deflection_scale = values
             .iter()
             .map(|r| r.deflection.abs())
             .fold(0.0, f64::max);
-        assert!(values[0].slope.abs() <= 1e-12 * slope_scale);
-        assert!(values[0].deflection.abs() <= 1e-12 * deflection_scale);
+        // route P, k_p = K_P, scale = max |slope| and max |deflection| over the sample points
+        assert!(values[0].slope.abs() <= K_P * slope_scale);
+        assert!(values[0].deflection.abs() <= K_P * deflection_scale);
         match supports {
             Supports::FixedFree => {
                 assert_eq!(r.force_b, 0.0);
                 assert_eq!(r.moment_b, 0.0);
             }
             Supports::FixedFixed => {
-                assert!(values[4].slope.abs() <= 1e-12 * slope_scale);
-                assert!(values[4].deflection.abs() <= 1e-12 * deflection_scale);
+                // route P, k_p = K_P, same scales as above
+                assert!(values[4].slope.abs() <= K_P * slope_scale);
+                assert!(values[4].deflection.abs() <= K_P * deflection_scale);
             }
             Supports::FixedSimple => {
-                assert!(values[4].deflection.abs() <= 1e-12 * deflection_scale);
+                // route P, k_p = K_P, same deflection scale as above
+                assert!(values[4].deflection.abs() <= K_P * deflection_scale);
                 assert_eq!(r.moment_b, 0.0);
             }
             Supports::SimpleSimple => panic!("fixed-support test received simple supports"),
