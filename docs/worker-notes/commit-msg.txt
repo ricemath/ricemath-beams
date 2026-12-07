@@ -1,6 +1,0 @@
-BEAMS-SVERIF-FIX-R3-1: state the tolerance route in the other test files
-
-Named constants K_X_FD (route X) and K_P (route P) replace the bare 1e-5 and 1e-12 bounds in tests/*.rs.
-The guide-replayed blocks of tests/doc_examples.rs keep their text and get a route H comment.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
