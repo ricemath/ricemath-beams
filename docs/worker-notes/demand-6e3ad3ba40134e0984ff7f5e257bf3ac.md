@@ -2,3 +2,4 @@ I will extend the independent fresh-point oracle for the five named functions.
 I will replay generated points in the existing Rust verification tests and update the verification report.
 I will keep changes within the authorized test and documentation paths and run focused tests plus the project gate.
 Read oracle encodings and scales; added a failing coverage test before generation and replay changes. Default Python lacks oracle packages; locating installed tools next.
+Coverage test failed on loaded_beam as expected. Added replay dispatch and independent mpmath generation with load boundaries, 1–6 axles, and N=1,2,3,5 spans.

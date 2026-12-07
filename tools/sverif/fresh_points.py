@@ -161,6 +161,100 @@ def draw_influence(add: Callable[..., None], seed: int, kind: str, suffix: str) 
             add(spec.name + suffix, "value", ",".join(repr(v) for v in a) + ";-", o, sc)
 
 
+def draw_engine(add: Callable[..., None], seed: int, kind: str, suffix: str) -> None:
+    """Draw mixed load slices, including load boundaries, using route O term scales."""
+    rng = Rng(f"{seed}loaded_beam{kind}")
+    t = lambda v: gf.to_type(v, kind)
+    for n in range(1, 7):
+        length = t(10 ** rng.uniform(-1, 2))
+        loads = []
+        for q in range(n):
+            a = t(length * rng.uniform(0.1, 0.6))
+            p = t(rng.choice([-1, 1]) * rng.uniform(0.5, 20))
+            if q % 3 == 2:
+                end = t(a + (length - a) * rng.uniform(0.2, 0.9))
+                loads.append([2, a, end, p, t(-p / 2)])
+            else:
+                loads.append([q % 3, a, p, 0, 0])
+        assert fm.engine_check(length, loads) is None
+        ctor = fmt([length, n, *(v for ld in loads for v in ld)])
+        o, sc = fm.engine_react_scale(0, mpf(length), loads)
+        add("loaded_beam" + suffix, "reactions", ctor + ";-", o, sc)
+        e, i = t(rng.uniform(0.5, 4)), t(rng.uniform(0.5, 4))
+        a = loads[0][1]
+        for x in [t(length * rng.uniform(0.2, 0.8)),
+                  gf.nxt(a, up=False, kind=kind), a, gf.nxt(a, up=True, kind=kind)]:
+            o, sc = fm.engine_at_scale(0, mpf(length), loads, mpf(x), mpf(e), mpf(i))
+            add("loaded_beam" + suffix, "at", ctor + ";" + fmt([x, e, i]), o, sc)
+
+
+def add_function(add: Callable[..., None], spec: Any, a: list, suffix: str) -> None:
+    """Freeze integer topology fields when computing the established condition scale."""
+    assert spec.check(a) is None
+    margs = [mpf(v) for v in a]
+    discrete = set(spec.ints)
+    if spec.name == "continuous_at":
+        discrete.add(1 + 4 * int(a[0]))
+
+    def value(v: list) -> list:
+        return spec.value(fm.MP, [margs[q] if q in discrete else x for q, x in enumerate(v)])
+
+    o, sc, _ = gf.cond_scale(value, margs)
+    if spec.scale is not None:
+        sc = spec.scale(margs, o, sc)
+    add(spec.name + suffix, "value", fmt(a) + ";-", o, sc)
+
+
+def draw_moving_continuous(add: Callable[..., None], seed: int, kind: str, suffix: str) -> None:
+    """Draw trains of one to six axles and continuous beams of one, two, three or five spans."""
+    specs = {s.name: s for s in fm.FUNCTIONS}
+    rng = Rng(f"{seed}moving_max_moment{kind}")
+    t = lambda v: gf.to_type(v, kind)
+    for q in range(24):
+        n = 1 + q % 6
+        length = t(10 ** rng.uniform(-1, 2))
+        axles = [t(rng.uniform(0.5, 30)) for _ in range(n)]
+        if q >= 18 and n > 1:
+            axles[-1] = 0.0
+        spacings = [t(length * rng.uniform(0.05, 1.5)) for _ in range(n - 1)]
+        add_function(add, specs["moving_max_moment"], [length, n, n - 1, *axles, *spacings], suffix)
+    rng = Rng(f"{seed}continuous_at{kind}")
+    for n in [1, 2, 3, 5]:
+        spans = []
+        for _ in range(n):
+            length = t(10 ** rng.uniform(-0.5, 1.5))
+            spans.extend([length, t(rng.uniform(-3, 10)), t(rng.uniform(-5, 20)),
+                          t(length * rng.uniform(0.1, 0.9))])
+        for k in range(n):
+            length, _, _, a = spans[4 * k:4 * k + 4]
+            for x in [0.0, t(length * rng.uniform(0.2, 0.8)),
+                      gf.nxt(a, up=False, kind=kind), a,
+                      gf.nxt(a, up=True, kind=kind), length]:
+                args = [n, *spans, k, x, t(rng.uniform(0.5, 4)), t(rng.uniform(0.5, 4))]
+                add_function(add, specs["continuous_at"], args, suffix)
+
+
+def draw_elastic_influence(add: Callable[..., None], seed: int, kind: str, suffix: str) -> None:
+    """Evaluate the checked unit-force form for displacement and its derivative at fresh points."""
+    rng = Rng(f"{seed}elastic_influence{kind}")
+    t = lambda v: gf.to_type(v, kind)
+    for q in range(24):
+        length = t(10 ** rng.uniform(-1, 2))
+        load_x = t(length * rng.uniform(0.05, 0.95))
+        sections = [0.0, length, load_x, gf.nxt(load_x, up=False, kind=kind),
+                    gf.nxt(load_x, up=True, kind=kind), t(length * rng.uniform(0.05, 0.95))]
+        x = sections[q % len(sections)]
+        e, i = t(rng.uniform(0.5, 4)), t(rng.uniform(0.5, 4))
+        args = [length, x, load_x, e, i]
+        for name, index in [("influence_deflection", 3), ("influence_slope", 2)]:
+            def value(v: list, index: int = index) -> list:
+                l, x, a, e, i = v
+                return [fm.simple_point_at(fm.MP, [l, a, mpf(1), x, e, i])[index]]
+
+            o, sc, _ = gf.cond_scale(value, [mpf(v) for v in args])
+            add(name + suffix, "value", fmt(args) + ";-", o, sc)
+
+
 def main() -> None:
     """Write the fresh points file."""
     ap = argparse.ArgumentParser()
@@ -185,11 +279,15 @@ def main() -> None:
             suffix = "@f32" if kind == "f32" else ""
             draw_beams(add, args.seed, kind, suffix)
             draw_influence(add, args.seed, kind, suffix)
+            draw_engine(add, args.seed, kind, suffix)
+            draw_moving_continuous(add, args.seed, kind, suffix)
+            draw_elastic_influence(add, args.seed, kind, suffix)
     up = "upstream none"
     if args.upstream_src:
         up += " (path given, no code read)"
     tool = "tools/sverif/fresh_points.py"
-    header = f"# generator: {tool} {args.date} mpmath {mpmath.__version__} {up}\n"
+    header = (f"# generator: {tool} {args.date} mpmath {mpmath.__version__} {up}\n"
+              f"# seed: {args.seed}; precision: {gf.DPS} digits; route O; k from fixture row kinds\n")
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(header + COLUMNS + "\n" + "\n".join(rows) + "\n", encoding="utf-8")
     print(f"{len(rows)} rows")
