@@ -2,6 +2,8 @@
 //! (inputs that are not in `tests/fixtures/`) with the route O tolerance of `tests/common/mod.rs`:
 //! each element `|y - o| <= k * eps * scale`.
 
+mod common;
+
 use ricemath_beams::*;
 use std::path::PathBuf;
 
@@ -64,6 +66,15 @@ fn beam_values<T: Float, B: Beam<T>>(
     }
 }
 
+fn continuous_values<T: Float, const N: usize>(
+    spans: Vec<SpanLoad<T>>,
+    rest: &[T],
+) -> Result<Vec<T>, Error> {
+    let spans: [SpanLoad<T>; N] = spans.try_into().expect("N spans");
+    let r = continuous_at(&spans, common::size(rest[0].to_f64()), rest[1], rest[2], rest[3])?;
+    Ok(vec![r.shear, r.moment, r.slope, r.deflection])
+}
+
 fn compute<T: Float>(f: &str, what: &str, c: &[T], a: &[T]) -> Result<Vec<T>, Error> {
     macro_rules! b {
         ($t:ident, $($i:expr),+) => { beam_values($t::new($(c[$i]),+), what, a) };
@@ -90,6 +101,29 @@ fn compute<T: Float>(f: &str, what: &str, c: &[T], a: &[T]) -> Result<Vec<T>, Er
         "influence_reaction_b" => influence_reaction_b(c[0], c[1]).map(|v| vec![v]),
         "influence_shear" => influence_shear(c[0], c[1], c[2]).map(|v| vec![v]),
         "influence_moment" => influence_moment(c[0], c[1], c[2]).map(|v| vec![v]),
+        "loaded_beam" => {
+            let loads = common::loads(&c[1..]);
+            beam_values(LoadedBeam::simple(c[0], &loads), what, a)
+        }
+        "moving_max_moment" => {
+            let (axles, spacings) = common::train(&c[1..]);
+            let r = moving_max_moment(c[0], &axles, &spacings)?;
+            Ok(vec![r.value, r.section, r.front])
+        }
+        "continuous_at" => {
+            let (spans, rest) = common::spans(c);
+            match spans.len() {
+                1 => continuous_values::<T, 1>(spans, &rest),
+                2 => continuous_values::<T, 2>(spans, &rest),
+                3 => continuous_values::<T, 3>(spans, &rest),
+                5 => continuous_values::<T, 5>(spans, &rest),
+                n => panic!("unsupported span count {n}"),
+            }
+        }
+        "influence_deflection" =>
+            influence::influence_deflection(c[0], c[1], c[2], c[3], c[4]).map(|v| vec![v]),
+        "influence_slope" =>
+            influence::influence_slope(c[0], c[1], c[2], c[3], c[4]).map(|v| vec![v]),
         other => panic!("unknown function {other}"),
     }
 }
@@ -112,7 +146,9 @@ fn run<T: Float>(suffix: &str) -> usize {
         match compute::<T>(&name, &r.what, &c, &a) {
             Err(e) => fails.push(format!("{name} {:?} {:?}: error {e:?}", r.ctor, r.call)),
             Ok(y) => {
-                for (j, v) in y.iter().enumerate().take(r.o.len()) {
+                assert_eq!(y.len(), r.o.len(), "{name} output count");
+                assert_eq!(r.scale.len(), r.o.len(), "{name} scale count");
+                for (j, v) in y.iter().enumerate() {
                     let (v, o, s) = (v.to_f64(), r.o[j], r.scale[j]);
                     if s.is_finite() && ((v - o).abs().is_nan() || (v - o).abs() > r.k * eps * s) {
                         fails.push(format!(
