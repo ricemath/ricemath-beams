@@ -297,7 +297,7 @@ def draw_elastic_influence(add: Callable[..., None], seed: int, kind: str, suffi
             add(name + suffix, "value", fmt(args) + ";-", o, sc)
 
 
-def draw_supports(add: Callable[..., None], seed: int, kind: str, suffix: str, ks: dict) -> None:
+def draw_supports(add: Callable[..., None], seed: int, kind: str, suffix: str) -> None:
     """Draw engine rows for the three fixed-end support pairs: reactions, sections, extremes."""
     for sup in (1, 2, 3):
         rng = Rng(f"{seed}loaded_beam_supports{sup}{kind}")
@@ -352,7 +352,7 @@ def draw_short_partial(add: Callable[..., None], seed: int, kind: str, suffix: s
         if case.name not in ("simple_partial_uniform", "cantilever_partial_uniform"):
             continue
         rng = Rng(f"{seed}short{case.name}{kind}")
-        for q in range(8):
+        for _ in range(8):
             length = gf.to_type(10 ** rng.uniform(-1, 2), kind)
             a1 = gf.to_type(length * rng.uniform(0.1, 0.8), kind)
             a2 = gf.to_type(a1 + length * 10 ** rng.uniform(-5, -2), kind)
@@ -366,9 +366,15 @@ def draw_short_partial(add: Callable[..., None], seed: int, kind: str, suffix: s
             add(case.name + suffix, "reactions", f"{cs};-", o, sc)
             e = gf.to_type(rng.uniform(0.5, 4), kind)
             i = gf.to_type(rng.uniform(0.5, 4), kind)
-            xs = [gf.nxt(a1, up=False, kind=kind), a1, (a1 + a2) / 2, a2, gf.nxt(a2, up=True, kind=kind)]
-            for x in xs:
-                x = gf.to_type(x, kind)
+            xs = [
+                gf.nxt(a1, up=False, kind=kind),
+                a1,
+                (a1 + a2) / 2,
+                a2,
+                gf.nxt(a2, up=True, kind=kind),
+            ]
+            for raw in xs:
+                x = gf.to_type(raw, kind)
                 if not 0 <= x < length:
                     continue
                 vals = [*mc, mpf(x), mpf(e), mpf(i)]
@@ -398,7 +404,12 @@ def draw_remaining(add: Callable[..., None], seed: int, kind: str, suffix: str) 
         for _ in range(n):
             length = t(10 ** rng.uniform(-0.5, 1.5))
             spans.extend(
-                [length, t(rng.uniform(-3, 10)), t(rng.uniform(-5, 20)), t(length * rng.uniform(0.1, 0.9))]
+                [
+                    length,
+                    t(rng.uniform(-3, 10)),
+                    t(rng.uniform(-5, 20)),
+                    t(length * rng.uniform(0.1, 0.9)),
+                ]
             )
         add_function(add, specs["continuous_span_ends"], [n, *spans], suffix)
 
@@ -430,7 +441,7 @@ def main() -> None:
             draw_engine(add, args.seed, kind, suffix)
             draw_moving_continuous(add, args.seed, kind, suffix)
             draw_elastic_influence(add, args.seed, kind, suffix)
-            draw_supports(add, args.seed, kind, suffix, ks)
+            draw_supports(add, args.seed, kind, suffix)
             draw_short_partial(add, args.seed, kind, suffix)
             draw_remaining(add, args.seed, kind, suffix)
     up = "upstream none"
