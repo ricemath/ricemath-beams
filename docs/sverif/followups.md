@@ -19,3 +19,10 @@ CRITERIA:
 1. Given tests/sverif.rs, when it is read, then every finite-difference bound states route X and its `k`.
 2. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then every test that is not ignored passes.
 3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+
+## Completion evidence for SVERIF-FIX-R2-1-ORACLE-POINTS
+
+The five requested functions now have generated mpmath references and Rust replay in both
+precisions. The table has 640 rows; the focused suite passes all 25 tests with none ignored.
+`docs/sverif/report.md` records the sample counts, boundary cases and remaining F1 scope.
+The original criteria above are retained.
