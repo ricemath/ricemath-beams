@@ -240,6 +240,31 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" RICEMATH_BEAMS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' 2>/dev/null; then
+  for f in LICENSE-MIT LICENSE-APACHE; do
+    cmp -s "$f" "python/$f" || fail "python/$f differs from $f"
+  done
+  mkdir -p target/wheels
+  find target/wheels -maxdepth 1 -name 'pyrmbeams-*.whl' -delete
+  CARGO_NET_OFFLINE=true python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmbeams-0.1.0-py3-none-*.whl')
+  [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmbeams-0.1.0-py3-none-*.whl, found ${#WHEELS[@]}"
+  WHEEL="${WHEELS[0]}"
+  case "$WHEEL" in *-any.whl) fail "the wheel $WHEEL is pure (-any): it must carry a platform tag" ;; esac
+  python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmbeams/_lib/' || fail "the wheel $WHEEL has no pyrmbeams/_lib/"
+  python3 -m venv --clear --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install --no-deps --no-index --quiet "$WHEEL"
+  mkdir -p target/wheel-run
+  WHEEL_ROOT=$PWD
+  (cd target/wheel-run && env -u RICEMATH_BEAMS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    RICEMATH_BEAMS_RESULTS="$WHEEL_ROOT/target/python/fixture_results.tsv" \
+    "$WHEEL_ROOT/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . \
+    "$WHEEL_ROOT/python/tests/test_replay.py")
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
 
 step "Perl: perl -c and podchecker (perl/)"
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
