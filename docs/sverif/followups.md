@@ -19,3 +19,24 @@ CRITERIA:
 1. Given tests/sverif.rs, when it is read, then every finite-difference bound states route X and its `k`.
 2. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then every test that is not ignored passes.
 3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+
+## Completion evidence for SVERIF-FIX-R2-1-ORACLE-POINTS
+
+The five requested functions now have generated mpmath references and Rust replay in both
+precisions. The table has 640 rows; the focused suite passes all 25 tests with none ignored.
+`docs/sverif/report.md` records the sample counts, boundary cases and remaining F1 scope.
+The original criteria above are retained.
+The implementation and focused checks are complete. The full gate passes every stage before the
+final XLL Wine harness, which cannot create its server directory under the sandbox's read-only
+`/run/user/1000/wine`. Runtime overrides and a private namespace attempt did not resolve this
+machine limitation. The gate remains unchanged; `GATE GREEN` is not claimed.
+
+Post-check correction: the fresh-point generator now uses a protocol for the dynamically imported
+oracle function specification, `chain.from_iterable` for load flattening, and tuples for fixed
+iteration sequences. Pyright, refurb, Ruff check and Ruff format all pass. Regeneration through
+`target/sverif-oracle/bin/python3 -I` with the recorded date and seed leaves the 640-row table
+byte-identical, and the focused Rust suite again passes all 25 tests with none ignored.
+The post-check gate retry used writable `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` paths.
+It passed all stages through XLL cross-build and lint, then exited 1 at the final Wine harness:
+`wineserver: mkdir /run/user/1000/wine/server-fc02-140e009f: Read-only file system`.
+The existing sandbox limitation remains; no gate checks were weakened or skipped.
