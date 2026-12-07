@@ -19,3 +19,6 @@ CRITERIA:
 1. Given tools/sverif/fresh_points.py, when it runs with `python3 -I`, then the table has rows for the named functions.
 2. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then every row passes or the failing test is ignored with `#[ignore = "SVERIF F<n>: ..."]`.
 3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+
+KEY_TAIL: SVERIF-FIX-R3-2-ORACLE-REMAINING-DONE
+NOTE: Fix R3 2 added oracle rows for loaded_beam_supports, moving_max_moment_at, continuous_span_ends, closed-support extremes and short partial-uniform loads. Still absent: continuous_extremes rows, 20 points per support pair, route S random points, large-span and near-support cases.

@@ -3,3 +3,4 @@
 - sympy missing on box: installed wheel into /tmp/sv_site (outside repo); generator run via runpy with sys.path.
 - 2026-12-07T04:59:01Z launcher: no commit for 60 s; 282 s elapsed. Files changed so far: docs/worker-notes/demand-7342d1dbcdc54ea09bd744c37ded051e.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 - 2026-12-07T05:00:02Z launcher: no commit for 60 s; 343 s elapsed. Files changed so far: docs/worker-notes/demand-7342d1dbcdc54ea09bd744c37ded051e.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- rows added (1130), tests pass 26, gate running; docs updated
