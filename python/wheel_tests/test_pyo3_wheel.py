@@ -11,6 +11,8 @@ import os
 import sys
 import zipfile
 from pathlib import Path
+from types import ModuleType
+from typing import cast
 
 import pyrmbeams
 import pytest
@@ -61,7 +63,8 @@ def test_fallback_to_the_ctypes_layer() -> None:
     saved = {k: v for k, v in sys.modules.items() if k.split(".")[0] == "pyrmbeams"}
     for name in saved:
         del sys.modules[name]
-    sys.modules["pyrmbeams._native_pyo3"] = None
+    # A None entry in sys.modules makes the import raise ImportError (documented import behaviour).
+    sys.modules["pyrmbeams._native_pyo3"] = cast("ModuleType", None)
     try:
         fallback = importlib.import_module("pyrmbeams")
     finally:
