@@ -16,3 +16,4 @@ Gate is still running its remaining compilation and binding checks; no new verif
 Gate passed Rust/no_std/C/Wasm, then staticcheck failed writing its read-only default cache. Rerunning unchanged gate with writable task-local XDG and golangci caches.
 Unchanged gate rerun continues with writable caches; waiting for remaining checks.
 Unchanged gate rerun continues with writable caches; waiting for remaining checks.
+Unchanged gate rerun continues with writable caches; waiting for remaining checks.
