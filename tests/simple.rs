@@ -5,6 +5,10 @@ mod common;
 
 use ricemath_beams::{Beam, ClosedFormExtremes, Error, Float, SimplePoint, SimpleUniform};
 
+/// Route X (central finite difference of slope and deflection): the bound is `|fd - y| <= k_x * scale`
+/// with `k_x = K_X_FD`. It is coarse, not a `k * eps * scale` bound.
+const K_X_FD: f64 = 1e-5;
+
 fn point<T: Float>(c: &[T]) -> Result<SimplePoint<T>, Error> {
     SimplePoint::new(c[0], c[1], c[2])
 }
@@ -113,8 +117,8 @@ fn p_derivatives() {
             assert!((d(lo.moment, hi.moment) - mid.shear).abs() <= 1e-10 * m_scale);
             // The slope has degree 3 and the deflection degree 4: the error is of the order h^2.
             let t_scale = m_scale * span / (e * i);
-            assert!((d(lo.slope, hi.slope) - mid.moment / (e * i)).abs() <= 1e-5 * t_scale / span);
-            assert!((d(lo.deflection, hi.deflection) - mid.slope).abs() <= 1e-5 * t_scale);
+            assert!((d(lo.slope, hi.slope) - mid.moment / (e * i)).abs() <= K_X_FD * t_scale / span); // route X, k_x = K_X_FD
+            assert!((d(lo.deflection, hi.deflection) - mid.slope).abs() <= K_X_FD * t_scale); // route X, k_x = K_X_FD
         }
     }
 }
