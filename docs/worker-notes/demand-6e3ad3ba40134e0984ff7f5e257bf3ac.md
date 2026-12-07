@@ -8,3 +8,4 @@ Regenerated output is unchanged and the focused suite again passes all 25 tests.
 Full gate passed C, JavaScript, Python and shell lint stages and is running the Rust tests. No generated values or tolerances changed.
 The gate passes Rust workspace/no_std, C and WebAssembly tests, then staticcheck cannot write its home cache. Retrying with existing task-local cache directories, as documented by the prior attempt; gate source is unchanged.
 Recorded post-check fixes and passing checks in followups. The cache-local gate retry is still running; no implementation or fixture changes are needed.
+The writable-cache gate retry passed Go lint/race checks and all 741 Python binding tests; Perl and the remaining bindings are next.
