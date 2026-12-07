@@ -1,6 +1,9 @@
 //! Executable README examples and documentation acceptance checks.
 
 /// Indent a doc block the way it appears inside a test function body.
+/// Route H (hand value from the guide): the bound is `|y - hand| < k_h * |hand|` with `k_h = K_H`.
+const K_H: f64 = 1e-12;
+
 fn indent(body: &str) -> String {
     let mut out = String::new();
     for line in body.lines() {
@@ -317,10 +320,11 @@ fn continuous_beam_three_moment_equation_block_1() -> Result<(), ricemath_beams:
             a: 0.0,
         }; 2];
         let ends = continuous_span_ends(&spans)?;
-        assert!((ends[0].moment_right + 6.0).abs() < 1e-12); // kN·m, hogging
-        assert!((ends[0].shear_left - 4.5).abs() < 1e-12); // kN
+        // Route H (hand value), k_h = K_H, scale = the hand value itself.
+        assert!((ends[0].moment_right + 6.0).abs() < K_H * 6.0); // kN·m, hogging
+        assert!((ends[0].shear_left - 4.5).abs() < K_H * 4.5); // kN
         let at = continuous_at(&spans, 0, 4.0, 210.0e6, 8.0e-5)?;
-        assert!((at.moment + 6.0).abs() < 1e-12);
+        assert!((at.moment + 6.0).abs() < K_H * 6.0);
         assert!(continuous_at(&spans, 2, 1.0, 210.0e6, 8.0e-5).is_err());
         Ok(())
     }
