@@ -114,3 +114,40 @@ The list below is its file output, including Cargo-generated entries.
 
 `tests/fixtures/` is included in the package file list.
 `tools/` is included in the package file list.
+
+## crates.io package
+
+The `include` list of `Cargo.toml` sets the package files. The list above is from an earlier run, before
+that list existed. The gate step `crates.io package: file list and size` fails when the list adds a path
+that is not allowed, drops a required file, or the archive is larger than 5000000 bytes. Its output line:
+
+    crates.io package: 75 files, archive 743972 bytes
+
+Extra paths (the `EXTRA` tuple of the step): none. The tests of the crate's functions read only files
+under `src/` and `tests/`.
+
+Test files left out of the package (`"!/tests/<file>.rs"` entries at the end of `include`, owner answer
+2026-12-07): each checks the repository, not the crate, and does not pass in the packed copy.
+
+- `tests/doc_examples.rs`: reads `docs/`, `PLAN.md`, `spec/` and checks the README links to `capi/`, a
+  separate package that cargo does not pack.
+- `tests/oracle_density.rs`: runs `python3` on `tools/oracle/gen_fixtures.py`.
+- `tests/sverif.rs`: scans `spec/`, `docs/`, `capi/src` and `wasm/src`, and reads `publish = false` from the
+  `Cargo.toml` that cargo rewrites.
+
+Trusted publishing (owner, after the first publish by hand):
+
+1. crates.io: crate `ricemath-beams`, Settings, Trusted Publishing: add GitHub repository
+   `ricemath/ricemath-beams-rust`, workflow `release.yml`, environment `crates-io`.
+2. GitHub: repository Settings, Environments: add environment `crates-io` with required reviewers.
+3. For a later version: set the version in `Cargo.toml`, then push the tag `v<version>`. The workflow
+   `.github/workflows/release.yml` runs the gate, checks the tag, and publishes only a version that
+   crates.io does not have yet. It uses no stored token.
+
+Proof run (once, not a gate step):
+
+- `cargo package --allow-dirty --offline`, last line:
+  ``    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.11s``
+- `cargo test --offline` in a copy of `package/ricemath-beams-0.1.0/` outside the repository, last line:
+  `all doctests ran in 0.70s; merged doctests compilation took 0.65s`
+  All tests pass (no `FAILED` line). The temporary folder was removed.
