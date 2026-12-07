@@ -10,3 +10,5 @@ All 25 focused tests pass in 0.04 seconds; updated the report to credit new orac
 Pinned NumPy wheel targets Python 3.14, so made a separate isolated 3.14 oracle environment; gate has passed strict Rust lint and is compiling C bindings.
 Pinned oracle environment now imports mpmath 1.3.0, SymPy 1.14.0 and NumPy 2.3.5; regenerated table with recorded Python/package versions. Gate passed language lints and reached workspace tests.
 Byte-identical pinned regeneration confirmed. Tightened replay to reject nonfinite outputs even for tied position scales; fixture MANIFEST remains intact. Waiting for workspace compilation in the gate.
+Workspace tests and 55 Rust doctests passed; pinned table replay again passed all 25 tests in 0.04 seconds. Gate is validating no_std and bindings next.
+Gate is still running its remaining compilation and binding checks; no new verification failure reported.
