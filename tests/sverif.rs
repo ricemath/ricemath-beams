@@ -95,7 +95,7 @@ fn train<T: Float>(c: &[T]) -> (Vec<T>, Vec<T>) {
 fn spans<T: Float>(c: &[T]) -> (Vec<SpanLoad<T>>, &[T]) {
     let n = size(c[0].to_f64());
     assert_eq!(c.len(), 1 + 4 * n + 4);
-    let spans = c[1..1 + 4 * n]
+    let spans = c[1..=4 * n]
         .chunks_exact(4)
         .map(|v| SpanLoad {
             length: v[0],
