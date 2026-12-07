@@ -1,0 +1,124 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Given the ctypes layer and the pyo3 module, when both are called, then they agree."""
+
+import array
+import inspect
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+import pyrmbeams
+import pytest
+from test_pyo3_errors import native, verify
+
+ROOT = Path(__file__).resolve().parents[3]
+# The ctypes functions of the source module search are not in the pyo3 module yet: a dependent
+# continuation row adds them and removes them from this set.
+PENDING = {"search_extremes", "search_extremes_f32"}
+SPANS = ((4.0, 1.0, 0.0, 0.0), (5.0, 2.0, 3.0, 2.0), (3.0, 0.0, 1.0, 1.0))
+MANY = [(1.0, 1.0, 0.0, 0.0)] * 17
+NAMES = [n for n in pyrmbeams.__all__ if n.islower() and callable(getattr(pyrmbeams, n))]
+DONE = [n for n in NAMES if n not in PENDING]
+# Calls per f64 name: valid inputs first, then inputs that the C library rejects.
+OK = [("influence_reaction_a", 10.0, 2.5), ("influence_reaction_b", 10, 7.25)]
+OK += [("influence_shear", 10.0, 4.0, 3.0), ("influence_moment", 10.0, 4.0, 6.0)]
+OK += [("moving_max_moment_at", 30.0, 12.0, [10.0, 8.0], [4.0])]
+OK += [("moving_max_moment", 30.0, (10.0, 8.0, 6.0), (4.0, 3.0)), ("continuous_span_ends", SPANS)]
+OK += [("continuous_span_ends", [pyrmbeams.SpanLoad(*SPANS[1])])]
+OK += [("continuous_at", SPANS, 1, 2.0, 200.0, 3.0)]
+BAD = [("influence_reaction_a", -1.0, 0.0), ("influence_reaction_b", 10.0, 11.0)]
+BAD += [("influence_shear", 10.0, 12.0, 3.0), ("influence_moment", 0.0, 1.0, 1.0)]
+BAD += [("moving_max_moment_at", 30.0, 12.0, [10.0, 8.0], [])]
+BAD += [("moving_max_moment_at", 30.0, 40.0, [10.0], []), ("moving_max_moment", 30.0, [], [])]
+BAD += [("moving_max_moment", -3.0, [1.0], []), ("continuous_span_ends", [])]
+BAD += [("continuous_span_ends", MANY), ("continuous_at", SPANS, 7, 1.0, 200.0, 3.0)]
+BAD += [("continuous_at", MANY, 0, 1.0, 200.0, 3.0), ("continuous_at", SPANS, 0, 1.0, -2.0, 3.0)]
+
+
+def same(name: str, *args: object) -> tuple[str, object]:
+    """Call one function on both layers and check that the outcomes (result or error) are equal."""
+    caught = (TypeError, ValueError, ArithmeticError, pyrmbeams.BeamsError, native().BeamsError)
+    seen: list[tuple[str, object]] = []
+    for layer in (native(), pyrmbeams):
+        try:
+            seen.append(("ok", getattr(layer, name)(*args)))
+        except caught as error:
+            fields = {k: v for k, v in vars(error).items() if not k.startswith("_")}
+            seen.append((type(error).__name__, (error.args, fields)))
+    if seen[0] != seen[1]:
+        pytest.fail(f"{name}{args}: pyo3 {seen[0]!r} != ctypes {seen[1]!r}")
+    return seen[0]
+
+
+def test_every_public_name_exists_in_both_and_float_forms_match() -> None:
+    """Given both layers, then each public name and each f64 and f32 form exists in both."""
+    module = native()
+    verify(len(NAMES) == 18)
+    verify(all(hasattr(module, n) != (n in PENDING) for n in NAMES))
+    ours = {n for n in dir(module) if n.split("_f32")[0] in pyrmbeams.__all__ and n.islower()}
+    verify(ours == set(DONE) and all(n + "_f32" in ours for n in DONE if "_f32" not in n))
+
+
+def test_signatures_are_equal() -> None:
+    """Given each function, when signatures are compared, then names, kinds and defaults agree."""
+    for name in DONE:
+        ours, theirs = getattr(native(), name), getattr(pyrmbeams, name)
+        verify(getattr(ours, "__text_signature__", None) is not None)
+        left, right = (inspect.signature(f).parameters.values() for f in (theirs, ours))
+        verify(
+            [(p.name, p.kind, p.default) for p in left]
+            == [(p.name, p.kind, p.default) for p in right]
+        )
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_results_and_errors_are_the_same(suffix: str) -> None:
+    """Given valid and rejected inputs, then both layers give the same result or error."""
+    verify(all(same(name + suffix, *args)[0] == "ok" for name, *args in OK))
+    verify(all(same(name + suffix, *args)[0] != "ok" for name, *args in BAD))
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_buffer_protocol_inputs(suffix: str) -> None:
+    """Given buffers as slice inputs, then results and errors equal the ctypes layer."""
+    name, axles, spacings = "moving_max_moment" + suffix, [10.0, 8.0, 6.0], [4.0, 3.0]
+    plain = same(name, 30.0, axles, spacings)
+    for kind in ("d", "f"):
+        a, s = array.array(kind, axles), array.array(kind, spacings)
+        verify(same(name, 30.0, a, s) == plain == same(name, 30.0, memoryview(a), memoryview(s)))
+    verify(same(name, 30.0, bytearray([10, 8, 6]), bytearray([4, 3]))[0] == "ok")
+    strided = memoryview(array.array("d", [10.0, 0.0, 8.0, 0.0, 6.0]))[::2]
+    verify(not strided.c_contiguous and same(name, 30.0, strided, spacings) == plain)
+    verify(same(name, 30.0, ["a", "b"], [1.0])[0] == same(name, 30.0, 5.0, [1.0])[0] == "TypeError")
+
+
+def test_gil_is_released_around_pure_math() -> None:
+    """Given pure-math functions, when two threads call them, then results equal one thread."""
+    module = native()
+    calls = [(module.moving_max_moment, 100.0, array.array("d", [1.0] * 60), [0.5] * 59)]
+    calls.append((module.continuous_at, SPANS, 1, 2.0, 200.0, 3.0))
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        for f, *args in calls:
+            want = f(*args)
+            verify(
+                [j.result(timeout=50) for j in [pool.submit(f, *args) for _ in range(6)]]
+                == [want] * 6
+            )
+
+
+def test_stubs_match_the_module() -> None:
+    """Given the stubs, then each pyo3 function has a stub and mypy --strict reports no error."""
+    stub = (ROOT / "python" / "pyrmbeams" / "_native_pyo3.pyi").read_text()
+    verify(all(f"def {n}(" in stub or f"\n{n} = " in stub for n in DONE))
+    pytest.importorskip("mypy")
+    run = subprocess.run(
+        [sys.executable, "-m", "mypy", "--strict", "--no-incremental", "python/pyrmbeams"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        timeout=55,
+        check=False,
+    )
+    if run.returncode:
+        pytest.fail(run.stdout + run.stderr)

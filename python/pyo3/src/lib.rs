@@ -11,6 +11,12 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_beams::Error;
 
+mod values;
+
+mod continuous;
+mod influence;
+mod moving;
+
 /// The full name of this module, also the `__module__` of each class.
 const MODULE: &str = "pyrmbeams._native_pyo3";
 
@@ -133,6 +139,25 @@ fn core_error(py: Python<'_>, e: &Error) -> PyErr {
     status_error(py, error_status(e), &error_detail(e)).unwrap_or_else(|err| err)
 }
 
+/// Map a crate error of one call to the exception of the ctypes layer, with the C argument
+/// position of the named input (as the C library encodes it in the status).
+pub(crate) fn core_error_at(py: Python<'_>, e: &Error, args: &[&str]) -> PyErr {
+    let name = match e {
+        Error::InvalidInput { name, .. } | Error::LengthMismatch { name, .. } => Some(*name),
+        _ => None,
+    };
+    let position = name.and_then(|name| {
+        args.iter()
+            .position(|arg| *arg == name)
+            .or_else(|| args.iter().position(|arg| *arg == "beam"))
+    });
+    let status = error_status(e)
+        + position
+            .and_then(|p| i32::try_from(p).ok())
+            .map_or(0, |p| 256 * (p + 1));
+    status_error(py, status, &error_detail(e)).unwrap_or_else(|err| err)
+}
+
 /// Raise the class selected by a nonzero C status, as `_errors.check`; return for status 0.
 #[pyfunction]
 #[pyo3(signature = (status, field = "", reason = "", expected = None, found = None))]
@@ -227,5 +252,8 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     m.add("ABI_TAG", "cp311-abi3")?;
     m.add_function(wrap_pyfunction!(check, m)?)?;
     m.add_function(wrap_pyfunction!(raise_core_error, m)?)?;
+    influence::register(m)?;
+    moving::register(m)?;
+    continuous::register(m)?;
     Ok(())
 }
