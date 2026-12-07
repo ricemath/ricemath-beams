@@ -15,10 +15,33 @@
 - The grade is the lowest grade of the open findings: D.
 - No code was found wrong in this recheck.
 
+## Oracle-point recheck (SVERIF-FIX-R2-1-ORACLE-POINTS)
+
+- `python3 -I tools/sverif/fresh_points.py --date 2026-12-06 --seed 20261206`
+  in the local oracle environment writes 640 rows for 26 functions, in f64 and f32.
+  References use mpmath at 80 digits on inputs rounded to the tested type, independently of Rust.
+- Per precision, the additions are `loaded_beam` (6 reaction rows and 24 section rows),
+  `moving_max_moment` (24), `continuous_at` (66), `influence_deflection` (24), and `influence_slope` (24).
+  Engine slices contain 1 to 6 loads and cover point, couple and linearly distributed loads;
+  sections include a point force and its adjacent floats. Trains have 1 to 6 axles,
+  including zero axles and spacings longer than the span. Continuous beams have N = 1, 2, 3, 5,
+  with each span checked at both ends, an interior point and the point force and its adjacent floats.
+  Elastic influence points include both supports and both sides of the unit force.
+- `tests/sverif.rs` `fresh_points_cover_requested_functions` requires at least 20 rows for each
+  requested function in each precision; it failed on the original table. `fresh_points_f64` and
+  `fresh_points_f32` replay every field, checking output lengths and the existing route O bound.
+  The generator uses the checked oracle's term scales for the engine, condition scales for
+  functions, and its existing additional component/tie scales for continuous/moving functions.
+  Tied moving-load positions retain the oracle's infinite scale; the moment is still checked.
+- `cargo test --offline --locked -j 2 --test sverif`: 25 passed, 0 failed, 0 ignored (0.04 s).
+- F1 is narrowed: the five requested functions now have fresh route O coverage. The other
+  unverified requirements remain identified below; this change does not claim all D2 statements pass.
+  F2 and the overall grade D are unchanged.
+
 ## Tools that were missing
 
 - `cargo public-api`, `cargo llvm-cov`: SKIPPED (not run; coverage is not correctness evidence).
-- Functions not covered by the fresh points: loaded_beam, loaded_beam_supports, moving_max_moment_at, moving_max_moment, continuous_span_ends, continuous_at, influence_deflection, influence_slope, and the extremes of every type.
+- Functions still not covered by the fresh points: loaded_beam_supports, moving_max_moment_at, continuous_span_ends, and the extremes of every type.
 
 ## Findings
 
@@ -50,21 +73,21 @@
 | D1.18 | SKIPPED | SKIPPED: missing tool: a script that lists the public names against spec/ and PLAN.md (a reading task not done in this session) |
 | D1.19 | PASS | `tests/sverif.rs` `d1_d7_text_scans`: no `unsafe` in src, `publish = false`; `cargo test --no-default-features` was not run here |
 | D1.20 | SKIPPED | SKIPPED: missing tool: a script that lists the public names against spec/ and PLAN.md (a reading task not done in this session) |
-| D2.1 | SKIPPED | SKIPPED: missing tool: the oracle venv (mpmath, sympy) was not built, so no new oracle point was drawn for the engine, moving, continuous and influence functions; the fresh points (tests/sverif.rs `fresh_points_f64`, `fresh_points_f32`) pass for 21 functions, which is evidence but not a check of this statement |
-| D2.2 | SKIPPED | SKIPPED: missing tool: the oracle venv (mpmath, sympy) was not built, so no new oracle point was drawn for the engine, moving, continuous and influence functions; the fresh points (tests/sverif.rs `fresh_points_f64`, `fresh_points_f32`) pass for 21 functions, which is evidence but not a check of this statement |
-| D2.3 | SKIPPED | SKIPPED: missing tool: the oracle venv (mpmath, sympy) was not built, so no new oracle point was drawn for the engine, moving, continuous and influence functions; the fresh points (tests/sverif.rs `fresh_points_f64`, `fresh_points_f32`) pass for 21 functions, which is evidence but not a check of this statement |
-| D2.4 | SKIPPED | SKIPPED: missing tool: the oracle venv (mpmath, sympy) was not built, so no new oracle point was drawn for the engine, moving, continuous and influence functions; the fresh points (tests/sverif.rs `fresh_points_f64`, `fresh_points_f32`) pass for 21 functions, which is evidence but not a check of this statement |
-| D2.5 | SKIPPED | SKIPPED: missing tool: the oracle venv (mpmath, sympy) was not built, so no new oracle point was drawn for the engine, moving, continuous and influence functions; the fresh points (tests/sverif.rs `fresh_points_f64`, `fresh_points_f32`) pass for 21 functions, which is evidence but not a check of this statement |
+| D2.1 | SKIPPED | Fresh route O section rows cover the original 17 beam types and LoadedBeam; the 20-point requirement for every type is not met. |
+| D2.2 | SKIPPED | Both replay tests pass on type-rounded inputs, including the five added functions; the full D2.1 scope remains incomplete. |
+| D2.3 | SKIPPED | Fresh reaction rows cover the original 17 beam types and LoadedBeam; not every type in D2.1 is covered. |
+| D2.4 | SKIPPED | Fresh extremes rows have not been generated. |
+| D2.5 | SKIPPED | LoadedBeam has 24 new route O section points per precision for simple supports; random route S points for all four support pairs remain unverified. |
 | D2.6 | PASS | `tests/sverif.rs` `d4_superposition_and_limits`: engine equals SimplePoint and FixedPoint at 30 random positions (2 of the 9 listed pairs) |
-| D2.7 | SKIPPED | SKIPPED: missing tool: the oracle venv (mpmath, sympy) was not built, so no new oracle point was drawn for the engine, moving, continuous and influence functions; the fresh points (tests/sverif.rs `fresh_points_f64`, `fresh_points_f32`) pass for 21 functions, which is evidence but not a check of this statement |
-| D2.8 | SKIPPED | SKIPPED: missing tool: the oracle venv (mpmath, sympy) was not built, so no new oracle point was drawn for the engine, moving, continuous and influence functions; the fresh points (tests/sverif.rs `fresh_points_f64`, `fresh_points_f32`) pass for 21 functions, which is evidence but not a check of this statement |
-| D2.9 | SKIPPED | SKIPPED: missing tool: the oracle venv (mpmath, sympy) was not built, so no new oracle point was drawn for the engine, moving, continuous and influence functions; the fresh points (tests/sverif.rs `fresh_points_f64`, `fresh_points_f32`) pass for 21 functions, which is evidence but not a check of this statement |
-| D2.10 | SKIPPED | SKIPPED: missing tool: the oracle venv (mpmath, sympy) was not built, so no new oracle point was drawn for the engine, moving, continuous and influence functions; the fresh points (tests/sverif.rs `fresh_points_f64`, `fresh_points_f32`) pass for 21 functions, which is evidence but not a check of this statement |
-| D2.11 | SKIPPED | SKIPPED: missing tool: the oracle venv (mpmath, sympy) was not built, so no new oracle point was drawn for the engine, moving, continuous and influence functions; the fresh points (tests/sverif.rs `fresh_points_f64`, `fresh_points_f32`) pass for 21 functions, which is evidence but not a check of this statement |
+| D2.7 | SKIPPED | The four original influence functions have four fresh points each per precision, below the required 20. |
+| D2.8 | PASS | `fresh_points_f64` and `fresh_points_f32`: 24 new route O points each for influence_deflection and influence_slope; `tests/influence_deflection.rs` checks unit-force equivalence and reciprocity |
+| D2.9 | SKIPPED | moving_max_moment has 24 fresh route O rows per precision with 1 to 6 axles and all three output fields; fresh route S coverage and moving_max_moment_at remain unverified. |
+| D2.10 | SKIPPED | continuous_at has 66 fresh route O rows per precision for N = 1, 2, 3, 5; fresh continuous_span_ends rows remain absent. |
+| D2.11 | SKIPPED | Fresh continuous_extremes rows remain absent. |
 | D2.12 | PASS | `tests/sverif.rs` `d3_side_values_and_signs` |
-| D2.13 | SKIPPED | SKIPPED: missing tool: the oracle venv (mpmath, sympy) was not built, so no new oracle point was drawn for the engine, moving, continuous and influence functions; the fresh points (tests/sverif.rs `fresh_points_f64`, `fresh_points_f32`) pass for 21 functions, which is evidence but not a check of this statement |
-| D2.14 | SKIPPED | SKIPPED: missing tool: the oracle venv (mpmath, sympy) was not built, so no new oracle point was drawn for the engine, moving, continuous and influence functions; the fresh points (tests/sverif.rs `fresh_points_f64`, `fresh_points_f32`) pass for 21 functions, which is evidence but not a check of this statement |
-| D2.15 | SKIPPED | SKIPPED: missing tool: the oracle venv (mpmath, sympy) was not built, so no new oracle point was drawn for the engine, moving, continuous and influence functions; the fresh points (tests/sverif.rs `fresh_points_f64`, `fresh_points_f32`) pass for 21 functions, which is evidence but not a check of this statement |
+| D2.13 | SKIPPED | The specified large-span and extreme-stiffness oracle cases remain absent. |
+| D2.14 | SKIPPED | The specified near-support point-force oracle cases remain absent. |
+| D2.15 | SKIPPED | The specified short partial-uniform-load oracle cases remain absent. |
 | D3.1 | PASS | `tests/sverif.rs` `d3_input_checks`: NaN, +inf, -inf for 4 of the 21 types and 4 argument names (not all 21 types) |
 | D3.2 | PASS | `tests/sverif.rs` `d3_input_checks`, `d3_side_values_and_signs`: 0 and negative for `span`, `length`, `overhang`; OverhangBothUniform accepts 0, rejects negative |
 | D3.3 | PASS | `tests/sverif.rs` `d3_input_checks`: 0, length, -0.0 pass; next float outside fails; `a2 == a1` fails with name `a2`, `a1 + 1 ulp` passes |

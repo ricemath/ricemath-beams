@@ -319,6 +319,8 @@ def main() -> None:
     tool = "tools/sverif/fresh_points.py"
     header = (
         f"# generator: {tool} {args.date} mpmath {mpmath.__version__} {up}\n"
+        f"# Python: {sys.version.split()[0]}; sympy: {gf.sympy.__version__}; "
+        f"numpy: {gf.np.__version__}\n"
         f"# seed: {args.seed}; precision: {gf.DPS} digits; route O; k from fixture row kinds\n"
     )
     OUT.parent.mkdir(parents=True, exist_ok=True)
