@@ -143,6 +143,24 @@ fn fresh_points_f32() {
     assert!(run::<f32>("f32") >= 100);
 }
 
+// Given generated points, when inspected, then every requested function has both precisions.
+#[test]
+fn fresh_points_cover_requested_functions() {
+    let rows = read();
+    for base in [
+        "loaded_beam",
+        "moving_max_moment",
+        "continuous_at",
+        "influence_deflection",
+        "influence_slope",
+    ] {
+        for suffix in ["", "@f32"] {
+            let name = format!("{base}{suffix}");
+            assert!(rows.iter().filter(|r| r.function == name).count() >= 20, "{name}");
+        }
+    }
+}
+
 #[test]
 fn invalid_span_is_an_error() {
     assert!(matches!(
