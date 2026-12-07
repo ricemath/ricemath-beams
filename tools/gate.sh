@@ -305,14 +305,24 @@ python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modul
 mkdir -p target/wheels
 find target/wheels -maxdepth 1 -name 'pyrmbeams-*.whl' -delete
 CARGO_NET_OFFLINE=true python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
-# python/setup.py copies the root licence files into python/ (gitignored copies) for the wheel;
-# check them only after the build, because a clean checkout lacks them.
-for f in LICENSE-MIT LICENSE-APACHE; do
-  cmp -s "$f" "python/$f" || fail "python/$f differs from $f"
-done
 mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmbeams-0.1.0-py3-none-*.whl')
 [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmbeams-0.1.0-py3-none-*.whl, found ${#WHEELS[@]}"
 WHEEL="${WHEELS[0]}"
+# python/setup.py copies the root licence files into python/ (gitignored copies) for the wheel.
+# Check the licence files inside the wheel, not the working copies, which can be stale.
+for f in LICENSE-MIT LICENSE-APACHE; do
+  python3 - "$WHEEL" "$f" <<'PY' || fail "the wheel $WHEEL has no $f equal to the root $f"
+import sys
+import zipfile
+from pathlib import Path
+
+wheel, name = sys.argv[1], sys.argv[2]
+want = Path(name).read_bytes()
+with zipfile.ZipFile(wheel) as archive:
+    found = [n for n in archive.namelist() if n.endswith(".dist-info/licenses/" + name)]
+    sys.exit(0 if len(found) == 1 and archive.read(found[0]) == want else 1)
+PY
+done
 case "$WHEEL" in *-any.whl) fail "the wheel $WHEEL is pure (-any): it must carry a platform tag" ;; esac
 python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmbeams/_lib/' || fail "the wheel $WHEEL has no pyrmbeams/_lib/"
 python3 -m venv --clear --system-site-packages target/wheel-venv
