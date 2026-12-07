@@ -71,7 +71,13 @@ fn continuous_values<T: Float, const N: usize>(
     rest: &[T],
 ) -> Result<Vec<T>, Error> {
     let spans: [SpanLoad<T>; N] = spans.try_into().expect("N spans");
-    let r = continuous_at(&spans, common::size(rest[0].to_f64()), rest[1], rest[2], rest[3])?;
+    let r = continuous_at(
+        &spans,
+        common::size(rest[0].to_f64()),
+        rest[1],
+        rest[2],
+        rest[3],
+    )?;
     Ok(vec![r.shear, r.moment, r.slope, r.deflection])
 }
 
@@ -120,10 +126,12 @@ fn compute<T: Float>(f: &str, what: &str, c: &[T], a: &[T]) -> Result<Vec<T>, Er
                 n => panic!("unsupported span count {n}"),
             }
         }
-        "influence_deflection" =>
-            influence::influence_deflection(c[0], c[1], c[2], c[3], c[4]).map(|v| vec![v]),
-        "influence_slope" =>
-            influence::influence_slope(c[0], c[1], c[2], c[3], c[4]).map(|v| vec![v]),
+        "influence_deflection" => {
+            influence::influence_deflection(c[0], c[1], c[2], c[3], c[4]).map(|v| vec![v])
+        }
+        "influence_slope" => {
+            influence::influence_slope(c[0], c[1], c[2], c[3], c[4]).map(|v| vec![v])
+        }
         other => panic!("unknown function {other}"),
     }
 }
@@ -192,7 +200,10 @@ fn fresh_points_cover_requested_functions() {
     ] {
         for suffix in ["", "@f32"] {
             let name = format!("{base}{suffix}");
-            assert!(rows.iter().filter(|r| r.function == name).count() >= 20, "{name}");
+            assert!(
+                rows.iter().filter(|r| r.function == name).count() >= 20,
+                "{name}"
+            );
         }
     }
 }
