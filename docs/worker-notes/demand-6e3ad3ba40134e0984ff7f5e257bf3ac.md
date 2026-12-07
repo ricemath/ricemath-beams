@@ -12,3 +12,5 @@ Pinned oracle environment now imports mpmath 1.3.0, SymPy 1.14.0 and NumPy 2.3.5
 Byte-identical pinned regeneration confirmed. Tightened replay to reject nonfinite outputs even for tied position scales; fixture MANIFEST remains intact. Waiting for workspace compilation in the gate.
 Workspace tests and 55 Rust doctests passed; pinned table replay again passed all 25 tests in 0.04 seconds. Gate is validating no_std and bindings next.
 Gate is still running its remaining compilation and binding checks; no new verification failure reported.
+Gate is still running its remaining compilation and binding checks; no new verification failure reported.
+Gate passed Rust/no_std/C/Wasm, then staticcheck failed writing its read-only default cache. Rerunning unchanged gate with writable task-local XDG and golangci caches.
