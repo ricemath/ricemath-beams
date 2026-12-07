@@ -1,6 +1,6 @@
 """Draw fresh oracle points for SVERIF: inputs that are not in tests/fixtures/.
 
-Usage: python3 tools/sverif/fresh_points.py --date YYYY-MM-DD [--seed N] [--upstream-src PATH]
+Usage: python3 -I tools/sverif/fresh_points.py --date YYYY-MM-DD [--seed N] [--upstream-src PATH]
 
 The reference values come from tools/oracle (route O, mpmath at 80 digits). The upstream of
 PROVENANCE.md is textbook mechanics only, so no upstream code exists; with --upstream-src the
