@@ -63,16 +63,24 @@
 - Fix R3 1 (F2, D7.2, D7.3): the bare 1e-5 and 1e-12 bounds in `tests/*.rs` other than tests/sverif.rs now use named constants with a stated route and `k`: `K_X_FD` (route X, 1e-5, finite difference of the moment against the shear) and `K_P` (route P, 1e-12, multiplied by the scale named at each use). The three-moment, influence and superposition blocks of tests/doc_examples.rs are replayed from the guides, so their `< 1e-12` bounds stay fixed text with a route H comment (`k_h = 1e-12`) above each test. The perturbation `1.0 + 1e-12` in tests/replay_guard.rs is not a bound and has a comment. No test is ignored; `tools/gate.sh` ends with GATE GREEN.
 - No code was found wrong. The grade is the lowest grade of the open findings: D.
 
+## Recheck 3 (SVERIF-4-RECHECK-3)
+
+- `cargo test --offline --test sverif`: 26 passed, 0 failed, 0 ignored (0.07 s). No test was ignored before this row, so no `#[ignore]` was removed.
+- F2 is closed by Fix R3 1. Command: `grep -nE '1e-5|1e-12' tests/*.rs`, without tests/sverif.rs and without the lines that use `K_X_FD`, `K_P` or a `const`. Output: 9 lines with `< 1e-12` in tests/doc_examples.rs (lines 260 to 327). Each block has a route H comment above it with `k_h = 1e-12` and the hand value (tests/doc_examples.rs lines 239, 271, 310). The other output is the comment and the factor `1.0 + 1e-12` in tests/replay_guard.rs lines 17 and 19. This factor is a perturbation, not a bound. No bare bound without a route remains.
+- `python3 -I -c 'import mpmath'` fails on this box. `~/.venvs/sverif/bin/python -I` has mpmath 1.4.1 but no sympy, and `tools/oracle/exact.py` imports sympy. The generator cannot run here, so no new oracle rows were drawn. The table has 1130 rows (from Fix R3 2) and all of them pass. The statements that need new rows stay SKIPPED with this reason.
+- F1 stays open at grade B. Fix R3 2 added rows for loaded_beam_supports, moving_max_moment_at, continuous_span_ends, closed-support extremes and short partial-uniform loads. These rows are still not present: `continuous_extremes` rows, 20 points for each beam type and support pair, route S random points, influence functions with 20 points, and large-span and near-support cases. The D5 binding statements and the D1, D3, D6 and D7 statements that need a tool are also not done. No code was found wrong.
+- The grade is the lowest grade of the open findings: B.
+
 ## Tools that were missing
 
 - `cargo public-api`, `cargo llvm-cov`: SKIPPED (not run; coverage is not correctness evidence).
-- Functions still not covered by the fresh points: loaded_beam_supports, moving_max_moment_at, continuous_span_ends, and the extremes of every type.
+- Fresh points not yet drawn: `continuous_extremes`, 20 points for each beam type and support pair, route S random points, large-span and near-support cases (Recheck 3).
 
 ## Findings
 
 - F1 (grade B, narrowed by SVERIF-FIX-1): the statements of D1, D3, D4, D6 and D7 and the D2 statements of the engine, moving and continuous functions were checked against the code where a Rust test or a command could do it. Each statement left SKIPPED now names the missing tool. No statement was found wrong. Statements that pass with a weaker bound than the statement are marked in the Evidence column.
   Proof: tests/sverif.rs (25 tests, 0 ignored) and the table below. The oracle-point recheck adds fresh route O coverage for the five requested functions. D5 (bindings) and the remaining D2 requirements stay SKIPPED as listed in the table.
-- F2 (grade D, test hygiene, no code wrong): tests/*.rs use bare absolute tolerances (`1e-5`, `1e-12`) for finite-difference and equilibrium checks. D7.3 asks for a stated route and `k * eps * scale`. The route is X (B12) for the finite differences; the bare bounds are not tied to a `k_min`. Fix R2 2: the finite-difference bounds in tests/sverif.rs (d4_differential_and_boundary) now state route X and their k_x (`K_X_FORCE`, `K_X_SLOPE`, `K_X_SLOPE_FLOOR`). The bare 1e-5 and 1e-12 bounds in other tests/*.rs files are outside the file set of this row and need the same change in a later row. Followup in docs/sverif/followups.md.
+- F2 (closed by Fix R3 1, evidence in Recheck 3; was grade D, test hygiene, no code wrong): tests/*.rs use bare absolute tolerances (`1e-5`, `1e-12`) for finite-difference and equilibrium checks. D7.3 asks for a stated route and `k * eps * scale`. The route is X (B12) for the finite differences; the bare bounds are not tied to a `k_min`. Fix R2 2: the finite-difference bounds in tests/sverif.rs (d4_differential_and_boundary) now state route X and their k_x (`K_X_FORCE`, `K_X_SLOPE`, `K_X_SLOPE_FLOOR`). The bare 1e-5 and 1e-12 bounds in other tests/*.rs files are outside the file set of this row and need the same change in a later row. Followup in docs/sverif/followups.md.
 
 ## Statements
 
@@ -185,18 +193,18 @@
 | D5.18 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
 | D5.19 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
 | D6.1 | PASS | `RUSTDOCFLAGS='-D missing_docs' cargo doc --offline --no-deps` is clean |
-| D6.2 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2 |
-| D6.3 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2 |
+| D6.2 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2, closed by Fix R3 1 |
+| D6.3 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2, closed by Fix R3 1 |
 | D6.4 | PASS | `cargo test --offline --doc`: 55 passed; one example per public item was not counted |
-| D6.5 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2 |
-| D6.6 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2 |
-| D6.7 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2 |
-| D6.8 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2 |
-| D6.9 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2 |
+| D6.5 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2, closed by Fix R3 1 |
+| D6.6 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2, closed by Fix R3 1 |
+| D6.7 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2, closed by Fix R3 1 |
+| D6.8 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2, closed by Fix R3 1 |
+| D6.9 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2, closed by Fix R3 1 |
 | D6.10 | PASS | `tests/sverif.rs` `d1_d7_text_scans`: no absolute home-directory path in src, tests, docs, spec (dod.md and worker notes excluded) |
 | D7.1 | PASS | `python3 tools/check_fixtures.py`: 5 files match tests/fixtures/MANIFEST; regeneration was not run |
-| D7.2 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2 |
-| D7.3 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2 |
+| D7.2 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2, closed by Fix R3 1 |
+| D7.3 | SKIPPED | SKIPPED: missing tool: no doc linter or citation checker exists in the repository; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2, closed by Fix R3 1 |
 | D7.4 | PASS | every `k` in both fixture files is 16 (or `-` for error rows); the "4 times the numpy error" part is not checked |
 | D7.5 | PASS | `tests/sverif.rs` `d1_d7_text_scans`: no bare `#[ignore]` and no bare `#[should_panic]` in tests and src |
 | D7.6 | SKIPPED | SKIPPED: missing tool: the fixture scan script for the B11 ranges and the row counts is not written; the header of beams_f32.tsv states 99 and 11 left-out rows |
@@ -205,4 +213,4 @@
 | D7.9 | SKIPPED | SKIPPED: missing tool `cargo mutants` is not run here (a rerun is slow); docs/mutants/*.md list equivalent mutants with a reason, which was not audited |
 | D7.10 | SKIPPED | SKIPPED: missing tool: the fixture scan script for the B11 ranges and the row counts is not written; the header of beams_f32.tsv states 99 and 11 left-out rows |
 
-SVERIF: D 2026-12-06 8cdfbab29772
+SVERIF: B 2026-12-06 656057c90a38
