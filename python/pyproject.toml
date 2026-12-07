@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pyrmbeams"
+version = "0.1.0"
+description = "Closed-form beam formulas of the ricemath-beams Rust core, through its C library."
+license = "MIT OR Apache-2.0"
+license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+requires-python = ">=3.10"
+readme = { text = "Python package of the ricemath-beams Rust core. The wheel holds the C library of the crate and calls it through ctypes, with no runtime dependency. Install with `pip install pyrmbeams`, then `import pyrmbeams`. Licensed under MIT OR Apache-2.0.", content-type = "text/markdown" }
+dependencies = []
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Operating System :: MacOS",
+    "Operating System :: Microsoft :: Windows",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Rust",
+    "Topic :: Scientific/Engineering",
+    "Typing :: Typed",
+]
+
+[project.urls]
+Repository = "https://github.com/ricemath/ricemath-beams-rust"
+
+[tool.setuptools]
+packages = ["pyrmbeams"]
+include-package-data = false
+
+[tool.setuptools.package-data]
+pyrmbeams = ["_lib/*", "py.typed", "*.pyi"]

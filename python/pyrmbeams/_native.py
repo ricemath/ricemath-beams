@@ -101,18 +101,32 @@ PROTOTYPES.update({"error_kind": (c.c_int32, [c.c_int32]), "version": (c.c_char_
 
 
 def load() -> c.CDLL:
-    """Load the override or repository release library, reporting both locations."""
+    """Load the override, the wheel library or the repository library, reporting all three."""
     filename = {"darwin": "libricemath_beams_capi.dylib", "win32": "ricemath_beams_capi.dll"}.get(
         sys.platform,
         "libricemath_beams_capi.so",
     )
-    default = Path(__file__).resolve().parents[2] / "target/release" / filename
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    default = here.parents[1] / "target/release" / filename
     override = os.environ.get("RICEMATH_BEAMS_LIB")
-    try:
-        library = c.CDLL(str(Path(override).resolve() if override else default))
-    except OSError as error:
-        message = f"RICEMATH_BEAMS_LIB={override!r}; repository library: {default}: {error}"
-        raise LibraryNotFoundError(message) from error
+    if override:
+        candidates = [Path(override).resolve()]
+    else:
+        candidates = [path for path in (bundled, default) if path.is_file()] or [default]
+    errors = []
+    for path in candidates:
+        try:
+            library = c.CDLL(str(path))
+            break
+        except OSError as error:
+            errors.append(f"{path}: {error}")
+    else:
+        message = (
+            f"RICEMATH_BEAMS_LIB={override!r}; wheel library: {bundled}; "
+            f"repository library: {default}; " + "; ".join(errors)
+        )
+        raise LibraryNotFoundError(message)
     for name, (result, arguments) in PROTOTYPES.items():
         function = getattr(library, "rm_beams_" + name)
         for attribute, value in (("restype", result), ("argtypes", arguments)):
