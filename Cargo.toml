@@ -17,7 +17,7 @@ include = [
     "/docs/metadata.toml", "/docs/guide/**", "/docs/c-api.md", "/docs/excel.md",
     "/docs/excel-xll.md", "/docs/go.md", "/docs/matlab.md", "/docs/perl.md",
     "/docs/python.md", "/docs/wasm.md", "/docs/validation-report.json", "/PLAN.md",
-    "/spec/**", "/capi/include/ricemath_beams.h",
+    "/spec/**",
     # Extra path: read by tests/oracle_density.rs.
     "/tools/oracle/gen_fixtures.py",
 ]
