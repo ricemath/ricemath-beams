@@ -2,3 +2,5 @@ I will fix the reported type-checking and refurb findings in the fresh-point gen
 I will preserve the oracle coverage and regenerate its output to check reproducibility.
 I will run the focused Rust verification test and the declared project gate.
 Fixed all six reported findings; Pyright and refurb pass, and all 25 focused Rust tests pass. System Python lacks mpmath; checking the existing oracle environment next.
+Added an oracle-function protocol to satisfy both Pyright and Ruff. All targeted linters pass; the oracle environment regenerated 640 byte-identical rows. The gate stops at the strict Ruff baseline comparison; investigating without changing protected baseline files.
+The baseline mismatch came from the gate overlapping the annotation edit. The exact lint baseline check now passes, as do Pyright, refurb and Ruff; restarted the unmodified full gate.
