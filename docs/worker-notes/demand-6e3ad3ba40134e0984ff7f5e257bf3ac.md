@@ -8,3 +8,4 @@ Focused suite ran: 24 passed, only new coverage check failed pending regeneratio
 Recovered SymPy from the local pip wheel cache; isolated generator wrote 640 rows. Focused replay and clippy are running against the generated table.
 All 25 focused tests pass in 0.04 seconds; updated the report to credit new oracle coverage while preserving remaining D2 gaps. Full gate is running.
 Pinned NumPy wheel targets Python 3.14, so made a separate isolated 3.14 oracle environment; gate has passed strict Rust lint and is compiling C bindings.
+Pinned oracle environment now imports mpmath 1.3.0, SymPy 1.14.0 and NumPy 2.3.5; regenerated table with recorded Python/package versions. Gate passed language lints and reached workspace tests.

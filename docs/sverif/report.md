@@ -19,6 +19,8 @@
 
 - `python3 -I tools/sverif/fresh_points.py --date 2026-12-06 --seed 20261206`
   in the local oracle environment writes 640 rows for 26 functions, in f64 and f32.
+  The recorded environment is Python 3.14.4, mpmath 1.3.0, sympy 1.14.0 and numpy 2.3.5.
+  Repeating generation with the same date and seed produces a byte-identical table.
   References use mpmath at 80 digits on inputs rounded to the tested type, independently of Rust.
 - Per precision, the additions are `loaded_beam` (6 reaction rows and 24 section rows),
   `moving_max_moment` (24), `continuous_at` (66), `influence_deflection` (24), and `influence_slope` (24).
@@ -46,7 +48,7 @@
 ## Findings
 
 - F1 (grade B, narrowed by SVERIF-FIX-1): the statements of D1, D3, D4, D6 and D7 and the D2 statements of the engine, moving and continuous functions were checked against the code where a Rust test or a command could do it. Each statement left SKIPPED now names the missing tool. No statement was found wrong. Statements that pass with a weaker bound than the statement are marked in the Evidence column.
-  Proof: tests/sverif.rs (20 tests, 0 ignored) and the table below. D5 (bindings) and the D2 oracle points for the engine, moving, continuous and influence_deflection/slope functions stay SKIPPED: they need the oracle venv and the binding runtimes.
+  Proof: tests/sverif.rs (25 tests, 0 ignored) and the table below. The oracle-point recheck adds fresh route O coverage for the five requested functions. D5 (bindings) and the remaining D2 requirements stay SKIPPED as listed in the table.
 - F2 (grade D, test hygiene, no code wrong): tests/*.rs use bare absolute tolerances (`1e-5`, `1e-12`) for finite-difference and equilibrium checks. D7.3 asks for a stated route and `k * eps * scale`. The route is X (B12) for the finite differences; the bare bounds are not tied to a `k_min`. Followup in docs/sverif/followups.md.
 
 ## Statements
