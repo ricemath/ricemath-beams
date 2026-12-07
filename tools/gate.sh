@@ -305,6 +305,7 @@ cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo build "${PYO3_ARGS[@]}"
 cargo clippy "${PYO3_ARGS[@]}" --all-targets -- -D warnings
 mkdir -p target/pyo3
+cargo metadata --offline --locked --no-deps --format-version 1 > target/pyo3/metadata.json
 cp target/pyo3-build/debug/lib_native_pyo3.so target/pyo3/_native_pyo3.abi3.so
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" RICEMATH_BEAMS_PYO3="$PWD/target/pyo3" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 

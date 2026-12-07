@@ -6,8 +6,6 @@ import importlib.machinery
 import json
 import os
 import re
-import shutil
-import subprocess
 from pathlib import Path
 from types import ModuleType
 
@@ -66,24 +64,9 @@ def same(left: Exception, right: Exception) -> None:
 
 
 def test_pyo3_package_is_excluded_from_the_root_workspace() -> None:
-    """Given the root Cargo.toml, when cargo metadata runs, then python/pyo3 is no member."""
-    out = subprocess.run(
-        [
-            shutil.which("cargo") or "cargo",
-            "metadata",
-            "--offline",
-            "--locked",
-            "--no-deps",
-            "--format-version",
-            "1",
-        ],
-        cwd=ROOT,
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=50,
-    ).stdout
-    members = json.loads(out)["workspace_members"]
+    """Given the root Cargo.toml, when cargo metadata ran, then python/pyo3 is no member."""
+    metadata = Path(os.environ["RICEMATH_BEAMS_PYO3"]) / "metadata.json"
+    members = json.loads(metadata.read_text())["workspace_members"]
     verify(members)
     verify(not any("pyrmbeams-pyo3" in m or "python/pyo3" in m for m in members))
 
