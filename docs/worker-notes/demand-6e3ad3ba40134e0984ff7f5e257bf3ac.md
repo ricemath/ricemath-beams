@@ -27,3 +27,4 @@ Final gate run continues with writable task-local caches and Wine runtime direct
 Final gate run continues with writable task-local caches and Wine runtime directory; no new failure reported.
 Final gate run continues with writable task-local caches and Wine runtime directory; no new failure reported.
 Wine still chose /run/user/1000 despite the runtime override; inspecting the declared gate Wine invocation before another run. All other checks remain green.
+Short /tmp runtime and TMPDIR overrides also failed: this Wine build still selects /run/user/1000. Checking its runtime options before recording any environment limitation.
