@@ -14,6 +14,8 @@ fn at_vec(b: &SimplePoint<f64>, a: &[f64]) -> Result<Vec<f64>, Error> {
 fn a_value_off_by_a_small_factor_fails() {
     common::replay::<f64, _>("simple_point", "at", |c, a| {
         let mut v = at_vec(&SimplePoint::new(c[0], c[1], c[2])?, a)?;
+        // Not a tolerance: a deliberate relative error of 1e-12 (about 4500 eps) that the route O replay
+        // bound `k * eps * scale` (k <= 16) must reject, so this test must fail.
         v[3] *= 1.0 + 1e-12;
         Ok(v)
     });
