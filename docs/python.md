@@ -2,21 +2,39 @@
 
 ## Status
 
-The package `python/ricemath_beams/` is not published: there is no wheel, no upload to PyPI and no
-release. Use it from this repository. It needs Python 3.10 or later and the standard library only.
+The package `python/pyrmbeams/` goes to PyPI as `pyrmbeams`, a platform wheel with the C library
+inside (`pyrmbeams/_lib/`). It needs Python 3.10 or later and the standard library only. The owner
+does the first upload; `.github/workflows/wheels.yml` builds and tests the wheels, but it does not
+publish them.
+
+## Install
+
+```sh
+pip install pyrmbeams
+```
+
+```python
+import pyrmbeams
+```
+
+To build the wheel from this repository (cargo is required):
+`python3 -m pip wheel --no-deps -w target/wheels ./python`.
 
 ## Why ctypes
 
 The package calls the C library of `capi/` (see [c-api.md](c-api.md)) through `ctypes`. It has no
 compiled part of its own and no dependency, and the numbers are the numbers of the Rust core.
 
-## Setup
+## Setup from the repository
+
+The loader tries, in this order: `RICEMATH_BEAMS_LIB`, the library in `_lib/` next to `_native.py`
+(an installed wheel), then `target/release/` of the repository.
 
 1. Build the C library: `cargo build --release -p ricemath-beams-capi`. This makes
    `target/release/libricemath_beams_capi.so` (`.dylib` on macOS, `ricemath_beams_capi.dll` on Windows).
 2. Make the package visible: `PYTHONPATH=python`.
 3. To use another copy of the library, set `RICEMATH_BEAMS_LIB` to its path. When the library
-   cannot be loaded, the import raises `LibraryNotFoundError` and names both locations.
+   cannot be loaded, the import raises `LibraryNotFoundError` and names all three locations.
 
 ## API
 
@@ -71,7 +89,7 @@ the class, the status and the detail of the C library.
 The program is `python/examples/example.py`. It prints the lines of the C example. The pytest step of
 the gate runs it and compares its output with the block below, and that block with the C example block
 of [c-api.md](c-api.md). The package has no public name for the beam types and the loaded beam, so the
-example calls those C exports through `ricemath_beams._native`.
+example calls those C exports through `pyrmbeams._native`.
 
 <!-- expected output of python/examples/example.py -->
 ```text
