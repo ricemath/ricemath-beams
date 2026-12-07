@@ -1,12 +1,21 @@
-KEY_TAIL: SVERIF-FIX-1-FINISH-CHECKS
-TITLE: Beams SVERIF fix 1: check the SKIPPED statements of docs/sverif/report.md
+KEY_TAIL: SVERIF-FIX-R2-1-ORACLE-POINTS
+TITLE: Beams SVERIF fix R2 1: oracle points for engine, moving, continuous, influence
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F1 of docs/sverif/report.md. Check the SKIPPED statements of D1, D3, D4, D6 and D7 and the D2 statements of the engine, moving and continuous functions against the code; add tests to tests/sverif.rs for any statement that has no test; for each wrong result add a failing test marked `#[ignore = "SVERIF F<n>: <one line>"]` and a finding in the report. Files it may change: tests/sverif.rs, docs/sverif/report.md, docs/sverif/followups.md. Limits: tests only.
+TEXT: Finding F1 of docs/sverif/report.md (D2.1 to D2.15 SKIPPED). No test is ignored. Extend the generator so it draws mpmath points for loaded_beam, moving_max_moment, continuous_at, influence_deflection and influence_slope, and replay them in the existing fresh-points tests. Files it may change: tools/sverif/fresh_points.py, tests/sverif/generated/fresh_points.tsv, tests/sverif.rs, docs/sverif/report.md, docs/sverif/followups.md. Limits: tests only.
 Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given docs/sverif/report.md, when it is read, then no statement of D1, D3, D4, D6 or D7 is SKIPPED without a named missing tool.
-2. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then every test that is not ignored passes.
+1. Given tools/sverif/fresh_points.py, when it runs with `python3 -I`, then tests/sverif/generated/fresh_points.tsv has rows for the five named functions.
+2. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then every row passes, or the failing test is ignored with `#[ignore = "SVERIF F<n>: ..."]`.
 3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
 
-SVERIF-FIX-1 followup: replace the bare 1e-5 and 1e-12 bounds of tests/*.rs by a bound from tests/common (k * eps * scale, route X stated), and run the D2 oracle points (engine, moving, continuous, influence_deflection, influence_slope) with the oracle venv.
+KEY_TAIL: SVERIF-FIX-R2-2-TOLERANCE-ROUTE
+TITLE: Beams SVERIF fix R2 2: state the tolerance route for the finite-difference tests
+SIZE: m
+DEPENDS_ON: none
+TEXT: Finding F2 of docs/sverif/report.md (D7.3). The bare bounds 1e-5 and 1e-12 in tests/*.rs have no stated route. Replace them by a bound from the test helpers, route X, in tests/sverif.rs only, or record in the report which files outside the file set need the change. Files it may change: tests/sverif.rs, docs/sverif/report.md, docs/sverif/followups.md. Limits: tests only.
+Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given tests/sverif.rs, when it is read, then every finite-difference bound states route X and its `k`.
+2. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then every test that is not ignored passes.
+3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
