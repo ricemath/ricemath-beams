@@ -6,3 +6,4 @@ Added an oracle-function protocol to satisfy both Pyright and Ruff. All targeted
 The baseline mismatch came from the gate overlapping the annotation edit. The exact lint baseline check now passes, as do Pyright, refurb and Ruff; restarted the unmodified full gate.
 Regenerated output is unchanged and the focused suite again passes all 25 tests. The restarted gate has passed its exact lint baseline and self-tests and is running the C checks.
 Full gate passed C, JavaScript, Python and shell lint stages and is running the Rust tests. No generated values or tolerances changed.
+The gate passes Rust workspace/no_std, C and WebAssembly tests, then staticcheck cannot write its home cache. Retrying with existing task-local cache directories, as documented by the prior attempt; gate source is unchanged.
