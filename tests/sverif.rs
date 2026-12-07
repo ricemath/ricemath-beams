@@ -298,6 +298,26 @@ fn fresh_points_cover_requested_functions() {
     }
 }
 
+// Given generated points, when inspected, then the extremes and short partial-uniform rows exist.
+#[test]
+fn fresh_points_cover_extremes_and_short_partial() {
+    let rows = read();
+    for (name, what) in [
+        ("loaded_beam_supports", "extremes"),
+        ("loaded_beam_supports@f32", "extremes"),
+        ("simple_partial_uniform", "at"),
+        ("simple_partial_uniform@f32", "at"),
+        ("cantilever_partial_uniform", "at"),
+        ("cantilever_partial_uniform@f32", "at"),
+    ] {
+        let n = rows
+            .iter()
+            .filter(|r| r.function == name && r.what == what)
+            .count();
+        assert!(n >= 10, "{name} {what}: {n}");
+    }
+}
+
 #[test]
 fn invalid_span_is_an_error() {
     assert!(matches!(
