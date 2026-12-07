@@ -47,6 +47,14 @@
   unverified requirements remain identified below; this change does not claim all D2 statements pass.
   F2 and the overall grade D are unchanged.
 
+## Recheck 2 (SVERIF-4-RECHECK-2)
+
+- `cargo test --offline --test sverif`: 25 passed, 0 failed, 0 ignored. No test was ignored, so no `#[ignore]` was removed.
+- `python3 -I -c 'import mpmath'` fails on this box; `~/.venvs/sverif/bin/python -I` has mpmath 1.4.1 but no sympy, and `tools/oracle/exact.py` imports sympy. The generator cannot rerun here, so no new oracle rows were drawn. The 640-row table is unchanged. The statements that need new rows stay SKIPPED with this reason.
+- F1 stays open at grade B (D2.1, D2.5, D2.10, D2.15 and the other D2 rows: generator code absent for loaded_beam_supports, moving_max_moment_at, continuous_span_ends and extremes; D5.1 to D5.19: no binding runtime).
+- F2 stays open at grade D: `tests/*.rs` outside tests/sverif.rs still hold 50 lines with bare 1e-5 or 1e-12 bounds; they are outside the file set. The finite-difference bounds in tests/sverif.rs are closed by Fix R2 2 (route X, `K_X_*`; D4.6 evidence).
+- No code was found wrong. The grade is the lowest grade of the open findings: D.
+
 ## Tools that were missing
 
 - `cargo public-api`, `cargo llvm-cov`: SKIPPED (not run; coverage is not correctness evidence).
@@ -189,4 +197,4 @@
 | D7.9 | SKIPPED | SKIPPED: missing tool `cargo mutants` is not run here (a rerun is slow); docs/mutants/*.md list equivalent mutants with a reason, which was not audited |
 | D7.10 | SKIPPED | SKIPPED: missing tool: the fixture scan script for the B11 ranges and the row counts is not written; the header of beams_f32.tsv states 99 and 11 left-out rows |
 
-SVERIF: D 2026-12-06 1b93b5b8987a
+SVERIF: D 2026-12-06 8cdfbab29772
