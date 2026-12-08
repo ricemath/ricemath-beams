@@ -26,10 +26,10 @@ jobs:
           - os: ubuntu-24.04-arm
             target: aarch64
             library: libricemath_beams_capi.so
-          - os: macos-13
+          - os: macos-15-intel
             target: x86_64
             library: libricemath_beams_capi.dylib
-          - os: macos-14
+          - os: macos-15
             target: arm64
             library: libricemath_beams_capi.dylib
           - os: windows-2022

@@ -46,7 +46,7 @@ step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows
 
 
-step "wheels.yml: py-v* trigger, publish job with trusted publishing, pinned actions"
+step "wheels.yml: py-v* trigger, publish job with trusted publishing, pinned actions, no retired macOS runner"
 python3 -I tools/check_wheels_publish.py --self-test
 python3 -I tools/check_wheels_publish.py .github/workflows/wheels.yml
 
