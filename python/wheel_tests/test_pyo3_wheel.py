@@ -58,7 +58,10 @@ def test_installed_wheel_uses_the_pyo3_module() -> None:
     verify(backend == "pyo3", f"backend is {backend}")
     verify(".abi3." in origin.name, f"{origin} is not an abi3 extension")
     verify(ROOT / "python" not in origin.parents, f"{origin} is not the installed module")
-    verify(ROOT / "python" not in Path(pyrmathbeams.__file__).parents, "the repository copy is used")
+    verify(
+        ROOT / "python" not in Path(pyrmathbeams.__file__).parents,
+        "the repository copy is used",
+    )
 
 
 def test_fallback_to_the_ctypes_layer() -> None:
@@ -128,7 +131,10 @@ def test_wheel_holds_both_layers() -> None:
     )
     for part in ("__init__.py", "_native.py", "_functions.py", "_errors.py", "py.typed"):
         verify(f"pyrmathbeams/{part}" in names, f"no pyrmathbeams/{part} in the wheel")
-    verify(any(n.startswith("pyrmathbeams/_lib/") for n in names), "no C library in pyrmathbeams/_lib/")
+    verify(
+        any(n.startswith("pyrmathbeams/_lib/") for n in names),
+        "no C library in pyrmathbeams/_lib/",
+    )
 
 
 def test_workflow_builds_only() -> None:
