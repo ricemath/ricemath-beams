@@ -1,0 +1,2 @@
+- Plan: run the owner's rename script (git mv + perl rewrite), add gate step for old prefix, check gate.sh GATE GREEN.
+- Also investigate refurb lint-red finding (report-error ValueError) from post-check.
