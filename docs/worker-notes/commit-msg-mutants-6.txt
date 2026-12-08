@@ -1,0 +1,8 @@
+BEAMS-MUTANTS-6-SUPERPOSITION: list the 2 missed mutants as equivalent
+
+Both missed mutants in LoadedBeam::terms (lines 138 and 149) change
+`* bracket(x, a, 0)` to `/ bracket(x, a, 0)`. On every reachable call
+bracket(x, a, 0) is exactly 1 (early return for x < a; x and positions
+are checked finite), so `* 1` and `/ 1` agree bit for bit. No src change.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
