@@ -166,6 +166,8 @@ No independent beam-package route is used.
 ### Python
 
 The repository of this crate also contains a binding over the C library for Python (`pyrmathbeams`).
+The package `python/pyrmathbeams/` calls the C library through `ctypes` (standard library only) and gives
+the bits of the Rust result. The PyPI package is `pyrmathbeams` (`pip install pyrmathbeams`), a platform wheel with the C library inside.
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
@@ -182,14 +184,6 @@ Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
 The repository of this crate also contains a complete port for Go (package `beams`, standard library only, `float32` and `float64`).
 Status: complete, not yet published. See [docs/go.md](docs/go.md).
-
-### Perl
-
-### Python
-
-The package `python/pyrmathbeams/` calls the C library through `ctypes` (standard library only) and gives
-the bits of the Rust result. The PyPI package is `pyrmathbeams` (`pip install pyrmathbeams`), a platform wheel with the C library inside.
-Setup, API and a checked example: [docs/python.md](docs/python.md).
 
 ### Perl
 
