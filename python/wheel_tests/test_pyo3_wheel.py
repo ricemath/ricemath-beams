@@ -137,17 +137,18 @@ def test_wheel_holds_both_layers() -> None:
     )
 
 
-def test_workflow_builds_only() -> None:
-    """Given wheels.yml, when read, then maturin-action builds the same platforms, no publish."""
+def test_workflow_builds_and_publishes_by_trusted_publishing() -> None:
+    """Given wheels.yml, when read, then it builds the platforms and publishes with no secret."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text()
     verify("PyO3/maturin-action@" in text, "wheels.yml does not use maturin-action")
     verify("cibuildwheel" not in text, "wheels.yml still uses cibuildwheel")
     for os_name, arch in PLATFORMS:
         verify(f"os: {os_name}\n" in text, f"platform {os_name} is missing")
         verify(f"target: {arch}\n" in text, f"target {arch} is missing")
+    verify("pypa/gh-action-pypi-publish@" in text, "wheels.yml has no trusted publish step")
     lowered = text.lower()
-    for word in ("publish", "secrets.", "twine", "pypi_token", "upload-release"):
-        verify(word not in lowered.replace("no publish step", ""), f"wheels.yml has {word}")
+    for word in ("secrets.", "twine", "pypi_token", "upload-release"):
+        verify(word not in lowered, f"wheels.yml has {word}")
 
 
 def test_docs_describe_the_compiled_module() -> None:
