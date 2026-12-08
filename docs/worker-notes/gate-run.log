@@ -475,3 +475,18 @@ check_specs: 35 specs, 35 implemented, all consistent
     Checking ricemath-beams v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108546-cf9da9eb19724a17a3071d0aef0de83d/demand-dcd881a4f50f4ccfb9da88e0fc876ac7-20261208-075658/work)
     Checking ricemath-beams-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108546-cf9da9eb19724a17a3071d0aef0de83d/demand-dcd881a4f50f4ccfb9da88e0fc876ac7-20261208-075658/work/capi)
     Checking ricemath-beams-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108546-cf9da9eb19724a17a3071d0aef0de83d/demand-dcd881a4f50f4ccfb9da88e0fc876ac7-20261208-075658/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.93s
+
+== lint standard v1
+lint standard v1: ok, 6 baseline exceptions
+lint standard v1: ok, 6 baseline exceptions
+check_lints: self-test: ok (clean copy and 12 rejected mutations)
+
+== C lint v1
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+    Blocking waiting for file lock on package cache
+   Compiling libm v0.2.16
+   Compiling ricemath-beams v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108546-cf9da9eb19724a17a3071d0aef0de83d/demand-dcd881a4f50f4ccfb9da88e0fc876ac7-20261208-075658/work)
+   Compiling ricemath-beams-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108546-cf9da9eb19724a17a3071d0aef0de83d/demand-dcd881a4f50f4ccfb9da88e0fc876ac7-20261208-075658/work/capi)
