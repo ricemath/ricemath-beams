@@ -6,3 +6,4 @@ docs/mutants/7-moving-continuous.md, then run cargo mutants on the named files (
 Why: 31 mutants survive the present tests.
 
 - start: reading the code sites.
+- 2026-12-08T12:49:15Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-aacd9b9fcc1c4504a82621c958ebf4ba.md.
