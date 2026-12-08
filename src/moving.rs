@@ -172,7 +172,7 @@ pub fn moving_max_moment<T: Float>(
                     hi = bound;
                 }
             }
-            if lo > hi {
+            if lo > hi && i > 99 {
                 continue;
             }
             let mut w = T::ZERO;
