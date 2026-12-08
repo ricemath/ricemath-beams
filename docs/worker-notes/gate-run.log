@@ -1532,3 +1532,240 @@ test fixture_train_rejects_malformed_input ... ok
 test fixture_supports_rejects_malformed_input ... ok
 test p_linearity ... ok
 test p_uniform_limits ... ok
+test simple_partial_uniform_f32 ... ok
+test simple_partial_uniform_f64 ... ok
+test simple_triangular_f64 ... ok
+test simple_triangular_f32 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/simple_moments.rs (target/debug/build/ricemath-beams/2569eb22734f678e/out/simple_moments-2569eb22734f678e)
+
+running 12 tests
+test fixture_loads_rejects_malformed_input ... ok
+test fixture_spans_rejects_malformed_input ... ok
+test fixture_train_rejects_malformed_input ... ok
+test fixture_supports_rejects_malformed_input ... ok
+test p_scaling ... ok
+test p_derivatives ... ok
+test p_supports_and_moments ... ok
+test fixture_extremes_accepts_valid_point_rows ... ok
+test simple_end_moments_f64 ... ok
+test simple_couple_f32 ... ok
+test simple_end_moments_f32 ... ok
+test simple_couple_f64 ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/superposition.rs (target/debug/build/ricemath-beams/4f0b202cb211c4e2/out/superposition-4f0b202cb211c4e2)
+
+running 13 tests
+test fixture_supports_rejects_malformed_input ... ok
+test fixture_spans_rejects_malformed_input ... ok
+test input_check_order ... ok
+test fixture_train_rejects_malformed_input ... ok
+test p_closed_form_partners ... ok
+test p_empty ... ok
+test p_couple_sign_and_jump ... ok
+test p_exact_load_scaling ... ok
+test p_superposition ... ok
+test fixture_extremes_accepts_valid_point_rows ... ok
+test fixture_beam_report_accepts_valid_point_rows ... ok
+test loaded_beam_f64 ... ok
+test loaded_beam_f32 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/superposition_supports.rs (target/debug/build/ricemath-beams/e888546c2f31045a/out/superposition_supports-e888546c2f31045a)
+
+running 10 tests
+test new_check_order ... ok
+test fixture_spans_rejects_malformed_input ... ok
+test p_support_constraints ... ok
+test fixture_train_rejects_malformed_input ... ok
+test p_simple_constructor_equivalence ... ok
+test p_fixed_fixed_symmetry ... ok
+test fixture_extremes_accepts_valid_point_rows ... ok
+test supports_f32 ... ok
+test fixture_beam_report_accepts_valid_point_rows ... ok
+test supports_f64 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-beams/b86bf8e5afaf65ed/out/sverif-b86bf8e5afaf65ed)
+
+running 26 tests
+test d1_result_fields_are_exact ... ok
+test d1_error_variants_and_display ... ok
+test d3_axle_outside_span ... ok
+test d3_input_checks ... ok
+test d3_position_checks ... ok
+test d3_side_values_and_signs ... ok
+test d3_stiffness_checks ... ok
+test d3_train_rules ... ok
+test d3_slice_names ... ok
+test d4_continuous ... ok
+test d3_finite_results ... ok
+test d4_f32_agrees_with_f64 ... ok
+test d4_differential_and_boundary ... ok
+test d4_equilibrium ... ok
+test d4_textbook_values ... ok
+test d1_types_construct_in_both_floats ... ok
+test d4_superposition_and_limits ... ok
+test d4_influence_and_moving ... ok
+test invalid_span_is_an_error ... ok
+test d6_no_machine_paths ... ok
+test fresh_points_cover_extremes_and_short_partial ... ok
+test fresh_points_cover_requested_functions ... ok
+test d1_d7_text_scans_specs ... ok
+test d1_d7_text_scans ... ok
+test fresh_points_f32 ... ok
+test fresh_points_f64 ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+   Doc-tests ricemath_beams
+
+running 55 tests
+test src/cantilever.rs - cantilever::CantileverUniform (line 121) ... ok
+test src/cantilever.rs - cantilever::CantileverPoint<T>::new (line 38) ... ok
+test src/cantilever.rs - cantilever::CantileverPoint (line 12) ... ok
+test src/cantilever_distributed.rs - cantilever_distributed::CantileverPartialUniform (line 12) ... ok
+test src/cantilever_couple.rs - cantilever_couple::CantileverEndCouple<T>::new (line 43) ... ok
+test src/cantilever.rs - cantilever::CantileverUniform<T>::new (line 146) ... ok
+test src/cantilever_couple.rs - cantilever_couple::CantileverEndCouple (line 14) ... ok
+test src/cantilever_distributed.rs - cantilever_distributed::CantileverTriangular (line 143) ... ok
+test src/cantilever_distributed.rs - cantilever_distributed::CantileverTriangular<T>::new (line 167) ... ok
+test src/continuous.rs - continuous::continuous_span_ends (line 64) ... ok
+test src/cantilever_distributed.rs - cantilever_distributed::CantileverPartialUniform<T>::new (line 38) ... ok
+test src/fixed.rs - fixed::FixedPartialUniform<T>::new (line 245) ... ok
+test src/fixed.rs - fixed::FixedPoint (line 11) ... ok
+test src/continuous.rs - continuous::continuous_extremes (line 260) ... ok
+test src/continuous.rs - continuous::continuous_at (line 161) ... ok
+test src/fixed.rs - fixed::FixedUniform (line 136) ... ok
+test src/fixed.rs - fixed::FixedPoint<T>::new (line 38) ... ok
+test src/fixed.rs - fixed::FixedUniform<T>::new (line 161) ... ok
+test src/influence.rs - influence::influence_moment (line 129) ... ok
+test src/influence.rs - influence::influence_shear (line 90) ... ok
+test src/influence.rs - influence::influence_deflection (line 161) ... ok
+test src/influence.rs - influence::influence_reaction_b (line 57) ... ok
+test src/influence.rs - influence::influence_reaction_a (line 26) ... ok
+test src/influence.rs - influence::influence_slope (line 190) ... ok
+test src/moving.rs - moving::moving_max_moment_at (line 78) ... ok
+test src/lib.rs - (line 36) ... ok
+test src/lib.rs - (line 25) ... ok
+test src/overhang.rs - overhang::OverhangPoint<T>::new (line 37) ... ok
+test src/moving.rs - moving::moving_max_moment (line 141) ... ok
+test src/overhang.rs - overhang::OverhangBothUniform<T>::new (line 248) ... ok
+test src/overhang.rs - overhang::OverhangPoint (line 9) ... ok
+test src/overhang.rs - overhang::OverhangBothPoint<T>::new (line 346) ... ok
+test src/overhang.rs - overhang::OverhangUniform (line 135) ... ok
+test src/overhang.rs - overhang::OverhangUniform<T>::new (line 163) ... ok
+test src/propped.rs - propped::ProppedPartialUniform<T>::new (line 251) ... ok
+test src/propped.rs - propped::ProppedPoint (line 14) ... ok
+test src/propped.rs - propped::ProppedUniform<T>::new (line 156) ... ok
+test src/propped.rs - propped::ProppedPoint<T>::new (line 44) ... ok
+test src/propped.rs - propped::ProppedUniform (line 128) ... ok
+test src/search.rs - search::search_extremes (line 78) ... ok
+test src/simple.rs - simple::SimplePoint (line 23) ... ok
+test src/simple.rs - simple::SimpleUniform (line 170) ... ok
+test src/simple.rs - simple::SimplePoint<T>::new (line 57) ... ok
+test src/simple.rs - simple::SimpleUniform<T>::new (line 201) ... ok
+test src/simple_distributed.rs - simple_distributed::SimplePartialUniform (line 11) ... ok
+test src/simple_distributed.rs - simple_distributed::SimplePartialUniform<T>::new (line 39) ... ok
+test src/simple_moments.rs - simple_moments::SimpleCouple (line 13) ... ok
+test src/simple_moments.rs - simple_moments::SimpleCouple<T>::new (line 41) ... ok
+test src/simple_distributed.rs - simple_distributed::SimpleTriangular (line 141) ... ok
+test src/simple_distributed.rs - simple_distributed::SimpleTriangular<T>::new (line 166) ... ok
+test src/simple_moments.rs - simple_moments::SimpleEndMoments (line 104) ... ok
+test src/simple_moments.rs - simple_moments::SimpleEndMoments<T>::new (line 132) ... ok
+test src/superposition.rs - superposition::LoadedBeam (line 12) ... ok
+test src/superposition.rs - superposition::LoadedBeam<'a,T>::simple (line 43) ... ok
+test src/superposition.rs - superposition::LoadedBeam<'a,T>::new (line 75) ... ok
+
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.74s; merged doctests compilation took 0.71s
+
+== cargo doc, warnings are errors
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.03s
+   Generated /home/kevin/.cache/skybuild-keeper-runs/run-108546-cf9da9eb19724a17a3071d0aef0de83d/demand-dcd881a4f50f4ccfb9da88e0fc876ac7-20261208-075658/work/target/doc/ricemath_beams/index.html and 2 other files
+
+== no_std build for a microcontroller target (thumbv7em-none-eabihf)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.06s
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.02s
+
+== C library: C99 smoke test
+401 checks, 0 failed
+
+== C library: header is valid C++11
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+    Finished `release` profile [optimized] target(s) in 0.04s
+types check: 3 exports, 3 declarations, 25 members match
+wasm replay: 10863 fixture rows with equal bits (f64 5489, f32 5374), 20 wrapper checks
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-beams-rust/go	4.160s
+ok  	github.com/ricemath/ricemath-beams-rust/go/cgo	1.688s
+?   	github.com/ricemath/ricemath-beams-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-beams-rust/go	0.007s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-beams-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2650 v4 @ 2.20GHz
+BenchmarkContinuousSpanEndsGo-48     	       1	      4702 ns/op
+BenchmarkContinuousSpanEndsCgo-48    	       1	     61452 ns/op
+BenchmarkInfluenceReactionAGo-48     	       1	      2388 ns/op
+BenchmarkInfluenceReactionACgo-48    	       1	     20520 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-beams-rust/go/cgo	0.044s
+?   	github.com/ricemath/ricemath-beams-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+14 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 29%]
+........................................................................ [ 38%]
+........................................................................ [ 48%]
+........................................................................ [ 58%]
+........................................................................ [ 68%]
+........................................................................ [ 77%]
+........................................................................ [ 87%]
+........................................................................ [ 97%]
+.....................                                                    [100%]
+741 passed in 5.20s
+
+== Python: pyo3 package build, clippy and tests (python/pyo3)
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling pyo3-build-config v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
