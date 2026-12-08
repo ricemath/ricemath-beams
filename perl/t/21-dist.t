@@ -46,7 +46,7 @@ is( [ filecheck() ],                           [], 'MANIFEST omits no distributi
 is( system( $EXECUTABLE_NAME, 'Makefile.PL' ), 0,  'perl Makefile.PL succeeds' );
 is( system( $make, 'distcheck' ),              0,  'make distcheck succeeds' );
 is( system( $make, 'dist' ),                   0,  'make dist succeeds' );
-ok( -s 'Math-RiceMath-Beams-0.1.0.tar.gz', 'distribution tarball exists and is nonempty' );
+ok( -s 'Math-RiceMath-Beams-0.1.1.tar.gz', 'distribution tarball exists and is nonempty' );
 chdir $original or croak "Cannot restore working directory: $OS_ERROR";
 my @after;
 find(

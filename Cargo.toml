@@ -16,6 +16,9 @@ include = [
     # Left out: tests that check the repository, not the crate (see docs/release-checklist-0.1.md).
     "!/tests/doc_examples.rs", "!/tests/oracle_density.rs", "!/tests/sverif.rs",
 ]
+# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
+publish = false
+
 [features]
 default = ["std"]
 std = []

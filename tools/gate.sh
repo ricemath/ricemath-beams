@@ -46,6 +46,14 @@ step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows
 
 
+step "wheels.yml: py-v* trigger, publish job with trusted publishing, pinned actions, no retired macOS runner"
+python3 -I tools/check_wheels_publish.py --self-test
+python3 -I tools/check_wheels_publish.py .github/workflows/wheels.yml
+
+step "version: python/pyproject.toml equals the root Cargo.toml"
+python3 -I tools/check_versions.py
+python3 -I tools/check_versions.py --self-test
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE'
 import json
@@ -325,8 +333,8 @@ cp target/release/libricemath_beams_capi.so python/pyrmathbeams/_lib/
 cp LICENSE-MIT LICENSE-APACHE python/
 (cd python && maturin build --offline --locked --release --interpreter python3 --auditwheel skip \
   --target-dir ../target/pyo3-wheel --out ../target/wheels)
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathbeams-0.1.0-cp311-abi3-*.whl')
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathbeams-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathbeams-0.1.1-cp311-abi3-*.whl')
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathbeams-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 WHEEL="${WHEELS[0]}"
 # Check the licence files inside the wheel, not the working copies, which can be stale.
 for f in LICENSE-MIT LICENSE-APACHE; do
