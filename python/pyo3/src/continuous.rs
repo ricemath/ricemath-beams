@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! Continuous beams: ctypes `continuous_*` of `pyrmbeams._functions` over the crate module
+//! Continuous beams: ctypes `continuous_*` of `pyrmathbeams._functions` over the crate module
 //! `continuous`, with the C library limit of 16 spans.
 
 use crate::values::{Scalar, record, twin};
@@ -49,7 +49,7 @@ fn at<T: Scalar>(s: &[SpanLoad<T>], span: usize, x: T, e: T, i: T) -> Result<Res
     dispatch!(s, a => rb::continuous_at(a, span, x, e, i))
 }
 
-/// The tuple of `pyrmbeams.SpanEnds` records.
+/// The tuple of `pyrmathbeams.SpanEnds` records.
 fn ends_out<T: Scalar>(py: Python<'_>, ends: &[SpanEnds<T>]) -> PyResult<Py<PyAny>> {
     let fields = |v: &SpanEnds<T>| [v.moment_left, v.moment_right, v.shear_left, v.shear_right];
     let items = ends.iter().map(|v| record(py, "SpanEnds", &fields(v)));
@@ -58,7 +58,7 @@ fn ends_out<T: Scalar>(py: Python<'_>, ends: &[SpanEnds<T>]) -> PyResult<Py<PyAn
         .unbind())
 }
 
-/// The `pyrmbeams.Response` record.
+/// The `pyrmathbeams.Response` record.
 fn at_out<T: Scalar>(py: Python<'_>, r: &Response<T>) -> PyResult<Py<PyAny>> {
     record(py, "Response", &[r.shear, r.moment, r.slope, r.deflection])
 }

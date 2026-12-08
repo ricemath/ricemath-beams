@@ -1,5 +1,5 @@
-# Platform wheels of the Python package pyrmbeams, built with maturin: the pyo3 module
-# pyrmbeams._native_pyo3 (abi3, CPython 3.11+) and the ctypes layer with the C library of capi/.
+# Platform wheels of the Python package pyrmathbeams, built with maturin: the pyo3 module
+# pyrmathbeams._native_pyo3 (abi3, CPython 3.11+) and the ctypes layer with the C library of capi/.
 # Builds and tests only: the wheels are kept as workflow artifacts. No publish step, no secret.
 name: wheels
 
@@ -43,8 +43,8 @@ jobs:
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-beams-capi
-          mkdir -p python/pyrmbeams/_lib
-          cp "target/release/${{ matrix.library }}" python/pyrmbeams/_lib/
+          mkdir -p python/pyrmathbeams/_lib
+          cp "target/release/${{ matrix.library }}" python/pyrmathbeams/_lib/
           cp LICENSE-MIT LICENSE-APACHE python/
           cargo run --release --locked -p ricemath-beams-wasm --example fixture_results > fixture_results.tsv
       - name: Build the wheel
@@ -65,7 +65,7 @@ jobs:
           "$PY" -m pip install --no-deps --no-index wheelhouse/*.whl
           mkdir -p wheel-run
           cd wheel-run
-          "../$PY" -c "import pyrmbeams; assert pyrmbeams._BACKEND == 'pyo3'"
+          "../$PY" -c "import pyrmathbeams; assert pyrmathbeams._BACKEND == 'pyo3'"
           "../$PY" -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

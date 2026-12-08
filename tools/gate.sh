@@ -204,6 +204,10 @@ if [ -d wasm/js ] && [ -n "$(find wasm/js -name '*.js')" ]; then
   tsc -p tools/lint/tsconfig.lint.json
 fi
 
+step "Python: package name prefix is pyrmath"
+a='py''rm'; b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
+
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 
@@ -312,17 +316,17 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_BEAMS_LIB="$PWD/target/rele
 step "Python: wheel build with maturin (pyo3 module and ctypes layer), install and replay"
 # Only repository-file guards may skip a gate step, so maturin is required here.
 command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
-mkdir -p target/wheels python/pyrmbeams/_lib
-find target/wheels -maxdepth 1 -name 'pyrmbeams-*.whl' -delete
-find python/pyrmbeams/_lib -mindepth 1 -delete
+mkdir -p target/wheels python/pyrmathbeams/_lib
+find target/wheels -maxdepth 1 -name 'pyrmathbeams-*.whl' -delete
+find python/pyrmathbeams/_lib -mindepth 1 -delete
 # The wheel holds the C library of capi/ for the ctypes layer, and the root licence files
 # (both as gitignored copies in python/).
-cp target/release/libricemath_beams_capi.so python/pyrmbeams/_lib/
+cp target/release/libricemath_beams_capi.so python/pyrmathbeams/_lib/
 cp LICENSE-MIT LICENSE-APACHE python/
 (cd python && maturin build --offline --locked --release --interpreter python3 --auditwheel skip \
   --target-dir ../target/pyo3-wheel --out ../target/wheels)
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmbeams-0.1.0-cp311-abi3-*.whl')
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmbeams-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathbeams-0.1.0-cp311-abi3-*.whl')
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathbeams-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 WHEEL="${WHEELS[0]}"
 # Check the licence files inside the wheel, not the working copies, which can be stale.
 for f in LICENSE-MIT LICENSE-APACHE; do
@@ -344,7 +348,7 @@ target/wheel-venv/bin/python -m pip install --no-deps --no-index --quiet "$WHEEL
 mkdir -p target/wheel-run
 WHEEL_ROOT=$PWD
 # The wheel tests check the file list, the module in use, the ctypes fallback, the workflow and
-# the docs; then the replay runs through the installed wheel, so through pyrmbeams._native_pyo3.
+# the docs; then the replay runs through the installed wheel, so through pyrmathbeams._native_pyo3.
 (cd target/wheel-run && env -u RICEMATH_BEAMS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
   RICEMATH_BEAMS_RESULTS="$WHEEL_ROOT/target/python/fixture_results.tsv" \
   RICEMATH_BEAMS_WHEEL="$WHEEL_ROOT/$WHEEL" RICEMATH_BEAMS_ROOT="$WHEEL_ROOT" \

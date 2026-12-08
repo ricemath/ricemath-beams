@@ -8,7 +8,7 @@ import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
-import pyrmbeams
+import pyrmathbeams
 import pytest
 from test_pyo3_errors import native, verify
 
@@ -18,14 +18,14 @@ ROOT = Path(__file__).resolve().parents[3]
 PENDING = {"search_extremes", "search_extremes_f32"}
 SPANS = ((4.0, 1.0, 0.0, 0.0), (5.0, 2.0, 3.0, 2.0), (3.0, 0.0, 1.0, 1.0))
 MANY = [(1.0, 1.0, 0.0, 0.0)] * 17
-NAMES = [n for n in pyrmbeams.__all__ if n.islower() and callable(getattr(pyrmbeams, n))]
+NAMES = [n for n in pyrmathbeams.__all__ if n.islower() and callable(getattr(pyrmathbeams, n))]
 DONE = [n for n in NAMES if n not in PENDING]
 # Calls per f64 name: valid inputs first, then inputs that the C library rejects.
 OK = [("influence_reaction_a", 10.0, 2.5), ("influence_reaction_b", 10, 7.25)]
 OK += [("influence_shear", 10.0, 4.0, 3.0), ("influence_moment", 10.0, 4.0, 6.0)]
 OK += [("moving_max_moment_at", 30.0, 12.0, [10.0, 8.0], [4.0])]
 OK += [("moving_max_moment", 30.0, (10.0, 8.0, 6.0), (4.0, 3.0)), ("continuous_span_ends", SPANS)]
-OK += [("continuous_span_ends", [pyrmbeams.SpanLoad(*SPANS[1])])]
+OK += [("continuous_span_ends", [pyrmathbeams.SpanLoad(*SPANS[1])])]
 OK += [("continuous_at", SPANS, 1, 2.0, 200.0, 3.0)]
 BAD = [("influence_reaction_a", -1.0, 0.0), ("influence_reaction_b", 10.0, 11.0)]
 BAD += [("influence_shear", 10.0, 12.0, 3.0), ("influence_moment", 0.0, 1.0, 1.0)]
@@ -38,9 +38,9 @@ BAD += [("continuous_at", MANY, 0, 1.0, 200.0, 3.0), ("continuous_at", SPANS, 0,
 
 def same(name: str, *args: object) -> tuple[str, object]:
     """Call one function on both layers and check that the outcomes (result or error) are equal."""
-    caught = (TypeError, ValueError, ArithmeticError, pyrmbeams.BeamsError, native().BeamsError)
+    caught = (TypeError, ValueError, ArithmeticError, pyrmathbeams.BeamsError, native().BeamsError)
     seen: list[tuple[str, object]] = []
-    for layer in (native(), pyrmbeams):
+    for layer in (native(), pyrmathbeams):
         try:
             seen.append(("ok", getattr(layer, name)(*args)))
         except caught as error:
@@ -56,14 +56,14 @@ def test_every_public_name_exists_in_both_and_float_forms_match() -> None:
     module = native()
     verify(len(NAMES) == 18)
     verify(all(hasattr(module, n) != (n in PENDING) for n in NAMES))
-    ours = {n for n in dir(module) if n.split("_f32")[0] in pyrmbeams.__all__ and n.islower()}
+    ours = {n for n in dir(module) if n.split("_f32")[0] in pyrmathbeams.__all__ and n.islower()}
     verify(ours == set(DONE) and all(n + "_f32" in ours for n in DONE if "_f32" not in n))
 
 
 def test_signatures_are_equal() -> None:
     """Given each function, when signatures are compared, then names, kinds and defaults agree."""
     for name in DONE:
-        ours, theirs = getattr(native(), name), getattr(pyrmbeams, name)
+        ours, theirs = getattr(native(), name), getattr(pyrmathbeams, name)
         verify(getattr(ours, "__text_signature__", None) is not None)
         left, right = (inspect.signature(f).parameters.values() for f in (theirs, ours))
         verify(
@@ -109,11 +109,11 @@ def test_gil_is_released_around_pure_math() -> None:
 
 def test_stubs_match_the_module() -> None:
     """Given the stubs, then each pyo3 function has a stub and mypy --strict reports no error."""
-    stub = (ROOT / "python" / "pyrmbeams" / "_native_pyo3.pyi").read_text()
+    stub = (ROOT / "python" / "pyrmathbeams" / "_native_pyo3.pyi").read_text()
     verify(all(f"def {n}(" in stub or f"\n{n} = " in stub for n in DONE))
     pytest.importorskip("mypy")
     run = subprocess.run(
-        [sys.executable, "-m", "mypy", "--strict", "--no-incremental", "python/pyrmbeams"],
+        [sys.executable, "-m", "mypy", "--strict", "--no-incremental", "python/pyrmathbeams"],
         cwd=ROOT,
         capture_output=True,
         text=True,

@@ -175,8 +175,8 @@ The JavaScript wrapper is private and not published.
 
 ## Python
 
-The package `python/pyrmbeams/` calls the C library through `ctypes` (standard library only) and gives
-the bits of the Rust result. The PyPI package is `pyrmbeams` (`pip install pyrmbeams`), a platform wheel with the C library inside.
+The package `python/pyrmathbeams/` calls the C library through `ctypes` (standard library only) and gives
+the bits of the Rust result. The PyPI package is `pyrmathbeams` (`pip install pyrmathbeams`), a platform wheel with the C library inside.
 Setup, API and a checked example: [docs/python.md](docs/python.md).
 
 ## Licence
