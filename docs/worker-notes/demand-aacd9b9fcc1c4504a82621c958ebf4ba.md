@@ -13,3 +13,4 @@ Why: 31 mutants survive the present tests.
 - gate failed on rustfmt only; fixed layout by hand (rustfmt needs approval); gate run again.
 - gate found a leftover probe edit in src/moving.rs (lo > hi skip) that went into a commit; restored, src equals base; gate run again.
 - 2026-12-08T12:49:15Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-aacd9b9fcc1c4504a82621c958ebf4ba.md.
+- 2026-12-08T12:53:17Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/mutants/7-moving-continuous.md, docs/worker-notes/demand-aacd9b9fcc1c4504a82621c958ebf4ba.md, tests/mutants_7_moving_continuous.rs.
