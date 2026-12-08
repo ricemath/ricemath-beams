@@ -62,7 +62,7 @@ await test("Given a manifest, When namespace, resource or XML is invalid, Then r
     ["BEAMS", "WRONG"],
     ["excel/src/functions.html", "missing.html"],
     ["</OfficeApp>", "</Wrong>"],
-    ["0.1.0.0", "0.2.0.0"],
+    ["0.1.1.0", "0.2.0.0"],
     ["https://localhost:3000", "http://localhost:3000"],
   ] as const) {
     write("manifest.xml", original.replace(from, to));

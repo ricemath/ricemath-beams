@@ -2,7 +2,7 @@
 
 ## Status
 
-`perl/` contains Math::RiceMath::Beams 0.1.0. It is not on CPAN and has not been
+`perl/` contains Math::RiceMath::Beams 0.1.1. It is not on CPAN and has not been
 published. Use it from this checkout. It requires Perl 5.20 or later.
 
 ## Why this route
