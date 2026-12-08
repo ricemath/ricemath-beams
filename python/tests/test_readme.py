@@ -77,6 +77,11 @@ def test_every_link_is_absolute() -> None:
 
 def test_no_repository_work_text() -> None:
     """Given the README, when read, then it holds no text about the work on the repository."""
-    found = [w for w in ("factory-progress", "dev-0", "owner", "path/to/") if w in README.lower()]
+    # Case matters: the name UnknownError holds the letters of one word in another case.
+    found = [
+        w
+        for w in ("factory-progress", "dev-0", "owner", "path/to/")
+        if w in README or w.capitalize() in README
+    ]
     if found:
         pytest.fail(f"python/README.md holds {found}")
