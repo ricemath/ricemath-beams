@@ -483,3 +483,1052 @@ check_lints: self-test: ok (clean copy and 12 rejected mutations)
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-108546-cf9da9eb19724a17a3071d0aef0de83d/demand-dcd881a4f50f4ccfb9da88e0fc876ac7-20261208-075658/work/capi/examples/example.c.
 1452 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-108546-cf9da9eb19724a17a3071d0aef0de83d/demand-dcd881a4f50f4ccfb9da88e0fc876ac7-20261208-075658/work/capi/tests/smoke.c.
+5573 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== every public function has Usage, Examples, See also (and Errors) rustdoc sections
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running unittests src/lib.rs (target/debug/build/ricemath-beams/944befbf45061265/out/ricemath_beams-944befbf45061265)
+
+running 21 tests
+test continuous::tests::span_reactions_add_all_three_load_parts ... ok
+test float::tests::conversions_and_flags ... ok
+test continuous::tests::support_moment_zero_bits_survive_a_negative_end_moment_gradient ... ok
+test input::tests::checks_at_len_value ... ok
+test float::tests::libm_functions_are_used ... ok
+test input::tests::checks_positions ... ok
+test input::tests::checks_scalars ... ok
+test input::tests::errors_display ... ok
+test moving::tests::ties_keep_the_earlier_front_and_identical_front_keeps_the_section ... ok
+test search::mutant_tests::adjacent_endpoints_need_no_bisection_evaluations ... ok
+test search::mutant_tests::equal_position_keeps_the_first_sign ... ok
+test search::mutant_tests::zero_is_never_a_strict_sign_match ... ok
+test search::mutant_tests::zero_reference_selects_the_negative_side ... ok
+test simple::tests::point_force_values_and_errors ... ok
+test simple::tests::uniform_load_values_and_errors ... ok
+test singularity::tests::values ... ok
+test superposition::mutant_tests::negative_distributed_terms_keep_their_zero_sign_at_start ... ok
+test tests::version_is_set ... ok
+test types::mutant_tests::checked_response_rejects_each_nonfinite_field ... ok
+test types::tests::factors_and_checks ... ok
+test types::tests::non_finite_results_are_no_value ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cantilever.rs (target/debug/build/ricemath-beams/4ff93a48f4c2ac3a/out/cantilever-4ff93a48f4c2ac3a)
+
+running 12 tests
+test fixture_spans_rejects_malformed_record ... ok
+test fixture_loads_rejects_malformed_record ... ok
+test fixture_train_rejects_malformed_record ... ok
+test fixture_supports_rejects_malformed_record ... ok
+test p_boundaries ... ok
+test p_derivatives ... ok
+test p_load_doubling ... ok
+test p_maxwell_betti ... ok
+test cantilever_point_f32 ... ok
+test cantilever_uniform_f64 ... ok
+test cantilever_point_f64 ... ok
+test cantilever_uniform_f32 ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/cantilever_couple.rs (target/debug/build/ricemath-beams/d7587d76891b21a4/out/cantilever_couple-d7587d76891b21a4)
+
+running 8 tests
+test fixture_spans_rejects_malformed_record ... ok
+test fixture_loads_rejects_malformed_record ... ok
+test fixture_train_rejects_malformed_record ... ok
+test fixture_supports_rejects_malformed_record ... ok
+test p_moment_derivative ... ok
+test p_scaling_and_boundary_conditions ... ok
+test cantilever_end_couple_f32 ... ok
+test cantilever_end_couple_f64 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/cantilever_distributed.rs (target/debug/build/ricemath-beams/b6460e208f12ddb7/out/cantilever_distributed-b6460e208f12ddb7)
+
+running 10 tests
+test fixture_spans_rejects_malformed_record ... ok
+test fixture_loads_rejects_malformed_record ... ok
+test fixture_train_rejects_malformed_record ... ok
+test fixture_supports_rejects_malformed_record ... ok
+test p_moment_derivative_is_shear ... ok
+test p_scaling_and_boundaries ... ok
+test cantilever_triangular_f32 ... ok
+test cantilever_partial_uniform_f32 ... ok
+test cantilever_triangular_f64 ... ok
+test cantilever_partial_uniform_f64 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/continuous.rs (target/debug/build/ricemath-beams/f4fc6c8de5ab4493/out/continuous-f4fc6c8de5ab4493)
+
+running 11 tests
+test fixture_loads_rejects_malformed_record ... ok
+test fixture_supports_rejects_malformed_record ... ok
+test fixture_train_rejects_malformed_record ... ok
+test p_known_spans ... ok
+test p_equilibrium ... ok
+test p_support_conditions ... ok
+test continuous_span_ends_f64 ... ok
+test continuous_at_f64 ... ok
+test continuous_at_f32 ... ok
+test continuous_span_ends_f32 ... ok
+test fixture_beam_reports_cover_all_rows ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/continuous_extremes.rs (target/debug/build/ricemath-beams/d90b3cd16de2a305/out/continuous_extremes-d90b3cd16de2a305)
+
+running 5 tests
+test one_span_equals_simple_search ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test properties_f32 ... ok
+test properties_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-beams/7e933c24d841dc23/out/doc_examples-7e933c24d841dc23)
+
+running 15 tests
+test beam_influence_lines_block_1 ... ok
+test beam_load_superposition_block_1 ... ok
+test cantilever_beam_deflection_block_1 ... ok
+test continuous_beam_three_moment_equation_block_1 ... ok
+test fixed_and_propped_beam_deflection_block_1 ... ok
+test moving_load_maximum_bending_moment_block_1 ... ok
+test overhanging_beam_deflection_block_1 ... ok
+test readme_quick_start_block_1 ... ok
+test package_and_repository_metadata_limits ... ok
+test maximum_beam_moment_and_deflection_block_1 ... ok
+test readme_rust_blocks_are_replayed ... ok
+test simply_supported_beam_deflection_block_1 ... ok
+test first_four_guides_have_sections_and_replayed_blocks ... ok
+test readme_sections_and_root_functions ... ok
+test all_guide_links_resolve_and_blocks_are_replayed ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fixed.rs (target/debug/build/ricemath-beams/9c8b8c9bd0eb6d8a/out/fixed-9c8b8c9bd0eb6d8a)
+
+running 13 tests
+test fixture_loads_rejects_malformed_record ... ok
+test fixture_spans_rejects_malformed_record ... ok
+test fixture_supports_rejects_malformed_record ... ok
+test fixture_train_rejects_malformed_record ... ok
+test p_dm_dx_is_shear ... ok
+test p_point_ends_mirror_betti ... ok
+test p_load_times_two ... ok
+test p_uniform_ends_and_symmetry ... ok
+test fixed_point_f32 ... ok
+test fixed_uniform_f64 ... ok
+test fixed_uniform_f32 ... ok
+test fixed_point_f64 ... ok
+test p_equilibrium ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/fixed_partial_uniform.rs (target/debug/build/ricemath-beams/8363e386607c1edd/out/fixed_partial_uniform-8363e386607c1edd)
+
+running 1 test
+test oracle_and_properties_both_types ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-beams/46228ebd1b74f432/out/fixtures-46228ebd1b74f432)
+
+running 4 tests
+test a_position_scale_is_infinite_only_for_a_position ... ok
+test both_files_hold_the_functions_of_the_plan ... ok
+test the_row_helpers_read_the_engine_train_and_span_rows ... ok
+test fixture_beam_reports_cover_all_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/influence.rs (target/debug/build/ricemath-beams/b8e79c0a1916ca62/out/influence-b8e79c0a1916ca62)
+
+running 16 tests
+test fixture_loads_rejects_malformed_record ... ok
+test fixture_spans_rejects_malformed_record ... ok
+test fixture_train_rejects_malformed_record ... ok
+test fixture_supports_rejects_malformed_record ... ok
+test influence_reaction_b_f32 ... ok
+test influence_reaction_a_f64 ... ok
+test influence_moment_f32 ... ok
+test influence_shear_f32 ... ok
+test influence_moment_f64 ... ok
+test influence_reaction_b_f64 ... ok
+test influence_reaction_a_f32 ... ok
+test influence_shear_f64 ... ok
+test p_shear ... ok
+test p_moment ... ok
+test p_reactions ... ok
+test fixture_beam_reports_cover_all_rows ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/influence_deflection.rs (target/debug/build/ricemath-beams/c2ba1200e8b0146e/out/influence_deflection-c2ba1200e8b0146e)
+
+running 1 test
+test influence_deflection_both_types ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.44s
+
+     Running tests/moving.rs (target/debug/build/ricemath-beams/46dd9cb746bce63c/out/moving-46dd9cb746bce63c)
+
+running 12 tests
+test fixture_loads_rejects_malformed_record ... ok
+test fixture_spans_rejects_malformed_record ... ok
+test fixture_supports_rejects_malformed_record ... ok
+test p_single_axle ... ok
+test p_absolute_bounds_section_grid_and_is_attained ... ok
+test p_at_matches_influence_and_bounds_front_grid ... ok
+test p_zero_train ... ok
+test moving_at_f32 ... ok
+test moving_absolute_f32 ... ok
+test moving_at_f64 ... ok
+test moving_absolute_f64 ... ok
+test fixture_beam_reports_cover_all_rows ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/mutants_1_moving_continuous.rs (target/debug/build/ricemath-beams/0699f478f574a1d3/out/mutants_1_moving_continuous-0699f478f574a1d3)
+
+running 7 tests
+test finite_single_force_peaks_remain_successful_at_large_offsets ... ok
+test equal_separated_peaks_keep_the_first_front_in_both_precisions ... ok
+test overflowing_axle_positions_report_no_value ... ok
+test separated_axles_choose_the_earliest_single_axle_peak ... ok
+test two_loaded_axles_choose_the_earlier_interior_peak ... ok
+test unloaded_axles_do_not_change_a_single_force_peak ... ok
+test reported_peak_is_attained_by_the_whole_train ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_search_superposition.rs (target/debug/build/ricemath-beams/91e88e3bbb66a104/out/mutants_2_search_superposition-91e88e3bbb66a104)
+
+running 4 tests
+test partial_load_start_preserves_exact_cantilever_slope ... ok
+test partial_load_start_preserves_exact_simple_deflection ... ok
+test zero_couple_has_only_one_side_evaluation ... ok
+test underflowed_overhang_tie_chooses_smaller_position ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_moving_overhang.rs (target/debug/build/ricemath-beams/a7e49da19d4f1334/out/mutants_3_moving_overhang-a7e49da19d4f1334)
+
+running 4 tests
+test fixed_partial_uniform_matches_superposition_at_the_load_ends ... ok
+test overhang_both_point_load_at_every_support_and_end ... ok
+test propped_partial_uniform_is_continuous_across_the_load_ends ... ok
+test moving_peak_matches_a_grid_search_for_many_trains ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+
+     Running tests/mutants_4_superposition_search.rs (target/debug/build/ricemath-beams/ba583afbf4524376/out/mutants_4_superposition_search-ba583afbf4524376)
+
+running 2 tests
+test couple_deflection_beyond_the_couple ... ok
+test point_load_deflection_beyond_the_load ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_moving_overhang.rs (target/debug/build/ricemath-beams/da5e4bad19dfd70a/out/mutants_5_moving_overhang-da5e4bad19dfd70a)
+
+running 8 tests
+test fixed_partial_uniform_end_shear_equals_the_reaction_outside_the_load ... ok
+test fixed_partial_uniform_full_load_keeps_the_signed_zero_at_each_clamped_end ... ok
+test overhang_both_point_free_overhang_beyond_the_load_has_exactly_zero_moment ... ok
+test overhang_both_point_interior_reactions_are_exact_for_dyadic_ratios ... ok
+test overhang_both_point_interior_reactions_sum_to_the_load_for_thirds ... ok
+test overhang_both_point_load_on_a_support_gives_no_reaction_at_the_other_support ... ok
+test overhang_both_point_load_on_a_support_keeps_the_signed_zero_states ... ok
+test overhang_both_point_support_deflection_is_exactly_zero_when_end_minus_left_rounds ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/oracle_density.rs (target/debug/build/ricemath-beams/1f72df9bcb24f170/out/oracle_density-1f72df9bcb24f170)
+
+running 1 test
+test density_grids_preserve_points_and_add_interior_samples ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+
+     Running tests/overhang.rs (target/debug/build/ricemath-beams/0655618ba4130757/out/overhang-0655618ba4130757)
+
+running 11 tests
+test fixture_loads_rejects_malformed_input ... ok
+test fixture_spans_rejects_malformed_input ... ok
+test moment_derivative ... ok
+test fixture_train_rejects_malformed_input ... ok
+test fixture_supports_rejects_malformed_input ... ok
+test properties_f32 ... ok
+test properties_f64 ... ok
+test overhang_uniform_f32 ... ok
+test overhang_point_f64 ... ok
+test overhang_uniform_f64 ... ok
+test overhang_point_f32 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/overhang_both.rs (target/debug/build/ricemath-beams/0ffb8534ef21cfdc/out/overhang_both-0ffb8534ef21cfdc)
+
+running 1 test
+test oracle_both_types ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+
+     Running tests/overhang_both_point.rs (target/debug/build/ricemath-beams/04964cad425f8d00/out/overhang_both_point-04964cad425f8d00)
+
+running 1 test
+test oracle_both_types ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+     Running tests/propped.rs (target/debug/build/ricemath-beams/96d9a3eb53d7a14a/out/propped-96d9a3eb53d7a14a)
+
+running 12 tests
+test fixture_loads_rejects_malformed_input ... ok
+test fixture_spans_rejects_malformed_input ... ok
+test fixture_supports_rejects_malformed_input ... ok
+test fixture_train_rejects_malformed_input ... ok
+test p_double_load ... ok
+test p_moment_slope_matches_shear ... ok
+test p_support_values ... ok
+test propped_point_f32 ... ok
+test propped_point_f64 ... ok
+test propped_uniform_f32 ... ok
+test propped_uniform_f64 ... ok
+test p_equilibrium ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/propped_partial_uniform.rs (target/debug/build/ricemath-beams/e980ee540ee830cc/out/propped_partial_uniform-e980ee540ee830cc)
+
+running 1 test
+test oracle_both_types ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-beams/136704af1cc9f2b7/out/replay_guard-136704af1cc9f2b7)
+
+running 13 tests
+test fixture_loads_rejects_malformed_input ... ok
+test fixture_spans_rejects_malformed_input ... ok
+test fixture_supports_rejects_malformed_input ... ok
+test fixture_train_rejects_malformed_input ... ok
+test a_function_without_rows_fails - should panic ... ok
+test a_missing_input_check_fails - should panic ... ok
+test the_naive_form_fails - should panic ... ok
+test a_wrong_error_kind_fails - should panic ... ok
+test a_value_off_in_f32_fails - should panic ... ok
+test an_extreme_position_off_fails - should panic ... ok
+test a_value_off_by_a_small_factor_fails - should panic ... ok
+test the_shear_of_the_left_side_at_the_force_fails - should panic ... ok
+test fixture_beam_report_accepts_valid_point_rows ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/search.rs (target/debug/build/ricemath-beams/334a6747ee7acb30/out/search-334a6747ee7acb30)
+
+running 13 tests
+test couples_reach_the_left_of_the_jump ... ok
+test fixture_spans_rejects_malformed_input ... ok
+test fixture_loads_rejects_malformed_input ... ok
+test fixture_supports_rejects_malformed_input ... ok
+test fixture_train_rejects_malformed_input ... ok
+test returns_the_error_of_at ... ok
+test rejects_bad_inputs ... ok
+test mirror_deflection ... ok
+test simple_uniform_f32 ... ok
+test simple_uniform_f64 ... ok
+test simple_point_f64 ... ok
+test simple_point_f32 ... ok
+test fixture_beam_report_accepts_valid_point_rows ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/simple.rs (target/debug/build/ricemath-beams/0e0ccb69ac2ef3cf/out/simple-0e0ccb69ac2ef3cf)
+
+running 14 tests
+test fixture_spans_rejects_malformed_input ... ok
+test fixture_supports_rejects_malformed_input ... ok
+test fixture_loads_rejects_malformed_input ... ok
+test p_derivatives ... ok
+test fixture_train_rejects_malformed_input ... ok
+test p_linear_superposition ... ok
+test p_maxwell_betti ... ok
+test p_symmetry ... ok
+test p_extremes_are_the_largest_values ... ok
+test p_equilibrium ... ok
+test simple_uniform_f32 ... ok
+test simple_point_f32 ... ok
+test simple_point_f64 ... ok
+test simple_uniform_f64 ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/simple_distributed.rs (target/debug/build/ricemath-beams/b7c5b4a6cac39210/out/simple_distributed-b7c5b4a6cac39210)
+
+running 11 tests
+test fixture_loads_rejects_malformed_input ... ok
+test fixture_train_rejects_malformed_input ... ok
+test p_derivatives ... ok
+test p_linearity ... ok
+test fixture_spans_rejects_malformed_input ... ok
+test p_uniform_limits ... ok
+test fixture_supports_rejects_malformed_input ... ok
+test simple_partial_uniform_f64 ... ok
+test simple_partial_uniform_f32 ... ok
+test simple_triangular_f32 ... ok
+test simple_triangular_f64 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+
+     Running tests/simple_moments.rs (target/debug/build/ricemath-beams/886c9b124893c94f/out/simple_moments-886c9b124893c94f)
+
+running 12 tests
+test fixture_loads_rejects_malformed_input ... ok
+test fixture_spans_rejects_malformed_input ... ok
+test fixture_supports_rejects_malformed_input ... ok
+test p_derivatives ... ok
+test fixture_train_rejects_malformed_input ... ok
+test p_scaling ... ok
+test p_supports_and_moments ... ok
+test fixture_extremes_accepts_valid_point_rows ... ok
+test simple_end_moments_f32 ... ok
+test simple_couple_f64 ... ok
+test simple_couple_f32 ... ok
+test simple_end_moments_f64 ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/superposition.rs (target/debug/build/ricemath-beams/21dce6a67d26ed09/out/superposition-21dce6a67d26ed09)
+
+running 13 tests
+test fixture_spans_rejects_malformed_input ... ok
+test fixture_supports_rejects_malformed_input ... ok
+test fixture_train_rejects_malformed_input ... ok
+test p_closed_form_partners ... ok
+test p_empty ... ok
+test p_couple_sign_and_jump ... ok
+test p_exact_load_scaling ... ok
+test p_superposition ... ok
+test input_check_order ... ok
+test fixture_extremes_accepts_valid_point_rows ... ok
+test loaded_beam_f32 ... ok
+test loaded_beam_f64 ... ok
+test fixture_beam_report_accepts_valid_point_rows ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/superposition_supports.rs (target/debug/build/ricemath-beams/955edd479dd38a5c/out/superposition_supports-955edd479dd38a5c)
+
+running 10 tests
+test fixture_spans_rejects_malformed_input ... ok
+test fixture_train_rejects_malformed_input ... ok
+test new_check_order ... ok
+test p_simple_constructor_equivalence ... ok
+test p_fixed_fixed_symmetry ... ok
+test p_support_constraints ... ok
+test fixture_extremes_accepts_valid_point_rows ... ok
+test supports_f32 ... ok
+test fixture_beam_report_accepts_valid_point_rows ... ok
+test supports_f64 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/sverif.rs (target/debug/build/ricemath-beams/0cd2e0bb104387cc/out/sverif-0cd2e0bb104387cc)
+
+running 26 tests
+test d1_result_fields_are_exact ... ok
+test d1_error_variants_and_display ... ok
+test d3_axle_outside_span ... ok
+test d3_input_checks ... ok
+test d3_position_checks ... ok
+test d3_stiffness_checks ... ok
+test d3_finite_results ... ok
+test d3_train_rules ... ok
+test d3_side_values_and_signs ... ok
+test d4_continuous ... ok
+test d3_slice_names ... ok
+test d4_f32_agrees_with_f64 ... ok
+test d4_differential_and_boundary ... ok
+test d4_textbook_values ... ok
+test d4_equilibrium ... ok
+test d1_types_construct_in_both_floats ... ok
+test d4_influence_and_moving ... ok
+test d4_superposition_and_limits ... ok
+test invalid_span_is_an_error ... ok
+test d6_no_machine_paths ... ok
+test fresh_points_cover_extremes_and_short_partial ... ok
+test d1_d7_text_scans ... ok
+test fresh_points_cover_requested_functions ... ok
+test d1_d7_text_scans_specs ... ok
+test fresh_points_f64 ... ok
+test fresh_points_f32 ... ok
+
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-beams-capi/2f78cb6534a6b116/out/ricemath_beams_capi-2f78cb6534a6b116)
+
+running 23 tests
+test tests::core_fault_details ... ok
+test tests::detail_layout ... ok
+test tests::caller_owned_details ... ok
+test tests::detail_text_boundaries ... ok
+test tests::detail_utf8 ... ok
+test tests::engine_f32::influence_and_moving_bits ... ok
+test tests::engine_f32::errors ... ok
+test tests::engine_f32::continuous_bits ... ok
+test tests::engine_f32::pointer_rules ... ok
+test tests::engine_f64::errors ... ok
+test tests::engine_f64::continuous_bits ... ok
+test tests::engine_f64::influence_and_moving_bits ... ok
+test tests::engine_layout ... ok
+test tests::engine_f64::pointer_rules ... ok
+test tests::metadata_and_layout ... ok
+test tests::errors_and_search ... ok
+test tests::all_core_bits ... ok
+test tests::panic_detail ... ok
+test tests::panic_code ... ok
+test tests::stateless_codes ... ok
+test tests::four_thread_details ... ok
+test tests::engine_f32::loaded_bits ... ok
+test tests::engine_f64::loaded_bits ... ok
+
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+     Running tests/mutants_1_couple_positions.rs (target/debug/build/ricemath-beams-capi/8544e1fa645de701/out/mutants_1_couple_positions-8544e1fa645de701)
+
+running 4 tests
+test couple_positions_keeps_couples_in_load_order ... ok
+test span_ends_accepts_exactly_sixteen_spans ... ok
+test span_ends_limit_error_comes_before_length_check ... ok
+test continuous_extremes_export_matches_core ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/replay.rs (target/debug/build/ricemath-beams-capi/3949949bcb538d5e/out/replay-3949949bcb538d5e)
+
+running 4 tests
+test engine_single::every_engine_and_function_fixture_matches_core_bits_and_errors ... ok
+test single::every_beam_fixture_matches_core_bits_and_errors ... ok
+test engine_double::every_engine_and_function_fixture_matches_core_bits_and_errors ... ok
+test double::every_beam_fixture_matches_core_bits_and_errors ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/threads.rs (target/debug/build/ricemath-beams-capi/1310aab2bb0ab65f/out/threads-1310aab2bb0ab65f)
+
+running 2 tests
+test error_code_moves_between_threads ... ok
+test concurrent_fixture_calls_match_sequential_results ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+
+     Running unittests src/lib.rs (target/debug/build/ricemath-beams-wasm/13ce3ebc1d6d5b5e/out/ricemath_beams_wasm-13ce3ebc1d6d5b5e)
+
+running 13 tests
+test tests::continuous_bits_f64 ... ok
+test tests::continuous_bits_f32 ... ok
+test tests::error_record_layout_and_cuts ... ok
+test tests::engine_errors_f32 ... ok
+test tests::engine_errors_f64 ... ok
+test tests::errors_and_recovery ... ok
+test tests::line_bits_f32 ... ok
+test tests::metadata_and_buffers ... ok
+test tests::line_bits_f64 ... ok
+test tests::core_bits_f64 ... ok
+test tests::core_bits_f32 ... ok
+test tests::engine_bits_f32 ... ok
+test tests::engine_bits_f64 ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+
+   Doc-tests ricemath_beams
+
+running 55 tests
+test src/cantilever_couple.rs - cantilever_couple::CantileverEndCouple (line 14) ... ok
+test src/cantilever_couple.rs - cantilever_couple::CantileverEndCouple<T>::new (line 43) ... ok
+test src/cantilever.rs - cantilever::CantileverPoint<T>::new (line 38) ... ok
+test src/cantilever.rs - cantilever::CantileverUniform (line 121) ... ok
+test src/cantilever.rs - cantilever::CantileverPoint (line 12) ... ok
+test src/cantilever_distributed.rs - cantilever_distributed::CantileverPartialUniform<T>::new (line 38) ... ok
+test src/cantilever_distributed.rs - cantilever_distributed::CantileverPartialUniform (line 12) ... ok
+test src/cantilever.rs - cantilever::CantileverUniform<T>::new (line 146) ... ok
+test src/cantilever_distributed.rs - cantilever_distributed::CantileverTriangular<T>::new (line 167) ... ok
+test src/cantilever_distributed.rs - cantilever_distributed::CantileverTriangular (line 143) ... ok
+test src/fixed.rs - fixed::FixedPoint (line 11) ... ok
+test src/continuous.rs - continuous::continuous_span_ends (line 64) ... ok
+test src/continuous.rs - continuous::continuous_at (line 161) ... ok
+test src/fixed.rs - fixed::FixedPartialUniform<T>::new (line 245) ... ok
+test src/fixed.rs - fixed::FixedPoint<T>::new (line 38) ... ok
+test src/continuous.rs - continuous::continuous_extremes (line 260) ... ok
+test src/fixed.rs - fixed::FixedUniform (line 136) ... ok
+test src/fixed.rs - fixed::FixedUniform<T>::new (line 161) ... ok
+test src/influence.rs - influence::influence_deflection (line 161) ... ok
+test src/influence.rs - influence::influence_shear (line 90) ... ok
+test src/influence.rs - influence::influence_moment (line 129) ... ok
+test src/influence.rs - influence::influence_reaction_a (line 26) ... ok
+test src/influence.rs - influence::influence_slope (line 190) ... ok
+test src/lib.rs - (line 25) ... ok
+test src/influence.rs - influence::influence_reaction_b (line 57) ... ok
+test src/lib.rs - (line 36) ... ok
+test src/moving.rs - moving::moving_max_moment_at (line 78) ... ok
+test src/overhang.rs - overhang::OverhangBothPoint<T>::new (line 346) ... ok
+test src/overhang.rs - overhang::OverhangPoint (line 9) ... ok
+test src/moving.rs - moving::moving_max_moment (line 141) ... ok
+test src/overhang.rs - overhang::OverhangBothUniform<T>::new (line 248) ... ok
+test src/overhang.rs - overhang::OverhangPoint<T>::new (line 37) ... ok
+test src/overhang.rs - overhang::OverhangUniform (line 135) ... ok
+test src/overhang.rs - overhang::OverhangUniform<T>::new (line 163) ... ok
+test src/propped.rs - propped::ProppedPoint (line 14) ... ok
+test src/propped.rs - propped::ProppedPoint<T>::new (line 44) ... ok
+test src/propped.rs - propped::ProppedUniform<T>::new (line 156) ... ok
+test src/propped.rs - propped::ProppedPartialUniform<T>::new (line 251) ... ok
+test src/search.rs - search::search_extremes (line 78) ... ok
+test src/propped.rs - propped::ProppedUniform (line 128) ... ok
+test src/simple.rs - simple::SimplePoint (line 23) ... ok
+test src/simple.rs - simple::SimplePoint<T>::new (line 57) ... ok
+test src/simple_distributed.rs - simple_distributed::SimplePartialUniform (line 11) ... ok
+test src/simple.rs - simple::SimpleUniform<T>::new (line 201) ... ok
+test src/simple_distributed.rs - simple_distributed::SimplePartialUniform<T>::new (line 39) ... ok
+test src/simple_distributed.rs - simple_distributed::SimpleTriangular<T>::new (line 166) ... ok
+test src/simple.rs - simple::SimpleUniform (line 170) ... ok
+test src/simple_distributed.rs - simple_distributed::SimpleTriangular (line 141) ... ok
+test src/simple_moments.rs - simple_moments::SimpleCouple<T>::new (line 41) ... ok
+test src/simple_moments.rs - simple_moments::SimpleEndMoments (line 104) ... ok
+test src/superposition.rs - superposition::LoadedBeam (line 12) ... ok
+test src/simple_moments.rs - simple_moments::SimpleEndMoments<T>::new (line 132) ... ok
+test src/superposition.rs - superposition::LoadedBeam<'a,T>::new (line 75) ... ok
+test src/superposition.rs - superposition::LoadedBeam<'a,T>::simple (line 43) ... ok
+test src/simple_moments.rs - simple_moments::SimpleCouple (line 13) ... ok
+
+test result: ok. 55 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+
+all doctests ran in 0.79s; merged doctests compilation took 0.77s
+   Doc-tests ricemath_beams_capi
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests ricemath_beams_wasm
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+
+== validation report matches docs/validation-report.json
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.02s
+     Running `target/debug/examples/validation_report target/validation-report.json`
+
+== cargo test --no-default-features (no_std mode on the host)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (target/debug/build/ricemath-beams/ff61195ff2c2b5f5/out/ricemath_beams-ff61195ff2c2b5f5)
+
+running 20 tests
+test continuous::tests::span_reactions_add_all_three_load_parts ... ok
+test float::tests::conversions_and_flags ... ok
+test continuous::tests::support_moment_zero_bits_survive_a_negative_end_moment_gradient ... ok
+test input::tests::checks_at_len_value ... ok
+test float::tests::libm_functions_are_used ... ok
+test input::tests::checks_positions ... ok
+test input::tests::checks_scalars ... ok
+test moving::tests::ties_keep_the_earlier_front_and_identical_front_keeps_the_section ... ok
+test search::mutant_tests::adjacent_endpoints_need_no_bisection_evaluations ... ok
+test search::mutant_tests::equal_position_keeps_the_first_sign ... ok
+test search::mutant_tests::zero_is_never_a_strict_sign_match ... ok
+test search::mutant_tests::zero_reference_selects_the_negative_side ... ok
+test simple::tests::point_force_values_and_errors ... ok
+test simple::tests::uniform_load_values_and_errors ... ok
+test singularity::tests::values ... ok
+test superposition::mutant_tests::negative_distributed_terms_keep_their_zero_sign_at_start ... ok
+test tests::version_is_set ... ok
+test types::mutant_tests::checked_response_rejects_each_nonfinite_field ... ok
+test types::tests::factors_and_checks ... ok
+test types::tests::non_finite_results_are_no_value ... ok
+
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cantilever.rs (target/debug/build/ricemath-beams/f95e9086d9c46a6f/out/cantilever-f95e9086d9c46a6f)
+
+running 12 tests
+test fixture_loads_rejects_malformed_record ... ok
+test fixture_supports_rejects_malformed_record ... ok
+test fixture_spans_rejects_malformed_record ... ok
+test fixture_train_rejects_malformed_record ... ok
+test p_boundaries ... ok
+test p_load_doubling ... ok
+test p_derivatives ... ok
+test p_maxwell_betti ... ok
+test cantilever_uniform_f64 ... ok
+test cantilever_point_f64 ... ok
+test cantilever_uniform_f32 ... ok
+test cantilever_point_f32 ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/cantilever_couple.rs (target/debug/build/ricemath-beams/66d8c5000e079b9c/out/cantilever_couple-66d8c5000e079b9c)
+
+running 8 tests
+test fixture_loads_rejects_malformed_record ... ok
+test fixture_supports_rejects_malformed_record ... ok
+test fixture_spans_rejects_malformed_record ... ok
+test p_moment_derivative ... ok
+test p_scaling_and_boundary_conditions ... ok
+test fixture_train_rejects_malformed_record ... ok
+test cantilever_end_couple_f64 ... ok
+test cantilever_end_couple_f32 ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+
+     Running tests/cantilever_distributed.rs (target/debug/build/ricemath-beams/cb40aaf49c8455f3/out/cantilever_distributed-cb40aaf49c8455f3)
+
+running 10 tests
+test fixture_loads_rejects_malformed_record ... ok
+test fixture_spans_rejects_malformed_record ... ok
+test p_moment_derivative_is_shear ... ok
+test fixture_train_rejects_malformed_record ... ok
+test p_scaling_and_boundaries ... ok
+test fixture_supports_rejects_malformed_record ... ok
+test cantilever_partial_uniform_f64 ... ok
+test cantilever_partial_uniform_f32 ... ok
+test cantilever_triangular_f32 ... ok
+test cantilever_triangular_f64 ... ok
+
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/continuous.rs (target/debug/build/ricemath-beams/8142d9abc607a3b4/out/continuous-8142d9abc607a3b4)
+
+running 11 tests
+test fixture_loads_rejects_malformed_record ... ok
+test p_equilibrium ... ok
+test fixture_supports_rejects_malformed_record ... ok
+test fixture_train_rejects_malformed_record ... ok
+test p_known_spans ... ok
+test p_support_conditions ... ok
+test continuous_at_f64 ... ok
+test continuous_span_ends_f64 ... ok
+test continuous_at_f32 ... ok
+test continuous_span_ends_f32 ... ok
+test fixture_beam_reports_cover_all_rows ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+
+     Running tests/continuous_extremes.rs (target/debug/build/ricemath-beams/e308fb26996e057d/out/continuous_extremes-e308fb26996e057d)
+
+running 5 tests
+test one_span_equals_simple_search ... ok
+test replay_f32 ... ok
+test replay_f64 ... ok
+test properties_f32 ... ok
+test properties_f64 ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
+
+     Running tests/doc_examples.rs (target/debug/build/ricemath-beams/9c364d1f07a14706/out/doc_examples-9c364d1f07a14706)
+
+running 15 tests
+test beam_influence_lines_block_1 ... ok
+test beam_load_superposition_block_1 ... ok
+test continuous_beam_three_moment_equation_block_1 ... ok
+test fixed_and_propped_beam_deflection_block_1 ... ok
+test moving_load_maximum_bending_moment_block_1 ... ok
+test overhanging_beam_deflection_block_1 ... ok
+test first_four_guides_have_sections_and_replayed_blocks ... ok
+test package_and_repository_metadata_limits ... ok
+test readme_rust_blocks_are_replayed ... ok
+test cantilever_beam_deflection_block_1 ... ok
+test readme_sections_and_root_functions ... ok
+test simply_supported_beam_deflection_block_1 ... ok
+test readme_quick_start_block_1 ... ok
+test maximum_beam_moment_and_deflection_block_1 ... ok
+test all_guide_links_resolve_and_blocks_are_replayed ... ok
+
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/fixed.rs (target/debug/build/ricemath-beams/6b428e26e16c3c91/out/fixed-6b428e26e16c3c91)
+
+running 13 tests
+test fixture_loads_rejects_malformed_record ... ok
+test fixture_spans_rejects_malformed_record ... ok
+test fixture_train_rejects_malformed_record ... ok
+test fixture_supports_rejects_malformed_record ... ok
+test p_dm_dx_is_shear ... ok
+test p_load_times_two ... ok
+test p_uniform_ends_and_symmetry ... ok
+test p_point_ends_mirror_betti ... ok
+test fixed_point_f64 ... ok
+test fixed_uniform_f32 ... ok
+test fixed_point_f32 ... ok
+test fixed_uniform_f64 ... ok
+test p_equilibrium ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.25s
+
+     Running tests/fixed_partial_uniform.rs (target/debug/build/ricemath-beams/7f0b682fd53f0941/out/fixed_partial_uniform-7f0b682fd53f0941)
+
+running 1 test
+test oracle_and_properties_both_types ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+
+     Running tests/fixtures.rs (target/debug/build/ricemath-beams/cbe9164afd79156f/out/fixtures-cbe9164afd79156f)
+
+running 4 tests
+test a_position_scale_is_infinite_only_for_a_position ... ok
+test the_row_helpers_read_the_engine_train_and_span_rows ... ok
+test both_files_hold_the_functions_of_the_plan ... ok
+test fixture_beam_reports_cover_all_rows ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/influence.rs (target/debug/build/ricemath-beams/444833f3bab5e00f/out/influence-444833f3bab5e00f)
+
+running 16 tests
+test fixture_loads_rejects_malformed_record ... ok
+test fixture_spans_rejects_malformed_record ... ok
+test fixture_supports_rejects_malformed_record ... ok
+test fixture_train_rejects_malformed_record ... ok
+test influence_reaction_a_f32 ... ok
+test influence_moment_f64 ... ok
+test influence_reaction_b_f32 ... ok
+test influence_reaction_a_f64 ... ok
+test influence_moment_f32 ... ok
+test influence_shear_f32 ... ok
+test influence_reaction_b_f64 ... ok
+test p_moment ... ok
+test influence_shear_f64 ... ok
+test p_shear ... ok
+test p_reactions ... ok
+test fixture_beam_reports_cover_all_rows ... ok
+
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/influence_deflection.rs (target/debug/build/ricemath-beams/33a27b0b2befa335/out/influence_deflection-33a27b0b2befa335)
+
+running 1 test
+test influence_deflection_both_types ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+
+     Running tests/moving.rs (target/debug/build/ricemath-beams/d50a336743c5ecb1/out/moving-d50a336743c5ecb1)
+
+running 12 tests
+test fixture_loads_rejects_malformed_record ... ok
+test fixture_spans_rejects_malformed_record ... ok
+test fixture_supports_rejects_malformed_record ... ok
+test p_absolute_bounds_section_grid_and_is_attained ... ok
+test p_at_matches_influence_and_bounds_front_grid ... ok
+test p_single_axle ... ok
+test p_zero_train ... ok
+test moving_at_f64 ... ok
+test moving_absolute_f64 ... ok
+test moving_at_f32 ... ok
+test moving_absolute_f32 ... ok
+test fixture_beam_reports_cover_all_rows ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+
+     Running tests/mutants_1_moving_continuous.rs (target/debug/build/ricemath-beams/1060ed8a5365e5e9/out/mutants_1_moving_continuous-1060ed8a5365e5e9)
+
+running 7 tests
+test finite_single_force_peaks_remain_successful_at_large_offsets ... ok
+test overflowing_axle_positions_report_no_value ... ok
+test separated_axles_choose_the_earliest_single_axle_peak ... ok
+test equal_separated_peaks_keep_the_first_front_in_both_precisions ... ok
+test two_loaded_axles_choose_the_earlier_interior_peak ... ok
+test reported_peak_is_attained_by_the_whole_train ... ok
+test unloaded_axles_do_not_change_a_single_force_peak ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_2_search_superposition.rs (target/debug/build/ricemath-beams/f05e149b541d1789/out/mutants_2_search_superposition-f05e149b541d1789)
+
+running 4 tests
+test partial_load_start_preserves_exact_simple_deflection ... ok
+test partial_load_start_preserves_exact_cantilever_slope ... ok
+test underflowed_overhang_tie_chooses_smaller_position ... ok
+test zero_couple_has_only_one_side_evaluation ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_3_moving_overhang.rs (target/debug/build/ricemath-beams/ceeaf0a763b45ffb/out/mutants_3_moving_overhang-ceeaf0a763b45ffb)
+
+running 4 tests
+test fixed_partial_uniform_matches_superposition_at_the_load_ends ... ok
+test overhang_both_point_load_at_every_support_and_end ... ok
+test propped_partial_uniform_is_continuous_across_the_load_ends ... ok
+test moving_peak_matches_a_grid_search_for_many_trains ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+     Running tests/mutants_4_superposition_search.rs (target/debug/build/ricemath-beams/7b366f993101ca19/out/mutants_4_superposition_search-7b366f993101ca19)
+
+running 2 tests
+test couple_deflection_beyond_the_couple ... ok
+test point_load_deflection_beyond_the_load ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/mutants_5_moving_overhang.rs (target/debug/build/ricemath-beams/98fcfdb5c6ba91b1/out/mutants_5_moving_overhang-98fcfdb5c6ba91b1)
+
+running 8 tests
+test fixed_partial_uniform_end_shear_equals_the_reaction_outside_the_load ... ok
+test overhang_both_point_interior_reactions_are_exact_for_dyadic_ratios ... ok
+test fixed_partial_uniform_full_load_keeps_the_signed_zero_at_each_clamped_end ... ok
+test overhang_both_point_free_overhang_beyond_the_load_has_exactly_zero_moment ... ok
+test overhang_both_point_support_deflection_is_exactly_zero_when_end_minus_left_rounds ... ok
+test overhang_both_point_load_on_a_support_gives_no_reaction_at_the_other_support ... ok
+test overhang_both_point_interior_reactions_sum_to_the_load_for_thirds ... ok
+test overhang_both_point_load_on_a_support_keeps_the_signed_zero_states ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/oracle_density.rs (target/debug/build/ricemath-beams/89eec959d99b0948/out/oracle_density-89eec959d99b0948)
+
+running 1 test
+test density_grids_preserve_points_and_add_interior_samples ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+
+     Running tests/overhang.rs (target/debug/build/ricemath-beams/5b7597befe1abf1e/out/overhang-5b7597befe1abf1e)
+
+running 11 tests
+test fixture_loads_rejects_malformed_input ... ok
+test fixture_spans_rejects_malformed_input ... ok
+test fixture_train_rejects_malformed_input ... ok
+test fixture_supports_rejects_malformed_input ... ok
+test moment_derivative ... ok
+test properties_f32 ... ok
+test properties_f64 ... ok
+test overhang_uniform_f64 ... ok
+test overhang_uniform_f32 ... ok
+test overhang_point_f64 ... ok
+test overhang_point_f32 ... ok
+
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.30s
+
+     Running tests/overhang_both.rs (target/debug/build/ricemath-beams/b8b6c839a365b39e/out/overhang_both-b8b6c839a365b39e)
+
+running 1 test
+test oracle_both_types ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/overhang_both_point.rs (target/debug/build/ricemath-beams/1d564fba4b2f4a5b/out/overhang_both_point-1d564fba4b2f4a5b)
+
+running 1 test
+test oracle_both_types ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
+
+     Running tests/propped.rs (target/debug/build/ricemath-beams/63d94899386e0a23/out/propped-63d94899386e0a23)
+
+running 12 tests
+test fixture_spans_rejects_malformed_input ... ok
+test fixture_supports_rejects_malformed_input ... ok
+test fixture_loads_rejects_malformed_input ... ok
+test fixture_train_rejects_malformed_input ... ok
+test p_double_load ... ok
+test p_support_values ... ok
+test p_moment_slope_matches_shear ... ok
+test propped_point_f64 ... ok
+test propped_uniform_f64 ... ok
+test propped_uniform_f32 ... ok
+test propped_point_f32 ... ok
+test p_equilibrium ... ok
+
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.32s
+
+     Running tests/propped_partial_uniform.rs (target/debug/build/ricemath-beams/446b3f5ca569eaeb/out/propped_partial_uniform-446b3f5ca569eaeb)
+
+running 1 test
+test oracle_both_types ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+
+     Running tests/replay_guard.rs (target/debug/build/ricemath-beams/2cfc4c1f38950583/out/replay_guard-2cfc4c1f38950583)
+
+running 13 tests
+test fixture_loads_rejects_malformed_input ... ok
+test fixture_spans_rejects_malformed_input ... ok
+test fixture_supports_rejects_malformed_input ... ok
+test fixture_train_rejects_malformed_input ... ok
+test a_function_without_rows_fails - should panic ... ok
+test the_naive_form_fails - should panic ... ok
+test a_value_off_in_f32_fails - should panic ... ok
+test a_wrong_error_kind_fails - should panic ... ok
+test a_missing_input_check_fails - should panic ... ok
+test a_value_off_by_a_small_factor_fails - should panic ... ok
+test an_extreme_position_off_fails - should panic ... ok
+test the_shear_of_the_left_side_at_the_force_fails - should panic ... ok
+test fixture_beam_report_accepts_valid_point_rows ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/search.rs (target/debug/build/ricemath-beams/810b3015fe12a758/out/search-810b3015fe12a758)
+
+running 13 tests
+test couples_reach_the_left_of_the_jump ... ok
+test fixture_loads_rejects_malformed_input ... ok
+test fixture_spans_rejects_malformed_input ... ok
+test fixture_train_rejects_malformed_input ... ok
+test fixture_supports_rejects_malformed_input ... ok
+test rejects_bad_inputs ... ok
+test returns_the_error_of_at ... ok
+test mirror_deflection ... ok
+test simple_uniform_f64 ... ok
+test simple_point_f64 ... ok
+test simple_uniform_f32 ... ok
+test simple_point_f32 ... ok
+test fixture_beam_report_accepts_valid_point_rows ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
+
+     Running tests/simple.rs (target/debug/build/ricemath-beams/4510d78b59c5e08b/out/simple-4510d78b59c5e08b)
+
+running 14 tests
+test fixture_loads_rejects_malformed_input ... ok
+test fixture_supports_rejects_malformed_input ... ok
+test p_derivatives ... ok
+test fixture_spans_rejects_malformed_input ... ok
+test fixture_train_rejects_malformed_input ... ok
+test p_linear_superposition ... ok
+test p_maxwell_betti ... ok
+test p_symmetry ... ok
+test p_extremes_are_the_largest_values ... ok
+test p_equilibrium ... ok
+test simple_uniform_f64 ... ok
+test simple_uniform_f32 ... ok
+test simple_point_f32 ... ok
+test simple_point_f64 ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.22s
+
+     Running tests/simple_distributed.rs (target/debug/build/ricemath-beams/c19099ef174d9e98/out/simple_distributed-c19099ef174d9e98)
+
+running 11 tests
+test fixture_loads_rejects_malformed_input ... ok
+test fixture_spans_rejects_malformed_input ... ok
+test p_derivatives ... ok
+test fixture_train_rejects_malformed_input ... ok
+test fixture_supports_rejects_malformed_input ... ok
+test p_linearity ... ok
+test p_uniform_limits ... ok
