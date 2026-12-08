@@ -81,7 +81,7 @@ fn fixed_partial_uniform_end_shear_equals_the_reaction_outside_the_load() {
         let b = FixedPartialUniform::new(span, a1, a2, 3.0).unwrap();
         let r = b.reactions().unwrap();
         let left = b.at(a1 / 2.0, 2.0, 5.0).unwrap();
-        let right = b.at((a2 + span) / 2.0, 2.0, 5.0).unwrap();
+        let right = b.at(f64::midpoint(a2, span), 2.0, 5.0).unwrap();
         assert_eq!(left.shear, r.force_a, "span {span}");
         assert_eq!(right.shear, -r.force_b, "span {span}");
     }
