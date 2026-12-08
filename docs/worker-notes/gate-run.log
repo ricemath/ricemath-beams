@@ -2010,3 +2010,8 @@ ok 16 - fixture rows of the new functions agree within k eps scale
 
 == XLL: capi static library (windows-gnu)
    Compiling libm v0.2.16
+   Compiling ricemath-beams v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108546-cf9da9eb19724a17a3071d0aef0de83d/demand-dcd881a4f50f4ccfb9da88e0fc876ac7-20261208-075658/work)
+   Compiling ricemath-beams-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108546-cf9da9eb19724a17a3071d0aef0de83d/demand-dcd881a4f50f4ccfb9da88e0fc876ac7-20261208-075658/work/capi)
+    Finished `release` profile [optimized] target(s) in 30.59s
+
+== XLL: cross build with -Werror
