@@ -1,0 +1,73 @@
+# Platform wheels of the Python package pyrmbeams, built with maturin: the pyo3 module
+# pyrmbeams._native_pyo3 (abi3, CPython 3.11+) and the ctypes layer with the C library of capi/.
+# Builds and tests only: the wheels are kept as workflow artifacts. No publish step, no secret.
+name: wheels
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  wheels:
+    name: wheels ${{ matrix.os }} ${{ matrix.target }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            target: x86_64
+            library: libricemath_beams_capi.so
+          - os: ubuntu-24.04-arm
+            target: aarch64
+            library: libricemath_beams_capi.so
+          - os: macos-13
+            target: x86_64
+            library: libricemath_beams_capi.dylib
+          - os: macos-14
+            target: arm64
+            library: libricemath_beams_capi.dylib
+          - os: windows-2022
+            target: AMD64
+            library: ricemath_beams_capi.dll
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: C library and licence files for the wheel
+        shell: bash
+        run: |
+          cargo build --release --locked -p ricemath-beams-capi
+          mkdir -p python/pyrmbeams/_lib
+          cp "target/release/${{ matrix.library }}" python/pyrmbeams/_lib/
+          cp LICENSE-MIT LICENSE-APACHE python/
+          cargo run --release --locked -p ricemath-beams-wasm --example fixture_results > fixture_results.tsv
+      - name: Build the wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          command: build
+          args: --release --locked --out ../wheelhouse
+          manylinux: "off"
+      - name: Install the wheel and run the replay
+        shell: bash
+        env:
+          RICEMATH_BEAMS_RESULTS: ${{ github.workspace }}/fixture_results.tsv
+        run: |
+          python -m venv wheel-venv
+          if [ -x wheel-venv/Scripts/python.exe ]; then PY=wheel-venv/Scripts/python.exe; else PY=wheel-venv/bin/python; fi
+          "$PY" -m pip install pytest
+          "$PY" -m pip install --no-deps --no-index wheelhouse/*.whl
+          mkdir -p wheel-run
+          cd wheel-run
+          "../$PY" -c "import pyrmbeams; assert pyrmbeams._BACKEND == 'pyo3'"
+          "../$PY" -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.target }}
+          path: wheelhouse/*.whl

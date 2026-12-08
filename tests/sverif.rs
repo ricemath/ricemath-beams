@@ -523,6 +523,7 @@ fn d1_d7_text_scans() {
         }
     }
     let cargo = std::fs::read_to_string(root.join("Cargo.toml")).unwrap();
+    assert!(cargo.contains("publish = false"));
 }
 
 #[test]

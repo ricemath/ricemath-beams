@@ -1,11 +1,18 @@
 {
   "name": "@ricemath/beams",
   "version": "0.1.0",
-  "private": true,
-  "description": "JavaScript wrapper of the ricemath-beams WebAssembly module. Not published.",
+  "description": "JavaScript wrapper of the ricemath-beams WebAssembly module: beam reactions, shear, moment, slope and deflection.",
   "license": "MIT OR Apache-2.0",
   "type": "module",
   "main": "./beams.js",
   "types": "./beams.d.ts",
-  "exports": { ".": { "types": "./beams.d.ts", "default": "./beams.js" } }
+  "exports": { ".": { "types": "./beams.d.ts", "default": "./beams.js" } },
+  "files": ["beams.js", "beams.d.ts", "beams.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "publishConfig": { "access": "public" },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ricemath/ricemath-beams-rust.git",
+    "directory": "wasm/js"
+  },
+  "engines": { "node": ">=22" }
 }

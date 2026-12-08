@@ -64,7 +64,9 @@ if (!same(beams, Object.keys(m))) fail(`Beams ${beams} differ from the module me
 
 // (d) package.json
 const pkg = JSON.parse(readFileSync(new URL("package.json", jsDir), "utf8"));
-if (pkg.private !== true) fail("package.json: private is not true");
+// The package is published to npm by .github/workflows/npm.yml, so it is not private.
+if ("private" in pkg) fail("package.json: has private");
+if (!Array.isArray(pkg.files) || !pkg.files.includes("beams.wasm")) fail("package.json: files does not list beams.wasm");
 if (pkg.name !== "@ricemath/beams") fail(`package.json: name is ${pkg.name}`);
 if (pkg.type !== "module") fail(`package.json: type is ${pkg.type}`);
 if ("dependencies" in pkg) fail("package.json: has dependencies");

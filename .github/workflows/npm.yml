@@ -1,0 +1,28 @@
+name: npm
+# Publishes @ricemath/beams to npm with trusted publishing (OIDC). No token secret.
+on:
+  push:
+    tags: ['npm-v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+      - run: rustup default 1.100.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      # npm trusted publishing needs npm 11.5.1 or later.
+      - run: npm install -g npm@11
+      - run: bash wasm/build-npm.sh
+      - run: cargo run --locked --release --quiet -p ricemath-beams-wasm --example fixture_results > target/fixture_results.tsv
+      - run: node wasm/tests/replay.mjs wasm/js/beams.wasm < target/fixture_results.tsv
+      - run: RICEMATH_BEAMS_RESULTS="$PWD/target/fixture_results.tsv" node --test wasm/tests/package.mjs
+      - run: npm publish --access public
+        working-directory: wasm/js

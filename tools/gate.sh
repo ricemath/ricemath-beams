@@ -93,6 +93,65 @@ for creator in creators:
     require(isinstance(creator, dict) and creator.get("orcid") == "", ".zenodo.json creator orcid must be empty")
 PY_RELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PY_PACKAGE'
+import os
+import subprocess
+import tarfile
+import tempfile
+from pathlib import Path
+
+# Extra paths of the Cargo.toml include list that tests read; a name ending in "/" is a folder.
+# Empty: the tests of the crate's functions read only files under src/ and tests/.
+EXTRA = ()
+ROOT_FILES = {
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md", "LICENSE-MIT",
+    "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+}
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5000000
+
+
+def fail(message):
+    raise SystemExit("gate: ERROR: crates.io package: " + message)
+
+
+def allowed(path):
+    if path in ROOT_FILES or path.startswith(("src/", "tests/", "examples/")):
+        return True
+    return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
+
+
+try:
+    result = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
+                            capture_output=True, text=True, check=False)
+except OSError as error:
+    fail("cannot run cargo package --list: " + str(error))
+if result.returncode != 0:
+    fail("cargo package --list failed with exit status " + str(result.returncode) + ": "
+         + result.stderr.strip())
+paths = [line.strip() for line in result.stdout.splitlines() if line.strip()]
+for path in paths:
+    if not allowed(path):
+        fail("path not allowed in the package: " + path + " (Cargo.toml include list)")
+for path in REQUIRED:
+    if path not in paths:
+        fail("required path missing from the package: " + path)
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in paths:
+            if Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail("archive is " + str(size) + " bytes, more than " + str(LIMIT))
+print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) + " bytes")
+PY_PACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -239,6 +298,58 @@ step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" RICEMATH_BEAMS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+
+step "Python: pyo3 package build, clippy and tests (python/pyo3)"
+PYO3_ARGS=(--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-build)
+cargo fmt --manifest-path python/pyo3/Cargo.toml --check
+cargo build "${PYO3_ARGS[@]}"
+cargo clippy "${PYO3_ARGS[@]}" --all-targets -- -D warnings
+mkdir -p target/pyo3
+cargo metadata --offline --locked --no-deps --format-version 1 > target/pyo3/metadata.json
+cp target/pyo3-build/debug/lib_native_pyo3.so target/pyo3/_native_pyo3.abi3.so
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" RICEMATH_BEAMS_PYO3="$PWD/target/pyo3" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
+
+step "Python: wheel build with maturin (pyo3 module and ctypes layer), install and replay"
+# Only repository-file guards may skip a gate step, so maturin is required here.
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+mkdir -p target/wheels python/pyrmbeams/_lib
+find target/wheels -maxdepth 1 -name 'pyrmbeams-*.whl' -delete
+find python/pyrmbeams/_lib -mindepth 1 -delete
+# The wheel holds the C library of capi/ for the ctypes layer, and the root licence files
+# (both as gitignored copies in python/).
+cp target/release/libricemath_beams_capi.so python/pyrmbeams/_lib/
+cp LICENSE-MIT LICENSE-APACHE python/
+(cd python && maturin build --offline --locked --release --interpreter python3 --auditwheel skip \
+  --target-dir ../target/pyo3-wheel --out ../target/wheels)
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmbeams-0.1.0-cp311-abi3-*.whl')
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmbeams-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+WHEEL="${WHEELS[0]}"
+# Check the licence files inside the wheel, not the working copies, which can be stale.
+for f in LICENSE-MIT LICENSE-APACHE; do
+  python3 - "$WHEEL" "$f" <<'PY' || fail "the wheel $WHEEL has no $f equal to the root $f"
+import sys
+import zipfile
+from pathlib import Path
+
+wheel, name = sys.argv[1], sys.argv[2]
+want = Path(name).read_bytes()
+with zipfile.ZipFile(wheel) as archive:
+    found = [n for n in archive.namelist() if n.endswith(".dist-info/licenses/" + name)]
+    sys.exit(0 if len(found) == 1 and archive.read(found[0]) == want else 1)
+PY
+done
+case "$WHEEL" in *-any.whl) fail "the wheel $WHEEL is pure (-any): it must carry a platform tag" ;; esac
+python3 -m venv --clear --system-site-packages target/wheel-venv
+target/wheel-venv/bin/python -m pip install --no-deps --no-index --quiet "$WHEEL"
+mkdir -p target/wheel-run
+WHEEL_ROOT=$PWD
+# The wheel tests check the file list, the module in use, the ctypes fallback, the workflow and
+# the docs; then the replay runs through the installed wheel, so through pyrmbeams._native_pyo3.
+(cd target/wheel-run && env -u RICEMATH_BEAMS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+  RICEMATH_BEAMS_RESULTS="$WHEEL_ROOT/target/python/fixture_results.tsv" \
+  RICEMATH_BEAMS_WHEEL="$WHEEL_ROOT/$WHEEL" RICEMATH_BEAMS_ROOT="$WHEEL_ROOT" \
+  "$WHEEL_ROOT/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . \
+  "$WHEEL_ROOT/python/wheel_tests/test_pyo3_wheel.py" "$WHEEL_ROOT/python/tests/test_replay.py")
 
 
 step "Perl: perl -c and podchecker (perl/)"

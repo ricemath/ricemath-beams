@@ -1,0 +1,5 @@
+LICENSE-MIT
+LICENSE-APACHE
+pyrmbeams/_lib/
+pyrmbeams/*.so
+pyrmbeams/*.pyd

@@ -8,8 +8,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+import pyrmbeams as beams
 import pytest
-import ricemath_beams as beams
 
 ROOT = Path(__file__).resolve().parents[2]
 

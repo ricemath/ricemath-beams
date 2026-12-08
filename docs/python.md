@@ -2,21 +2,53 @@
 
 ## Status
 
-The package `python/ricemath_beams/` is not published: there is no wheel, no upload to PyPI and no
-release. Use it from this repository. It needs Python 3.10 or later and the standard library only.
+The package `python/pyrmbeams/` goes to PyPI as `pyrmbeams`, an abi3 platform wheel built with
+maturin. The wheel uses the compiled module `pyrmbeams._native_pyo3` (pyo3, `python/pyo3/`), and it
+also holds the ctypes layer with the C library inside (`pyrmbeams/_lib/`). It needs CPython 3.11 or
+later and has no runtime dependency. The owner does the first upload; `.github/workflows/wheels.yml`
+builds and tests the wheels with maturin-action, but it does not publish them.
 
-## Why ctypes
+## Install
 
-The package calls the C library of `capi/` (see [c-api.md](c-api.md)) through `ctypes`. It has no
-compiled part of its own and no dependency, and the numbers are the numbers of the Rust core.
+```sh
+pip install pyrmbeams
+```
 
-## Setup
+```python
+import pyrmbeams
+```
+
+To build the wheel from this repository (cargo and maturin are required), first copy the C library
+into `python/pyrmbeams/_lib/` and the root licence files into `python/`, then run
+`maturin build --release --out ../target/wheels` in `python/`. The wheel step of `tools/gate.sh` does
+all three, installs the wheel in a fresh virtual environment, checks that `pyrmbeams._native_pyo3` is
+the module in use, and runs the replay.
+
+## Compiled module and ctypes layer
+
+`import pyrmbeams` imports the compiled module `pyrmbeams._native_pyo3` when it is present, and uses
+its functions for every name that it has. When it cannot be imported (for example a source checkout
+with `PYTHONPATH=python`), the package uses the ctypes layer over the C library of `capi/` (see
+[c-api.md](c-api.md)). The public names, the error classes, the fields and the messages are the same in
+both cases: an error of the compiled module is raised as the class of the ctypes layer, with the same
+fields. The numbers are the numbers of the Rust core in both cases.
+
+Call overhead, ctypes vs pyo3: a ctypes call converts each argument and builds the result and detail
+records in Python; the pyo3 module converts the arguments in compiled code. For a small function such
+as `influence_moment`, the call through the compiled module takes less time than the call through
+ctypes; the work of the Rust core is the same. The numbers measured on one machine are in the commit
+message of the change that made the switch.
+
+## Setup from the repository
+
+The loader tries, in this order: `RICEMATH_BEAMS_LIB`, the library in `_lib/` next to `_native.py`
+(an installed wheel), then `target/release/` of the repository.
 
 1. Build the C library: `cargo build --release -p ricemath-beams-capi`. This makes
    `target/release/libricemath_beams_capi.so` (`.dylib` on macOS, `ricemath_beams_capi.dll` on Windows).
 2. Make the package visible: `PYTHONPATH=python`.
 3. To use another copy of the library, set `RICEMATH_BEAMS_LIB` to its path. When the library
-   cannot be loaded, the import raises `LibraryNotFoundError` and names both locations.
+   cannot be loaded, the import raises `LibraryNotFoundError` and names all three locations.
 
 ## API
 
@@ -71,7 +103,7 @@ the class, the status and the detail of the C library.
 The program is `python/examples/example.py`. It prints the lines of the C example. The pytest step of
 the gate runs it and compares its output with the block below, and that block with the C example block
 of [c-api.md](c-api.md). The package has no public name for the beam types and the loaded beam, so the
-example calls those C exports through `ricemath_beams._native`.
+example calls those C exports through `pyrmbeams._native`.
 
 <!-- expected output of python/examples/example.py -->
 ```text
