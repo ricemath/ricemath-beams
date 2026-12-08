@@ -33,13 +33,14 @@ fn readme_sections_and_root_functions() -> Result<(), &'static str> {
     let mut rest = readme;
     for heading in [
         "# ricemath-beams",
-        "## What you can compute",
         "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Function index",
         "## Errors and input rules",
         "## Accuracy and validation",
         "## Other languages",
-        "## Citations",
+        "## Citations and licence",
     ] {
         let (_, after) = rest
             .split_once(heading)
