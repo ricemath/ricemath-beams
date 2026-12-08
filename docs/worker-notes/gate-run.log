@@ -1843,3 +1843,28 @@ perl/t/21-dist.t source OK
 perl/t/lib/Replay.pm source OK
 
 == Perl: perltidy -st shows no change
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.06s
+perl/t/00-dist.t .... ok
+perl/t/02-part2.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+All tests successful.
+Files=5, Tests=162,  3 wallclock secs ( 0.06 usr  0.01 sys +  2.12 cusr  0.31 csys =  2.50 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 9 file(s) analysed, everything seems fine; 20 file(s) excluded from analysis
+MISS_HIT Lint Summary: 9 file(s) analysed, everything seems fine; 20 file(s) excluded from analysis
+MISS_HIT Metric Summary: 9 file(s) analysed, everything seems fine; 20 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4474 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.18s
