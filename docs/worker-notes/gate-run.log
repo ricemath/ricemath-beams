@@ -490,3 +490,25 @@ check_lints: self-test: ok (clean copy and 12 rejected mutations)
    Compiling libm v0.2.16
    Compiling ricemath-beams v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108546-cf9da9eb19724a17a3071d0aef0de83d/demand-dcd881a4f50f4ccfb9da88e0fc876ac7-20261208-075658/work)
    Compiling ricemath-beams-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108546-cf9da9eb19724a17a3071d0aef0de83d/demand-dcd881a4f50f4ccfb9da88e0fc876ac7-20261208-075658/work/capi)
+    Finished `release` profile [optimized] target(s) in 22.83s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-108546-cf9da9eb19724a17a3071d0aef0de83d/demand-dcd881a4f50f4ccfb9da88e0fc876ac7-20261208-075658/work/capi/examples/example.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-108546-cf9da9eb19724a17a3071d0aef0de83d/demand-dcd881a4f50f4ccfb9da88e0fc876ac7-20261208-075658/work/capi/tests/smoke.c.
+5573 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== every public function has Usage, Examples, See also (and Errors) rustdoc sections
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-beams v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108546-cf9da9eb19724a17a3071d0aef0de83d/demand-dcd881a4f50f4ccfb9da88e0fc876ac7-20261208-075658/work)
+   Compiling ricemath-beams-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108546-cf9da9eb19724a17a3071d0aef0de83d/demand-dcd881a4f50f4ccfb9da88e0fc876ac7-20261208-075658/work/capi)
+   Compiling ricemath-beams-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-108546-cf9da9eb19724a17a3071d0aef0de83d/demand-dcd881a4f50f4ccfb9da88e0fc876ac7-20261208-075658/work/wasm)
