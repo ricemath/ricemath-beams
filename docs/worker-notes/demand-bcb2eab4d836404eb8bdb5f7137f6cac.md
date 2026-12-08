@@ -12,3 +12,4 @@
 - 2026-12-08T19:23:25Z launcher: no commit for 60 s; 543 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-bcb2eab4d836404eb8bdb5f7137f6cac.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py, python/wheel_tests/test_pyo3_wheel.py, tools/check_wheels_publish.py.
 - 2026-12-08T19:24:26Z launcher: no commit for 60 s; 603 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-bcb2eab4d836404eb8bdb5f7137f6cac.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py, python/wheel_tests/test_pyo3_wheel.py, tools/check_wheels_publish.py.
 - 2026-12-08T19:25:27Z launcher: no commit for 61 s; 664 s elapsed. Files changed so far: docs/python.md, docs/worker-notes/demand-bcb2eab4d836404eb8bdb5f7137f6cac.md, python/README.md, python/pyproject.toml, python/tests/test_readme.py, python/wheel_tests/test_pyo3_wheel.py, tools/check_wheels_publish.py.
+- final: gate GREEN on dc003b54; done
