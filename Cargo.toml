@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-beams"
-version = "0.1.0"
+version = "0.1.1"
 edition = "2024"
 rust-version = "1.85"
 description = "Euler-Bernoulli beam analysis: shear force, bending moment, slope and deflection; superposition, influence lines, moving loads and continuous beams by the three-moment equation. Supports no_std."
@@ -16,9 +16,6 @@ include = [
     # Left out: tests that check the repository, not the crate (see docs/release-checklist-0.1.md).
     "!/tests/doc_examples.rs", "!/tests/oracle_density.rs", "!/tests/sverif.rs",
 ]
-# Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
-publish = false
-
 [features]
 default = ["std"]
 std = []
