@@ -22,6 +22,10 @@ The wheel build makes wheels for these platforms:
 For a build from source, see
 [the install instructions](https://github.com/ricemath/ricemath-beams/blob/main/docs/python.md#install).
 
+See also [Install](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-install.md),
+[Wheels](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-wheels.md) and
+[Python notes](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-notes.md).
+
 ## Example
 
 This example uses a 6 m simple span with a uniform load of 10 kN/m.
