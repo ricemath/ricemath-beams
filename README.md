@@ -165,7 +165,7 @@ No independent beam-package route is used.
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (`pyrmbeams`).
+The repository of this crate also contains a binding over the C library for Python (`pyrmathbeams`).
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
