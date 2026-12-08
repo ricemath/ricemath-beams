@@ -5,3 +5,4 @@ that kill the 39 listed mutants (boundary inputs, sign checks); list equivalent 
 docs/mutants/5-moving-overhang.md; run cargo mutants on the five files if installed; keep tools/gate.sh green.
 
 - start: reading sources.
+- 2026-12-08T04:51:00Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-be4a60fb54a7404f8d7c8111e29f6eda.md.
