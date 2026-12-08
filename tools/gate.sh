@@ -309,16 +309,21 @@ cargo metadata --offline --locked --no-deps --format-version 1 > target/pyo3/met
 cp target/pyo3-build/debug/lib_native_pyo3.so target/pyo3/_native_pyo3.abi3.so
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" RICEMATH_BEAMS_PYO3="$PWD/target/pyo3" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 
-step "Python: wheel build, install and replay"
-# Only repository-file guards may skip a gate step, so setuptools and wheel are required here.
-python3 -c 'import setuptools, wheel' 2>/dev/null || fail "required Python modules setuptools and wheel are missing"
-mkdir -p target/wheels
+step "Python: wheel build with maturin (pyo3 module and ctypes layer), install and replay"
+# Only repository-file guards may skip a gate step, so maturin is required here.
+command -v maturin >/dev/null 2>&1 || fail "required tool maturin is missing"
+mkdir -p target/wheels python/pyrmbeams/_lib
 find target/wheels -maxdepth 1 -name 'pyrmbeams-*.whl' -delete
-CARGO_NET_OFFLINE=true python3 -m pip wheel --no-deps --no-build-isolation --no-index -w target/wheels ./python
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmbeams-0.1.0-py3-none-*.whl')
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmbeams-0.1.0-py3-none-*.whl, found ${#WHEELS[@]}"
+find python/pyrmbeams/_lib -mindepth 1 -delete
+# The wheel holds the C library of capi/ for the ctypes layer, and the root licence files
+# (both as gitignored copies in python/).
+cp target/release/libricemath_beams_capi.so python/pyrmbeams/_lib/
+cp LICENSE-MIT LICENSE-APACHE python/
+(cd python && maturin build --offline --locked --release --interpreter python3 --auditwheel skip \
+  --target-dir ../target/pyo3-wheel --out ../target/wheels)
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmbeams-0.1.0-cp311-abi3-*.whl')
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmbeams-0.1.0-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 WHEEL="${WHEELS[0]}"
-# python/setup.py copies the root licence files into python/ (gitignored copies) for the wheel.
 # Check the licence files inside the wheel, not the working copies, which can be stale.
 for f in LICENSE-MIT LICENSE-APACHE; do
   python3 - "$WHEEL" "$f" <<'PY' || fail "the wheel $WHEEL has no $f equal to the root $f"
@@ -334,15 +339,17 @@ with zipfile.ZipFile(wheel) as archive:
 PY
 done
 case "$WHEEL" in *-any.whl) fail "the wheel $WHEEL is pure (-any): it must carry a platform tag" ;; esac
-python3 -m zipfile -l "$WHEEL" | grep -q 'pyrmbeams/_lib/' || fail "the wheel $WHEEL has no pyrmbeams/_lib/"
 python3 -m venv --clear --system-site-packages target/wheel-venv
 target/wheel-venv/bin/python -m pip install --no-deps --no-index --quiet "$WHEEL"
 mkdir -p target/wheel-run
 WHEEL_ROOT=$PWD
+# The wheel tests check the file list, the module in use, the ctypes fallback, the workflow and
+# the docs; then the replay runs through the installed wheel, so through pyrmbeams._native_pyo3.
 (cd target/wheel-run && env -u RICEMATH_BEAMS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
   RICEMATH_BEAMS_RESULTS="$WHEEL_ROOT/target/python/fixture_results.tsv" \
+  RICEMATH_BEAMS_WHEEL="$WHEEL_ROOT/$WHEEL" RICEMATH_BEAMS_ROOT="$WHEEL_ROOT" \
   "$WHEEL_ROOT/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . \
-  "$WHEEL_ROOT/python/tests/test_replay.py")
+  "$WHEEL_ROOT/python/wheel_tests/test_pyo3_wheel.py" "$WHEEL_ROOT/python/tests/test_replay.py")
 
 
 step "Perl: perl -c and podchecker (perl/)"
