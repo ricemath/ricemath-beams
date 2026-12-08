@@ -12,12 +12,11 @@ fn overhang_both_point_interior_reactions_are_the_correctly_rounded_lever_ratios
         let end = left + span;
         let mut a = left + 1.0;
         while a < end {
-            let r = OverhangBothPoint::new(left, span, 2.0, a, 1.0)
-                .unwrap()
-                .reactions()
-                .unwrap();
-            assert_eq!(r.force_a.to_bits(), ((end - a) / span).to_bits(), "span {span}, a {a}");
-            assert_eq!(r.force_b.to_bits(), ((a - left) / span).to_bits(), "span {span}, a {a}");
+            let b = OverhangBothPoint::new(left, span, 2.0, a, 1.0).unwrap();
+            let r = b.reactions().unwrap();
+            let (ra, rb) = ((end - a) / span, (a - left) / span);
+            assert_eq!(r.force_a.to_bits(), ra.to_bits(), "span {span}, a {a}");
+            assert_eq!(r.force_b.to_bits(), rb.to_bits(), "span {span}, a {a}");
             a += 1.0;
         }
     }
@@ -46,12 +45,19 @@ fn moving_max_moment_is_attained_and_not_beaten_by_any_section_on_a_grid() {
         let m = moving_max_moment(span, &axles, &spacings).unwrap();
         let at = moving_max_moment_at(span, m.section, &axles, &spacings).unwrap();
         let tol = 1e-9 * (1.0 + m.value.abs());
-        assert!((at.value - m.value).abs() <= tol, "{span} {axles:?}: {m:?} vs {at:?}");
+        let gap = (at.value - m.value).abs();
+        assert!(gap <= tol, "{span} {axles:?}: {m:?} vs {at:?}");
         let mut grid_max = 0.0_f64;
         for n in 0..=400 {
             let s = span * f64::from(n) / 400.0;
-            grid_max = grid_max.max(moving_max_moment_at(span, s, &axles, &spacings).unwrap().value);
+            let v = moving_max_moment_at(span, s, &axles, &spacings)
+                .unwrap()
+                .value;
+            grid_max = grid_max.max(v);
         }
-        assert!(m.value >= grid_max - tol, "{span} {axles:?}: {} < {grid_max}", m.value);
+        assert!(
+            m.value >= grid_max - tol,
+            "{span} {axles:?}: {m:?} < {grid_max}"
+        );
     }
 }
