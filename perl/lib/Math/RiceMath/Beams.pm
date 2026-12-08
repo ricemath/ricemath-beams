@@ -6,7 +6,7 @@ use Exporter              qw(import);
 use Carp                  qw(croak);
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Beams::FFI;
-our $VERSION = '0.1.0';
+our $VERSION = '0.1.1';
 our @EXPORT_OK;
 #<<< API rows: name, C symbol, argument names, result record.
 my @table = (

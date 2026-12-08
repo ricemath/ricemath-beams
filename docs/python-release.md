@@ -4,6 +4,10 @@ The workflow `.github/workflows/wheels.yml` builds the wheels and publishes them
 `py-v<version>` is pushed. It uses PyPI trusted publishing: no token and no secret is stored in the
 repository.
 
+The Python version follows the crate version: `version` in `python/pyproject.toml` is the same as
+`version` in the root `Cargo.toml`. The first PyPI release is 0.1.1, the same as the crate, and its
+tag is `py-v0.1.1`. The gate fails when the two versions differ (`tools/check_versions.py`).
+
 ## Release steps
 
 1. Bump `version` in `python/pyproject.toml` to the new version (for example `0.1.1`).

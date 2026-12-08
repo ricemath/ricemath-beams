@@ -30,7 +30,7 @@ pkg('load', 'ricemath-beams');
 r = ricemath.beams.influence_reaction_a(8, 2);
 ```
 
-`build_pkg(out_dir, mex_file)` returns `ricemath-beams-0.1.0.tar.gz` under an external `out_dir`.
+`build_pkg(out_dir, mex_file)` returns `ricemath-beams-0.1.1.tar.gz` under an external `out_dir`.
 It stages sources, generated namespace, MEX, DESCRIPTION, INDEX and both licences there, then cleans up.
 It rejects paths inside the checkout. Python 3 supplies the generator's `--list` at build time only;
 the installed functions use the statically linked C library. To remove the package:

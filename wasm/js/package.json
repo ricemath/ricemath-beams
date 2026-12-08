@@ -1,6 +1,6 @@
 {
   "name": "@ricemath/beams",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "JavaScript wrapper of the ricemath-beams WebAssembly module: beam reactions, shear, moment, slope and deflection.",
   "license": "MIT OR Apache-2.0",
   "type": "module",
