@@ -12,6 +12,10 @@ repository.
 4. The workflow builds the wheels on each platform, checks that the version of `python/pyproject.toml`
    equals the tag, and publishes the wheels to PyPI.
 
+The gate check `tools/check_wheels_publish.py` fails when a workflow file names either of the two
+macOS runner labels that GitHub retired (the labels of macOS 13 and macOS 14). The wheels use
+`macos-15-intel` and `macos-15`.
+
 The tag `v*` belongs to the Rust crates and does not start this workflow.
 
 ## Trusted publisher (set up once, before the first tag)

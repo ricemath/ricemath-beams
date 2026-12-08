@@ -11,8 +11,8 @@ The Python tag is `cp311` and the ABI tag is `abi3`.
 |---|---|---|---|
 | Linux | x86_64 | `ubuntu-24.04` | `linux_x86_64` |
 | Linux | aarch64 | `ubuntu-24.04-arm` | `linux_aarch64` |
-| macOS | x86_64 | `macos-13` | `macosx_*_x86_64` |
-| macOS | arm64 | `macos-14` | `macosx_*_arm64` |
+| macOS | x86_64 | `macos-15-intel` | `macosx_*_x86_64` |
+| macOS | arm64 | `macos-15` | `macosx_*_arm64` |
 | Windows | AMD64 | `windows-2022` | `win_amd64` |
 
 The workflow sets `manylinux: "off"`.

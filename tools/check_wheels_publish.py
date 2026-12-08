@@ -1,5 +1,7 @@
 """Gate check of .github/workflows/wheels.yml: the triggers, the publish job and the pins.
 
+No workflow file may name the retired runners macos-13 or macos-14.
+
 Standard library only. Usage:
     python3 -I tools/check_wheels_publish.py [path]        check a workflow (default: wheels.yml)
     python3 -I tools/check_wheels_publish.py --self-test   check that bad files fail the check
@@ -10,6 +12,10 @@ import sys
 from pathlib import Path
 
 WORKFLOW = Path(".github/workflows/wheels.yml")
+WORKFLOWS = Path(".github/workflows")
+# GitHub retired these runners: a job on macos-13 never gets a runner and a job on macos-14
+# stops with "configuration not supported". Use macos-15-intel (x86_64) and macos-15 (arm64).
+RETIRED_RUNNER = re.compile(r"\bmacos-1[34]\b")
 USES_PIN = re.compile(r"uses: [\w.-]+/[\w.-]+(?:/[\w./-]+)?@[0-9a-f]{40} # v\S+$")
 MULTI = re.MULTILINE
 
@@ -114,6 +120,15 @@ def check_pins(text: str) -> list[str]:
     ]
 
 
+def check_runners(name: str, text: str) -> list[str]:
+    """Return one error for each line of a workflow that names a retired macOS runner."""
+    return [
+        f"{name}: line {number}: retired macOS runner (use macos-15-intel or macos-15)"
+        for number, line in enumerate(text.splitlines(), 1)
+        if RETIRED_RUNNER.search(line)
+    ]
+
+
 def check(text: str) -> list[str]:
     """Return the list of problems; an empty list means the file passes."""
     blocks = jobs_of(text)
@@ -122,6 +137,7 @@ def check(text: str) -> list[str]:
         + check_publish(blocks)
         + check_id_token(text, blocks)
         + check_pins(text)
+        + check_runners(str(WORKFLOW), text)
     )
 
 
@@ -148,9 +164,18 @@ def self_test() -> list[str]:
         "wrong environment url": good.replace(
             "https://pypi.org/p/pyrmathbeams", "https://pypi.org/p/other", 1
         ),
+        "retired x86_64 macOS runner": good.replace("os: macos-15-intel\n", "os: macos-13\n", 1),
+        "retired arm64 macOS runner": good.replace("os: macos-15\n", "os: macos-14\n", 1),
         "no version check": good.replace("GITHUB_REF_NAME#py-v", "GITHUB_REF_NAME", 1),
     }
-    return ["the check did not fail on: " + label for label, bad in cuts.items() if not check(bad)]
+    failures = [
+        "the check did not fail on: " + label for label, bad in cuts.items() if not check(bad)
+    ]
+    if not check_runners("other.yml", "runs-on: macos-13\n"):
+        failures.append("a retired runner in another workflow file is not rejected")
+    if check_runners("other.yml", "runs-on: macos-15\n"):
+        failures.append("a current runner in another workflow file is rejected")
+    return failures
 
 
 def main(argv: list[str]) -> int:
@@ -160,6 +185,9 @@ def main(argv: list[str]) -> int:
     else:
         path = Path(argv[1]) if len(argv) > 1 else WORKFLOW
         errors = check(path.read_text(encoding="utf-8"))
+        for other in sorted(WORKFLOWS.glob("*.yml")):
+            if other.resolve() != path.resolve():
+                errors.extend(check_runners(str(other), other.read_text(encoding="utf-8")))
     for error in errors:
         print("gate: ERROR: wheels publish: " + error, file=sys.stderr)
     if errors:
