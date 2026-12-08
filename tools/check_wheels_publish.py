@@ -70,8 +70,10 @@ def check_publish(blocks: dict[str, str]) -> list[str]:
             "publish permissions are not id-token: write and contents: read",
         ),
         (
-            r"uses: pypa/gh-action-pypi-publish@[0-9a-f]{40} # v\S+\s*\n"
-            r"\s+with:\n\s+packages-dir: dist\s*$",
+            (
+                r"uses: pypa/gh-action-pypi-publish@[0-9a-f]{40} # v\S+\s*\n"
+                r"\s+with:\n\s+packages-dir: dist\s*$"
+            ),
             "publish does not publish dist with pypa/gh-action-pypi-publish",
         ),
     ]
