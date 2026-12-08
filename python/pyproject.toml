@@ -3,13 +3,13 @@ requires = ["maturin>=1.9,<2"]
 build-backend = "maturin"
 
 [project]
-name = "pyrmbeams"
+name = "pyrmathbeams"
 version = "0.1.0"
-description = "Closed-form beam formulas of the ricemath-beams Rust core, through a pyo3 module."
+description = "Beam influence lines, moving loads, continuous beams and extremes for engineers who use Python."
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
-readme = { text = "Python package of the ricemath-beams Rust core. The wheel holds the compiled pyo3 module `pyrmbeams._native_pyo3` (abi3, CPython 3.11+) and the ctypes layer with the C library of the crate as a fallback, with no runtime dependency. Install with `pip install pyrmbeams`, then `import pyrmbeams`. Licensed under MIT OR Apache-2.0.", content-type = "text/markdown" }
+readme = "README.md"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -25,16 +25,19 @@ classifiers = [
 ]
 
 [project.urls]
+Homepage = "https://github.com/ricemath/ricemath-beams"
+Documentation = "https://github.com/ricemath/ricemath-beams/blob/main/docs/python.md"
 Repository = "https://github.com/ricemath/ricemath-beams-rust"
+Issues = "https://github.com/ricemath/ricemath-beams/issues"
 
-# The compiled module pyrmbeams._native_pyo3 (python/pyo3, abi3) and the Python files of
-# pyrmbeams/ (the ctypes layer). Before a build, copy the C library of capi/ into
-# pyrmbeams/_lib/ and the root licence files into python/ (tools/gate.sh and wheels.yml do it).
+# The compiled module pyrmathbeams._native_pyo3 (python/pyo3, abi3) and the Python files of
+# pyrmathbeams/ (the ctypes layer). Before a build, copy the C library of capi/ into
+# pyrmathbeams/_lib/ and the root licence files into python/ (tools/gate.sh and wheels.yml do it).
 [tool.maturin]
 bindings = "pyo3"
-module-name = "pyrmbeams._native_pyo3"
+module-name = "pyrmathbeams._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
-python-packages = ["pyrmbeams"]
-include = [{ path = "pyrmbeams/_lib/*", format = "wheel" }]
-exclude = ["pyrmbeams/*.so", "pyrmbeams/*.pyd", "pyrmbeams/__pycache__/**"]
+python-packages = ["pyrmathbeams"]
+include = [{ path = "pyrmathbeams/_lib/*", format = "wheel" }]
+exclude = ["pyrmathbeams/*.so", "pyrmathbeams/*.pyd", "pyrmathbeams/__pycache__/**"]

@@ -1,32 +1,54 @@
 # Python package
 
-## Status
-
-The package `python/pyrmbeams/` goes to PyPI as `pyrmbeams`, an abi3 platform wheel built with
-maturin. The wheel uses the compiled module `pyrmbeams._native_pyo3` (pyo3, `python/pyo3/`), and it
-also holds the ctypes layer with the C library inside (`pyrmbeams/_lib/`). It needs CPython 3.11 or
-later and has no runtime dependency. The owner does the first upload; `.github/workflows/wheels.yml`
-builds and tests the wheels with maturin-action, but it does not publish them.
-
 ## Install
 
 ```sh
-pip install pyrmbeams
+pip install pyrmathbeams
 ```
 
 ```python
-import pyrmbeams
+import pyrmathbeams
 ```
 
-To build the wheel from this repository (cargo and maturin are required), first copy the C library
-into `python/pyrmbeams/_lib/` and the root licence files into `python/`, then run
-`maturin build --release --out ../target/wheels` in `python/`. The wheel step of `tools/gate.sh` does
-all three, installs the wheel in a fresh virtual environment, checks that `pyrmbeams._native_pyo3` is
-the module in use, and runs the replay.
+The package needs CPython 3.11 or later.
+It has no runtime dependency.
+`.github/workflows/wheels.yml` builds and tests wheels with maturin-action for these platforms:
+
+- Linux x86_64 and aarch64 (built on Ubuntu 24.04)
+- macOS x86_64 and arm64
+- Windows x86_64 (AMD64)
+
+### Build from source
+
+You must have cargo and maturin.
+These commands are for Linux.
+Run them in the root folder of the repository.
+
+```sh
+cargo build --release -p ricemath-beams-capi
+mkdir -p python/pyrmathbeams/_lib
+cp target/release/libricemath_beams_capi.so python/pyrmathbeams/_lib/
+cp LICENSE-MIT LICENSE-APACHE python/
+cd python
+maturin build --release --out ../target/wheels
+pip install ../target/wheels/pyrmathbeams-*.whl
+```
+
+On macOS, copy `libricemath_beams_capi.dylib`.
+On Windows, copy `ricemath_beams_capi.dll`.
+
+The wheel step of `tools/gate.sh` builds the wheel and installs it in a fresh virtual environment.
+It checks that `pyrmathbeams._native_pyo3` is the module in use, and runs the replay.
+
+## Package contents
+
+The package `python/pyrmathbeams/` is an abi3 platform wheel with the name `pyrmathbeams`.
+The wheel uses the compiled module `pyrmathbeams._native_pyo3` (pyo3, `python/pyo3/`).
+It also holds the ctypes layer with the C library inside (`pyrmathbeams/_lib/`).
 
 ## Compiled module and ctypes layer
 
-`import pyrmbeams` imports the compiled module `pyrmbeams._native_pyo3` when it is present, and uses
+`import pyrmathbeams` imports the compiled module `pyrmathbeams._native_pyo3` when it is present, and uses
 its functions for every name that it has. When it cannot be imported (for example a source checkout
 with `PYTHONPATH=python`), the package uses the ctypes layer over the C library of `capi/` (see
 [c-api.md](c-api.md)). The public names, the error classes, the fields and the messages are the same in
@@ -103,7 +125,7 @@ the class, the status and the detail of the C library.
 The program is `python/examples/example.py`. It prints the lines of the C example. The pytest step of
 the gate runs it and compares its output with the block below, and that block with the C example block
 of [c-api.md](c-api.md). The package has no public name for the beam types and the loaded beam, so the
-example calls those C exports through `pyrmbeams._native`.
+example calls those C exports through `pyrmathbeams._native`.
 
 <!-- expected output of python/examples/example.py -->
 ```text

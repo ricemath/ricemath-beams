@@ -8,10 +8,10 @@ import struct
 from pathlib import Path
 from typing import Any
 
-import pyrmbeams as beams
+import pyrmathbeams as beams
 import pytest
-from pyrmbeams import _native as native
-from pyrmbeams._errors import check
+from pyrmathbeams import _native as native
+from pyrmathbeams._errors import check
 
 VARIABLE = "RICEMATH_BEAMS_RESULTS"
 BEAM_NAMES = [

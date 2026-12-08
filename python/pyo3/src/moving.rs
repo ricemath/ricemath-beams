@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! Moving loads: ctypes `moving_max_moment*` of `pyrmbeams._functions` over the crate module
+//! Moving loads: ctypes `moving_max_moment*` of `pyrmathbeams._functions` over the crate module
 //! `moving`.
 
 use crate::values::{Scalar, record, twin};
@@ -18,7 +18,7 @@ const AT: &[&str] = &[
 /// The C argument names of `rm_beams_moving_max_moment`, for the error position.
 const MAX: &[&str] = &["span", "axles", "axle_count", "spacings", "spacing_count"];
 
-/// The `pyrmbeams.MovingMoment` record of a result.
+/// The `pyrmathbeams.MovingMoment` record of a result.
 fn moving<T: Scalar>(py: Python<'_>, m: &MovingMoment<T>) -> PyResult<Py<PyAny>> {
     record(py, "MovingMoment", &[m.value, m.section, m.front])
 }

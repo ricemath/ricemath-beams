@@ -17,7 +17,7 @@ RESULTS = {
         name,
         [(f, float) for f in fields.split()],
         frozen=True,
-        namespace={"__module__": "pyrmbeams"},
+        namespace={"__module__": "pyrmathbeams"},
     )
     for name, fields in FIELDS.items()
 }

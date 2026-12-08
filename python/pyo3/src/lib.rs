@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! The pyo3 extension module `pyrmbeams._native_pyo3`.
+//! The pyo3 extension module `pyrmathbeams._native_pyo3`.
 //!
-//! It defines the exception classes of `python/pyrmbeams/_errors.py` (same names, bases and
+//! It defines the exception classes of `python/pyrmathbeams/_errors.py` (same names, bases and
 //! fields) and maps each error of the crate to the class that the ctypes layer raises for the
 //! same C status. Status layout (as in the C library): the low 8 bits are the error kind; the
 //! bits above hold the argument position plus 1, or 0 when there is no position.
@@ -18,7 +18,7 @@ mod influence;
 mod moving;
 
 /// The full name of this module, also the `__module__` of each class.
-const MODULE: &str = "pyrmbeams._native_pyo3";
+const MODULE: &str = "pyrmathbeams._native_pyo3";
 
 /// The exception classes, indexed by the error kind (`status & 255`), as `ERRORS` in `_errors.py`.
 const CLASSES: [&str; 7] = [
@@ -222,7 +222,7 @@ fn make_class<'py>(
     py.get_type::<PyType>().call1((name, bases, namespace))
 }
 
-/// The module `pyrmbeams._native_pyo3`.
+/// The module `pyrmathbeams._native_pyo3`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = m.py();

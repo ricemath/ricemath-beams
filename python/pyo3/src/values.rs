@@ -59,11 +59,11 @@ pub(crate) fn float<T: Scalar>(py: Python<'_>, value: &T) -> PyResult<Py<PyAny>>
     value.to_f64().into_py_any(py)
 }
 
-/// One result record of the package (`pyrmbeams.<class>`), the class the ctypes layer returns.
+/// One result record of the package (`pyrmathbeams.<class>`), the class the ctypes layer returns.
 pub(crate) fn record<T: Scalar>(py: Python<'_>, class: &str, fields: &[T]) -> PyResult<Py<PyAny>> {
     let args = PyTuple::new(py, fields.iter().map(|v| v.to_f64()))?;
     Ok(py
-        .import("pyrmbeams")?
+        .import("pyrmathbeams")?
         .getattr(class)?
         .call1(args)?
         .unbind())

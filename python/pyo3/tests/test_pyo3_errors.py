@@ -9,10 +9,10 @@ import re
 from pathlib import Path
 from types import ModuleType
 
-import pyrmbeams
+import pyrmathbeams
 import pytest
-from pyrmbeams import _errors
-from pyrmbeams._native import Detail
+from pyrmathbeams import _errors
+from pyrmathbeams._native import Detail
 
 ROOT = Path(__file__).resolve().parents[3]
 KNOWN = range(1, 7)
@@ -27,11 +27,11 @@ def verify(condition: object) -> None:
 
 
 def native() -> ModuleType:
-    """Import pyrmbeams._native_pyo3 from the folder that the gate names."""
+    """Import pyrmathbeams._native_pyo3 from the folder that the gate names."""
     folder = os.environ["RICEMATH_BEAMS_PYO3"]
-    if folder not in pyrmbeams.__path__:
-        pyrmbeams.__path__.append(folder)
-    return importlib.import_module("pyrmbeams._native_pyo3")
+    if folder not in pyrmathbeams.__path__:
+        pyrmathbeams.__path__.append(folder)
+    return importlib.import_module("pyrmathbeams._native_pyo3")
 
 
 def ctypes_error(status: int, detail: dict) -> _errors.BeamsError:
@@ -68,13 +68,13 @@ def test_pyo3_package_is_excluded_from_the_root_workspace() -> None:
     metadata = Path(os.environ["RICEMATH_BEAMS_PYO3"]) / "metadata.json"
     members = json.loads(metadata.read_text())["workspace_members"]
     verify(members)
-    verify(not any("pyrmbeams-pyo3" in m or "python/pyo3" in m for m in members))
+    verify(not any("pyrmathbeams-pyo3" in m or "python/pyo3" in m for m in members))
 
 
 def test_native_module_builds_and_imports() -> None:
     """Given the debug build, when imported, then the module loads with the abi3 tag."""
     module = native()
-    verify(module.__name__ == "pyrmbeams._native_pyo3")
+    verify(module.__name__ == "pyrmathbeams._native_pyo3")
     verify(module.__file__.endswith(".abi3.so"))
     verify(".abi3.so" in importlib.machinery.EXTENSION_SUFFIXES)
     verify(module.ABI_TAG == "cp311-abi3")
@@ -86,7 +86,7 @@ def test_error_classes_match_the_ctypes_layer() -> None:
     verify([c.__name__ for c in module.ERRORS] == [c.__name__ for c in _errors.ERRORS])
     for theirs in _errors.ERRORS:
         ours = getattr(module, theirs.__name__)
-        verify(ours.__module__ == "pyrmbeams._native_pyo3")
+        verify(ours.__module__ == "pyrmathbeams._native_pyo3")
         verify([b.__name__ for b in ours.__bases__] == [b.__name__ for b in theirs.__bases__])
         verify([b.__name__ for b in ours.__mro__] == [b.__name__ for b in theirs.__mro__])
     for status in KNOWN:
