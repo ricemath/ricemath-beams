@@ -42,6 +42,9 @@ print(f"middle support moment {ends[0].moment_right:.4g} kN·m")
 The example prints:
 
 ```text
+moment 45 kN·m at 3 m
+deflection -0.01004 m at 3 m
+middle support moment -6 kN·m
 ```
 
 ## What you can calculate
