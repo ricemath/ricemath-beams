@@ -88,22 +88,51 @@ fn fixed_partial_uniform_end_shear_equals_the_reaction_outside_the_load() {
 }
 
 #[test]
-fn probe_zero_signs() {
+fn fixed_partial_uniform_full_load_keeps_the_signed_zero_at_each_clamped_end() {
+    // Given a load over the whole span (a1 = 0, a2 = L), when the state is read exactly at
+    // each clamped end, then slope and deflection are zero with the signs the user sees
+    // today: -0 at x = 0 (left kernel only) and +0 at x = L (right kernel only).
     let b = FixedPartialUniform::new(4.0_f64, 0.0, 4.0, 3.0).unwrap();
-    for x in [0.0, 4.0] {
-        let y = b.at(x, 2.0, 5.0).unwrap();
-        eprintln!("fixed x={x} {:?}", y);
-    }
-    let b = FixedPartialUniform::new(4.0_f64, 1.0, 3.0, 3.0).unwrap();
-    for x in [1.0, 3.0] {
-        let y = b.at(x, 2.0, 5.0).unwrap();
-        eprintln!("fixed2 x={x} {:?}", y);
-    }
-    for a in [1.0, 3.0, 3.5, 4.0] {
-        let b = OverhangBothPoint::new(1.0_f64, 2.0, 1.0, a, 3.0).unwrap();
-        for x in [0.0, 0.5, 1.0, 2.0, 3.0, 3.5, 4.0] {
-            let y = b.at(x, 2.0, 5.0).unwrap();
-            eprintln!("ovh a={a} x={x} {:?}", y);
+    let a = b.at(0.0, 2.0, 5.0).unwrap();
+    assert_eq!(a.slope.to_bits(), (-0.0_f64).to_bits());
+    assert_eq!(a.deflection.to_bits(), (-0.0_f64).to_bits());
+    let e = b.at(4.0, 2.0, 5.0).unwrap();
+    assert_eq!(e.slope.to_bits(), 0.0_f64.to_bits());
+    assert_eq!(e.deflection.to_bits(), 0.0_f64.to_bits());
+}
+
+#[test]
+fn overhang_both_point_free_overhang_beyond_the_load_has_exactly_zero_moment() {
+    // Given a load on an overhang at a position where the f64 offsets round, when the
+    // moment is read between the load and the free end, then it is exactly zero (statics:
+    // no load acts on that free part).
+    let (left, span, right) = (0.1_f64, 0.2, 0.3);
+    let total = left + span + right;
+    for (a, xs) in [
+        (0.45, [0.45, 0.5, total]),
+        (total, [total, total, total]),
+        (0.05, [0.0, 0.03, 0.05]),
+        (0.0, [0.0, 0.0, 0.0]),
+    ] {
+        let b = OverhangBothPoint::new(left, span, right, a, 3.0).unwrap();
+        for x in xs {
+            assert_eq!(b.at(x, 2.0, 5.0).unwrap().moment, 0.0, "a = {a}, x = {x}");
         }
     }
+}
+
+#[test]
+fn overhang_both_point_load_on_a_support_keeps_the_signed_zero_states() {
+    // Given a load exactly on support B and p < 0, when the moment is read on the right
+    // overhang, then it is the simple-span product p * a * 0 = -0 (no forced +0).
+    let b = OverhangBothPoint::new(1.0_f64, 2.0, 1.0, 3.0, -3.0).unwrap();
+    for x in [3.0, 3.5, 4.0] {
+        let m = b.at(x, 2.0, 5.0).unwrap().moment;
+        assert_eq!(m.to_bits(), (-0.0_f64).to_bits(), "x = {x}");
+    }
+    // Given a load exactly on support A, when the slope is read at midspan, then it is
+    // +0 as for any load on a support read in the unreflected frame.
+    let b = OverhangBothPoint::new(1.0_f64, 2.0, 1.0, 1.0, 3.0).unwrap();
+    let s = b.at(2.0, 2.0, 5.0).unwrap().slope;
+    assert_eq!(s.to_bits(), 0.0_f64.to_bits());
 }
