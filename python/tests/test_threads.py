@@ -4,7 +4,7 @@
 
 from concurrent.futures import ThreadPoolExecutor
 
-import pyrmbeams as beams
+import pyrmathbeams as beams
 import pytest
 from test_replay import call, flat, read_lines, to_hex
 

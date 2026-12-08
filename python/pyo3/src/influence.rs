@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Kevin J. Rice
-//! Influence ordinates: ctypes `influence_*` of `pyrmbeams._functions` over the crate module
+//! Influence ordinates: ctypes `influence_*` of `pyrmathbeams._functions` over the crate module
 //! `influence`.
 
 use crate::values::{float, twin};

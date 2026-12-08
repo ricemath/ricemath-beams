@@ -10,7 +10,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmbeams as beams
+import pyrmathbeams as beams
 import pytest
 
 
@@ -65,7 +65,7 @@ def test_core_bits(name: str, args: list, result: str, precision: str, _number: 
 
 def test_package_contract() -> None:
     """Given exports, when inspected, then stubs, signatures and version match."""
-    body = ast.parse((ROOT / "python/pyrmbeams/__init__.pyi").read_text()).body
+    body = ast.parse((ROOT / "python/pyrmathbeams/__init__.pyi").read_text()).body
     functions = {n.name: n for n in body if isinstance(n, ast.FunctionDef)}
     classes = {n.name for n in body if isinstance(n, ast.ClassDef)}
     for name in beams.__all__:
@@ -99,7 +99,7 @@ def test_missing_library(tmp_path: Path) -> None:
     """Given a missing override, when imported, then the loader names all three paths."""
     missing = tmp_path / "absent.so"
     process = subprocess.run(
-        [sys.executable, "-c", "import pyrmbeams"],
+        [sys.executable, "-c", "import pyrmathbeams"],
         env=os.environ | {"RICEMATH_BEAMS_LIB": str(missing)},
         capture_output=True,
         text=True,

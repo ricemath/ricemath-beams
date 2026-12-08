@@ -2,31 +2,31 @@
 
 ## Status
 
-The package `python/pyrmbeams/` goes to PyPI as `pyrmbeams`, an abi3 platform wheel built with
-maturin. The wheel uses the compiled module `pyrmbeams._native_pyo3` (pyo3, `python/pyo3/`), and it
-also holds the ctypes layer with the C library inside (`pyrmbeams/_lib/`). It needs CPython 3.11 or
+The package `python/pyrmathbeams/` goes to PyPI as `pyrmathbeams`, an abi3 platform wheel built with
+maturin. The wheel uses the compiled module `pyrmathbeams._native_pyo3` (pyo3, `python/pyo3/`), and it
+also holds the ctypes layer with the C library inside (`pyrmathbeams/_lib/`). It needs CPython 3.11 or
 later and has no runtime dependency. The owner does the first upload; `.github/workflows/wheels.yml`
 builds and tests the wheels with maturin-action, but it does not publish them.
 
 ## Install
 
 ```sh
-pip install pyrmbeams
+pip install pyrmathbeams
 ```
 
 ```python
-import pyrmbeams
+import pyrmathbeams
 ```
 
 To build the wheel from this repository (cargo and maturin are required), first copy the C library
-into `python/pyrmbeams/_lib/` and the root licence files into `python/`, then run
+into `python/pyrmathbeams/_lib/` and the root licence files into `python/`, then run
 `maturin build --release --out ../target/wheels` in `python/`. The wheel step of `tools/gate.sh` does
-all three, installs the wheel in a fresh virtual environment, checks that `pyrmbeams._native_pyo3` is
+all three, installs the wheel in a fresh virtual environment, checks that `pyrmathbeams._native_pyo3` is
 the module in use, and runs the replay.
 
 ## Compiled module and ctypes layer
 
-`import pyrmbeams` imports the compiled module `pyrmbeams._native_pyo3` when it is present, and uses
+`import pyrmathbeams` imports the compiled module `pyrmathbeams._native_pyo3` when it is present, and uses
 its functions for every name that it has. When it cannot be imported (for example a source checkout
 with `PYTHONPATH=python`), the package uses the ctypes layer over the C library of `capi/` (see
 [c-api.md](c-api.md)). The public names, the error classes, the fields and the messages are the same in
@@ -103,7 +103,7 @@ the class, the status and the detail of the C library.
 The program is `python/examples/example.py`. It prints the lines of the C example. The pytest step of
 the gate runs it and compares its output with the block below, and that block with the C example block
 of [c-api.md](c-api.md). The package has no public name for the beam types and the loaded beam, so the
-example calls those C exports through `pyrmbeams._native`.
+example calls those C exports through `pyrmathbeams._native`.
 
 <!-- expected output of python/examples/example.py -->
 ```text

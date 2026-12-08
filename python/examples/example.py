@@ -4,8 +4,8 @@
 
 import sys
 
-import pyrmbeams as beams
-from pyrmbeams import _native as native
+import pyrmathbeams as beams
+from pyrmathbeams import _native as native
 
 # The package has no public name for the beam types or the loaded beam: those C exports are
 # called through the native layer. ctypes converts a structure argument to its pointer type.
