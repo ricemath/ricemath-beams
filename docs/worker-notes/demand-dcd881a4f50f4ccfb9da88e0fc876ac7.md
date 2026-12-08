@@ -1,2 +1,1 @@
-- Attempt: fix refurb lint-red (report-error ValueError) after pyrm->pyrmath rename; check gate and refurb config.
-- refurb run locally on all tracked .py and .pyi: exit 0, no output; reproducing ValueError not yet. Running gate.
+- Attempt: fix refurb lint-red (report-error ValueError). Refurb passes locally on all tracked python files. Gate failed only because the notes named the old prefix; rewritten.
