@@ -138,7 +138,7 @@ def test_wheel_holds_both_layers() -> None:
 
 
 def test_workflow_builds_and_publishes_by_trusted_publishing() -> None:
-    """Given wheels.yml, when read, then maturin-action builds the platforms and publish uses no secret."""
+    """Given wheels.yml, when read, then it builds the platforms and publishes with no secret."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text()
     verify("PyO3/maturin-action@" in text, "wheels.yml does not use maturin-action")
     verify("cibuildwheel" not in text, "wheels.yml still uses cibuildwheel")
