@@ -135,7 +135,7 @@ func runBeam[T beams.Float](name, what string, c, a []T, cgo bool) ([]T, error) 
 	}
 }
 
-func spansOf[T beams.Float](c []T) (spans []beams.SpanLoad[T], rest []T) {
+func spansOf[T beams.Float](c []T) (loads []beams.SpanLoad[T], rest []T) {
 	s := make([]beams.SpanLoad[T], int(c[0]))
 	for i := range s {
 		s[i] = beams.SpanLoad[T]{Length: c[1+4*i], W: c[2+4*i], P: c[3+4*i], A: c[4+4*i]}
