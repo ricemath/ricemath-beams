@@ -1,14 +1,14 @@
 name: npm
 # Publishes @ricemath/beams to npm with trusted publishing (OIDC). No token secret.
+# A tag npm-v<version> publishes. A manual run (workflow_dispatch) is a dry run only.
 on:
   push:
     tags: ['npm-v*']
   workflow_dispatch:
 permissions:
   contents: read
-  id-token: write
 jobs:
-  publish:
+  build:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
@@ -19,10 +19,42 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
       # npm trusted publishing needs npm 11.5.1 or later.
-      - run: npm install -g npm@11
+      - run: npm install -g npm@11.5.1
+      - name: tag is npm-v plus the version of wasm/js/package.json
+        if: github.ref_type == 'tag'
+        env:
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          v="$(node -p "require('./wasm/js/package.json').version")"
+          if [ "${REF_NAME}" != "npm-v${v}" ]; then
+            echo "the tag ${REF_NAME} is not npm-v${v} (wasm/js/package.json)" >&2
+            exit 1
+          fi
       - run: bash wasm/build-npm.sh
       - run: cargo run --locked --release --quiet -p ricemath-beams-wasm --example fixture_results > target/fixture_results.tsv
       - run: node wasm/tests/replay.mjs wasm/js/beams.wasm < target/fixture_results.tsv
       - run: RICEMATH_BEAMS_RESULTS="$PWD/target/fixture_results.tsv" node --test wasm/tests/package.mjs
-      - run: npm publish --access public
+      - name: manual run is a dry run
+        if: github.event_name == 'workflow_dispatch'
+        run: npm publish --dry-run --access public
+        working-directory: wasm/js
+  publish:
+    needs: build
+    if: github.ref_type == 'tag' && startsWith(github.ref_name, 'npm-v')
+    runs-on: ubuntu-24.04
+    environment: npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - run: rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+      - run: rustup default 1.100.1
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+      - run: npm install -g npm@11.5.1
+      - run: bash wasm/build-npm.sh
+      - run: npm publish --provenance --access public
         working-directory: wasm/js

@@ -54,6 +54,10 @@ step "wheels.yml: py-v* trigger, publish job with trusted publishing, pinned act
 python3 -I tools/check_wheels_publish.py --self-test
 python3 -I tools/check_wheels_publish.py .github/workflows/wheels.yml
 
+step "npm.yml: tag npm-v* publishes in environment npm, a manual run is a dry run, pinned actions"
+python3 -I tools/check_npm_workflow.py --self-test
+python3 -I tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
