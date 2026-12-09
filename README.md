@@ -215,3 +215,5 @@ No textbook text was read for the seed. The formulas were derived for the crate 
 It permits their documentation, but it does not give them a citation read state.
 
 Licence: `MIT OR Apache-2.0`, as declared in [Cargo.toml](Cargo.toml).
+
+Development cycle 2 (dev-002) starts from the dev-001 close-out (4d61305a7b58).
