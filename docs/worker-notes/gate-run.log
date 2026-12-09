@@ -500,3 +500,18 @@ check_lints: self-test: ok (clean copy and 12 rejected mutations)
 5573 warnings generated.
 
 == JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== every public function has Usage, Examples, See also (and Errors) rustdoc sections
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-beams v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116470-90d10e4e00fa4e42ac012cbb32d11640/demand-342bdb1638a3429db9c6f3376d727f18-20261208-192650/work)
+   Compiling ricemath-beams-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116470-90d10e4e00fa4e42ac012cbb32d11640/demand-342bdb1638a3429db9c6f3376d727f18-20261208-192650/work/capi)
+   Compiling ricemath-beams-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116470-90d10e4e00fa4e42ac012cbb32d11640/demand-342bdb1638a3429db9c6f3376d727f18-20261208-192650/work/wasm)
