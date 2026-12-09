@@ -1786,3 +1786,24 @@ wasm replay: 10863 fixture rows with equal bits (f64 5489, f32 5374), 20 wrapper
 == Go: gofumpt -l and goimports -l print nothing
 
 == Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	github.com/ricemath/ricemath-beams-rust/go	4.189s
+ok  	github.com/ricemath/ricemath-beams-rust/go/cgo	1.632s
+?   	github.com/ricemath/ricemath-beams-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-beams-rust/go	0.005s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-beams-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkContinuousSpanEndsGo-88     	       1	      5259 ns/op
+BenchmarkContinuousSpanEndsCgo-88    	       1	     49957 ns/op
+BenchmarkInfluenceReactionAGo-88     	       1	      1718 ns/op
+BenchmarkInfluenceReactionACgo-88    	       1	     24804 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-beams-rust/go/cgo	0.032s
+?   	github.com/ricemath/ricemath-beams-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
