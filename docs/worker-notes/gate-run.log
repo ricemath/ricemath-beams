@@ -2089,3 +2089,15 @@ ok 16 - fixture rows of the new functions agree within k eps scale
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117364-c6ec3dcb17754ff2abb2f51db6e5dfd8/demand-9445f7a4fa4f4b69ab90b6c2114a4e3b-20261208-222300/work/excel-xll/src/xll.c.
 77884 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117364-c6ec3dcb17754ff2abb2f51db6e5dfd8/demand-9445f7a4fa4f4b69ab90b6c2114a4e3b-20261208-222300/work/excel-xll/tests/harness.c.
+160115 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-117364-c6ec3dcb17754ff2abb2f51db6e5dfd8/demand-9445f7a4fa4f4b69ab90b6c2114a4e3b-20261208-222300/work/target/xll/wine'
+BEAMS.INFLUENCE_REACTION_A(9,3) = 0.666666666667
+BEAMS.INFLUENCE_SHEAR(9,4,3) = -0.333333333333
+BEAMS.INFLUENCE_MOMENT(9,4,3) = 1.66666666667
+BEAMS.INFLUENCE_REACTION_A(0,3) = #NUM!
+XLL replay: 395 f64 rows, 5094 unregistered f64 rows, 10863 total R lines, 0 differences
+XLL: 12 UDFs, registration, bit equality and invalid inputs; 0 failures
+
+GATE GREEN
