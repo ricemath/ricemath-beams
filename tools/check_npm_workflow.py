@@ -1,4 +1,4 @@
-"""Gate check of .github/workflows/npm.yml: the triggers, the tag check, the publish gate and the pins.
+"""Gate check of .github/workflows/npm.yml: triggers, tag check, publish gate and pins.
 
 A manual run (workflow_dispatch) may run only "npm publish --dry-run". The real publish runs only
 for a tag npm-v<version>, in the GitHub environment npm. Standard library only. Usage:
@@ -51,7 +51,7 @@ def jobs_of(lines: list[str]) -> dict[str, list[tuple[int, str]]]:
 
 
 def check_triggers(lines: list[str], text: str) -> list[tuple[int, str]]:
-    """The only tag trigger is npm-v*, and workflow_dispatch is kept."""
+    """Check the tag pattern npm-v* and the workflow_dispatch trigger."""
     errors = []
     tag_lines = [number for number, line in enumerate(lines, 1) if TAG_LINE.match(line)]
     if not any(TAG_TRIGGER.match(lines[number - 1]) for number in tag_lines):
@@ -63,7 +63,7 @@ def check_triggers(lines: list[str], text: str) -> list[tuple[int, str]]:
 
 
 def check_publish_jobs(jobs: dict[str, list[tuple[int, str]]]) -> list[tuple[int, str]]:
-    """A real publish needs the tag guard, the environment npm and --provenance."""
+    """Check that each real publish has the tag guard, environment npm and --provenance."""
     errors = []
     for name, block in jobs.items():
         body = "\n".join(line for _, line in block)
@@ -92,14 +92,14 @@ def check_publish_jobs(jobs: dict[str, list[tuple[int, str]]]) -> list[tuple[int
 
 
 def check_dry_run(lines: list[str]) -> list[tuple[int, str]]:
-    """The manual run must have the dry run step."""
+    """Check that the manual run has the dry run step."""
     if any(DRY_RUN in line for line in lines):
         return []
     return [(1, "the manual run does not run '" + DRY_RUN + "'")]
 
 
-def check_tag_check(lines: list[str], text: str) -> list[tuple[int, str]]:
-    """A tag run compares the tag with npm-v plus the version of wasm/js/package.json."""
+def check_tag_check(text: str) -> list[tuple[int, str]]:
+    """Check that a tag run compares the tag with npm-v plus the package version."""
     if "wasm/js/package.json" in text and '"npm-v${v}"' in text:
         return []
     return [(1, "the tag/version check is missing (npm-v plus wasm/js/package.json version)")]
@@ -122,7 +122,8 @@ def check_npm_versions(lines: list[str]) -> list[tuple[int, str]]:
             found = re.fullmatch(r"11\.(\d+)\.(\d+)", match.group(1))
             if not found or (int(found.group(1)), int(found.group(2))) < MIN_NPM:
                 errors.append(
-                    (number, "npm@" + match.group(1) + " is not an exact 11.x version of 11.5.1 or later")
+                    (number, "npm@" + match.group(1)
+                     + " is not an exact 11.x version of 11.5.1 or later")
                 )
     return errors
 
@@ -134,7 +135,7 @@ def check(text: str) -> list[tuple[int, str]]:
         check_triggers(lines, text)
         + check_publish_jobs(jobs_of(lines))
         + check_dry_run(lines)
-        + check_tag_check(lines, text)
+        + check_tag_check(text)
         + check_pins(lines)
         + check_npm_versions(lines)
     )
