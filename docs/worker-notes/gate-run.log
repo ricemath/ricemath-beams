@@ -1781,3 +1781,10 @@ wasm replay: 10863 fixture rows with equal bits (f64 5489, f32 5374), 20 wrapper
 == WebAssembly: example of docs/wasm.md, output as in the document
 
 == Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
