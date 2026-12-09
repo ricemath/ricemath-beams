@@ -501,3 +501,21 @@ check_lints: self-test: ok (clean copy and 12 rejected mutations)
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117364-c6ec3dcb17754ff2abb2f51db6e5dfd8/demand-9445f7a4fa4f4b69ab90b6c2114a4e3b-20261208-222300/work/capi/examples/example.c.
 1452 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117364-c6ec3dcb17754ff2abb2f51db6e5dfd8/demand-9445f7a4fa4f4b69ab90b6c2114a4e3b-20261208-222300/work/capi/tests/smoke.c.
+5573 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== every public function has Usage, Examples, See also (and Errors) rustdoc sections
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-beams v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117364-c6ec3dcb17754ff2abb2f51db6e5dfd8/demand-9445f7a4fa4f4b69ab90b6c2114a4e3b-20261208-222300/work)
+   Compiling ricemath-beams-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117364-c6ec3dcb17754ff2abb2f51db6e5dfd8/demand-9445f7a4fa4f4b69ab90b6c2114a4e3b-20261208-222300/work/capi)
+   Compiling ricemath-beams-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117364-c6ec3dcb17754ff2abb2f51db6e5dfd8/demand-9445f7a4fa4f4b69ab90b6c2114a4e3b-20261208-222300/work/wasm)
