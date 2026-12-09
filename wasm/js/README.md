@@ -30,7 +30,7 @@ console.log(beams.version);
 ## Documentation
 
 All functions, units, sign rules and errors:
-[docs/wasm.md](https://github.com/ricemath/ricemath-beams-rust/blob/HEAD/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-beams/blob/HEAD/docs/wasm.md).
 
 ## Licence
 

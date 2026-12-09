@@ -4,16 +4,18 @@
 // RICEMATH_BEAMS_NO_BUILD=1 skips wasm/build-npm.sh (its output must exist).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { join, relative } from "node:path";
 import { after, before, test } from "node:test";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
 const root = fileURLToPath(new URL("../../", import.meta.url));
 const js = join(root, "wasm/js");
 const pkg = JSON.parse(readFileSync(join(js, "package.json"), "utf8"));
-const cargoVersion = readFileSync(join(root, "Cargo.toml"), "utf8").match(/^version\s*=\s*"([^"]+)"/m)[1];
+const cargoToml = readFileSync(join(root, "Cargo.toml"), "utf8");
+const cargoVersion = cargoToml.match(/^version\s*=\s*"([^"]+)"/m)[1];
+const cargoRepository = cargoToml.match(/^repository\s*=\s*"([^"]+)"/m)[1];
 
 const run = (command, args, options = {}) => {
   const r = spawnSync(command, args, { encoding: "utf8", maxBuffer: 1 << 28, ...options });
@@ -58,6 +60,47 @@ test("package.json is publishable and matches the crate version", () => {
   }
   assert.equal(pkg.publishConfig.access, "public");
   assert.equal(pkg.repository.directory, "wasm/js");
+});
+
+test("package.json repository, homepage and bugs name the root Cargo.toml repository", () => {
+  const repository = cargoRepository;
+  assert.equal(
+    pkg.repository.url,
+    `git+${repository}.git`,
+    `package.json field "repository.url" must be "git+" + Cargo.toml repository + ".git"`,
+  );
+  assert.equal(pkg.repository.directory, "wasm/js", 'package.json field "repository.directory" must be "wasm/js"');
+  assert.ok(
+    typeof pkg.homepage === "string" && pkg.homepage.startsWith(repository),
+    `package.json field "homepage" must start with the Cargo.toml repository ${repository}`,
+  );
+  assert.ok(
+    typeof pkg.bugs?.url === "string" && pkg.bugs.url.startsWith(repository),
+    `package.json field "bugs.url" must start with the Cargo.toml repository ${repository}`,
+  );
+});
+
+test("package.json version equals the root Cargo.toml version", () => {
+  assert.equal(pkg.version, cargoVersion, 'package.json field "version" must equal the Cargo.toml version');
+});
+
+test("no file of the packed tarball names ricemath-beams-rust", () => {
+  const scan = (dir) => {
+    const out = [];
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, e.name);
+      if (e.isDirectory()) out.push(...scan(p));
+      else out.push(p);
+    }
+    return out;
+  };
+  const extracted = join(tmp, "unpacked");
+  mkdirSync(extracted, { recursive: true });
+  run("tar", ["-xzf", join(tmp, packed.filename), "-C", extracted]);
+  for (const file of scan(extracted)) {
+    const text = readFileSync(file, "latin1");
+    assert.ok(!text.includes("ricemath-beams-rust"), `packed file ${relative(extracted, file)} names "ricemath-beams-rust"`);
+  }
 });
 
 test("wasm/build-npm.sh output is in wasm/js", () => {
