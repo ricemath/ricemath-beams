@@ -78,14 +78,14 @@ A failed call throws `BeamsError`. It has `name`, `status`, `code`, `input`, `re
 
 | Status | Code |
 |---|---|
-| 0 | `OK` |
-| 1 | `INVALID_INPUT` |
-| 2 | `LENGTH_MISMATCH` |
-| 3 | `NO_VALUE` |
-| 4 | `NULL_POINTER` |
-| 5 | `PANIC` |
-| 6 | `UNKNOWN_ERROR` |
-| 100 | `BAD_CALL` |
+| 0 | `ok` |
+| 1 | `invalid_input` |
+| 2 | `length_mismatch` |
+| 3 | `no_value` |
+| 4 | `null_pointer` |
+| 5 | `panic` |
+| 6 | `unknown_error` |
+| 100 | `bad_call` |
 
 An unknown function name, `what`, beam kind, support name or load kind throws status 100. The module is not called in that case.
 
