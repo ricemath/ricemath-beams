@@ -8,8 +8,9 @@ Two things fail the check:
 The gate has no network, so the check never asks GitHub whether a commit exists.
 
 Standard library only. Usage:
-    python3 -I tools/check_action_pins.py [path ...]   check files (default: .github/workflows/*.yml)
-    python3 -I tools/check_action_pins.py --self-test  check that bad files fail the check
+    python3 -I tools/check_action_pins.py [path ...]    check files
+                                                        (default: .github/workflows/*.yml)
+    python3 -I tools/check_action_pins.py --self-test   check that bad files fail the check
 """
 
 import re
@@ -28,13 +29,14 @@ def problems(name: str, text: str) -> list[str]:
     found = []
     for number, line in enumerate(text.splitlines(), 1):
         if BAD_PYPI_ACTION in line:
-            found.append(f"{name}:{number}: pins {BAD_PYPI_ACTION}, a commit that does not exist; "
-                         "use pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3")
+            found.append(f"{name}:{number}: pins {BAD_PYPI_ACTION}, a commit that does not "
+                         "exist; use pypa/gh-action-pypi-publish@"
+                         "7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3")
             continue
         match = USES.match(line)
         if match and not FULL_SHA.fullmatch(match.group(2)):
-            found.append(f"{name}:{number}: action {match.group(1)} is pinned to {match.group(2)!r}, "
-                         "which is not a 40-character lowercase hex commit")
+            found.append(f"{name}:{number}: action {match.group(1)} is pinned to "
+                         f"{match.group(2)!r}, which is not a 40-character lowercase hex commit")
     return found
 
 
@@ -71,6 +73,7 @@ def self_test() -> int:
 
 
 def main(argv: list[str]) -> int:
+    """Check the files named on the command line, or every workflow file."""
     if argv == ["--self-test"]:
         return self_test()
     if argv and argv[0].startswith("--"):
