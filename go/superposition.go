@@ -77,7 +77,7 @@ func (b LoadedBeam[T]) sums(x T) [4]T {
 	return out
 }
 
-func (b LoadedBeam[T]) start() (T, T, T) {
+func (b LoadedBeam[T]) start() (first, second, third T) {
 	s := b.sums(b.length)
 	lv, lm, lt, ld, l := s[0], s[1], s[2], s[3], b.length
 	// Support enum order: simple-simple, fixed-free, fixed-fixed, fixed-simple.

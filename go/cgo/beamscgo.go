@@ -81,7 +81,7 @@ func invoke[T beams.Float](op, kind int, c, a []T, n int) ([64]T, error) {
 		code = C.bridge64(C.int(op), C.uint(kind), &ctor[0], C.size_t(len(c)), &call[0], C.size_t(len(a)), C.size_t(n), &out[0], &detail)
 	}
 	var result [64]T
-	for i, v := range out {
+	for i, v := range &out {
 		result[i] = T(v)
 	}
 	return result, detailError(code, &detail)

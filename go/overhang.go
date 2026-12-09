@@ -144,7 +144,7 @@ func NewOverhangBothPoint[T Float](left, span, right, a, p T) (OverhangBothPoint
 // Length returns left+span+right in length units; no errors.
 func (b OverhangBothPoint[T]) Length() T { return b.left + b.span + b.right }
 
-func (b OverhangBothPoint[T]) ratios() (T, T) {
+func (b OverhangBothPoint[T]) ratios() (first, second T) {
 	end := b.left + b.span
 	if b.a > end {
 		distance := b.a - end

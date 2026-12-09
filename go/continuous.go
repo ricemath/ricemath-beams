@@ -81,8 +81,8 @@ func ContinuousAt[T Float](spans []SpanLoad[T], span int, x, e, i T) (Response[T
 	}
 	s := spans[span]
 	ends, err := ContinuousSpanEnds(spans)
-	if _, err := checkedBeam(ends, checkAt(x, s.Length, e, i), err); err != nil {
-		return Response[T]{}, err
+	if _, cerr := checkedBeam(ends, checkAt(x, s.Length, e, i), err); cerr != nil {
+		return Response[T]{}, cerr
 	}
 	return newSpanBeam(s, ends[span]).At(x, e, i)
 }
