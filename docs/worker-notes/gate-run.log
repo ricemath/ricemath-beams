@@ -492,3 +492,11 @@ check_lints: self-test: ok (clean copy and 12 rejected mutations)
 == C lint v1
    Compiling libm v0.2.16
    Compiling ricemath-beams v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116470-90d10e4e00fa4e42ac012cbb32d11640/demand-342bdb1638a3429db9c6f3376d727f18-20261208-192650/work)
+   Compiling ricemath-beams-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116470-90d10e4e00fa4e42ac012cbb32d11640/demand-342bdb1638a3429db9c6f3376d727f18-20261208-192650/work/capi)
+    Finished `release` profile [optimized] target(s) in 9.95s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116470-90d10e4e00fa4e42ac012cbb32d11640/demand-342bdb1638a3429db9c6f3376d727f18-20261208-192650/work/capi/examples/example.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-116470-90d10e4e00fa4e42ac012cbb32d11640/demand-342bdb1638a3429db9c6f3376d727f18-20261208-192650/work/capi/tests/smoke.c.
+5573 warnings generated.
+
+== JavaScript lint v1
