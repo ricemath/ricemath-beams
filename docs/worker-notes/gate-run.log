@@ -1870,3 +1870,11 @@ All checks passed!
    Compiling once_cell v1.21.4
    Compiling pyo3-build-config v0.30.1
    Compiling syn v3.0.10
+   Compiling ricemath-beams v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117364-c6ec3dcb17754ff2abb2f51db6e5dfd8/demand-9445f7a4fa4f4b69ab90b6c2114a4e3b-20261208-222300/work)
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathbeams-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117364-c6ec3dcb17754ff2abb2f51db6e5dfd8/demand-9445f7a4fa4f4b69ab90b6c2114a4e3b-20261208-222300/work/python/pyo3)
+    Finished `release` profile [optimized] target(s) in 29.38s
+📦 Including files matching "pyrmathbeams/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathbeams-0.1.1-cp311-abi3-linux_x86_64.whl
