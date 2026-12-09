@@ -40,12 +40,17 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: C library and licence files for the wheel
+      # Linux builds the C library inside the manylinux container (before-script-linux below).
+      - name: C library for the wheel (macOS and Windows)
+        if: runner.os != 'Linux'
         shell: bash
         run: |
           cargo build --release --locked -p ricemath-beams-capi
           mkdir -p python/pyrmathbeams/_lib
           cp "target/release/${{ matrix.library }}" python/pyrmathbeams/_lib/
+      - name: Licence files for the wheel and replay results
+        shell: bash
+        run: |
           cp LICENSE-MIT LICENSE-APACHE python/
           cargo run --release --locked -p ricemath-beams-wasm --example fixture_results > fixture_results.tsv
       - name: Build the wheel
@@ -54,7 +59,13 @@ jobs:
           working-directory: python
           command: build
           args: --release --locked --out ../wheelhouse
-          manylinux: "off"
+          manylinux: auto
+          # A target folder of its own: target/ holds build scripts that the runner made, and
+          # they can need a newer glibc than the container has.
+          before-script-linux: |
+            cargo build --release --locked --manifest-path ../Cargo.toml --target-dir ../target/manylinux -p ricemath-beams-capi
+            mkdir -p pyrmathbeams/_lib
+            cp "../target/manylinux/release/${{ matrix.library }}" pyrmathbeams/_lib/
       - name: Install the wheel and run the replay
         shell: bash
         env:
@@ -113,6 +124,6 @@ jobs:
             esac
           done
       - name: Publish to PyPI (trusted publishing, no token)
-        uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist

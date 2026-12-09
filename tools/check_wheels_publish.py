@@ -1,6 +1,7 @@
 """Gate check of .github/workflows/wheels.yml: the triggers, the publish job and the pins.
 
 No workflow file may name the retired runners macos-13 or macos-14.
+No build for an ubuntu-* runner may have manylinux off: PyPI refuses a linux_* wheel tag.
 
 Standard library only. Usage:
     python3 -I tools/check_wheels_publish.py [path]        check a workflow (default: wheels.yml)
@@ -18,6 +19,10 @@ WORKFLOWS = Path(".github/workflows")
 RETIRED_RUNNER = re.compile(r"\bmacos-1[34]\b")
 USES_PIN = re.compile(r"uses: [\w.-]+/[\w.-]+(?:/[\w./-]+)?@[0-9a-f]{40} # v\S+$")
 MULTI = re.MULTILINE
+UBUNTU = re.compile(r"\bubuntu-[\w.-]+")
+MANYLINUX_OFF = re.compile(
+    r"""\bmanylinux:[ \t]*(["']?)off\1(?=[ \t]*(?:[,}#]|$))""", MULTI | re.IGNORECASE
+)
 
 
 def jobs_of(text: str) -> dict[str, str]:
@@ -129,6 +134,24 @@ def check_runners(name: str, text: str) -> list[str]:
     ]
 
 
+def check_manylinux(blocks: dict[str, str]) -> list[str]:
+    """Return one error for each ubuntu-* runner that builds with manylinux off."""
+    errors = []
+    for name, block in blocks.items():
+        matrix, _, steps = re.sub(r"(?m)(^|\s)#.*$", r"\1", block).partition("\n    steps:\n")
+        off = set()
+        if MANYLINUX_OFF.search(steps):
+            off.update(UBUNTU.findall(matrix))
+        for entry in re.split(r"^\s*- ", matrix, flags=MULTI):
+            if MANYLINUX_OFF.search(entry):
+                off.update(UBUNTU.findall(entry))
+        errors.extend(
+            f"job {name}: manylinux is off for the runner {runner} (PyPI refuses a linux_* tag)"
+            for runner in sorted(off)
+        )
+    return errors
+
+
 def check(text: str) -> list[str]:
     """Return the list of problems; an empty list means the file passes."""
     blocks = jobs_of(text)
@@ -138,7 +161,54 @@ def check(text: str) -> list[str]:
         + check_id_token(text, blocks)
         + check_pins(text)
         + check_runners(str(WORKFLOW), text)
+        + check_manylinux(blocks)
     )
+
+
+def self_test_manylinux(good: str) -> list[str]:
+    """Both forms of manylinux off must fail and name the runner; correct files must pass."""
+    step = "          manylinux: auto\n"
+    per_entry = good.replace(step, "          manylinux: ${{ matrix.manylinux }}\n", 1)
+    arm = "          - os: ubuntu-24.04-arm\n"
+    mac = "          - os: macos-15\n"
+    both = ["ubuntu-24.04", "ubuntu-24.04-arm"]
+    one = ["ubuntu-24.04-arm"]
+    bad = {
+        'step manylinux: "off"': (good.replace(step, '          manylinux: "off"\n', 1), both),
+        "step manylinux: off": (good.replace(step, "          manylinux: off # x\n", 1), both),
+        'matrix entry manylinux: "off"': (
+            per_entry.replace(arm, arm + '            manylinux: "off"\n', 1),
+            one,
+        ),
+        "matrix entry with manylinux before os": (
+            per_entry.replace(
+                arm, "          - manylinux: 'off'\n            os: ubuntu-24.04-arm\n", 1
+            ),
+            one,
+        ),
+    }
+    failures = []
+    for label, (text, runners) in bad.items():
+        errors = check(text)
+        failures.extend(
+            f"the check did not name {runner} on: {label}"
+            for runner in runners
+            if not any(f"runner {runner} " in error for error in errors)
+        )
+    correct = {
+        "matrix entry manylinux: auto": per_entry.replace(
+            arm, arm + "            manylinux: auto\n", 1
+        ),
+        "manylinux off on a macOS entry": per_entry.replace(
+            mac, mac + '            manylinux: "off"\n', 1
+        ),
+    }
+    failures.extend(
+        "the check failed on a correct file: " + label
+        for label, text in correct.items()
+        if text == good or check(text)
+    )
+    return failures
 
 
 def self_test() -> list[str]:
@@ -175,7 +245,7 @@ def self_test() -> list[str]:
         failures.append("a retired runner in another workflow file is not rejected")
     if check_runners("other.yml", "runs-on: macos-15\n"):
         failures.append("a current runner in another workflow file is rejected")
-    return failures
+    return failures + self_test_manylinux(good)
 
 
 def main(argv: list[str]) -> int:
