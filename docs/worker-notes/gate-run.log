@@ -1,0 +1,496 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool c++ fails before cargo
+ok 1 - missing tool c++ fails before cargo
+  ---
+  duration_ms: 36.143237
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before cargo
+ok 2 - missing tool cargo fails before cargo
+  ---
+  duration_ms: 19.297484
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before cargo
+ok 3 - missing tool cc fails before cargo
+  ---
+  duration_ms: 19.269178
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before cargo
+ok 4 - missing tool clang-tidy fails before cargo
+  ---
+  duration_ms: 20.438556
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before cargo
+ok 5 - missing tool cppcheck fails before cargo
+  ---
+  duration_ms: 18.036275
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before cargo
+ok 6 - missing tool g++ fails before cargo
+  ---
+  duration_ms: 23.952433
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before cargo
+ok 7 - missing tool gcc fails before cargo
+  ---
+  duration_ms: 19.386488
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before cargo
+ok 8 - missing tool go fails before cargo
+  ---
+  duration_ms: 26.593698
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before cargo
+ok 9 - missing tool gofumpt fails before cargo
+  ---
+  duration_ms: 22.241566
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before cargo
+ok 10 - missing tool goimports fails before cargo
+  ---
+  duration_ms: 24.711449
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before cargo
+ok 11 - missing tool golangci-lint fails before cargo
+  ---
+  duration_ms: 19.02965
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint fails before cargo
+ok 12 - missing tool mh_lint fails before cargo
+  ---
+  duration_ms: 19.297018
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric fails before cargo
+ok 13 - missing tool mh_metric fails before cargo
+  ---
+  duration_ms: 14.356423
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style fails before cargo
+ok 14 - missing tool mh_style fails before cargo
+  ---
+  duration_ms: 13.742115
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile fails before cargo
+ok 15 - missing tool mkoctfile fails before cargo
+  ---
+  duration_ms: 25.3421
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before cargo
+ok 16 - missing tool node fails before cargo
+  ---
+  duration_ms: 20.579798
+  type: 'test'
+  ...
+# Subtest: missing tool octave fails before cargo
+ok 17 - missing tool octave fails before cargo
+  ---
+  duration_ms: 22.701679
+  type: 'test'
+  ...
+# Subtest: missing tool perl fails before cargo
+ok 18 - missing tool perl fails before cargo
+  ---
+  duration_ms: 30.66643
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic fails before cargo
+ok 19 - missing tool perlcritic fails before cargo
+  ---
+  duration_ms: 18.390541
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy fails before cargo
+ok 20 - missing tool perltidy fails before cargo
+  ---
+  duration_ms: 23.786269
+  type: 'test'
+  ...
+# Subtest: missing tool podchecker fails before cargo
+ok 21 - missing tool podchecker fails before cargo
+  ---
+  duration_ms: 20.46596
+  type: 'test'
+  ...
+# Subtest: missing tool prove fails before cargo
+ok 22 - missing tool prove fails before cargo
+  ---
+  duration_ms: 18.603193
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before cargo
+ok 23 - missing tool python3 fails before cargo
+  ---
+  duration_ms: 25.264542
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before cargo
+ok 24 - missing tool ruff fails before cargo
+  ---
+  duration_ms: 22.599687
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before cargo
+ok 25 - missing tool rustup fails before cargo
+  ---
+  duration_ms: 19.866547
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before cargo
+ok 26 - missing tool staticcheck fails before cargo
+  ---
+  duration_ms: 20.120078
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before cargo
+ok 27 - missing tool tsc fails before cargo
+  ---
+  duration_ms: 20.349472
+  type: 'test'
+  ...
+# Subtest: missing tool wine fails before cargo
+ok 28 - missing tool wine fails before cargo
+  ---
+  duration_ms: 20.685159
+  type: 'test'
+  ...
+# Subtest: missing tool x86_64-w64-mingw32-gcc fails before cargo
+ok 29 - missing tool x86_64-w64-mingw32-gcc fails before cargo
+  ---
+  duration_ms: 18.434711
+  type: 'test'
+  ...
+# Subtest: missing target thumbv7em-none-eabihf
+ok 30 - missing target thumbv7em-none-eabihf
+  ---
+  duration_ms: 24.258888
+  type: 'test'
+  ...
+# Subtest: missing target wasm32-unknown-unknown
+ok 31 - missing target wasm32-unknown-unknown
+  ---
+  duration_ms: 29.77481
+  type: 'test'
+  ...
+# Subtest: missing target x86_64-pc-windows-gnu
+ok 32 - missing target x86_64-pc-windows-gnu
+  ---
+  duration_ms: 34.931268
+  type: 'test'
+  ...
+# Subtest: rustup failure
+ok 33 - rustup failure
+  ---
+  duration_ms: 27.176166
+  type: 'test'
+  ...
+# Subtest: missing Perl FFI::Platypus
+ok 34 - missing Perl FFI::Platypus
+  ---
+  duration_ms: 37.006207
+  type: 'test'
+  ...
+# Subtest: missing Perl Test2::V0
+ok 35 - missing Perl Test2::V0
+  ---
+  duration_ms: 44.026545
+  type: 'test'
+  ...
+# Subtest: missing Python pytest
+ok 36 - missing Python pytest
+  ---
+  duration_ms: 38.225763
+  type: 'test'
+  ...
+# Subtest: missing rustfmt component
+ok 37 - missing rustfmt component
+  ---
+  duration_ms: 43.197893
+  type: 'test'
+  ...
+# Subtest: missing clippy component
+ok 38 - missing clippy component
+  ---
+  duration_ms: 45.624459
+  type: 'test'
+  ...
+# Subtest: missing @types/node
+ok 39 - missing @types/node
+  ---
+  duration_ms: 37.291021
+  type: 'test'
+  ...
+# Subtest: missing typescript-eslint
+ok 40 - missing typescript-eslint
+  ---
+  duration_ms: 44.121034
+  type: 'test'
+  ...
+# Subtest: missing eslint
+ok 41 - missing eslint
+  ---
+  duration_ms: 81.750708
+  type: 'test'
+  ...
+# Subtest: missing prettier
+ok 42 - missing prettier
+  ---
+  duration_ms: 42.262612
+  type: 'test'
+  ...
+# Subtest: unpinned workflow actions
+ok 43 - unpinned workflow actions
+  ---
+  duration_ms: 100.663994
+  type: 'test'
+  ...
+# Subtest: pinned workflow actions
+ok 44 - pinned workflow actions
+  ---
+  duration_ms: 90.714668
+  type: 'test'
+  ...
+# Subtest: empty workflow actions
+ok 45 - empty workflow actions
+  ---
+  duration_ms: 97.233065
+  type: 'test'
+  ...
+# Subtest: absent workflow directory passes
+ok 46 - absent workflow directory passes
+  ---
+  duration_ms: 0.863829
+  type: 'test'
+  ...
+# Subtest: repository workflows use full action hashes
+ok 47 - repository workflows use full action hashes
+  ---
+  duration_ms: 1.67515
+  type: 'test'
+  ...
+# Subtest: given a fresh checkout, when rustup reads its toolchain, then all gate targets are requested
+ok 48 - given a fresh checkout, when rustup reads its toolchain, then all gate targets are requested
+  ---
+  duration_ms: 2.058779
+  type: 'test'
+  ...
+# Subtest: CI runs setup, regression tests, then the gate directly
+ok 49 - CI runs setup, regression tests, then the gate directly
+  ---
+  duration_ms: 0.56754
+  type: 'test'
+  ...
+# Subtest: given CI and a checkout, when selecting Rust, then both use the same pinned release
+ok 50 - given CI and a checkout, when selecting Rust, then both use the same pinned release
+  ---
+  duration_ms: 0.73912
+  type: 'test'
+  ...
+# Subtest: only repository-file guards can skip gate steps
+ok 51 - only repository-file guards can skip gate steps
+  ---
+  duration_ms: 0.86828
+  type: 'test'
+  ...
+# Subtest: given release files, when the gate validates them, then blank owner fields pass
+ok 52 - given release files, when the gate validates them, then blank owner fields pass
+  ---
+  duration_ms: 65.273747
+  type: 'test'
+  ...
+# Subtest: given a filled doi in CITATION.cff, when the gate validates it, then it fails
+ok 53 - given a filled doi in CITATION.cff, when the gate validates it, then it fails
+  ---
+  duration_ms: 69.278146
+  type: 'test'
+  ...
+# Subtest: given a filled doi in .zenodo.json, when the gate validates it, then it fails
+ok 54 - given a filled doi in .zenodo.json, when the gate validates it, then it fails
+  ---
+  duration_ms: 48.833429
+  type: 'test'
+  ...
+# Subtest: given explicit empty CFF owner fields, when validated, then they pass
+ok 55 - given explicit empty CFF owner fields, when validated, then they pass
+  ---
+  duration_ms: 64.916194
+  type: 'test'
+  ...
+# Subtest: given CFF orcid value "\\"filled\\"", when validated, then it fails
+ok 56 - given CFF orcid value "\\"filled\\"", when validated, then it fails
+  ---
+  duration_ms: 54.62948
+  type: 'test'
+  ...
+# Subtest: given CFF orcid value "", when validated, then it fails
+ok 57 - given CFF orcid value "", when validated, then it fails
+  ---
+  duration_ms: 59.215633
+  type: 'test'
+  ...
+# Subtest: given CFF doi value "\\"filled\\"", when validated, then it fails
+ok 58 - given CFF doi value "\\"filled\\"", when validated, then it fails
+  ---
+  duration_ms: 58.602152
+  type: 'test'
+  ...
+# Subtest: given CFF doi value "", when validated, then it fails
+ok 59 - given CFF doi value "", when validated, then it fails
+  ---
+  duration_ms: 64.696814
+  type: 'test'
+  ...
+# Subtest: given CFF date-released value "\\"filled\\"", when validated, then it fails
+ok 60 - given CFF date-released value "\\"filled\\"", when validated, then it fails
+  ---
+  duration_ms: 62.926813
+  type: 'test'
+  ...
+# Subtest: given CFF date-released value "", when validated, then it fails
+ok 61 - given CFF date-released value "", when validated, then it fails
+  ---
+  duration_ms: 55.825134
+  type: 'test'
+  ...
+# Subtest: given Zenodo title mismatch, when validated, then it fails
+ok 62 - given Zenodo title mismatch, when validated, then it fails
+  ---
+  duration_ms: 61.983682
+  type: 'test'
+  ...
+# Subtest: given Zenodo wrong license, when validated, then it fails
+ok 63 - given Zenodo wrong license, when validated, then it fails
+  ---
+  duration_ms: 66.570085
+  type: 'test'
+  ...
+# Subtest: given Zenodo publication date, when validated, then it fails
+ok 64 - given Zenodo publication date, when validated, then it fails
+  ---
+  duration_ms: 67.507901
+  type: 'test'
+  ...
+# Subtest: given Zenodo creator orcid, when validated, then it fails
+ok 65 - given Zenodo creator orcid, when validated, then it fails
+  ---
+  duration_ms: 73.546437
+  type: 'test'
+  ...
+# Subtest: given Zenodo missing doi, when validated, then it fails
+ok 66 - given Zenodo missing doi, when validated, then it fails
+  ---
+  duration_ms: 63.227189
+  type: 'test'
+  ...
+# Subtest: given Zenodo null doi, when validated, then it fails
+ok 67 - given Zenodo null doi, when validated, then it fails
+  ---
+  duration_ms: 63.098101
+  type: 'test'
+  ...
+# Subtest: given malformed Zenodo JSON, when validated, then it fails
+ok 68 - given malformed Zenodo JSON, when validated, then it fails
+  ---
+  duration_ms: 267.462237
+  type: 'test'
+  ...
+# Subtest: given the gate workflow, when read, then push and pull requests run the pinned gate steps
+ok 69 - given the gate workflow, when read, then push and pull requests run the pinned gate steps
+  ---
+  duration_ms: 1.577556
+  type: 'test'
+  ...
+# Subtest: given the package list of this repository, when the gate checks it, then it passes
+ok 70 - given the package list of this repository, when the gate checks it, then it passes
+  ---
+  duration_ms: 242.122057
+  type: 'test'
+  ...
+# Subtest: given an extra path tools/gate.sh, when the gate checks the package, then it fails and names it
+ok 71 - given an extra path tools/gate.sh, when the gate checks the package, then it fails and names it
+  ---
+  duration_ms: 225.64893
+  type: 'test'
+  ...
+# Subtest: given a package without LICENSE-MIT, when the gate checks it, then it fails
+ok 72 - given a package without LICENSE-MIT, when the gate checks it, then it fails
+  ---
+  duration_ms: 223.648327
+  type: 'test'
+  ...
+# Subtest: given a cargo that exits 1, when the gate checks the package, then it fails
+ok 73 - given a cargo that exits 1, when the gate checks the package, then it fails
+  ---
+  duration_ms: 103.754968
+  type: 'test'
+  ...
+# Subtest: given the release workflow, when read, then it publishes from a v tag with trusted publishing only
+ok 74 - given the release workflow, when read, then it publishes from a v tag with trusted publishing only
+  ---
+  duration_ms: 2.923586
+  type: 'test'
+  ...
+1..74
+# tests 74
+# suites 0
+# pass 74
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3772.941918
+
+== workflow actions are pinned by full commit hash
+
+== action pins: no workflow names the missing pypa/gh-action-pypi-publish commit; every uses pin is a full hash
+check_action_pins: self-test passed (bad pin, short sha, correct file)
+check_action_pins: 5 workflow file(s) pinned by full commit hash
+
+== wheels.yml: py-v* trigger, publish job with trusted publishing, pinned actions, no retired macOS runner
+wheels publish check: ok
+wheels publish check: ok
+
+== version: python/pyproject.toml equals the root Cargo.toml
+check_versions self-test: 4 cases ok
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 78 files, archive 748312 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== each public function has a spec, each spec names a function module (standard-library check)
+check_specs: 35 specs, 35 implemented, all consistent
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.08s
+
+== lint standard v1
+lint standard v1: ok, 6 baseline exceptions
+lint standard v1: ok, 6 baseline exceptions
+check_lints: self-test: ok (clean copy and 12 rejected mutations)
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.08s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117122-bec211c98609465dbc7e917b16ff778a/demand-322dbe106e2c4207a11b8541cc552a28-20261208-215716/work/capi/examples/example.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-117122-bec211c98609465dbc7e917b16ff778a/demand-322dbe106e2c4207a11b8541cc552a28-20261208-215716/work/capi/tests/smoke.c.
