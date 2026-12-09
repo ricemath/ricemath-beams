@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-func part7Spans[T Float](c []T) ([]SpanLoad[T], []T) {
+func part7Spans[T Float](c []T) (spans []SpanLoad[T], rest []T) {
 	spans := make([]SpanLoad[T], fixtureSize(c[0]))
 	for q := range spans {
 		spans[q] = SpanLoad[T]{c[1+4*q], c[2+4*q], c[3+4*q], c[4+4*q]}

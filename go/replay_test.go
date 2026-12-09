@@ -24,7 +24,7 @@ func fixtureSize[T Float](v T) int {
 	return int(n)
 }
 
-func fixtureTrain[T Float](v []T) ([]T, []T) {
+func fixtureTrain[T Float](v []T) (first, second []T) {
 	n, ns := fixtureSize(v[0]), fixtureSize(v[1])
 	if len(v) != 2+n+ns {
 		panic("moving load row: bad number of values")
@@ -33,7 +33,7 @@ func fixtureTrain[T Float](v []T) ([]T, []T) {
 }
 
 // fixtureCheck requires finite values, skips infinite scales, and uses bound k*eps*scale and worst error abs(y-o)/(eps*scale).
-func fixtureCheck[T Float](y []T, oracle, scale []float64, k float64) (string, float64) {
+func fixtureCheck[T Float](y []T, oracle, scale []float64, k float64) (msg string, worst float64) {
 	if len(y) != len(oracle) || len(scale) != len(oracle) {
 		return "value length mismatch", 0
 	}

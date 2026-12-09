@@ -67,7 +67,7 @@ func TestCantileverUniformF32(t *testing.T) {
 	equilibrium[float32](t, r.reactions, false)
 }
 
-func mustBeams(t *testing.T, a, p, w float64) (Beam[float64], Beam[float64]) {
+func mustBeams(t *testing.T, a, p, w float64) (point, uniform Beam[float64]) {
 	t.Helper()
 	pt, err := NewCantileverPoint(8, a, p)
 	if err != nil {
