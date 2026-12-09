@@ -71,7 +71,9 @@ async function packagedBytes() {
     const urlName = "node:url";
     const { readFile } = await import(fsName);
     const { fileURLToPath } = await import(urlName);
-    return /** @type {Uint8Array} */ (await readFile(fileURLToPath(url)));
+    const file = /** @type {Uint8Array} */ (await readFile(fileURLToPath(url)));
+    // A copy has the buffer type ArrayBuffer, which BufferSource accepts in old and new compilers.
+    return new Uint8Array(file);
   }
   const response = await fetch(url);
   if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
