@@ -1813,3 +1813,40 @@ All checks passed!
 17 files already formatted
 
 == Python: package tests under pytest (ctypes over the C library)
+........................................................................ [  9%]
+........................................................................ [ 19%]
+........................................................................ [ 28%]
+........................................................................ [ 38%]
+........................................................................ [ 47%]
+........................................................................ [ 57%]
+........................................................................ [ 66%]
+........................................................................ [ 76%]
+........................................................................ [ 86%]
+........................................................................ [ 95%]
+.................................                                        [100%]
+753 passed in 5.79s
+
+== Python: pyo3 package build, clippy and tests (python/pyo3)
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-build-config v0.30.1
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling pyo3-ffi v0.30.1
+   Compiling syn v3.0.10
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-beams v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116470-90d10e4e00fa4e42ac012cbb32d11640/demand-342bdb1638a3429db9c6f3376d727f18-20261208-192650/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathbeams-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116470-90d10e4e00fa4e42ac012cbb32d11640/demand-342bdb1638a3429db9c6f3376d727f18-20261208-192650/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 18.94s
+    Checking libc v0.2.191
+    Checking libm v0.2.16
+    Checking once_cell v1.21.4
+    Checking ricemath-beams v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116470-90d10e4e00fa4e42ac012cbb32d11640/demand-342bdb1638a3429db9c6f3376d727f18-20261208-192650/work)
+    Checking pyo3-ffi v0.30.1
+    Checking pyo3 v0.30.1
