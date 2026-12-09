@@ -1,0 +1,10 @@
+BEAMS-NPM-PUBLISH-JOB-SAFE: npm publish only on tag npm-v*, manual run is a dry run
+
+npm.yml: the tag npm-v* runs the publish job in environment npm, after the tag/version
+check against wasm/js/package.json. workflow_dispatch runs npm publish --dry-run only.
+npm is pinned to 11.5.1. Actions keep their full commit pins.
+
+tools/check_npm_workflow.py (new, standard library, --self-test) checks the workflow
+and is called from tools/gate.sh.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
