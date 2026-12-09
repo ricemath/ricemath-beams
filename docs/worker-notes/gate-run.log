@@ -1758,3 +1758,31 @@ all doctests ran in 0.71s; merged doctests compilation took 0.69s
 == no_std build for a microcontroller target (thumbv7em-none-eabihf)
    Compiling libm v0.2.16
    Compiling ricemath-beams v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116470-90d10e4e00fa4e42ac012cbb32d11640/demand-342bdb1638a3429db9c6f3376d727f18-20261208-192650/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 2.29s
+
+== C library: release build
+    Finished `release` profile [optimized] target(s) in 0.01s
+
+== C library: C99 smoke test
+401 checks, 0 failed
+
+== C library: header is valid C++11
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+   Compiling libm v0.2.16
+   Compiling ricemath-beams v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116470-90d10e4e00fa4e42ac012cbb32d11640/demand-342bdb1638a3429db9c6f3376d727f18-20261208-192650/work)
+   Compiling ricemath-beams-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116470-90d10e4e00fa4e42ac012cbb32d11640/demand-342bdb1638a3429db9c6f3376d727f18-20261208-192650/work/capi)
+   Compiling ricemath-beams-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-116470-90d10e4e00fa4e42ac012cbb32d11640/demand-342bdb1638a3429db9c6f3376d727f18-20261208-192650/work/wasm)
+    Finished `release` profile [optimized] target(s) in 11.58s
+types check: 3 exports, 3 declarations, 25 members match
+wasm replay: 10863 fixture rows with equal bits (f64 5489, f32 5374), 20 wrapper checks
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
