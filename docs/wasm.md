@@ -1,6 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-The module is a thin layer over the Rust crate, with no import. It is not published.
+The module is a thin layer over the Rust crate, with no import. The npm package `@ricemath/beams` holds it.
 
 ## Status
 
@@ -12,7 +12,17 @@ The module is a thin layer over the Rust crate, with no import. It is not publis
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 5 | Document, Node example, README | done |
 
-## Build
+## Install from npm
+
+The package is on the npm registry. Use Node 22 or later. Run:
+
+```sh
+npm install @ricemath/beams
+```
+
+The npm page is https://www.npmjs.com/package/@ricemath/beams. The package has the `.wasm` file inside. `load()` with no argument reads it.
+
+## Build from source
 
 From the repository root, the owner installs the Rust target once:
 
@@ -88,7 +98,7 @@ A count or a code (`n`, `ns`, `N`, `kind`, `support code`, `span index`) is a wh
 
 ## JavaScript wrapper
 
-`wasm/js/beams.js` is an ES module for Node 22 and browsers, with hand-written types in `wasm/js/beams.d.ts`. It computes nothing: every number comes from the module. The package is private and not published. Its exports are `STATUS`, `BeamsError` and `load`.
+`wasm/js/beams.js` is an ES module for Node 22 and browsers, with hand-written types in `wasm/js/beams.d.ts`. It computes nothing: every number comes from the module. The package is published on npm as `@ricemath/beams`. Its exports are `STATUS`, `BeamsError` and `load`.
 
 `load(source)` takes the `.wasm` bytes (an `ArrayBuffer` or typed array) or a `WebAssembly.Module`. It returns `version`, `exports` (the instance exports), `functionNames` (the 31 names), `kinds` (the first 17 names: the beam kinds), `f64` and `f32`.
 
@@ -141,7 +151,7 @@ console.log(forceA, forceB);
 - An argument list has at most 16777216 values. A continuous beam has at most 16 spans.
 - A Rust panic is a `WebAssembly.RuntimeError` (a trap).
 - The crate has no units. Use one consistent unit system; sign rules S1 to S7 of [PLAN.md](../PLAN.md) hold.
-- `@ricemath/beams` in `wasm/js/package.json` is private and not published.
+- `@ricemath/beams` in `wasm/js/package.json` is public on npm.
 - A browser example page is not made yet.
 
 ## Tests and proof of equal bits

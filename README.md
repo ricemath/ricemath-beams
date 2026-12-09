@@ -26,6 +26,8 @@ ricemath-beams = "0.1"
 
 For `no_std`, set `default-features = false` in the dependency entry.
 
+For JavaScript (Node 22 or later), run `npm install @ricemath/beams`. See [docs/wasm.md](docs/wasm.md).
+
 ## Example
 
 Calculate the reactions and the midspan deflection of a simply supported beam under a uniform load:

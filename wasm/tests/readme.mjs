@@ -1,6 +1,6 @@
 // The npm page wasm/js/README.md: the Node example runs on the built package, the sections are in order, the links are absolute.
 // Usage: RICEMATH_BEAMS_WASM=<module.wasm> node --test wasm/tests/readme.mjs
-// Without RICEMATH_BEAMS_WASM the file wasm/js/beams.wasm (made by wasm/build-npm.sh) is used.
+// Without RICEMATH_BEAMS_WASM: wasm/js/beams.wasm (wasm/build-npm.sh), else target/wasm/ricemath_beams_wasm.wasm (the gate).
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { copyFileSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -73,7 +73,7 @@ test("a line that names ricemath-beams-rust or has a bad link fails and names th
 });
 
 test("the first Node example runs on the built package and prints the output of its comments", () => {
-  const wasm = resolve(process.env.RICEMATH_BEAMS_WASM ?? join(js, "beams.wasm"));
+  const wasm = resolve(process.env.RICEMATH_BEAMS_WASM ?? (existsSync(join(js, "beams.wasm")) ? join(js, "beams.wasm") : join(root, "target/wasm/ricemath_beams_wasm.wasm")));
   assert.ok(existsSync(wasm), `module ${wasm} exists (run wasm/build-npm.sh or set RICEMATH_BEAMS_WASM)`);
   const code = nodeExample(readmeText);
   const expected = [];
