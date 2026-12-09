@@ -1,5 +1,26 @@
 # ricemath-beams
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-09 03:19:24 UTC
+Development cycle: 2
+Commits ahead of main: 1
+Commits to the 500 close: 499
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 127 | 0 | 0 | 0 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- None.
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 This crate calculates the shear force, bending moment, slope and deflection of beams.
 It is for engineers and scientists who use Rust.
 It uses closed-form Euler-Bernoulli beam theory and Macaulay singularity functions.
