@@ -1838,3 +1838,35 @@ All checks passed!
    Compiling heck v0.5.0
    Compiling libm v0.2.16
    Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-beams v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117364-c6ec3dcb17754ff2abb2f51db6e5dfd8/demand-9445f7a4fa4f4b69ab90b6c2114a4e3b-20261208-222300/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathbeams-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117364-c6ec3dcb17754ff2abb2f51db6e5dfd8/demand-9445f7a4fa4f4b69ab90b6c2114a4e3b-20261208-222300/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 28.16s
+    Checking libc v0.2.191
+    Checking libm v0.2.16
+    Checking once_cell v1.21.4
+    Checking ricemath-beams v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117364-c6ec3dcb17754ff2abb2f51db6e5dfd8/demand-9445f7a4fa4f4b69ab90b6c2114a4e3b-20261208-222300/work)
+    Checking pyo3-ffi v0.30.1
+    Checking pyo3 v0.30.1
+    Checking pyrmathbeams-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-117364-c6ec3dcb17754ff2abb2f51db6e5dfd8/demand-9445f7a4fa4f4b69ab90b6c2114a4e3b-20261208-222300/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.96s
+..............s                                                          [100%]
+14 passed, 1 skipped in 0.57s
+
+== Python: wheel build with maturin (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling quote v1.0.47
+   Compiling unicode-ident v1.0.27
+   Compiling libc v0.2.191
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libm v0.2.16
+   Compiling heck v0.5.0
+   Compiling once_cell v1.21.4
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.10
