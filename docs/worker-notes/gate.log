@@ -2141,3 +2141,8 @@ ok 16 - fixture rows of the new functions agree within k eps scale
     Finished `release` profile [optimized] target(s) in 10.82s
 
 == XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-120625-66bb3977f0764c0bb1669ae1b54c2a32/demand-c13601c67b944cc7b897b071952ace14-20261210-000359/work/excel-xll/src/xll.c.
+77884 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-120625-66bb3977f0764c0bb1669ae1b54c2a32/demand-c13601c67b944cc7b897b071952ace14-20261210-000359/work/excel-xll/tests/harness.c.
