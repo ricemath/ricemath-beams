@@ -9,4 +9,10 @@
 // OverhangBothPoint, InfluenceDeflection, InfluenceSlope and ContinuousExtremes
 // have no C entry point and remain in the pure Go package only.
 // The pure Go package beams is the default: it needs neither cgo nor Rust.
+//
+// This package is for tests in a clone of the repository. Without the build tag
+// ricemath_capi, it has no code. Build the C library first (cargo build --release
+// of the capi crate, as tools/gate.sh does). Then run
+// go test -tags ricemath_capi ./cgo/... in the go folder. It does not work from
+// the module cache.
 package beamscgo

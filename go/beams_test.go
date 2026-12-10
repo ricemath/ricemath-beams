@@ -15,14 +15,7 @@ import (
 
 // Given the manifests, when read, then the version and module contract agree.
 func TestVersionAndModule(t *testing.T) {
-	b, err := os.ReadFile("../Cargo.toml")
-	if err != nil {
-		t.Fatal(err)
-	}
-	if !strings.Contains(string(b), "\nversion = \""+Version+"\"\n") {
-		t.Fatal("version differs from Cargo.toml")
-	}
-	b, err = os.ReadFile("go.mod")
+	b, err := os.ReadFile("go.mod")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -31,6 +24,10 @@ func TestVersionAndModule(t *testing.T) {
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
 		t.Fatalf("go.sum: %v", err)
+	}
+	b = repoFile(t, "Cargo.toml")
+	if !strings.Contains(string(b), "\nversion = \""+Version+"\"\n") {
+		t.Fatal("version differs from Cargo.toml")
 	}
 }
 
