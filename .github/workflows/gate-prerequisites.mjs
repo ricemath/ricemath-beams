@@ -132,6 +132,78 @@ if (process.argv[2] === '--check-workflows') {
   });
 }
 
+// Check that a setup text installs everything a gate text requires. Returns a list of problems.
+const provided = 'ci';
+const installedBy = {
+  'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', cargo: provided, rustup: provided, node: provided, go: provided,
+  gofumpt: 'gofumpt@', goimports: 'goimports@', 'golangci-lint': 'golangci-lint', staticcheck: 'staticcheck@',
+  mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit', maturin: 'maturin==',
+  mkoctfile: 'octave-dev', octave: ' octave ', perl: provided, perlcritic: 'libperl-critic-perl',
+  perltidy: 'Perl::Tidy@', podchecker: provided, prove: provided, python3: provided, ruff: 'ruff==',
+  tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
+  eslint: 'eslint@', prettier: 'prettier@',
+};
+function gateNeeds(gate) {
+  const names = new Set();
+  for (const match of gate.matchAll(/^for \w+ in ([^;\n]+); do(?:\n\s*|\s+)require_tool "\$\w+"/gm)) {
+    match[1].split(' ').forEach((name) => names.add(name));
+  }
+  for (const match of gate.matchAll(/^\s*require_tool ([\w+.-]+)\s*$/gm)) names.add(match[1]);
+  for (const match of gate.matchAll(/command -v (\w+) [^\n]*required tool/g)) names.add(match[1]);
+  const targets = new Set();
+  for (const match of gate.matchAll(/^for target in ([^;\n]+); do/gm)) match[1].split(' ').forEach((name) => targets.add(name));
+  return { names: [...names], targets: [...targets] };
+}
+function checkSetup(gate, setup, locks) {
+  const problems = [];
+  const { names, targets: needed } = gateNeeds(gate);
+  for (const name of names) {
+    const text = installedBy[name];
+    if (!text) problems.push(`tool ${name} has no table entry`);
+    else if (text !== provided && !` ${setup} `.includes(text)) problems.push(`tool ${name}: setup lacks ${text}`);
+  }
+  const line = setup.split('\n').find((row) => row.startsWith('rustup target add')) ?? '';
+  for (const target of needed) if (!line.split(' ').includes(target)) problems.push(`target ${target} not added`);
+  for (const lock of locks) {
+    const folder = dirname(lock);
+    const direct = setup.includes(`--manifest-path ${folder}/Cargo.toml`);
+    const loop = setup.includes("git ls-files '*Cargo.lock'") && setup.includes('--manifest-path "$folder/Cargo.toml"');
+    if (folder !== '.' && !direct && !loop) problems.push(`lock ${lock} is not fetched`);
+    if (folder === '.' && !loop && !/^cargo fetch --locked$/m.test(setup)) problems.push(`lock ${lock} is not fetched`);
+  }
+  if (/apt-get install[^\n]* perltidy( |$)/.test(setup)) problems.push('apt package perltidy');
+  if (!setup.includes('Perl::Tidy@20260826')) problems.push('Perl::Tidy@20260826 missing');
+  return problems;
+}
+if (process.argv[2] !== '--check-workflows') {
+  const realGate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
+  const realSetup = readFileSync(join(here, 'gate-setup.sh'), 'utf8');
+  const realLocks = spawnSync('git', ['ls-files', '*Cargo.lock'], { cwd: root, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
+  test('given gate.sh and gate-setup.sh, when compared, then setup covers every tool, target, lock and Perl::Tidy', () => {
+    assert.ok(gateNeeds(realGate).names.length > 20);
+    assert.ok(realLocks.includes('python/pyo3/Cargo.lock'));
+    assert.deepEqual(checkSetup(realGate, realSetup, realLocks), []);
+  });
+  test('given a gate that requires an unlisted tool, when checked, then it fails', () => {
+    const problems = checkSetup(realGate.replace('for tool in c++', 'for tool in frobnicate c++'), realSetup, realLocks);
+    assert.ok(problems.includes('tool frobnicate has no table entry'), problems.join());
+  });
+  test('given a setup without the pyo3 fetch, when checked, then it fails', () => {
+    const setup = realSetup.replace(/for lock in[\s\S]*?done\n/, 'cargo fetch --locked\n');
+    assert.ok(checkSetup(realGate, setup, realLocks).includes('lock python/pyo3/Cargo.lock is not fetched'));
+  });
+  test('given a setup with apt perltidy, when checked, then it fails', () => {
+    const problems = checkSetup(realGate, realSetup.replace('cpanminus', 'perltidy'), realLocks);
+    assert.ok(problems.includes('apt package perltidy'));
+  });
+  test('given a setup without a required target or tool text, when checked, then it fails', () => {
+    const problems = checkSetup(realGate, realSetup.replace('wasm32-unknown-unknown', '').replace('cppcheck', ''), realLocks);
+    assert.ok(problems.includes('target wasm32-unknown-unknown not added'));
+    assert.ok(problems.includes('tool cppcheck: setup lacks cppcheck'));
+  });
+}
+
 // Exercise the actual gate step against isolated metadata copies.
 function releaseFiles(citation, zenodo) {
   const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
