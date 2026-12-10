@@ -1893,3 +1893,39 @@ All checks passed!
    Compiling libm v0.2.16
    Compiling heck v0.5.0
    Compiling pyo3 v0.30.1
+   Compiling once_cell v1.21.4
+   Compiling ricemath-beams v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120625-66bb3977f0764c0bb1669ae1b54c2a32/demand-c13601c67b944cc7b897b071952ace14-20261210-000359/work)
+   Compiling pyo3-macros v0.30.1
+   Compiling pyrmathbeams-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120625-66bb3977f0764c0bb1669ae1b54c2a32/demand-c13601c67b944cc7b897b071952ace14-20261210-000359/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 24.34s
+    Checking libc v0.2.191
+    Checking libm v0.2.16
+    Checking once_cell v1.21.4
+    Checking pyo3-ffi v0.30.1
+    Checking ricemath-beams v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120625-66bb3977f0764c0bb1669ae1b54c2a32/demand-c13601c67b944cc7b897b071952ace14-20261210-000359/work)
+    Checking pyo3 v0.30.1
+    Checking pyrmathbeams-pyo3 v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120625-66bb3977f0764c0bb1669ae1b54c2a32/demand-c13601c67b944cc7b897b071952ace14-20261210-000359/work/python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.84s
+..............s                                                          [100%]
+14 passed, 1 skipped in 0.51s
+
+== Python: wheel build with maturin (pyo3 module and ctypes layer), install and replay
+    Blocking waiting for file lock on package cache
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
+   Compiling target-lexicon v0.13.6
+   Compiling proc-macro2 v1.0.107
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling pyo3-macros-backend v0.30.1
+   Compiling libc v0.2.191
+   Compiling heck v0.5.0
+   Compiling libm v0.2.16
+   Compiling once_cell v1.21.4
+   Compiling pyo3-build-config v0.30.1
+   Compiling syn v3.0.10
+   Compiling pyo3-ffi v0.30.1
+   Compiling pyo3 v0.30.1
+   Compiling ricemath-beams v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120625-66bb3977f0764c0bb1669ae1b54c2a32/demand-c13601c67b944cc7b897b071952ace14-20261210-000359/work)
