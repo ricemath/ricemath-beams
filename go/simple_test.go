@@ -21,11 +21,11 @@ func portReplays[T Float](t *testing.T) {
 			if what == "search" {
 				operation = "extremes"
 			}
-			path := "../tests/fixtures/" + fixtureFile[T]()
+			path := "testdata/fixtures/" + fixtureFile[T]()
 			if tc.name == "propped_partial_uniform" {
-				path = "../tests/data/propped_partial_uniform.tsv"
+				path = repoPath(t, "tests/data/propped_partial_uniform.tsv")
 				if is32[T]() {
-					path = "../tests/data/propped_partial_uniform_f32.tsv"
+					path = repoPath(t, "tests/data/propped_partial_uniform_f32.tsv")
 				}
 			}
 			replayFile(t, path, tc.name, operation, func(c, a []T) ([]T, error) {

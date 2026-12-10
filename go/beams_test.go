@@ -10,7 +10,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-beams-rust/go/internal/fixture"
+	"ricemath.com/beams/internal/fixture"
 )
 
 // Given the manifests, when read, then the version and module contract agree.
@@ -26,7 +26,7 @@ func TestVersionAndModule(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(b) != "module github.com/ricemath/ricemath-beams-rust/go\n\ngo 1.24\n" {
+	if string(b) != "module ricemath.com/beams\n\ngo 1.24\n" {
 		t.Fatal("module contract differs")
 	}
 	if _, err := os.Stat("go.sum"); !errors.Is(err, os.ErrNotExist) {
@@ -77,7 +77,7 @@ func TestFixtures(t *testing.T) {
 		name string
 		rows int
 	}{{"beams.tsv", 5489}, {"beams_f32.tsv", 5374}} {
-		table, err := fixture.Read("../tests/fixtures/" + tc.name)
+		table, err := fixture.Read("testdata/fixtures/" + tc.name)
 		if err != nil {
 			t.Fatal(err)
 		}

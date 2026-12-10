@@ -4,7 +4,7 @@ import (
 	"errors"
 	"fmt"
 
-	beams "github.com/ricemath/ricemath-beams-rust/go"
+	beams "ricemath.com/beams"
 )
 
 func ExampleInfluenceReactionA() {

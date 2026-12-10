@@ -10,8 +10,8 @@ import (
 	"sync"
 	"testing"
 
-	beams "github.com/ricemath/ricemath-beams-rust/go"
-	"github.com/ricemath/ricemath-beams-rust/go/internal/fixture"
+	beams "ricemath.com/beams"
+	"ricemath.com/beams/internal/fixture"
 )
 
 func numbers[T beams.Float](t testing.TB, s string) []T {
@@ -213,7 +213,7 @@ func TestAgreement(t *testing.T) {
 
 func agreement[T beams.Float](t *testing.T, file string, eps float64) {
 	t.Helper()
-	table, err := fixture.Read("../../tests/fixtures/" + file)
+	table, err := fixture.Read("../testdata/fixtures/" + file)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -301,7 +301,7 @@ func TestConcurrentCalls(t *testing.T) {
 
 func benchmarkArgs(b *testing.B, name string) []float64 {
 	b.Helper()
-	table, err := fixture.Read("../../tests/fixtures/beams.tsv")
+	table, err := fixture.Read("../testdata/fixtures/beams.tsv")
 	if err != nil {
 		b.Fatal(err)
 	}

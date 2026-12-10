@@ -18,7 +18,7 @@ func part7Spans[T Float](c []T) (loads []SpanLoad[T], rest []T) {
 }
 
 func part7ContinuousReplay[T Float](t *testing.T) {
-	fixture, extremes := "../tests/fixtures/"+fixtureFile[T](), "../tests/data/continuous_extremes"+strings.TrimPrefix(fixtureFile[T](), "beams")
+	fixture, extremes := "testdata/fixtures/"+fixtureFile[T](), repoPath(t, "tests/data/continuous_extremes")+strings.TrimPrefix(fixtureFile[T](), "beams")
 	for _, tc := range [][3]string{{"continuous_span_ends", "value", fixture}, {"continuous_at", "value", fixture}, {"continuous_extremes", "uniform", extremes}, {"continuous_extremes", "point", extremes}, {"continuous_extremes", "uplift", extremes}, {"continuous_extremes", "error", extremes}} {
 		replayFile(t, tc[2], tc[0], tc[1], func(c, a []T) ([]T, error) {
 			s, tail := part7Spans(c)
@@ -80,7 +80,7 @@ func part7Loads[T Float](v []T) []Load[T] {
 }
 
 func part7BeamReplay[T Float](t *testing.T) {
-	path := "../tests/fixtures/" + fixtureFile[T]()
+	path := "testdata/fixtures/" + fixtureFile[T]()
 	counts := map[bool][2]int{false: {102, 298}, true: {97, 281}}[is32[T]()]
 	rowReplay(t, "simple_couple", path, func(c []T) (Beam[T], error) { return NewSimpleCouple(c[0], c[1], c[2]) }, [4][2]int{{9, 9}, {18, 0}, {252, 9}, {}})
 	rowReplay(t, "simple_end_moments", path, func(c []T) (Beam[T], error) { return NewSimpleEndMoments(c[0], c[1], c[2]) }, [4][2]int{{8, 8}, {20, 0}, {229, 9}, {}})

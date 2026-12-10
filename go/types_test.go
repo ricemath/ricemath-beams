@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-beams-rust/go/internal/fixture"
+	"ricemath.com/beams/internal/fixture"
 )
 
 type replayValue struct{ ctor, y []float64 }
@@ -64,7 +64,7 @@ func replay[T Float](t *testing.T, function, what string, f func(ctor, call []T)
 	if is32[T]() {
 		file = "beams_f32.tsv"
 	}
-	table, err := fixture.Read("../tests/fixtures/" + file)
+	table, err := fixture.Read("testdata/fixtures/" + file)
 	if err != nil {
 		t.Fatal(err)
 	}

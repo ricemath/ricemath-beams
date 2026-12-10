@@ -43,7 +43,7 @@ import (
 	"errors"
 	"fmt"
 
-	beams "github.com/ricemath/ricemath-beams-rust/go"
+	beams "ricemath.com/beams"
 )
 
 func detailError(code C.int32_t, d *C.rm_beams_error_detail) error {
