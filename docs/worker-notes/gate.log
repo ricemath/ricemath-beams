@@ -2015,3 +2015,129 @@ test_shapes: 7 of 7 passed
 == Excel: functions.json matches the JSDoc
 
 == Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given metadata, When param text changes, Then check names the function without writing
+ok 1 - Given metadata, When param text changes, Then check names the function without writing
+  ---
+  duration_ms: 106.098443
+  type: 'test'
+  ...
+# Subtest: Given missing descriptions, When generating, Then reject the named function
+ok 2 - Given missing descriptions, When generating, Then reject the named function
+  ---
+  duration_ms: 138.446634
+  type: 'test'
+  ...
+# Subtest: Given a manifest, When namespace, resource or XML is invalid, Then reject it
+ok 3 - Given a manifest, When namespace, resource or XML is invalid, Then reject it
+  ---
+  duration_ms: 405.452772
+  type: 'test'
+  ...
+# Subtest: Given metadata, When registering, Then all twelve ids and matrix shapes match
+ok 4 - Given metadata, When registering, Then all twelve ids and matrix shapes match
+  ---
+  duration_ms: 98.718025
+  type: 'test'
+  ...
+# Subtest: Given Office readiness, When loading wasm, Then associate working functions
+ok 5 - Given Office readiness, When loading wasm, Then associate working functions
+  ---
+  duration_ms: 100.113091
+  type: 'test'
+  ...
+# Subtest: engine throws before setEngine
+ok 6 - engine throws before setEngine
+  ---
+  duration_ms: 2.095147
+  type: 'test'
+  ...
+# Subtest: influence functions equal f64 wrapper bits at endpoints and shear jump
+ok 7 - influence functions equal f64 wrapper bits at endpoints and shear jump
+  ---
+  duration_ms: 4.531199
+  type: 'test'
+  ...
+# Subtest: invalid inputs map to NUM and preserve input names
+ok 8 - invalid inputs map to NUM and preserve input names
+  ---
+  duration_ms: 1.640491
+  type: 'test'
+  ...
+# Subtest: error factory maps BeamsError kinds and preserves other exceptions
+ok 9 - error factory maps BeamsError kinds and preserves other exceptions
+  ---
+  duration_ms: 1.254851
+  type: 'test'
+  ...
+# Subtest: Given the document, When the example runs, Then every output line matches
+ok 10 - Given the document, When the example runs, Then every output line matches
+  ---
+  duration_ms: 267.613007
+  type: 'test'
+  ...
+# Subtest: Given one changed output line, When compared, Then the document line is named
+ok 11 - Given one changed output line, When compared, Then the document line is named
+  ---
+  duration_ms: 5.59036
+  type: 'test'
+  ...
+# Subtest: Given the example source, When documented, Then its TypeScript block is exact
+ok 12 - Given the example source, When documented, Then its TypeScript block is exact
+  ---
+  duration_ms: 0.773453
+  type: 'test'
+  ...
+# Subtest: Given metadata, When reading the document, Then every Excel id is named
+ok 13 - Given metadata, When reading the document, Then every Excel id is named
+  ---
+  duration_ms: 1.968687
+  type: 'test'
+  ...
+# replayed 395 R lines; not bound yet: [["simple_point",745],["simple_uniform",345],["simple_partial_uniform",769],["simple_triangular",345],["simple_couple",590],["simple_end_moments",558],["cantilever_point",734],["cantilever_uniform",345],["cantilever_end_couple",345],["cantilever_partial_uniform",760],["cantilever_triangular",345],["fixed_point",727],["fixed_uniform",344],["propped_point",734],["propped_uniform",345],["overhang_point",529],["overhang_uniform",529],["loaded_beam",259],["loaded_beam_supports",725],["influence_reaction_a",23],["influence_reaction_b",23],["influence_shear",72],["influence_moment",72],["moving_max_moment_at",53],["moving_max_moment",25],["continuous_span_ends",12],["continuous_at",115]]
+# checked 108 fixture rows of tests/data
+# Subtest: every bound member of the f64 wrapper has a custom function
+ok 14 - every bound member of the f64 wrapper has a custom function
+  ---
+  duration_ms: 2.187727
+  type: 'test'
+  ...
+# Subtest: every R line of a bound function gives the same bits or the mapped error
+ok 15 - every R line of a bound function gives the same bits or the mapped error
+  ---
+  duration_ms: 282.100909
+  type: 'test'
+  ...
+# Subtest: fixture rows of the new functions agree within k eps scale
+ok 16 - fixture rows of the new functions agree within k eps scale
+  ---
+  duration_ms: 20.106308
+  type: 'test'
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1077.416132
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-beams v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120625-66bb3977f0764c0bb1669ae1b54c2a32/demand-c13601c67b944cc7b897b071952ace14-20261210-000359/work)
+   Compiling ricemath-beams-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120625-66bb3977f0764c0bb1669ae1b54c2a32/demand-c13601c67b944cc7b897b071952ace14-20261210-000359/work/capi)
+    Finished `release` profile [optimized] target(s) in 10.82s
+
+== XLL: cross build with -Werror
