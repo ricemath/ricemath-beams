@@ -1835,3 +1835,35 @@ ok 4 - the first Node example runs on the built package and prints the output of
 == Go: gofumpt -l and goimports -l print nothing
 
 == Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/beams	5.137s
+ok  	ricemath.com/beams/cgo	1.852s
+?   	ricemath.com/beams/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/beams	0.011s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/beams/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkContinuousSpanEndsGo-88     	       1	      5819 ns/op
+BenchmarkContinuousSpanEndsCgo-88    	       1	     90589 ns/op
+BenchmarkInfluenceReactionAGo-88     	       1	      1714 ns/op
+BenchmarkInfluenceReactionACgo-88    	       1	     39094 ns/op
+PASS
+ok  	ricemath.com/beams/cgo	0.073s
+?   	ricemath.com/beams/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+--- FAIL: TestDocsGoHoldsTheExample (0.00s)
+    docs_test.go:37: open docs/go.md: no such file or directory
+--- FAIL: TestDocsGoNamesEveryFunction (0.00s)
+    docs_test.go:78: open docs/go.md: no such file or directory
+FAIL
+FAIL	ricemath.com/beams	1.506s
+?   	ricemath.com/beams/cgo	[no test files]
+?   	ricemath.com/beams/internal/fixture	[no test files]
+FAIL
