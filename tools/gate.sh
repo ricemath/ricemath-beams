@@ -395,6 +395,7 @@ perl -ne '
 perlcritic --profile perl/.perlcriticrc $PERL_FILES
 
 step "Perl: perltidy -st shows no change"
+perltidy -v | head -n 1
 for f in $PERL_FILES; do
   perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
 done
