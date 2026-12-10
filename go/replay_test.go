@@ -6,7 +6,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-beams-rust/go/internal/fixture"
+	"ricemath.com/beams/internal/fixture"
 )
 
 func fixtureFile[T Float]() string {

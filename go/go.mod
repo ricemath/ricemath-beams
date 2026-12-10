@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-beams-rust/go
+module ricemath.com/beams
 
 go 1.24

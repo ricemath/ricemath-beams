@@ -4,19 +4,13 @@ import (
 	"go/ast"
 	"go/parser"
 	"go/token"
-	"io/fs"
-	"os"
 	"strings"
 	"testing"
 )
 
 func docsRead(t *testing.T, path string) string {
 	t.Helper()
-	b, err := fs.ReadFile(os.DirFS(".."), path)
-	if err != nil {
-		t.Fatal(err)
-	}
-	return string(b)
+	return string(repoFile(t, path))
 }
 
 func docsBlock(t *testing.T, doc, marker, language string) string {
