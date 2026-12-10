@@ -6,7 +6,6 @@ import (
 	"go/token"
 	"io/fs"
 	"os"
-	"path/filepath"
 	"regexp"
 	"strings"
 	"testing"
@@ -116,7 +115,7 @@ var readmeSections = []string{
 
 func packageFile(t *testing.T, name string) string {
 	t.Helper()
-	b, err := os.ReadFile(name)
+	b, err := fs.ReadFile(os.DirFS("."), name)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -228,11 +227,12 @@ func TestDocsChangelogTopVersion(t *testing.T) {
 // Given the files of go/, when read, then none holds a replace line for this module.
 func TestDocsNoReplaceLine(t *testing.T) {
 	banned := []string{"replace " + "ricemath.com/beams", "github.com/ricemath/" + "ricemath-beams-rust/go"}
-	err := filepath.WalkDir(".", func(path string, d fs.DirEntry, err error) error {
+	here := os.DirFS(".")
+	err := fs.WalkDir(here, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil || d.IsDir() {
 			return err
 		}
-		b, err := os.ReadFile(path)
+		b, err := fs.ReadFile(here, path)
 		if err != nil {
 			return err
 		}
