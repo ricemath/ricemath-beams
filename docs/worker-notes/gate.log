@@ -2150,3 +2150,11 @@ ok 16 - fixture rows of the new functions agree within k eps scale
 
 == XLL: UDF harness under wine
 wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-120625-66bb3977f0764c0bb1669ae1b54c2a32/demand-c13601c67b944cc7b897b071952ace14-20261210-000359/work/target/xll/wine'
+BEAMS.INFLUENCE_REACTION_A(9,3) = 0.666666666667
+BEAMS.INFLUENCE_SHEAR(9,4,3) = -0.333333333333
+BEAMS.INFLUENCE_MOMENT(9,4,3) = 1.66666666667
+BEAMS.INFLUENCE_REACTION_A(0,3) = #NUM!
+XLL replay: 395 f64 rows, 5094 unregistered f64 rows, 10863 total R lines, 0 differences
+XLL: 12 UDFs, registration, bit equality and invalid inputs; 0 failures
+
+GATE GREEN
