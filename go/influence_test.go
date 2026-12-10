@@ -22,11 +22,11 @@ func influenceReplays[T Float](t *testing.T) {
 		}},
 		{"influence_slope", 14, 6, func(c, _ []T) ([]T, error) { v, e := InfluenceSlope(c[0], c[1], c[2], c[3], c[4]); return []T{v}, e }},
 	} {
-		path := "../tests/fixtures/" + fixtureFile[T]()
+		path := "testdata/fixtures/" + fixtureFile[T]()
 		if tc.rows == 14 {
-			path = "../tests/data/influence_deflection.tsv"
+			path = repoPath(t, "tests/data/influence_deflection.tsv")
 			if is32[T]() {
-				path = "../tests/data/influence_deflection_f32.tsv"
+				path = repoPath(t, "tests/data/influence_deflection_f32.tsv")
 			}
 		}
 		r := replayFile(t, path, tc.name, "value", tc.f)

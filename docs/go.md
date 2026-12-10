@@ -18,7 +18,7 @@ The unpublished module `go/` ports every public Rust function using only the Go 
 
 ## Use
 
-Use Go 1.24 or newer. The module path is `github.com/ricemath/ricemath-beams-rust/go`; its package name is
+Use Go 1.24 or newer. The module path is `ricemath.com/beams`; its package name is
 `beams`. Both `float32` and `float64`, including named types with those underlying types, satisfy the
 `Float` type set (`~float32 | ~float64`). Each numeric type and function takes a type parameter `T Float`.
 Functions return a result and an `error`; constructors check inputs before returning a usable beam.
@@ -27,12 +27,12 @@ Until publication, use a clone. In the caller's `go.mod`, add the requirement an
 (adjust the path to the clone):
 
 ```gomod
-require github.com/ricemath/ricemath-beams-rust/go v0.0.0
+require ricemath.com/beams v0.0.0
 
-replace github.com/ricemath/ricemath-beams-rust/go => ../ricemath-beams-rust/go
+replace ricemath.com/beams => ../ricemath-beams-rust/go
 ```
 
-Import as `beams "github.com/ricemath/ricemath-beams-rust/go"`. This module has no `require` or `go.sum`.
+Import as `beams "ricemath.com/beams"`. This module has no `require` or `go.sum`.
 
 ## API
 
@@ -210,7 +210,7 @@ span: must be finite and greater than 0
 
 ## cgo package
 
-The optional package `github.com/ricemath/ricemath-beams-rust/go/cgo` (package name `beamscgo`)
+The optional package `ricemath.com/beams/cgo` (package name `beamscgo`)
 returns Rust results through the C library. Build the static library before building a cgo consumer:
 
 ```sh

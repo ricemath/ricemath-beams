@@ -3,7 +3,6 @@ package beams
 import (
 	"io/fs"
 	"math"
-	"os"
 	"regexp"
 	"strings"
 	"testing"
@@ -18,7 +17,7 @@ func part7Spans[T Float](c []T) (loads []SpanLoad[T], rest []T) {
 }
 
 func part7ContinuousReplay[T Float](t *testing.T) {
-	fixture, extremes := "../tests/fixtures/"+fixtureFile[T](), "../tests/data/continuous_extremes"+strings.TrimPrefix(fixtureFile[T](), "beams")
+	fixture, extremes := "testdata/fixtures/"+fixtureFile[T](), repoPath(t, "tests/data/continuous_extremes"+strings.TrimPrefix(fixtureFile[T](), "beams"))
 	for _, tc := range [][3]string{{"continuous_span_ends", "value", fixture}, {"continuous_at", "value", fixture}, {"continuous_extremes", "uniform", extremes}, {"continuous_extremes", "point", extremes}, {"continuous_extremes", "uplift", extremes}, {"continuous_extremes", "error", extremes}} {
 		replayFile(t, tc[2], tc[0], tc[1], func(c, a []T) ([]T, error) {
 			s, tail := part7Spans(c)
@@ -54,7 +53,7 @@ func TestContinuousSpanEndsContinuousAtContinuousExtremesReplay(t *testing.T) {
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	ports := map[string]any{"influence_reaction_a": InfluenceReactionA[float64], "influence_reaction_b": InfluenceReactionB[float64], "influence_deflection": InfluenceDeflection[float64], "influence_slope": InfluenceSlope[float64], "influence_shear": InfluenceShear[float64], "influence_moment": InfluenceMoment[float64], "moving_max_moment_at": MovingMaxMomentAt[float64], "moving_max_moment": MovingMaxMoment[float64], "search_extremes": SearchExtremes[float64], "continuous_span_ends": ContinuousSpanEnds[float64], "continuous_at": ContinuousAt[float64], "continuous_extremes": ContinuousExtremes[float64]}
 	for _, path := range []string{"continuous", "influence", "moving", "search"} {
-		b, err := fs.ReadFile(os.DirFS("../src"), path+".rs")
+		b, err := fs.ReadFile(repoDir(t, "src"), path+".rs")
 		if err != nil {
 			t.Fatal(err)
 		}
@@ -80,7 +79,7 @@ func part7Loads[T Float](v []T) []Load[T] {
 }
 
 func part7BeamReplay[T Float](t *testing.T) {
-	path := "../tests/fixtures/" + fixtureFile[T]()
+	path := "testdata/fixtures/" + fixtureFile[T]()
 	counts := map[bool][2]int{false: {102, 298}, true: {97, 281}}[is32[T]()]
 	rowReplay(t, "simple_couple", path, func(c []T) (Beam[T], error) { return NewSimpleCouple(c[0], c[1], c[2]) }, [4][2]int{{9, 9}, {18, 0}, {252, 9}, {}})
 	rowReplay(t, "simple_end_moments", path, func(c []T) (Beam[T], error) { return NewSimpleEndMoments(c[0], c[1], c[2]) }, [4][2]int{{8, 8}, {20, 0}, {229, 9}, {}})
