@@ -1,6 +1,6 @@
 # Pure Go package beams
 
-The unpublished module `go/` ports every public Rust function using only the Go standard library.
+The module `go/` ports every public Rust function using only the Go standard library.
 
 ## Status
 
@@ -23,15 +23,13 @@ Use Go 1.24 or newer. The module path is `ricemath.com/beams`; its package name 
 `Float` type set (`~float32 | ~float64`). Each numeric type and function takes a type parameter `T Float`.
 Functions return a result and an `error`; constructors check inputs before returning a usable beam.
 
-Until publication, use a clone. In the caller's `go.mod`, add the requirement and a local replacement
-(adjust the path to the clone):
+Install from the module proxy:
 
-```gomod
-require ricemath.com/beams v0.0.0
-
-replace ricemath.com/beams => ../ricemath-beams-rust/go
+```sh
+go get ricemath.com/beams@latest
 ```
 
+See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md).
 Import as `beams "ricemath.com/beams"`. This module has no `require` or `go.sum`.
 
 ## API
