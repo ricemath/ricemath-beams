@@ -146,8 +146,8 @@ const installedBy = {
 };
 function gateNeeds(gate) {
   const names = new Set();
-  for (const match of gate.matchAll(/^for \w+ in ([^;\n]+); do(?: require_tool "\$\w+"; done)?\s*(\n\s*require_tool[^\n]*)?/gm)) {
-    if (match[0].includes('require_tool')) match[1].split(' ').forEach((name) => names.add(name));
+  for (const match of gate.matchAll(/^for \w+ in ([^;\n]+); do(?:\n\s*|\s+)require_tool "\$\w+"/gm)) {
+    match[1].split(' ').forEach((name) => names.add(name));
   }
   for (const match of gate.matchAll(/^\s*require_tool ([\w+.-]+)\s*$/gm)) names.add(match[1]);
   for (const match of gate.matchAll(/command -v (\w+) [^\n]*required tool/g)) names.add(match[1]);
