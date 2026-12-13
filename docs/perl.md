@@ -93,7 +93,7 @@ Import each function by name, as in `use Math::RiceMath::Beams qw(influence_mome
 | [`moving_max_moment_at`](#moving_max_moment_at) | what is the largest bending moment at one chosen section when a train of wheel loads drives over a beam? |
 | [`moving_max_moment`](#moving_max_moment) | what is the largest bending moment anywhere in the beam when a train of wheel loads drives over it, and where is it? |
 | [`continuous_span_ends`](#continuous_span_ends) | what bending moments and shear forces act at the supports of a beam that lies over three or more supports? |
-| [`continuous_at`](#continuous_at) | what are shear, moment, slope and deflection at one place of a beam over several supports?? |
+| [`continuous_at`](#continuous_at) | what are shear, moment, slope and deflection at one place of a beam over several supports? |
 | [`search_extremes`](#search_extremes) | where is the bending moment largest, and where does the beam bend most? |
 
 Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
@@ -350,7 +350,7 @@ moment_left of span 1 -2.250000
 | `span` | integer | length | the number of the span, counted from 0 (a zero-based index). | Below the number of spans. |
 | `x` | number | length | the place, measured from the left support of that span. | From 0 up to its length. |
 | `e` | number | force per length squared | modulus of elasticity of the material (its stiffness). | Above 0, finite. |
-| `i` | number | length to the fourth power | second moment of area of the cross section (how stiff its shape is). Above 0, finite. | Use units that match the loads and lengths. |
+| `i` | number | length to the fourth power | second moment of area of the cross section (how stiff its shape is). Use units that match the loads and lengths. | Above 0, finite. |
 
 - **Result:** A hash ref. Keys: `shear`, `moment`, `slope`, `deflection`. A `Response` with `shear`, `moment`, `slope` and `deflection`.
 - **Errors:**

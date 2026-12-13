@@ -9,7 +9,7 @@ import (
 	"testing"
 )
 
-var readmePair = regexp.MustCompile("(?s)```go\n(.*?)\n```\n\n```text\n(.*?)\n```")
+var readmePair = regexp.MustCompile("```go\n((?:[^`]|`[^`])*?)\n```\n\n```text\n((?:[^`]|`[^`])*?)\n```")
 
 // Given go/README.md, when each Go example runs, then its output equals the text block after it.
 func TestDocsReadmeExamplesRun(t *testing.T) {
