@@ -13,7 +13,7 @@ Build from a checkout. Load only one of these two add-ins at a time; both regist
 - The XLL is a compiled local add-in for 64-bit Excel on Windows desktop. It needs no web server. It is unsigned. Follow the [XLL build and install steps](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel-xll.md#build).
 
 The Office manifest requires CustomFunctionsRuntime 1.1 and SharedRuntime 1.1.
-Check those features on your Excel host before building. No MATLAB-style import is needed.
+Check those features on your Excel host before building. No import command is needed.
 Once the add-in is loaded, type a formula with the `BEAMS.` prefix in a cell.
 
 ### Office add-in build and sideload
@@ -45,6 +45,9 @@ The repository provides no deployed service, HTTPS server or certificate.
    is an owner check with separately installed tooling. The gate runs only the
    repository's offline manifest check. Live Excel, HTTPS trust, and online
    validation are not covered by Node tests.
+
+Build tools: use Cargo, Node 22, and TypeScript with erasable syntax and relative import-extension rewriting.
+Install the JavaScript tools listed in Technical notes before running the builder.
 
 ## Quick start
 
@@ -95,6 +98,7 @@ Enter this second formula in A2 to see an error. The span must be greater than z
 - **Units**: the library has no units. Use one set of units for all inputs. Metres and kilonewtons are a good choice.
 - **Result type**: every function that can fail gives back either a value or an `Error`. The error names the input that is wrong.
 
+L denotes your length unit. F denotes your force unit. A radian is a unit of angle.
 All functions below use double precision. Scalar arguments can be numbers or references to one numeric cell.
 Array arguments can be numeric ranges or array constants. Empty lists have no special blank-cell convention.
 The examples use English formula separators: commas for arguments and columns, semicolons for rows.
@@ -542,7 +546,7 @@ For a reproducible worksheet example, use two axles and one spacing.
 
 Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
 
-These formulas use numeric beam records. They do not expose the following Rust constructor and beam-method names.
+These formulas use numeric beam records. The names in the exclusion list above are not worksheet functions.
 
 ## Errors
 
@@ -581,7 +585,7 @@ A scaled error divides absolute error by machine epsilon times the problem scale
 Machine epsilon is the gap from 1 to the next number. The scale uses the loads and lengths.
 This number is not a percentage or a bound for all inputs.
 Office.js and XLL tests replay the available reference cases through their bindings and compare bits.
-The examples below are also replayed through Office.js. The XLL harness checks its example without Excel.
+The examples on this page are also replayed through Office.js. The XLL harness checks its example without Excel.
 Live worksheet loading is a separate check. See the [validation report](https://github.com/ricemath/ricemath-beams/blob/main/docs/validation-report.json).
 
 ## Release notes

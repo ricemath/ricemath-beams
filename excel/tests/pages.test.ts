@@ -29,9 +29,52 @@ await test("Given the metadata, When the sections are read, Then each function h
   ) as { functions: { id: string }[] };
   for (const fn of metadata.functions) {
     assert.ok(document.includes(`\n### \`${fn.id}\`\n`), `section of ${fn.id}`);
-    const body = document.split(`### \`${fn.id}\`\n`)[1]?.split("\n### ")[0] ?? "";
-    for (const part of ["In plain words:", "Call:", "Inputs:", "Result:", "Errors:", "Example:", "Method:"]) {
+    const body = document.split(`### \`${fn.id}\`\n`)[1]?.split(/\n#{2,3} /)[0] ?? "";
+    assert.equal([...body.matchAll(pattern)].length, 1, `${fn.id} needs one replayed example`);
+    assert.ok(body.includes(`=BEAMS.${fn.id}(`), `${fn.id} example must call that function`);
+    for (const part of [
+      "In plain words:",
+      "Call:",
+      "Inputs:",
+      "Result:",
+      "Errors:",
+      "Example:",
+      "Method:",
+    ]) {
       assert.ok(body.includes(`**${part}**`), `${fn.id} lacks ${part}`);
+    }
+  }
+});
+
+await test("Given the language pages, When read from top to bottom, Then setup comes first and the shared footer is last", (): void => {
+  const source = readFileSync(new URL("../../docs/pages/functions.md", import.meta.url), "utf8");
+  const languages = source
+    .split("\n")
+    .find((line: string): boolean => line.startsWith("**Languages:**"));
+  assert.ok(languages);
+  const footer = source.slice(source.lastIndexOf("\n---\n")).trim();
+  for (const file of ["matlab.md", "excel.md"]) {
+    const page = readFileSync(new URL(`../../docs/${file}`, import.meta.url), "utf8");
+    assert.equal(page.split("\n")[2], languages, file);
+    let previous = 0;
+    for (const section of [
+      "Install",
+      "Quick start",
+      "Functions",
+      "Errors",
+      "Number types",
+      "Accuracy",
+      "Release notes",
+      "Help",
+      "Technical notes",
+    ]) {
+      const position = page.indexOf(`\n## ${section}\n`);
+      assert.ok(position > previous, `${file}: order of ${section}`);
+      previous = position;
+    }
+    assert.ok(page.trimEnd().endsWith(footer), `${file}: exact footer at end`);
+    for (const match of page.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
+      assert.match(match[1] ?? "", /^(https:\/\/|#)/, `${file}: absolute link`);
     }
   }
 });

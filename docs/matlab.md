@@ -24,7 +24,12 @@ mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_beams_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_beams_mex.mex
 ```
 
-For checkout use, add `matlab/src`, `matlab/generated`, and `target/matlab` with `addpath`.
+For checkout use, add the functions and the compiled gateway to the path:
+
+```matlab
+addpath(fullfile(pwd, 'matlab/src'), fullfile(pwd, 'matlab/generated'), ...
+        fullfile(pwd, 'target/matlab'));
+```
 
 To build and install a local package instead, use a new Octave session without those source paths:
 
@@ -38,11 +43,9 @@ r = ricemath.beams.influence_reaction_a(8, 2);
 ```
 
 `build_pkg(out_dir, mex_file)` returns `ricemath-beams-0.1.1.tar.gz` under an external `out_dir`.
-It stages sources, generated namespace, MEX, DESCRIPTION, INDEX and both licences there, then cleans up.
-It rejects paths inside the checkout. Python 3 supplies the generator's `--list` at build time only;
-the installed functions use the statically linked C library. To remove the package:
+Use an output folder outside the checkout. To remove the package:
 `pkg('unload', 'ricemath-beams'); pkg('uninstall', '-local', 'ricemath-beams');`.
-Tests isolate `pkg prefix` and `pkg local_list` in a temporary interpreter and directory.
+
 
 ### MATLAB
 
@@ -132,6 +135,15 @@ ricemath:beams:invalid_input
 - **Superposition**: adding the effects of single loads to get the effect of all loads.
 - **Units**: the library has no units. Use one set of units for all inputs. Metres and kilonewtons are a good choice.
 - **Result type**: every function that can fail gives back either a value or an `Error`. The error names the input that is wrong.
+
+L denotes your length unit. F denotes your force unit. A radian is a unit of angle.
+Positions start at the left end. Positive loads act down. Positive couples act clockwise.
+Support reactions act up. A positive moment makes the beam sag.
+Positive deflection acts up. Positive slope is counterclockwise.
+At a point force, shear uses the value on the right side. At a couple, moment uses the right side.
+At the right end, shear excludes the right support force.
+For end-moment and fixed-end beam kinds, the moment at the right end includes the specified end moment.
+Extreme values keep their signs. A tie uses the smaller position.
 
 The table links to each function. All examples use metres and kilonewtons.
 Steel has `e = 210e6` kN/m² in the examples. `i = 8e-5` m⁴ describes the beam section.
@@ -878,7 +890,7 @@ Supply all couple positions to `search_extremes`, including end couples.
 
 Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length
 
-These bindings use numeric beam records instead of separate beam constructor functions. See the beam table above.
+These bindings use numeric beam records. The beam table above lists the available kinds.
 
 ## Errors
 
@@ -893,7 +905,18 @@ Thrown identifiers have prefix `ricemath:beams:` and suffix `invalid_input`, `le
 `ricemath:beams:argument` (including malformed records and invalid kind/index codes), which throws
 even with two outputs; the two-output form handles C outcomes only.
 
-Use `try` and `catch` as in Quick start. Check `err.identifier` to choose how to recover.
+Use `try` and `catch` as in Quick start. Check the caught exception's `identifier` to choose how to recover.
+The two-output error struct has these fields:
+
+| Field | Meaning |
+|---|---|
+| `status` | C status code; zero means success |
+| `kind_name` | Error category, such as `invalid_input` |
+| `field` | Input name that needs correction |
+| `reason`, `message` | Explanation of the failure |
+| `expected`, `found` | Required and supplied counts, when present |
+| `index` | Zero-based failing element index, when present |
+| `expected_value`, `found_value` | Required and supplied numeric values, when present |
 
 ## Number types
 
@@ -936,6 +959,11 @@ See the [full changelog](https://github.com/ricemath/ricemath-beams/blob/main/CH
 Report a problem on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
 
 ## Technical notes
+
+`build_pkg` stages sources, the generated namespace, MEX, DESCRIPTION, INDEX and both licences.
+It cleans the staging folder after it creates the archive. It rejects paths inside the checkout.
+Python 3 supplies the generator's `--list` at build time only. Installed functions call the statically linked C library.
+Tests isolate `pkg prefix` and `pkg local_list` in a temporary interpreter and directory.
 
 Calls use the Rust core through C; `single` computes in f32, and square roots use `libm`.
 C/Rust replay checks both precisions. MATLAB tests currently check selected bits and error details;
