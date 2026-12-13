@@ -1194,8 +1194,18 @@ Prefer `f64`: long spans can overflow `f32`.
 use ricemath_beams::{SpanLoad, continuous_span_ends};
 // Two spans. Lengths in m, forces in kN.
 let spans = [
-    SpanLoad { length: 5.0_f64, w: 10.0, p: 0.0, a: 0.0 },
-    SpanLoad { length: 6.0, w: 10.0, p: 20.0, a: 3.0 },
+    SpanLoad {
+        length: 5.0_f64,
+        w: 10.0,
+        p: 0.0,
+        a: 0.0,
+    },
+    SpanLoad {
+        length: 6.0,
+        w: 10.0,
+        p: 20.0,
+        a: 3.0,
+    },
 ];
 for (k, ends) in continuous_span_ends(&spans)?.iter().enumerate() {
     println!("span {k}: {ends:.3?}");
@@ -1256,8 +1266,18 @@ pub fn continuous_at<T: Float, const N: usize>(
 use ricemath_beams::{SpanLoad, continuous_at};
 // Two spans. Look at 3 m from the left support of span 1.
 let spans = [
-    SpanLoad { length: 5.0_f64, w: 10.0, p: 0.0, a: 0.0 },
-    SpanLoad { length: 6.0, w: 10.0, p: 20.0, a: 3.0 },
+    SpanLoad {
+        length: 5.0_f64,
+        w: 10.0,
+        p: 0.0,
+        a: 0.0,
+    },
+    SpanLoad {
+        length: 6.0,
+        w: 10.0,
+        p: 20.0,
+        a: 3.0,
+    },
 ];
 println!("{:.6?}", continuous_at(&spans, 1, 3.0, 210.0e6, 8.0e-5)?);
 ```
