@@ -14,15 +14,15 @@ const js = join(root, "wasm/js");
 const readmeText = readFileSync(join(js, "README.md"), "utf8");
 
 const SECTIONS = [
-  "# @ricemath/beams",
   "## Install",
-  "## Example (Node)",
-  "## Example (browser)",
+  "## Quick start",
   "## Functions",
   "## Errors",
-  "## Numbers and accuracy",
-  "## Documentation",
-  "## Licence",
+  "## Number types",
+  "## Accuracy",
+  "## Release notes",
+  "## Help",
+  "## Technical notes",
 ];
 
 // The headings outside code blocks, in order.
@@ -36,11 +36,12 @@ function headings(text) {
   return out;
 }
 
-// The first js block that follows the heading "## Example (Node)".
-function nodeExample(text) {
-  const m = text.match(/^## Example \(Node\)\n+```js\n([\s\S]*?)\n```/m);
-  assert.ok(m, "README has a js code block under ## Example (Node)");
-  return m[1];
+// Every js block that is followed at once by a text block: [code, expected output lines].
+function examplePairs(text) {
+  const pairs = [];
+  const re = /```js\n((?:(?!```)[\s\S])*?)\n```\n\n```text\n([\s\S]*?)\n```/g;
+  for (const m of text.matchAll(re)) pairs.push([m[1], m[2].split("\n")]);
+  return pairs;
 }
 
 // Throws an error that names the line number of the first bad link or bad name.
@@ -49,7 +50,7 @@ function checkLines(text) {
     const where = `README.md line ${index + 1}`;
     assert.ok(!line.includes("ricemath-beams-rust"), `${where} names ricemath-beams-rust: ${line}`);
     for (const m of line.matchAll(/\]\(([^)\s]*)\)/g)) {
-      assert.ok(m[1].startsWith("https://"), `${where} has a link that does not start with https://: ${m[1]}`);
+      assert.ok(m[1].startsWith("https://") || m[1].startsWith("#"), `${where} has a link that does not start with https:// or #: ${m[1]}`);
     }
     for (const m of line.matchAll(/(?<![\w/])http:\/\/[^\s)>`]*/g)) {
       assert.fail(`${where} has a link that does not start with https://: ${m[0]}`);
@@ -58,12 +59,14 @@ function checkLines(text) {
 }
 
 test("the sections are in the order of the row", () => {
-  assert.deepEqual(headings(readmeText), SECTIONS);
+  const found = headings(readmeText).filter((line) => line.startsWith("## "));
+  assert.deepEqual(found, SECTIONS);
+  assert.equal(headings(readmeText)[0], "# @ricemath/beams, for JavaScript and TypeScript");
 });
 
 test("every link starts with https:// and no line names ricemath-beams-rust", () => {
   checkLines(readmeText);
-  assert.ok(readmeText.includes("https://github.com/ricemath/ricemath-beams/blob/HEAD/docs/wasm.md"));
+  assert.ok(readmeText.includes("https://github.com/ricemath/ricemath-beams/blob/main/docs/wasm.md"));
 });
 
 test("a line that names ricemath-beams-rust or has a bad link fails and names the line", () => {
@@ -72,27 +75,37 @@ test("a line that names ricemath-beams-rust or has a bad link fails and names th
   assert.throws(() => checkLines("a\nsee http://example.com\n"), /line 2 has a link/);
 });
 
-test("the first Node example runs on the built package and prints the output of its comments", () => {
+test("every example block runs on the built package and prints the text block after it", () => {
   const wasm = resolve(process.env.RICEMATH_BEAMS_WASM ?? (existsSync(join(js, "beams.wasm")) ? join(js, "beams.wasm") : join(root, "target/wasm/ricemath_beams_wasm.wasm")));
   assert.ok(existsSync(wasm), `module ${wasm} exists (run wasm/build-npm.sh or set RICEMATH_BEAMS_WASM)`);
-  const code = nodeExample(readmeText);
-  const expected = [];
-  for (const line of code.split("\n")) {
-    const m = line.match(/console\.log\(.*\);\s*\/\/ (.*)$/);
-    if (m) expected.push(m[1]);
-  }
-  assert.ok(expected.length >= 2, "the example has expected output in comments");
+  const pairs = examplePairs(readmeText);
+  // 17 beam types, 17 other function sections and 2 quick start programs.
+  assert.ok(pairs.length >= 36, `the page has at least 36 examples, found ${pairs.length}`);
   const tmp = mkdtempSync(join(tmpdir(), "ricemath-beams-readme-"));
   try {
     const pkg = join(tmp, "node_modules/@ricemath/beams");
     mkdirSync(pkg, { recursive: true });
     for (const f of ["beams.js", "beams.d.ts", "package.json"]) cpSync(join(js, f), join(pkg, f));
     copyFileSync(wasm, join(pkg, "beams.wasm"));
-    writeFileSync(join(tmp, "example.mjs"), code + "\n");
-    const r = spawnSync(process.execPath, ["example.mjs"], { cwd: tmp, encoding: "utf8" });
-    assert.equal(r.status, 0, `example failed:\n${r.stderr}`);
-    assert.deepEqual(r.stdout.trimEnd().split("\n"), expected);
+    pairs.forEach(([code, expected], index) => {
+      const file = `example${index}.mjs`;
+      writeFileSync(join(tmp, file), code + "\n");
+      const r = spawnSync(process.execPath, [file], { cwd: tmp, encoding: "utf8" });
+      assert.equal(r.status, 0, `example ${index} failed:\n${r.stderr}`);
+      assert.deepEqual(r.stdout.trimEnd().split("\n"), expected, `example ${index}:\n${code}`);
+    });
   } finally {
     rmSync(tmp, { recursive: true, force: true });
+  }
+});
+
+test("each function name of the types has a section on the page", () => {
+  const types = readFileSync(join(js, "beams.d.ts"), "utf8");
+  const body = types.slice(types.indexOf("export interface Functions"), types.indexOf("export interface Beams"));
+  const names = [...body.matchAll(/^  (\w+)\(/gm)].map((m) => m[1]);
+  assert.ok(names.length >= 19);
+  for (const name of names) {
+    const covered = name.startsWith("loaded") ? "loaded_beam" : name;
+    assert.ok(readmeText.includes(`### \`${covered}\``), `no section for ${name}`);
   }
 });
