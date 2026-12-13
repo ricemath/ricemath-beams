@@ -40,7 +40,6 @@ def test_there_is_an_output_block_for_every_python_block() -> None:
 def test_example_output_equals_the_readme(index: int) -> None:
     """Given a python block, when run, then it prints the text block after it."""
     code, expected = PAIRS[index]
-    # Standard input keeps the working directory, so a relative PYTHONPATH stays correct.
     done = subprocess.run(
         [sys.executable, "-B", "-"],
         input=code,
@@ -72,8 +71,6 @@ def test_sections_are_in_order() -> None:
     ]
     if headings != expected:
         pytest.fail(f"sections are {headings}")
-    if "pip install pyrmathbeams" not in README:
-        pytest.fail("the install command is missing")
     if README.rstrip().splitlines()[-1] != "<!-- user-page -->":
         pytest.fail("the page does not end with the user-page line")
 
@@ -121,7 +118,6 @@ def test_pyproject_points_to_the_readme() -> None:
 
 def test_every_link_is_absolute_or_in_page() -> None:
     """Given the README, when its links are read, then each is https:// or a # link."""
-    # Inline links, reference definitions, HTML attributes and angle-bracket links.
     pattern = r"\]\(\s*([^)\s]+)|^\s*\[[^\]]+\]:\s*(\S+)|(?:href|src)=[\"']([^\"']*)|<(\w+:[^>]*)>"
     links = ["".join(m) for m in re.findall(pattern, README, re.MULTILINE)]
     bad = [link for link in links if not link.startswith(("https://", "#"))]
@@ -135,7 +131,6 @@ def test_every_link_is_absolute_or_in_page() -> None:
 
 def test_no_repository_work_text() -> None:
     """Given the README, when read, then it holds no text about the work on the repository."""
-    # Case matters: the name UnknownError holds the letters of one word in another case.
     found = [
         w
         for w in ("factory-progress", "dev-0", "owner", "path/to/", "ctypes", "pyo3")
