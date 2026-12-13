@@ -20,38 +20,83 @@ fn first_line_is_crate_name() {
     assert_eq!(README.lines().next(), Some("# ricemath-beams"));
 }
 
-// Given the README, when the next paragraph is read, then it describes what the crate calculates.
+// Given the README, when its start is read, then the Languages line and a plain description come before Install.
 #[test]
-fn introduction_describes_the_crate() {
-    let intro = README
-        .split("\n\n")
-        .nth(1)
-        .expect("a paragraph after the title");
-    assert!(!intro.starts_with('#'));
-    assert!(intro.contains("calculates"));
-    assert!(intro.contains("deflection"));
+fn languages_and_description_before_install() {
+    let languages = README.find("**Languages:**").expect("Languages line");
+    let install = heading("## Install").expect("## Install");
+    let description = README.find("A beam is a long, stiff bar").expect("plain description");
+    assert!(languages < description && description < install);
+    assert!(README.contains("This crate calculates the shear force"));
 }
 
-// Given the README, when its headings are read, then Install, Example and Citations come in order.
+// Given the README, when its headings are read, then they come in the planned order.
 #[test]
 fn headings_in_order() {
-    let install = heading("## Install").expect("## Install");
-    let example = heading("## Example").expect("## Example");
-    let citations = heading("## Citations and licence").expect("## Citations and licence");
-    assert!(install < example && example < citations);
-    if let Some(other) = heading("## Other languages") {
-        assert!(example < other);
+    let mut previous = 0;
+    for name in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let at = heading(name).unwrap_or_else(|| panic!("missing {name}"));
+        assert!(previous < at, "{name} out of order");
+        previous = at;
     }
+    assert!(heading("## Other languages").is_none());
 }
 
 // Given the README, when the Install section is read, then it has the cargo add command.
 #[test]
 fn install_has_cargo_add() {
     let install = heading("## Install").expect("## Install");
-    let example = heading("## Example").expect("## Example");
-    let section = README.get(install..example).expect("install section");
+    let quick = heading("## Quick start").expect("## Quick start");
+    let section = README.get(install..quick).expect("install section");
     assert!(section.contains("cargo add ricemath-beams"));
     assert!(section.contains("ricemath-beams = \"0.1\""));
+    assert!(section.contains("use ricemath_beams::"));
+}
+
+// Given the README, when the Functions part is read, then each function has all seven parts.
+#[test]
+fn each_function_section_is_complete() {
+    let start = heading("## Functions").expect("## Functions");
+    let end = heading("## Errors").expect("## Errors");
+    let body = README.get(start..end).expect("functions part");
+    let mut count = 0;
+    for section in body.split("\n### `").skip(1) {
+        count += 1;
+        let name = section.split('`').next().unwrap_or("");
+        for part in [
+            "- **In plain words:**",
+            "- **Call:**",
+            "- **Inputs:**",
+            "- **Result:**",
+            "- **Errors:**",
+            "- **Example:**",
+            "- **Method:**",
+        ] {
+            assert!(section.contains(part), "{name}: missing {part}");
+        }
+    }
+    assert!(count >= 30, "only {count} function sections");
+}
+
+// Given the README, when the end is read, then it has dated release notes and the footer.
+#[test]
+fn release_notes_and_footer() {
+    assert!(README.contains("### 0.1.1 (2026-12-08)"));
+    assert!(README.contains("### 0.1.0 (2026-12-07)"));
+    assert!(README.contains("https://justanyone.com"));
+    assert!(README.contains("Copyright (c) 2026"));
+    assert!(README.contains("MIT licence"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
 }
 
 // Given the README, when it is searched, then it has no text about the work on the repository.
@@ -69,39 +114,5 @@ fn no_factory_text() {
         "ready for the",
     ] {
         assert!(!README.contains(banned), "README contains {banned:?}");
-    }
-}
-
-// Given the README, when Other languages is read, then each language has a header, a status and a link.
-#[test]
-fn each_language_has_header_status_and_link() {
-    let other = heading("## Other languages").expect("## Other languages");
-    let mut previous = other;
-    for (name, document) in [
-        ("### Python", "docs/python.md"),
-        ("### C", "docs/c-api.md"),
-        ("### WebAssembly and JavaScript", "docs/wasm.md"),
-        ("### Go", "docs/go.md"),
-        ("### Perl", "docs/perl.md"),
-        ("### Excel (Office add-in)", "docs/excel.md"),
-        ("### Excel (XLL add-in)", "docs/excel-xll.md"),
-        ("### MATLAB and Octave", "docs/matlab.md"),
-    ] {
-        let start = heading(name).unwrap_or_else(|| panic!("missing {name}"));
-        assert!(previous <= start, "{name} out of order");
-        previous = start;
-        let section = README
-            .get(start + name.len()..)
-            .and_then(|rest| rest.split("\n#").next())
-            .expect("section text");
-        assert!(
-            section.contains("Status: complete, not yet published.")
-                || section.contains("Status: partial."),
-            "{name}: no status"
-        );
-        assert!(
-            section.contains(&format!("[{document}]({document})")),
-            "{name}: no link"
-        );
     }
 }
