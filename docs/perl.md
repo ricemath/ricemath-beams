@@ -1,20 +1,19 @@
-# Perl binding
+# Math::RiceMath::Beams, for Perl
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
 
-`perl/` contains Math::RiceMath::Beams 0.1.1. It is not on CPAN and has not been
-published. Use it from this checkout. It requires Perl 5.20 or later.
+A beam is a long, stiff bar that carries weight, like a joist under a floor or a shelf on a wall. When a weight sits on a beam, the beam bends a little. This library tells you how much it bends and how hard the beam and its supports work. You give it the length of the beam, how it is held and what weight it carries. It gives back numbers that you can check against a limit. Engineers, builders, students and design programs use it. For example, give it a 4 metre beam on two supports with a weight of 10 kilonewtons in the middle (a kilonewton is a force of about 100 kilograms of weight). It answers that each support carries 5 kilonewtons.
 
-## Why this route
+`Math::RiceMath::Beams` is the Perl module of the Rust crate `ricemath-beams`. It calls the shared C library through FFI::Platypus. It has the influence-line, moving-load, extreme-value and continuous-beam functions in `f64` and in `f32`.
 
-FFI::Platypus 2.00 or later calls the shared [C library](c-api.md), which calls
-the Rust core. The binding has no beam formulas or compiled extension of its own.
-FFI::Platypus is its only runtime dependency; tests require Test2::V0. The f64 and
-f32 results retain the bits of the corresponding native result. The fixture replay
-in `perl/t/10-replay.t` checks results, status codes and error details against the
-native run in both precisions.
+## Install
 
-## Setup
+`Math::RiceMath::Beams` 0.1.1 is in this repository. It is not on CPAN or in any other package registry. Build it from a checkout.
+
+- Perl version: 5.20 or later.
+- Platforms: Linux and macOS. On macOS the library suffix is `.dylib`.
+- Needs: FFI::Platypus 2.00 or later (the only runtime dependency) and Test2::V0 for the tests. Install them with your Perl package manager first.
+- The module calls the shared C library, which calls the Rust core. The Perl code has no beam formulas of its own. The tarball of the module does not hold the C library: build the library yourself.
 
 From the repository root:
 
@@ -25,106 +24,13 @@ export RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so"
 perl perl/examples/example.pl
 ```
 
-Install FFI::Platypus and Test2::V0 through your Perl package manager first.
-On macOS the library suffix is `.dylib`. Set `RICEMATH_BEAMS_LIB` to the shared
-library's absolute path when using an installed distribution or another build.
-Without that variable, the loader looks for the repository's release library.
-A missing library raises `Math::RiceMath::Beams::Error::LibraryNotFound`, naming
-the configured path and repository fallback. The shared C library must be built
-separately; the Perl distribution tarball does not include it.
+- `RICEMATH_BEAMS_LIB` is the absolute path of the shared library. Set it when you use an installed copy or another build. Without it, the loader looks for the release library of the repository.
+- A missing library raises `Math::RiceMath::Beams::Error::LibraryNotFound`. Its message names the path that was tried.
+- The import line is `use Math::RiceMath::Beams qw(influence_moment);`. Name each function that you need. There are no default exports.
 
-## API
+## Quick start
 
-Import functions explicitly with `use Math::RiceMath::Beams qw(influence_moment);`.
-There are no default exports. Arguments are positional, in the order below.
-Each `_f32` function accepts the same arguments as its f64 counterpart and rounds
-inputs and results through C `float`. Arrays are array references, and records
-are hash references. Functions return one scalar, hash reference or array reference
-regardless of Perl list context.
-
-| Function | Arguments in order | Result |
-|---|---|---|
-| `influence_reaction_a`, `influence_reaction_a_f32` | span, load_x | Scalar left reaction per unit downward force |
-| `influence_reaction_b`, `influence_reaction_b_f32` | span, load_x | Scalar right reaction per unit downward force |
-| `influence_shear`, `influence_shear_f32` | span, section, load_x | Scalar section shear per unit downward force |
-| `influence_moment`, `influence_moment_f32` | span, section, load_x | Scalar section moment per unit downward force |
-| `influence_deflection`, `influence_deflection_f32` | span, section, load_x, e, i | Scalar section deflection per unit downward force |
-| `influence_slope`, `influence_slope_f32` | span, section, load_x, e, i | Scalar section slope per unit downward force |
-| `moving_max_moment_at`, `moving_max_moment_at_f32` | span, section, axles, spacings | Moving moment hash |
-| `moving_max_moment`, `moving_max_moment_f32` | span, axles, spacings | Moving moment hash |
-| `search_extremes`, `search_extremes_f32` | beam, e, i, couples | Extremes hash |
-| `continuous_span_ends`, `continuous_span_ends_f32` | spans | Array of span end hashes |
-| `continuous_at`, `continuous_at_f32` | spans, span, x, e, i | Response hash; span is a zero-based index, x is local |
-| `continuous_extremes`, `continuous_extremes_f32` | spans, e, i | Array of extremes hashes, one per span with local positions |
-
-Record shapes:
-
-| Name | Fields or contents |
-|---|---|
-| Moving moment | `value`, `section`, `front` |
-| Extremes | `moment_value`, `moment_x`, `deflection_value`, `deflection_x` |
-| Response | `shear`, `moment`, `slope`, `deflection` |
-| Span end | `moment_left`, `moment_right`, `shear_left`, `shear_right` |
-| spans | Array of hashes with `length`, `w`, `p`, `a` (uniform load and point force per span) |
-| beam | Hash with integer `kind` and `args`, an array of four numbers in constructor order; pad unused entries with zero |
-| axles | Array of nonnegative axle forces, front axle first; at least one |
-| spacings | Array of positive distances, one fewer than axles; empty for a single axle |
-| couples | Array of every applied couple position for the extreme search; empty when none |
-
-The [C beam-kind table](c-api.md#beam-kinds) lists all kind codes and constructor
-arguments. For example, `{ kind => 1, args => [6, 10, 0, 0] }` is a simply
-supported span of length 6 under a full uniform load of 10. The binding exports
-the functions in the table above; use `search_extremes` to evaluate beam extrema.
-
-Use consistent caller-chosen units: lengths in m and forces in kN require `w` in
-kN/m, `e` in kN/m² and `i` in m⁴. Positions are measured from the left end.
-Positive loads act downward, reactions upward, moments sagging, deflection upward
-and slope counterclockwise. Shear and moment at a concentrated action use the
-right-side value. Span lengths, `e` and `i` must be positive and finite, positions
-must lie within the span, and load values must be finite. The core validates the
-inputs in argument order; see [PLAN.md](../PLAN.md) for the complete sign and
-input rules.
-
-## Errors
-
-C failures throw objects derived from `Math::RiceMath::Beams::Error`. Catch them
-with `eval`, save `$@` immediately, and check `ref $error && $error->isa(...)`, as
-in the example. Errors stringify to a message. Subclasses are `InvalidInput`,
-`LengthMismatch`, `NoValue`, `NullPointer`, `Panic` and `UnknownError` under that
-namespace. `LibraryNotFound` reports failure to locate the shared library.
-
-C error objects provide `status` (the full code), `kind`, `kind_name`, `field`
-(the core field name), `reason` and `position` (zero-based C argument index,
-including C pointer/count arguments, or -1 when absent). `expected`, `found`,
-`index`, `expected_value` and `found_value` return `undef` unless the C detail
-sets them. A set value of zero is preserved. `LibraryNotFound` provides a message
-rather than C detail. Wrong Perl argument counts and non-array slice arguments
-raise ordinary Perl errors. Each call owns a separate C detail record and has no
-stored error state.
-
-## Lint and tests
-
-Run the project gate from the repository root:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-Its Perl steps check syntax with `perl -c`, POD with `podchecker`, perlcritic
-severity 3 using `perl/.perlcriticrc`, formatting using `perl/.perltidyrc`, and all
-tests under `perl/t/` using `prove -I perl/lib -r perl/t`. When needed, a lint
-exception must use `## no critic (Policy::Name) -- reason` with a named policy and
-an explanation. The gate reports skipped tools or missing test dependencies.
-
-`20-docs.t` runs the example, compares every output line with this document,
-checks that the Perl block equals the script, and checks every `@EXPORT_OK` name.
-`21-dist.t` copies the distribution into a temporary directory outside the source
-tree, checks MANIFEST completeness, and runs `perl Makefile.PL`, `make distcheck`
-and `make dist`. It checks the tarball exists and cleans up the temporary copy;
-when make is missing it skips with a reason. These packaging commands do not
-publish anything. The gate ends with `GATE GREEN` on success.
-
-## Example
+Run `perl -I perl/lib perl/examples/example.pl` from the repository root after the install steps. This one complete program gets results from five calls (influence line, single precision, moving load, beam extremes, continuous beam) and then catches one input error. The last line of its output shows the error.
 
 Run `perl -I perl/lib perl/examples/example.pl` from the repository root after
 setup. These five calls cover influence lines (including f32), moving loads,
@@ -173,3 +79,413 @@ extremes 45.000000 at 3.000000 deflection -0.010045 at 3.000000
 continuous moment 1.125000 deflection -0.000050
 error invalid_input field span position 0
 ```
+
+## Functions
+
+Import each function by name, as in `use Math::RiceMath::Beams qw(influence_moment);`. There are no default exports. Every function has an `_f32` form with the same arguments. Arrays are array refs and records are hash refs. Each call returns one scalar, hash ref or array ref, in any context. Each example below is a complete script that the tests run.
+
+| Function | Use |
+|---|---|
+| [`influence_reaction_a`](#influence_reaction_a) | how much of a moving weight does the left support carry? |
+| [`influence_reaction_b`](#influence_reaction_b) | how much of a moving weight does the right support carry? |
+| [`influence_shear`](#influence_shear) | how much shear (the sideways cutting force) does a moving weight cause at one chosen section of the beam? |
+| [`influence_moment`](#influence_moment) | how much bending moment does a moving weight cause at one chosen section of the beam? |
+| [`moving_max_moment_at`](#moving_max_moment_at) | what is the largest bending moment at one chosen section when a train of wheel loads drives over a beam? |
+| [`moving_max_moment`](#moving_max_moment) | what is the largest bending moment anywhere in the beam when a train of wheel loads drives over it, and where is it? |
+| [`continuous_span_ends`](#continuous_span_ends) | what bending moments and shear forces act at the supports of a beam that lies over three or more supports? |
+| [`continuous_at`](#continuous_at) | what are shear, moment, slope and deflection at one place of a beam over several supports?? |
+| [`search_extremes`](#search_extremes) | where is the bending moment largest, and where does the beam bend most? |
+
+Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
+
+The line above names the beam types and the reading methods of the Rust crate. In Perl, name a beam type with `kind` and `args` in `search_extremes`.
+
+### `influence_reaction_a`
+
+**In plain words:** Answers: how much of a moving weight does the left support carry? You get a number for each place of the weight. Multiply it by the weight.
+
+- **Call:** `influence_reaction_a($span, $load_x)`, from the module `Math::RiceMath::Beams`. Import it first: `use Math::RiceMath::Beams qw(influence_reaction_a);`.
+- **Inputs:** the arguments are positional, in this order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | number | length | length of the simple span. | Above 0, finite. |
+| `load_x` | number | length | where the unit force is, measured from the left support. | From 0 up to the span. |
+
+- **Result:** A number (a Perl scalar). A number for one unit force. 1 means the left support carries all of it.
+- **Errors:**
+  - Cause: `span` is 0 or less or not finite; `load_x` is outside the span or not finite.
+  - The call throws an object of `Math::RiceMath::Beams::Error::InvalidInput`, `::LengthMismatch` or `::NoValue`. Catch it with `eval` and keep `$@` at once. `$error->field` names the wrong input and `$error->reason` gives the reason.
+  - Correct the input that `field` names, then call again.
+- **Example:**
+
+```perl
+use Math::RiceMath::Beams qw(influence_reaction_a influence_reaction_a_f32);
+printf "value %.6f\n", influence_reaction_a(6, 2);
+printf "value f32 %.6f\n", influence_reaction_a_f32(6, 2);
+```
+
+```text
+value 0.666667
+value f32 0.666667
+```
+- **Single precision:** call `influence_reaction_a_f32` with the same arguments. It rounds the inputs and the result through a C `float`.
+- **Method:** Uses the statics of a simple span: the two supports share the force by the distance to the force.
+
+### `influence_reaction_b`
+
+**In plain words:** Answers: how much of a moving weight does the right support carry? You get a number for each place of the weight. Multiply it by the weight.
+
+- **Call:** `influence_reaction_b($span, $load_x)`, from the module `Math::RiceMath::Beams`. Import it first: `use Math::RiceMath::Beams qw(influence_reaction_b);`.
+- **Inputs:** the arguments are positional, in this order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | number | length | length of the simple span. | Above 0, finite. |
+| `load_x` | number | length | where the unit force is, measured from the left support (not from the right one). | From 0 up to the span. |
+
+- **Result:** A number (a Perl scalar). A number for one unit force.
+- **Errors:**
+  - Cause: `span` is 0 or less or not finite; `load_x` is outside the span or not finite.
+  - The call throws an object of `Math::RiceMath::Beams::Error::InvalidInput`, `::LengthMismatch` or `::NoValue`. Catch it with `eval` and keep `$@` at once. `$error->field` names the wrong input and `$error->reason` gives the reason.
+  - Correct the input that `field` names, then call again.
+- **Example:**
+
+```perl
+use Math::RiceMath::Beams qw(influence_reaction_b influence_reaction_b_f32);
+printf "value %.6f\n", influence_reaction_b(6, 2);
+printf "value f32 %.6f\n", influence_reaction_b_f32(6, 2);
+```
+
+```text
+value 0.333333
+value f32 0.333333
+```
+- **Single precision:** call `influence_reaction_b_f32` with the same arguments. It rounds the inputs and the result through a C `float`.
+- **Method:** Uses the statics of a simple span: the two supports share the force by the distance to the force.
+
+### `influence_shear`
+
+**In plain words:** Answers: how much shear (the sideways cutting force) does a moving weight cause at one chosen section of the beam? Multiply the result by the weight.
+
+- **Call:** `influence_shear($span, $section, $load_x)`, from the module `Math::RiceMath::Beams`. Import it first: `use Math::RiceMath::Beams qw(influence_shear);`.
+- **Inputs:** the arguments are positional, in this order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | number | length | length of the simple span. | Above 0, finite. |
+| `section` | number | length | the place that you look at, measured from the left support. | From 0 up to the span. |
+| `load_x` | number | length | where the unit force is, measured from the left support. From 0 up to the span. | Give `section` first, then `load_x`. |
+
+- **Result:** A number (a Perl scalar). The shear at the section for one unit force.
+- **Errors:**
+  - Cause: `span` is 0 or less or not finite; `section` or `load_x` is outside the span or not finite.
+  - The call throws an object of `Math::RiceMath::Beams::Error::InvalidInput`, `::LengthMismatch` or `::NoValue`. Catch it with `eval` and keep `$@` at once. `$error->field` names the wrong input and `$error->reason` gives the reason.
+  - Correct the input that `field` names, then call again.
+- **Example:**
+
+```perl
+use Math::RiceMath::Beams qw(influence_shear influence_shear_f32);
+printf "value %.6f\n", influence_shear(6, 3, 2);
+printf "value f32 %.6f\n", influence_shear_f32(6, 3, 2);
+```
+
+```text
+value -0.333333
+value f32 -0.333333
+```
+- **Single precision:** call `influence_shear_f32` with the same arguments. It rounds the inputs and the result through a C `float`.
+- **Method:** Uses the statics of a simple span: the shear is the left support force, less the unit force when it is left of the section.
+
+### `influence_moment`
+
+**In plain words:** Answers: how much bending moment does a moving weight cause at one chosen section of the beam? Multiply the result by the weight.
+
+- **Call:** `influence_moment($span, $section, $load_x)`, from the module `Math::RiceMath::Beams`. Import it first: `use Math::RiceMath::Beams qw(influence_moment);`.
+- **Inputs:** the arguments are positional, in this order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | number | length | length of the simple span. | Above 0, finite. |
+| `section` | number | length | the place that you look at, measured from the left support. | From 0 up to the span. |
+| `load_x` | number | length | where the unit force is, measured from the left support. From 0 up to the span. | Give `section` first, then `load_x`. |
+
+- **Result:** A number (a Perl scalar). The bending moment at the section for one unit force, in length units.
+- **Errors:**
+  - Cause: `span` is 0 or less or not finite; `section` or `load_x` is outside the span or not finite.
+  - The call throws an object of `Math::RiceMath::Beams::Error::InvalidInput`, `::LengthMismatch` or `::NoValue`. Catch it with `eval` and keep `$@` at once. `$error->field` names the wrong input and `$error->reason` gives the reason.
+  - Correct the input that `field` names, then call again.
+- **Example:**
+
+```perl
+use Math::RiceMath::Beams qw(influence_moment influence_moment_f32);
+printf "value %.6f\n", influence_moment(6, 3, 2);
+printf "value f32 %.6f\n", influence_moment_f32(6, 3, 2);
+```
+
+```text
+value 1.000000
+value f32 1.000000
+```
+- **Single precision:** call `influence_moment_f32` with the same arguments. It rounds the inputs and the result through a C `float`.
+- **Method:** Uses the statics of a simple span: the moment is the moment of the forces on one side of the section.
+
+### `moving_max_moment_at`
+
+**In plain words:** Answers: what is the largest bending moment at one chosen section when a train of wheel loads drives over a beam? Use it to check one place of a bridge.
+
+- **Call:** `moving_max_moment_at($span, $section, $axles, $spacings)`, from the module `Math::RiceMath::Beams`. Import it first: `use Math::RiceMath::Beams qw(moving_max_moment_at);`.
+- **Inputs:** the arguments are positional, in this order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | number | length | length of the simple span. | Above 0, finite. |
+| `section` | number | length | the place that you look at, measured from the left support. | From 0 up to the span. |
+| `axles` | array ref of numbers | force | the forces of the axles, front axle first. At least one axle. | Each is 0 or more, finite. |
+| `spacings` | array ref of numbers | length | the distances between neighbouring axles. One fewer than the axles. Each is above 0, finite. | They are not positions. |
+
+- **Result:** A hash ref. Keys: `value`, `section`, `front`. A `MovingMoment` with the largest `value`, the `section` and the position of the first axle (`front`).
+- **Errors:**
+  - Cause: An input is not valid or the train is empty; the number of spacings is not one fewer than the axles (a length mismatch error); or the result is not finite.
+  - The call throws an object of `Math::RiceMath::Beams::Error::InvalidInput`, `::LengthMismatch` or `::NoValue`. Catch it with `eval` and keep `$@` at once. `$error->field` names the wrong input and `$error->reason` gives the reason.
+  - Correct the input that `field` names, then call again.
+- **Example:**
+
+```perl
+use Math::RiceMath::Beams qw(moving_max_moment_at);
+my $r = moving_max_moment_at(20, 5, [10, 10], [2]);
+printf "value %.6f\n", $r->{value};
+printf "section %.6f\n", $r->{section};
+printf "front %.6f\n", $r->{front};
+```
+
+```text
+value 70.000000
+section 5.000000
+front 7.000000
+```
+- **Single precision:** call `moving_max_moment_at_f32` with the same arguments. It rounds the inputs and the result through a C `float`.
+- **Method:** Tries the train at the places where an axle is at the section or at a support, and keeps the largest moment.
+
+### `moving_max_moment`
+
+**In plain words:** Answers: what is the largest bending moment anywhere in the beam when a train of wheel loads drives over it, and where is it? The answer is not always at the middle.
+
+- **Call:** `moving_max_moment($span, $axles, $spacings)`, from the module `Math::RiceMath::Beams`. Import it first: `use Math::RiceMath::Beams qw(moving_max_moment);`.
+- **Inputs:** the arguments are positional, in this order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | number | length | length of the simple span. | Above 0, finite. |
+| `axles` | array ref of numbers | force | the forces of the axles, front axle first. At least one axle. | Each is 0 or more, finite. |
+| `spacings` | array ref of numbers | length | the distances between neighbouring axles. One fewer than the axles. Each is above 0, finite. | They are not positions. |
+
+- **Result:** A hash ref. Keys: `value`, `section`, `front`. A `MovingMoment` with the largest `value`, its `section` and the position of the first axle (`front`).
+- **Errors:**
+  - Cause: An input is not valid or the train is empty; the number of spacings is not one fewer than the axles (a length mismatch error); or the result is not finite.
+  - The call throws an object of `Math::RiceMath::Beams::Error::InvalidInput`, `::LengthMismatch` or `::NoValue`. Catch it with `eval` and keep `$@` at once. `$error->field` names the wrong input and `$error->reason` gives the reason.
+  - Correct the input that `field` names, then call again.
+- **Example:**
+
+```perl
+use Math::RiceMath::Beams qw(moving_max_moment);
+my $r = moving_max_moment(20, [10, 10], [2]);
+printf "value %.6f\n", $r->{value};
+printf "section %.6f\n", $r->{section};
+printf "front %.6f\n", $r->{front};
+```
+
+```text
+value 90.250000
+section 10.500000
+front 10.500000
+```
+- **Single precision:** call `moving_max_moment_f32` with the same arguments. It rounds the inputs and the result through a C `float`.
+- **Method:** Searches the places of the train that can give the largest moment and keeps the largest one.
+
+### `continuous_span_ends`
+
+**In plain words:** Answers: what bending moments and shear forces act at the supports of a beam that lies over three or more supports? Use it for a floor beam that rests on several walls.
+
+- **Call:** `continuous_span_ends($spans)`, from the module `Math::RiceMath::Beams`. Import it first: `use Math::RiceMath::Beams qw(continuous_span_ends);`.
+- **Inputs:** the arguments are positional, in this order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `spans` | array ref of hash refs | none | array ref with one hash ref for each span. A span hash has `length`, `w` (even load for each unit of length, positive down), `p` (one point force, positive down, 0 for none) and `a` (where `p` acts, from the left support of that span). The outer two supports are simple. | At least one span; `length` above 0; `a` from 0 up to `length`; all finite. |
+
+- **Result:** An array ref with one hash ref for each span, in order. Keys: `moment_left`, `moment_right`, `shear_left`, `shear_right`. One `SpanEnds` for each span: bending moments and shear forces at its left and right ends.
+- **Errors:**
+  - Cause: The list is empty; a length is 0 or less; a number is not finite; `a` is outside its span; or a result is not finite.
+  - The call throws an object of `Math::RiceMath::Beams::Error::InvalidInput`, `::LengthMismatch` or `::NoValue`. Catch it with `eval` and keep `$@` at once. `$error->field` names the wrong input and `$error->reason` gives the reason.
+  - Correct the input that `field` names, then call again.
+- **Example:**
+
+```perl
+use Math::RiceMath::Beams qw(continuous_span_ends);
+my $r = continuous_span_ends([ { length => 3, w => 2, p => 0, a => 0 }, { length => 3, w => 2, p => 0, a => 0 } ]);
+printf "moment_right of span 0 %.6f\n", $r->[0]{moment_right};
+printf "shear_left of span 0 %.6f\n", $r->[0]{shear_left};
+printf "moment_left of span 1 %.6f\n", $r->[1]{moment_left};
+```
+
+```text
+moment_right of span 0 -2.250000
+shear_left of span 0 2.250000
+moment_left of span 1 -2.250000
+```
+- **Single precision:** call `continuous_span_ends_f32` with the same arguments. It rounds the inputs and the result through a C `float`.
+- **Method:** Uses the three-moment equation: a set of equations that links the moments at neighbouring supports.
+
+### `continuous_at`
+
+**In plain words:** Answers: what are shear, moment, slope and deflection at one place of a beam over several supports?
+
+- **Call:** `continuous_at($spans, $span, $x, $e, $i)`, from the module `Math::RiceMath::Beams`. Import it first: `use Math::RiceMath::Beams qw(continuous_at);`.
+- **Inputs:** the arguments are positional, in this order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `spans` | array ref of hash refs | none | array ref with one hash ref for each span. A span hash has `length`, `w` (even load for each unit of length, positive down), `p` (one point force, positive down, 0 for none) and `a` (where `p` acts, from the left support of that span). The outer two supports are simple. | At least one span; `length` above 0; `a` from 0 up to `length`; all finite. |
+| `span` | integer | length | the number of the span, counted from 0 (a zero-based index). | Below the number of spans. |
+| `x` | number | length | the place, measured from the left support of that span. | From 0 up to its length. |
+| `e` | number | force per length squared | modulus of elasticity of the material (its stiffness). | Above 0, finite. |
+| `i` | number | length to the fourth power | second moment of area of the cross section (how stiff its shape is). Above 0, finite. | Use units that match the loads and lengths. |
+
+- **Result:** A hash ref. Keys: `shear`, `moment`, `slope`, `deflection`. A `Response` with `shear`, `moment`, `slope` and `deflection`.
+- **Errors:**
+  - Cause: The spans are not valid (as for `continuous_span_ends`); `span` is not below the number of spans; `x` is outside the span; or `e` or `i` is not above 0 or not finite.
+  - The call throws an object of `Math::RiceMath::Beams::Error::InvalidInput`, `::LengthMismatch` or `::NoValue`. Catch it with `eval` and keep `$@` at once. `$error->field` names the wrong input and `$error->reason` gives the reason.
+  - Correct the input that `field` names, then call again.
+- **Example:**
+
+```perl
+use Math::RiceMath::Beams qw(continuous_at);
+my $r = continuous_at( [ { length => 3, w => 2, p => 0, a => 0 }, { length => 3, w => 2, p => 0, a => 0 } ], 0, 1.5, 210.0e6, 8.0e-5 );
+printf "shear %.6f\n", $r->{shear};
+printf "moment %.6f\n", $r->{moment};
+printf "slope %.6f\n", $r->{slope};
+printf "deflection %.6f\n", $r->{deflection};
+```
+
+```text
+shear -0.750000
+moment 1.125000
+slope 0.000017
+deflection -0.000050
+```
+- **Single precision:** call `continuous_at_f32` with the same arguments. It rounds the inputs and the result through a C `float`.
+- **Method:** Solves the three-moment equation for all spans, then adds the effect of the loads on the chosen span.
+
+### `search_extremes`
+
+**In plain words:** Answers: where is the bending moment largest, and where does the beam bend most? Use it for a beam type that has no exact answer.
+
+- **Call:** `search_extremes($beam, $e, $i, $couples)`, from the module `Math::RiceMath::Beams`. Import it first: `use Math::RiceMath::Beams qw(search_extremes);`.
+- **Inputs:** the arguments are positional, in this order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `beam` | hash ref | none | hash ref with an integer `kind` and `args`, an array of four numbers in constructor order (pad unused entries with 0). For example `{ kind => 1, args => [6, 10, 0, 0] }` is a simply supported span of length 6 with a full even load of 10. The C library page has the table of all kind codes. | A kind that exists; `args` valid for that kind. |
+| `e` | number | force per length squared | modulus of elasticity (stiffness of the material). | Above 0, finite. |
+| `i` | number | length to the fourth power | second moment of area (stiffness of the cross-section shape). | Above 0, finite. |
+| `couples` | array ref of numbers | length | array ref with the place of every couple on the beam. Use `[]` when there is none. | Each from 0 up to the length of the beam. |
+
+- **Result:** A hash ref. Keys: `moment_value`, `moment_x`, `deflection_value`, `deflection_x`. An `Extremes` value: the largest moment and the largest deflection, each with its position.
+- **Errors:**
+  - Cause: `e` or `i` is not above 0 or not finite; a couple position is outside the beam; the beam gives an error; or a result is not finite.
+  - The call throws an object of `Math::RiceMath::Beams::Error::InvalidInput`, `::LengthMismatch` or `::NoValue`. Catch it with `eval` and keep `$@` at once. `$error->field` names the wrong input and `$error->reason` gives the reason.
+  - Correct the input that `field` names, then call again.
+- **Example:**
+
+```perl
+use Math::RiceMath::Beams qw(search_extremes);
+my $r = search_extremes( { kind => 1, args => [ 6, 10, 0, 0 ] }, 210.0e6, 8.0e-5, [] );
+printf "moment_value %.6f\n", $r->{moment_value};
+printf "moment_x %.6f\n", $r->{moment_x};
+printf "deflection_value %.6f\n", $r->{deflection_value};
+printf "deflection_x %.6f\n", $r->{deflection_x};
+```
+
+```text
+moment_value 45.000000
+moment_x 3.000000
+deflection_value -0.010045
+deflection_x 3.000000
+```
+- **Single precision:** call `search_extremes_f32` with the same arguments. It rounds the inputs and the result through a C `float`.
+- **Method:** Looks at many points of the beam and refines the best ones. It can miss two peaks very close together.
+
+## Errors
+
+A failed call throws an object. Its class is under `Math::RiceMath::Beams::Error`. The object turns into a message when printed.
+
+- `InvalidInput`: an input is not valid.
+- `LengthMismatch`: a list has the wrong length.
+- `NoValue`: a result cannot be shown as a finite number.
+- `NullPointer`, `Panic` and `UnknownError`: faults of the C layer. They are rare.
+- `LibraryNotFound`: the shared C library was not found. It has only a message.
+
+Catch an error with `eval`. Save `$@` at once. Then test the class, as the Quick start does:
+
+```perl
+my $ok = eval { influence_moment( 0, 0, 0 ); 1 };
+if ( !$ok ) {
+    my $error = $@;
+    if ( ref $error && $error->isa('Math::RiceMath::Beams::Error::InvalidInput') ) {
+        print $error->field, "\n";
+    }
+}
+```
+
+The fields of an error object:
+
+- `status`: the full code of the C library.
+- `kind` and `kind_name`: the kind as a number and as a name.
+- `field`: the name of the wrong input.
+- `reason`: why the input is wrong.
+- `position`: the zero-based number of the C argument, or -1 when there is none.
+- `expected`, `found`, `index`, `expected_value` and `found_value`: give `undef` unless the C layer sets them. A value of zero is kept.
+
+A wrong number of arguments, or a value that is not an array ref where one is needed, raises an ordinary Perl error.
+
+## Number types
+
+- Numbers are Perl numbers. The `_f32` functions round the inputs and the result through a C `float`. The other functions use a C `double`.
+- Use one set of units for all inputs: for example lengths in m, forces in kN, `w` in kN/m, `e` in kN/m² and `i` in m⁴.
+- Positions are measured from the left end. Loads that act down are positive. Reactions up are positive. A sagging moment is positive. A deflection up is positive, so a downward load gives a negative deflection. A slope is in radians and is positive when it turns counterclockwise.
+- Shear and moment at the place of a concentrated action use the right-side value.
+- Span lengths, `e` and `i` must be above 0 and finite. Positions must be inside the span. Loads must be finite.
+
+## Accuracy
+
+The `f64` and `f32` results have the same bits as the Rust results. The tests replay reference rows through the binding and compare the results, the status codes and the error details with the Rust run, in both precisions.
+The Rust results were compared with reference results from an 80-digit calculation, with exact rational statics and with coarse finite differences. The reference data holds 5,489 rows for `f64` and 5,374 rows for `f32`.
+The largest error is 1.135 for `f64` and 1.123 for `f32`, in units of machine epsilon times the size of the result. These values were measured on that data. They are not global limits.
+
+## Release notes
+
+Newest first. Only changes that a Perl user can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-beams/blob/main/CHANGELOG.md).
+
+- **Unreleased:** `Math::RiceMath::Beams` has the influence, moving-load, extreme-value and continuous-beam functions, each in `f64` and `f32`, through the C library. Build it from a checkout, as the Install section shows. It is in no package registry.
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
+
+## Technical notes
+
+- FFI::Platypus calls the shared [C library](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md), which calls the Rust core. The binding has no beam formulas and no compiled extension. Each call owns its own C detail record and keeps no error state.
+- The fixture replay in `perl/t/10-replay.t` checks results, status codes and error details against the native run, in both precisions.
+- Run the project gate from the repository root with `nice -n 10 tools/gate.sh`. Its Perl steps check syntax with `perl -c`, POD with `podchecker`, perlcritic severity 3 (`perl/.perlcriticrc`), formatting (`perl/.perltidyrc`) and all tests with `prove -I perl/lib -r perl/t`. A lint exception must use `## no critic (Policy::Name) -- reason`. The gate reports skipped tools and missing test dependencies. It ends with `GATE GREEN` on success.
+- `20-docs.t` runs the Quick start example, compares every output line with this page, checks that the Perl block equals the script, checks every `@EXPORT_OK` name, and runs each function example of this page when FFI::Platypus and the C library are present. `21-dist.t` copies the distribution into a temporary directory, checks MANIFEST, and runs `perl Makefile.PL`, `make distcheck` and `make dist`. It publishes nothing.
+- The beam kinds are in the [C beam-kind table](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md#beam-kinds). The complete sign and input rules are in [PLAN.md](https://github.com/ricemath/ricemath-beams/blob/main/PLAN.md).
+- Licence: MIT OR Apache-2.0.
+
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
