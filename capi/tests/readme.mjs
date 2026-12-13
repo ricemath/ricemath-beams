@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 
 const page = readFileSync("docs/c-api.md", "utf8");
-const pairs = [...page.matchAll(/^```c\n([\s\S]*?)\n```\n\n```text\n([\s\S]*?)\n```$/gm)]
+const pairs = [...page.matchAll(/^```c\n((?:(?!```)[\s\S])*?)\n```\n\n```text\n([\s\S]*?)\n```$/gm)]
   .filter((m) => !m[1].includes("#include"));
 const dir = mkdtempSync(join(tmpdir(), "capi-readme-"));
 
