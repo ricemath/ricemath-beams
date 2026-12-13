@@ -1,33 +1,37 @@
 # Changelog
 
+What is new for a user of each release. The date is the day that the release went to its registry.
+
 ## Unreleased
 
-- C library `capi/` (static and shared library, header `capi/include/ricemath_beams.h`, every public item in f64 and f32, not published).
-- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/beams`, private, not published); every fixture row replays under Node with the bits of the native build.
-- Python package `python/ricemath_beams/` (ctypes over the C library, not published), thread test, checked example and `docs/python.md`.
+- C library (`capi/`): a static and a shared library with the header `capi/include/ricemath_beams.h`. Every public function is there in `f64` and `f32`. Build it from a checkout of this repository.
+- Go module (`go/`): the same beam functions in Go. Build it from a checkout, as `docs/go.md` shows. `go get` does not work yet.
+- Perl (`perl/`), MATLAB and Octave (`matlab/`) and Excel (`excel/`): the same beam functions through the C library or the WebAssembly module. Build them from a checkout.
+- Plain-language pages for every function, in `docs/pages/functions.md`, and one page for each language that is still under construction.
 
-## 0.1.0 (not yet published)
+## JavaScript and TypeScript `@ricemath/beams` 0.1.1 (2026-12-10)
 
-- Shared API: sealed `Float` for f32 and f64 with libm, checked inputs and `Error`, `Beam` and
-  `ClosedFormExtremes`, `Response`, `Reactions`, `Extreme`, `Extremes`, `Load`, `Supports`, `MovingMoment`,
-  `SpanLoad` and `SpanEnds`; consistent sign rules, no allocation, no unsafe code and optional `no_std`.
-- Simple spans: `SimplePoint`, `SimpleUniform`, `SimplePartialUniform`, `SimpleTriangular`, `SimpleCouple`
-  and `SimpleEndMoments`.
-- Cantilevers: `CantileverPoint`, `CantileverUniform`, `CantileverEndCouple`, `CantileverPartialUniform`
-  and `CantileverTriangular`.
-- Other supports: `FixedPoint`, `FixedUniform`, `ProppedPoint`, `ProppedUniform`, `OverhangPoint` and
-  `OverhangUniform` (one right overhang).
-- `LoadedBeam` superposes point forces, couples and linear distributed loads on simple-simple,
-  fixed-free, fixed-fixed and fixed-simple spans. `search_extremes` finds bounded extreme values;
-  applicable beam types also provide closed-form extremes.
-- Simple-span influence lines: `influence_reaction_a`, `influence_reaction_b`, `influence_shear` and
-  `influence_moment`. Moving axle trains: `moving_max_moment_at` and `moving_max_moment`.
-- Continuous beams by the three-moment equation: `continuous_span_ends` and `continuous_at`, with a
-  uniform load and one point force per span. Continuous-beam extremes are outside this release.
-- All public beam types and functions are re-exported at the crate root.
-- Generated f64/f32 fixtures checked against an 80-digit mpmath oracle (O), independent exact rational
-  integration/statics (S), coarse numpy finite differences (X, beam types) and Rust properties (P).
-  [The validation report](docs/validation-report.json) records route O errors; the gate reproduces and
-  compares it, verifies fixture hashes and specs, and checks default and no-default-feature builds.
-- Version 0.1.0 and the [owner release checklist](docs/release-checklist-0.1.md); `publish = false` remains
-  in place. Nothing has been published.
+- First release on npm. It runs the beam functions as a WebAssembly module, in Node and in the browser.
+- Every function gives the same bits as the Rust library.
+
+## Python `pyrmathbeams` 0.1.1 (2026-12-09)
+
+- First release on PyPI. It calls the C library through `ctypes`.
+- Includes a thread test, a checked example and the guide `docs/python.md`.
+
+## Rust `ricemath-beams` 0.1.1 (2026-12-08)
+
+- A new README for users of the crate: install, example and licence.
+- No change to the functions or their results.
+
+## Rust `ricemath-beams` 0.1.0 (2026-12-07)
+
+- First release on crates.io.
+- Shared API: `f32` and `f64` through the `Float` trait, checked inputs with one `Error` type, the types `Beam`, `ClosedFormExtremes`, `Response`, `Reactions`, `Extreme`, `Extremes`, `Load`, `Supports`, `MovingMoment`, `SpanLoad` and `SpanEnds`. The sign rules are the same in every function. The crate does not allocate, has no unsafe code and works with `no_std`.
+- Simple spans: `SimplePoint`, `SimpleUniform`, `SimplePartialUniform`, `SimpleTriangular`, `SimpleCouple` and `SimpleEndMoments`.
+- Cantilevers: `CantileverPoint`, `CantileverUniform`, `CantileverEndCouple`, `CantileverPartialUniform` and `CantileverTriangular`.
+- Other supports: `FixedPoint`, `FixedUniform`, `ProppedPoint`, `ProppedUniform`, `OverhangPoint` and `OverhangUniform` (one right overhang).
+- `LoadedBeam` adds point forces, couples and linear distributed loads on simple-simple, fixed-free, fixed-fixed and fixed-simple spans. `search_extremes` finds the largest values of a beam. Beam types with an exact form also give their largest values directly.
+- Influence lines of a simple span: `influence_reaction_a`, `influence_reaction_b`, `influence_shear` and `influence_moment`. Moving axle trains: `moving_max_moment_at` and `moving_max_moment`.
+- Continuous beams (three-moment equation): `continuous_span_ends` and `continuous_at`, with an even load and one point force on each span. Largest values of a continuous beam are not in this release.
+- Results were checked against an 80-digit reference calculation and against exact rational statics.
