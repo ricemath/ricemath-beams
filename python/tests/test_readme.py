@@ -11,12 +11,21 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text(encoding="utf-8")
-FUNCTIONS = (
-    "influence_reaction_a influence_reaction_b influence_shear influence_moment "
-    "moving_max_moment_at moving_max_moment continuous_span_ends continuous_at search_extremes"
-).split()
+FUNCTIONS = [
+    "influence_reaction_a",
+    "influence_reaction_b",
+    "influence_shear",
+    "influence_moment",
+    "moving_max_moment_at",
+    "moving_max_moment",
+    "continuous_span_ends",
+    "continuous_at",
+    "search_extremes",
+]
 FORMS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
-PAIRS = re.findall(r"```python\n((?:(?!```).)*)```\s*It prints:\s*```text\n(.*?)```", README, re.DOTALL)
+PAIRS = re.findall(
+    r"```python\n((?:(?!```).)*)```\s*It prints:\s*```text\n(.*?)```", README, re.DOTALL
+)
 
 
 def test_there_is_an_output_block_for_every_python_block() -> None:
@@ -72,11 +81,17 @@ def test_sections_are_in_order() -> None:
 def test_each_function_has_a_full_section() -> None:
     """Given the README, when read, then each function has a section of the full form."""
     stub = (ROOT / "python/pyrmathbeams/__init__.pyi").read_text(encoding="utf-8")
-    public = [n for n in re.findall(r"^def (\w+)\(", stub, re.MULTILINE) if not n.endswith("_f32")]
+    public = [
+        n
+        for n in re.findall(r"^def (\w+)\(", stub, re.MULTILINE)
+        if not n.endswith("_f32")
+    ]
     if sorted(public) != sorted(FUNCTIONS):
         pytest.fail(f"the stub has {public}")
     for name in FUNCTIONS:
-        found = re.search(rf"^### `{name}`$(.*?)(?=^#{{1,3}} )", README, re.MULTILINE | re.DOTALL)
+        found = re.search(
+            rf"^### `{name}`$(.*?)(?=^#{{1,3}} )", README, re.MULTILINE | re.DOTALL
+        )
         if not found:
             pytest.fail(f"no section for {name}")
         body = found.group(1)
