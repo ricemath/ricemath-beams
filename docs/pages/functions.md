@@ -1,621 +1,528 @@
-# ricemath-astro-obs
+# ricemath-beams
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
-This library does the sums that an observer of the night sky needs. It answers questions like these: how much of a star's light does the air take away? How long must the camera expose to get a clean picture? How big is one pixel on the sky? Amateur astronomers, students, and people who write software for telescopes use it. For example, you plan to take a picture of a faint galaxy low in the sky. You give the library the angle of the galaxy and the numbers of your camera. It tells you how much light the air takes away and how long you must expose. You can then plan the night before you go outside. Each function takes plain numbers and gives back one number or an error.
+A beam is a long, stiff bar that carries weight, like a joist under a floor or a shelf on a wall. When a weight sits on a beam, the beam bends a little. This library tells you how much it bends and how hard the beam and its supports work. You give it the length of the beam, how it is held and what weight it carries. It gives back numbers that you can check against a limit. Engineers, builders, students and design programs use it. For example, give it a 4 metre beam on two supports with a weight of 10 kilonewtons in the middle (a kilonewton is a force of about 100 kilograms of weight). It answers that each support carries 5 kilonewtons.
 
 ## Words to know
 
-- **Zenith:** The point in the sky straight above you.
-- **Zenith distance:** The angle between an object and the zenith.
-- **Airmass:** The amount of air that light crosses, compared with the amount straight overhead.
-- **Magnitude:** A number for the brightness of a star. A lower number means a brighter star.
-- **Extinction:** The loss of light in the air.
-- **Optical depth:** A number for how opaque the air is.
-- **Refraction:** The bend of light in the air.
-- **Flux density:** The power of light for each unit of area and each unit of colour.
-- **Jansky:** A unit of flux density. 1 jansky is 1e-23 erg per second per square centimetre per hertz.
-- **AB and ST magnitude:** Two systems that tie a magnitude to a flux density.
-- **Hour angle:** How far an object is west of the north-south line in the sky.
-- **Declination:** How far an object is north of the sky equator.
-- **Latitude:** How far the observer is north of the Earth equator.
-- **Parallactic angle:** The tilt of the up direction of the sky at an object.
-- **Plate scale:** The angle of sky for each unit of length on the sensor.
-- **Focal length:** The distance from the lens or mirror to the sensor.
-- **Signal-to-noise ratio:** The size of the signal divided by the size of the random noise.
-- **Read noise:** The random error that the camera adds when it reads a pixel.
-- **Dark rate:** The count that the camera makes with no light, from its own heat.
-- **Parsec:** A unit of distance. 1 parsec is about 3.26 light years.
-- **Radian:** A unit of angle. 1 radian is about 57.3 degrees.
-- **InvalidInput:** An error. An input is outside its allowed range.
-- **NoValue:** An error. The inputs are valid, but no finite result exists.
+- **Beam**: a long bar that carries weight across a gap.
+- **Span**: the distance between two supports.
+- **Support**: a place that holds the beam up. A simple support lets the beam turn. A fixed support holds the beam firmly and stops it from turning.
+- **Cantilever**: a beam that is held at one end only. The other end is free.
+- **Propped cantilever**: a beam that is fixed at one end and rests on a simple support at the other end.
+- **Overhang**: the part of a beam that reaches past a support.
+- **Continuous beam**: one beam that lies over three or more supports.
+- **Force**: a push or a pull. A weight is a force that pulls down. Down is positive in this library.
+- **Kilonewton (kN)**: a unit of force. One kilonewton is about the weight of 100 kilograms.
+- **Point force**: a force that acts at one place.
+- **Even (uniform) load**: a load that is spread equally along the beam. It is given as force for each unit of length.
+- **Couple**: a pure twist at one place. It is given as force times length. Clockwise is positive.
+- **Reaction**: the force with which a support pushes back on the beam.
+- **Shear**: the sideways cutting force inside the beam at one place.
+- **Bending moment**: how hard the load tries to bend the beam at one place. It is positive when the beam sags.
+- **Slope**: how much the beam is tilted at one place, in radians.
+- **Deflection**: how far the beam moves from its straight line. It is negative when the beam bends down.
+- **Modulus of elasticity (`e`)**: how stiff the material is. Steel is stiffer than wood.
+- **Second moment of area (`i`)**: how stiff the shape of the cross section is. A tall beam is stiffer than a flat one.
+- **Influence line**: a graph that shows what one unit weight does at one place when it stands at each position of the beam.
+- **Axle train**: a row of wheel loads, like a truck, that drives over the beam.
+- **Superposition**: adding the effects of single loads to get the effect of all loads.
+- **Units**: the library has no units. Use one set of units for all inputs. Metres and kilonewtons are a good choice.
+- **Result type**: every function that can fail gives back either a value or an `Error`. The error names the input that is wrong.
 
-## Airmass
+The names below are the Rust names of the crate root. The other language pages use the same words for the same functions.
 
-Airmass tells you how much air the light of a star crosses, compared with the air above you.
+## Beams on two simple supports
 
-### airmass_plane_parallel
+### SimplePoint
 
-**In plain words:** Tells you how much air a star's light crosses when you treat the air as a flat sheet. Use it for stars that are not near the horizon.
-
-**Inputs:**
-- `zenith`: angle from straight overhead, in radians. At least 0 and less than pi/2 (about 1.5708).
-
-**Result:** The airmass. It has no unit. It is 1 straight overhead.
-
-**It fails when:** Fails with `InvalidInput` when `zenith` is not a finite number, is below 0, or is pi/2 or more. Fails with `NoValue` when the result is too large for the number type.
-
-**Method:** It returns 1 divided by the cosine of the zenith angle.
-
-### airmass_spherical
-
-**In plain words:** Tells you how much air a star's light crosses when the air is a round shell of equal density around the planet. Use it when the star is close to the horizon.
+**In plain words:** Answers: what happens in a beam that rests on two supports, with one heavy weight on it? Use it for a plank on two blocks with one load.
 
 **Inputs:**
-- `zenith`: angle from straight overhead, in radians. From 0 to pi/2, including pi/2.
-- `radius_ratio`: planet radius divided by the height of the air shell. It has no unit. It must be above 0 and at most the largest number of the type divided by 4. Use one length unit for both lengths.
+- `span`: length of the beam between its supports. Above 0, finite.
+- `a`: where the force acts. Measured from the left end. From 0 up to the span (or length), finite.
+- `p`: the force, in force units. Positive means down. Any finite number.
+- Use one set of units for all inputs, for example metres and kilonewtons.
 
-**Result:** The airmass. It has no unit.
+**Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
-**It fails when:** Fails with `InvalidInput` when `zenith` or `radius_ratio` is outside its range. Fails with `NoValue` when the result is not finite.
+**It fails when:** It gives an error when an input is not a finite number, `span` is 0 or less, or `a` is outside the beam. The error names the input. Inputs are checked in the order of the argument list.
 
-**Method:** It finds the length of a straight line through a round shell of air and divides it by the shell height.
+**Method:** Uses the standard textbook equations for a simply supported beam with one point force.
 
-### airmass_exponential
+### SimpleUniform
 
-**In plain words:** Tells you how much air a star's light crosses when the air gets thinner with height, as real air does. Use it for the best airmass near the horizon.
-
-**Inputs:**
-- `zenith`: angle from straight overhead, in radians. From 0 to pi/2, including pi/2.
-- `radius_ratio`: planet radius divided by the scale height (the height over which the air density falls by a factor of e). It has no unit. It must be above 0 and at most the largest number of the type divided by 4.
-
-**Result:** The airmass. It has no unit. It is exactly 1 straight overhead.
-
-**It fails when:** Fails with `InvalidInput` when `zenith` or `radius_ratio` is outside its range. Fails with `NoValue` when the result is not finite.
-
-**Method:** It adds up the air density along the ray with a numerical integral.
-
-## Extinction
-
-Extinction is the loss of starlight in the air. It makes stars look fainter than they are.
-
-### observed_magnitude
-
-**In plain words:** Tells you how faint a star looks from the ground, when you know its brightness above the air. Use it to plan an observation.
+**In plain words:** Answers: what happens in a beam on two supports when a load is spread evenly along its whole length? Use it for a floor joist that carries a floor.
 
 **Inputs:**
-- `magnitude`: brightness above the air, in magnitudes. Any finite number.
-- `coefficient`: extinction in magnitudes for each unit of airmass. Any finite number.
-- `airmass`: no unit. Finite and at least 0.
+- `span`: length of the beam between its supports. Above 0, finite.
+- `w`: the load for each unit of length, in force per length. Positive means down. Any finite number.
+- Use one set of units for all inputs, for example metres and kilonewtons.
 
-**Result:** The magnitude seen from the ground, in magnitudes.
+**Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
-**It fails when:** Fails with `InvalidInput` when an input is not finite, or `airmass` is below 0. Fails with `NoValue` when the result is not finite.
+**It fails when:** It gives an error when an input is not a finite number, or `span` is 0 or less. The error names the input. Inputs are checked in the order of the argument list.
 
-**Method:** It adds the coefficient times the airmass to the magnitude.
+**Method:** Uses the standard textbook equations for a simply supported beam with an even load.
 
-### extra_atmospheric_magnitude
+### SimplePartialUniform
 
-**In plain words:** Tells you how bright a star is above the air, when you measured it from the ground. Use it to remove the loss of light in the air.
-
-**Inputs:**
-- `magnitude`: measured brightness, in magnitudes. Any finite number.
-- `coefficient`: extinction in magnitudes for each unit of airmass. Any finite number.
-- `airmass`: no unit. Finite and at least 0.
-
-**Result:** The magnitude above the air, in magnitudes.
-
-**It fails when:** Fails with `InvalidInput` when an input is not finite, or `airmass` is below 0. Fails with `NoValue` when the result is not finite.
-
-**Method:** It subtracts the coefficient times the airmass from the magnitude.
-
-### transmission
-
-**In plain words:** Tells you what part of the light gets through the air. A result of 0.8 means that 80 percent of the light arrives.
+**In plain words:** Answers: what happens in a beam on two supports when an even load covers only a part of it? Use it for a pile of bricks that lies on a part of a plank.
 
 **Inputs:**
-- `optical_depth`: how opaque the air is. No unit. Finite and at least 0.
-- `airmass`: no unit. Finite and at least 0.
+- `span`: length of the beam between its supports. Above 0, finite.
+- `a1` and `a2`: where the load starts and ends, measured from the left end. They must satisfy 0 <= a1 < a2 <= span. Finite.
+- `w`: the load for each unit of length, in force per length. Positive means down. Any finite number.
+- Use one set of units for all inputs, for example metres and kilonewtons.
 
-**Result:** A number from 0 to 1. It has no unit.
+**Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
-**It fails when:** Fails with `InvalidInput` when `optical_depth` or `airmass` is not finite or is below 0. Fails with `NoValue` when the result is not finite.
+**It fails when:** It gives an error when an input is not a finite number, `span` is 0 or less, a position is outside the beam, or `a2` is not greater than `a1`. The error names the input. Inputs are checked in the order of the argument list.
 
-**Method:** It returns e raised to minus the optical depth times the airmass.
+**Method:** Uses the standard textbook equations for a simply supported beam with an even load on a part of the span.
 
-### extinction_from_optical_depth
+### SimpleTriangular
 
-**In plain words:** Changes the opaqueness of the air into the extinction in magnitudes. Use it when a source gives you one and you need the other.
-
-**Inputs:**
-- `optical_depth`: how opaque the air is. No unit. Any finite number, also below 0.
-
-**Result:** The extinction coefficient, in magnitudes for each unit of airmass.
-
-**It fails when:** Fails with `InvalidInput` when `optical_depth` is not finite. Fails with `NoValue` when the result is not finite.
-
-**Method:** It multiplies the optical depth by 2.5 times the base-10 logarithm of e.
-
-### optical_depth_from_extinction
-
-**In plain words:** Changes the extinction in magnitudes into the opaqueness of the air. It is the reverse of `extinction_from_optical_depth`.
+**In plain words:** Answers: what happens in a beam on two supports when the load grows in a straight line from zero at the left support to a peak at the right support? Use it for water that pushes on a sloping beam.
 
 **Inputs:**
-- `coefficient`: extinction in magnitudes for each unit of airmass. Any finite number.
+- `span`: length of the beam between its supports. Above 0, finite.
+- `w`: the load at the right support, in force per length. Positive means down. It is the peak, not the average and not the total. Any finite number.
+- Use one set of units for all inputs, for example metres and kilonewtons.
 
-**Result:** The optical depth. It has no unit.
+**Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
-**It fails when:** Fails with `InvalidInput` when `coefficient` is not finite. Fails with `NoValue` when the result is not finite.
+**It fails when:** It gives an error when an input is not a finite number, or `span` is 0 or less. The error names the input. Inputs are checked in the order of the argument list.
 
-**Method:** It multiplies the coefficient by 0.4 times the natural logarithm of 10.
+**Method:** Uses the standard textbook equations for a simply supported beam with a triangular load.
 
-### langley_fit
+### SimpleCouple
 
-**In plain words:** Finds how much the air dims starlight, from a set of measurements of one star at different heights in the sky. Use it to find the extinction of a night.
-
-**Inputs:**
-- `airmass`: a list of airmass values. No unit. Finite. At least 2 values. They must not all be equal.
-- `magnitude`: a list of measured magnitudes, one for each airmass value. Finite. It must have the same length as `airmass`.
-
-**Result:** A `LineFit` with a `slope` (the extinction, in magnitudes for each unit of airmass) and an `intercept` (the magnitude above the air).
-
-**It fails when:** Fails with `InvalidInput` when the lists have different lengths, have fewer than 2 values, or hold a value that is not finite. Fails with `NoValue` when all airmass values are equal or the result is not finite.
-
-**Method:** It fits a straight line to the points with least squares.
-
-## Flux density and magnitude systems
-
-Flux density is the power of light that reaches you for each unit of area and each unit of colour. These functions change it into a magnitude and back.
-
-### ab_magnitude
-
-**In plain words:** Gives the AB magnitude of a source, when you know how much light it sends for each unit of frequency. Use it to compare brightness in the AB system.
+**In plain words:** Answers: what happens in a beam on two supports when a pure twist (a couple) acts at one point? Use it for a bracket that twists the beam.
 
 **Inputs:**
-- `flux_density`: flux density per unit of frequency, in jansky. Finite and above 0.
+- `span`: length of the beam between its supports. Above 0, finite.
+- `a`: where the couple acts. Measured from the left end. From 0 up to the span (or length), finite.
+- `m`: the couple, in force times length. Positive means clockwise. Any finite number.
+- Use one set of units for all inputs, for example metres and kilonewtons.
 
-**Result:** The AB magnitude, in magnitudes.
+**Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
-**It fails when:** Fails with `InvalidInput` when `flux_density` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
+**It fails when:** It gives an error when an input is not a finite number, `span` is 0 or less, or `a` is outside the beam. The error names the input. Inputs are checked in the order of the argument list.
 
-**Method:** It subtracts 2.5 times the base-10 logarithm of the flux density from 8.90.
+**Method:** Uses the standard textbook equations for a simply supported beam with one couple.
 
-### flux_density_from_ab
+### SimpleEndMoments
 
-**In plain words:** Gives the flux density in jansky of a source, when you know its AB magnitude. It is the reverse of `ab_magnitude`.
-
-**Inputs:**
-- `magnitude`: AB magnitude. Any finite number.
-
-**Result:** The flux density per unit of frequency, in jansky.
-
-**It fails when:** Fails with `InvalidInput` when `magnitude` is not finite. Fails with `NoValue` when the result is too large or not finite.
-
-**Method:** It raises 10 to the power of 0.4 times (8.90 minus the magnitude).
-
-### st_magnitude
-
-**In plain words:** Gives the ST magnitude of a source, when you know how much light it sends for each unit of wavelength. Use it to compare brightness in the ST system.
+**In plain words:** Answers: what happens in a beam on two supports when the two ends are pushed by given bending moments and nothing else loads the beam? Use it when a joint at each end holds a known bending moment.
 
 **Inputs:**
-- `flux_density`: flux density per unit of wavelength, in erg per second per square centimetre per angstrom. Finite and above 0.
+- `span`: length of the beam between its supports. Above 0, finite.
+- `ma` and `mb`: the bending moments at the left and right end, in force times length. Positive means the beam sags. Any finite number.
+- Use one set of units for all inputs, for example metres and kilonewtons.
 
-**Result:** The ST magnitude, in magnitudes.
+**Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
-**It fails when:** Fails with `InvalidInput` when `flux_density` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
+**It fails when:** It gives an error when an input is not a finite number, or `span` is 0 or less. The error names the input. Inputs are checked in the order of the argument list.
 
-**Method:** It returns minus 2.5 times the base-10 logarithm of the flux density, minus 21.10.
+**Method:** Uses the standard textbook equations for a simply supported beam with end moments.
 
-### flux_density_from_st
+## Cantilevers (fixed at one end, free at the other)
 
-**In plain words:** Gives the flux density per angstrom of a source, when you know its ST magnitude. It is the reverse of `st_magnitude`.
+### CantileverPoint
 
-**Inputs:**
-- `magnitude`: ST magnitude. Any finite number.
-
-**Result:** The flux density per unit of wavelength, in erg per second per square centimetre per angstrom.
-
-**It fails when:** Fails with `InvalidInput` when `magnitude` is not finite. Fails with `NoValue` when the result is too large or not finite.
-
-**Method:** It raises 10 to the power of minus 0.4 times (magnitude plus 21.10).
-
-### flux_nu_from_lambda
-
-**In plain words:** Changes a flux density for each unit of wavelength into a flux density for each unit of frequency. Use it when one catalogue gives wavelength and another gives frequency.
+**In plain words:** Answers: what happens in a beam that is built into a wall at one end, with one weight on it? Use it for a shelf bracket with one load.
 
 **Inputs:**
-- `flux_density`: per unit of wavelength, in erg per second per square centimetre per angstrom. Any finite number, also below 0.
-- `wavelength`: in angstrom. Finite and above 0.
+- `length`: length of the beam from the wall to the free end. Above 0, finite.
+- `a`: where the force acts, measured from the wall (the fixed end). From 0 up to the length, finite.
+- `p`: the force, in force units. Positive means down. Any finite number.
+- Use one set of units for all inputs, for example metres and kilonewtons.
 
-**Result:** The flux density per unit of frequency, in jansky.
+**Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
-**It fails when:** Fails with `InvalidInput` when `flux_density` is not finite, or `wavelength` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
+**It fails when:** It gives an error when an input is not a finite number, `length` is 0 or less, or `a` is outside the beam. The error names the input. Inputs are checked in the order of the argument list.
 
-**Method:** It multiplies by the wavelength squared and a fixed unit factor.
+**Method:** Uses the standard textbook equations for a cantilever with one point force.
 
-### flux_lambda_from_nu
+### CantileverUniform
 
-**In plain words:** Changes a flux density for each unit of frequency into a flux density for each unit of wavelength. It is the reverse of `flux_nu_from_lambda`.
-
-**Inputs:**
-- `flux_density`: per unit of frequency, in jansky. Any finite number, also below 0.
-- `wavelength`: in angstrom. Finite and above 0.
-
-**Result:** The flux density per unit of wavelength, in erg per second per square centimetre per angstrom.
-
-**It fails when:** Fails with `InvalidInput` when `flux_density` is not finite, or `wavelength` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
-
-**Method:** It divides by the wavelength squared and a fixed unit factor.
-
-## Position of an object in the sky
-
-These functions use the place of an object in the sky and the place of the observer on Earth. All angles are in radians.
-
-### zenith_distance
-
-**In plain words:** Tells you how far an object is from straight overhead. Use it before you find the airmass.
+**In plain words:** Answers: what happens in a beam built into a wall when an even load covers its whole length? Use it for a balcony slab that carries its own weight.
 
 **Inputs:**
-- `hour_angle`: how far the object is west of the north-south line in the sky, in radians. Finite. West is positive.
-- `declination`: the angle of the object north of the sky equator, in radians. From minus pi/2 to pi/2.
-- `latitude`: the angle of the observer north of the Earth equator, in radians. From minus pi/2 to pi/2.
+- `length`: length of the beam. Above 0, finite.
+- `w`: the load for each unit of length, in force per length. Positive means down. Any finite number.
+- Use one set of units for all inputs, for example metres and kilonewtons.
 
-**Result:** The zenith distance, in radians, from 0 to pi.
+**Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
-**It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+**It fails when:** It gives an error when an input is not a finite number, or `length` is 0 or less. The error names the input. Inputs are checked in the order of the argument list.
 
-**Method:** It uses the spherical law of cosines on the triangle of the pole, the zenith and the object.
+**Method:** Uses the standard textbook equations for a cantilever with an even load.
 
-### parallactic_angle
+### CantileverEndCouple
 
-**In plain words:** Tells you how the up direction of the sky tilts at an object. Use it to know how a picture turns, or how the air splits colours.
-
-**Inputs:**
-- `hour_angle`: how far the object is west of the north-south line in the sky, in radians. Finite. West is positive.
-- `declination`: the angle of the object north of the sky equator, in radians. From minus pi/2 to pi/2.
-- `latitude`: the angle of the observer north of the Earth equator, in radians. From minus pi/2 to pi/2.
-
-**Result:** The parallactic angle, in radians, from minus pi to pi.
-
-**It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the object is at the zenith, where the angle has no value, or when the result is not finite.
-
-**Method:** It takes the arctangent of two parts of the direction of the zenith.
-
-### hour_angle_at_zenith_distance
-
-**In plain words:** Tells you when an object reaches a zenith distance that you choose. Use it to find the time window in which an object is high enough.
+**In plain words:** Answers: what happens in a beam built into a wall when a twist (a couple) acts at the free end? Use it for a lever that you turn at its tip.
 
 **Inputs:**
-- `zenith`: wanted zenith distance, in radians. From 0 to pi.
-- `declination`: the angle of the object north of the sky equator, in radians. From minus pi/2 to pi/2.
-- `latitude`: the angle of the observer north of the Earth equator, in radians. From minus pi/2 to pi/2.
+- `length`: length of the beam. Above 0, finite.
+- `m`: the couple at the free end, in force times length. Positive means clockwise. Any finite number.
+- Use one set of units for all inputs, for example metres and kilonewtons.
 
-**Result:** The hour angle, in radians, from 0 to pi. The object also reaches that distance at the same angle on the other side, with a minus sign.
+**Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
-**It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the object never reaches that zenith distance at this latitude.
+**It fails when:** It gives an error when an input is not a finite number, or `length` is 0 or less. The error names the input. Inputs are checked in the order of the argument list.
 
-**Method:** It solves the spherical law of cosines for the hour angle.
+**Method:** Uses the standard textbook equations for a cantilever with an end couple.
 
-## Magnitudes and brightness
+### CantileverPartialUniform
 
-A magnitude is a number for brightness. A star that is 5 magnitudes lower is 100 times brighter.
-
-### magnitude_from_flux_ratio
-
-**In plain words:** Tells you the difference in magnitude between two sources, when you know how many times one is brighter than the other.
+**In plain words:** Answers: what happens in a beam built into a wall when an even load covers only a part of it? Use it for a shelf with books on the middle part.
 
 **Inputs:**
-- `ratio`: flux of the first source divided by flux of the second. No unit. Finite and above 0.
+- `length`: length of the beam. Above 0, finite.
+- `a1` and `a2`: where the load starts and ends, measured from the wall. They must satisfy 0 <= a1 < a2 <= length. `a2` is a position, not a width. Finite.
+- `w`: the load for each unit of length, in force per length. Positive means down. Any finite number.
+- Use one set of units for all inputs, for example metres and kilonewtons.
 
-**Result:** The magnitude of the first source minus the magnitude of the second, in magnitudes.
+**Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
-**It fails when:** Fails with `InvalidInput` when `ratio` is not finite or is 0 or below.
+**It fails when:** It gives an error when an input is not a finite number, `length` is 0 or less, a position is outside the beam, or `a2` is not greater than `a1`. The error names the input. Inputs are checked in the order of the argument list.
 
-**Method:** It returns minus 2.5 times the base-10 logarithm of the ratio.
+**Method:** Uses the standard textbook equations for a cantilever with an even load on a part of it.
 
-### flux_ratio_from_magnitude
+### CantileverTriangular
 
-**In plain words:** Tells you how many times brighter one source is than another, when you know the difference in their magnitudes.
-
-**Inputs:**
-- `magnitude_difference`: magnitude of the first source minus magnitude of the second, in magnitudes. Any finite number.
-
-**Result:** The flux of the first source divided by the flux of the second. No unit.
-
-**It fails when:** Fails with `InvalidInput` when `magnitude_difference` is not finite. Fails with `NoValue` when the result is too large or not finite.
-
-**Method:** It raises 10 to the power of minus 0.4 times the difference.
-
-### magnitude_sum
-
-**In plain words:** Tells you the magnitude of two sources that you cannot see apart, for example a close pair of stars.
+**In plain words:** Answers: what happens in a beam built into a wall when the load is largest at the wall and falls in a straight line to zero at the free end? Use it for loose soil that leans on a short wall.
 
 **Inputs:**
-- `magnitude_1`: in magnitudes. Finite.
-- `magnitude_2`: in magnitudes, in the same system. Finite.
+- `length`: length of the beam. Above 0, finite.
+- `w`: the load at the wall, in force per length. Positive means down. It is the peak, not the total. Any finite number.
+- Use one set of units for all inputs, for example metres and kilonewtons.
 
-**Result:** The magnitude of both sources together, in magnitudes.
+**Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
-**It fails when:** Fails with `InvalidInput` when an input is not finite. Fails with `NoValue` when the result is not finite.
+**It fails when:** It gives an error when an input is not a finite number, or `length` is 0 or less. The error names the input. Inputs are checked in the order of the argument list.
 
-**Method:** It adds the two fluxes and changes the sum back into a magnitude.
+**Method:** Uses the standard textbook equations for a cantilever with a triangular load.
 
-### distance_modulus
+## Beams with fixed or propped ends
 
-**In plain words:** Tells you the difference between the apparent and the true brightness of a star, when you know its distance. It ignores dust.
+### FixedPoint
 
-**Inputs:**
-- `distance_pc`: distance in parsec (1 parsec is about 3.26 light years). Finite and above 0.
-
-**Result:** The distance modulus, in magnitudes.
-
-**It fails when:** Fails with `InvalidInput` when `distance_pc` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
-
-**Method:** It returns 5 times the base-10 logarithm of the distance, minus 5.
-
-### distance_from_modulus
-
-**In plain words:** Tells you how far away a star is, when you know its distance modulus. It is the reverse of `distance_modulus`.
+**In plain words:** Answers: what happens in a beam that is held firmly at both ends, with one weight on it? Use it for a beam that is cast into two walls.
 
 **Inputs:**
-- `modulus`: apparent magnitude minus absolute magnitude, in magnitudes. Finite.
+- `span`: length of the beam between its supports. Above 0, finite.
+- `a`: where the force acts. Measured from the left end. From 0 up to the span (or length), finite.
+- `p`: the force, in force units. Positive means down. Any finite number.
+- Use one set of units for all inputs, for example metres and kilonewtons.
 
-**Result:** The distance, in parsec.
+**Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
-**It fails when:** Fails with `InvalidInput` when `modulus` is not finite. Fails with `NoValue` when the result is too large or not finite.
+**It fails when:** It gives an error when an input is not a finite number, `span` is 0 or less, or `a` is outside the beam. The error names the input. Inputs are checked in the order of the argument list.
 
-**Method:** It returns 10 raised to the power of (modulus plus 5) divided by 5.
+**Method:** Uses the standard textbook equations for a beam fixed at both ends with one point force.
 
-### absolute_magnitude
+### FixedUniform
 
-**In plain words:** Tells you how bright a star would look from 10 parsec away. Use it to compare stars at one fair distance.
-
-**Inputs:**
-- `magnitude`: apparent magnitude, in magnitudes. Finite.
-- `distance_pc`: distance in parsec. Finite and above 0.
-
-**Result:** The absolute magnitude, in magnitudes.
-
-**It fails when:** Fails with `InvalidInput` when `magnitude` is not finite, or `distance_pc` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
-
-**Method:** It subtracts the distance modulus from the apparent magnitude.
-
-### magnitude_per_pixel
-
-**In plain words:** Tells you the magnitude in one pixel of a picture, when you know the brightness of the sky or of a nebula for each square arcsecond.
+**In plain words:** Answers: what happens in a beam that is held firmly at both ends when an even load covers it? Use it for a slab that is cast into two walls.
 
 **Inputs:**
-- `surface_brightness`: magnitudes for each square arcsecond. Finite.
-- `pixel_area`: area of one pixel, in square arcseconds. Finite and above 0.
+- `span`: length of the beam between its supports. Above 0, finite.
+- `w`: the load for each unit of length, in force per length. Positive means down. Any finite number.
+- Use one set of units for all inputs, for example metres and kilonewtons.
 
-**Result:** The magnitude of one pixel, in magnitudes.
+**Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
-**It fails when:** Fails with `InvalidInput` when `surface_brightness` is not finite, or `pixel_area` is not finite or is 0 or below. Fails with `NoValue` when the result is not finite.
+**It fails when:** It gives an error when an input is not a finite number, or `span` is 0 or less. The error names the input. Inputs are checked in the order of the argument list.
 
-**Method:** It adds 2.5 times the base-10 logarithm of the pixel area.
+**Method:** Uses the standard textbook equations for a beam fixed at both ends with an even load.
 
-### count_rate
+### ProppedPoint
 
-**In plain words:** Tells you how many counts each second your camera records from a source, when you know its magnitude and the zero point of your camera.
-
-**Inputs:**
-- `magnitude`: of the source, in magnitudes. Finite.
-- `zero_point`: the magnitude that gives 1 count in one time unit. Finite.
-
-**Result:** The count rate, in counts for each time unit of the zero point.
-
-**It fails when:** Fails with `InvalidInput` when an input is not finite. Fails with `NoValue` when the result is too large or not finite.
-
-**Method:** It raises 10 to the power of 0.4 times (zero point minus magnitude).
-
-## Telescope scale and optics
-
-These functions link the length of your telescope to the angles in the picture.
-
-### plate_scale
-
-**In plain words:** Tells you how many radians of sky fit in one unit of length on the camera sensor. A longer telescope gives a smaller number.
+**In plain words:** Answers: what happens in a beam that is built into a wall at the left and rests on a support at the right, with one weight on it? Use it for a beam with a post under its far end.
 
 **Inputs:**
-- `focal_length`: length of the telescope focus. Finite and above 0. The result uses the same unit.
+- `span`: length of the beam between its supports. Above 0, finite.
+- `a`: where the force acts. Measured from the left end. From 0 up to the span (or length), finite.
+- `p`: the force, in force units. Positive means down. Any finite number.
+- Use one set of units for all inputs, for example metres and kilonewtons.
 
-**Result:** Radians for each unit of length.
+**Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
-**It fails when:** Fails with `InvalidInput` when `focal_length` is not finite or is 0 or below.
+**It fails when:** It gives an error when an input is not a finite number, `span` is 0 or less, or `a` is outside the beam. The error names the input. Inputs are checked in the order of the argument list.
 
-**Method:** It returns 1 divided by the focal length.
+**Method:** Uses the standard textbook equations for a propped cantilever with one point force.
 
-### angular_size
+### ProppedUniform
 
-**In plain words:** Tells you how much sky a pixel or a sensor covers, when you know its size and the focal length.
-
-**Inputs:**
-- `size`: length of the pixel or sensor, centred on the axis. Finite and at least 0.
-- `focal_length`: in the same unit as `size`. Finite and above 0.
-
-**Result:** The angle, in radians.
-
-**It fails when:** Fails with `InvalidInput` when `size` is not finite or is below 0, or `focal_length` is not finite or is 0 or below.
-
-**Method:** It returns 2 times the arctangent of the size divided by twice the focal length.
-
-### size_from_angle
-
-**In plain words:** Tells you how long a patch of sky is on the sensor, when you know the angle.
+**In plain words:** Answers: what happens in a beam that is built into a wall at the left and rests on a support at the right when an even load covers it? Use it for a floor beam with a post at one end.
 
 **Inputs:**
-- `angle`: in radians, at least 0 and less than pi.
-- `focal_length`: above 0. The result uses its unit.
+- `span`: length of the beam between its supports. Above 0, finite.
+- `w`: the load for each unit of length, in force per length. Positive means down. Any finite number.
+- Use one set of units for all inputs, for example metres and kilonewtons.
 
-**Result:** The length on the sensor, in the unit of `focal_length`.
+**Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
-**It fails when:** Fails with `InvalidInput` when `angle` is not finite or is outside 0 to pi, or `focal_length` is not finite or is 0 or below.
+**It fails when:** It gives an error when an input is not a finite number, or `span` is 0 or less. The error names the input. Inputs are checked in the order of the argument list.
 
-**Method:** It returns 2 times the focal length times the tangent of half the angle.
+**Method:** Uses the standard textbook equations for a propped cantilever with an even load.
 
-### focal_plane_angle
+## Beams that reach past a support
 
-**In plain words:** Tells you the angle in the sky of a point on the sensor, when you know how far it is from the centre.
+### OverhangPoint
 
-**Inputs:**
-- `offset`: signed distance from the centre of the sensor. Any finite number.
-- `focal_length`: in the same unit. Finite and above 0.
-
-**Result:** The angle from the axis, in radians.
-
-**It fails when:** Fails with `InvalidInput` when `offset` is not finite, or `focal_length` is not finite or is 0 or below.
-
-**Method:** It returns the arctangent of the offset divided by the focal length.
-
-### focal_plane_offset
-
-**In plain words:** Tells you where on the sensor a point of the sky lands, when you know its angle from the centre.
+**In plain words:** Answers: what happens in a beam that rests on two supports and reaches past the right one, with one weight at the tip? Use it for a diving board with a person at the end.
 
 **Inputs:**
-- `angle`: in radians, between minus pi/2 and pi/2, not including the ends.
-- `focal_length`: above 0. The result uses its unit.
+- `span`: length of the beam between its supports. Above 0, finite.
+- `overhang`: how far the beam reaches past the right support. Above 0, finite. It is not the total length.
+- `p`: the force at the tip, in force units. Positive means down. Any finite number.
+- Use one set of units for all inputs, for example metres and kilonewtons.
 
-**Result:** The signed distance from the centre, in the unit of `focal_length`.
+**Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
-**It fails when:** Fails with `InvalidInput` when `angle` is not finite or is outside the range, or `focal_length` is not finite or is 0 or below.
+**It fails when:** It gives an error when an input is not a finite number, `span` or `overhang` is 0 or less. The error names the input. Inputs are checked in the order of the argument list.
 
-**Method:** It returns the focal length times the tangent of the angle.
+**Method:** Uses the standard textbook equations for a beam with one overhang and a force at its tip.
 
-### diffraction_limit
+### OverhangUniform
 
-**In plain words:** Tells you the smallest detail that a telescope can show, set by the wave nature of light.
-
-**Inputs:**
-- `wavelength`: of the light. Finite and above 0.
-- `aperture`: diameter of the telescope opening, in the same unit as the wavelength. Finite and above 0.
-
-**Result:** The radius of the first dark ring of the blur of a point, in radians.
-
-**It fails when:** Fails with `InvalidInput` when `wavelength` or `aperture` is not finite or is 0 or below.
-
-**Method:** It returns 1.22 times the wavelength divided by the aperture.
-
-## Refraction
-
-Refraction bends light in the air. A star looks higher in the sky than it is.
-
-### refraction_from_apparent
-
-**In plain words:** Tells you how much the air lifts a star, when you know where you see it.
+**In plain words:** Answers: what happens in a beam that rests on two supports and reaches past the right one, when an even load covers the whole beam? Use it for a roof beam that sticks out over a porch.
 
 **Inputs:**
-- `apparent_zenith`: seen zenith distance, in radians, from 0 to pi/2.
-- `index`: refractive index of the air at the ground. No unit. At least 1 (air is about 1.0003).
+- `span`: length of the beam between its supports. Above 0, finite.
+- `overhang`: how far the beam reaches past the right support. Above 0, finite.
+- `w`: the load for each unit of length, in force per length. Positive means down. Any finite number.
+- Use one set of units for all inputs, for example metres and kilonewtons.
 
-**Result:** The size of the bend, in radians.
+**Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
-**It fails when:** Fails with `InvalidInput` when `apparent_zenith` is outside 0 to pi/2, or `index` is below 1 or not finite.
+**It fails when:** It gives an error when an input is not a finite number, `span` or `overhang` is 0 or less. The error names the input. Inputs are checked in the order of the argument list.
 
-**Method:** It follows a ray through a flat layer of air with Snell's law.
+**Method:** Uses the standard textbook equations for a beam with one overhang and an even load. This type has no exact extremes, so use `search_extremes`.
 
-### refraction_from_true
+## Several loads on one beam
 
-**In plain words:** Tells you how much the air lifts a star, when you know where the star truly is.
+### LoadedBeam
 
-**Inputs:**
-- `true_zenith`: true zenith distance, in radians, from 0 to pi/2.
-- `index`: refractive index of the air at the ground. At least 1.
-
-**Result:** The size of the bend, in radians.
-
-**It fails when:** Fails with `InvalidInput` when `true_zenith` is outside 0 to pi/2, or `index` is below 1 or not finite.
-
-**Method:** It follows a ray through a flat layer of air with Snell's law.
-
-### differential_refraction
-
-**In plain words:** Tells you how far apart the air puts two colours of one star. Use it to plan a corrector for a camera.
+**In plain words:** Answers: what happens in a beam that carries many loads at the same time? Use it when one load type is not enough. It adds the effect of each load.
 
 **Inputs:**
-- `true_zenith`: in radians, from 0 to pi/2.
-- `index_1`: refractive index for the first colour. At least 1.
-- `index_2`: refractive index for the second colour. At least 1.
+- `length`: length of the beam. Above 0, finite.
+- `supports` (only for `LoadedBeam::new`): how the beam is held. One of `SimpleSimple` (two simple supports), `FixedFree` (a cantilever), `FixedFixed` (fixed at both ends) or `FixedSimple` (a propped cantilever).
+- `loads`: a list of loads. Each one is a `Point` (force and position), a `Couple` (twist and position) or a `Distributed` load (start, end and the load at each of them). All positions are from 0 up to the length. For a `Distributed` load the end must be above the start. All numbers are finite. The list may be empty.
+- Use one set of units for all inputs, for example metres and kilonewtons. `LoadedBeam::simple(length, loads)` makes a beam on two simple supports.
 
-**Result:** The difference between the two bends, in radians. It changes sign when you swap the colours.
+**Result:** A beam value. Use `reactions` and `at` on it. Use `search_extremes` for its largest values.
 
-**It fails when:** Fails with `InvalidInput` when `true_zenith` is outside its range, or an index is below 1 or not finite.
+**It fails when:** It gives an error when `length` is not finite or is 0 or less; or a load number is not finite, a position is outside the beam, or a distributed load ends before it starts.
 
-**Method:** It subtracts the two refraction values.
+**Method:** Adds the effect of each load with the superposition rule: the effects of single loads add up.
 
-### refraction_tan_series
+## Influence lines (one unit force that moves along the beam)
 
-**In plain words:** Gives the bend of the air from a short formula with your own two coefficients. Use it when you already have coefficients for your site.
+### influence_reaction_a
 
-**Inputs:**
-- `apparent_zenith`: in radians, at least 0 and less than pi/2.
-- `a`: first coefficient, in radians. Finite.
-- `b`: second coefficient, in radians. Finite.
-
-**Result:** The size of the bend, in radians.
-
-**It fails when:** Fails with `InvalidInput` when `apparent_zenith` is outside its range, or `a` or `b` is not finite. Fails with `NoValue` when the result is not finite.
-
-**Method:** It returns a times the tangent of the zenith angle plus b times its cube.
-
-## Signal and noise
-
-Signal is the light of your target. Noise is the random change in your count. A higher ratio of the two gives a cleaner picture.
-
-### signal_to_noise
-
-**In plain words:** Tells you how clean a measurement will be, when you know the source, the sky, the camera and the exposure time.
+**In plain words:** Answers: how much of a moving weight does the left support carry? You get a number for each place of the weight. Multiply it by the weight.
 
 **Inputs:**
-- `source_rate`: electrons for each time unit from the whole source. Finite and at least 0.
-- `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
-- `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
-- `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
-- `pixels`: number of pixels in the aperture. A part of a pixel is allowed. Finite and above 0.
-- `exposure`: time, in the time unit of the rates. Finite and above 0.
+- `span`: length of the simple span. Above 0, finite.
+- `load_x`: where the unit force is, measured from the left support. From 0 up to the span.
 
-**Result:** The signal-to-noise ratio. It has no unit.
+**Result:** A number for one unit force. 1 means the left support carries all of it.
 
-**It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when all noise and the source are 0, or the result is not finite.
+**It fails when:** It gives an error when `span` is 0 or less or not finite; `load_x` is outside the span or not finite.
 
-**Method:** It divides the source count by the square root of the total variance of the counts.
+**Method:** Uses the statics of a simple span: the two supports share the force by the distance to the force.
 
-### exposure_time
+### influence_reaction_b
 
-**In plain words:** Tells you how long to expose to reach the signal-to-noise ratio that you want.
+**In plain words:** Answers: how much of a moving weight does the right support carry? You get a number for each place of the weight. Multiply it by the weight.
 
 **Inputs:**
-- `snr`: wanted ratio. Finite and above 0.
-- `source_rate`: electrons for each time unit. Finite and above 0.
-- `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
-- `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
-- `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
-- `pixels`: number of pixels in the aperture. A part of a pixel is allowed. Finite and above 0.
+- `span`: length of the simple span. Above 0, finite.
+- `load_x`: where the unit force is, measured from the left support (not from the right one). From 0 up to the span.
 
-**Result:** The exposure time, in the time unit of the rates.
+**Result:** A number for one unit force.
 
-**It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+**It fails when:** It gives an error when `span` is 0 or less or not finite; `load_x` is outside the span or not finite.
 
-**Method:** It solves the signal-to-noise equation, which is a quadratic, for the time.
+**Method:** Uses the statics of a simple span: the two supports share the force by the distance to the force.
 
-### limiting_source_rate
+### influence_shear
 
-**In plain words:** Tells you the faintest source that you can measure at the wanted ratio in a fixed exposure time.
+**In plain words:** Answers: how much shear (the sideways cutting force) does a moving weight cause at one chosen section of the beam? Multiply the result by the weight.
 
 **Inputs:**
-- `snr`: wanted ratio. Finite and above 0.
-- `exposure`: time, in the time unit of the rates. Finite and above 0.
-- `sky_rate`: electrons for each pixel for each time unit from the sky. Finite and at least 0.
-- `dark_rate`: electrons for each pixel for each time unit from the camera heat. Finite and at least 0.
-- `read_noise`: electrons (rms) for each pixel from the camera read-out. Finite and at least 0.
-- `pixels`: number of pixels in the aperture. A part of a pixel is allowed. Finite and above 0.
+- `span`: length of the simple span. Above 0, finite.
+- `section`: the place that you look at, measured from the left support. From 0 up to the span.
+- `load_x`: where the unit force is, measured from the left support. From 0 up to the span. Give `section` first, then `load_x`.
 
-**Result:** The source rate, in electrons for each time unit from the whole source.
+**Result:** The shear at the section for one unit force.
 
-**It fails when:** Fails with `InvalidInput` when an input is not finite or is outside its range. Fails with `NoValue` when the result is not finite.
+**It fails when:** It gives an error when `span` is 0 or less or not finite; `section` or `load_x` is outside the span or not finite.
 
-**Method:** It solves the signal-to-noise equation, which is a quadratic, for the source rate.
+**Method:** Uses the statics of a simple span: the shear is the left support force, less the unit force when it is left of the section.
+
+### influence_moment
+
+**In plain words:** Answers: how much bending moment does a moving weight cause at one chosen section of the beam? Multiply the result by the weight.
+
+**Inputs:**
+- `span`: length of the simple span. Above 0, finite.
+- `section`: the place that you look at, measured from the left support. From 0 up to the span.
+- `load_x`: where the unit force is, measured from the left support. From 0 up to the span. Give `section` first, then `load_x`.
+
+**Result:** The bending moment at the section for one unit force, in length units.
+
+**It fails when:** It gives an error when `span` is 0 or less or not finite; `section` or `load_x` is outside the span or not finite.
+
+**Method:** Uses the statics of a simple span: the moment is the moment of the forces on one side of the section.
+
+## Moving loads and continuous beams
+
+### moving_max_moment_at
+
+**In plain words:** Answers: what is the largest bending moment at one chosen section when a train of wheel loads drives over a beam? Use it to check one place of a bridge.
+
+**Inputs:**
+- `span`: length of the simple span. Above 0, finite.
+- `section`: the place that you look at, measured from the left support. From 0 up to the span.
+- `axles`: the forces of the axles, front axle first. At least one axle. Each is 0 or more, finite.
+- `spacings`: the distances between neighbouring axles. One fewer than the axles. Each is above 0, finite. They are not positions.
+
+**Result:** A `MovingMoment` with the largest `value`, the `section` and the position of the first axle (`front`).
+
+**It fails when:** It gives an error when an input is not valid or the train is empty; the number of spacings is not one fewer than the axles (a length mismatch error); or the result is not finite.
+
+**Method:** Tries the train at the places where an axle is at the section or at a support, and keeps the largest moment.
+
+### moving_max_moment
+
+**In plain words:** Answers: what is the largest bending moment anywhere in the beam when a train of wheel loads drives over it, and where is it? The answer is not always at the middle.
+
+**Inputs:**
+- `span`: length of the simple span. Above 0, finite.
+- `axles`: the forces of the axles, front axle first. At least one axle. Each is 0 or more, finite.
+- `spacings`: the distances between neighbouring axles. One fewer than the axles. Each is above 0, finite. They are not positions.
+
+**Result:** A `MovingMoment` with the largest `value`, its `section` and the position of the first axle (`front`).
+
+**It fails when:** It gives an error when an input is not valid or the train is empty; the number of spacings is not one fewer than the axles (a length mismatch error); or the result is not finite.
+
+**Method:** Searches the places of the train that can give the largest moment and keeps the largest one.
+
+### continuous_span_ends
+
+**In plain words:** Answers: what bending moments and shear forces act at the supports of a beam that lies over three or more supports? Use it for a floor beam that rests on several walls.
+
+**Inputs:**
+- `spans`: a fixed-size list with one `SpanLoad` for each span. A `SpanLoad` has `length` (above 0), `w` (even load for each unit of length, positive down), `p` (one point force, positive down, 0 for none) and `a` (where `p` acts, from the left support of that span, from 0 up to `length`). All finite. The outer two supports are simple. There must be at least one span.
+- Prefer `f64`: long spans can overflow `f32`.
+
+**Result:** One `SpanEnds` for each span: bending moments and shear forces at its left and right ends.
+
+**It fails when:** It gives an error when the list is empty; a length is 0 or less; a number is not finite; `a` is outside its span; or a result is not finite.
+
+**Method:** Uses the three-moment equation: a set of equations that links the moments at neighbouring supports.
+
+### continuous_at
+
+**In plain words:** Answers: what are shear, moment, slope and deflection at one place of a beam over several supports?
+
+**Inputs:**
+- `spans`: a fixed-size list with one `SpanLoad` for each span. A `SpanLoad` has `length` (above 0), `w` (even load for each unit of length, positive down), `p` (one point force, positive down, 0 for none) and `a` (where `p` acts, from the left support of that span, from 0 up to `length`). All finite. The outer two supports are simple. There must be at least one span.
+- `span`: the number of the span, counted from 0.
+- `x`: the place, measured from the left support of that span. From 0 up to its length.
+- `e`: modulus of elasticity of the material (its stiffness). Above 0, finite.
+- `i`: second moment of area of the cross section (how stiff its shape is). Above 0, finite. Use units that match the loads and lengths.
+
+**Result:** A `Response` with `shear`, `moment`, `slope` and `deflection`.
+
+**It fails when:** It gives an error when the spans are not valid (as for `continuous_span_ends`); `span` is not below the number of spans; `x` is outside the span; or `e` or `i` is not above 0 or not finite.
+
+**Method:** Solves the three-moment equation for all spans, then adds the effect of the loads on the chosen span.
+
+## Finding the largest values
+
+### search_extremes
+
+**In plain words:** Answers: where is the bending moment largest, and where does the beam bend most? Use it for a beam type that has no exact answer.
+
+**Inputs:**
+- `beam`: any beam value of this library.
+- `e`: modulus of elasticity (stiffness of the material). Above 0, finite.
+- `i`: second moment of area (stiffness of the cross-section shape). Above 0, finite.
+- `couples`: the positions of all couples on the beam, each from 0 up to the length of the beam. Use an empty list when there are none. If you leave one out, the search can miss a peak.
+
+**Result:** An `Extremes` value: the largest moment and the largest deflection, each with its position.
+
+**It fails when:** It gives an error when `e` or `i` is not above 0 or not finite; a couple position is outside the beam; the beam gives an error; or a result is not finite.
+
+**Method:** Looks at many points of the beam and refines the best ones. It can miss two peaks very close together.
+
+## Reading the results of a beam
+
+### length
+
+**In plain words:** Answers: how long is this beam? The positions that you can ask about run from 0 up to this length.
+
+**Inputs:**
+- No inputs besides the beam.
+
+**Result:** The total length, in your length unit.
+
+**It fails when:** It does not fail.
+
+**Method:** Returns the length that you gave when you made the beam.
+
+### reactions
+
+**In plain words:** Answers: how hard does each support push or hold the beam? Use it to size a post or a bolt.
+
+**Inputs:**
+- No inputs besides the beam.
+
+**Result:** A `Reactions` value: `force_a` and `force_b` (positive means up) and `moment_a` and `moment_b` (the holding moments of fixed ends; 0 for simple supports).
+
+**It fails when:** It gives an error when a result is not finite in the number type (a no-value error).
+
+**Method:** Uses the statics of the beam and the textbook equations of its type.
+
+### at
+
+**In plain words:** Answers: what are shear, bending moment, slope and deflection at one place of the beam? Use it to draw a diagram.
+
+**Inputs:**
+- `x`: the place, from 0 up to the length of the beam, finite.
+- `e`: modulus of elasticity (stiffness of the material). Above 0, finite.
+- `i`: second moment of area (stiffness of the cross-section shape). Above 0, finite.
+
+**Result:** A `Response` with `shear`, `moment`, `slope` (in radians) and `deflection`. A downward load gives a negative deflection.
+
+**It fails when:** It gives an error when `x` is outside the beam or not finite; `e` or `i` is not above 0 or not finite; or a result is not finite.
+
+**Method:** Evaluates the textbook equations of the beam type at `x`.
+
+### extremes
+
+**In plain words:** Answers: what is the largest bending moment, and the largest bend, of this beam, and where are they? Types that have an exact form give it directly.
+
+**Inputs:**
+- `e`: modulus of elasticity. Above 0, finite.
+- `i`: second moment of area. Above 0, finite.
+
+**Result:** An `Extremes` value: the largest moment and the largest deflection, each with its position `x`.
+
+**It fails when:** It gives an error when `e` or `i` is not above 0 or not finite; or a result is not finite.
+
+**Method:** Uses the exact textbook equations for the peak of that beam type. Types without this method use `search_extremes`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
