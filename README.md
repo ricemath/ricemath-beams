@@ -59,7 +59,10 @@ fn main() -> Result<(), ricemath_beams::Error> {
 ```
 
 ```text
-(output not made yet)
+reaction A = 30 kN, reaction B = 30 kN
+moment at midspan = 45 kN·m
+deflection at midspan = -0.010045 m
+largest moment at x = 3 m
 ```
 
 This program gives a bad input (a negative span). The library does not panic. It returns an `Error`.
@@ -77,7 +80,7 @@ fn main() {
 ```
 
 ```text
-(output not made yet)
+error: invalid input span: must be finite and greater than 0
 ```
 
 The function sections below show shorter examples. They run in a function that returns `Result<(), ricemath_beams::Error>`, so they can use `?`.
@@ -155,7 +158,7 @@ Release 0.1 does not calculate continuous-beam extremes or do general stiffness-
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<T: Float> SimplePoint<T>`
 pub fn new(span: T, a: T, p: T) -> Result<Self, Error>
 ```
@@ -184,7 +187,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: 8.000, force_b: 4.000, moment_a: 0.000, moment_b: 0.000 }
 ```
 
 - **Method:** Uses the standard textbook equations for a simply supported beam with one point force.
@@ -195,7 +198,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<T: Float> SimpleUniform<T>`
 pub fn new(span: T, w: T) -> Result<Self, Error>
 ```
@@ -223,7 +226,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: 30.000, force_b: 30.000, moment_a: 0.000, moment_b: 0.000 }
 ```
 
 - **Method:** Uses the standard textbook equations for a simply supported beam with an even load.
@@ -234,7 +237,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<T: Float> SimplePartialUniform<T>`
 pub fn new(span: T, a1: T, a2: T, w: T) -> Result<Self, Error>
 ```
@@ -263,7 +266,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: 8.750, force_b: 6.250, moment_a: 0.000, moment_b: 0.000 }
 ```
 
 - **Method:** Uses the standard textbook equations for a simply supported beam with an even load on a part of the span.
@@ -274,7 +277,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<T: Float> SimpleTriangular<T>`
 pub fn new(span: T, w: T) -> Result<Self, Error>
 ```
@@ -302,7 +305,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: 10.000, force_b: 20.000, moment_a: 0.000, moment_b: 0.000 }
 ```
 
 - **Method:** Uses the standard textbook equations for a simply supported beam with a triangular load.
@@ -313,7 +316,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<T: Float> SimpleCouple<T>`
 pub fn new(span: T, a: T, m: T) -> Result<Self, Error>
 ```
@@ -342,7 +345,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: -2.000, force_b: 2.000, moment_a: 0.000, moment_b: 0.000 }
 ```
 
 - **Method:** Uses the standard textbook equations for a simply supported beam with one couple.
@@ -353,7 +356,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<T: Float> SimpleEndMoments<T>`
 pub fn new(span: T, ma: T, mb: T) -> Result<Self, Error>
 ```
@@ -381,7 +384,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: 2.000, force_b: -2.000, moment_a: 0.000, moment_b: 0.000 }
 ```
 
 - **Method:** Uses the standard textbook equations for a simply supported beam with end moments.
@@ -394,7 +397,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<T: Float> CantileverPoint<T>`
 pub fn new(length: T, a: T, p: T) -> Result<Self, Error>
 ```
@@ -423,7 +426,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: 8.000, force_b: 0.000, moment_a: -16.000, moment_b: 0.000 }
 ```
 
 - **Method:** Uses the standard textbook equations for a cantilever with one point force.
@@ -434,7 +437,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<T: Float> CantileverUniform<T>`
 pub fn new(length: T, w: T) -> Result<Self, Error>
 ```
@@ -462,7 +465,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: 12.000, force_b: 0.000, moment_a: -18.000, moment_b: 0.000 }
 ```
 
 - **Method:** Uses the standard textbook equations for a cantilever with an even load.
@@ -473,7 +476,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<T: Float> CantileverEndCouple<T>`
 pub fn new(length: T, m: T) -> Result<Self, Error>
 ```
@@ -501,7 +504,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: 0.000, force_b: 0.000, moment_a: -6.000, moment_b: 0.000 }
 ```
 
 - **Method:** Uses the standard textbook equations for a cantilever with an end couple.
@@ -512,7 +515,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<T: Float> CantileverPartialUniform<T>`
 pub fn new(length: T, a1: T, a2: T, w: T) -> Result<Self, Error>
 ```
@@ -541,7 +544,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: 4.000, force_b: 0.000, moment_a: -6.000, moment_b: 0.000 }
 ```
 
 - **Method:** Uses the standard textbook equations for a cantilever with an even load on a part of it.
@@ -552,7 +555,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<T: Float> CantileverTriangular<T>`
 pub fn new(length: T, w: T) -> Result<Self, Error>
 ```
@@ -580,7 +583,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: 6.000, force_b: 0.000, moment_a: -6.000, moment_b: 0.000 }
 ```
 
 - **Method:** Uses the standard textbook equations for a cantilever with a triangular load.
@@ -593,7 +596,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<T: Float> FixedPoint<T>`
 pub fn new(span: T, a: T, p: T) -> Result<Self, Error>
 ```
@@ -622,7 +625,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: 8.889, force_b: 3.111, moment_a: -10.667, moment_b: -5.333 }
 ```
 
 - **Method:** Uses the standard textbook equations for a beam fixed at both ends with one point force.
@@ -633,7 +636,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<T: Float> FixedUniform<T>`
 pub fn new(span: T, w: T) -> Result<Self, Error>
 ```
@@ -661,7 +664,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: 30.000, force_b: 30.000, moment_a: -30.000, moment_b: -30.000 }
 ```
 
 - **Method:** Uses the standard textbook equations for a beam fixed at both ends with an even load.
@@ -672,7 +675,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<T: Float> ProppedPoint<T>`
 pub fn new(span: T, a: T, p: T) -> Result<Self, Error>
 ```
@@ -701,7 +704,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: 10.222, force_b: 1.778, moment_a: -13.333, moment_b: 0.000 }
 ```
 
 - **Method:** Uses the standard textbook equations for a propped cantilever with one point force.
@@ -712,7 +715,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<T: Float> ProppedUniform<T>`
 pub fn new(span: T, w: T) -> Result<Self, Error>
 ```
@@ -740,7 +743,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: 37.500, force_b: 22.500, moment_a: -45.000, moment_b: 0.000 }
 ```
 
 - **Method:** Uses the standard textbook equations for a propped cantilever with an even load.
@@ -753,7 +756,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<T: Float> OverhangPoint<T>`
 pub fn new(span: T, overhang: T, p: T) -> Result<Self, Error>
 ```
@@ -782,7 +785,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: -3.333, force_b: 13.333, moment_a: 0.000, moment_b: 0.000 }
 ```
 
 - **Method:** Uses the standard textbook equations for a beam with one overhang and a force at its tip.
@@ -793,7 +796,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<T: Float> OverhangUniform<T>`
 pub fn new(span: T, overhang: T, w: T) -> Result<Self, Error>
 ```
@@ -822,7 +825,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: 26.667, force_b: 53.333, moment_a: 0.000, moment_b: 0.000 }
 ```
 
 - **Method:** Uses the standard textbook equations for a beam with one overhang and an even load. This type has no exact extremes, so use `search_extremes`.
@@ -835,7 +838,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // On `impl<'a, T: Float> LoadedBeam<'a, T>`
 pub fn new(length: T, supports: Supports, loads: &'a [Load<T>]) -> Result<Self, Error>
 pub fn simple(length: T, loads: &'a [Load<T>]) -> Result<Self, Error>
@@ -880,7 +883,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: 23.000, force_b: 19.000, moment_a: 0.000, moment_b: 0.000 }
 ```
 
 - **Method:** Adds the effect of each load with the superposition rule: the effects of single loads add up.
@@ -893,7 +896,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn influence_reaction_a<T: Float>(span: T, load_x: T) -> Result<T, Error>
 ```
 
@@ -919,7 +922,7 @@ println!("{}", influence_reaction_a(10.0_f64, 2.5)?);
 ```
 
 ```text
-(output not made yet)
+0.75
 ```
 
 - **Method:** Uses the statics of a simple span: the two supports share the force by the distance to the force.
@@ -930,7 +933,7 @@ println!("{}", influence_reaction_a(10.0_f64, 2.5)?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn influence_reaction_b<T: Float>(span: T, load_x: T) -> Result<T, Error>
 ```
 
@@ -956,7 +959,7 @@ println!("{}", influence_reaction_b(10.0_f64, 2.5)?);
 ```
 
 ```text
-(output not made yet)
+0.25
 ```
 
 - **Method:** Uses the statics of a simple span: the two supports share the force by the distance to the force.
@@ -967,7 +970,7 @@ println!("{}", influence_reaction_b(10.0_f64, 2.5)?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn influence_shear<T: Float>(span: T, section: T, load_x: T) -> Result<T, Error>
 ```
 
@@ -994,7 +997,7 @@ println!("{}", influence_shear(10.0_f64, 4.0, 2.5)?);
 ```
 
 ```text
-(output not made yet)
+-0.25
 ```
 
 - **Method:** Uses the statics of a simple span: the shear is the left support force, less the unit force when it is left of the section.
@@ -1005,7 +1008,7 @@ println!("{}", influence_shear(10.0_f64, 4.0, 2.5)?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn influence_moment<T: Float>(span: T, section: T, load_x: T) -> Result<T, Error>
 ```
 
@@ -1032,7 +1035,7 @@ println!("{}", influence_moment(10.0_f64, 4.0, 2.5)?);
 ```
 
 ```text
-(output not made yet)
+1.5
 ```
 
 - **Method:** Uses the statics of a simple span: the moment is the moment of the forces on one side of the section.
@@ -1045,7 +1048,7 @@ println!("{}", influence_moment(10.0_f64, 4.0, 2.5)?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn moving_max_moment_at<T: Float>(
     span: T,
     section: T,
@@ -1089,7 +1092,7 @@ println!("{:.3?}", result);
 ```
 
 ```text
-(output not made yet)
+MovingMoment { value: 450.000, section: 6.000, front: 6.000 }
 ```
 
 - **Method:** Tries the train at the places where an axle is at the section or at a support, and keeps the largest moment.
@@ -1100,7 +1103,7 @@ println!("{:.3?}", result);
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn moving_max_moment<T: Float>(
     span: T,
     axles: &[T],
@@ -1134,7 +1137,7 @@ println!("{:.3?}", result);
 ```
 
 ```text
-(output not made yet)
+MovingMoment { value: 459.375, section: 6.750, front: 6.750 }
 ```
 
 - **Method:** Searches the places of the train that can give the largest moment and keeps the largest one.
@@ -1145,7 +1148,7 @@ println!("{:.3?}", result);
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn continuous_span_ends<T: Float, const N: usize>(
     spans: &[SpanLoad<T>; N],
 ) -> Result<[SpanEnds<T>; N], Error>
@@ -1192,7 +1195,8 @@ for (k, ends) in continuous_span_ends(&spans)?.iter().enumerate() {
 ```
 
 ```text
-(output not made yet)
+span 0: SpanEnds { moment_left: 0.000, moment_right: -51.023, shear_left: 14.795, shear_right: -35.205 }
+span 1: SpanEnds { moment_left: -51.023, moment_right: 0.000, shear_left: 48.504, shear_right: -31.496 }
 ```
 
 - **Method:** Uses the three-moment equation: a set of equations that links the moments at neighbouring supports.
@@ -1203,7 +1207,7 @@ for (k, ends) in continuous_span_ends(&spans)?.iter().enumerate() {
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn continuous_at<T: Float, const N: usize>(
     spans: &[SpanLoad<T>; N],
     span: usize,
@@ -1251,7 +1255,7 @@ println!("{:.6?}", continuous_at(&spans, 1, 3.0, 210.0e6, 8.0e-5)?);
 ```
 
 ```text
-(output not made yet)
+Response { shear: -1.496212, moment: 49.488636, slope: -0.000759, deflection: -0.008568 }
 ```
 
 - **Method:** Solves the three-moment equation for all spans, then adds the effect of the loads on the chosen span.
@@ -1264,7 +1268,7 @@ println!("{:.6?}", continuous_at(&spans, 1, 3.0, 210.0e6, 8.0e-5)?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 pub fn search_extremes<T: Float, B: Beam<T>>(
     beam: &B,
     e: T,
@@ -1308,7 +1312,7 @@ println!("{:.6?}", search_extremes(&beam, 210.0e6, 8.0e-5, &[])?);
 ```
 
 ```text
-(output not made yet)
+Extremes { moment: Extreme { value: 45.000000, x: 3.000000 }, deflection: Extreme { value: -0.010045, x: 3.000000 } }
 ```
 
 - **Method:** Looks at many points of the beam and refines the best ones. It can miss two peaks very close together.
@@ -1321,7 +1325,7 @@ println!("{:.6?}", search_extremes(&beam, 210.0e6, 8.0e-5, &[])?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // In `trait Beam<T: Float>`
 fn length(&self) -> T
 ```
@@ -1347,7 +1351,7 @@ println!("{}", beam.length());
 ```
 
 ```text
-(output not made yet)
+6
 ```
 
 - **Method:** Returns the length that you gave when you made the beam.
@@ -1358,7 +1362,7 @@ println!("{}", beam.length());
 
 - **Call:**
 
-```rust
+```rust,ignore
 // In `trait Beam<T: Float>`
 fn reactions(&self) -> Result<Reactions<T>, Error>
 ```
@@ -1393,7 +1397,7 @@ println!("{:.3?}", beam.reactions()?);
 ```
 
 ```text
-(output not made yet)
+Reactions { force_a: 30.000, force_b: 30.000, moment_a: 0.000, moment_b: 0.000 }
 ```
 
 - **Method:** Uses the statics of the beam and the textbook equations of its type.
@@ -1404,7 +1408,7 @@ println!("{:.3?}", beam.reactions()?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // In `trait Beam<T: Float>`
 fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error>
 ```
@@ -1434,7 +1438,7 @@ println!("{:.6?}", beam.at(3.0, 210.0e6, 8.0e-5)?);
 ```
 
 ```text
-(output not made yet)
+Response { shear: 0.000000, moment: 45.000000, slope: -0.000000, deflection: -0.010045 }
 ```
 
 - **Method:** Evaluates the textbook equations of the beam type at `x`.
@@ -1445,7 +1449,7 @@ println!("{:.6?}", beam.at(3.0, 210.0e6, 8.0e-5)?);
 
 - **Call:**
 
-```rust
+```rust,ignore
 // In `trait ClosedFormExtremes<T: Float>: Beam<T>`
 fn extremes(&self, e: T, i: T) -> Result<Extremes<T>, Error>
 ```
@@ -1473,7 +1477,7 @@ println!("{:.6?}", beam.extremes(210.0e6, 8.0e-5)?);
 ```
 
 ```text
-(output not made yet)
+Extremes { moment: Extreme { value: 45.000000, x: 3.000000 }, deflection: Extreme { value: -0.010045, x: 3.000000 } }
 ```
 
 - **Method:** Uses the exact textbook equations for the peak of that beam type. Types without this method use `search_extremes`.

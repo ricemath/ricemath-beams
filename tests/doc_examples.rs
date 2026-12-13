@@ -39,7 +39,7 @@ fn readme_example_0() -> Result<String, ricemath_beams::Error> {
         };
     }
     use ricemath_beams::{Beam, ClosedFormExtremes, SimpleUniform};
-
+    
     fn main() -> Result<(), ricemath_beams::Error> {
         // Lengths in m, forces in kN: w in kN/m, E in kN/m², I in m⁴.
         let beam = SimpleUniform::new(6.0_f64, 10.0)?;
@@ -52,7 +52,6 @@ fn readme_example_0() -> Result<String, ricemath_beams::Error> {
         println!("largest moment at x = {} m", extremes.moment.x);
         Ok(())
     }
-
     main()?;
     Ok(take_printed())
 }
@@ -66,7 +65,7 @@ fn readme_example_1() -> Result<String, ricemath_beams::Error> {
         };
     }
     use ricemath_beams::SimpleUniform;
-
+    
     fn main() {
         // The span is negative, so the constructor gives an error.
         match SimpleUniform::new(-6.0_f64, 10.0) {
@@ -74,7 +73,6 @@ fn readme_example_1() -> Result<String, ricemath_beams::Error> {
             Err(error) => println!("error: {error}"),
         }
     }
-
     main();
     Ok(take_printed())
 }
@@ -91,7 +89,6 @@ fn readme_example_2() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let beam = SimplePoint::new(6.0_f64, 2.0, 12.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -107,7 +104,6 @@ fn readme_example_3() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let beam = SimpleUniform::new(6.0_f64, 10.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -123,7 +119,6 @@ fn readme_example_4() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let beam = SimplePartialUniform::new(6.0_f64, 1.0, 4.0, 5.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -139,7 +134,6 @@ fn readme_example_5() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let beam = SimpleTriangular::new(6.0_f64, 10.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -155,7 +149,6 @@ fn readme_example_6() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let beam = SimpleCouple::new(6.0_f64, 2.0, 12.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -171,7 +164,6 @@ fn readme_example_7() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let beam = SimpleEndMoments::new(6.0_f64, 0.0, 12.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -187,7 +179,6 @@ fn readme_example_8() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let beam = CantileverPoint::new(3.0_f64, 2.0, 8.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -203,7 +194,6 @@ fn readme_example_9() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let beam = CantileverUniform::new(3.0_f64, 4.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -219,7 +209,6 @@ fn readme_example_10() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let beam = CantileverEndCouple::new(3.0_f64, 6.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -235,7 +224,6 @@ fn readme_example_11() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let beam = CantileverPartialUniform::new(3.0_f64, 1.0, 2.0, 4.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -251,7 +239,6 @@ fn readme_example_12() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let beam = CantileverTriangular::new(3.0_f64, 4.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -267,7 +254,6 @@ fn readme_example_13() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let beam = FixedPoint::new(6.0_f64, 2.0, 12.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -283,7 +269,6 @@ fn readme_example_14() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let beam = FixedUniform::new(6.0_f64, 10.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -299,7 +284,6 @@ fn readme_example_15() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let beam = ProppedPoint::new(6.0_f64, 2.0, 12.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -315,7 +299,6 @@ fn readme_example_16() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let beam = ProppedUniform::new(6.0_f64, 10.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -331,7 +314,6 @@ fn readme_example_17() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let beam = OverhangPoint::new(6.0_f64, 2.0, 10.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -347,7 +329,6 @@ fn readme_example_18() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let beam = OverhangUniform::new(6.0_f64, 2.0, 10.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -367,7 +348,6 @@ fn readme_example_19() -> Result<String, ricemath_beams::Error> {
     ];
     let beam = LoadedBeam::new(6.0_f64, Supports::SimpleSimple, &loads)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -382,7 +362,6 @@ fn readme_example_20() -> Result<String, ricemath_beams::Error> {
     use ricemath_beams::influence_reaction_a;
     // Span 10 m, unit force 2.5 m from the left support.
     println!("{}", influence_reaction_a(10.0_f64, 2.5)?);
-
     Ok(take_printed())
 }
 
@@ -397,7 +376,6 @@ fn readme_example_21() -> Result<String, ricemath_beams::Error> {
     use ricemath_beams::influence_reaction_b;
     // Span 10 m, unit force 2.5 m from the left support.
     println!("{}", influence_reaction_b(10.0_f64, 2.5)?);
-
     Ok(take_printed())
 }
 
@@ -412,7 +390,6 @@ fn readme_example_22() -> Result<String, ricemath_beams::Error> {
     use ricemath_beams::influence_shear;
     // Span 10 m, section 4 m from the left support, unit force at 2.5 m.
     println!("{}", influence_shear(10.0_f64, 4.0, 2.5)?);
-
     Ok(take_printed())
 }
 
@@ -427,7 +404,6 @@ fn readme_example_23() -> Result<String, ricemath_beams::Error> {
     use ricemath_beams::influence_moment;
     // Span 10 m, section 4 m from the left support, unit force at 2.5 m.
     println!("{}", influence_moment(10.0_f64, 4.0, 2.5)?);
-
     Ok(take_printed())
 }
 
@@ -443,7 +419,6 @@ fn readme_example_24() -> Result<String, ricemath_beams::Error> {
     // Span 12 m, two axles of 100 kN with 3 m between them, section at 6 m.
     let result = moving_max_moment_at(12.0_f64, 6.0, &[100.0, 100.0], &[3.0])?;
     println!("{:.3?}", result);
-
     Ok(take_printed())
 }
 
@@ -459,7 +434,6 @@ fn readme_example_25() -> Result<String, ricemath_beams::Error> {
     // Span 12 m, two axles of 100 kN with 3 m between them.
     let result = moving_max_moment(12.0_f64, &[100.0, 100.0], &[3.0])?;
     println!("{:.3?}", result);
-
     Ok(take_printed())
 }
 
@@ -480,7 +454,6 @@ fn readme_example_26() -> Result<String, ricemath_beams::Error> {
     for (k, ends) in continuous_span_ends(&spans)?.iter().enumerate() {
         println!("span {k}: {ends:.3?}");
     }
-
     Ok(take_printed())
 }
 
@@ -499,7 +472,6 @@ fn readme_example_27() -> Result<String, ricemath_beams::Error> {
         SpanLoad { length: 6.0, w: 10.0, p: 20.0, a: 3.0 },
     ];
     println!("{:.6?}", continuous_at(&spans, 1, 3.0, 210.0e6, 8.0e-5)?);
-
     Ok(take_printed())
 }
 
@@ -515,7 +487,6 @@ fn readme_example_28() -> Result<String, ricemath_beams::Error> {
     let beam = SimpleUniform::new(6.0_f64, 10.0)?;
     // No couples on this beam.
     println!("{:.6?}", search_extremes(&beam, 210.0e6, 8.0e-5, &[])?);
-
     Ok(take_printed())
 }
 
@@ -530,7 +501,6 @@ fn readme_example_29() -> Result<String, ricemath_beams::Error> {
     use ricemath_beams::{Beam, SimpleUniform};
     let beam = SimpleUniform::new(6.0_f64, 10.0)?;
     println!("{}", beam.length());
-
     Ok(take_printed())
 }
 
@@ -545,7 +515,6 @@ fn readme_example_30() -> Result<String, ricemath_beams::Error> {
     use ricemath_beams::{Beam, SimpleUniform};
     let beam = SimpleUniform::new(6.0_f64, 10.0)?;
     println!("{:.3?}", beam.reactions()?);
-
     Ok(take_printed())
 }
 
@@ -561,7 +530,6 @@ fn readme_example_31() -> Result<String, ricemath_beams::Error> {
     // E = 210e6 kN/m², I = 8e-5 m⁴, at midspan.
     let beam = SimpleUniform::new(6.0_f64, 10.0)?;
     println!("{:.6?}", beam.at(3.0, 210.0e6, 8.0e-5)?);
-
     Ok(take_printed())
 }
 
@@ -576,7 +544,6 @@ fn readme_example_32() -> Result<String, ricemath_beams::Error> {
     use ricemath_beams::{ClosedFormExtremes, SimpleUniform};
     let beam = SimpleUniform::new(6.0_f64, 10.0)?;
     println!("{:.6?}", beam.extremes(210.0e6, 8.0e-5)?);
-
     Ok(take_printed())
 }
 
@@ -587,6 +554,7 @@ fn readme_examples_print_their_output() -> Result<(), Box<dyn core::error::Error
     let source = include_str!("doc_examples.rs");
     let runs: [fn() -> Result<String, ricemath_beams::Error>; 33] = [readme_example_0, readme_example_1, readme_example_2, readme_example_3, readme_example_4, readme_example_5, readme_example_6, readme_example_7, readme_example_8, readme_example_9, readme_example_10, readme_example_11, readme_example_12, readme_example_13, readme_example_14, readme_example_15, readme_example_16, readme_example_17, readme_example_18, readme_example_19, readme_example_20, readme_example_21, readme_example_22, readme_example_23, readme_example_24, readme_example_25, readme_example_26, readme_example_27, readme_example_28, readme_example_29, readme_example_30, readme_example_31, readme_example_32];
     let mut printed = Vec::new();
+    let mut expected_all = Vec::new();
     let mut count = 0;
     for block in readme.split("```rust\n").skip(1) {
         let (body, rest) = block.split_once("```\n").ok_or("closed Rust block")?;
@@ -596,15 +564,16 @@ fn readme_examples_print_their_output() -> Result<(), Box<dyn core::error::Error
         let after = rest.strip_prefix("\n```text\n").ok_or("an output block after the example")?;
         let expected = after.split_once("```").ok_or("closed output block")?.0;
         printed.push(output.clone());
-        if std::env::var_os("README_EXAMPLES_DUMP").is_none() {
-            assert_eq!(output, expected, "README block {count} prints another text");
-        }
+        expected_all.push(expected.to_string());
         count += 1;
     }
     assert_eq!(count, runs.len());
-    if let Some(path) = std::env::var_os("README_EXAMPLES_DUMP") {
-        std::fs::write(path, printed.join("\u{1}"))?;
-    }
+    // Keep the printed text for the page tools in the target folder of the build.
+    std::fs::write(
+        concat!(env!("CARGO_TARGET_TMPDIR"), "/readme_examples.txt"),
+        printed.join("\u{1}"),
+    )?;
+    assert_eq!(printed, expected_all, "a README output block differs from the printed text");
     Ok(())
 }
 // END README REPLAYS
@@ -637,7 +606,14 @@ fn readme_sections_and_root_functions() -> Result<(), &'static str> {
         let (_, names) = statement.split_once("::").ok_or("export module")?;
         for name in names.split(|c: char| !c.is_alphanumeric() && c != '_') {
             if name.starts_with(char::is_lowercase) {
-                assert!(readme.contains(&format!("| `{name}` |")), "missing {name}");
+                assert!(
+                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    "missing {name}"
+                );
+                assert!(
+                    readme.contains(&format!("\n### `{name}`\n")),
+                    "no section for {name}"
+                );
             }
         }
     }
