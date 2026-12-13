@@ -73,6 +73,9 @@ Enter this second formula in A2 to see an error. The span must be greater than z
 
 ## Functions
 
+A finite number is neither infinity nor NaN (a value that is not a number).
+A range is a block of cells. A spilled result expands into nearby cells.
+
 - **Beam**: a long bar that carries weight across a gap.
 - **Span**: the distance between two supports.
 - **Support**: a place that holds the beam up. A simple support lets the beam turn. A fixed support holds the beam firmly and stops it from turning.
@@ -96,7 +99,7 @@ Enter this second formula in A2 to see an error. The span must be greater than z
 - **Axle train**: a row of wheel loads, like a truck, that drives over the beam.
 - **Superposition**: adding the effects of single loads to get the effect of all loads.
 - **Units**: the library has no units. Use one set of units for all inputs. Metres and kilonewtons are a good choice.
-- **Result type**: every function that can fail gives back either a value or an `Error`. The error names the input that is wrong.
+- **Result**: a number or a group of numbers in cells. An invalid call gives a cell error such as `#NUM!`.
 
 L denotes your length unit. F denotes your force unit. A radian is a unit of angle.
 All functions below use double precision. Scalar arguments can be numbers or references to one numeric cell.
@@ -574,7 +577,7 @@ Excel can also show `#SPILL!` when result cells are occupied; clear those cells.
 
 ## Number types
 
-Both add-ins use double precision (f64) only. There is no single-precision formula.
+Both add-ins use double precision (f64), which uses 64 bits per number. There is no single-precision formula.
 Use finite numeric cells. Text and error cells are not valid numeric range inputs.
 
 ## Accuracy

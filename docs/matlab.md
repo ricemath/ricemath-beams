@@ -111,6 +111,9 @@ ricemath:beams:invalid_input
 
 ## Functions
 
+A finite number is neither infinity nor NaN (a value that is not a number).
+A scalar is one number. An array is a group of numbers with a size, such as 1-by-3.
+
 - **Beam**: a long bar that carries weight across a gap.
 - **Span**: the distance between two supports.
 - **Support**: a place that holds the beam up. A simple support lets the beam turn. A fixed support holds the beam firmly and stops it from turning.
@@ -134,7 +137,7 @@ ricemath:beams:invalid_input
 - **Axle train**: a row of wheel loads, like a truck, that drives over the beam.
 - **Superposition**: adding the effects of single loads to get the effect of all loads.
 - **Units**: the library has no units. Use one set of units for all inputs. Metres and kilonewtons are a good choice.
-- **Result type**: every function that can fail gives back either a value or an `Error`. The error names the input that is wrong.
+- **Result**: a numeric value or a struct of numeric fields. An invalid call throws an exception. The two-output form returns a C error record.
 
 L denotes your length unit. F denotes your force unit. A radian is a unit of angle.
 Positions start at the left end. Positive loads act down. Positive couples act clockwise.
@@ -920,7 +923,8 @@ The two-output error struct has these fields:
 
 ## Number types
 
-Use `double` for the largest number range. Use `single` when you need f32 results.
+`double` uses 64 bits per number (f64). `single` uses 32 bits per number (f32).
+Use `double` for the larger number range. Use `single` when you need f32 results.
 Complex and sparse inputs are rejected. One failed array element discards the entire result.
 MATLAB and Octave use the same numeric and error rules. Their compiled MEX files are separate.
 Octave also has the local package commands shown in Install.
