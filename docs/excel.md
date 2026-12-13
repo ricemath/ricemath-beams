@@ -528,7 +528,7 @@ closed-form guarantee of every stationary point.
 Array results spill into adjacent cells; keep that area clear. Commas separate columns
 and semicolons separate rows in the English Excel examples; other locales may differ.
 
-Sign conventions are [PLAN.md S1–S7](https://github.com/ricemath/ricemath-beams/blob/main/PLAN.md): positions run from the left,
+Positions run from the left;
 positive loads act downward, positive couples act clockwise, and reactions act
 upward. Positive moment sags, positive deflection is upward, and slope is
 counterclockwise in radians. Shear and moment at a force or couple use the right
@@ -539,6 +539,10 @@ Ranges contain numbers only. XLL reads ranges row by row and limits axles, spaci
 Office returns a row per continuous span; XLL returns a single row with each four-cell span group in order.
 A single-axle train needs an empty spacing list. The worksheet signatures have no documented blank-cell representation for that list.
 For a reproducible worksheet example, use two axles and one spacing.
+
+Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
+
+These formulas use numeric beam records. They do not expose the following Rust constructor and beam-method names.
 
 ## Errors
 

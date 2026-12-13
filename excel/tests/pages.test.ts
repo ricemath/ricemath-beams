@@ -28,8 +28,8 @@ await test("Given the metadata, When the sections are read, Then each function h
     readFileSync(new URL("../generated/functions.json", import.meta.url), "utf8"),
   ) as { functions: { id: string }[] };
   for (const fn of metadata.functions) {
-    assert.ok(document.includes(`\n### \`BEAMS.${fn.id}\`\n`), `section of ${fn.id}`);
-    const body = document.split(`### \`BEAMS.${fn.id}\`\n`)[1]?.split("\n### ")[0] ?? "";
+    assert.ok(document.includes(`\n### \`${fn.id}\`\n`), `section of ${fn.id}`);
+    const body = document.split(`### \`${fn.id}\`\n`)[1]?.split("\n### ")[0] ?? "";
     for (const part of ["In plain words:", "Call:", "Inputs:", "Result:", "Errors:", "Example:", "Method:"]) {
       assert.ok(body.includes(`**${part}**`), `${fn.id} lacks ${part}`);
     }

@@ -175,7 +175,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A scalar struct. Each numeric field is 1-by-1. `force_a`, `force_b`: upward forces (F). `moment_a`, `moment_b`: holding moments (F·L), zero at simple supports.
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -209,7 +209,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A scalar struct. Each numeric field is 1-by-1. `shear` (F), `moment` (F·L), `slope` (radians), `deflection` (L, upward).
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -242,7 +242,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A scalar struct. Each numeric field is 1-by-1. `moment_value` (F·L), `moment_x` (L), `deflection_value` (L, upward), `deflection_x` (L). Values keep their signs. Ties use the smaller position.
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -276,7 +276,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A scalar struct. Each numeric field is 1-by-1. `moment_value` (F·L), `moment_x` (L), `deflection_value` (L, upward), `deflection_x` (L). Values keep their signs. Ties use the smaller position.
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -309,7 +309,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A scalar struct. Each numeric field is 1-by-1. `force_a`, `force_b`: upward forces (F). `moment_a`, `moment_b`: holding moments (F·L), zero at simple supports.
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -345,7 +345,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A scalar struct. Each numeric field is 1-by-1. `shear` (F), `moment` (F·L), `slope` (radians), `deflection` (L, upward).
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -380,7 +380,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A scalar struct. Each numeric field is 1-by-1. `moment_value` (F·L), `moment_x` (L), `deflection_value` (L, upward), `deflection_x` (L). Values keep their signs. Ties use the smaller position.
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -412,7 +412,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A numeric array with the input size. Left upward reaction per unit downward force (dimensionless).
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -444,7 +444,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A numeric array with the input size. Right upward reaction per unit downward force (dimensionless).
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -477,7 +477,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A numeric array with the input size. Section shear per unit downward force (dimensionless).
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -510,7 +510,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A numeric array with the input size. Section moment per unit downward force (L).
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -545,7 +545,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A numeric array with the input size. Upward deflection per unit downward force (L/F).
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -580,7 +580,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A numeric array with the input size. Counterclockwise slope per unit downward force (radians/F).
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -614,7 +614,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A scalar struct. Each numeric field is 1-by-1. `value`: largest moment (F·L); `section`: its position (L); `front`: position of the first axle (L).
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:length_mismatch`: correct the number of spacings. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:length_mismatch`: correct the number of spacings. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -647,7 +647,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A scalar struct. Each numeric field is 1-by-1. `value`: largest moment (F·L); `section`: its position (L); `front`: position of the first axle (L).
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:length_mismatch`: correct the number of spacings. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:length_mismatch`: correct the number of spacings. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -678,7 +678,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A scalar struct. Each field is N-by-1, one value per span. `moment_left`, `moment_right` (F·L), `shear_left`, `shear_right` (F), one value per span. Positions are local to each span. The example prints the first span.
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -713,7 +713,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A scalar struct. Each numeric field is 1-by-1. `shear` (F), `moment` (F·L), `slope` (radians), `deflection` (L, upward).
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -746,7 +746,7 @@ Full real numeric and logical classes are accepted; integer inputs convert to `d
 
 **Result:** A scalar struct. Each field is N-by-1, one value per span. `moment_value` (F·L), `moment_x` (L), `deflection_value` (L, upward), `deflection_x` (L). Values keep their signs. Ties use the smaller position. Positions are local to each span. The example prints the first span.
 
-**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows or the requested exact extremes are unavailable; change units or use `search_extremes`. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or index. Other gateway failures use `ricemath:beams:null_pointer`, `ricemath:beams:panic` or `ricemath:beams:unknown_error`; check the installation and report the call.
 
 **Example:**
 
@@ -875,6 +875,10 @@ Each force is finite and nonnegative. Each spacing is finite and greater than 0.
 The number of spacings is one fewer than the number of axles.
 Use `[]` for an empty spacing or couple vector.
 Supply all couple positions to `search_extremes`, including end couples.
+
+Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length
+
+These bindings use numeric beam records instead of separate beam constructor functions. See the beam table above.
 
 ## Errors
 
