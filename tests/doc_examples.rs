@@ -4,7 +4,9 @@
 fn indent(body: &str) -> String {
     let mut out = String::new();
     for line in body.lines() {
-        out.push_str("    ");
+        if !line.is_empty() {
+            out.push_str("    ");
+        }
         out.push_str(line);
         out.push('\n');
     }

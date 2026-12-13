@@ -48,7 +48,10 @@ fn main() -> Result<(), ricemath_beams::Error> {
     // Lengths in m, forces in kN: w in kN/m, E in kN/m², I in m⁴.
     let beam = SimpleUniform::new(6.0_f64, 10.0)?;
     let reactions = beam.reactions()?;
-    println!("reaction A = {} kN, reaction B = {} kN", reactions.force_a, reactions.force_b);
+    println!(
+        "reaction A = {} kN, reaction B = {} kN",
+        reactions.force_a, reactions.force_b
+    );
     let response = beam.at(3.0, 210.0e6, 8.0e-5)?;
     println!("moment at midspan = {} kN·m", response.moment);
     println!("deflection at midspan = {:.6} m", response.deflection);
