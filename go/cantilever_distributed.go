@@ -8,14 +8,16 @@ func NewCantileverPartialUniform[T Float](length, a1, a2, w T) (CantileverPartia
 	return checkedBeam(CantileverPartialUniform[T]{length, a1, a2, w}, checkPartial("length", length, a1, a2, w))
 }
 
-func cpuParts[T Float](l, a1, a2 T) (g, kap, t1, d1, t2, d2 T) {
+type cpuPartsOut[T Float] struct{ g, kap, t1, d1, t2, d2 T }
+
+func cpuParts[T Float](l, a1, a2 T) cpuPartsOut[T] {
 	al1, al2, g := a1/l, a2/l, (a2-a1)/l
-	kap = (al1 + al2) / 2
-	t1 = -al1 * al2 / 2
-	d1 = -al1 * al1 * (T(2*kap) + g/2) / 6
-	t2 = t1 - g*g/6
-	d2 = T(d1+T(t1*g)) - g*g*g/8
-	return g, kap, t1, d1, t2, d2
+	kap := (al1 + al2) / 2
+	t1 := -al1 * al2 / 2
+	d1 := -al1 * al1 * (T(2*kap) + g/2) / 6
+	t2 := t1 - g*g/6
+	d2 := T(d1+T(t1*g)) - g*g*g/8
+	return cpuPartsOut[T]{g, kap, t1, d1, t2, d2}
 }
 
 // Length returns L in length units; no errors.
@@ -33,7 +35,8 @@ func (b CantileverPartialUniform[T]) At(x, e, i T) (Response[T], error) {
 	if err := checkAt(x, l, e, i); err != nil {
 		return Response[T]{}, err
 	}
-	g, kap, t1, d1, t2, d2 := cpuParts(l, b.a1, b.a2)
+	p := cpuParts(l, b.a1, b.a2)
+	g, kap, t1, d1, t2, d2 := p.g, p.kap, p.t1, p.d1, p.t2, p.d2
 	xi := x / l
 	var v, m, t, d T
 	switch {
@@ -58,7 +61,8 @@ func (b CantileverPartialUniform[T]) Extremes(e, i T) (Extremes[T], error) {
 	}
 	l := b.length
 	f := factorsFromForce(b.w*(b.a2-b.a1), l, e, i)
-	_, kap, _, _, t2, d2 := cpuParts(l, b.a1, b.a2)
+	p := cpuParts(l, b.a1, b.a2)
+	kap, t2, d2 := p.kap, p.t2, p.d2
 	return Extremes[T]{Moment: Extreme[T]{f.moment * -kap, 0}, Deflection: Extreme[T]{f.deflection * (d2 + T(t2*((l-b.a2)/l))), l}}.checked()
 }
 
