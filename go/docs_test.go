@@ -160,10 +160,11 @@ func TestDocsReadmeHoldsTheExample(t *testing.T) {
 		t.Fatal("example_test.go: missing docs:end")
 	}
 	code = strings.TrimSuffix(code, "\n")
-	_, goBlock, ok := strings.Cut(readme, "```go\n")
+	_, goBlock, ok := strings.Cut(readme, "```go\npackage main\n")
 	if !ok {
-		t.Fatal("README.md: no go block")
+		t.Fatal("README.md: no complete go program")
 	}
+	goBlock = "package main\n" + goBlock
 	goBlock, _, _ = strings.Cut(goBlock, "\n```")
 	if !strings.HasPrefix(goBlock, "package main\n") || !strings.Contains(goBlock, "\nfunc main() {\n") {
 		t.Error("README.md: go block is not a complete program")

@@ -20,7 +20,7 @@ go test ./...
 
 - Go version: Go 1.24 or later (the `go` line of `go.mod`).
 - Platforms: all platforms that Go supports. The package needs no cgo and no other module.
-- To use the package from your own program, add a `replace ricemath.com/beams => ../path/to/ricemath-beams/go` line to the `go.mod` of your program.
+- To use the package from your own program, make a workspace next to your program with `go work init . ../path/to/ricemath-beams/go`. Go then finds the package `ricemath.com/beams` in the checkout.
 - The import line is:
 
 ```go
