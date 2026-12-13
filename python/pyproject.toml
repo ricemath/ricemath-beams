@@ -5,7 +5,8 @@ build-backend = "maturin"
 [project]
 name = "pyrmathbeams"
 version = "0.1.1"
-description = "Beam influence lines, moving loads, continuous beams and extremes for engineers who use Python."
+description = "Calculate beam bending, influence lines, moving loads and continuous beams in Python."
+keywords = ["beam", "structural engineering", "bending moment", "shear", "deflection", "influence line", "moving load", "continuous beam", "Euler-Bernoulli"]
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
 requires-python = ">=3.11"
@@ -19,15 +20,21 @@ classifiers = [
     "Operating System :: POSIX :: Linux",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3 :: Only",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: Implementation :: CPython",
     "Programming Language :: Rust",
+    "Natural Language :: English",
     "Topic :: Scientific/Engineering",
+    "Topic :: Scientific/Engineering :: Mathematics",
     "Typing :: Typed",
 ]
 
 [project.urls]
 Homepage = "https://github.com/ricemath/ricemath-beams"
 Documentation = "https://github.com/ricemath/ricemath-beams/blob/main/docs/python.md"
-Repository = "https://github.com/ricemath/ricemath-beams-rust"
+Repository = "https://github.com/ricemath/ricemath-beams"
 Issues = "https://github.com/ricemath/ricemath-beams/issues"
 Install = "https://github.com/ricemath/ricemath-beams/blob/main/docs/python-install.md"
 Wheels = "https://github.com/ricemath/ricemath-beams/blob/main/docs/python-wheels.md"

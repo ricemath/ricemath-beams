@@ -83,6 +83,7 @@ Each function also has a single precision form with the suffix `_f32`.
 ### `influence_reaction_a`
 
 - **In plain words:** Answers: how much of a moving weight does the left support carry? You get a number for each place of the weight. Multiply it by the weight.
+
 - **Call:** `influence_reaction_a(span: float, load_x: float) -> float`. The single precision form is `influence_reaction_a_f32`, with the same arguments.
 - **Inputs:**
 
@@ -113,6 +114,7 @@ It prints:
 ### `influence_reaction_b`
 
 - **In plain words:** Answers: how much of a moving weight does the right support carry? You get a number for each place of the weight. Multiply it by the weight.
+
 - **Call:** `influence_reaction_b(span: float, load_x: float) -> float`. The single precision form is `influence_reaction_b_f32`, with the same arguments.
 - **Inputs:**
 
@@ -143,6 +145,7 @@ It prints:
 ### `influence_shear`
 
 - **In plain words:** Answers: how much shear (the sideways cutting force) does a moving weight cause at one chosen section of the beam? Multiply the result by the weight.
+
 - **Call:** `influence_shear(span: float, section: float, load_x: float) -> float`. The single precision form is `influence_shear_f32`, with the same arguments.
 - **Inputs:**
 
@@ -176,6 +179,7 @@ It prints:
 ### `influence_moment`
 
 - **In plain words:** Answers: how much bending moment does a moving weight cause at one chosen section of the beam? Multiply the result by the weight.
+
 - **Call:** `influence_moment(span: float, section: float, load_x: float) -> float`. The single precision form is `influence_moment_f32`, with the same arguments.
 - **Inputs:**
 
@@ -207,6 +211,7 @@ It prints:
 ### `moving_max_moment_at`
 
 - **In plain words:** Answers: what is the largest bending moment at one chosen section when a train of wheel loads drives over a beam? Use it to check one place of a bridge.
+
 - **Call:** `moving_max_moment_at(span: float, section: float, axles: Sequence[float], spacings: Sequence[float]) -> MovingMoment`. The single precision form is `moving_max_moment_at_f32`, with the same arguments.
 - **Inputs:**
 
@@ -242,6 +247,7 @@ MovingMoment(value=450.0, section=6.0, front=6.0)
 ### `moving_max_moment`
 
 - **In plain words:** Answers: what is the largest bending moment anywhere in the beam when a train of wheel loads drives over it, and where is it? The answer is not always at the middle.
+
 - **Call:** `moving_max_moment(span: float, axles: Sequence[float], spacings: Sequence[float]) -> MovingMoment`. The single precision form is `moving_max_moment_f32`, with the same arguments.
 - **Inputs:**
 
@@ -276,6 +282,7 @@ MovingMoment(value=459.375, section=6.75, front=6.75)
 ### `continuous_span_ends`
 
 - **In plain words:** Answers: what bending moments and shear forces act at the supports of a beam that lies over three or more supports? Use it for a floor beam that rests on several walls.
+
 - **Call:** `continuous_span_ends(spans: Sequence[SpanLoad | Sequence[float]]) -> tuple[SpanEnds, ...]`. The single precision form is `continuous_span_ends_f32`, with the same arguments.
 - **Inputs:**
 
@@ -309,6 +316,7 @@ SpanEnds(moment_left=-6.0, moment_right=0.0, shear_left=7.5, shear_right=-4.5)
 ### `continuous_at`
 
 - **In plain words:** Answers: what are shear, moment, slope and deflection at one place of a beam over several supports?
+
 - **Call:** `continuous_at(spans: Sequence[SpanLoad | Sequence[float]], span: int, x: float, e: float, i: float) -> Response`. The single precision form is `continuous_at_f32`, with the same arguments.
 - **Inputs:**
 
@@ -344,6 +352,7 @@ Response(shear=-1.5, moment=3.0, slope=5.952380952380951e-05, deflection=-0.0002
 ### `search_extremes`
 
 - **In plain words:** Answers: where is the bending moment largest, and where does the beam bend most? Use it for a beam type that has no exact answer.
+
 - **Call:** `search_extremes(beam: Beam, e: float, i: float, couples: Sequence[float]) -> Extremes`. The single precision form is `search_extremes_f32`, with the same arguments.
 - **Inputs:**
 
