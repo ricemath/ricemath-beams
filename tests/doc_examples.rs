@@ -31,7 +31,6 @@ fn take_printed() -> String {
 }
 
 /// README example `quick1`.
-#[allow(unused_imports)]
 fn readme_example_0() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -60,7 +59,6 @@ fn readme_example_0() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `quick2`.
-#[allow(unused_imports)]
 fn readme_example_1() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -77,11 +75,12 @@ fn readme_example_1() -> Result<String, ricemath_beams::Error> {
         }
     }
     main();
+    // Keep the common signature: a valid call proves that the error path is the only one shown.
+    SimpleUniform::new(6.0_f64, 10.0)?;
     Ok(take_printed())
 }
 
 /// README example `SimplePoint`.
-#[allow(unused_imports)]
 fn readme_example_2() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -96,7 +95,6 @@ fn readme_example_2() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `SimpleUniform`.
-#[allow(unused_imports)]
 fn readme_example_3() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -111,7 +109,6 @@ fn readme_example_3() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `SimplePartialUniform`.
-#[allow(unused_imports)]
 fn readme_example_4() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -126,7 +123,6 @@ fn readme_example_4() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `SimpleTriangular`.
-#[allow(unused_imports)]
 fn readme_example_5() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -141,7 +137,6 @@ fn readme_example_5() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `SimpleCouple`.
-#[allow(unused_imports)]
 fn readme_example_6() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -156,7 +151,6 @@ fn readme_example_6() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `SimpleEndMoments`.
-#[allow(unused_imports)]
 fn readme_example_7() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -171,7 +165,6 @@ fn readme_example_7() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `CantileverPoint`.
-#[allow(unused_imports)]
 fn readme_example_8() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -186,7 +179,6 @@ fn readme_example_8() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `CantileverUniform`.
-#[allow(unused_imports)]
 fn readme_example_9() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -201,7 +193,6 @@ fn readme_example_9() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `CantileverEndCouple`.
-#[allow(unused_imports)]
 fn readme_example_10() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -216,7 +207,6 @@ fn readme_example_10() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `CantileverPartialUniform`.
-#[allow(unused_imports)]
 fn readme_example_11() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -231,7 +221,6 @@ fn readme_example_11() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `CantileverTriangular`.
-#[allow(unused_imports)]
 fn readme_example_12() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -246,7 +235,6 @@ fn readme_example_12() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `FixedPoint`.
-#[allow(unused_imports)]
 fn readme_example_13() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -261,7 +249,6 @@ fn readme_example_13() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `FixedUniform`.
-#[allow(unused_imports)]
 fn readme_example_14() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -276,7 +263,6 @@ fn readme_example_14() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `ProppedPoint`.
-#[allow(unused_imports)]
 fn readme_example_15() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -291,7 +277,6 @@ fn readme_example_15() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `ProppedUniform`.
-#[allow(unused_imports)]
 fn readme_example_16() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -306,7 +291,6 @@ fn readme_example_16() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `OverhangPoint`.
-#[allow(unused_imports)]
 fn readme_example_17() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -321,7 +305,6 @@ fn readme_example_17() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `OverhangUniform`.
-#[allow(unused_imports)]
 fn readme_example_18() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -336,7 +319,6 @@ fn readme_example_18() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `LoadedBeam`.
-#[allow(unused_imports)]
 fn readme_example_19() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -360,7 +342,6 @@ fn readme_example_19() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `influence_reaction_a`.
-#[allow(unused_imports)]
 fn readme_example_20() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -374,7 +355,6 @@ fn readme_example_20() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `influence_reaction_b`.
-#[allow(unused_imports)]
 fn readme_example_21() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -388,7 +368,6 @@ fn readme_example_21() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `influence_shear`.
-#[allow(unused_imports)]
 fn readme_example_22() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -402,7 +381,6 @@ fn readme_example_22() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `influence_moment`.
-#[allow(unused_imports)]
 fn readme_example_23() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -416,7 +394,6 @@ fn readme_example_23() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `moving_max_moment_at`.
-#[allow(unused_imports)]
 fn readme_example_24() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -431,7 +408,6 @@ fn readme_example_24() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `moving_max_moment`.
-#[allow(unused_imports)]
 fn readme_example_25() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -446,7 +422,6 @@ fn readme_example_25() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `continuous_span_ends`.
-#[allow(unused_imports)]
 fn readme_example_26() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -476,7 +451,6 @@ fn readme_example_26() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `continuous_at`.
-#[allow(unused_imports)]
 fn readme_example_27() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -504,7 +478,6 @@ fn readme_example_27() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `search_extremes`.
-#[allow(unused_imports)]
 fn readme_example_28() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -519,7 +492,6 @@ fn readme_example_28() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `length`.
-#[allow(unused_imports)]
 fn readme_example_29() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -533,7 +505,6 @@ fn readme_example_29() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `reactions`.
-#[allow(unused_imports)]
 fn readme_example_30() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -547,7 +518,6 @@ fn readme_example_30() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `at`.
-#[allow(unused_imports)]
 fn readme_example_31() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
@@ -562,7 +532,6 @@ fn readme_example_31() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `extremes`.
-#[allow(unused_imports)]
 fn readme_example_32() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
