@@ -115,7 +115,7 @@ Every function takes a type parameter `T`. `T` is `float64` or `float32`. Write 
 | [`MovingMaxMomentAt`](#movingmaxmomentat) | what is the largest bending moment at one chosen section when a train of wheel loads drives over a beam? |
 | [`MovingMaxMoment`](#movingmaxmoment) | what is the largest bending moment anywhere in the beam when a train of wheel loads drives over it, and where is it? |
 | [`ContinuousSpanEnds`](#continuousspanends) | what bending moments and shear forces act at the supports of a beam that lies over three or more supports? |
-| [`ContinuousAt`](#continuousat) | what are shear, moment, slope and deflection at one place of a beam over several supports?? |
+| [`ContinuousAt`](#continuousat) | what are shear, moment, slope and deflection at one place of a beam over several supports? |
 | [`SearchExtremes`](#searchextremes) | where is the bending moment largest, and where does the beam bend most? |
 | [`Length`](#length) | how long is this beam? |
 | [`Reactions`](#reactions) | how hard does each support push or hold the beam? |
@@ -944,7 +944,7 @@ fmt.Println(beams.ContinuousSpanEnds([]beams.SpanLoad[float64]{{Length: 3, W: 2}
 | `span` | `int` | length | the number of the span, counted from 0. | none |
 | `x` | `T` | length | the place, measured from the left support of that span. | From 0 up to its length. |
 | `e` | `T` | force per length squared | modulus of elasticity of the material (its stiffness). | Above 0, finite. |
-| `i` | `T` | length to the fourth power | second moment of area of the cross section (how stiff its shape is). Above 0, finite. | Use units that match the loads and lengths. |
+| `i` | `T` | length to the fourth power | second moment of area of the cross section (how stiff its shape is). Use units that match the loads and lengths. | Above 0, finite. |
 
 - **Result:** `Response[T]` and an `error`. Fields: `Shear`, `Moment`, `Slope` (in radians) and `Deflection`. A `Response` with `shear`, `moment`, `slope` and `deflection`.
 - **Errors:**

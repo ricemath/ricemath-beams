@@ -109,8 +109,8 @@ func TestDocsGoNamesEveryFunction(t *testing.T) {
 
 // readmeSections lists the sections of go/README.md in order.
 var readmeSections = []string{
-	"# beams", "## Install", "## Example", "## Functions", "## Errors",
-	"## Accuracy", "## Versions", "## Documentation", "## Licence",
+	"# beams, for Go", "## Install", "## Quick start", "## Functions", "## Errors", "## Number types",
+	"## Accuracy", "## Release notes", "## Help", "## Technical notes",
 }
 
 func packageFile(t *testing.T, name string) string {
@@ -199,7 +199,7 @@ func TestDocsLinks(t *testing.T) {
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, m := range markdownLink.FindAllStringSubmatch(packageFile(t, name), -1) {
 			link, _, _ := strings.Cut(m[1], "#")
-			if strings.HasPrefix(link, "https://") {
+			if strings.HasPrefix(link, "https://") || (link == "" && strings.HasPrefix(m[1], "#")) {
 				continue
 			}
 			if _, err := os.Stat(link); link == "" || err != nil {
