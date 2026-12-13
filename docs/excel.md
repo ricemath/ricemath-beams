@@ -267,7 +267,7 @@ Examples use metres and kilonewtons. Steel has `e = 210e6` kN/mÂ²; `i = 8e-5` mâ
 -0.000228174603175
 ```
 
-**Method:** Uses the checked beam equations.
+**Method:** Uses the Euler-Bernoulli point-force deflection equation for a simply supported beam.
 
 ### `INFLUENCE_SLOPE`
 
@@ -299,7 +299,7 @@ Examples use metres and kilonewtons. Steel has `e = 210e6` kN/mÂ²; `i = 8e-5` mâ
 0.0000165343915344
 ```
 
-**Method:** Uses the checked beam equations.
+**Method:** Uses the derivative of the Euler-Bernoulli point-force deflection equation for a simply supported beam.
 
 ### `MOVING_MAX_MOMENT_AT`
 

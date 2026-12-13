@@ -417,8 +417,8 @@ fprintf('%.12g %.12g %.12g %.12g\n', r.moment_value(1), r.moment_x(1), r.deflect
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `span` | real numeric scalar | L | Distance between simple supports | Finite and greater than 0 |
-| `load_x` | real numeric scalar | L | Unit force position from the left | Finite; 0 to span |
+| `span` | real numeric scalar or array | L | Distance between simple supports | Finite and greater than 0 |
+| `load_x` | real numeric scalar or array | L | Unit force position from the left | Finite; 0 to span |
 
 Full real numeric and logical classes are accepted; integer inputs convert to `double`. Any `single` input selects single precision for the whole call and for its numeric result fields. Scalars expand to the size of an array input. All nonscalar inputs must have the same size.
 
@@ -449,8 +449,8 @@ fprintf('%.12g\n', r);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `span` | real numeric scalar | L | Distance between simple supports | Finite and greater than 0 |
-| `load_x` | real numeric scalar | L | Unit force position from the left | Finite; 0 to span |
+| `span` | real numeric scalar or array | L | Distance between simple supports | Finite and greater than 0 |
+| `load_x` | real numeric scalar or array | L | Unit force position from the left | Finite; 0 to span |
 
 Full real numeric and logical classes are accepted; integer inputs convert to `double`. Any `single` input selects single precision for the whole call and for its numeric result fields. Scalars expand to the size of an array input. All nonscalar inputs must have the same size.
 
@@ -481,9 +481,9 @@ fprintf('%.12g\n', r);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `span` | real numeric scalar | L | Distance between simple supports | Finite and greater than 0 |
-| `section` | real numeric scalar | L | Section position from the left | Finite; 0 to span |
-| `load_x` | real numeric scalar | L | Unit force position from the left | Finite; 0 to span |
+| `span` | real numeric scalar or array | L | Distance between simple supports | Finite and greater than 0 |
+| `section` | real numeric scalar or array | L | Section position from the left | Finite; 0 to span |
+| `load_x` | real numeric scalar or array | L | Unit force position from the left | Finite; 0 to span |
 
 Full real numeric and logical classes are accepted; integer inputs convert to `double`. Any `single` input selects single precision for the whole call and for its numeric result fields. Scalars expand to the size of an array input. All nonscalar inputs must have the same size.
 
@@ -514,9 +514,9 @@ fprintf('%.12g\n', r);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `span` | real numeric scalar | L | Distance between simple supports | Finite and greater than 0 |
-| `section` | real numeric scalar | L | Section position from the left | Finite; 0 to span |
-| `load_x` | real numeric scalar | L | Unit force position from the left | Finite; 0 to span |
+| `span` | real numeric scalar or array | L | Distance between simple supports | Finite and greater than 0 |
+| `section` | real numeric scalar or array | L | Section position from the left | Finite; 0 to span |
+| `load_x` | real numeric scalar or array | L | Unit force position from the left | Finite; 0 to span |
 
 Full real numeric and logical classes are accepted; integer inputs convert to `double`. Any `single` input selects single precision for the whole call and for its numeric result fields. Scalars expand to the size of an array input. All nonscalar inputs must have the same size.
 
@@ -547,11 +547,11 @@ fprintf('%.12g\n', r);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `span` | real numeric scalar | L | Distance between simple supports | Finite and greater than 0 |
-| `section` | real numeric scalar | L | Section position from the left | Finite; 0 to span |
-| `load_x` | real numeric scalar | L | Unit force position from the left | Finite; 0 to span |
-| `e` | real numeric scalar | F/L² | Modulus of elasticity | Finite and greater than 0 |
-| `i` | real numeric scalar | L⁴ | Second moment of area | Finite and greater than 0 |
+| `span` | real numeric scalar or array | L | Distance between simple supports | Finite and greater than 0 |
+| `section` | real numeric scalar or array | L | Section position from the left | Finite; 0 to span |
+| `load_x` | real numeric scalar or array | L | Unit force position from the left | Finite; 0 to span |
+| `e` | real numeric scalar or array | F/L² | Modulus of elasticity | Finite and greater than 0 |
+| `i` | real numeric scalar or array | L⁴ | Second moment of area | Finite and greater than 0 |
 
 Full real numeric and logical classes are accepted; integer inputs convert to `double`. Any `single` input selects single precision for the whole call and for its numeric result fields. Scalars expand to the size of an array input. All nonscalar inputs must have the same size.
 
@@ -570,7 +570,7 @@ fprintf('%.12g\n', r);
 -0.000436507936508
 ```
 
-**Method:** Uses the checked beam equations.
+**Method:** Uses the Euler-Bernoulli point-force deflection equation for a simply supported beam.
 
 ### `influence_slope`
 
@@ -582,11 +582,11 @@ fprintf('%.12g\n', r);
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `span` | real numeric scalar | L | Distance between simple supports | Finite and greater than 0 |
-| `section` | real numeric scalar | L | Section position from the left | Finite; 0 to span |
-| `load_x` | real numeric scalar | L | Unit force position from the left | Finite; 0 to span |
-| `e` | real numeric scalar | F/L² | Modulus of elasticity | Finite and greater than 0 |
-| `i` | real numeric scalar | L⁴ | Second moment of area | Finite and greater than 0 |
+| `span` | real numeric scalar or array | L | Distance between simple supports | Finite and greater than 0 |
+| `section` | real numeric scalar or array | L | Section position from the left | Finite; 0 to span |
+| `load_x` | real numeric scalar or array | L | Unit force position from the left | Finite; 0 to span |
+| `e` | real numeric scalar or array | F/L² | Modulus of elasticity | Finite and greater than 0 |
+| `i` | real numeric scalar or array | L⁴ | Second moment of area | Finite and greater than 0 |
 
 Full real numeric and logical classes are accepted; integer inputs convert to `double`. Any `single` input selects single precision for the whole call and for its numeric result fields. Scalars expand to the size of an array input. All nonscalar inputs must have the same size.
 
@@ -605,7 +605,7 @@ fprintf('%.12g\n', r);
 2.97619047619e-05
 ```
 
-**Method:** Uses the checked beam equations.
+**Method:** Uses the derivative of the Euler-Bernoulli point-force deflection equation for a simply supported beam.
 
 ### `moving_max_moment_at`
 
@@ -924,6 +924,7 @@ Use `double` for the largest number range. Use `single` when you need f32 result
 Complex and sparse inputs are rejected. One failed array element discards the entire result.
 MATLAB and Octave use the same numeric and error rules. Their compiled MEX files are separate.
 Octave also has the local package commands shown in Install.
+Prefer `double` for continuous beams. Their equation solver can overflow with long spans in `single`.
 
 ```matlab
 r = ricemath.beams.influence_reaction_a(single(8), [0 2 8]);

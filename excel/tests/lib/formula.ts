@@ -23,9 +23,11 @@ function argument(text: string): Cell {
   const t = text.trim();
   if (!t.startsWith("{")) return Number(t);
   const inner = t.slice(1, -1);
-  return inner.split(";").map((row: string): number[] =>
-    row.trim() === "" ? [] : row.split(",").map((cell: string): number => Number(cell)),
-  );
+  return inner
+    .split(";")
+    .map((row: string): number[] =>
+      row.trim() === "" ? [] : row.split(",").map((cell: string): number => Number(cell)),
+    );
 }
 
 /** Evaluate a formula such as `=BEAMS.INFLUENCE_REACTION_A(6,2)` through the add-in functions. */
