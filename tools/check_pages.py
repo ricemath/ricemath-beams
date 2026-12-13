@@ -2,8 +2,8 @@
 
 docs/pages/functions.md holds the plain words of every public function. Each page that has the
 line `<!-- user-page -->` must have the Languages line, the footer and `## Release notes`, must
-hold no banned text outside a last `## Technical notes` section, and must copy the plain words of
-each function it documents. Run `python3 tools/check_pages.py --self-test` for the self-test.
+hold no banned text outside a last `## Technical notes` section, and must copy the plain words.
+Run `python3 tools/check_pages.py --self-test` for the self-test.
 """
 
 import re
@@ -42,10 +42,11 @@ FOOTER = (
     "<!-- user-page -->"
 )
 MARK = "<!-- user-page -->"
-BANNED = (
+BANNED = re.split(
+    r"\|",
     "factory-progress|dev-0|PLAN.md|mutants|lint standard|fixture|route O|route X|"
-    "not yet published|names no overlap"
-).split("|")
+    "not yet published|names no overlap",
+)
 TECH = "## Technical notes"
 NOT_IN = re.compile(r"^Not in this language:\s*(.+)$", re.MULTILINE)
 HEADER = re.compile(
@@ -53,8 +54,8 @@ HEADER = re.compile(
 )
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*(.+?)(?:\n\s*\n|\Z)", re.DOTALL)
 TYPE_MODULES = {"float", "input", "types"}
-PAGES = (
-    "README.md python/README.md wasm/js/README.md go/README.md docs/*.md docs/pages/*.md".split()
+PAGES = re.split(
+    " ", "README.md python/README.md wasm/js/README.md go/README.md docs/*.md docs/pages/*.md"
 )
 SOURCE_PAGES = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 
