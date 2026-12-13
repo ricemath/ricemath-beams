@@ -879,7 +879,12 @@ use ricemath_beams::{Beam, Load, LoadedBeam, Supports};
 // Lengths in m, forces in kN.
 let loads = [
     Load::Point { a: 2.0, p: 12.0 },
-    Load::Distributed { a1: 0.0, a2: 6.0, w1: 5.0, w2: 5.0 },
+    Load::Distributed {
+        a1: 0.0,
+        a2: 6.0,
+        w1: 5.0,
+        w2: 5.0,
+    },
 ];
 let beam = LoadedBeam::new(6.0_f64, Supports::SimpleSimple, &loads)?;
 println!("{:.3?}", beam.reactions()?);
