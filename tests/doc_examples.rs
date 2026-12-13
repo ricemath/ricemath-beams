@@ -39,12 +39,15 @@ fn readme_example_0() -> Result<String, ricemath_beams::Error> {
         };
     }
     use ricemath_beams::{Beam, ClosedFormExtremes, SimpleUniform};
-    
+
     fn main() -> Result<(), ricemath_beams::Error> {
         // Lengths in m, forces in kN: w in kN/m, E in kN/m², I in m⁴.
         let beam = SimpleUniform::new(6.0_f64, 10.0)?;
         let reactions = beam.reactions()?;
-        println!("reaction A = {} kN, reaction B = {} kN", reactions.force_a, reactions.force_b);
+        println!(
+            "reaction A = {} kN, reaction B = {} kN",
+            reactions.force_a, reactions.force_b
+        );
         let response = beam.at(3.0, 210.0e6, 8.0e-5)?;
         println!("moment at midspan = {} kN·m", response.moment);
         println!("deflection at midspan = {:.6} m", response.deflection);
@@ -65,7 +68,7 @@ fn readme_example_1() -> Result<String, ricemath_beams::Error> {
         };
     }
     use ricemath_beams::SimpleUniform;
-    
+
     fn main() {
         // The span is negative, so the constructor gives an error.
         match SimpleUniform::new(-6.0_f64, 10.0) {
@@ -344,7 +347,12 @@ fn readme_example_19() -> Result<String, ricemath_beams::Error> {
     // Lengths in m, forces in kN.
     let loads = [
         Load::Point { a: 2.0, p: 12.0 },
-        Load::Distributed { a1: 0.0, a2: 6.0, w1: 5.0, w2: 5.0 },
+        Load::Distributed {
+            a1: 0.0,
+            a2: 6.0,
+            w1: 5.0,
+            w2: 5.0,
+        },
     ];
     let beam = LoadedBeam::new(6.0_f64, Supports::SimpleSimple, &loads)?;
     println!("{:.3?}", beam.reactions()?);
@@ -448,8 +456,18 @@ fn readme_example_26() -> Result<String, ricemath_beams::Error> {
     use ricemath_beams::{SpanLoad, continuous_span_ends};
     // Two spans. Lengths in m, forces in kN.
     let spans = [
-        SpanLoad { length: 5.0_f64, w: 10.0, p: 0.0, a: 0.0 },
-        SpanLoad { length: 6.0, w: 10.0, p: 20.0, a: 3.0 },
+        SpanLoad {
+            length: 5.0_f64,
+            w: 10.0,
+            p: 0.0,
+            a: 0.0,
+        },
+        SpanLoad {
+            length: 6.0,
+            w: 10.0,
+            p: 20.0,
+            a: 3.0,
+        },
     ];
     for (k, ends) in continuous_span_ends(&spans)?.iter().enumerate() {
         println!("span {k}: {ends:.3?}");
@@ -468,8 +486,18 @@ fn readme_example_27() -> Result<String, ricemath_beams::Error> {
     use ricemath_beams::{SpanLoad, continuous_at};
     // Two spans. Look at 3 m from the left support of span 1.
     let spans = [
-        SpanLoad { length: 5.0_f64, w: 10.0, p: 0.0, a: 0.0 },
-        SpanLoad { length: 6.0, w: 10.0, p: 20.0, a: 3.0 },
+        SpanLoad {
+            length: 5.0_f64,
+            w: 10.0,
+            p: 0.0,
+            a: 0.0,
+        },
+        SpanLoad {
+            length: 6.0,
+            w: 10.0,
+            p: 20.0,
+            a: 3.0,
+        },
     ];
     println!("{:.6?}", continuous_at(&spans, 1, 3.0, 210.0e6, 8.0e-5)?);
     Ok(take_printed())
@@ -552,16 +580,55 @@ fn readme_example_32() -> Result<String, ricemath_beams::Error> {
 fn readme_examples_print_their_output() -> Result<(), Box<dyn core::error::Error>> {
     let readme = include_str!("../README.md");
     let source = include_str!("doc_examples.rs");
-    let runs: [fn() -> Result<String, ricemath_beams::Error>; 33] = [readme_example_0, readme_example_1, readme_example_2, readme_example_3, readme_example_4, readme_example_5, readme_example_6, readme_example_7, readme_example_8, readme_example_9, readme_example_10, readme_example_11, readme_example_12, readme_example_13, readme_example_14, readme_example_15, readme_example_16, readme_example_17, readme_example_18, readme_example_19, readme_example_20, readme_example_21, readme_example_22, readme_example_23, readme_example_24, readme_example_25, readme_example_26, readme_example_27, readme_example_28, readme_example_29, readme_example_30, readme_example_31, readme_example_32];
+    let runs: [fn() -> Result<String, ricemath_beams::Error>; 33] = [
+        readme_example_0,
+        readme_example_1,
+        readme_example_2,
+        readme_example_3,
+        readme_example_4,
+        readme_example_5,
+        readme_example_6,
+        readme_example_7,
+        readme_example_8,
+        readme_example_9,
+        readme_example_10,
+        readme_example_11,
+        readme_example_12,
+        readme_example_13,
+        readme_example_14,
+        readme_example_15,
+        readme_example_16,
+        readme_example_17,
+        readme_example_18,
+        readme_example_19,
+        readme_example_20,
+        readme_example_21,
+        readme_example_22,
+        readme_example_23,
+        readme_example_24,
+        readme_example_25,
+        readme_example_26,
+        readme_example_27,
+        readme_example_28,
+        readme_example_29,
+        readme_example_30,
+        readme_example_31,
+        readme_example_32,
+    ];
     let mut printed = Vec::new();
     let mut expected_all = Vec::new();
     let mut count = 0;
     for block in readme.split("```rust\n").skip(1) {
         let (body, rest) = block.split_once("```\n").ok_or("closed Rust block")?;
-        assert!(source.contains(&indent(body)), "README block {count} not replayed");
+        assert!(
+            source.contains(&indent(body)),
+            "README block {count} not replayed"
+        );
         let run = runs.get(count).ok_or("more README blocks than replays")?;
         let output = run()?;
-        let after = rest.strip_prefix("\n```text\n").ok_or("an output block after the example")?;
+        let after = rest
+            .strip_prefix("\n```text\n")
+            .ok_or("an output block after the example")?;
         let expected = after.split_once("```").ok_or("closed output block")?.0;
         printed.push(output.clone());
         expected_all.push(expected.to_string());
@@ -573,7 +640,10 @@ fn readme_examples_print_their_output() -> Result<(), Box<dyn core::error::Error
         concat!(env!("CARGO_TARGET_TMPDIR"), "/readme_examples.txt"),
         printed.join("\u{1}"),
     )?;
-    assert_eq!(printed, expected_all, "a README output block differs from the printed text");
+    assert_eq!(
+        printed, expected_all,
+        "a README output block differs from the printed text"
+    );
     Ok(())
 }
 // END README REPLAYS
