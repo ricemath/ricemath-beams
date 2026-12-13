@@ -16,6 +16,7 @@ pip install pyrmathbeams
 - A wheel (a ready-to-install file) has no other package to install.
 - Wheels exist for Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (x86_64).
 - For a build from source, see [the install guide](https://github.com/ricemath/ricemath-beams/blob/main/docs/python.md#install).
+- More help: [Install](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-install.md), [Wheels](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-wheels.md) and [Python notes](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-notes.md).
 
 Import the package like this:
 
@@ -450,7 +451,7 @@ The [validation report](https://github.com/ricemath/ricemath-beams/blob/main/doc
 
 ## Release notes
 
-- Python `pyrmathbeams` 0.1.1 (2026-12-09): the first release on PyPI. It calls the C library through `ctypes`. It has a thread test, a checked example and the guide `docs/python.md`.
+- Python `pyrmathbeams` 0.1.1 (2026-12-09): the first release on PyPI. It has a thread test, a checked example and the guide `docs/python.md`.
 - Rust `ricemath-beams` 0.1.1 (2026-12-08): a new README for users of the crate. No change to the functions or their results.
 - Rust `ricemath-beams` 0.1.0 (2026-12-07): the first release on crates.io. The Python package gives the same numbers as this core.
 
