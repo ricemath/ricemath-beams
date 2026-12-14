@@ -6,6 +6,7 @@ with Ricemath_Beams.Influence;
 with Ricemath_Beams.Moving;
 
 package body Influence_Moving_Tests is
+   package Text renames Fixture_Replay.Text;
    package F is new Ricemath_Beams.Floats (Real);
    package I is new Ricemath_Beams.Influence (Real);
    package M is new Ricemath_Beams.Moving (Real);
@@ -65,8 +66,8 @@ package body Influence_Moving_Tests is
       else
          declare
             Start : constant Positive := (if Op = 7 then 3 else 2);
-            N     : constant Natural := Natural (R.Ctor (Start));
-            NS    : constant Natural := Natural (R.Ctor (Start + 1));
+            N     : constant Natural := Natural (R.Ctor.Element (Start));
+            NS    : constant Natural := Natural (R.Ctor.Element (Start + 1));
             A     : M.Real_Array (1 .. N);
             S     : M.Real_Array (1 .. NS);
             Y     : M.Moving_Result;
@@ -156,6 +157,7 @@ package body Influence_Moving_Tests is
    end Train;
    --  Given a train, when maximized, then grids are bounded and maxima attained.
    procedure Properties is
+      use type M.Model.Moving_Moment;
       Sections : constant M.Real_Array := [15.0, 30.0, 36.0];
       Spans    : constant M.Real_Array := [30.0, 60.0];
       Y        : M.Moving_Result;
