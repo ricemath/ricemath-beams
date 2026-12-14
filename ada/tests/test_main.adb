@@ -3,7 +3,6 @@ use type Interfaces.Unsigned_64;
 with Ada.Containers;
 use type Ada.Containers.Count_Type;
 with Ada.Exceptions;
-with Ada.Strings.Fixed;
 with Fixture_Replay;
 with Ricemath_Beams.Floats;
 with AUnit.Assertions; use AUnit.Assertions;
@@ -86,10 +85,7 @@ procedure Test_Main is
       procedure Helpers (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          package F is new Ricemath_Beams.Floats (Real);
-         Inf : constant Interfaces.Unsigned_64 :=
-           (if Real'Machine_Mantissa = 24
-            then 16#7f80_0000#
-            else 16#7ff0_0000_0000_0000#);
+         Inf : constant Interfaces.Unsigned_64 := F.To_Bits (F.Max_Value) + 1;
       begin
          Assert (F.To_Bits (F.Sqrt (4.0)) = F.To_Bits (2.0), "sqrt 4");
          Assert (F.To_Bits (F.Sqrt (9.0)) = F.To_Bits (3.0), "sqrt 9");
@@ -129,10 +125,8 @@ procedure Test_Main is
          exception
             when E : Fixture_Error =>
                Assert
-                 (Ada.Strings.Fixed.Index
-                    (Ada.Exceptions.Exception_Message (E), "17")
-                  > 0,
-                  "missing line");
+                 (Ada.Exceptions.Exception_Message (E) = "bad fixture line 17",
+                  "line");
          end;
       end Fixtures;
       overriding

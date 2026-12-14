@@ -131,32 +131,22 @@ package body Fixture_Replay is
        and then (abs Scale = F.From_Bits (16#7ff0_0000_0000_0000#)
                  or else abs (Y - Oracle) <= K * Epsilon * Scale));
    procedure Replay
-     (Item      : Row;
-      Value     : Values.Vector;
-      Error_Tag : String;
-      Epsilon   : Long_Float)
+     (R : Row; Y : Values.Vector; Tag : String; Eps : Long_Float)
    is
-      Good : Boolean := Error_Tag = Image (Item.Error_Tag);
+      Good : Boolean := Tag = Image (R.Error_Tag);
    begin
-      if Good and then Error_Tag = "" then
-         Good :=
-           Value.Length = Item.Oracle.Length
-           and then Item.Scale.Length = Value.Length;
+      if Good and then Tag = "" then
+         Good := Y.Length = R.Oracle.Length and then R.Scale.Length = Y.Length;
          if Good then
-            for J in Value.First_Index .. Value.Last_Index loop
+            for J in Y.First_Index .. Y.Last_Index loop
                Good :=
                  Good
-                 and then Matches
-                            (Value (J),
-                             Item.Oracle (J),
-                             Item.Scale (J),
-                             Item.K,
-                             Epsilon);
+                 and then Matches (Y (J), R.Oracle (J), R.Scale (J), R.K, Eps);
             end loop;
          end if;
       end if;
       if not Good then
-         raise Fixture_Error with "replay failed at line" & Item.Line'Image;
+         raise Fixture_Error with "replay failed at line" & R.Line'Image;
       end if;
    end Replay;
 end Fixture_Replay;

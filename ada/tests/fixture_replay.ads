@@ -24,8 +24,5 @@ package Fixture_Replay is
    function Matches (Y, Oracle, Scale, K, Epsilon : Long_Float) return Boolean;
    --  Compare one evaluated row, including its error tag.
    procedure Replay
-     (Item      : Row;
-      Value     : Values.Vector;
-      Error_Tag : String;
-      Epsilon   : Long_Float);
+     (R : Row; Y : Values.Vector; Tag : String; Eps : Long_Float);
 end Fixture_Replay;
