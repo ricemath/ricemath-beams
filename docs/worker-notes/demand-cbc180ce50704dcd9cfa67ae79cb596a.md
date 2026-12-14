@@ -19,3 +19,4 @@ All checks through Excel passed; the final Wine harness needs a writable XDG_RUN
 - 2026-12-14T21:39:52Z launcher: no commit for 60 s; 738 s elapsed. Files changed so far: .github/workflows/platform-tests.test.mjs, .github/workflows/platform-wheels.yml, .github/workflows/wheels.yml, docs/platforms.md, docs/worker-notes/demand-cbc180ce50704dcd9cfa67ae79cb596a.md, python/pyproject.toml, python/wheel_tests/test_pyo3_wheel.py, tools/check_wheels_publish.py.
 Final environment-corrected gate is through C/wasm and Go lint again; no implementation changes were needed for the environment failures.
 Final rerun passed Go isolation, Python wheel installation/replay, Perl and MATLAB; waiting on Excel/XLL completion.
+Wine still selects /run/user/1000 despite XDG_RUNTIME_DIR; inspecting executable resolution before choosing the next environment fix.
