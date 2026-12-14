@@ -37,19 +37,19 @@ procedure Test_Main is
       pragma Unreferenced (T);
    begin
       Assert
-        (Error_Text (Invalid (N_X'Access, R_F'Access))
+        (Error_Text (Invalid (N_X'Unrestricted_Access, R_F'Unrestricted_Access))
          = "invalid input x: must be finite",
          "invalid input text");
       Assert
-        (Error_Text (Invalid (N_X'Access, R_P'Access))
+        (Error_Text (Invalid (N_X'Unrestricted_Access, R_P'Unrestricted_Access))
          = "invalid input x: must be finite and greater than 0",
          "positive text");
       Assert
-        (Error_Text (Mismatch (N_X'Access, 3, 2))
+        (Error_Text (Mismatch (N_X'Unrestricted_Access, 3, 2))
          = "slice x has length 2, needed is 3",
          "length mismatch text");
       Assert
-        (Error_Text (No_Value_Error (R_N'Access))
+        (Error_Text (No_Value_Error (R_N'Unrestricted_Access))
          = "no value: a result is not finite in the type",
          "no value text");
    end Test_Texts;
@@ -71,11 +71,11 @@ procedure Test_Main is
       use AUnit.Test_Cases;
    begin
       Registration.Register_Routine
-        (T, Test_Version'Access, "Version equals Cargo.toml");
+        (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
       Registration.Register_Routine
-        (T, Test_Texts'Access, "Error text equals the Rust Display text");
+        (T, Test_Texts'Unrestricted_Access, "Error text equals the Rust Display text");
       Registration.Register_Routine
-        (T, Test_Types'Access, "Types for Float and Long_Float");
+        (T, Test_Types'Unrestricted_Access, "Types for Float and Long_Float");
    end Register_Tests;
 
    overriding
@@ -86,13 +86,13 @@ procedure Test_Main is
    end Name;
    end Ricemath_Beams_Tests;
 
+   TC : aliased Ricemath_Beams_Tests.Test_Case;
+
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
       Result : constant AUnit.Test_Suites.Access_Test_Suite :=
         new AUnit.Test_Suites.Test_Suite;
    begin
-      Result.Add_Test
-        (AUnit.Test_Cases.Test_Case_Access'
-           (new Ricemath_Beams_Tests.Test_Case));
+      Result.Add_Test (TC'Unrestricted_Access);
       return Result;
    end Suite;
 
