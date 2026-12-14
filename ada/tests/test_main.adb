@@ -166,14 +166,14 @@ procedure Test_Main is
             Bad : constant Row := Parse ("bad", 17);
          begin
             Assert (False, "accepted: " & Image (Bad.Function_Name));
+         exception
+            when E : Fixture_Error =>
+               Assert
+                 (Ada.Strings.Fixed.Index
+                    (Ada.Exceptions.Exception_Message (E), "17")
+                  > 0,
+                  "missing line");
          end;
-      exception
-         when E : Fixture_Error =>
-            Assert
-              (Ada.Strings.Fixed.Index
-                 (Ada.Exceptions.Exception_Message (E), "17")
-               > 0,
-               "missing line");
       end Test_Fixtures;
 
       overriding

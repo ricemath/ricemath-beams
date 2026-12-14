@@ -128,15 +128,9 @@ package body Fixture_Replay is
          raise;
    end Read;
    function Matches (Y, Oracle, Scale, K, Epsilon : Long_Float) return Boolean
-   is
-   begin
-      if not Finite (Y) then
-         return False;
-      elsif abs Scale = F.From_Bits (16#7ff0_0000_0000_0000#) then
-         return True;
-      end if;
-      return abs (Y - Oracle) <= K * Epsilon * Scale;
-   end Matches;
+   is (Finite (Y)
+       and then (abs Scale = F.From_Bits (16#7ff0_0000_0000_0000#)
+                 or else abs (Y - Oracle) <= K * Epsilon * Scale));
    function Replay
      (Data : Rows.Vector; Function_Name, What : String; Epsilon : Long_Float)
       return Report
