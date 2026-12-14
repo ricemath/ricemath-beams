@@ -30,6 +30,48 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_beams_capi -lm
 LD_LIBRARY_PATH=target/release ./a.out
 ```
 
+## Prebuilt archives
+
+Download the C archives from [GitHub Releases](https://github.com/ricemath/ricemath-beams/releases).
+Tags `v<version>` and `c-v<version>` build release archives.
+A manual workflow run builds test artifacts only.
+
+The archive name is `ricemath-beams-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-beams-capi-<version>-<target>.zip`.
+Each archive has a folder named `ricemath-beams-capi-<version>-<target>`.
+It contains `include/ricemath_beams.h`, the libraries in `lib/`, and `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+
+| Target | Shared library | Static or import library |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | `libricemath_beams_capi.so` | `libricemath_beams_capi.a` |
+| `aarch64-unknown-linux-gnu` | `libricemath_beams_capi.so` | `libricemath_beams_capi.a` |
+| `x86_64-apple-darwin` | `libricemath_beams_capi.dylib` | `libricemath_beams_capi.a` |
+| `aarch64-apple-darwin` | `libricemath_beams_capi.dylib` | `libricemath_beams_capi.a` |
+| `x86_64-pc-windows-msvc` | `ricemath_beams_capi.dll` | `ricemath_beams_capi.dll.lib` (import) and `ricemath_beams_capi.lib` (static, if built) |
+
+The Linux archives are built on Ubuntu 24.04.
+Use a compatible system with glibc 2.39 or later.
+The Windows archives use the MSVC ABI.
+Keep the DLL on the program search path when you use its import library.
+
+Download `SHA256SUMS.txt` and the archives from the same release into one folder.
+Verify the files before you extract them:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+This command checks all five archives.
+If you download only one archive, select its line first:
+
+```sh
+grep -F 'ricemath-beams-capi-<version>-<target>.tar.gz' SHA256SUMS.txt | sha256sum -c -
+```
+
+Replace `<version>` and `<target>` with the archive values.
+Use `.zip` for Windows.
+Use the extracted `include/` and `lib/` paths in your compiler command.
+
 ## Quick start
 
 The program below is `capi/examples/example.c`. It gets reactions, extreme values, values at a place, a beam with many loads, a moving train and a continuous beam. At the end it makes an error on purpose and reads the status code and the error detail. The gate builds it with the static and the shared library, runs both, and compares each output with the block after it.
