@@ -1,0 +1,30 @@
+[GENERATED OBJECT FILE]
+b__test_main.o
+[PROJECT FILES]
+/home/kevin/.cache/skybuild-keeper-runs/run-126652-b395688fa2e04cf09f6823c871f96f78/demand-6037fa55463e4eceb185acec4703201f-20261214-161003/work/ada/tests/tests.gpr
+20261214221004 bab9472293ce1d91204ef18529dd0630
+/home/kevin/.cache/skybuild-keeper-runs/run-126652-b395688fa2e04cf09f6823c871f96f78/demand-6037fa55463e4eceb185acec4703201f-20261214-161003/work/ada/ricemath_beams.gpr
+20261214221004 5b09a1e834705e21dd384464e951eaff
+/usr/share/gpr/aunit.gpr
+20260206201045 ca3362494a21997db4a9658b2703195f
+[BOUND OBJECT FILES]
+/home/kevin/.cache/skybuild-keeper-runs/run-126652-b395688fa2e04cf09f6823c871f96f78/demand-6037fa55463e4eceb185acec4703201f-20261214-161003/work/ada/obj/lib/ricemath_beams.o
+/home/kevin/.cache/skybuild-keeper-runs/run-126652-b395688fa2e04cf09f6823c871f96f78/demand-6037fa55463e4eceb185acec4703201f-20261214-161003/work/ada/obj/lib/ricemath_beams-floats.o
+/home/kevin/.cache/skybuild-keeper-runs/run-126652-b395688fa2e04cf09f6823c871f96f78/demand-6037fa55463e4eceb185acec4703201f-20261214-161003/work/ada/tests/obj/tests/fixture_replay.o
+/home/kevin/.cache/skybuild-keeper-runs/run-126652-b395688fa2e04cf09f6823c871f96f78/demand-6037fa55463e4eceb185acec4703201f-20261214-161003/work/ada/tests/obj/tests/test_main.o
+[GENERATED SOURCE FILES]
+b__test_main.ads
+b__test_main.adb
+b__test_main.ali
+[RESULTING OPTIONS]
+-L/home/kevin/.cache/skybuild-keeper-runs/run-126652-b395688fa2e04cf09f6823c871f96f78/demand-6037fa55463e4eceb185acec4703201f-20261214-161003/work/ada/tests/obj/tests/
+-L/home/kevin/.cache/skybuild-keeper-runs/run-126652-b395688fa2e04cf09f6823c871f96f78/demand-6037fa55463e4eceb185acec4703201f-20261214-161003/work/ada/tests/obj/tests/
+-L/usr/lib/x86_64-linux-gnu/ada/adalib/aunit/
+-L/home/kevin/.cache/skybuild-keeper-runs/run-126652-b395688fa2e04cf09f6823c871f96f78/demand-6037fa55463e4eceb185acec4703201f-20261214-161003/work/ada/obj/lib/
+-L/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
+-shared
+-lgnat-14
+-ldl
+[RUN PATH OPTION]
+/usr/lib/gcc/x86_64-linux-gnu/14/adalib/
+/usr/lib

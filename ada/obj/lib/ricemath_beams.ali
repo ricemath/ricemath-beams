@@ -1,0 +1,165 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyM100
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+
+U ricemath_beams%b	ricemath_beams.adb	bbb08b79 NE OO PK
+Z system.img_int%s	s-imgint.ads		s-imgint.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U ricemath_beams%s	ricemath_beams.ads	634bd773 EE NE OO PK
+
+D ricemath_beams.ads	20261214221830 634bd773 ricemath_beams%s
+D ricemath_beams.adb	20261214221830 d8fb5c0a ricemath_beams%b
+D system.ads		20250523110204 14286b0f system%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+G a e
+G c Z s b [invalid ricemath_beams 30 13 none]
+G c Z s b [mismatch ricemath_beams 31 13 none]
+G c Z s b [no_value_error ricemath_beams 32 13 none]
+G c Z s b [error_text ricemath_beams 35 13 none]
+G c Z s s [responseIP ricemath_beams__single 42 12 88_4]
+G c Z s s [reactionsIP ricemath_beams__single 46 12 88_4]
+G c Z s s [extremeIP ricemath_beams__single 50 12 88_4]
+G c Z s s [extremesIP ricemath_beams__single 54 12 88_4]
+G c Z s s [loadIP ricemath_beams__single 62 12 88_4]
+G c Z s s [moving_momentIP ricemath_beams__single 75 12 88_4]
+G c Z s s [span_loadIP ricemath_beams__single 79 12 88_4]
+G c Z s s [span_endsIP ricemath_beams__single 83 12 88_4]
+G c Z s s [responseIP ricemath_beams__double 42 12 89_4]
+G c Z s s [reactionsIP ricemath_beams__double 46 12 89_4]
+G c Z s s [extremeIP ricemath_beams__double 50 12 89_4]
+G c Z s s [extremesIP ricemath_beams__double 54 12 89_4]
+G c Z s s [loadIP ricemath_beams__double 62 12 89_4]
+G c Z s s [moving_momentIP ricemath_beams__double 75 12 89_4]
+G c Z s s [span_loadIP ricemath_beams__double 79 12 89_4]
+G c Z s s [span_endsIP ricemath_beams__double 83 12 89_4]
+G c Z s s [errorIP ricemath_beams 14 9 none]
+G c Z b b [image ricemath_beams 14 13 none]
+X 1 ricemath_beams.ads
+3K9*Ricemath_Beams 90l5 90e19 2|1b14 39l5 39t19
+7a4*Version{string}
+9E9*Error_Kind 9e65 14r23
+9n24*Invalid_Input{9E9} 14r37 16r15 2|3r16 23r15
+9n39*Length_Mismatch{9E9} 20r15 2|6r22 26r15
+9n56*No_Value{9E9} 25r15 2|12r16 35r15
+11P9*Text(string) 17r22 18r22 21r26 26r31 30r37 31r30 32r38 2|2r37 5r30 11r38
+14R9*Error 14d16 28e14 30r50 31r70 32r51 35r29 2|2r50 5r70 11r51 20r29
+14e16*Kind{9E9} 15r12 2|3m8 6m8 12m8 22r14
+17p13*Name{11P9} 2|3m31 24r41
+18p13*Reason{11P9} 2|3m45 24r61
+21p13*Slice_Name{11P9} 2|7m8 29r19
+22i13*Expected{natural} 2|8m8 33r26
+23i13*Found{natural} 2|9m8 31r26
+26p13*No_Value_Reason{11P9} 2|12m26 36r37
+30V13*Invalid{14R9} 30>22 30>28 2|2b13
+30p22 Name{11P9} 2|3r39
+30p28 Reason{11P9} 2|3r55
+31V13*Mismatch{14R9} 31>23 31>36 31>46 2|5b13
+31p23 Name{11P9} 2|7r22
+31i36 Expected{natural} 2|8r22
+31i46 Found{natural} 2|9r22
+32V13*No_Value_Error{14R9} 32>29 2|11b13
+32p29 Reason{11P9} 2|12r45
+35V13*Error_Text{string} 35>25 2|20b13 38l8 38t18
+35r25 E{14R9} 2|20b25 22r12 24r39 24r59 29r17 31r24 33r24 36r35
+39F12 Real 43r45 47r49 51r21 65r35 68r37 71r33 76r34 80r28 84r63
+40k12*Types 39z12 86l8 86e13 88r26 89r26
+42R12*Response 44e17
+43*10 Shear{39F12}
+43*17 Moment{39F12}
+43*25 Slope{39F12}
+43*32 Deflection{39F12}
+46R12*Reactions 48e17
+47*10 Force_A{39F12}
+47*19 Force_B{39F12}
+47*28 Moment_A{39F12}
+47*38 Moment_B{39F12}
+50R12*Extreme 52e17 55r31
+51*10 Value{39F12}
+51*17 X{39F12}
+54R12*Extremes 56e17
+55r10 Moment{50R12}
+55r18 Deflection{50R12}
+58E12*Supports 58e78
+58n25*Simple_Simple{58E12}
+58n40*Fixed_Free{58E12}
+58n52*Fixed_Fixed{58E12}
+58n65*Fixed_Simple{58E12}
+60E12*Load_Kind 60e53 62r25
+60n26*Point{60E12} 62r38 64r18
+60n33*Couple{60E12} 67r18
+60n41*Distributed{60E12} 70r18
+62R12*Load 62d18 73e17
+62e18 Kind{60E12} 63r15
+65*16 Point_A{39F12}
+65*25 Point_P{39F12}
+68*16 Couple_A{39F12}
+68*26 Couple_M{39F12}
+71*16 A1{39F12}
+71*20 A2{39F12}
+71*24 W1{39F12}
+71*28 W2{39F12}
+75R12*Moving_Moment 77e17
+76*10 Value{39F12}
+76*17 Section{39F12}
+76*26 Front{39F12}
+79R12*Span_Load 81e17
+80*10 Length{39F12}
+80*18 W{39F12}
+80*21 P{39F12}
+80*24 A{39F12}
+83R12*Span_Ends 85e17
+84*10 Moment_Left{39F12}
+84*23 Moment_Right{39F12}
+84*37 Shear_Left{39F12}
+84*49 Shear_Right{39F12}
+88K12*Single[40]
+89K12*Double[40]
+X 2 ricemath_beams.adb
+14V13 Image{string} 14b13 14>20 18l8 18t13 31s17 33s17
+14i20 N{natural} 15r45
+15a7 S{string} 17r14 17r17 17r32
+
