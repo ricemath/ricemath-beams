@@ -1,3 +1,4 @@
+with Interfaces; use type Interfaces.Unsigned_64;
 with Ada.Containers; use type Ada.Containers.Count_Type;
 with Fixture_Replay;
 with Ada.Exceptions;
@@ -7,6 +8,7 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Suites;
 with AUnit.Test_Cases;
+with Ricemath_Beams.Floats;
 with Ricemath_Beams;   use Ricemath_Beams;
 
 procedure Test_Main is
@@ -75,6 +77,30 @@ procedure Test_Main is
             "Supports has four values");
       end Test_Types;
 
+      --  Given both precisions, when helpers run, then Rust flags and bits agree.
+      procedure Test_Floats (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
+         package F is new Ricemath_Beams.Floats (Float);
+         package D is new Ricemath_Beams.Floats (Long_Float);
+      begin
+         Assert (F.To_Bits (F.Absolute (-0.0)) = 0, "f32 abs negative zero");
+         Assert (D.To_Bits (D.Absolute (-0.0)) = 0, "f64 abs negative zero");
+         Assert (F.Absolute (-2.5) = 2.5, "f32 abs");
+         Assert (D.From_F64 (0.5) = 0.5, "f64 conversion");
+         Assert (F.To_Bits (F.From_F64 (0.1)) = 16#3dcc_cccd#, "f32 conversion");
+         Assert (F.To_F64 (0.5) = 0.5, "exact widening");
+         Assert (F.Epsilon = 2.0 ** (-23), "f32 epsilon");
+         Assert (D.Epsilon = 2.0 ** (-52), "f64 epsilon");
+         Assert (F.To_Bits (F.Max_Value) = 16#7f7f_ffff#, "f32 max");
+         Assert (D.To_Bits (D.Max_Value) = 16#7fef_ffff_ffff_ffff#, "f64 max");
+         Assert (F.Is_NaN (F.From_Bits (16#7fc0_0000#)), "f32 NaN");
+         Assert (D.Is_NaN (D.From_Bits (16#7ff8_0000_0000_0000#)), "f64 NaN");
+         Assert (not F.Is_Finite (F.From_Bits (16#7f80_0000#)), "f32 infinity");
+         Assert (not D.Is_Finite (D.From_Bits (16#fff0_0000_0000_0000#)),
+                 "f64 negative infinity");
+         Assert (F.Is_Finite (0.0) and then D.Is_Finite (D.Max_Value), "finite");
+      end Test_Floats;
+
       --  Given each fixture, when read, then its row count equals Go.
       procedure Test_Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
@@ -129,6 +155,8 @@ procedure Test_Main is
          use AUnit.Test_Cases;
 
       begin
+         Registration.Register_Routine
+           (T, Test_Floats'Unrestricted_Access, "Float helpers for both precisions");
          Registration.Register_Routine
            (T, Test_Fixtures'Unrestricted_Access, "Fixture row counts equal Go");
          Registration.Register_Routine
