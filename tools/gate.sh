@@ -422,6 +422,14 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" RICEMATH_BEAMS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball test outside the repository"
+perl_src=$(mktemp -d)
+perl_out=$(mktemp -d)
+cp -R perl/. "$perl_src/"
+(cd "$perl_src" && perl Makefile.PL && make distcheck && make dist) || fail "perl make dist failed"
+tar -xzf "$perl_src/Math-RiceMath-Beams-v0.1.1.tar.gz" -C "$perl_out"
+(cd "$perl_out/Math-RiceMath-Beams-v0.1.1" && perl Makefile.PL && RICEMATH_BEAMS_LIB="$OLDPWD/target/release/libricemath_beams_capi.so" make test) || fail "standalone tarball test failed"
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 step "MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)"

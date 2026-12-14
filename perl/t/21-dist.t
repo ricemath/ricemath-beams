@@ -14,6 +14,10 @@ use File::Spec;
 use File::Temp qw(tempdir);
 use FindBin    qw($Bin);
 use Test2::V0;
+BEGIN {
+    my $top = "$FindBin::Bin/../..";
+    if ( !-e "$top/.git" ) { plan( skip_all => 'repository checkout required' ); }
+}
 
 my $make  = $Config{make} || 'make';
 my @paths = ( $make, map { File::Spec->catfile( $_, $make ) } File::Spec->path );
@@ -46,7 +50,7 @@ is( [ filecheck() ],                           [], 'MANIFEST omits no distributi
 is( system( $EXECUTABLE_NAME, 'Makefile.PL' ), 0,  'perl Makefile.PL succeeds' );
 is( system( $make, 'distcheck' ),              0,  'make distcheck succeeds' );
 is( system( $make, 'dist' ),                   0,  'make dist succeeds' );
-ok( -s 'Math-RiceMath-Beams-0.1.1.tar.gz', 'distribution tarball exists and is nonempty' );
+ok( -s 'Math-RiceMath-Beams-v0.1.1.tar.gz', 'distribution tarball exists and is nonempty' );
 chdir $original or croak "Cannot restore working directory: $OS_ERROR";
 my @after;
 find(

@@ -18,8 +18,8 @@ or `ricemath_beams_capi.dll` (Windows).
 
 ## Example
 
-    use Math::RiceMath::Beams qw(influence_reaction_a);
-    my $value = influence_reaction_a( [ 10, 1, 1, 0 ], 2.5 );
+    use Math::RiceMath::Beams qw(influence_moment);
+    my $value = influence_moment( 6, 3, 2 );
     print "$value\n";
 
 See `docs/perl.md` in the repository for the full guide.
