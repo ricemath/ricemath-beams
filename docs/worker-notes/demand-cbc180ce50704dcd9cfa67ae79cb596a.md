@@ -18,3 +18,4 @@ The gate stopped at staticcheck because its default cache is outside the writabl
 The gate retry uses only a writable tooling-cache override; no gate or project code change was needed for the sandbox failure. Source installation and replay remain validated offline.
 The retry passed all 93 workflow/prerequisite tests and the complete pin/publish checks. Awaiting the cached full gate run; no further edits are planned.
 Continuing the unchanged full gate with its cache in the task workspace; the source-only package has already been built, installed, and replayed successfully.
+The cached full gate is progressing through the existing test suites with a writable tooling cache; workflow contracts and source replay need no further changes.
