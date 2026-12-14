@@ -26,3 +26,5 @@ The final gate run uses the real Git executable and a writable cache. These are 
 The final retry passed Rust and C again and is progressing through remaining bindings with system Git selected. Awaiting the gate result before handoff.
 System Git fixed the isolated Go-package check. All 766 Python ctypes tests passed; the gate is compiling and checking the pyo3 package before installed-wheel validation.
 Pyo3 checks passed (14 tests, one existing skip), and the installed-wheel build completed. The gate is validating that wheel and then the remaining Perl, MATLAB/Octave and Excel bindings.
+Installed-wheel validation passed all nine checks; Perl and MATLAB/Octave checks passed. The full gate is at its final Excel checks.
+All checks through Excel passed; the final Wine harness stopped because XDG_RUNTIME_DIR points to read-only /run/user/1000. Retrying with a private runtime directory in target/, alongside the already validated Git and cache overrides.
