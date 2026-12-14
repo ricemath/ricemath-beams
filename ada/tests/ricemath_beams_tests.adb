@@ -1,6 +1,5 @@
 with AUnit.Assertions; use AUnit.Assertions;
 with Ricemath_Beams;   use Ricemath_Beams;
-with Ricemath_Beams.Float_Types;
 
 package body Ricemath_Beams_Tests is
    Cargo_Version : constant String :=
@@ -44,7 +43,6 @@ package body Ricemath_Beams_Tests is
 
    procedure Test_Types (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
-      use Ricemath_Beams.Float_Types;
       S : constant Single.Extreme := (Value => 1.0, X => 2.0);
       D : constant Double.Extreme := (Value => 1.0, X => 2.0);
    begin
