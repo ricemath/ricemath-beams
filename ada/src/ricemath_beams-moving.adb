@@ -2,70 +2,35 @@ with Ricemath_Beams.Floats;
 
 package body Ricemath_Beams.Moving is
    package F is new Ricemath_Beams.Floats (Real);
-   Span_Name       : aliased constant String := "span";
-   Section_Name    : aliased constant String := "section";
-   Axles_Name      : aliased constant String := "axles";
-   Spacings_Name   : aliased constant String := "spacings";
-   Positive_Reason : aliased constant String :=
-     "must be finite and greater than 0";
-   Position_Reason : aliased constant String :=
-     "must be finite and inside the beam";
-   Axle_Reason     : aliased constant String :=
-     "must be finite and at least 0";
-   Empty_Reason    : aliased constant String :=
-     "must contain at least one axle";
-   Result_Reason   : aliased constant String :=
-     "a result is not finite in the type";
    function Check
      (Span, Section : Real; Axles, Spacings : Real_Array) return Moving_Result
    is
    begin
       if not F.Is_Finite (Span) or else Span <= 0.0 then
-         return
-           (False,
-            Invalid
-              (Span_Name'Unrestricted_Access,
-               Positive_Reason'Unrestricted_Access));
+         return (False, Invalid (Span_Name'Access, Positive_Reason'Access));
       elsif not F.Is_Finite (Section)
         or else Section < 0.0
         or else Section > Span
       then
-         return
-           (False,
-            Invalid
-              (Section_Name'Unrestricted_Access,
-               Position_Reason'Unrestricted_Access));
+         return (False, Invalid (Section_Name'Access, Position_Reason'Access));
       elsif Axles'Length = 0 then
-         return
-           (False,
-            Invalid
-              (Axles_Name'Unrestricted_Access,
-               Empty_Reason'Unrestricted_Access));
+         return (False, Invalid (Axles_Name'Access, Empty_Reason'Access));
       end if;
       for P of Axles loop
          if not F.Is_Finite (P) or else P < 0.0 then
-            return
-              (False,
-               Invalid
-                 (Axles_Name'Unrestricted_Access,
-                  Axle_Reason'Unrestricted_Access));
+            return (False, Invalid (Axles_Name'Access, Axle_Reason'Access));
          end if;
       end loop;
       if Spacings'Length /= Axles'Length - 1 then
          return
            (False,
             Mismatch
-              (Spacings_Name'Unrestricted_Access,
-               Axles'Length - 1,
-               Spacings'Length));
+              (Spacings_Name'Access, Axles'Length - 1, Spacings'Length));
       end if;
       for S of Spacings loop
          if not F.Is_Finite (S) or else S <= 0.0 then
             return
-              (False,
-               Invalid
-                 (Spacings_Name'Unrestricted_Access,
-                  Positive_Reason'Unrestricted_Access));
+              (False, Invalid (Spacings_Name'Access, Positive_Reason'Access));
          end if;
       end loop;
       return (True, (0.0, 0.0, 0.0));
@@ -102,7 +67,7 @@ package body Ricemath_Beams.Moving is
         or else not F.Is_Finite (B.Section)
         or else not F.Is_Finite (B.Front)
       then
-         return (False, No_Value_Error (Result_Reason'Unrestricted_Access));
+         return (False, No_Value_Error (Result_Reason'Access));
       end if;
       return (True, B);
    end Checked;

@@ -2,23 +2,12 @@ with Ricemath_Beams.Floats;
 
 package body Ricemath_Beams.Influence is
    package F is new Ricemath_Beams.Floats (Real);
-   Span_Name       : aliased constant String := "span";
-   Section_Name    : aliased constant String := "section";
-   Load_Name       : aliased constant String := "load_x";
-   E_Name          : aliased constant String := "e";
-   I_Name          : aliased constant String := "i";
-   Positive_Reason : aliased constant String :=
-     "must be finite and greater than 0";
-   Position_Reason : aliased constant String :=
-     "must be finite and inside the beam";
-   Result_Reason   : aliased constant String :=
-     "a result is not finite in the type";
    function Value (X : Real) return Scalar_Result is
    begin
       if F.Is_Finite (X) then
          return (True, X);
       end if;
-      return (False, No_Value_Error (Result_Reason'Unrestricted_Access));
+      return (False, No_Value_Error (Result_Reason'Access));
    end Value;
    function Check (Span, Section, Load_X, E, I : Real) return Scalar_Result is
       function Positive (X : Real) return Boolean
@@ -27,35 +16,15 @@ package body Ricemath_Beams.Influence is
       is (F.Is_Finite (X) and then X >= 0.0 and then X <= Span);
    begin
       if not Positive (Span) then
-         return
-           (False,
-            Invalid
-              (Span_Name'Unrestricted_Access,
-               Positive_Reason'Unrestricted_Access));
+         return (False, Invalid (Span_Name'Access, Positive_Reason'Access));
       elsif not Position (Section) then
-         return
-           (False,
-            Invalid
-              (Section_Name'Unrestricted_Access,
-               Position_Reason'Unrestricted_Access));
+         return (False, Invalid (Section_Name'Access, Position_Reason'Access));
       elsif not Position (Load_X) then
-         return
-           (False,
-            Invalid
-              (Load_Name'Unrestricted_Access,
-               Position_Reason'Unrestricted_Access));
+         return (False, Invalid (Load_Name'Access, Position_Reason'Access));
       elsif not Positive (E) then
-         return
-           (False,
-            Invalid
-              (E_Name'Unrestricted_Access,
-               Positive_Reason'Unrestricted_Access));
+         return (False, Invalid (E_Name'Access, Positive_Reason'Access));
       elsif not Positive (I) then
-         return
-           (False,
-            Invalid
-              (I_Name'Unrestricted_Access,
-               Positive_Reason'Unrestricted_Access));
+         return (False, Invalid (I_Name'Access, Positive_Reason'Access));
       end if;
       return (True, 0.0);
    end Check;

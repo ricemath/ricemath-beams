@@ -87,4 +87,23 @@ package Ricemath_Beams is
 
    package Single is new Types (Float);
    package Double is new Types (Long_Float);
+private
+   --  Static error text remains valid after a generic instance leaves scope.
+   Span_Name       : aliased constant String := "span";
+   Section_Name    : aliased constant String := "section";
+   Load_Name       : aliased constant String := "load_x";
+   E_Name          : aliased constant String := "e";
+   I_Name          : aliased constant String := "i";
+   Positive_Reason : aliased constant String :=
+     "must be finite and greater than 0";
+   Position_Reason : aliased constant String :=
+     "must be finite and inside the beam";
+   Result_Reason   : aliased constant String :=
+     "a result is not finite in the type";
+   Axles_Name      : aliased constant String := "axles";
+   Spacings_Name   : aliased constant String := "spacings";
+   Axle_Reason     : aliased constant String :=
+     "must be finite and at least 0";
+   Empty_Reason    : aliased constant String :=
+     "must contain at least one axle";
 end Ricemath_Beams;
