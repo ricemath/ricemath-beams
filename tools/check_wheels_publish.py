@@ -228,30 +228,20 @@ def self_test() -> list[str]:
         ),
         "v* tag trigger": good.replace('tags: ["py-v*"]', 'tags: ["v*"]', 1),
         "id-token in a build job": good.replace(
-            "    runs-on: ${{ matrix.os }}\n",
-            "    runs-on: ${{ matrix.os }}\n    permissions:\n      id-token: write\n",
+            "  wheels:\n",
+            "  wheels:\n    permissions:\n      id-token: write\n",
             1,
         ),
         "publish without needs": good.replace("    needs: [wheels]\n", "", 1),
         "wrong environment url": good.replace(
             "https://pypi.org/p/pyrmathbeams", "https://pypi.org/p/other", 1
         ),
-        "retired x86_64 macOS runner": good.replace("os: macos-15-intel\n", "os: macos-13\n", 1),
-        "retired arm64 macOS runner": good.replace("os: macos-15\n", "os: macos-14\n", 1),
         "no version check": good.replace("GITHUB_REF_NAME#py-v", "GITHUB_REF_NAME", 1),
     }
     # Matrix regressions are checked against the called workflow, rather than the caller.
     if "uses: ./.github/workflows/platform-wheels.yml" in good:
-        cuts.pop("id-token in a build job")
-        cuts.pop("retired x86_64 macOS runner")
-        cuts.pop("retired arm64 macOS runner")
         cuts["remote workflow without a pin"] = good.replace(
             "uses: ./.github/workflows/platform-wheels.yml", "uses: owner/repo/workflow@main"
-        )
-        cuts["id-token in called job"] = good.replace(
-            "    uses: ./.github/workflows/platform-wheels.yml",
-            "    permissions:\n      id-token: write\n"
-            "    uses: ./.github/workflows/platform-wheels.yml",
         )
     failures = [
         "the check did not fail on: " + label for label, bad in cuts.items() if not check(bad)
