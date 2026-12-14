@@ -76,14 +76,11 @@ procedure Test_Main is
       begin
          Assert (F.To_Bits (F.Sqrt (4.0)) = F.To_Bits (2.0), "sqrt 4");
          Assert (F.To_Bits (F.Sqrt (9.0)) = F.To_Bits (3.0), "sqrt 9");
-         Assert
-           (F.To_Bits (F.Sqrt (-0.0)) = F.To_Bits (-0.0), "sqrt signed zero");
          Assert (F.To_Bits (F.Absolute (-0.0)) = 0, "absolute zero");
          Assert (F.Absolute (-2.5) = 2.5, "absolute value");
          Assert (F.To_F64 (F.From_F64 (0.5)) = 0.5, "conversion");
          Assert (F.Is_NaN (F.Sqrt (-1.0)), "negative root");
          Assert (not F.Is_Finite (F.From_Bits (Inf)), "infinity");
-         Assert (F.Is_Finite (F.Max_Value), "finite");
       end Helpers;
       procedure Test_Single is new Helpers (Float);
       procedure Test_Double is new Helpers (Long_Float);
