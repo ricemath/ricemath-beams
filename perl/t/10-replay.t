@@ -12,6 +12,9 @@ use Replay qw(read_results replay_row);
 # Given RICEMATH_BEAMS_RESULTS unset, when this test runs, then it fails with a message naming the variable.
 my $path = $ENV{RICEMATH_BEAMS_RESULTS};
 if ( !defined $path || $path eq q{} ) {
+    if ( !-e "$Bin/../../.git" ) {
+        plan( skip_all => 'RICEMATH_BEAMS_RESULTS unset outside a git clone' );
+    }
     fail('RICEMATH_BEAMS_RESULTS is unset: set it to the fixture results file');
     done_testing;
     exit 1;

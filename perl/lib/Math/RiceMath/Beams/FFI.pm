@@ -22,20 +22,71 @@ my %fields = (
 );
 sub fields { my ( $class, $name ) = @_; return $fields{$name}; }
 
-sub instance {
-    return $ffi if $ffi;
-    my $default = File::Spec->rel2abs(
-        "$root/target/release/libricemath_beams_capi" . ( $^O eq 'darwin' ? '.dylib' : '.so' ) );
-    my $path = $ENV{RICEMATH_BEAMS_LIB} // $default;
-    if ( !-f $path ) {
+my $releases = 'https://github.com/ricemath/ricemath-beams/releases';
+
+sub library_filenames {
+    my ($os) = @_;
+    $os //= $^O;
+    return qw(ricemath_beams_capi.dll libricemath_beams_capi.dll) if $os eq 'MSWin32';
+    return ('libricemath_beams_capi.dylib')                       if $os eq 'darwin';
+    return ('libricemath_beams_capi.so');
+}
+
+sub _first_in {
+    my ( $names, @dirs ) = @_;
+    for my $dir ( grep { defined && length } @dirs ) {
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub find_library {
+    my ($os) = @_;
+    $os //= $^O;
+    my @names = library_filenames($os);
+    my $sep   = $os eq 'MSWin32' ? q{;} : q{:};
+    my $env   = $ENV{RICEMATH_BEAMS_LIB};
+    if ( defined $env && length $env ) {
+        return $env if -f $env;
         Math::RiceMath::Beams::Error::LibraryNotFound->throw(
-            {         message => "Cannot find C library: RICEMATH_BEAMS_LIB="
-                    . ( $ENV{RICEMATH_BEAMS_LIB} // '(unset)' )
-                    . "; repository default=$default"
+            {   message => "Cannot find C library: RICEMATH_BEAMS_LIB=$env does not exist;"
+                    . " expected file $names[0]; prebuilt archives: $releases"
             }
         );
     }
-    my $new = FFI::Platypus->new( api => 2, lib => $path );
+    my $path = eval {
+        require Alien::RiceMath;
+        ( grep {-f} Alien::RiceMath->dynamic_libs )[0];
+    };
+    return $path if $path;
+    $path = _first_in( \@names,
+        map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Beams' ) } @INC );
+    return $path if $path;
+    $path = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => 'ricemath_beams_capi' );
+    };
+    return $path if $path;
+    my @dirs = map { split /\Q$sep\E/xms, $ENV{$_} // q{} } qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH),
+        ( $os eq 'MSWin32' ? 'PATH' : () );
+    push @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
+    $path = _first_in( \@names, @dirs, File::Spec->catdir( $root, 'target', 'release' ) );
+    return $path if $path;
+    Math::RiceMath::Beams::Error::LibraryNotFound->throw(
+        {   message => 'Cannot find C library: set RICEMATH_BEAMS_LIB to the path of '
+                . "$names[0]; prebuilt archives: $releases"
+        }
+    );
+    return;
+}
+
+sub instance {
+    return $ffi if $ffi;
+    my $path = find_library();
+    my $new  = FFI::Platypus->new( api => 2, lib => $path );
     for my $precision (qw(double float)) {
         for my $shape ( sort keys %fields ) {
             my $class  = __PACKAGE__ . "::${shape}_${precision}";
