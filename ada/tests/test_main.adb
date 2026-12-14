@@ -92,6 +92,8 @@ procedure Test_Main is
       begin
          Assert (F.To_Bits (F.Absolute (-0.0)) = 0, "abs negative zero");
          Assert (F.Absolute (-2.5) = 2.5, "abs");
+         Assert (F.To_Bits (F.Sqrt (4.0)) = F.To_Bits (2.0), "sqrt Go f64 value");
+         Assert (F.To_Bits (F.Sqrt (9.0)) = F.To_Bits (3.0), "sqrt Go f32 value");
          Assert (F.To_F64 (F.From_F64 (0.5)) = 0.5, "conversion");
          Assert (F.Epsilon = 2.0**(1 - F.Mantissa_Digits), "epsilon");
          Assert (F.To_Bits (F.Max_Value) = Inf - 1, "max");
