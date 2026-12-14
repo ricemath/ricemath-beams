@@ -10,7 +10,8 @@ procedure Test_Main is
         new AUnit.Test_Suites.Test_Suite;
    begin
       Result.Add_Test
-        (AUnit.Test_Cases.Test_Case_Access'(new Ricemath_Beams_Tests.Test_Case));
+        (AUnit.Test_Cases.Test_Case_Access'
+           (new Ricemath_Beams_Tests.Test_Case));
       return Result;
    end Suite;
 

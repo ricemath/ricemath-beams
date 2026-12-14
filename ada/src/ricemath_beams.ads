@@ -34,7 +34,6 @@ package Ricemath_Beams is
    --  The text of the Rust Display of the error.
    function Error_Text (E : Error) return String;
 
-
    --  The public structs and enums of src/types.rs, generic over the float type.
    generic
       type Real is digits <>;
