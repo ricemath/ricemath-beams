@@ -2,6 +2,8 @@
 
 mod common;
 
+use core::cell::RefCell;
+
 use ricemath_beams::{
     BatchError, Error, Float, batch_kernel, influence_moment, influence_moment_batch,
     influence_reaction_a, influence_reaction_a_batch, influence_reaction_b,
@@ -20,14 +22,23 @@ fn same<T: Float>(a: &Out<T>, b: &Out<T>) -> bool {
     }
 }
 
-/// Columns of inputs for `name`: the fixture rows, then `extra` copies of the first row.
-fn columns<T: Float>(name: &str, arity: usize, extra: usize) -> Vec<Vec<T>> {
-    let mut cols = vec![Vec::new(); arity];
-    for row in common::rows::<T>(name, "value") {
-        for (c, v) in cols.iter_mut().zip(&row.ctor) {
-            c.push(T::from_f64(*v));
+/// Columns of inputs for `name`: the fixture rows, then `extra` copies of the first row. The
+/// fixture rows are read through `common::replay`, which also checks them against the scalar
+/// function.
+fn columns<T: Float>(
+    name: &str,
+    arity: usize,
+    extra: usize,
+    scalar: impl Fn(&[T]) -> Out<T>,
+) -> Vec<Vec<T>> {
+    let cols = RefCell::new(vec![Vec::new(); arity]);
+    common::replay::<T, _>(name, "value", |c, _| {
+        for (col, v) in cols.borrow_mut().iter_mut().zip(c) {
+            col.push(*v);
         }
-    }
+        scalar(c).map(|v| vec![v])
+    });
+    let mut cols = cols.into_inner();
     for c in &mut cols {
         let first = c[0];
         c.extend(core::iter::repeat_n(first, extra));
@@ -37,7 +48,7 @@ fn columns<T: Float>(name: &str, arity: usize, extra: usize) -> Vec<Vec<T>> {
 
 fn check2<T: Float>(name: &str, scalar: fn(T, T) -> Out<T>, batch: Batch2<T>) {
     for extra in [0, 1, 63, 64, 65, 200] {
-        let c = columns::<T>(name, 2, extra);
+        let c = columns::<T>(name, 2, extra, |c| scalar(c[0], c[1]));
         let mut out = vec![Err(Error::NoValue { reason: "x" }); c[0].len()];
         batch(&c[0], &c[1], &mut out).unwrap();
         for (k, o) in out.iter().enumerate() {
@@ -81,7 +92,7 @@ fn check2<T: Float>(name: &str, scalar: fn(T, T) -> Out<T>, batch: Batch2<T>) {
 
 fn check3<T: Float>(name: &str, scalar: fn(T, T, T) -> Out<T>, batch: Batch3<T>) {
     for extra in [0, 1, 63, 64, 65, 200] {
-        let c = columns::<T>(name, 3, extra);
+        let c = columns::<T>(name, 3, extra, |c| scalar(c[0], c[1], c[2]));
         let mut out = vec![Err(Error::NoValue { reason: "x" }); c[0].len()];
         batch(&c[0], &c[1], &c[2], &mut out).unwrap();
         for (k, o) in out.iter().enumerate() {
