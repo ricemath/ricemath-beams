@@ -9,6 +9,8 @@ use ricemath_beams::{
 };
 
 type Out<T> = Result<T, Error>;
+type Batch2<T> = fn(&[T], &[T], &mut [Out<T>]) -> Result<(), BatchError>;
+type Batch3<T> = fn(&[T], &[T], &[T], &mut [Out<T>]) -> Result<(), BatchError>;
 
 fn same<T: Float>(a: &Out<T>, b: &Out<T>) -> bool {
     match (a, b) {
@@ -28,18 +30,12 @@ fn columns<T: Float>(name: &str, arity: usize, extra: usize) -> Vec<Vec<T>> {
     }
     for c in &mut cols {
         let first = c[0];
-        c.extend(std::iter::repeat_n(first, extra));
+        c.extend(core::iter::repeat_n(first, extra));
     }
     cols
 }
 
-fn check2<T: Float>(
-    name: &str,
-    scalar: fn(T, T) -> Out<T>,
-    batch: fn(&[T], &[T], &mut [Out<T>]) -> Result<(), BatchError>,
-) {
-    let fixture = columns::<T>(name, 2, 0).len();
-    assert_eq!(fixture, 2);
+fn check2<T: Float>(name: &str, scalar: fn(T, T) -> Out<T>, batch: Batch2<T>) {
     for extra in [0, 1, 63, 64, 65, 200] {
         let c = columns::<T>(name, 2, extra);
         let mut out = vec![Err(Error::NoValue { reason: "x" }); c[0].len()];
@@ -66,26 +62,33 @@ fn check2<T: Float>(
     let before = out.clone();
     assert_eq!(
         batch(&span, &x[..2], &mut out),
-        Err(BatchError::LengthMismatch { name: "load_x", expected: 3, found: 2 })
+        Err(BatchError::LengthMismatch {
+            name: "load_x",
+            expected: 3,
+            found: 2
+        })
     );
     assert_eq!(
         batch(&span, &x, &mut out[..2]),
-        Err(BatchError::LengthMismatch { name: "out", expected: 3, found: 2 })
+        Err(BatchError::LengthMismatch {
+            name: "out",
+            expected: 3,
+            found: 2
+        })
     );
     assert_eq!(out, before);
 }
 
-fn check3<T: Float>(
-    name: &str,
-    scalar: fn(T, T, T) -> Out<T>,
-    batch: fn(&[T], &[T], &[T], &mut [Out<T>]) -> Result<(), BatchError>,
-) {
+fn check3<T: Float>(name: &str, scalar: fn(T, T, T) -> Out<T>, batch: Batch3<T>) {
     for extra in [0, 1, 63, 64, 65, 200] {
         let c = columns::<T>(name, 3, extra);
         let mut out = vec![Err(Error::NoValue { reason: "x" }); c[0].len()];
         batch(&c[0], &c[1], &c[2], &mut out).unwrap();
         for (k, o) in out.iter().enumerate() {
-            assert!(same(o, &scalar(c[0][k], c[1][k], c[2][k])), "{name} lane {k}");
+            assert!(
+                same(o, &scalar(c[0][k], c[1][k], c[2][k])),
+                "{name} lane {k}"
+            );
         }
     }
     let nan = T::from_f64(f64::NAN);
@@ -103,15 +106,27 @@ fn check3<T: Float>(
     let before = out.clone();
     assert_eq!(
         batch(&span, &sec[..1], &x, &mut out),
-        Err(BatchError::LengthMismatch { name: "section", expected: 3, found: 1 })
+        Err(BatchError::LengthMismatch {
+            name: "section",
+            expected: 3,
+            found: 1
+        })
     );
     assert_eq!(
         batch(&span, &sec, &x[..2], &mut out),
-        Err(BatchError::LengthMismatch { name: "load_x", expected: 3, found: 2 })
+        Err(BatchError::LengthMismatch {
+            name: "load_x",
+            expected: 3,
+            found: 2
+        })
     );
     assert_eq!(
         batch(&span, &sec, &x, &mut out[..2]),
-        Err(BatchError::LengthMismatch { name: "out", expected: 3, found: 2 })
+        Err(BatchError::LengthMismatch {
+            name: "out",
+            expected: 3,
+            found: 2
+        })
     );
     assert_eq!(out, before);
 }
@@ -123,14 +138,30 @@ fn kernel_is_scalar() {
 
 #[test]
 fn reaction_a_batch() {
-    check2::<f64>("influence_reaction_a", influence_reaction_a, influence_reaction_a_batch);
-    check2::<f32>("influence_reaction_a", influence_reaction_a, influence_reaction_a_batch);
+    check2::<f64>(
+        "influence_reaction_a",
+        influence_reaction_a,
+        influence_reaction_a_batch,
+    );
+    check2::<f32>(
+        "influence_reaction_a",
+        influence_reaction_a,
+        influence_reaction_a_batch,
+    );
 }
 
 #[test]
 fn reaction_b_batch() {
-    check2::<f64>("influence_reaction_b", influence_reaction_b, influence_reaction_b_batch);
-    check2::<f32>("influence_reaction_b", influence_reaction_b, influence_reaction_b_batch);
+    check2::<f64>(
+        "influence_reaction_b",
+        influence_reaction_b,
+        influence_reaction_b_batch,
+    );
+    check2::<f32>(
+        "influence_reaction_b",
+        influence_reaction_b,
+        influence_reaction_b_batch,
+    );
 }
 
 #[test]
@@ -147,6 +178,10 @@ fn moment_batch() {
 
 #[test]
 fn length_error_text() {
-    let e = BatchError::LengthMismatch { name: "out", expected: 3, found: 2 };
+    let e = BatchError::LengthMismatch {
+        name: "out",
+        expected: 3,
+        found: 2,
+    };
     assert_eq!(e.to_string(), "slice out has length 2, needed is 3");
 }

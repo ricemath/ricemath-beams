@@ -24,7 +24,10 @@ pub(super) fn lanes2<T: Float>(
     out: &mut [Result<T, Error>],
     f: fn(T, T) -> Result<T, Error>,
 ) {
-    let chunks = a.chunks(LANES).zip(b.chunks(LANES)).zip(out.chunks_mut(LANES));
+    let chunks = a
+        .chunks(LANES)
+        .zip(b.chunks(LANES))
+        .zip(out.chunks_mut(LANES));
     for ((ca, cb), co) in chunks {
         let mut buf = [filler::<T>(); LANES];
         for (slot, (x, y)) in buf.iter_mut().zip(ca.iter().zip(cb)) {
