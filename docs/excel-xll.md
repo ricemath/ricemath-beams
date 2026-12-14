@@ -1,5 +1,7 @@
 # Excel XLL
 
+The [Excel user guide](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) explains every function, its inputs, results and errors.
+
 ## Status
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not published.
@@ -60,7 +62,7 @@ Beam kind numbers for `SEARCH_EXTREMES` are: 0 SimplePoint, 1 SimpleUniform,
 6 CantileverPoint, 7 CantileverUniform, 8 CantileverEndCouple,
 9 CantileverPartialUniform, 10 CantileverTriangular, 11 FixedPoint, 12 FixedUniform,
 13 ProppedPoint, 14 ProppedUniform, 15 OverhangPoint and 16 OverhangUniform.
-The [C API beam table](c-api.md#beam-kinds) gives the constructor arguments and units.
+The [C API beam table](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md#beam-kinds) gives the constructor arguments and units.
 No load-kind or support enum is an XLL input.
 
 ## Errors
@@ -89,8 +91,7 @@ nice -n 10 tools/gate.sh
 
 The XLL steps build the C static library offline with two cargo jobs, cross-build
 `target/xll/ricemath_beams.xll` and `target/xll/harness.exe`, lint both translation
-units, then run the harness. The final line must be `GATE GREEN`; check for
-`SKIPPED` lines too, since missing optional tools or targets skip their checks.
+units, then run the harness. The final line must be `GATE GREEN`; the gate requires all declared tools and targets.
 There is no signing step and no certificate placeholder.
 
 The equivalent focused build commands, from the same folder, are:
