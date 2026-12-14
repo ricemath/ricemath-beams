@@ -115,3 +115,46 @@ test('Given platform checkout, when Git starts, then LF and relocated attributes
     assert.ok(workflow.includes(`GIT_CONFIG_VALUE_${index}: ${value}`));
   }
 });
+
+function checkWheels(text) {
+  assert.match(text, /^on:\n  workflow_call:\n/m);
+  assert.doesNotMatch(text, /ricemath|beams|id-token:|secrets\./i);
+  for (const input of ['python-package', 'c-library-package', 'replay-package', 'library-stem']) {
+    assert.ok(text.includes(`      ${input}:`), input);
+  }
+  for (const platform of ['manylinux-x86_64', 'manylinux-aarch64', 'macos-x86_64', 'macos-arm64',
+    'windows-x86_64', 'windows-arm64', 'musllinux-x86_64', 'musllinux-aarch64',
+    'manylinux-i686', 'manylinux-armv7', 'manylinux-s390x', 'manylinux-riscv64', 'manylinux-ppc64le']) {
+    assert.ok(text.includes(`platform: ${platform}\n`), platform);
+  }
+  assert.match(text, /windows-11-arm/);
+  assert.match(text, /name: wheels-\$\{\{ matrix.platform \}\}/);
+  assert.match(text, /name: wheels-sdist/);
+  assert.match(text, /--no-binary :all:/);
+  assert.match(text, /--no-build-isolation/);
+  assert.match(text, /test_replay\.py/);
+  assert.match(text, /--platform linux\/\$\{\{ matrix.arch \}\}/);
+  assert.match(text, /python -m venv \/tmp\/wheel-venv/);
+}
+
+test('Given the shared wheel workflow, when checked, then platforms build and replay with stable artifacts', () => {
+  checkWheels(read('platform-wheels.yml'));
+});
+
+test('Given wheel platform regressions, when checked, then missing coverage is rejected', () => {
+  const good = read('platform-wheels.yml');
+  for (const from of ['platform: manylinux-i686', 'platform: windows-arm64', 'test_replay.py',
+    'name: wheels-sdist', '--no-binary :all:']) {
+    assert.throws(() => checkWheels(good.replaceAll(from, 'removed')));
+  }
+});
+
+test('Given the wheel caller, when read, then publishing identity and tag permissions stay fixed', () => {
+  const text = read('wheels.yml');
+  assert.match(text, /uses: \.\/\.github\/workflows\/platform-wheels.yml/);
+  assert.match(text, /tags: \["py-v\*"\]/);
+  assert.match(text, /name: publish pyrmathbeams to PyPI/);
+  assert.match(text, /environment:\n      name: pypi\n      url: https:\/\/pypi.org\/p\/pyrmathbeams/);
+  assert.match(text, /permissions:\n      id-token: write\n      contents: read/);
+  assert.match(text, /pattern: wheels-\*/);
+});
