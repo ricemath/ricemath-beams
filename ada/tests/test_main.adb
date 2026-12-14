@@ -106,7 +106,6 @@ procedure Test_Main is
       end Test_Floats;
       procedure Test_Single is new Test_Floats (Float);
       procedure Test_Double is new Test_Floats (Long_Float);
-
       --  Given each fixture, when read, then its row count equals Go.
       procedure Test_Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
@@ -116,10 +115,11 @@ procedure Test_Main is
          B   : constant Rows.Vector := Read ("tests/fixtures/beams_f32.tsv");
          Eps : constant Long_Float := 2.0**(-52);
          Inf : constant Long_Float := Numbers ("inf") (1);
+         Tag : U.Unbounded_String;
          function Evaluate (Ctor, Call : Values.Vector) return Outcome is
             pragma Unreferenced (Call);
          begin
-            return (Ctor, U.Null_Unbounded_String);
+            return (Ctor, Tag);
          end Evaluate;
          function Run is new Replay (Evaluate);
          R   : Report;
@@ -145,20 +145,14 @@ procedure Test_Main is
             begin
                Copy.Ctor := Copy.Oracle;
                Data.Append (Copy);
-               begin
-                  R :=
-                    Run
-                      (Data,
-                       Image (Copy.Function_Name),
-                       Image (Copy.What),
-                       Eps);
-                  Assert (R.Count = 1 and then R.Errors = 0, "value report");
-                  Assert (U.Length (Copy.Error_Tag) = 0, "error not rejected");
-               exception
-                  when Fixture_Error =>
-                     Assert
-                       (U.Length (Copy.Error_Tag) > 0, "unexpected rejection");
-               end;
+               Tag := Copy.Error_Tag;
+               R :=
+                 Run
+                   (Data, Image (Copy.Function_Name), Image (Copy.What), Eps);
+               Assert
+                 (R.Count = 1
+                  and then R.Errors = Boolean'Pos (U.Length (Tag) > 0),
+                  "replay report");
             end;
          end loop;
          --  Given a bad row, when parsed, then the error names its line.
@@ -175,7 +169,6 @@ procedure Test_Main is
                   "missing line");
          end;
       end Test_Fixtures;
-
       overriding
       procedure Register_Tests (T : in out Test_Case) is
          use AUnit.Test_Cases;
