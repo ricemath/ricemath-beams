@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
 const read = (name) => readFileSync(new URL(name, import.meta.url), 'utf8');
@@ -78,9 +80,38 @@ test('Given platform documentation, when read, then another repository has a pin
 });
 
 test('Given text and binary files, when attributes are read, then text uses LF and binaries stay binary', () => {
-  const attrs = read('../../.gitattributes');
+  const attrs = read('../.gitattributes');
   assert.match(attrs, /^\* text=auto eol=lf$/m);
   for (const extension of ['png', 'jpg', 'pdf', 'wasm', 'zip']) {
     assert.ok(attrs.includes(`*.${extension} binary`));
+  }
+});
+
+
+test('Given relocated attributes, when Git resolves repository paths, then LF and binary rules apply', (t) => {
+  const attrs = fileURLToPath(new URL('../.gitattributes', import.meta.url));
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const result = spawnSync('git', ['-c', `core.attributesFile=${attrs}`,
+    'check-attr', 'text', 'eol', 'diff', '--', 'src/lib.rs', 'tests/sample.png'],
+  { cwd: root, encoding: 'utf8' });
+  if (result.error?.code === 'ENOENT') return t.skip('git is unavailable; repository tooling check only');
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /src\/lib\.rs: text: auto/);
+  assert.match(result.stdout, /src\/lib\.rs: eol: lf/);
+  assert.match(result.stdout, /tests\/sample\.png: text: unset/);
+  assert.match(result.stdout, /tests\/sample\.png: diff: unset/);
+});
+
+test('Given platform checkout, when Git starts, then LF and relocated attributes are configured', () => {
+  const workflow = read('platform-tests.yml');
+  assert.match(workflow, /GIT_CONFIG_COUNT: '3'/);
+  for (const [index, key, value] of [
+    [0, 'core.autocrlf', "'false'"],
+    [1, 'core.eol', 'lf'],
+    [2, 'core.attributesFile', '${{ github.workspace }}/.github/.gitattributes'],
+  ]) {
+    assert.ok(workflow.includes(`GIT_CONFIG_KEY_${index}: ${key}`));
+    assert.ok(workflow.includes(`GIT_CONFIG_VALUE_${index}: ${value}`));
   }
 });
