@@ -94,7 +94,10 @@ package body Fixture_Replay is
       when E : Constraint_Error =>
          raise Fixture_Error
            with
-             "line" & Number'Image & ": " & Ada.Exceptions.Exception_Message (E);
+             "line"
+             & Number'Image
+             & ": "
+             & Ada.Exceptions.Exception_Message (E);
    end Parse;
 
    function Read (Path : String) return Rows.Vector is
@@ -102,10 +105,21 @@ package body Fixture_Replay is
       Data    : Rows.Vector;
       Number  : Natural := 0;
       Header  : Boolean := False;
-      HT : constant Character := ASCII.HT;
+      HT      : constant Character := ASCII.HT;
       Columns : constant String :=
-        "function" & HT & "what" & HT & "case" & HT & "args" & HT
-        & "o" & HT & "scale" & HT & "k";
+        "function"
+        & HT
+        & "what"
+        & HT
+        & "case"
+        & HT
+        & "args"
+        & HT
+        & "o"
+        & HT
+        & "scale"
+        & HT
+        & "k";
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
