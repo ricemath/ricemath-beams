@@ -45,7 +45,8 @@ for my $name (@Math::RiceMath::Beams::EXPORT_OK) {
 
 # Given the function sections, when each example runs, then its output equals the text block after it.
 my $examples = 0;
-while ( $document =~ / ^ ```perl \n ((?:(?!```).)*?) \n ``` \n \n ```text \n ((?:(?!```).)*?) \n ``` $ /xmsg ) {
+my $body = qr/ (?: (?! ``` ) . )*? /xms;
+while ( $document =~ / ^ ```perl \n ($body) \n ``` \n \n ```text \n ($body) \n ``` $ /xmsg ) {
     my ( $code,   $want ) = ( $1, $2 );
     my ( $handle, $name ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
     print {$handle} $code, "\n" or croak "Cannot write $name: $OS_ERROR";
