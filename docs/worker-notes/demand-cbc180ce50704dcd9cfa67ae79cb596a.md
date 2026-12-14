@@ -29,3 +29,5 @@ Pyo3 checks passed (14 tests, one existing skip), and the installed-wheel build 
 Installed-wheel validation passed all nine checks; Perl and MATLAB/Octave checks passed. The full gate is at its final Excel checks.
 All checks through Excel passed; the final Wine harness stopped because XDG_RUNTIME_DIR points to read-only /run/user/1000. Retrying with a private runtime directory in target/, alongside the already validated Git and cache overrides.
 Final gate retry now isolates both tooling cache and Wine runtime storage inside target/ and selects system Git. All previously completed project checks passed; only the Wine environment prevented GATE GREEN.
+Checking the Wine harness directly with the private runtime directory while the unchanged gate reruns, to verify the sandbox correction before its final stage.
+Wine still selects the original read-only runtime path despite XDG overrides. Inspecting only this run's generated Wine prefix for a cached server-directory link; repository implementation remains fully tested.
