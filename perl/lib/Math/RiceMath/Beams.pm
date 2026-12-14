@@ -1,45 +1,85 @@
-package Math::RiceMath::Beams; use 5.020; use strict; use warnings; use Exporter              qw(import); use
-Carp                  qw(croak); use FFI::Platypus::Buffer qw(scalar_to_buffer); use
-Math::RiceMath::Beams::FFI; our $VERSION = 'v0.1.1'; our @EXPORT_OK; #<<< API rows: name, C symbol, argument
-names, result record. my @table = (     ['influence_reaction_a', 'rm_beams_influence_reaction_a', 'span
-load_x', 'Scalar'],     ['influence_reaction_b', 'rm_beams_influence_reaction_b', 'span load_x', 'Scalar'],
-['influence_shear', 'rm_beams_influence_shear', 'span section load_x', 'Scalar'],     ['influence_moment',
-'rm_beams_influence_moment', 'span section load_x', 'Scalar'],     ['influence_deflection',
-'rm_beams_influence_deflection', 'span section load_x e i', 'Scalar'],     ['influence_slope',
-'rm_beams_influence_slope', 'span section load_x e i', 'Scalar'],     ['moving_max_moment_at',
-'rm_beams_moving_max_moment_at', 'span section axles spacings', 'Moving'],     ['moving_max_moment',
-'rm_beams_moving_max_moment', 'span axles spacings', 'Moving'],     ['search_extremes',
-'rm_beams_search_extremes', 'beam e i couples', 'Extremes'],     ['continuous_span_ends',
-'rm_beams_continuous_span_ends', 'spans', 'Ends'],     ['continuous_at', 'rm_beams_continuous_at', 'spans span
-x e i', 'Response'],     ['continuous_extremes', 'rm_beams_continuous_extremes', 'spans e i', 'Extremes'], );
+package Math::RiceMath::Beams;
+use 5.020;
+use strict;
+use warnings;
+use Exporter              qw(import);
+use Carp                  qw(croak);
+use FFI::Platypus::Buffer qw(scalar_to_buffer);
+use Math::RiceMath::Beams::FFI;
+our $VERSION = 'v0.1.1';
+our @EXPORT_OK;
+#<<< API rows: name, C symbol, argument names, result record.
+my @table = (
+    ['influence_reaction_a', 'rm_beams_influence_reaction_a', 'span load_x', 'Scalar'],
+    ['influence_reaction_b', 'rm_beams_influence_reaction_b', 'span load_x', 'Scalar'],
+    ['influence_shear', 'rm_beams_influence_shear', 'span section load_x', 'Scalar'],
+    ['influence_moment', 'rm_beams_influence_moment', 'span section load_x', 'Scalar'],
+    ['influence_deflection', 'rm_beams_influence_deflection', 'span section load_x e i', 'Scalar'],
+    ['influence_slope', 'rm_beams_influence_slope', 'span section load_x e i', 'Scalar'],
+    ['moving_max_moment_at', 'rm_beams_moving_max_moment_at', 'span section axles spacings', 'Moving'],
+    ['moving_max_moment', 'rm_beams_moving_max_moment', 'span axles spacings', 'Moving'],
+    ['search_extremes', 'rm_beams_search_extremes', 'beam e i couples', 'Extremes'],
+    ['continuous_span_ends', 'rm_beams_continuous_span_ends', 'spans', 'Ends'],
+    ['continuous_at', 'rm_beams_continuous_at', 'spans span x e i', 'Response'],
+    ['continuous_extremes', 'rm_beams_continuous_extremes', 'spans e i', 'Extremes'],
+);
 #>>>
 
-sub _spans_buffer {     my ( $class, $values ) = @_;     my $buffer = q{};     for my $value ( @{$values} ) {
-my $item = $class->new( %{$value} ); $buffer .= ${$item}; }     return $buffer; } sub _format { my
-($precision) = @_; return $precision eq 'float' ? 'f' : 'd'; }
+sub _spans_buffer {
+    my ( $class, $values ) = @_;
+    my $buffer = q{};
+    for my $value ( @{$values} ) { my $item = $class->new( %{$value} ); $buffer .= ${$item}; }
+    return $buffer;
+}
+sub _format { my ($precision) = @_; return $precision eq 'float' ? 'f' : 'd'; }
 
-sub _call {     my ( $row, $precision, @values ) = @_;     my ( $name, $cname, $arguments, $result ) =
-@{$row};     my @names = split /[ ]/xms, $arguments;     croak "$name expects " . scalar @names . ' arguments'
-if @values != @names;     my $ffi = Math::RiceMath::Beams::FFI->instance;     my ( @types, @args, @keep );
-my $count = 1;     for my $arg (@names) {         my $value = shift @values;         if ( $arg =~
-/\A(?:axles|spacings|couples|spans)\z/xms ) {             croak "$arg must be an array reference" if ref
-$value ne 'ARRAY';             my $buffer;             if ( $arg eq 'spans' ) {                 $count =
-@{$value};                 my $class = "Math::RiceMath::Beams::FFI::Span_$precision";                 $buffer
-= _spans_buffer( $class, $value );             }             else { $buffer = pack( _format($precision) . '*',
-@{$value} ); }             push @keep, $buffer;             my ($pointer) = scalar_to_buffer( $keep[-1] );
-push @types, 'opaque', 'size_t';             push @args,  $pointer, scalar @{$value};         }         elsif
-( $arg eq 'beam' ) {             my $class = "Math::RiceMath::Beams::FFI::Beam_$precision";             push
-@types, "Beam_$precision";             push @args,  $class->new( %{$value} );         }         else {
-push @types, ( $arg eq 'span' && $name eq 'continuous_at' ) ? 'size_t' : $precision;             push @args,
-$value;         }     }     my $detail = Math::RiceMath::Beams::FFI::Detail->new;     my $array  = $name eq
-'continuous_span_ends' || $name eq 'continuous_extremes';     my $size         = $result eq 'Scalar' ?
-$ffi->sizeof($precision) : $ffi->sizeof("${result}_$precision");     my $buffer    = "\0" x ( $size * ( $array
-? $count + 1 : 1 ) );     my ($pointer) = scalar_to_buffer($buffer);     my $function  = $ffi->function(
-$cname . ( $precision eq 'float' ? '_f32' : q{} ),         [ @types, 'opaque', 'Detail' ], 'sint32' );     my
-$status = $function->call( @args, $pointer, $detail );     croak(
-Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;     return unpack( _format($precision),
-$buffer )               if $result eq 'Scalar';     my $fields = Math::RiceMath::Beams::FFI->fields($result);
-my @out;
+sub _call {
+    my ( $row, $precision, @values ) = @_;
+    my ( $name, $cname, $arguments, $result ) = @{$row};
+    my @names = split /[ ]/xms, $arguments;
+    croak "$name expects " . scalar @names . ' arguments' if @values != @names;
+    my $ffi = Math::RiceMath::Beams::FFI->instance;
+    my ( @types, @args, @keep );
+    my $count = 1;
+    for my $arg (@names) {
+        my $value = shift @values;
+        if ( $arg =~ /\A(?:axles|spacings|couples|spans)\z/xms ) {
+            croak "$arg must be an array reference" if ref $value ne 'ARRAY';
+            my $buffer;
+            if ( $arg eq 'spans' ) {
+                $count = @{$value};
+                my $class = "Math::RiceMath::Beams::FFI::Span_$precision";
+                $buffer = _spans_buffer( $class, $value );
+            }
+            else { $buffer = pack( _format($precision) . '*', @{$value} ); }
+            push @keep, $buffer;
+            my ($pointer) = scalar_to_buffer( $keep[-1] );
+            push @types, 'opaque', 'size_t';
+            push @args,  $pointer, scalar @{$value};
+        }
+        elsif ( $arg eq 'beam' ) {
+            my $class = "Math::RiceMath::Beams::FFI::Beam_$precision";
+            push @types, "Beam_$precision";
+            push @args,  $class->new( %{$value} );
+        }
+        else {
+            push @types, ( $arg eq 'span' && $name eq 'continuous_at' ) ? 'size_t' : $precision;
+            push @args, $value;
+        }
+    }
+    my $detail = Math::RiceMath::Beams::FFI::Detail->new;
+    my $array  = $name eq 'continuous_span_ends' || $name eq 'continuous_extremes';
+    my $size
+        = $result eq 'Scalar' ? $ffi->sizeof($precision) : $ffi->sizeof("${result}_$precision");
+    my $buffer    = "\0" x ( $size * ( $array ? $count + 1 : 1 ) );
+    my ($pointer) = scalar_to_buffer($buffer);
+    my $function  = $ffi->function( $cname . ( $precision eq 'float' ? '_f32' : q{} ),
+        [ @types, 'opaque', 'Detail' ], 'sint32' );
+    my $status = $function->call( @args, $pointer, $detail );
+    croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
+    return unpack( _format($precision), $buffer )               if $result eq 'Scalar';
+    my $fields = Math::RiceMath::Beams::FFI->fields($result);
+    my @out;
 
     for my $index ( 0 .. ( $array ? $count : 1 ) - 1 ) {
         my @numbers = unpack( _format($precision) . '*', substr $buffer, $index * $size, $size );
