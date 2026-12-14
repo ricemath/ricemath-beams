@@ -1,0 +1,84 @@
+name: cpan
+
+on:
+  push:
+    tags: ["v*", "perl-v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - name: Build the C library
+        run: cargo build --locked --release -p ricemath-beams-capi
+      - name: Install Perl test dependencies
+        run: cpanm --notest FFI::Platypus Test2::V0
+      - name: Build and test the distribution tarball
+        shell: bash
+        run: |
+          cd perl
+          perl Makefile.PL
+          make distcheck
+          make dist
+          mkdir -p "$RUNNER_TEMP/cpan-dist"
+          tar -xzf Math-RiceMath-Beams-*.tar.gz -C "$RUNNER_TEMP/cpan-dist"
+          cd "$RUNNER_TEMP/cpan-dist/Math-RiceMath-Beams-v"*
+          perl Makefile.PL
+          RICEMATH_BEAMS_LIB="$GITHUB_WORKSPACE/target/release/libricemath_beams_capi.so" make test
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: cpan-dist
+          path: perl/Math-RiceMath-Beams-*.tar.gz
+          if-no-files-found: error
+
+  publish:
+    needs: test
+    if: github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/perl-v'))
+    runs-on: ubuntu-24.04
+    environment: cpan
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          name: cpan-dist
+          path: dist
+      - name: Verify tag version
+        shell: bash
+        run: |
+          tag="${GITHUB_REF_NAME#perl-}"
+          tag="${tag#v}"
+          archive=(dist/Math-RiceMath-Beams-*.tar.gz)
+          [ -f "${archive[0]}" ] || { echo "distribution tarball missing" >&2; exit 1; }
+          archive_version=$(basename "${archive[0]}" .tar.gz | sed 's/^Math-RiceMath-Beams-v//')
+          if [ "$tag" != "$archive_version" ]; then
+            echo "tag version $tag does not match tarball version $archive_version" >&2
+            exit 1
+          fi
+      - name: Skip an existing MetaCPAN release
+        id: metacpan
+        shell: bash
+        run: |
+          version="${GITHUB_REF_NAME#perl-}"
+          version="${version#v}"
+          status=$(curl --silent --output /dev/null --write-out '%{http_code}' "https://fastapi.metacpan.org/v1/release/Math-RiceMath-Beams-$version")
+          if [ "$status" = 200 ]; then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          elif [ "$status" = 404 ]; then
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "MetaCPAN returned HTTP $status" >&2
+            exit 1
+          fi
+      - name: Install CPAN uploader
+        if: steps.metacpan.outputs.exists != 'true'
+        run: cpanm --notest CPAN::Uploader
+      - name: Upload to CPAN
+        if: steps.metacpan.outputs.exists != 'true'
+        env:
+          PAUSE_USER: ${{ secrets.PAUSE_USER }}
+          PAUSE_PASSWORD: ${{ secrets.PAUSE_PASSWORD }}
+        run: cpan-upload -u "$PAUSE_USER" -p "$PAUSE_PASSWORD" dist/Math-RiceMath-Beams-*.tar.gz
