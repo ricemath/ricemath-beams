@@ -169,9 +169,12 @@ package body Influence_Moving_Tests is
                      E : constant Real := F.From_F64 (R.Call (2));
                      B : constant Real := F.From_F64 (R.Call (3));
                      Y : constant I.Scalar_Result :=
-                       (if J = 3
-                        then I.Influence_Slope (L, X, A, E, B)
-                        else I.Influence_Deflection (L, X, A, E, B));
+                       (case J is
+                          when 1      => I.Influence_Shear (L, X, A),
+                          when 2      => I.Influence_Moment (L, X, A),
+                          when 3      => I.Influence_Slope (L, X, A, E, B),
+                          when others =>
+                            I.Influence_Deflection (L, X, A, E, B));
                   begin
                      Assert
                        (Y.Success
