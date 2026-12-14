@@ -2,8 +2,8 @@
 use 5.020;
 use strict;
 use warnings;
-use Carp    qw(croak);
-use English qw(-no_match_vars);
+use Carp       qw(croak);
+use English    qw(-no_match_vars);
 use File::Temp qw(tempfile);
 use FindBin    qw($Bin);
 use Test2::V0;
