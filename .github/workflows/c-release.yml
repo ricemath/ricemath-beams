@@ -114,7 +114,8 @@ jobs:
       - name: Pack and verify the archive
         shell: bash
         run: |
-          python - <<'PY'
+          if [ "$RUNNER_OS" = Windows ]; then python_command=python; else python_command=python3; fi
+          "$python_command" - <<'PY'
           import gzip
           import os
           from pathlib import Path
