@@ -25,3 +25,4 @@ System git produces a valid 61-entry Go archive. Restarting the unchanged gate w
 The final gate run uses the real Git executable and a writable cache. These are environment-only corrections; the shared workflow, source backend, regression checks and documentation are finished.
 The final retry passed Rust and C again and is progressing through remaining bindings with system Git selected. Awaiting the gate result before handoff.
 System Git fixed the isolated Go-package check. All 766 Python ctypes tests passed; the gate is compiling and checking the pyo3 package before installed-wheel validation.
+Pyo3 checks passed (14 tests, one existing skip), and the installed-wheel build completed. The gate is validating that wheel and then the remaining Perl, MATLAB/Octave and Excel bindings.
