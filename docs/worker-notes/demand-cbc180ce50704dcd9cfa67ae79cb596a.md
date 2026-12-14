@@ -5,3 +5,5 @@ Read the shared test workflow and wheel publishing contracts; the current wheel 
 - 2026-12-14T21:06:55Z launcher: no commit for 60 s; 187 s elapsed. Files changed so far: .github/workflows/platform-tests.test.mjs, docs/worker-notes/demand-cbc180ce50704dcd9cfa67ae79cb596a.md.
 Added failing Node workflow tests first, then extracted the caller and implemented native and target-container wheel jobs; preparing the source archive backend so pip can build the C library without prebuilt binaries.
 Workflow contract tests now pass for all thirteen platform rows and preserved publishing identity; testing a source-only archive installation locally with Cargo offline.
+Documented the platform matrix, source-install prerequisites, free-threaded and Pyodide exclusions, and a pinned caller example; the backend is embedded so another repository needs no helper copy. Started the full gate.
+The action-pin and publishing checkers pass after teaching the existing workflow checker its exact local call; native source compilation is still running and all focused Node contracts pass.
