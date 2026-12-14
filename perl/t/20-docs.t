@@ -5,7 +5,7 @@ use warnings;
 use Carp    qw(croak);
 use English qw(-no_match_vars);
 use File::Temp qw(tempfile);
-use FindBin qw($Bin);
+use FindBin    qw($Bin);
 use Test2::V0;
 use Math::RiceMath::Beams ();
 
@@ -42,6 +42,7 @@ for my $index ( 0 .. $#expected ) {
 for my $name (@Math::RiceMath::Beams::EXPORT_OK) {
     like( $document, qr/\b\Q$name\E\b/xms, "guide documents $name" );
 }
+
 # Given the function sections, when each example runs, then its output equals the text block after it.
 my $examples = 0;
 while ( $document =~ / ^ ```perl \n (.*?) \n ``` \n \n ```text \n (.*?) \n ``` $ /xmsg ) {
