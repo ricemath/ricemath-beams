@@ -6,19 +6,15 @@ on:
   workflow_call:
     inputs:
       python-package:
-        description: Python import package in python/
         required: true
         type: string
       c-library-package:
-        description: Cargo package for the C shared library
         required: true
         type: string
       replay-package:
-        description: Cargo package containing the fixture_results example
         required: true
         type: string
       library-stem:
-        description: C library file stem without lib prefix or suffix
         required: true
         type: string
 
@@ -44,22 +40,10 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: macos-x86_64
-            os: macos-15-intel
-            suffix: dylib
-            prefix: lib
-          - platform: macos-arm64
-            os: macos-15
-            suffix: dylib
-            prefix: lib
-          - platform: windows-x86_64
-            os: windows-2022
-            suffix: dll
-            prefix: ''
-          - platform: windows-arm64
-            os: windows-11-arm
-            suffix: dll
-            prefix: ''
+          - { platform: macos-x86_64, os: macos-15-intel, suffix: dylib, prefix: lib }
+          - { platform: macos-arm64, os: macos-15, suffix: dylib, prefix: lib }
+          - { platform: windows-x86_64, os: windows-2022, suffix: dll, prefix: '' }
+          - { platform: windows-arm64, os: windows-11-arm, suffix: dll, prefix: '' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: dtolnay/rust-toolchain@df2a88e9fe4098bad09cb42c3dec7187f15861fc # master 2026-11-15
@@ -107,42 +91,15 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - platform: manylinux-x86_64
-            os: ubuntu-24.04
-            arch: amd64
-            image: manylinux2014_x86_64
-          - platform: manylinux-aarch64
-            os: ubuntu-24.04-arm
-            arch: arm64
-            image: manylinux2014_aarch64
-          - platform: musllinux-x86_64
-            os: ubuntu-24.04
-            arch: amd64
-            image: musllinux_1_2_x86_64
-          - platform: musllinux-aarch64
-            os: ubuntu-24.04-arm
-            arch: arm64
-            image: musllinux_1_2_aarch64
-          - platform: manylinux-i686
-            os: ubuntu-24.04
-            arch: 386
-            image: manylinux2014_i686
-          - platform: manylinux-armv7
-            os: ubuntu-24.04
-            arch: arm/v7
-            image: manylinux_2_31_armv7l
-          - platform: manylinux-s390x
-            os: ubuntu-24.04
-            arch: s390x
-            image: manylinux2014_s390x
-          - platform: manylinux-riscv64
-            os: ubuntu-24.04
-            arch: riscv64
-            image: manylinux_2_39_riscv64
-          - platform: manylinux-ppc64le
-            os: ubuntu-24.04
-            arch: ppc64le
-            image: manylinux2014_ppc64le
+          - { platform: manylinux-x86_64, os: ubuntu-24.04, arch: amd64, image: manylinux2014_x86_64 }
+          - { platform: manylinux-aarch64, os: ubuntu-24.04-arm, arch: arm64, image: manylinux2014_aarch64 }
+          - { platform: musllinux-x86_64, os: ubuntu-24.04, arch: amd64, image: musllinux_1_2_x86_64 }
+          - { platform: musllinux-aarch64, os: ubuntu-24.04-arm, arch: arm64, image: musllinux_1_2_aarch64 }
+          - { platform: manylinux-i686, os: ubuntu-24.04, arch: 386, image: manylinux2014_i686 }
+          - { platform: manylinux-armv7, os: ubuntu-24.04, arch: arm/v7, image: manylinux_2_31_armv7l }
+          - { platform: manylinux-s390x, os: ubuntu-24.04, arch: s390x, image: manylinux2014_s390x }
+          - { platform: manylinux-riscv64, os: ubuntu-24.04, arch: riscv64, image: manylinux_2_39_riscv64 }
+          - { platform: manylinux-ppc64le, os: ubuntu-24.04, arch: ppc64le, image: manylinux2014_ppc64le }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Enable target execution through QEMU
@@ -209,12 +166,7 @@ jobs:
           cp LICENSE-MIT LICENSE-APACHE python/
           (cd python && maturin sdist --out ../sdist)
           cat > "$RUNNER_TEMP/wheel_backend.py" <<'PY_BACKEND'
-          """Complete maturin's source archive and build its caller's C library at pip build time.
-
-          The archive contains this module as an in-tree PEP 517 backend. Wheel metadata
-          and extension compilation remain delegated to maturin. No binary is shipped in
-          or needed to build the source archive.
-          """
+          """In-tree PEP 517 backend: build the C library, then the maturin extension."""
 
           import io
           import os
@@ -225,7 +177,6 @@ jobs:
           import tarfile
           import tomllib
 
-
           def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
               """Build the C layer before asking maturin to build and bundle the extension."""
               root = Path.cwd()
@@ -234,11 +185,9 @@ jobs:
               package = c_manifest["package"]["name"]
               stem = c_manifest.get("lib", {}).get("name", package.replace("-", "_"))
               target_dir = root / "target/source-capi"
-              command = [
-                  "cargo", "build", "--release", "--locked", "-j", "2",
-                  "--manifest-path", str(root / "Cargo.toml"),
-                  "--target-dir", str(target_dir), "-p", package,
-              ]
+              command = ["cargo", "build", "--release", "--locked", "-j", "2",
+                         "--manifest-path", str(root / "Cargo.toml"),
+                         "--target-dir", str(target_dir), "-p", package]
               # Respect an explicitly requested Cargo target for source builds as well.
               target = os.environ.get("CARGO_BUILD_TARGET")
               subprocess.run(command, check=True)
@@ -248,31 +197,25 @@ jobs:
               destination = root / project["tool"]["maturin"]["python-packages"][0] / "_lib"
               destination.mkdir(parents=True, exist_ok=True)
               shutil.copyfile(output / library, destination / library)
-              command = [
-                  "maturin", "build", "--release", "--locked", "--interpreter", sys.executable,
-                  "--out", wheel_directory,
-              ]
-              subprocess.run(command, check=True)
+              subprocess.run(["maturin", "build", "--release", "--locked",
+                              "--interpreter", sys.executable, "--out", wheel_directory], check=True)
               wheels = list(Path(wheel_directory).glob("*.whl"))
               if len(wheels) != 1:
                   raise ValueError("expected exactly one source-built wheel")
               return wheels[0].name
 
-
           def get_requires_for_build_wheel(config_settings=None):
               """The pyproject build-system table already declares maturin."""
               return []
-
 
           def complete_sdist(archive):
               """Add workspace member sources and this backend to a maturin source archive."""
               path = Path(archive)
               root = Path.cwd()
               with tarfile.open(path, "r:gz") as source:
-                  entries = [(member, source.extractfile(member).read())
-                             for member in source.getmembers() if member.isfile()]
-              prefix = entries[0][0].name.split("/", 1)[0]
-              files = {member.name: data for member, data in entries}
+                  files = {member.name: source.extractfile(member).read()
+                           for member in source.getmembers() if member.isfile()}
+              prefix = next(iter(files)).split("/", 1)[0]
               config_name = prefix + "/pyproject.toml"
               config = files[config_name].decode()
               config = config.replace('build-backend = "maturin"',
@@ -294,18 +237,16 @@ jobs:
                   for source in paths:
                       if source.is_file():
                           files[prefix + "/" + source.relative_to(root).as_posix()] = source.read_bytes()
-              for name in list(files):
-                  if "/_lib/" in name or name.endswith((".so", ".pyd", ".dll", ".dylib")):
-                      del files[name]
               temporary = path.with_suffix(".tmp")
               with tarfile.open(temporary, "w:gz") as result:
                   for name, data in sorted(files.items()):
+                      if "/_lib/" in name or name.endswith((".so", ".pyd", ".dll", ".dylib")):
+                          continue
                       member = tarfile.TarInfo(name)
                       member.size = len(data)
                       member.mode = 0o644
                       result.addfile(member, io.BytesIO(data))
               temporary.replace(path)
-
 
           if __name__ == "__main__":
               complete_sdist(sys.argv[1])
