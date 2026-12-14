@@ -119,6 +119,7 @@ procedure Test_Main is
       procedure Test_Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          use Fixture_Replay;
+         package U renames Fixture_Replay.Text;
          A   : constant Rows.Vector := Read ("tests/fixtures/beams.tsv");
          B   : constant Rows.Vector := Read ("tests/fixtures/beams_f32.tsv");
          Eps : constant Long_Float := 2.0**(-52);
@@ -126,7 +127,7 @@ procedure Test_Main is
          function Evaluate (Ctor, Call : Values.Vector) return Outcome is
             pragma Unreferenced (Call);
          begin
-            return (Ctor, Fixture_Replay.Text.Null_Unbounded_String);
+            return (Ctor, U.Null_Unbounded_String);
          end Evaluate;
          function Run is new Replay (Evaluate);
          R   : Report;
@@ -160,14 +161,11 @@ procedure Test_Main is
                        Image (Copy.What),
                        Eps);
                   Assert (R.Count = 1 and then R.Errors = 0, "value report");
-                  Assert
-                    (Fixture_Replay.Text.Length (Copy.Error_Tag) = 0,
-                     "error not rejected");
+                  Assert (U.Length (Copy.Error_Tag) = 0, "error not rejected");
                exception
                   when Fixture_Error =>
                      Assert
-                       (Fixture_Replay.Text.Length (Copy.Error_Tag) > 0,
-                        "unexpected rejection");
+                       (U.Length (Copy.Error_Tag) > 0, "unexpected rejection");
                end;
             end;
          end loop;
@@ -177,6 +175,7 @@ procedure Test_Main is
       procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          use Fixture_Replay;
+         package U renames Fixture_Replay.Text;
          R : Row;
       begin
          R := Parse ("bad", 17);

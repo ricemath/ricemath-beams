@@ -173,24 +173,21 @@ package body Fixture_Replay is
                      and then R.Scale.Length = R.Oracle.Length,
                      R.Line);
                   for J in R.Oracle.First_Index .. R.Oracle.Last_Index loop
-                     Require
-                       (Matches
-                          (Y.Value (J),
-                           R.Oracle (J),
-                           R.Scale (J),
-                           R.K,
-                           Epsilon),
-                        R.Line);
-                     if Finite (Y.Value (J))
-                       and then Finite (R.Scale (J))
-                       and then R.Scale (J) > 0.0
-                     then
-                        Result.Worst :=
-                          Long_Float'Max
-                            (Result.Worst,
-                             abs (Y.Value (J) - R.Oracle (J))
-                             / (Epsilon * R.Scale (J)));
-                     end if;
+                     declare
+                        Value  : constant Long_Float := Y.Value (J);
+                        Oracle : constant Long_Float := R.Oracle (J);
+                        Scale  : constant Long_Float := R.Scale (J);
+                     begin
+                        Require
+                          (Matches (Value, Oracle, Scale, R.K, Epsilon),
+                           R.Line);
+                        if Finite (Scale) and then Scale > 0.0 then
+                           Result.Worst :=
+                             Long_Float'Max
+                               (Result.Worst,
+                                abs (Value - Oracle) / (Epsilon * Scale));
+                        end if;
+                     end;
                   end loop;
                end if;
             end;

@@ -7,21 +7,14 @@ package body Ricemath_Beams.Floats is
    function Float_32 is new Ada.Unchecked_Conversion (Unsigned_32, Float);
    function Float_64 is new Ada.Unchecked_Conversion (Unsigned_64, Long_Float);
 
-   function To_Bits (Value : Real) return Unsigned_64 is
-   begin
-      if Mantissa_Digits = 24 then
-         return Unsigned_64 (Bits_32 (Float (Value)));
-      end if;
-      return Bits_64 (Long_Float (Value));
-   end To_Bits;
-
-   function From_Bits (Value : Unsigned_64) return Real is
-   begin
-      if Mantissa_Digits = 24 then
-         return Real (Float_32 (Unsigned_32 (Value and 16#ffff_ffff#)));
-      end if;
-      return Real (Float_64 (Value));
-   end From_Bits;
+   function To_Bits (Value : Real) return Unsigned_64
+   is (if Mantissa_Digits = 24
+       then Unsigned_64 (Bits_32 (Float (Value)))
+       else Bits_64 (Long_Float (Value)));
+   function From_Bits (Value : Unsigned_64) return Real
+   is (if Mantissa_Digits = 24
+       then Real (Float_32 (Unsigned_32 (Value and 16#ffff_ffff#)))
+       else Real (Float_64 (Value)));
 
    function From_F64 (Value : Long_Float) return Real
    is (Real (Value));
