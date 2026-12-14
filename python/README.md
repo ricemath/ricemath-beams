@@ -1,9 +1,10 @@
 # pyrmathbeams
 
-`pyrmathbeams` calculates influence values, moving-load moments, continuous beams and beam extremes.
-It is for engineers and scientists who use Python.
-It uses closed-form Euler-Bernoulli beam theory and Macaulay singularity functions.
-Continuous beams use Clapeyron's three-moment equation.
+**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
+
+A beam is a long, stiff bar that carries weight, like a joist under a floor or a shelf on a wall. When a weight sits on a beam, the beam bends a little. This library tells you how much it bends and how hard the beam and its supports work. You give it the length of the beam, how it is held and what weight it carries. It gives back numbers that you can check against a limit. Engineers, builders, students and design programs use it. For example, give it a 4 metre beam on two supports with a weight of 10 kilonewtons in the middle (a kilonewton is a force of about 100 kilograms of weight). It answers that each support carries 5 kilonewtons.
+
+`pyrmathbeams` is the Python package of this library. You need no knowledge of Rust to use it.
 
 ## Install
 
@@ -11,25 +12,21 @@ Continuous beams use Clapeyron's three-moment equation.
 pip install pyrmathbeams
 ```
 
-The package needs Python 3.11 or later.
-A wheel has no runtime dependency.
-The wheel build makes wheels for these platforms:
+- The package needs Python 3.11 or later.
+- A wheel (a ready-to-install file) has no other package to install.
+- Wheels exist for Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (x86_64).
+- For a build from source, see [the install guide](https://github.com/ricemath/ricemath-beams/blob/main/docs/python.md#install).
+- More help: [Install](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-install.md), [Wheels](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-wheels.md) and [Python notes](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-notes.md).
 
-- Linux x86_64 and aarch64 (built on Ubuntu 24.04)
-- macOS x86_64 and arm64
-- Windows x86_64 (AMD64)
+Import the package like this:
 
-For a build from source, see
-[the install instructions](https://github.com/ricemath/ricemath-beams/blob/main/docs/python.md#install).
+```python
+import pyrmathbeams as beams
+```
 
-See also [Install](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-install.md),
-[Wheels](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-wheels.md) and
-[Python notes](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-notes.md).
+## Quick start
 
-## Example
-
-This example uses a 6 m simple span with a uniform load of 10 kN/m.
-The modulus `e` is in kN/m² and the second moment of area `i` is in m⁴.
+This program uses a 6 m simple span with an even load of 10 kN/m. The modulus `e` is in kN/m² and the second moment of area `i` is in m⁴. It then reads the moment at the middle support of a beam with two equal spans.
 
 ```python
 import pyrmathbeams as beams
@@ -43,7 +40,7 @@ ends = beams.continuous_span_ends([(4.0, 3.0, 0.0, 0.0), (4.0, 3.0, 0.0, 0.0)])
 print(f"middle support moment {ends[0].moment_right:.4g} kN·m")
 ```
 
-The example prints:
+It prints:
 
 ```text
 moment 45 kN·m at 3 m
@@ -51,81 +48,422 @@ deflection -0.01004 m at 3 m
 middle support moment -6 kN·m
 ```
 
-## What you can calculate
+This program shows an error. The position `12.0` is outside the span of 10 m.
 
-The package has no built-in units.
-Use consistent units.
+```python
+import pyrmathbeams as beams
+
+try:
+    beams.influence_reaction_a(10.0, 12.0)
+except beams.InvalidInputError as error:
+    print("error:", error)
+```
+
+It prints:
+
+```text
+error: invalid_input: load_x: must be finite and inside the beam
+```
+
+## Functions
+
+The package has no units. Use one set of units for all inputs. Positive forces act downward. Positive applied couples act clockwise. A positive bending moment sags. A positive deflection is upward.
+
+- [`influence_reaction_a`](#influence_reaction_a): Answers: how much of a moving weight does the left support carry?
+- [`influence_reaction_b`](#influence_reaction_b): Answers: how much of a moving weight does the right support carry?
+- [`influence_shear`](#influence_shear): Answers: how much shear (the sideways cutting force) does a moving weight cause at one chosen section of the beam?
+- [`influence_moment`](#influence_moment): Answers: how much bending moment does a moving weight cause at one chosen section of the beam?
+- [`moving_max_moment_at`](#moving_max_moment_at): Answers: what is the largest bending moment at one chosen section when a train of wheel loads drives over a beam?
+- [`moving_max_moment`](#moving_max_moment): Answers: what is the largest bending moment anywhere in the beam when a train of wheel loads drives over it, and where is it?
+- [`continuous_span_ends`](#continuous_span_ends): Answers: what bending moments and shear forces act at the supports of a beam that lies over three or more supports?
+- [`continuous_at`](#continuous_at): Answers: what are shear, moment, slope and deflection at one place of a beam over several supports?
+- [`search_extremes`](#search_extremes): Answers: where is the bending moment largest, and where does the beam bend most?
+
 Each function also has a single precision form with the suffix `_f32`.
 
-Influence values on a simply supported span, for one unit force:
+### `influence_reaction_a`
 
-- `influence_reaction_a`: reaction at the left support.
-- `influence_reaction_b`: reaction at the right support.
-- `influence_shear`: shear at a section.
-- `influence_moment`: bending moment at a section.
+- **In plain words:** Answers: how much of a moving weight does the left support carry? You get a number for each place of the weight. Multiply it by the weight.
 
-Moving axle loads on a simple span:
+- **Call:** `influence_reaction_a(span: float, load_x: float) -> float`. The single precision form is `influence_reaction_a_f32`, with the same arguments.
+- **Inputs:**
 
-- `moving_max_moment_at`: largest moment at a given section.
-- `moving_max_moment`: largest moment anywhere on the span.
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | `float` | length | Length of the simple span. | Above 0, finite. |
+| `load_x` | `float` | length | Where the unit force is, from the left support. | From 0 up to `span`. |
 
-Continuous beams on simple supports, with a uniform load and one point force in each span:
+- **Result:** `float`, no unit: the part of one unit force. 1 means that the left support carries all of it.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): `span` is 0 or less or not finite, or a position is outside the span or not finite. Correct the value.
+- **Example:**
 
-- `continuous_span_ends`: end moments and shears of each span.
-- `continuous_at`: shear, moment, slope and deflection at a position in one span.
+```python
+import pyrmathbeams as beams
 
-Extremes of one beam:
+print(beams.influence_reaction_a(10.0, 4.0))
+```
 
-- `search_extremes`: largest moment and deflection, with their positions, by a bounded search.
+It prints:
 
-`BeamKind` names the 17 beam kinds for `search_extremes`.
-`SpanLoad` holds the `length`, `w`, `p` and `a` values of one span.
-The result types are `Extremes`, `MovingMoment`, `Reactions`, `Response` and `SpanEnds`.
+```text
+0.6
+```
 
-Positive forces act downward.
-Positive applied couples act clockwise.
-Positive bending moment sags.
-Positive deflection is upward.
+- **Method:** The statics of a simple span: the two supports share the force by the distance to the force.
 
-## Errors and number types
+### `influence_reaction_b`
 
-The arguments are Python floats, integers and sequences.
-A function copies its arguments.
-The standard functions use double precision (f64).
-The `_f32` functions take and give single precision values.
+- **In plain words:** Answers: how much of a moving weight does the right support carry? You get a number for each place of the weight. Multiply it by the weight.
+
+- **Call:** `influence_reaction_b(span: float, load_x: float) -> float`. The single precision form is `influence_reaction_b_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | `float` | length | Length of the simple span. | Above 0, finite. |
+| `load_x` | `float` | length | Where the unit force is, from the left support (not from the right one). | From 0 up to `span`. |
+
+- **Result:** `float`, no unit: the part of one unit force.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): `span` is 0 or less or not finite, or a position is outside the span or not finite. Correct the value.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+print(beams.influence_reaction_b(10.0, 4.0))
+```
+
+It prints:
+
+```text
+0.4
+```
+
+- **Method:** The statics of a simple span: the two supports share the force by the distance to the force.
+
+### `influence_shear`
+
+- **In plain words:** Answers: how much shear (the sideways cutting force) does a moving weight cause at one chosen section of the beam? Multiply the result by the weight.
+
+- **Call:** `influence_shear(span: float, section: float, load_x: float) -> float`. The single precision form is `influence_shear_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | `float` | length | Length of the simple span. | Above 0, finite. |
+| `section` | `float` | length | The place that you look at, from the left support. | From 0 up to `span`. |
+| `load_x` | `float` | length | Where the unit force is, from the left support. | From 0 up to `span`. |
+
+- **Result:** `float`, no unit: the shear at the section for one unit force.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): `span` is 0 or less or not finite, or a position is outside the span or not finite. Correct the value.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+print(beams.influence_shear(10.0, 5.0, 2.0))
+print(beams.influence_shear(10.0, 5.0, 8.0))
+```
+
+It prints:
+
+```text
+-0.2
+0.2
+```
+
+- **Method:** The statics of a simple span: the shear is the left support force, less the unit force when it is left of the section.
+
+### `influence_moment`
+
+- **In plain words:** Answers: how much bending moment does a moving weight cause at one chosen section of the beam? Multiply the result by the weight.
+
+- **Call:** `influence_moment(span: float, section: float, load_x: float) -> float`. The single precision form is `influence_moment_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | `float` | length | Length of the simple span. | Above 0, finite. |
+| `section` | `float` | length | The place that you look at, from the left support. | From 0 up to `span`. |
+| `load_x` | `float` | length | Where the unit force is, from the left support. | From 0 up to `span`. |
+
+- **Result:** `float`, in length units: the bending moment at the section for one unit force.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): `span` is 0 or less or not finite, or a position is outside the span or not finite. Correct the value.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+print(beams.influence_moment(10.0, 5.0, 5.0))
+```
+
+It prints:
+
+```text
+2.5
+```
+
+- **Method:** The statics of a simple span: the moment is the moment of the forces on one side of the section.
+
+### `moving_max_moment_at`
+
+- **In plain words:** Answers: what is the largest bending moment at one chosen section when a train of wheel loads drives over a beam? Use it to check one place of a bridge.
+
+- **Call:** `moving_max_moment_at(span: float, section: float, axles: Sequence[float], spacings: Sequence[float]) -> MovingMoment`. The single precision form is `moving_max_moment_at_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | `float` | length | Length of the simple span. | Above 0, finite. |
+| `section` | `float` | length | The place that you look at, from the left support. | From 0 up to `span`. |
+| `axles` | sequence of `float` | force | The forces of the axles, front axle first. | At least one axle. Each is 0 or more, finite. |
+| `spacings` | sequence of `float` | length | The distances between neighbouring axles. They are not positions. | One fewer than the axles. Each is above 0, finite. |
+
+- **Result:** `MovingMoment`. Its fields are `value` (the largest moment, force times length), `section` (the place, length) and `front` (the position of the first axle, length).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is not valid, or `axles` is empty. Correct the value.
+  - `LengthMismatchError` (a `ValueError`): `spacings` has not one item fewer than `axles`. Give one spacing for each pair of neighbouring axles.
+  - `NoValueError` (an `ArithmeticError`): a result is not finite. Use smaller or more reasonable numbers.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+m = beams.moving_max_moment_at(12.0, 6.0, [100.0, 100.0], [3.0])
+print(m)
+```
+
+It prints:
+
+```text
+MovingMoment(value=450.0, section=6.0, front=6.0)
+```
+
+- **Method:** It tries the train at the places where an axle is at the section or at a support, and keeps the largest moment.
+
+### `moving_max_moment`
+
+- **In plain words:** Answers: what is the largest bending moment anywhere in the beam when a train of wheel loads drives over it, and where is it? The answer is not always at the middle.
+
+- **Call:** `moving_max_moment(span: float, axles: Sequence[float], spacings: Sequence[float]) -> MovingMoment`. The single precision form is `moving_max_moment_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | `float` | length | Length of the simple span. | Above 0, finite. |
+| `axles` | sequence of `float` | force | The forces of the axles, front axle first. | At least one axle. Each is 0 or more, finite. |
+| `spacings` | sequence of `float` | length | The distances between neighbouring axles. They are not positions. | One fewer than the axles. Each is above 0, finite. |
+
+- **Result:** `MovingMoment`: `value` (the largest moment), `section` (where it is) and `front` (the position of the first axle).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is not valid, or `axles` is empty. Correct the value.
+  - `LengthMismatchError` (a `ValueError`): `spacings` has not one item fewer than `axles`. Give one spacing for each pair of neighbouring axles.
+  - `NoValueError` (an `ArithmeticError`): a result is not finite. Use smaller or more reasonable numbers.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+m = beams.moving_max_moment(12.0, [100.0, 100.0], [3.0])
+print(m)
+```
+
+It prints:
+
+```text
+MovingMoment(value=459.375, section=6.75, front=6.75)
+```
+
+- **Method:** It searches the places of the train that can give the largest moment and keeps the largest one.
+
+### `continuous_span_ends`
+
+- **In plain words:** Answers: what bending moments and shear forces act at the supports of a beam that lies over three or more supports? Use it for a floor beam that rests on several walls.
+
+- **Call:** `continuous_span_ends(spans: Sequence[SpanLoad | Sequence[float]]) -> tuple[SpanEnds, ...]`. The single precision form is `continuous_span_ends_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `spans` | sequence of `SpanLoad` or of 4-item sequences | see meaning | One item for each span: `length`, `w` (even load for each unit of length, positive down), `p` (one point force, positive down, 0 for none) and `a` (where `p` acts, from the left support of that span). The outer two supports are simple. | At least one span. `length` above 0. `a` from 0 up to `length`. All finite. |
+
+- **Result:** A `tuple` with one `SpanEnds` for each span. A `SpanEnds` has the fields `moment_left` and `moment_right` (the bending moments at the left and right ends of the span) and `shear_left` and `shear_right` (the shear forces at those ends). A `SpanLoad` has the fields `length`, `w`, `p` and `a`. You can give a plain 4-item sequence instead.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): the list is empty, a length is 0 or less, a number is not finite, or `a` is outside its span. Correct the value.
+  - `NoValueError` (an `ArithmeticError`): a result is not finite. Use smaller or more reasonable numbers.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+ends = beams.continuous_span_ends([(4.0, 3.0, 0.0, 0.0), (4.0, 3.0, 0.0, 0.0)])
+for end in ends:
+    print(end)
+```
+
+It prints:
+
+```text
+SpanEnds(moment_left=0.0, moment_right=-6.0, shear_left=4.5, shear_right=-7.5)
+SpanEnds(moment_left=-6.0, moment_right=0.0, shear_left=7.5, shear_right=-4.5)
+```
+
+- **Method:** The three-moment equation: a set of equations that links the moments at neighbouring supports. Use the double precision form for long spans: the `_f32` form can overflow.
+
+### `continuous_at`
+
+- **In plain words:** Answers: what are shear, moment, slope and deflection at one place of a beam over several supports?
+
+- **Call:** `continuous_at(spans: Sequence[SpanLoad | Sequence[float]], span: int, x: float, e: float, i: float) -> Response`. The single precision form is `continuous_at_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `spans` | sequence of `SpanLoad` or of 4-item sequences | see meaning | The spans, as for `continuous_span_ends`. | As for `continuous_span_ends`. |
+| `span` | `int` | none | The number of the span, counted from 0. | Below the number of spans. |
+| `x` | `float` | length | The place, from the left support of that span. | From 0 up to the length of that span. |
+| `e` | `float` | force per area | Modulus of elasticity: how stiff the material is. | Above 0, finite. |
+| `i` | `float` | length to the fourth power | Second moment of area: how stiff the shape of the cross section is. | Above 0, finite. |
+
+- **Result:** `Response`: `shear` (force), `moment` (force times length), `slope` (radians) and `deflection` (length; negative when the beam bends down).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): the spans are not valid (as for `continuous_span_ends`), `span` is not below the number of spans, `x` is outside the span, or `e` or `i` is not above 0 or not finite. Correct the value.
+  - `NoValueError` (an `ArithmeticError`): a result is not finite. Use smaller or more reasonable numbers.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+r = beams.continuous_at([(4.0, 3.0, 0.0, 0.0), (4.0, 3.0, 0.0, 0.0)], 0, 2.0, 210e6, 8.0e-5)
+print(r)
+```
+
+It prints:
+
+```text
+Response(shear=-1.5, moment=3.0, slope=5.952380952380951e-05, deflection=-0.0002380952380952381)
+```
+
+- **Method:** It solves the three-moment equation for all spans, then adds the effect of the loads on the chosen span.
+
+### `search_extremes`
+
+- **In plain words:** Answers: where is the bending moment largest, and where does the beam bend most? Use it for a beam type that has no exact answer.
+
+- **Call:** `search_extremes(beam: Beam, e: float, i: float, couples: Sequence[float]) -> Extremes`. The single precision form is `search_extremes_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `beam` | `tuple`: a `BeamKind` (or `int`) and a sequence of numbers | see meaning | The beam: its kind and its numbers. For `SIMPLE_UNIFORM` the numbers are the span, then the even load. | The numbers must be valid for the kind. |
+| `e` | `float` | force per area | Modulus of elasticity: how stiff the material is. | Above 0, finite. |
+| `i` | `float` | length to the fourth power | Second moment of area: how stiff the shape of the cross section is. | Above 0, finite. |
+| `couples` | sequence of `float` | length | The positions of all couples on the beam. Use an empty list when there are none. If you leave one out, the search can miss a peak. | Each from 0 up to the length of the beam. |
+
+- **Result:** `Extremes`: `moment_value` (the largest bending moment), `moment_x` (where it is), `deflection_value` (the largest deflection) and `deflection_x` (where it is). The positions are lengths.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): `e` or `i` is not above 0 or not finite, a couple position is outside the beam, or the beam numbers are not valid. Correct the value.
+  - `NoValueError` (an `ArithmeticError`): a result is not finite. Use smaller or more reasonable numbers.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+beam = (beams.BeamKind.SIMPLE_UNIFORM, (6.0, 10.0))
+print(beams.search_extremes(beam, 210e6, 8.0e-5, []))
+```
+
+It prints:
+
+```text
+Extremes(moment_value=45.0, moment_x=2.9999999999999996, deflection_value=-0.010044642857142856, deflection_x=2.9999999999999996)
+```
+
+- **Method:** It looks at many points of the beam and refines the best ones. It can miss two peaks very close together.
+
+Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
+
+The beam kinds of `search_extremes` are the 17 names of `BeamKind`: `SIMPLE_POINT`, `SIMPLE_UNIFORM`, `SIMPLE_PARTIAL_UNIFORM`, `SIMPLE_TRIANGULAR`, `SIMPLE_COUPLE`, `SIMPLE_END_MOMENTS`, `CANTILEVER_POINT`, `CANTILEVER_UNIFORM`, `CANTILEVER_END_COUPLE`, `CANTILEVER_PARTIAL_UNIFORM`, `CANTILEVER_TRIANGULAR`, `FIXED_POINT`, `FIXED_UNIFORM`, `PROPPED_POINT`, `PROPPED_UNIFORM`, `OVERHANG_POINT` and `OVERHANG_UNIFORM`.
+
+## Errors
+
+Each error of the calculation is a `BeamsError`. This table lists the exceptions and their base classes.
 
 | Exception | Base classes | Cause |
 |---|---|---|
 | `BeamsError` | `Exception` | Base class of every error of the calculation library. |
 | `InvalidInputError` | `BeamsError`, `ValueError` | An input is not permitted. |
 | `LengthMismatchError` | `BeamsError`, `ValueError` | The spacing count is not the axle count minus one. |
-| `NullPointerError` | `BeamsError`, `ValueError` | The C library got a null pointer. |
+| `NullPointerError` | `BeamsError`, `ValueError` | The library got a null pointer. |
 | `NoValueError` | `BeamsError`, `ArithmeticError` | A calculated result is not finite. |
-| `PanicError` | `BeamsError` | The calculation library had an internal failure. |
+| `PanicError` | `BeamsError` | The library had an internal failure. |
 | `UnknownError` | `BeamsError` | The error status is not known. |
-| `LibraryNotFoundError` | `OSError` | The C library did not load. |
+| `LibraryNotFoundError` | `OSError` | The compiled library did not load. See the [guide](https://github.com/ricemath/ricemath-beams/blob/main/docs/python.md). |
 
-An input is not permitted when it is not finite, or a length, `e` or `i` is not positive.
-A position outside the beam is not permitted.
-Empty axle or span sequences, negative axle loads, nonpositive spacings and an invalid span index are also errors.
+An input is not permitted when it is not finite, or when a length, `e` or `i` is not positive. A position outside the beam is not permitted. Empty axle or span lists, negative axle loads, spacings of 0 or less and a wrong span number are also errors.
 
-A `BeamsError` has the fields `status`, `kind`, `kind_name`, `name`, `reason` and `position`.
+A `BeamsError` has these attributes:
+
+- `status`: the number of the status.
+- `kind` and `kind_name`: the kind of error, as a number and as a name.
+- `name`: the name of the argument that is wrong.
+- `reason`: a short text with the cause.
+- `position`: the number of the argument, counted from 0 (or `None`).
+- `expected` and `found`: the wanted and the found count, for a length mismatch.
+
+```python
+import pyrmathbeams as beams
+
+try:
+    beams.moving_max_moment(10.0, [100.0, 100.0], [])
+except beams.BeamsError as error:
+    print(type(error).__name__)
+    print(error.kind_name, error.name, error.position)
+    print(error.expected, error.found)
+    print(isinstance(error, ValueError))
+```
+
+It prints:
+
+```text
+LengthMismatchError
+length_mismatch spacings 3
+1 0
+True
+```
+
+## Number types
+
+- The arguments are Python floats, integers and sequences. A function copies its arguments.
+- The standard functions use double precision (`float`, 64 bits).
+- The `_f32` functions take and give values of single precision (32 bits). They give results that are less exact.
+- The results are Python floats and frozen dataclasses (`MovingMoment`, `SpanEnds`, `Response`, `Extremes`, `Reactions`, `SpanLoad`).
+
+For the way that the package loads its library, see [the Python guide](https://github.com/ricemath/ricemath-beams/blob/main/docs/python.md).
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-beams/blob/main/docs/validation-report.json)
-records 27 fixture groups of the Rust core.
-They have 5,489 f64 rows and 5,374 f32 rows, with 396 expected-error rows for each type.
-The report compares closed forms with mpmath at 80 digits.
-The largest reported error is 1.135 for f64 and 1.123 for f32, in eps × scale units.
-These values are measured on the fixtures.
-They are not global bounds.
+The [validation report](https://github.com/ricemath/ricemath-beams/blob/main/docs/validation-report.json) records 27 groups of checks of the Rust core. They have 5,489 double precision rows and 5,374 single precision rows, with 396 error rows for each type. The report compares the closed forms with a reference calculation of 80 digits. The largest error is 1.135 for double precision and 1.123 for single precision, in units of machine epsilon times the size of the values. These values are measured on the checks. They are not bounds for all inputs.
 
-## Rust core
+## Release notes
 
-The package calls the Rust crate [ricemath-beams](https://crates.io/crates/ricemath-beams).
-The numbers are the numbers of the Rust core.
+- Python `pyrmathbeams` 0.1.1 (2026-12-09): the first release on PyPI. It has a thread test, a checked example and the guide `docs/python.md`.
+- Rust `ricemath-beams` 0.1.1 (2026-12-08): a new README for users of the crate. No change to the functions or their results.
+- Rust `ricemath-beams` 0.1.0 (2026-12-07): the first release on crates.io. The Python package gives the same numbers as this core.
 
-## Licence
+The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-beams/blob/main/CHANGELOG.md).
 
-`MIT OR Apache-2.0`
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
