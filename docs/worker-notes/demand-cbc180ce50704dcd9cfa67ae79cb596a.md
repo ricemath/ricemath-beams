@@ -10,3 +10,5 @@ Gate no_std, C smoke and wasm bit replay passed; the gate is now checking Go and
 Gate stopped on staticcheck's read-only user cache; rerunning with XDG_CACHE_HOME under target, and reused its existing permission mutation for both workflow forms.
 The rerun passed all 93 workflow/prerequisite tests; total task growth is 388 lines including notes, below the 400-line limit.
 - 2026-12-14T21:34:43Z launcher: no commit for 61 s; 430 s elapsed. Files changed so far: .github/workflows/platform-tests.test.mjs, .github/workflows/platform-wheels.yml, .github/workflows/wheels.yml, docs/platforms.md, docs/worker-notes/demand-cbc180ce50704dcd9cfa67ae79cb596a.md, python/pyproject.toml, python/wheel_tests/test_pyo3_wheel.py, tools/check_wheels_publish.py.
+Writable caches fixed Go lint; gate now stops at the unchanged Go isolation step because its git-archive stream is not accepted by tar. Investigating the local tool environment.
+Go checks pass; git resolves to a launcher shim that corrupts binary archive output. Using the system git for the gate's read-only archive operation.
