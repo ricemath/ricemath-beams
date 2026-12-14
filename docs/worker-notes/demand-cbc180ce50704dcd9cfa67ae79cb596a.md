@@ -7,3 +7,4 @@ Added failing Node workflow tests first, then extracted the caller and implement
 Workflow contract tests now pass for all thirteen platform rows and preserved publishing identity; testing a source-only archive installation locally with Cargo offline.
 Documented the platform matrix, source-install prerequisites, free-threaded and Pyodide exclusions, and a pinned caller example; the backend is embedded so another repository needs no helper copy. Started the full gate.
 The action-pin and publishing checkers pass after teaching the existing workflow checker its exact local call; native source compilation is still running and all focused Node contracts pass.
+The source archive installed successfully with Cargo offline; added a fast backend regression test proving workspace sources, removal of binaries, PEP 517 hook selection, and C build before extension build.
