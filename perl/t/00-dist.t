@@ -21,8 +21,9 @@ chomp @manifest;
 # MakeMaker adds metadata with comments to MANIFEST and creates local build files.
 sub distribution_file {
     my ($name) = @_;
-    return $name !~ m{\A (?: META [.] (?: yml | json ) | MYMETA [.] .* |
-        Makefile | pm_to_blib | blib / .* ) \z}xms;
+    return 0 if $name =~ /\A(?:META[.](?:yml|json)|MYMETA[.].*)\z/xms;
+    return 0 if $name eq 'Makefile' || $name eq 'pm_to_blib';
+    return $name !~ m{\A blib /}xms;
 }
 @manifest = grep { distribution_file($_) } map {s/\s+.*\z//xmsr} @manifest;
 
