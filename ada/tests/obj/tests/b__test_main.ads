@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#7207e88a#;
+   u00001 : constant Version_32 := 16#b12585f8#;
    pragma Export (C, u00001, "test_mainB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -468,9 +468,9 @@ package ada_main is
    pragma Export (C, u00213, "aunit__test_casesB");
    u00214 : constant Version_32 := 16#1aa5f28d#;
    pragma Export (C, u00214, "aunit__test_casesS");
-   u00215 : constant Version_32 := 16#75047a2d#;
+   u00215 : constant Version_32 := 16#08fa5dc0#;
    pragma Export (C, u00215, "fixture_replayB");
-   u00216 : constant Version_32 := 16#fb632aed#;
+   u00216 : constant Version_32 := 16#a2951c1a#;
    pragma Export (C, u00216, "fixture_replayS");
    u00217 : constant Version_32 := 16#c3b32edd#;
    pragma Export (C, u00217, "ada__containers__helpersB");

@@ -41,7 +41,7 @@ RV NO_IMPLICIT_LOOPS
 RV NO_ELABORATION_CODE
 RV NO_OBSOLESCENT_FEATURES
 
-U fixture_replay%b	fixture_replay.adb	75047a2d OO PF PK
+U fixture_replay%b	fixture_replay.adb	08fa5dc0 OO PF PK
 W ada%s			ada.ads			ada.ali
 W ada.characters%s	a-charac.ads		a-charac.ali
 W ada.characters.handling%s  a-chahan.adb	a-chahan.ali
@@ -79,7 +79,7 @@ Z system.strings.stream_ops%s  s-ststop.adb	s-ststop.ali
 Z system.val_int%s	s-valint.ads		s-valint.ali
 Z system.val_lflt%s	s-vallfl.ads		s-vallfl.ali
 
-U fixture_replay%s	fixture_replay.ads	fb632aed BN EE OO PF PK
+U fixture_replay%s	fixture_replay.ads	a2951c1a BN EE OO PF PK
 W ada%s			ada.ads			ada.ali
 W ada.containers%s	a-contai.ads		a-contai.ali
 Z ada.containers.generic_array_sort%s
@@ -137,8 +137,8 @@ D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
 D a-textio.ads		20250523110204 34ef47de ada.text_io%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D a-uncdea.ads		20250523110204 c3a8ac65 ada.unchecked_deallocation%s
-D fixture_replay.ads	20261214221643 f25e609f fixture_replay%s
-D fixture_replay.adb	20261214221643 fbefb092 fixture_replay%b
+D fixture_replay.ads	20261214223648 aba85668 fixture_replay%s
+D fixture_replay.adb	20261214223648 dfe7a188 fixture_replay%b
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-c.ads		20250523110204 aac316ce interfaces.c%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
@@ -477,7 +477,6 @@ G c Z s s [outcomeDI fixture_replay 25 9 none]
 G c Z s s [outcomeDA fixture_replay 25 9 none]
 G c Z s s [outcomeDF fixture_replay 25 9 none]
 G c Z s s [outcomeIP fixture_replay 25 9 none]
-G c Z s s [reportIP fixture_replay 29 9 none]
 G c Z b b [from_f64 fixture_replay__f 12 13 8_4]
 G c Z b b [to_f64 fixture_replay__f 13 13 8_4]
 G c Z b b [sqrt fixture_replay__f 14 13 8_4]
@@ -646,14 +645,14 @@ X 6 a-contai.ads
 X 10 a-convec.ads
 74k24*Vectors 878e27 26|1w21 10r41 18r39 27|23r21
 81I12*Extended_Index{integer}
-91R9*Vector<13|43R9> 26|14r47[10] 21r67[10] 23r46[18] 26r26[10] 35r51[10]
-. 37r19[18] 27|24r72[22] 26r23[22] 39r67[26|10] 41r23[26|10] 51r32[22] 61r35[22]
-. 85r46[26|18] 87r22[26|18] 90r23[22] 91r33[22] 135r19[26|18]
-175V13*Length{6|22I9} 27|54s14[22] 64s18[22] 159s30[26|10] 159s48[26|10]
-. 160s39[26|10] 160s57[26|10]
+91R9*Vector<13|43R9> 26|14r47[10] 21r67[10] 23r46[18] 26r26[10] 31r51[10]
+. 27|24r72[22] 26r23[22] 39r67[26|10] 41r23[26|10] 51r32[22] 61r35[22] 85r46[26|18]
+. 87r22[26|18] 90r23[22] 91r33[22]
+175V13*Length{6|22I9} 27|54s14[22] 64s18[22] 139s26[26|10] 139s47[26|10]
+. 140s32[26|10] 140s53[26|10]
 483U14*Append 27|31s20[22] 35s14[22] 45s20[26|10] 113s21[26|18]
-560V13*First_Index{integer} 27|162s37[26|10]
-570V13*Last_Index{81I12[26|10]} 27|162s61[26|10]
+560V13*First_Index{integer} 27|142s34[26|10]
+570V13*Last_Index{81I12[26|10]} 27|142s61[26|10]
 X 15 a-iteint.ads
 24h9 Forward_Iterator
 32h9 Reversible_Iterator<24R9[10|119]>
@@ -662,10 +661,10 @@ X 17 a-string.ads
 X 20 a-strunb.ads
 85K21*Unbounded 772e26 26|2w18 7r37
 91R9*Unbounded_String<13|43R9> 751e15 26|8r33 12r45 27r24 27|7r18 23r45
-97V13*Length{natural} 27|155s24
+97V13*Length{natural} 27|138s29
 108V13*To_Unbounded_String{91R9} 27|31s33 35s27 71s20
 120V13*To_String{string} 26|9r17
-246V14*"="{boolean} 10|65i19 27|154s37
+246V14*"="{boolean} 10|65i19 27|136s37
 X 23 a-textio.ads
 58K13*Text_IO 785e16 27|2w10 86r21 94r11 94r35 95r21 97r43 117r11 125r17
 . 126r17
@@ -677,25 +676,25 @@ X 23 a-textio.ads
 341V13*End_Of_File{boolean} 27|95s29
 549V13*Get_Line{string} 27|97s51
 X 26 fixture_replay.ads
-5K9*Fixture_Replay 39l5 39e19 27|5b14 188l5 188t19
-7K12*Text=7:37 8r28 9r12 12r40 27r19 27|7r13 23r40 31r28 35r22 71r15 155r19
+5K9*Fixture_Replay 33l5 33e19 27|5b14 152l5 152t19
+7K12*Text=7:37 8r28 9r12 12r40 27r19 27|7r13 23r40 31r28 35r22 71r15 138r24
 8V13*Image=9:17{string} 27|45s36 59s44 61s52 62s38 67s34 68s34 76s32 78s13
-. 78s57 147s13 148s21
+. 78s57
 8r20 Value{20|91R9}
-10K12*Values[10|74] 14r40 21r60 26r19 35r44 27|39r60 41r16
-11R9*Row 17e14 18r58 22r61 27|50r61 52r16
-12r7*Function_Name{20|91R9} 27|57m14 147r22
-12r22*What{20|91R9} 27|58m14 148r30
-12r28*Error_Tag{20|91R9} 27|70m20 154r41 155r34
+10K12*Values[10|74] 14r40 21r60 26r19 31r44 27|39r60 41r16
+11R9*Row 17e14 18r58 22r61 32r29 27|50r61 52r16 134r29
+12r7*Function_Name{20|91R9} 27|57m14
+12r22*What{20|91R9} 27|58m14
+12r28*Error_Tag{20|91R9} 27|70m20 136r44 138r42
 13i7*Case_Number{natural} 27|59m14
-14r7*Ctor{10|91R9[10]} 27|67m17 152r52
-14r13*Call{10|91R9[10]} 27|68m17 152r60
-14r19*Oracle{10|91R9[10]} 27|73m20 159r41 160r50 162r30 162r54 165r59
-14r27*Scale{10|91R9[10]} 27|76m14 160r33 166r59
-15f7*K{long_float} 27|77m14 169r61
-16i7*Line{positive} 27|79m14 154r54 161r24 170r30
-18K12*Rows[10|74] 23r41 37r14 27|85r41 87r17 135r14
-19X4*Fixture_Error 27|83r16 108r25 119r16 142r19 184r16
+14r7*Ctor{10|91R9[10]} 27|67m17 135r46
+14r13*Call{10|91R9[10]} 27|68m17 135r57
+14r19*Oracle{10|91R9[10]} 27|73m20 139r40 140r46 142r27 142r54 144r37
+14r27*Scale{10|91R9[10]} 27|76m14 140r26 144r54
+15f7*K{long_float} 27|77m14 144r70
+16i7*Line{positive} 27|79m14 149r66
+18K12*Rows[10|74] 23r41 27|85r41 87r17
+19X4*Fixture_Error 27|83r16 108r25 119r16 149r16
 20V13*Numbers{10|91R9[10]} 21>7 21>23 27|38b13 49l8 49t15 67s25 68s25 73s30
 . 76s23
 21a7 Field{string} 27|39b7 43r10 44r29
@@ -705,30 +704,25 @@ X 26 fixture_replay.ads
 22i35 Number{positive} 27|50b35 79r22 83r56
 23V13*Read{10|91R9[18]} 23>19 27|85b13 129l8 129t12
 23a19 Path{string} 27|85b19 94r52 109r26 120r17
-24V13*Matches{boolean} 24>22 24>25 24>33 24>40 24>43 27|130b13 169s28
+24V13*Matches{boolean} 24>22 24>25 24>33 24>40 24>43 27|130b13 143s38
 24f22 Y{long_float} 27|131r16 133r31
 24f25 Oracle{long_float} 27|133r35
 24f33 Scale{long_float} 27|132r22 133r60
 24f40 K{long_float} 27|133r46
 24f43 Epsilon{long_float} 27|133r50
-25R9*Outcome 28e14 35r66 27|152r29
-26r7*Value{10|91R9[10]} 27|159r24 164r59
-27r7*Error_Tag{20|91R9} 27|154r27
-29R9*Report 32e14 38r14 27|136r14 138r16
-30i7*Count{natural} 27|150m20 150r36 183r17
-30i14*Errors{natural} 27|156m26 156r43
-31f7*Worst{long_float} 27|172m35 174r40
-35V21 Evaluate{25R9} 35>31 35>37 27|152s40
-35r31 Ctor{10|91R9[10]}
-35r37 Call{10|91R9[10]}
-36v13*Replay 37>7 37>27 37>42 37>57 27|134b13 187l8 187t14
-37r7 Data{10|91R9[18]} 27|135b7 146r16
-37a27 Function_Name{string} 27|135b27 147r39 184r52
-37a42 What{string} 27|135b42 148r38 184r74
-37f57 Epsilon{long_float} 27|135b57 169r64 175r57
+25R9*Outcome 28e14 31r66 27|135r20
+26r7*Value{10|91R9[10]} 27|139r20 144r21
+27r7*Error_Tag{20|91R9} 27|136r27
+31V21 Evaluate{25R9} 31>31 31>37 27|135s31
+31r31 Ctor{10|91R9[10]}
+31r37 Call{10|91R9[10]}
+32u14*Replay 32>22 32>34 27|134b14 151l8 151t14
+32r22 Item{11R9} 27|134b22 135r41 135r52 136r39 138r37 139r35 140r21 140r41
+. 142r22 142r49 144r32 144r49 144r65 149r61
+32f34 Epsilon{long_float} 27|134b34 144r73
 X 27 fixture_replay.adb
 8K12 F[32|5] 9r60 14r17 16r17 18r17 132r30
-9V13 Finite=9:62{boolean} 131s8 171s28
+9V13 Finite=9:62{boolean} 131s8
 9f21 X{long_float}
 10V13 Scalar{long_float} 10b13 10>21 21l8 21t14 45s28 78s49
 10a21 Field{string} 11r64 20r32
@@ -755,17 +749,9 @@ X 27 fixture_replay.adb
 91r7 Columns{10|91R9[22]} 107r45
 97a13 Raw{string} 99r19 99r43 99r48 100r21 100r26 100r39 101r21
 98a13 Line{string} 104r16 104r41 104r47 107r26 113r36
-138r7 Result{26|29R9} 150m13 150r29 156m19 156r36 172m28 174r33 183r10 186r14
-139U17 Require 139b17 139>26 139>42 144l11 144t18 154s16 158s19 168s25
-139b26 Good{boolean} 141r17
-139i42 Line{positive} 142r64
-146r11 R{26|11R9} 147r20 148r28 152r50 152r58 154r39 154r52 155r32 159r39
-. 160r31 160r48 161r22 162r28 162r52 165r57 166r57 169r59 170r28
-152r16 Y{26|25R9} 154r25 159r22 164r57
-162i23 J{integer} 164r66 165r67 166r66
-164f25 Value{long_float} 169r37 175r38
-165f25 Oracle{long_float} 169r44 175r46
-166f25 Scale{long_float} 169r52 171r36 171r52 175r67
+135r7 Y{26|25R9} 136r25 139r18 144r19
+136b7 Good{boolean} 138r10 139m10 141r13 143m16 143r24 148r14
+142i17 J{integer} 144r28 144r45 144r61
 X 31 ricemath_beams.ads
 3K9*Ricemath_Beams 27|3r6 8r21 31|90e19
 X 32 ricemath_beams-floats.ads

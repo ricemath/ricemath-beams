@@ -20,12 +20,12 @@ RV NO_IMPLICIT_LOOPS
 RV NO_ELABORATION_CODE
 RV NO_OBSOLESCENT_FEATURES
 
-U ada_main%b		b__test_main.adb	e4958d69 OO PK IL
+U ada_main%b		b__test_main.adb	2301c195 OO PK IL
 W ada%s			ada.ads			ada.ali
 W ada.exceptions%s	a-except.adb		a-except.ali
 Z system%s		system.ads		system.ali
 
-U ada_main%s		b__test_main.ads	fa67e339 EE NE OO PK IL
+U ada_main%s		b__test_main.ads	3df3afc5 EE NE OO PK IL
 W system%s		system.ads		system.ali
 W system.parameters%s	s-parame.adb		s-parame.ali
 W system.secondary_stack%s  s-secsta.adb	s-secsta.ali
@@ -33,8 +33,8 @@ W system.secondary_stack%s  s-secsta.adb	s-secsta.ali
 D ada.ads		20250523110204 76789da1 ada%s
 D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D b__test_main.ads	20261214223624 18635a9f ada_main%s
-D b__test_main.adb	20261214223624 1b61db2f ada_main%b
+D b__test_main.ads	20261214223658 dff71663 ada_main%s
+D b__test_main.adb	20261214223658 1b61db2f ada_main%b
 D system.ads		20250523110204 14286b0f system%s
 D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
 D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s

@@ -103,23 +103,19 @@ procedure Test_Main is
       procedure Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          use Fixture_Replay;
-         Data : Rows.Vector := Read ("tests/fixtures/beams.tsv");
+         Data : constant Rows.Vector := Read ("tests/fixtures/beams.tsv");
          Wanted : Row := Data.First_Element;
          function Evaluate (Ctor, Call : Values.Vector) return Outcome is
             pragma Unreferenced (Ctor, Call);
          begin
             return (Wanted.Oracle, Wanted.Error_Tag);
          end Evaluate;
-         function Run is new Replay (Evaluate);
-         Result : Report;
+         procedure Run is new Replay (Evaluate);
       begin
          Assert (Data.Length = Read ("go/testdata/fixtures/beams.tsv").Length, "f64 rows");
          Assert (Read ("tests/fixtures/beams_f32.tsv").Length =
                  Read ("go/testdata/fixtures/beams_f32.tsv").Length, "f32 rows");
-         Data.Clear;
-         Data.Append (Wanted);
-         Result := Run (Data, Image (Wanted.Function_Name), Image (Wanted.What), 2.0**(-52));
-         Assert (Result.Count = 1, "replay count");
+         Run (Wanted, 2.0**(-52));
          Assert (Matches (1.0 + 2.0**(-52), 1.0, 1.0, 1.0, 2.0**(-52)), "bound");
          Assert (not Matches (1.5, 1.0, 1.0, 1.0, 2.0**(-52)), "outside bound");
          begin

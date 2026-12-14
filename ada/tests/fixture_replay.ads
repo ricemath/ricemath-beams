@@ -26,14 +26,8 @@ package Fixture_Replay is
       Value     : Values.Vector;
       Error_Tag : Text.Unbounded_String;
    end record;
-   type Report is record
-      Count, Errors : Natural := 0;
-      Worst         : Long_Float := 0.0;
-   end record;
    --  Callbacks convert arguments to the precision of the function under test.
    generic
       with function Evaluate (Ctor, Call : Values.Vector) return Outcome;
-   function Replay
-     (Data : Rows.Vector; Function_Name, What : String; Epsilon : Long_Float)
-      return Report;
+   procedure Replay (Item : Row; Epsilon : Long_Float);
 end Fixture_Replay;

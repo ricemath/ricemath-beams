@@ -131,58 +131,22 @@ package body Fixture_Replay is
    is (Finite (Y)
        and then (abs Scale = F.From_Bits (16#7ff0_0000_0000_0000#)
                  or else abs (Y - Oracle) <= K * Epsilon * Scale));
-   function Replay
-     (Data : Rows.Vector; Function_Name, What : String; Epsilon : Long_Float)
-      return Report
-   is
-      Result : Report;
-      procedure Require (Good : Boolean; Line : Positive) is
-      begin
-         if not Good then
-            raise Fixture_Error with "replay failed at line" & Line'Image;
-         end if;
-      end Require;
+   procedure Replay (Item : Row; Epsilon : Long_Float) is
+      Y : constant Outcome := Evaluate (Item.Ctor, Item.Call);
+      Good : Boolean := Y.Error_Tag = Item.Error_Tag;
    begin
-      for R of Data loop
-         if Image (R.Function_Name) = Function_Name
-           and then Image (R.What) = What
-         then
-            Result.Count := Result.Count + 1;
-            declare
-               Y : constant Outcome := Evaluate (R.Ctor, R.Call);
-            begin
-               Require (Y.Error_Tag = R.Error_Tag, R.Line);
-               if Text.Length (R.Error_Tag) > 0 then
-                  Result.Errors := Result.Errors + 1;
-               else
-                  Require
-                    (Y.Value.Length = R.Oracle.Length
-                     and then R.Scale.Length = R.Oracle.Length,
-                     R.Line);
-                  for J in R.Oracle.First_Index .. R.Oracle.Last_Index loop
-                     declare
-                        Value  : constant Long_Float := Y.Value (J);
-                        Oracle : constant Long_Float := R.Oracle (J);
-                        Scale  : constant Long_Float := R.Scale (J);
-                     begin
-                        Require
-                          (Matches (Value, Oracle, Scale, R.K, Epsilon),
-                           R.Line);
-                        if Finite (Scale) and then Scale > 0.0 then
-                           Result.Worst :=
-                             Long_Float'Max
-                               (Result.Worst,
-                                abs (Value - Oracle) / (Epsilon * Scale));
-                        end if;
-                     end;
-                  end loop;
-               end if;
-            end;
+      if Good and then Text.Length (Item.Error_Tag) = 0 then
+         Good := Y.Value.Length = Item.Oracle.Length
+           and then Item.Scale.Length = Item.Oracle.Length;
+         if Good then
+            for J in Item.Oracle.First_Index .. Item.Oracle.Last_Index loop
+               Good := Good and then Matches
+                 (Y.Value (J), Item.Oracle (J), Item.Scale (J), Item.K, Epsilon);
+            end loop;
          end if;
-      end loop;
-      if Result.Count = 0 then
-         raise Fixture_Error with "no rows for " & Function_Name & " " & What;
       end if;
-      return Result;
+      if not Good then
+         raise Fixture_Error with "replay failed at line" & Item.Line'Image;
+      end if;
    end Replay;
 end Fixture_Replay;
