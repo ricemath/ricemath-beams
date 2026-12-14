@@ -4,6 +4,7 @@ with Ricemath_Beams.Floats;
 
 package body Fixture_Replay is
    use type Ada.Containers.Count_Type;
+   use type Text.Unbounded_String;
    package F is new Ricemath_Beams.Floats (Long_Float);
    function Finite (X : Long_Float) return Boolean renames F.Is_Finite;
    function Scalar (Field : String) return Long_Float is
@@ -64,8 +65,7 @@ package body Fixture_Replay is
       if Image (Col (5))'Length >= 4 and then Image (Col (5)) (1 .. 4) = "err:"
       then
          Result.Error_Tag :=
-           Text.To_Unbounded_String
-             (Image (Col (5)) (5 .. Image (Col (5))'Length));
+           Text.Unbounded_Slice (Col (5), 5, Text.Length (Col (5)));
       else
          Result.Oracle := Numbers (Image (Col (5)));
       end if;
