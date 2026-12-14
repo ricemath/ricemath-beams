@@ -5,3 +5,4 @@ I will run focused workflow checks and the declared project gate before finishin
 Baseline focused Node tests passed; compacted matrix rows and simplified archive processing without changing behavior.
 Focused contracts and existing pin/publish checks pass; removed duplicate pin validation already covered by the gate.
 The gate passed workflow contracts and pin checks; adjusted the installed-wheel test for equivalent YAML flow matrices.
+Gate workflow, lint, Rust tests and validation checks passed so far; standalone formatter reports pre-existing style differences, so no broad reformat was applied.
