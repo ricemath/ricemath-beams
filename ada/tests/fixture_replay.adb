@@ -48,36 +48,34 @@ package body Fixture_Replay is
       return Result;
    end Numbers;
    function Parse (Line : String; Number : Positive) return Row is
-      Col    : constant Fields.Vector := Split (Line, ASCII.HT);
-      Result : Row;
    begin
-      if Col.Length /= 7 then
-         raise Constraint_Error with "expected seven columns";
-      end if;
-      Result.Function_Name := Col (1);
-      Result.What := Col (2);
-      Result.Case_Number := Natural'Value (Image (Col (3)));
       declare
+         Col    : constant Fields.Vector := Split (Line, ASCII.HT);
          Args   : constant Fields.Vector := Split (Image (Col (4)), ';');
          Oracle : constant String := Image (Col (5));
+         Result : Row :=
+           (Col (1),
+            Col (2),
+            Text.Null_Unbounded_String,
+            Natural'Value (Image (Col (3))),
+            Numbers (Image (Args (1))),
+            Numbers (Image (Args (2))),
+            Values.Empty_Vector,
+            Numbers (Image (Col (6))),
+            (if Image (Col (7)) = "-" then 0.0 else Scalar (Image (Col (7)))),
+            Number);
       begin
-         if Args.Length /= 2 then
-            raise Constraint_Error with "expected constructor;call";
+         if Col.Length /= 7 or else Args.Length /= 2 then
+            raise Constraint_Error;
          end if;
-         Result.Ctor := Numbers (Image (Args (1)));
-         Result.Call := Numbers (Image (Args (2)));
          if Oracle'Length >= 4 and then Oracle (1 .. 4) = "err:" then
             Result.Error_Tag :=
               Text.To_Unbounded_String (Oracle (5 .. Oracle'Last));
          else
             Result.Oracle := Numbers (Oracle);
          end if;
+         return Result;
       end;
-      Result.Scale := Numbers (Image (Col (6)));
-      Result.K :=
-        (if Image (Col (7)) = "-" then 0.0 else Scalar (Image (Col (7))));
-      Result.Line := Number;
-      return Result;
    exception
       when Constraint_Error =>
          raise Fixture_Error with "bad fixture line" & Number'Image;
