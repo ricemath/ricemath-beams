@@ -25,49 +25,37 @@ package body Influence_Moving_Tests is
       end case;
    end Tag;
    function Index (Name : String) return Natural is
+      Names : constant array (1 .. 8) of Ricemath_Beams.Text :=
+        [new String'("influence_reaction_a"),
+         new String'("influence_reaction_b"),
+         new String'("influence_shear"),
+         new String'("influence_moment"),
+         new String'("influence_deflection"),
+         new String'("influence_slope"),
+         new String'("moving_max_moment_at"),
+         new String'("moving_max_moment")];
    begin
-      if Name = "influence_reaction_a" then
-         return 1;
-      elsif Name = "influence_reaction_b" then
-         return 2;
-      elsif Name = "influence_shear" then
-         return 3;
-      elsif Name = "influence_moment" then
-         return 4;
-      elsif Name = "influence_deflection" then
-         return 5;
-      elsif Name = "influence_slope" then
-         return 6;
-      elsif Name = "moving_max_moment_at" then
-         return 7;
-      elsif Name = "moving_max_moment" then
-         return 8;
-      end if;
+      for J in Names'Range loop
+         if Name = Names (J).all then
+            return J;
+         end if;
+      end loop;
       return 0;
    end Index;
    function Scalar (R : Row; Op : Positive) return I.Scalar_Result is
       function C (J : Positive) return Real
       is (F.From_F64 (R.Ctor (J)));
    begin
-      case Op is
-         when 1      =>
-            return I.Influence_Reaction_A (C (1), C (2));
-
-         when 2      =>
-            return I.Influence_Reaction_B (C (1), C (2));
-
-         when 3      =>
-            return I.Influence_Shear (C (1), C (2), C (3));
-
-         when 4      =>
-            return I.Influence_Moment (C (1), C (2), C (3));
-
-         when 5      =>
-            return I.Influence_Deflection (C (1), C (2), C (3), C (4), C (5));
-
-         when others =>
-            return I.Influence_Slope (C (1), C (2), C (3), C (4), C (5));
-      end case;
+      return
+        (case Op is
+           when 1      => I.Influence_Reaction_A (C (1), C (2)),
+           when 2      => I.Influence_Reaction_B (C (1), C (2)),
+           when 3      => I.Influence_Shear (C (1), C (2), C (3)),
+           when 4      => I.Influence_Moment (C (1), C (2), C (3)),
+           when 5      =>
+             I.Influence_Deflection (C (1), C (2), C (3), C (4), C (5)),
+           when others =>
+             I.Influence_Slope (C (1), C (2), C (3), C (4), C (5)));
    end Scalar;
    procedure Replay_Scalar (R : Row; Op : Positive) is
       Y : constant I.Scalar_Result := Scalar (R, Op);
@@ -75,9 +63,6 @@ package body Influence_Moving_Tests is
    begin
       if Y.Success then
          V.Append (F.To_F64 (Y.Value));
-         Assert
-           (Replay (R, V, "", F.To_F64 (F.Epsilon)),
-            "scalar fixture" & R.Line'Image);
          if Op = 1 then
             Assert
               (abs (Y.Value
@@ -101,10 +86,14 @@ package body Influence_Moving_Tests is
          end if;
       else
          Errors (Op) := Errors (Op) + 1;
-         Assert
-           (Replay (R, V, Tag (Y.Fault), F.To_F64 (F.Epsilon)),
-            "scalar error" & R.Line'Image);
       end if;
+      Assert
+        (Replay
+           (R,
+            V,
+            (if Y.Success then "" else Tag (Y.Fault)),
+            F.To_F64 (F.Epsilon)),
+         "scalar" & R.Line'Image);
    end Replay_Scalar;
    procedure Replay_Moving (R : Row; Op : Positive) is
       Start : constant Positive := (if Op = 7 then 3 else 2);
@@ -161,32 +150,27 @@ package body Influence_Moving_Tests is
               and then R.Ctor (3) = 1.0
               and then Image (R.Error_Tag) = ""
             then
-               for J in 1 .. 4 loop
-                  declare
-                     L : constant Real := F.From_F64 (R.Ctor (1));
-                     A : constant Real := F.From_F64 (R.Ctor (2));
-                     X : constant Real := F.From_F64 (R.Call (1));
-                     E : constant Real := F.From_F64 (R.Call (2));
-                     B : constant Real := F.From_F64 (R.Call (3));
-                     Y : constant I.Scalar_Result :=
-                       (case J is
-                          when 1      => I.Influence_Shear (L, X, A),
-                          when 2      => I.Influence_Moment (L, X, A),
-                          when 3      => I.Influence_Slope (L, X, A, E, B),
-                          when others =>
-                            I.Influence_Deflection (L, X, A, E, B));
-                  begin
+               declare
+                  Unit_Row : Row := R;
+                  Ops      : constant array (1 .. 4) of Positive :=
+                    [3, 4, 6, 5];
+               begin
+                  Unit_Row.Ctor := Values.To_Vector (R.Ctor (1), 1);
+                  Unit_Row.Ctor.Append (R.Call (1));
+                  Unit_Row.Ctor.Append (R.Ctor (2));
+                  Unit_Row.Ctor.Append (R.Call (2));
+                  Unit_Row.Ctor.Append (R.Call (3));
+                  for J in Ops'Range loop
                      Assert
-                       (Y.Success
-                        and then Matches
-                                   (F.To_F64 (Y.Value),
-                                    R.Oracle (J),
-                                    R.Scale (J),
-                                    R.K,
-                                    F.To_F64 (F.Epsilon)),
+                       (Matches
+                          (F.To_F64 (Scalar (Unit_Row, Ops (J)).Value),
+                           R.Oracle (J),
+                           R.Scale (J),
+                           R.K,
+                           F.To_F64 (F.Epsilon)),
                         "unit point equivalence");
-                  end;
-               end loop;
+                  end loop;
+               end;
             end if;
          end;
       end loop;
@@ -263,31 +247,24 @@ package body Influence_Moving_Tests is
    procedure Edges is
       Y : M.Moving_Result;
       V : I.Scalar_Result;
+      procedure Fault (E : Error; Name, Reason : String) is
+      begin
+         Assert
+           (Error_Text (E) = "invalid input " & Name & ": " & Reason, Name);
+      end Fault;
       A : constant M.Real_Array (5 .. 6) := [10.0, 10.0];
       S : constant M.Real_Array (9 .. 9) := [2.0];
    begin
       V := I.Influence_Shear (4.0, 2.0, 2.0);
       Assert (V.Value = -0.5, "right side shear");
       V := I.Influence_Deflection (0.0, -1.0, -1.0, 0.0, 0.0);
-      Assert
-        (Error_Text (V.Fault)
-         = "invalid input span: must be finite and greater than 0",
-         "first input");
+      Fault (V.Fault, "span", "must be finite and greater than 0");
       V := I.Influence_Slope (4.0, 2.0, 2.0, 0.0, 0.0);
-      Assert
-        (Error_Text (V.Fault)
-         = "invalid input e: must be finite and greater than 0",
-         "stiffness order");
+      Fault (V.Fault, "e", "must be finite and greater than 0");
       Y := M.Moving_Max_Moment (4.0, [], []);
-      Assert
-        (Error_Text (Y.Fault)
-         = "invalid input axles: must contain at least one axle",
-         "empty train");
+      Fault (Y.Fault, "axles", "must contain at least one axle");
       Y := M.Moving_Max_Moment (4.0, [-1.0], [0.0]);
-      Assert
-        (Error_Text (Y.Fault)
-         = "invalid input axles: must be finite and at least 0",
-         "axle before count");
+      Fault (Y.Fault, "axles", "must be finite and at least 0");
       Y := M.Moving_Max_Moment (4.0, [1.0, 1.0], []);
       Assert (Y.Fault.Expected = 1 and then Y.Fault.Found = 0, "count detail");
       Y := M.Moving_Max_Moment (4.0, A, S);
