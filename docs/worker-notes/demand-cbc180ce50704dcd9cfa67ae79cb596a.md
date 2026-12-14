@@ -21,3 +21,4 @@ Continuing the unchanged full gate with its cache in the task workspace; the sou
 The cached full gate is progressing through the existing test suites with a writable tooling cache; workflow contracts and source replay need no further changes.
 The cache override resolved the sandbox failure: Go lint, race tests and cross builds passed. The full gate is proceeding to Python and remaining binding checks.
 The second gate reached the isolated Go-package check, where the environment's git wrapper emitted invalid archive output. Checking the system git executable so the existing gate can run without changing repository code.
+System git produces a valid 61-entry Go archive. Restarting the unchanged gate with /usr/bin ahead of the environment shim and the writable XDG cache; all task-specific tests already pass.
