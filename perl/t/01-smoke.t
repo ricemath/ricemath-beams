@@ -2,6 +2,7 @@
 use 5.020;
 use strict;
 use warnings;
+use version 0.77 ();
 use Test2::V0;
 use Math::RiceMath::Beams qw(influence_moment influence_reaction_a_f32);
 use Math::RiceMath::Beams::FFI ();
