@@ -84,7 +84,9 @@ fn density_grids_preserve_points_and_add_interior_samples() {
     let output = match output {
         Ok(output) => output,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
-            eprintln!("SKIPPED: repository sampling checks require python3, which is not installed");
+            eprintln!(
+                "SKIPPED: repository sampling checks require python3, which is not installed"
+            );
             return;
         }
         Err(error) => panic!("cannot run python3 sampling checks: {error}"),
