@@ -92,6 +92,10 @@ procedure Test_Main is
          Assert
            (F.To_Bits (F.From_F64 (0.1)) = 16#3dcc_cccd#, "f32 conversion");
          Assert (F.To_F64 (0.5) = 0.5, "exact widening");
+         Assert (F.To_Bits (F.From_F64 (Long_Float'Last)) = 16#7f80_0000#,
+                 "f32 conversion overflow");
+         Assert (F.To_Bits (F.From_F64 (-Long_Float'Last)) = 16#ff80_0000#,
+                 "negative f32 conversion overflow");
          Assert (F.Epsilon = 2.0**(-23), "f32 epsilon");
          Assert (D.Epsilon = 2.0**(-52), "f64 epsilon");
          Assert (F.To_Bits (F.Max_Value) = 16#7f7f_ffff#, "f32 max");
@@ -286,6 +290,8 @@ procedure Test_Main is
          use AUnit.Test_Cases;
 
       begin
+         Registration.Register_Routine
+           (T, Test_Replay'Unrestricted_Access, "Replay callbacks and reports");
          Registration.Register_Routine
            (T,
             Test_Floats'Unrestricted_Access,
