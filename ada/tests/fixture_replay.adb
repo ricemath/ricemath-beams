@@ -7,7 +7,6 @@ package body Fixture_Replay is
    use type Text.Unbounded_String;
    package F is new Ricemath_Beams.Floats (Long_Float);
    function Finite (X : Long_Float) return Boolean renames F.Is_Finite;
-
    function Scalar (Field : String) return Long_Float is
       S : constant String := Ada.Characters.Handling.To_Lower (Field);
    begin
@@ -20,7 +19,6 @@ package body Fixture_Replay is
       end if;
       return Long_Float'Value (Field);
    end Scalar;
-
    package Fields is new
      Ada.Containers.Vectors (Positive, Text.Unbounded_String);
    function Split (Line : String; Separator : Character) return Fields.Vector
@@ -37,7 +35,6 @@ package body Fixture_Replay is
       Result.Append (Text.To_Unbounded_String (Line (Start .. Line'Last)));
       return Result;
    end Split;
-
    function Numbers
      (Field : String; Separator : Character := ',') return Values.Vector
    is
@@ -50,7 +47,6 @@ package body Fixture_Replay is
       end if;
       return Result;
    end Numbers;
-
    function Parse (Line : String; Number : Positive) return Row is
       Col    : constant Fields.Vector := Split (Line, ASCII.HT);
       Result : Row;
@@ -86,7 +82,6 @@ package body Fixture_Replay is
       when Constraint_Error =>
          raise Fixture_Error with "bad fixture line" & Number'Image;
    end Parse;
-
    function Read (Path : String) return Rows.Vector is
       File    : Ada.Text_IO.File_Type;
       Data    : Rows.Vector;
@@ -132,7 +127,6 @@ package body Fixture_Replay is
          end if;
          raise;
    end Read;
-
    function Matches (Y, Oracle, Scale, K, Epsilon : Long_Float) return Boolean
    is
    begin
@@ -143,7 +137,6 @@ package body Fixture_Replay is
       end if;
       return abs (Y - Oracle) <= K * Epsilon * Scale;
    end Matches;
-
    function Replay
      (Data : Rows.Vector; Function_Name, What : String; Epsilon : Long_Float)
       return Report

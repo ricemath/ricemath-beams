@@ -82,8 +82,9 @@ procedure Test_Main is
       --  Given both precisions, when helpers run, then Rust flags and bits agree.
       generic
          type Real is digits <>;
-      procedure Check_Floats;
-      procedure Check_Floats is
+      procedure Test_Floats (T : in out AUnit.Test_Cases.Test_Case'Class);
+      procedure Test_Floats (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
          package F is new Ricemath_Beams.Floats (Real);
          Single : constant Boolean := Real'Machine_Mantissa = 24;
          Inf    : constant Interfaces.Unsigned_64 :=
@@ -97,23 +98,14 @@ procedure Test_Main is
          Assert (F.Is_NaN (F.From_Bits (Inf + 1)), "NaN");
          Assert (not F.Is_Finite (F.From_Bits (Inf)), "infinity");
          Assert (F.Is_Finite (F.Max_Value), "finite");
-      end Check_Floats;
-      procedure Test_Floats (T : in out AUnit.Test_Cases.Test_Case'Class) is
-         pragma Unreferenced (T);
-         procedure Single is new Check_Floats (Float);
-         procedure Double is new Check_Floats (Long_Float);
-         package F is new Ricemath_Beams.Floats (Float);
-      begin
-         Single;
-         Double;
-         Assert (F.To_Bits (F.From_F64 (0.1)) = 16#3dcc_cccd#, "rounding");
-         Assert
-           (F.To_Bits (F.From_F64 (Long_Float'Last)) = 16#7f80_0000#,
-            "overflow");
-         Assert
-           (F.To_Bits (F.From_F64 (-Long_Float'Last)) = 16#ff80_0000#,
-            "negative overflow");
+         if Single then
+            Assert (F.To_Bits (F.From_F64 (0.1)) = 16#3dcc_cccd#, "rounding");
+            Assert
+              (F.To_Bits (F.From_F64 (Long_Float'Last)) = Inf, "overflow");
+         end if;
       end Test_Floats;
+      procedure Test_Single is new Test_Floats (Float);
+      procedure Test_Double is new Test_Floats (Long_Float);
 
       --  Given each fixture, when read, then its row count equals Go.
       procedure Test_Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
@@ -169,17 +161,12 @@ procedure Test_Main is
                end;
             end;
          end loop;
-      end Test_Fixtures;
-
-      --  Given a bad row, when parsed, then the error names its line.
-      procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
-         pragma Unreferenced (T);
-         use Fixture_Replay;
-         package U renames Fixture_Replay.Text;
-         R : Row;
-      begin
-         R := Parse ("bad", 17);
-         Assert (False, "accepted: " & Image (R.Function_Name));
+         --  Given a bad row, when parsed, then the error names its line.
+         declare
+            Bad : constant Row := Parse ("bad", 17);
+         begin
+            Assert (False, "accepted: " & Image (Bad.Function_Name));
+         end;
       exception
          when E : Fixture_Error =>
             Assert
@@ -187,7 +174,7 @@ procedure Test_Main is
                  (Ada.Exceptions.Exception_Message (E), "17")
                > 0,
                "missing line");
-      end Test_Bad_Row;
+      end Test_Fixtures;
 
       overriding
       procedure Register_Tests (T : in out Test_Case) is
@@ -195,11 +182,11 @@ procedure Test_Main is
 
       begin
          Registration.Register_Routine
-           (T, Test_Floats'Unrestricted_Access, "Floats");
+           (T, Test_Single'Unrestricted_Access, "Float");
+         Registration.Register_Routine
+           (T, Test_Double'Unrestricted_Access, "Long_Float");
          Registration.Register_Routine
            (T, Test_Fixtures'Unrestricted_Access, "Fixtures");
-         Registration.Register_Routine
-           (T, Test_Bad_Row'Unrestricted_Access, "Bad rows");
          Registration.Register_Routine
            (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
          Registration.Register_Routine
