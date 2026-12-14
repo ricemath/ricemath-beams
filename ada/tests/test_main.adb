@@ -157,8 +157,9 @@ procedure Test_Main is
          end loop;
          --  Given a bad row, when parsed, then the error names its line.
          declare
-            Bad : constant Row := Parse ("bad", 17);
+            Bad : Row;
          begin
+            Bad := Parse ("bad", 17);
             Assert (False, "accepted: " & Image (Bad.Function_Name));
          exception
             when E : Fixture_Error =>
