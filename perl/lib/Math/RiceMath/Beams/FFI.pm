@@ -49,7 +49,7 @@ sub _alien_path {
     eval {
         require Alien::RiceMath;
         my @dirs = Alien::RiceMath->can('dynamic_libs') ? Alien::RiceMath->dynamic_libs : ();
-        $found = ( grep { -f } @dirs )[0];
+        $found = ( grep {-f} @dirs )[0];
         1;
     } or return;
     return $found;
@@ -87,8 +87,8 @@ sub find_library {
     return $path if $path;
     $path = _checklib_path( \@names );
     return $path if $path;
-    my @dirs = map { split /\Q$sep\E/xms, $ENV{$_} // q{} }
-        qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH), ( $os eq 'MSWin32' ? 'PATH' : () );
+    my @dirs = map { split /\Q$sep\E/xms, $ENV{$_} // q{} } qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH),
+        ( $os eq 'MSWin32' ? 'PATH' : () );
     push @dirs, qw(/usr/local/lib /usr/lib /opt/homebrew/lib);
     $path = _first_in( \@names, @dirs, File::Spec->catdir( $root, 'target', 'release' ) );
     return $path if $path;
@@ -103,7 +103,7 @@ sub find_library {
 sub instance {
     return $ffi if $ffi;
     my $path = find_library();
-    my $new = FFI::Platypus->new( api => 2, lib => $path );
+    my $new  = FFI::Platypus->new( api => 2, lib => $path );
     for my $precision (qw(double float)) {
         for my $shape ( sort keys %fields ) {
             my $class  = __PACKAGE__ . "::${shape}_${precision}";
