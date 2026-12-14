@@ -1,85 +1,45 @@
-package Math::RiceMath::Beams;
-use 5.020;
-use strict;
-use warnings;
-use Exporter              qw(import);
-use Carp                  qw(croak);
-use FFI::Platypus::Buffer qw(scalar_to_buffer);
-use Math::RiceMath::Beams::FFI;
-our $VERSION = 'v0.1.1';
-our @EXPORT_OK;
-#<<< API rows: name, C symbol, argument names, result record.
-my @table = (
-    ['influence_reaction_a', 'rm_beams_influence_reaction_a', 'span load_x', 'Scalar'],
-    ['influence_reaction_b', 'rm_beams_influence_reaction_b', 'span load_x', 'Scalar'],
-    ['influence_shear', 'rm_beams_influence_shear', 'span section load_x', 'Scalar'],
-    ['influence_moment', 'rm_beams_influence_moment', 'span section load_x', 'Scalar'],
-    ['influence_deflection', 'rm_beams_influence_deflection', 'span section load_x e i', 'Scalar'],
-    ['influence_slope', 'rm_beams_influence_slope', 'span section load_x e i', 'Scalar'],
-    ['moving_max_moment_at', 'rm_beams_moving_max_moment_at', 'span section axles spacings', 'Moving'],
-    ['moving_max_moment', 'rm_beams_moving_max_moment', 'span axles spacings', 'Moving'],
-    ['search_extremes', 'rm_beams_search_extremes', 'beam e i couples', 'Extremes'],
-    ['continuous_span_ends', 'rm_beams_continuous_span_ends', 'spans', 'Ends'],
-    ['continuous_at', 'rm_beams_continuous_at', 'spans span x e i', 'Response'],
-    ['continuous_extremes', 'rm_beams_continuous_extremes', 'spans e i', 'Extremes'],
-);
+package Math::RiceMath::Beams; use 5.020; use strict; use warnings; use Exporter              qw(import); use
+Carp                  qw(croak); use FFI::Platypus::Buffer qw(scalar_to_buffer); use
+Math::RiceMath::Beams::FFI; our $VERSION = 'v0.1.1'; our @EXPORT_OK; #<<< API rows: name, C symbol, argument
+names, result record. my @table = (     ['influence_reaction_a', 'rm_beams_influence_reaction_a', 'span
+load_x', 'Scalar'],     ['influence_reaction_b', 'rm_beams_influence_reaction_b', 'span load_x', 'Scalar'],
+['influence_shear', 'rm_beams_influence_shear', 'span section load_x', 'Scalar'],     ['influence_moment',
+'rm_beams_influence_moment', 'span section load_x', 'Scalar'],     ['influence_deflection',
+'rm_beams_influence_deflection', 'span section load_x e i', 'Scalar'],     ['influence_slope',
+'rm_beams_influence_slope', 'span section load_x e i', 'Scalar'],     ['moving_max_moment_at',
+'rm_beams_moving_max_moment_at', 'span section axles spacings', 'Moving'],     ['moving_max_moment',
+'rm_beams_moving_max_moment', 'span axles spacings', 'Moving'],     ['search_extremes',
+'rm_beams_search_extremes', 'beam e i couples', 'Extremes'],     ['continuous_span_ends',
+'rm_beams_continuous_span_ends', 'spans', 'Ends'],     ['continuous_at', 'rm_beams_continuous_at', 'spans span
+x e i', 'Response'],     ['continuous_extremes', 'rm_beams_continuous_extremes', 'spans e i', 'Extremes'], );
 #>>>
 
-sub _spans_buffer {
-    my ( $class, $values ) = @_;
-    my $buffer = q{};
-    for my $value ( @{$values} ) { my $item = $class->new( %{$value} ); $buffer .= ${$item}; }
-    return $buffer;
-}
-sub _format { my ($precision) = @_; return $precision eq 'float' ? 'f' : 'd'; }
+sub _spans_buffer {     my ( $class, $values ) = @_;     my $buffer = q{};     for my $value ( @{$values} ) {
+my $item = $class->new( %{$value} ); $buffer .= ${$item}; }     return $buffer; } sub _format { my
+($precision) = @_; return $precision eq 'float' ? 'f' : 'd'; }
 
-sub _call {
-    my ( $row, $precision, @values ) = @_;
-    my ( $name, $cname, $arguments, $result ) = @{$row};
-    my @names = split /[ ]/xms, $arguments;
-    croak "$name expects " . scalar @names . ' arguments' if @values != @names;
-    my $ffi = Math::RiceMath::Beams::FFI->instance;
-    my ( @types, @args, @keep );
-    my $count = 1;
-    for my $arg (@names) {
-        my $value = shift @values;
-        if ( $arg =~ /\A(?:axles|spacings|couples|spans)\z/xms ) {
-            croak "$arg must be an array reference" if ref $value ne 'ARRAY';
-            my $buffer;
-            if ( $arg eq 'spans' ) {
-                $count = @{$value};
-                my $class = "Math::RiceMath::Beams::FFI::Span_$precision";
-                $buffer = _spans_buffer( $class, $value );
-            }
-            else { $buffer = pack( _format($precision) . '*', @{$value} ); }
-            push @keep, $buffer;
-            my ($pointer) = scalar_to_buffer( $keep[-1] );
-            push @types, 'opaque', 'size_t';
-            push @args,  $pointer, scalar @{$value};
-        }
-        elsif ( $arg eq 'beam' ) {
-            my $class = "Math::RiceMath::Beams::FFI::Beam_$precision";
-            push @types, "Beam_$precision";
-            push @args,  $class->new( %{$value} );
-        }
-        else {
-            push @types, ( $arg eq 'span' && $name eq 'continuous_at' ) ? 'size_t' : $precision;
-            push @args, $value;
-        }
-    }
-    my $detail = Math::RiceMath::Beams::FFI::Detail->new;
-    my $array  = $name eq 'continuous_span_ends' || $name eq 'continuous_extremes';
-    my $size
-        = $result eq 'Scalar' ? $ffi->sizeof($precision) : $ffi->sizeof("${result}_$precision");
-    my $buffer    = "\0" x ( $size * ( $array ? $count + 1 : 1 ) );
-    my ($pointer) = scalar_to_buffer($buffer);
-    my $function  = $ffi->function( $cname . ( $precision eq 'float' ? '_f32' : q{} ),
-        [ @types, 'opaque', 'Detail' ], 'sint32' );
-    my $status = $function->call( @args, $pointer, $detail );
-    croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
-    return unpack( _format($precision), $buffer )               if $result eq 'Scalar';
-    my $fields = Math::RiceMath::Beams::FFI->fields($result);
-    my @out;
+sub _call {     my ( $row, $precision, @values ) = @_;     my ( $name, $cname, $arguments, $result ) =
+@{$row};     my @names = split /[ ]/xms, $arguments;     croak "$name expects " . scalar @names . ' arguments'
+if @values != @names;     my $ffi = Math::RiceMath::Beams::FFI->instance;     my ( @types, @args, @keep );
+my $count = 1;     for my $arg (@names) {         my $value = shift @values;         if ( $arg =~
+/\A(?:axles|spacings|couples|spans)\z/xms ) {             croak "$arg must be an array reference" if ref
+$value ne 'ARRAY';             my $buffer;             if ( $arg eq 'spans' ) {                 $count =
+@{$value};                 my $class = "Math::RiceMath::Beams::FFI::Span_$precision";                 $buffer
+= _spans_buffer( $class, $value );             }             else { $buffer = pack( _format($precision) . '*',
+@{$value} ); }             push @keep, $buffer;             my ($pointer) = scalar_to_buffer( $keep[-1] );
+push @types, 'opaque', 'size_t';             push @args,  $pointer, scalar @{$value};         }         elsif
+( $arg eq 'beam' ) {             my $class = "Math::RiceMath::Beams::FFI::Beam_$precision";             push
+@types, "Beam_$precision";             push @args,  $class->new( %{$value} );         }         else {
+push @types, ( $arg eq 'span' && $name eq 'continuous_at' ) ? 'size_t' : $precision;             push @args,
+$value;         }     }     my $detail = Math::RiceMath::Beams::FFI::Detail->new;     my $array  = $name eq
+'continuous_span_ends' || $name eq 'continuous_extremes';     my $size         = $result eq 'Scalar' ?
+$ffi->sizeof($precision) : $ffi->sizeof("${result}_$precision");     my $buffer    = "\0" x ( $size * ( $array
+? $count + 1 : 1 ) );     my ($pointer) = scalar_to_buffer($buffer);     my $function  = $ffi->function(
+$cname . ( $precision eq 'float' ? '_f32' : q{} ),         [ @types, 'opaque', 'Detail' ], 'sint32' );     my
+$status = $function->call( @args, $pointer, $detail );     croak(
+Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;     return unpack( _format($precision),
+$buffer )               if $result eq 'Scalar';     my $fields = Math::RiceMath::Beams::FFI->fields($result);
+my @out;
 
     for my $index ( 0 .. ( $array ? $count : 1 ) - 1 ) {
         my @numbers = unpack( _format($precision) . '*', substr $buffer, $index * $size, $size );
@@ -134,11 +94,6 @@ C shared library, with L<FFI::Platypus>. Prebuilt binaries are at
 L<https://github.com/ricemath/ricemath-beams/releases>. You can also set C<RICEMATH_BEAMS_LIB> to the full
 path of the library.
 
-Functions take positional arguments. Arrays are array references. Records are hash references. Each call
-returns one scalar, hash reference or array reference. Use one set of units for all inputs. Positions are
-measured from the left end. Loads that act down are positive. A sagging moment is positive. A deflection up is
-positive.
-
 =head1 INSTALLATION
 
 Download the prebuilt C<ricemath-beams-capi> shared library from
@@ -167,7 +122,6 @@ Both must be finite and above 0. Arrays are array references. Records are hash r
 Invalid domains throw C<Math::RiceMath::Beams::Error::InvalidInput>.
 Non-finite results throw C<Math::RiceMath::Beams::Error::NoValue>.
 Other error classes and loading faults are in L</ERRORS>.
-It rounds numeric inputs and results through C C<float> instead of C C<double>.
 The following examples assume that the named function has been imported (see L</EXPORTS>).
 
 =head2 influence_reaction_a
@@ -365,10 +319,9 @@ Example: C<continuous_extremes_f32([{length => 4, w => 3, p => 0, a => 0}], 210.
 
 =head1 ERRORS
 
-Failed C calls throw objects under C<Math::RiceMath::Beams::Error>.
-All classes inherit from that base class. Objects stringify to their messages.
-Catch a call with C<eval>. Save C<$@> at once, then check its class with C<isa>.
-A wrong argument count or a value that is not an array reference raises an ordinary Perl error.
+Failed C calls throw objects under C<Math::RiceMath::Beams::Error>. All classes inherit from that base class.
+Objects stringify to their messages. Catch a call with C<eval>. Save C<$@> at once, then check its class with
+C<isa>. A wrong argument count or a value that is not an array reference raises an ordinary Perl error.
 
 =over 4
 
@@ -398,41 +351,35 @@ Represents zero C status. Successful calls return results and do not throw this 
 
 =back
 
-Methods are C<status> (full C code), C<kind>, C<kind_name>, C<field> (input name), C<reason>,
-and C<position> (zero-based C argument index, or -1 when absent).
-C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return C<undef>
-unless the C detail sets them. Zero is kept. Each method reads the field of the same name.
+Methods are C<status> (full C code), C<kind>, C<kind_name>, C<field> (input name), C<reason>, and C<position>
+(zero-based C argument index, or -1 when absent). C<expected>, C<found>, C<index>, C<expected_value> and
+C<found_value> return C<undef> unless the C detail sets them. Zero is kept. Each method reads the field of the
+same name.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Numbers are Perl numbers. There is no arbitrary precision arithmetic.
-Integers, numeric strings and floats use the same FFI numeric conversion.
-A string does not preserve extra decimal digits. Use values the C type can represent.
-The span index in C<continuous_at> passes as C<size_t>. Other inputs use C<double>,
-or C<float> for C<_f32>. Single precision rounds both inputs and results.
-Use consistent units. Positions start at the left end. Loads down are positive.
-Reactions up and sagging moments are positive. Deflection up is positive.
-Slope is in radians, positive counterclockwise. Shear and moment use the right-side value.
+Numbers are Perl numbers. There is no arbitrary precision arithmetic. Integers, numeric strings and floats use
+the same FFI numeric conversion. A string does not preserve extra decimal digits. Use values the C type can
+represent. The span index in C<continuous_at> passes as C<size_t>. Other inputs use C<double>, or C<float> for
+C<_f32>. Single precision rounds both inputs and results. Use consistent units. Positions start at the left
+end. Loads down are positive. Reactions up and sagging moments are positive. Deflection up is positive. Slope
+is in radians, positive counterclockwise. Shear and moment use the right-side value.
 
-Results have the same bits as Rust results. Tests compare values, status codes and error details
-with a native Rust run in both precisions. Rust validation uses 80-digit reference calculations,
-exact rational statics and coarse finite differences. The reference data has 5,489 double precision
-rows and 5,374 single precision rows. The largest measured errors are 1.135 and 1.123, respectively,
-in units of machine epsilon times the result scale. These measurements are not global limits.
+Results have the same bits as Rust results. Tests compare values, status codes and error details with a native
+Rust run in both precisions. Rust validation uses 80-digit reference calculations, exact rational statics and
+coarse finite differences. The reference data has 5,489 double precision rows and 5,374 single precision rows.
+The largest measured errors are 1.135 and 1.123, respectively, in units of machine epsilon times the result
+scale. These measurements are not global limits.
 
 =head1 SEE ALSO
 
 L<Math::RiceMath::Beams::Error>, L<Math::RiceMath::Beams::FFI>, L<Math::RiceMath>, L<FFI::Platypus>.
-
-L<https://github.com/ricemath/ricemath-beams/blob/HEAD/docs/perl.md>
-
-L<https://ricemath.com/>
+L<https://github.com/ricemath/ricemath-beams/blob/HEAD/docs/perl.md> L<https://ricemath.com/>
 
 =head1 SUPPORT
 
-Report faults and ask questions at L<https://github.com/ricemath/ricemath-beams/issues>.
-
-The documentation is at L<https://metacpan.org/pod/Math::RiceMath::Beams>.
+Report faults and ask questions at L<https://github.com/ricemath/ricemath-beams/issues>. The documentation is
+at L<https://metacpan.org/pod/Math::RiceMath::Beams>.
 
 =head1 AUTHOR
 
@@ -440,8 +387,6 @@ Kevin J. Rice <info@ricemath.com>
 
 =head1 COPYRIGHT AND LICENSE
 
-Copyright (c) 2026 Kevin J. Rice. L<https://justanyone.com>
-
-This library is licensed under MIT OR Apache-2.0.
+Copyright (c) 2026 Kevin J. Rice. L<https://justanyone.com> This library is licensed under MIT OR Apache-2.0.
 
 =cut
