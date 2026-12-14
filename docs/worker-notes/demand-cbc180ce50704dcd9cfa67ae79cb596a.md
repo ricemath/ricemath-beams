@@ -19,3 +19,5 @@ The gate retry uses only a writable tooling-cache override; no gate or project c
 The retry passed all 93 workflow/prerequisite tests and the complete pin/publish checks. Awaiting the cached full gate run; no further edits are planned.
 Continuing the unchanged full gate with its cache in the task workspace; the source-only package has already been built, installed, and replayed successfully.
 The cached full gate is progressing through the existing test suites with a writable tooling cache; workflow contracts and source replay need no further changes.
+The cache override resolved the sandbox failure: Go lint, race tests and cross builds passed. The full gate is proceeding to Python and remaining binding checks.
+The second gate reached the isolated Go-package check, where the environment's git wrapper emitted invalid archive output. Checking the system git executable so the existing gate can run without changing repository code.
