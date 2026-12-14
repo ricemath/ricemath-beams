@@ -61,37 +61,41 @@ ok( Math::RiceMath::Beams->can('VERSION'), 'module loads' );
 
 # Given the repository checkout, when the CPAN workflow is checked, then publish is tag-only and guarded.
 my $workflow = "$dist/../.github/workflows/cpan.yml";
-ok( -f $workflow, 'CPAN workflow exists' );
-open my $workflow_file, '<', $workflow or croak "Cannot read CPAN workflow: $OS_ERROR";
-my $workflow_text = do { local $INPUT_RECORD_SEPARATOR = undef; <$workflow_file> };
-close $workflow_file or croak "Cannot close CPAN workflow: $OS_ERROR";
-like(
-    $workflow_text,
-    qr/tags:\s*\[[^\]]*v\*[^\]]*perl-v\*/xms,
-    'workflow runs on v* and perl-v* tags'
-);
-like( $workflow_text, qr/^\s{2}workflow_dispatch:\s*$/xms, 'workflow supports manual runs' );
-like( $workflow_text, qr/environment:\s*cpan/xms,          'publish uses the cpan environment' );
-like(
-    $workflow_text,
-    qr/fastapi[.]metacpan[.]org\/v1\/release\/Math-RiceMath-Beams-/xms,
-    'publish checks MetaCPAN releases'
-);
-my $publish_start    = index $workflow_text, "  publish:\n";
-my $publish_workflow = $publish_start >= 0 ? substr( $workflow_text, $publish_start ) : q{};
-my $tag_push         = qr/if:\s*github[.]event_name\s*==\s*'push'/xms;
-my $version_tag      = qr/refs\/tags\/v/xms;
-my $perl_tag         = qr/refs\/tags\/perl-v/xms;
-like(
-    $publish_workflow,
-    qr/$tag_push .*? $version_tag .*? $perl_tag/xms,
-    'CPAN upload job is limited to tag pushes'
-);
-my $skip_existing = qr/if:\s*steps[.]metacpan[.]outputs[.]exists\s*!=\s*'true'/xms;
-like(
-    $publish_workflow,
-    qr/$skip_existing .*? cpan-upload/xms,
-    'CPAN upload skips an existing release'
-);
-
+if ( -f $workflow ) {
+    pass('CPAN workflow exists');
+    open my $workflow_file, '<', $workflow or croak "Cannot read CPAN workflow: $OS_ERROR";
+    my $workflow_text = do { local $INPUT_RECORD_SEPARATOR = undef; <$workflow_file> };
+    close $workflow_file or croak "Cannot close CPAN workflow: $OS_ERROR";
+    like(
+        $workflow_text,
+        qr/tags:\s*\[[^\]]*v\*[^\]]*perl-v\*/xms,
+        'workflow runs on v* and perl-v* tags'
+    );
+    like( $workflow_text, qr/^\s{2}workflow_dispatch:\s*$/xms, 'workflow supports manual runs' );
+    like( $workflow_text, qr/environment:\s*cpan/xms, 'publish uses the cpan environment' );
+    like(
+        $workflow_text,
+        qr/fastapi[.]metacpan[.]org\/v1\/release\/Math-RiceMath-Beams-/xms,
+        'publish checks MetaCPAN releases'
+    );
+    my $publish_start    = index $workflow_text, "  publish:\n";
+    my $publish_workflow = $publish_start >= 0 ? substr( $workflow_text, $publish_start ) : q{};
+    my $tag_push         = qr/if:\s*github[.]event_name\s*==\s*'push'/xms;
+    my $version_tag      = qr/refs\/tags\/v/xms;
+    my $perl_tag         = qr/refs\/tags\/perl-v/xms;
+    like(
+        $publish_workflow,
+        qr/$tag_push .*? $version_tag .*? $perl_tag/xms,
+        'CPAN upload job is limited to tag pushes'
+    );
+    my $skip_existing = qr/if:\s*steps[.]metacpan[.]outputs[.]exists\s*!=\s*'true'/xms;
+    like(
+        $publish_workflow,
+        qr/$skip_existing .*? cpan-upload/xms,
+        'CPAN upload skips an existing release'
+    );
+}
+else {
+    note('CPAN workflow checks require a repository checkout');
+}
 done_testing;
