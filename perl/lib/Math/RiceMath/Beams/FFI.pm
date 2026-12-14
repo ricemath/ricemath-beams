@@ -43,29 +43,6 @@ sub _first_in {
     return;
 }
 
-sub _alien_path {
-    my ($names) = @_;
-    my $found;
-    eval {
-        require Alien::RiceMath;
-        my @dirs = Alien::RiceMath->can('dynamic_libs') ? Alien::RiceMath->dynamic_libs : ();
-        $found = ( grep {-f} @dirs )[0];
-        1;
-    } or return;
-    return $found;
-}
-
-sub _checklib_path {
-    my ($names) = @_;
-    my $found;
-    eval {
-        require FFI::CheckLib;
-        $found = FFI::CheckLib::find_lib( lib => 'ricemath_beams_capi' );
-        1;
-    } or return;
-    return $found;
-}
-
 sub find_library {
     my ($os) = @_;
     $os //= $^O;
@@ -80,12 +57,18 @@ sub find_library {
             }
         );
     }
-    my $path = _alien_path( \@names );
+    my $path = eval {
+        require Alien::RiceMath;
+        ( grep {-f} Alien::RiceMath->dynamic_libs )[0];
+    };
     return $path if $path;
     $path = _first_in( \@names,
         map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Beams' ) } @INC );
     return $path if $path;
-    $path = _checklib_path( \@names );
+    $path = eval {
+        require FFI::CheckLib;
+        FFI::CheckLib::find_lib( lib => 'ricemath_beams_capi' );
+    };
     return $path if $path;
     my @dirs = map { split /\Q$sep\E/xms, $ENV{$_} // q{} } qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH),
         ( $os eq 'MSWin32' ? 'PATH' : () );

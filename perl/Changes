@@ -1,6 +1,4 @@
 Revision history for Math-RiceMath-Beams
 
 v0.1.1
-    - First CPAN release.
-    - The loader finds the C library on Linux, macOS and Windows.
-    - The version string is a strict CPAN version.
+    - First CPAN release, with a strict version and Linux, macOS and Windows library discovery.
