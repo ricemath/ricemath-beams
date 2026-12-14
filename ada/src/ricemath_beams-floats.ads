@@ -11,6 +11,7 @@ package Ricemath_Beams.Floats is
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
    function From_F64 (Value : Long_Float) return Real;
    function To_F64 (Value : Real) return Long_Float;
+   function Sqrt (Value : Real) return Real;
    function Absolute (Value : Real) return Real;
    function Is_NaN (Value : Real) return Boolean;
    function Is_Finite (Value : Real) return Boolean;
