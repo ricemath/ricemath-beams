@@ -1,0 +1,74 @@
+test_main.adb:16:11: error: file "ricemath_beams-influence.ads" not found
+test_main.adb:16:11: error: "Influence_Moving_Tests (body)" depends on "Ricemath_Beams.Influence (spec)"
+test_main.adb:16:11: error: "Test_Main (body)" depends on "Influence_Moving_Tests (body)"
+test_main.adb:16:11: error: "Influence_Moving_Tests (body)" depends on "Ricemath_Beams.Moving (spec)"
+influence_moving_tests.adb:10:35: error: "Influence" not declared in "Ricemath_Beams"
+influence_moving_tests.adb:11:35: error: "Moving" not declared in "Ricemath_Beams"
+influence_moving_tests.adb:35:52: error: "I" is undefined (more references follow)
+influence_moving_tests.adb:53:10: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:54:30: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:54:31: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:58:26: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:58:27: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:67:29: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:67:30: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:74:37: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:80:41: error: ambiguous operand in conversion
+influence_moving_tests.adb:80:41: error: possible interpretation at a-convec.ads:294, instance at fixture_replay.ads:9
+influence_moving_tests.adb:80:41: error: possible interpretation at a-convec.ads:293, instance at fixture_replay.ads:9
+influence_moving_tests.adb:81:42: error: ambiguous operand in conversion
+influence_moving_tests.adb:81:42: error: possible interpretation at a-convec.ads:294, instance at fixture_replay.ads:9
+influence_moving_tests.adb:81:42: error: possible interpretation at a-convec.ads:293, instance at fixture_replay.ads:9
+influence_moving_tests.adb:82:11: error: "M" is undefined (more references follow)
+influence_moving_tests.adb:82:24: error: incorrect constraint for this kind of type
+influence_moving_tests.adb:83:24: error: incorrect constraint for this kind of type
+influence_moving_tests.adb:88:16: error: prefix of "Range" attribute must be a type
+influence_moving_tests.adb:89:10: error: array type required in indexed component
+influence_moving_tests.adb:91:16: error: prefix of "Range" attribute must be a type
+influence_moving_tests.adb:92:10: error: array type required in indexed component
+influence_moving_tests.adb:96:19: error: type of "else" incompatible with that of "then" expression
+influence_moving_tests.adb:97:10: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:98:30: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:98:31: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:99:30: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:99:31: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:100:30: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:100:31: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:104:33: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:104:61: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:131:31: error: type of "else" incompatible with that of "then" expression
+influence_moving_tests.adb:133:30: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:133:68: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:133:69: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:165:38: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:165:39: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:166:23: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:166:24: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:166:55: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:166:56: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:170:24: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:170:25: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:175:38: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:175:39: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:178:37: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:178:38: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:180:50: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:180:51: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:181:33: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:181:34: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:184:15: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:184:16: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:184:45: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:184:46: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:185:24: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:185:25: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:187:15: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:187:16: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:187:44: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:187:45: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:188:24: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:188:25: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:191:18: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:191:19: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used
+influence_moving_tests.adb:191:47: error: invalid prefix in selected component "Y"
+influence_moving_tests.adb:191:48: error: prefixed call is only allowed for objects of a tagged type unless -gnatX is used

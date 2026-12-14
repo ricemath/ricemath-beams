@@ -1,3 +1,4 @@
+with Influence_Moving_Tests;
 with Interfaces;
 use type Interfaces.Unsigned_64;
 with Ada.Containers;
@@ -130,10 +131,20 @@ procedure Test_Main is
                   "line");
          end;
       end Fixtures;
+      procedure Influence_Moving (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
+         package S is new Influence_Moving_Tests (Float);
+         package D is new Influence_Moving_Tests (Long_Float);
+      begin
+         S.Run;
+         D.Run;
+      end Influence_Moving;
       overriding
       procedure Register_Tests (T : in out Test_Case) is
          use AUnit.Test_Cases;
       begin
+         Registration.Register_Routine
+           (T, Influence_Moving'Unrestricted_Access, "Influence and moving replay");
          Registration.Register_Routine
            (T, Fixtures'Unrestricted_Access, "Fixture reader and replay");
          Registration.Register_Routine
