@@ -3,8 +3,6 @@ project Ricemath_Beams is
 
    for Source_Dirs use ("src");
    for Object_Dir use Obj & "/lib";
-   for Library_Name use "ricemath_beams";
-   for Library_Dir use Obj & "/libdir";
 
    package Compiler is
       for Default_Switches ("Ada") use

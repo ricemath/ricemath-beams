@@ -1,5 +1,4 @@
 with AUnit.Assertions; use AUnit.Assertions;
-with AUnit.Test_Cases.Registration; use AUnit.Test_Cases.Registration;
 with Ricemath_Beams; use Ricemath_Beams;
 with Ricemath_Beams.Float_Types;
 
@@ -10,6 +9,8 @@ package body Ricemath_Beams_Tests is
    R_F : aliased constant String := "must be finite";
    R_P : aliased constant String := "must be finite and greater than 0";
    R_N : aliased constant String := "a result is not finite in the type";
+
+   pragma Warnings (Off, "condition is always True", Reason => "both sides are constants");
 
    procedure Test_Version (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
@@ -41,10 +42,11 @@ package body Ricemath_Beams_Tests is
    end Test_Types;
 
    overriding procedure Register_Tests (T : in out Test_Case) is
+      use AUnit.Test_Cases;
    begin
-      Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
-      Register_Routine (T, Test_Texts'Access, "Error text equals the Rust Display text");
-      Register_Routine (T, Test_Types'Access, "Types for Float and Long_Float");
+      Registration.Register_Routine (T, Test_Version'Access, "Version equals Cargo.toml");
+      Registration.Register_Routine (T, Test_Texts'Access, "Error text equals the Rust Display text");
+      Registration.Register_Routine (T, Test_Types'Access, "Types for Float and Long_Float");
    end Register_Tests;
 
    overriding function Name (T : Test_Case) return AUnit.Message_String is
