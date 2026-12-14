@@ -8,12 +8,20 @@ A beam is a long, stiff bar that carries weight, like a joist under a floor or a
 
 ## Install
 
-`Math::RiceMath::Beams` 0.1.1 is in this repository. It is not on CPAN or in any other package registry. Build it from a checkout.
+Install `Math::RiceMath::Beams` from [CPAN](https://metacpan.org/pod/Math::RiceMath::Beams):
+
+```sh
+cpanm Math::RiceMath::Beams
+```
+
+Download the prebuilt C library from the [release page](https://github.com/ricemath/ricemath-beams/releases). Set `RICEMATH_BEAMS_LIB` to its full path. You can also install the C library on your system and make it available to the loader.
 
 - Perl version: 5.20 or later.
 - Platforms: Linux and macOS. On macOS the library suffix is `.dylib`.
-- Needs: FFI::Platypus 2.00 or later (the only runtime dependency) and Test2::V0 for the tests. Install them with your Perl package manager first.
-- The module calls the shared C library, which calls the Rust core. The Perl code has no beam formulas of its own. The tarball of the module does not hold the C library: build the library yourself.
+- Needs: FFI::Platypus 2.00 or later (the only runtime dependency).
+- The module calls the shared C library, which calls the Rust core. The Perl code has no beam formulas of its own. The module tarball does not hold the C library.
+
+To build the module from a checkout instead, follow these steps.
 
 From the repository root:
 

@@ -37,6 +37,8 @@ ricemath-beams = "0.1"
 
 For JavaScript (Node 22 or later), run `npm install @ricemath/beams`. See [the WebAssembly guide](https://github.com/ricemath/ricemath-beams/blob/main/docs/wasm.md).
 
+For Perl, run `cpanm Math::RiceMath::Beams`. See the [Perl guide](docs/perl.md).
+
 ## Quick start
 
 This program makes a beam, asks for its reactions and prints a result. Put it in `src/main.rs`.
