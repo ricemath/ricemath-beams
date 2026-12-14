@@ -16,7 +16,7 @@ function check(text) {
   const blocks = text.split(/^  (?:native|musl|emulated):$/m).slice(1);
   assert.equal(blocks.length, 3);
   for (const block of blocks) assert.match(block, /fail-fast: false/);
-  for (const machine of machines) assert.ok(blocks[0].includes(machine), machine);
+  for (const machine of machines) assert.ok(new RegExp(`(?:\\[|, )${machine}(?:,|\\])`).test(blocks[0]), machine);
   for (const runner of ['ubuntu-24.04', 'ubuntu-24.04-arm']) assert.ok(blocks[1].includes(runner));
   assert.match(blocks[1], /rust:1\.100\.1-alpine/);
   assert.match(blocks[1], /apk add --no-cache build-base/);
@@ -63,7 +63,7 @@ test('Given release CI, when read, then its only job calls the shared workflow w
   assert.match(text, /^on:\n  push:\n    tags: \['v\*'\]\n  workflow_dispatch:\n/m);
   assert.match(text, /^permissions:\n  contents: read\n/m);
   assert.deepEqual([...text.matchAll(/^  ([\w-]+):$/gm)].map((m) => m[1]),
-    ['push', 'workflow_dispatch', 'contents', 'platforms']);
+    ['push', 'workflow_dispatch', 'platforms']);
   assert.match(text, /uses: \.\/\.github\/workflows\/platform-tests\.yml/);
   assert.doesNotMatch(text, /runs-on:|steps:|secrets:/);
 });

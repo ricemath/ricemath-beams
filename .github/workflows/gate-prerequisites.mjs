@@ -186,7 +186,7 @@ if (process.argv[2] !== '--check-workflows') {
   const gitMissing = git.error?.code === 'ENOENT';
   if (!gitMissing) assert.equal(git.status, 0, git.stderr ?? git.error?.message);
   const realLocks = gitMissing ? [] : git.stdout.split('\n').filter(Boolean);
-  test('given gate.sh and gate-setup.sh, when compared, then setup covers every tool, target, lock and Perl::Tidy', () => {
+  test('given gate.sh and gate-setup.sh, when compared, then setup covers every tool, target, lock and Perl::Tidy', { skip: gitMissing ? 'repository lock checks require git, which is not installed' : false }, () => {
     assert.ok(gateNeeds(realGate).names.length > 20);
     assert.ok(realLocks.includes('python/pyo3/Cargo.lock'));
     assert.deepEqual(checkSetup(realGate, realSetup, realLocks), []);
@@ -195,7 +195,7 @@ if (process.argv[2] !== '--check-workflows') {
     const problems = checkSetup(realGate.replace('for tool in c++', 'for tool in frobnicate c++'), realSetup, realLocks);
     assert.ok(problems.includes('tool frobnicate has no table entry'), problems.join());
   });
-  test('given a setup without the pyo3 fetch, when checked, then it fails', () => {
+  test('given a setup without the pyo3 fetch, when checked, then it fails', { skip: gitMissing ? 'repository lock checks require git, which is not installed' : false }, () => {
     const setup = realSetup.replace(/for lock in[\s\S]*?done\n/, 'cargo fetch --locked\n');
     assert.ok(checkSetup(realGate, setup, realLocks).includes('lock python/pyo3/Cargo.lock is not fetched'));
   });
