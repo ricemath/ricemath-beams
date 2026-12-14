@@ -204,7 +204,8 @@ package body Ricemath_Beams.Floats is
          M := Shift_Left (M, 1);
       end if;
       Index :=
-        Natural (Shift_Right (Ix, Fraction - 6) and 63) + (Top mod 2) * 64;
+        Natural (Shift_Right (Ix, Fraction - 6) and 63)
+        + (if Top mod 2 = 0 then 0 else 64);
       R := Shift_Left (Rsqrt_Tab (Index), 16);
       if Width = 32 then
          S := M;
