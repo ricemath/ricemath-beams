@@ -327,6 +327,35 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+ADA_GPR_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
+step "Ada: version equals Cargo.toml, build with warnings as errors, AUnit tests (Float and Long_Float)"
+if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
+else
+  cargo_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+  grep -q "^version = \"$cargo_version\"" ada/alire.toml || fail "ada/alire.toml version differs from Cargo.toml"
+  grep -q "Version : constant String := \"$cargo_version\"" ada/src/ricemath_beams.ads || fail "Ada Version differs from Cargo.toml"
+  gprbuild -p -q -P ada/ricemath_beams.gpr
+  if GPR_PROJECT_PATH="$ADA_GPR_PATH" gprbuild -p -q -P ada/tests/tests.gpr; then
+    "$RICEMATH_ADA_OBJ/tests/test_main" | tee target/ada/test.log
+    ! grep -q "^FAIL\|^ERROR" target/ada/test.log || fail "Ada tests failed"
+  else
+    fail "Ada tests do not build (is AUnit installed?)"
+  fi
+fi
+step "Ada: gnatformat --check"
+if ! command -v gnatformat >/dev/null 2>&1; then echo "SKIPPED: gnatformat"
+else
+  gnatformat --check -P ada/ricemath_beams.gpr
+  GPR_PROJECT_PATH="$ADA_GPR_PATH" gnatformat --check -P ada/tests/tests.gpr
+fi
+step "Ada: gnatcheck"
+if ! command -v gnatcheck >/dev/null 2>&1; then echo "SKIPPED: gnatcheck"
+else gnatcheck -P ada/ricemath_beams.gpr -rules -from=ada/gnatcheck.rules; fi
+step "Ada: gnatprove (level 2, silver) on the SPARK units"
+if ! command -v gnatprove >/dev/null 2>&1; then echo "SKIPPED: gnatprove"
+else gnatprove -P ada/ricemath_beams.gpr --level=2 --mode=silver -j2; fi
+
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
 ruff format --config tools/lint/ruff.toml --check python
