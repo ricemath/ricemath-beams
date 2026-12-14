@@ -1,2 +1,0 @@
-influence_moving_tests.adb:242:47: warning: Pred of "Integer'First" [enabled by default]
-influence_moving_tests.adb:242:47: warning: Constraint_Error will be raised at run time [enabled by default]

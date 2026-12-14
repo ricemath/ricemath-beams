@@ -1,0 +1,175 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyM100
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_LONG_LONG_INTEGERS
+RV NO_UNCHECKED_ACCESS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ATTRIBUTES
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_ALIASING
+
+U ricemath_beams.moving%b  ricemath_beams-moving.adb  29895e65 NE OO PK GE
+W ada%s			ada.ads			ada.ali
+Z ada.unchecked_conversion%s
+Z interfaces%s		interfac.ads		interfac.ali
+W ricemath_beams%s	ricemath_beams.adb	ricemath_beams.ali
+W ricemath_beams.floats%s  ricemath_beams-floats.adb  ricemath_beams-floats.ali
+
+U ricemath_beams.moving%s  ricemath_beams-moving.ads  b1d81cc9 BN EE NE OO PK GE
+W ricemath_beams%s	ricemath_beams.adb	ricemath_beams.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D ricemath_beams.ads	20261214233145 634bd773 ricemath_beams%s
+D ricemath_beams.adb	20261214233145 d8fb5c0a ricemath_beams%b
+D ricemath_beams-floats.ads  20261214233145 f72fc208 ricemath_beams.floats%s
+D ricemath_beams-floats.adb  20261214233145 6f009630 ricemath_beams.floats%b
+D ricemath_beams-moving.ads  20261214233145 d293cbba ricemath_beams.moving%s
+D ricemath_beams-moving.adb  20261214233146 0c3557d7 ricemath_beams.moving%b
+D system.ads		20250523110204 14286b0f system%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+G a e
+G c Z s b [moving ricemath_beams 3 24 none]
+X 4 ricemath_beams.ads
+3K9*Ricemath_Beams 90e19 8|3r9 29r5 9|1r6 3r14 4r21 206r5
+14R9*Error 28e14 8|13r21
+30V13*Invalid{14R9} 9|26s13 35s13 41s13 49s16 66s16
+31V13*Mismatch{14R9} 9|57s13
+32V13*No_Value_Error{14R9} 9|105s25
+40k12*Types 86e13 8|6r25
+75R12 Moving_Moment 8|10r27[6] 9|86r32[8|6] 88r25[8|6] 99r32[8|6] 114r32[8|6]
+. 140r38[8|6] 193r21[8|6]
+76*10 Value{8|2F9} 9|91r27[8|6] 91r40[8|6] 92r28[8|6] 92r41[8|6] 101r29[8|6]
+76*17 Section{8|2F9} 9|102r36[8|6]
+76*26 Front{8|2F9} 9|93r37[8|6] 93r50[8|6] 103r36[8|6]
+X 6 ricemath_beams-floats.ads
+5k24*Floats 21e26 9|1w21 4r36
+17V13 Is_Finite{boolean} 9|23s16[4] 29s19[4] 46s19[4] 63s19[4] 101s16[4]
+. 102s23[4] 103s23[4]
+X 8 ricemath_beams-moving.ads
+2F9 Real 5r51 6r32 21r23 28r14 9|4r44 20r23 73r45 73r58 77r64 78r13 110r23
+. 116r26 137r25 143r43 144r43 145r43 146r43 172r56 190r14
+3k24*Moving 4|3k9 8|2z9 29l20 29e26 9|3b29 206l20 206t26
+5A9*Real_Array(2F9)<integer> 21r47 28r38 9|20r47 77r32 110r47 138r25 190r38
+6K12*Model[4|40] 10r21 9|86r26 88r19 99r26 114r26 140r32 193r15
+7R9*Moving_Result 7d24 15e14 21r66 28r57 9|20r66 99r54 110r66 112r35 190r57
+. 192r24
+7b24 Success{boolean} 8r12 9|118r16 196r16
+10r13 Value{4|75R12[6]}
+13r13 Fault{4|14R9}
+20V13*Moving_Max_Moment_At{7R9} 21>7 21>13 21>29 21>36 9|109b13 135l8 135t28
+21*7 Span{2F9} 9|110b7 113r16 126r39 129r59
+21*13 Section{2F9} 9|110b13 113r22 122r19 129r65 132r43
+21a29 Axles{5A9} 9|110b29 113r31 121r21 124r24 129r20 129r27
+21a36 Spacings{5A9} 9|110b36 113r38 122r37 125r34
+27V13*Moving_Max_Moment{7R9} 28>7 28>20 28>27 9|189b13 205l8 205t25
+28*7 Span{2F9} 9|190b7 192r48 201r31
+28a20 Axles{5A9} 9|190b20 192r59 199r21 200r24 201r37
+28a27 Spacings{5A9} 9|190b27 192r66 201r44
+X 9 ricemath_beams-moving.adb
+4K12 F[6|5] 23r14 29r17 46r17 63r17 101r14 102r21 103r21
+5a4 Span_Name{string} 27r16
+6a4 Section_Name{string} 36r16
+7a4 Axles_Name{string} 42r16 50r19
+8a4 Spacings_Name{string} 58r16 67r19
+9a4 Positive_Reason{string} 28r16 68r19
+11a4 Position_Reason{string} 37r16
+13a4 Axle_Reason{string} 51r19
+15a4 Empty_Reason{string} 43r16
+17a4 Result_Reason{string} 105r41
+19V13 Check{8|7R9} 19b13 20>7 20>13 20>29 20>36 72l8 72t13 113s9 192s41
+20*7 Span{8|2F9} 23r27 23r41 31r27
+20*13 Section{8|2F9} 29r30 30r17 31r17
+20a29 Axles{8|5A9} 38r13 45r16 54r29 59r16
+20a36 Spacings{8|5A9} 54r10 60r16 62r16
+45*11 P{8|2F9} 46r30 46r41
+62*11 S{8|2F9} 63r30 63r41
+73V13 Unit_Moment{8|2F9} 73>26 73>32 73>41 129s46 184s19
+73*26 Span{8|2F9} 75r19 75r37 76r25 76r37
+73*32 Section{8|2F9} 74r16 75r26 76r13
+73*41 X{8|2F9} 74r11 75r13 76r32
+77V13 Offset{8|2F9} 77b13 77>21 77>44 84l8 84t14 122s29 125s26 143s51 144s58
+. 149s26 155s19 165s47 172s27 178s29 184s55
+77a21 Spacings{8|5A9} 81r23 81r33
+77i44 K{natural} 80r21
+78*7 Sum{8|2F9} 81m10 81r17 83r14
+80i11 J{integer} 81r50
+85U14 Keep_Best 85b14 86=7 87=7 88>7 98l8 98t17 132s10 186s10
+86r7 Best{4|75R12[8|6]} 91r35 92r36 93r45 95m10
+87b7 Found{boolean} 90r14 96m10
+88r7 Candidate{4|75R12[8|6]} 91r17 92r18 93r27 95r18
+99V13 Checked{8|7R9} 99b13 99>22 108l8 108t15 134s14 204s14
+99r22 B{4|75R12[8|6]} 101r27 102r34 103r34 107r21
+112r7 C{8|7R9} 118r14 119r17
+114r7 Best{4|75R12[8|6]} 132m21 132r21 134r23
+115b7 Found{boolean} 132m27 132r27
+116*7 Front{8|2F9} 122m10 125r18 132r52
+116*14 Moment{8|2F9} 123m10 127m16 128r18 132r35
+116*22 X{8|2F9} 125m13 126r16 126r34 129r74
+121i11 K{integer} 122r47
+124i14 Q{integer} 125r44 129r41
+136U14 Group_Candidates 136b14 137>7 138>7 138>14 139>7 139>10 140=7 141=7
+. 188l8 188t24 201s13
+137*7 Span{8|2F9} 144r51 149r19 172r20 184r32
+138a7 Axles{8|5A9} 154r14 164r19 164r26 165r21 165r28 183r17 183r24
+138a14 Spacings{8|5A9} 143r59 144r66 149r34 155r27 165r55 172r35 178r37 184r63
+139i7 I{natural} 144r76 148r10 149r44 163r16 171r16 180r19
+139i10 J{natural} 143r69 154r10 155r37 163r21 171r21 180r24
+140r7 Best{4|75R12[8|6]} 186m21
+141b7 Found{boolean} 186m27
+143*7 Lo{8|2F9} 150r21 151m13 160r10 173r21 174r22
+144*7 Hi{8|2F9} 156r21 157m13 160r15 175r24 176r22
+145*7 W{8|2F9} 164m10 164r15 167r10 170r18
+145*10 WO{8|2F9} 165m10 165r16 170r13
+146*7 Bound{8|2F9} 149m10 150r13 151r19 155m10 156r13 157r19
+146*14 CG{8|2F9} 170m7 172r50
+146*18 Front{8|2F9} 172m10 173r13 174m13 175r16 176m13 178r21 184r47 186r52
+146*25 Section{8|2F9} 178m10 184r38 186r43
+146*34 Moment{8|2F9} 179m10 181m13 182r15 186r35
+163i11 Q{integer} 164r40 165r42 165r65
+171i11 K{integer} 172r45 178r47
+180i14 Q{integer} 183r38 184r73
+192r7 C{8|7R9} 196r14 197r17
+193r7 Best{4|75R12[8|6]} 201m60 201r60 204r23
+194b7 Found{boolean} 201m66 201r66
+199i11 I{integer} 200r19 201r54
+200i14 J{integer} 201r57
+

@@ -193,7 +193,7 @@ package body Influence_Moving_Tests is
       Sum, X : Real := 0.0;
    begin
       for J in A'Range loop
-         X := Front - Real (J - 1) * 14.0;
+         X := Front - Real (J - A'First) * 14.0;
          if X >= 0.0 and then X <= Span then
             Sum := Sum + A (J) * I.Influence_Moment (Span, Section, X).Value;
          end if;

@@ -1,0 +1,154 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -gnatya
+A -gnatyb
+A -gnatyc
+A -gnatye
+A -gnatyf
+A -gnatyh
+A -gnatyi
+A -gnatyk
+A -gnatyl
+A -gnatyn
+A -gnatyp
+A -gnatyr
+A -gnatyt
+A -gnatyM100
+A -mtune=generic
+A -march=x86-64
+P ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_LONG_LONG_INTEGERS
+RV NO_UNCHECKED_ACCESS
+RV NO_IMPLEMENTATION_ATTRIBUTES
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_ALIASING
+
+U ricemath_beams.influence%b  ricemath_beams-influence.adb  cf0d257f NE OO PK GE
+W ada%s			ada.ads			ada.ali
+Z ada.unchecked_conversion%s
+Z interfaces%s		interfac.ads		interfac.ali
+W ricemath_beams%s	ricemath_beams.adb	ricemath_beams.ali
+W ricemath_beams.floats%s  ricemath_beams-floats.adb  ricemath_beams-floats.ali
+
+U ricemath_beams.influence%s  ricemath_beams-influence.ads  9aeb6c6d BN EE NE OO PK GE
+W ricemath_beams%s	ricemath_beams.adb	ricemath_beams.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D ricemath_beams.ads	20261214233145 634bd773 ricemath_beams%s
+D ricemath_beams-floats.ads  20261214233145 f72fc208 ricemath_beams.floats%s
+D ricemath_beams-floats.adb  20261214233145 6f009630 ricemath_beams.floats%b
+D ricemath_beams-influence.ads  20261214233145 f9a0bb1e ricemath_beams.influence%s
+D ricemath_beams-influence.adb  20261214233145 c1825c69 ricemath_beams.influence%b
+D system.ads		20250523110204 14286b0f system%s
+G a e
+G c Z s b [influence ricemath_beams 3 24 none]
+X 4 ricemath_beams.ads
+3K9*Ricemath_Beams 90e19 7|3r9 38r5 8|1r6 3r14 4r21 156r5
+14R9*Error 28e14 7|11r21
+30V13*Invalid{14R9} 8|32s13 38s13 44s13 50s13 56s13
+32V13*No_Value_Error{14R9} 8|21s22
+X 5 ricemath_beams-floats.ads
+5k24*Floats 21e26 8|1w21 4r36
+17V13 Is_Finite{boolean} 8|18s12[4] 25s13[4] 27s13[4]
+X 7 ricemath_beams-influence.ads
+2F9 Real 8r21 16r50 18r50 22r31 26r31 32r37 37r37 8|4r44 16r24 23r50 24r30
+. 26r30 62r50 70r50 78r54 92r31 105r32 105r70 120r37 124r27 133r26 134r11
+. 138r37 142r27 143r36 152r28 153r11
+3k24*Influence 4|3k9 7|2z9 38l20 38e29 8|3b29 156l20 156t29
+5R9*Scalar_Result 5d24 13e14 16r63 18r63 22r44 26r44 32r50 37r50 8|16r37
+. 23r63 62r63 63r20 70r63 71r20 78r67 80r20 92r44 94r20 120r50 122r36 138r50
+. 140r36
+5b24 Success{boolean} 6r12 8|65r16 73r16 82r16 96r16 126r16 146r16
+8*13 Value{2F9}
+11r13 Fault{4|14R9}
+16V13*Influence_Reaction_A{5R9} 16>35 16>41 8|62b13 69l8 69t28
+16*35 Span{2F9} 8|62b35 63r44 68r22 68r39
+16*41 Load_X{2F9} 8|62b41 63r55 68r29
+18V13*Influence_Reaction_B{5R9} 18>35 18>41 8|70b13 77l8 77t28
+18*35 Span{2F9} 8|70b35 71r44 76r30
+18*41 Load_X{2F9} 8|70b41 71r55 76r21
+21V13*Influence_Shear{5R9} 22>7 22>13 22>22 8|78b13 90l8 90t23
+22*7 Span{2F9} 8|78b30 80r44 88r28 89r18 89r35
+22*13 Section{2F9} 8|78b36 80r50 87r25
+22*22 Load_X{2F9} 8|78b45 80r59 87r15 88r19 89r25
+25V13*Influence_Moment{5R9} 26>7 26>13 26>22 8|91b13 104l8 104t24
+26*7 Span{2F9} 8|92b7 94r44 102r28 102r46 103r29 103r46
+26*13 Section{2F9} 8|92b13 94r50 101r25 102r35 103r17
+26*22 Load_X{2F9} 8|92b22 94r59 101r15 102r17 103r36
+31V13*Influence_Deflection{5R9} 32>7 32>13 32>22 32>30 32>33 8|119b13 136l8
+. 136t28
+32*7 Span{2F9} 8|120b7 123r16 129r15 135r23 135r36 135r48
+32*13 Section{2F9} 8|120b13 123r22 129r21
+32*22 Load_X{2F9} 8|120b22 123r31 129r30
+32*30 E{2F9} 8|120b30 123r39 135r30
+32*33 I{2F9} 8|120b33 123r42 135r43
+36V13*Influence_Slope{5R9} 37>7 37>13 37>22 37>30 37>33 8|137b13 155l8 155t23
+37*7 Span{2F9} 8|138b7 141r16 149r15 154r23 154r36
+37*13 Section{2F9} 8|138b13 141r22 144r13 149r21
+37*22 Load_X{2F9} 8|138b22 141r31 144r23 149r30
+37*30 E{2F9} 8|138b30 141r39 154r30
+37*33 I{2F9} 8|138b33 141r42 154r43
+X 8 ricemath_beams-influence.adb
+4K12 F[5|5] 18r10 25r11 27r11
+5a4 Span_Name{string} 33r16
+6a4 Section_Name{string} 39r16
+7a4 Load_Name{string} 45r16
+8a4 E_Name{string} 51r16
+9a4 I_Name{string} 57r16
+10a4 Positive_Reason{string} 34r16 52r16 58r16
+12a4 Position_Reason{string} 40r16 46r16
+14a4 Result_Reason{string} 21r38
+16V13 Value{7|5R9} 16b13 16>20 22l8 22t13 68s14 76s14 86s9 100s9 135s14 154s14
+16*20 X{7|2F9} 18r23 19r24
+23V13 Check{7|5R9} 23b13 23>20 23>26 23>35 23>43 23>46 61l8 61t13 63s37 71s37
+. 80s37 94s37 123s9 141s9
+23*20 Span{7|2F9} 27r59 29r24
+23*26 Section{7|2F9} 35r27
+23*35 Load_X{7|2F9} 41r27
+23*43 E{7|2F9} 47r27
+23*46 I{7|2F9} 53r27
+24V16 Positive{boolean} 24>26 29s14 47s17 53s17
+24*26 X{7|2F9} 25r24 25r36
+26V16 Position{boolean} 26>26 35s17 41s17
+26*26 X{7|2F9} 27r24 27r36 27r54
+63r7 C{7|5R9} 65r14 66r17
+71r7 C{7|5R9} 73r14 74r17
+80r7 C{7|5R9} 82r14 83r17
+94r7 C{7|5R9} 96r14 97r17
+105U14 Ratios 105b14 105>22 105>25 105>28 105<38 105<45 105<51 105<55 118l8
+. 118t14 129s7 149s7
+105*22 L{7|2F9} 107r20 108r16 108r25 110r20 110r29 111r22 112r20 113r32 115r17
+. 115r26 116r32
+105*25 X{7|2F9} 109r10 112r16 113r27 115r21 116r23
+105*28 A{7|2F9} 107r16 108r20 109r14 110r24 111r18 113r23 116r27
+105*38 Alpha{7|2F9} 107m7 110m10
+105*45 Beta{7|2F9} 108m7 111m10
+105*51 Xi{7|2F9} 112m10 115m10
+105*55 Distance{7|2F9} 113m10 116m10
+122r7 C{7|5R9} 126r14 127r17
+124*7 A{7|2F9} 129m38 131r10 133r52
+124*10 B{7|2F9} 129m41 133r17 133r56
+124*13 X{7|2F9} 129m44 132r11 133r21
+124*16 D{7|2F9} 129m47 133r12
+124*19 Shape{7|2F9} 130m7 135r56
+140r7 C{7|5R9} 146r14 147r17
+142*7 A{7|2F9} 149m38 151r9 152r23
+142*10 B{7|2F9} 149m41 152r12
+142*13 X{7|2F9} 149m44 152r54 152r58
+142*16 D{7|2F9} 149m47
+142*19 Shape{7|2F9} 150m7 154r57
+143*7 Sign{7|2F9} 154r50
+

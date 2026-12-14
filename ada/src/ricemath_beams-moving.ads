@@ -2,7 +2,7 @@ generic
    type Real is digits <>;
 package Ricemath_Beams.Moving is
    pragma SPARK_Mode (Off); --  IEEE float arithmetic is not in SPARK.
-   type Real_Array is array (Integer range <>) of Real;
+   type Real_Array is array (Natural range <>) of Real;
    package Model is new Types (Real);
    type Moving_Result (Success : Boolean := False) is record
       case Success is

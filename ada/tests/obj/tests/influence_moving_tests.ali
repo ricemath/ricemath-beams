@@ -1,0 +1,287 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_LONG_LONG_INTEGERS
+RV NO_NESTED_FINALIZATION
+RV NO_UNCHECKED_ACCESS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ATTRIBUTES
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_ALIASING
+
+U influence_moving_tests%b  influence_moving_tests.adb  e4f22adc NE OO PK GE
+W ada%s			ada.ads			ada.ali
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.unchecked_conversion%s
+W aunit%s		aunit.adb		aunit.ali
+W aunit.assertions%s	aunit-assertions.adb	aunit-assertions.ali
+W fixture_replay%s	fixture_replay.adb	fixture_replay.ali
+Z interfaces%s		interfac.ads		interfac.ali
+W ricemath_beams%s	ricemath_beams.adb	ricemath_beams.ali
+W ricemath_beams.floats%s  ricemath_beams-floats.adb  ricemath_beams-floats.ali
+W ricemath_beams.influence%s  ricemath_beams-influence.adb  ricemath_beams-influence.ali
+W ricemath_beams.moving%s  ricemath_beams-moving.adb  ricemath_beams-moving.ali
+
+U influence_moving_tests%s  influence_moving_tests.ads  ace319d1 BN EE NE OO PK GE
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-calend.ads		20261209135821 478f26d5 ada.calendar%s
+D a-charac.ads		20250523110204 2d3ec45b ada.characters%s
+D a-chlat1.ads		20250523110204 e0d72e76 ada.characters.latin_1%s
+D a-contai.ads		20250523110204 61e5e089 ada.containers%s
+D a-conhel.ads		20250523110204 46fe1ce3 ada.containers.helpers%s
+D a-convec.ads		20250523110204 91fb49f3 ada.containers.vectors%s
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
+D a-inteio.ads		20250523110204 f64b89a4 ada.integer_text_io%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-iteint.ads		20250523110204 49a8bee2 ada.iterator_interfaces%s
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-strmap.ads		20250523110204 1f91ebb6 ada.strings.maps%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-strunb.ads		20250523110204 98c60381 ada.strings.unbounded%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-tiinio.ads		20250523110204 76699c8f ada.text_io.integer_io%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ada_containers.ads	20240312145141 11329e00 ada_containers%s
+D ada_containers-aunit_lists.ads  20240312145141 d9ebc89a ada_containers.aunit_lists%s
+D aunit.ads		20240312145141 76cdf7c6 aunit%s
+D aunit-assertions.ads	20240312145141 b7f9ecd6 aunit.assertions%s
+D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
+D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
+D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
+D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
+D fixture_replay.ads	20261214233145 62490ca9 fixture_replay%s
+D gnat.ads		20250523110204 b5988c27 gnat%s
+D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
+D influence_moving_tests.ads  20261214233145 ace319d1 influence_moving_tests%s
+D influence_moving_tests.adb  20261214233145 22f6b6ad influence_moving_tests%b
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D ricemath_beams.ads	20261214233145 634bd773 ricemath_beams%s
+D ricemath_beams.adb	20261214233145 d8fb5c0a ricemath_beams%b
+D ricemath_beams-floats.ads  20261214233145 f72fc208 ricemath_beams.floats%s
+D ricemath_beams-floats.adb  20261214233145 6f009630 ricemath_beams.floats%b
+D ricemath_beams-influence.ads  20261214233145 f9a0bb1e ricemath_beams.influence%s
+D ricemath_beams-influence.adb  20261214233145 c1825c69 ricemath_beams.influence%b
+D ricemath_beams-moving.ads  20261214233145 d293cbba ricemath_beams.moving%s
+D ricemath_beams-moving.adb  20261214233146 0c3557d7 ricemath_beams.moving%b
+D system.ads		20250523110204 14286b0f system%s
+D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-retsta.ads		20250523110204 0f6b06cb system.return_stack%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
+D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+G a e
+G c Z s b [influence_moving_tests standard 3 9 none]
+X 5 a-contai.ads
+22I9*Count_Type<integer>
+X 7 a-convec.ads
+91R9*Vector<9|43R9> 35|74r18[31|9] 116r22[31|9]
+175V13*Length{5|22I9} 35|118s31[31|9]
+206V13*Element{long_float} 35|111s51[31|9] 112s51[31|9]
+217U14*Replace_Element 35|94s23[31|9] 95s23[31|9]
+483U14*Append 35|77s12[31|9] 132s12[31|9] 133s12[31|9] 134s12[31|9]
+X 12 a-iteint.ads
+24h9 Forward_Iterator
+32h9 Reversible_Iterator<24R9[7|119]>
+X 25 aunit.ads
+34K9*AUnit 48e10 35|1r6 1r28
+X 26 aunit-assertions.ads
+44K15*Assertions 155e21 35|1w12 1r34
+48U14*Assert 35|78s10 82s13 96s16 104s10 118s7 138s7 176s22 215s10 219s13
+. 229s13 236s10 243s7 249s7 256s10 268s7 269s7
+X 31 fixture_replay.ads
+4K9*Fixture_Replay 27e19 35|2w6 2r28
+7V13*Image=8:17{string} 35|150s45 159s19 160s24 162s24
+9K12*Values[7|74] 35|74r11 116r15
+10R9*Row 16e14 35|48r25 72r33 92r20 109r33
+11r7*Function_Name{17|91R9} 35|150r54 159r28
+11r22*What{17|91R9} 35|160r33
+11r28*Error_Tag{17|91R9} 35|162r33
+13r7*Ctor{7|91R9[9]} 35|50r25 85r40 85r65 94m18 94r45 95m18 95r45 111r46
+. 112r46 118r26 120r33 123r33 129r29 129r54 130r50 161r26 166r57 167r57
+13r13*Call{7|91R9[9]} 35|168r57 169r57 170r57
+13r19*Oracle{7|91R9[9]} 35|180r39
+13r27*Scale{7|91R9[9]} 35|98r59 181r39
+14f7*K{long_float} 35|98r30 182r39
+15i7*Line{positive} 35|80r34 106r32 144r31
+22V13*Read{7|91R9[17]} 35|148s16
+23V13*Matches{boolean} 35|178s34
+24V13*Replay{boolean} 35|79s13 105s13 139s10
+X 34 influence_moving_tests.ads
+2F9 Real 35|9r44 10r47 11r44 49r40 98r22 166r35 167r35 168r35 169r35 170r35
+. 191r43 191r56 193r16 196r23 210r18 220r32 230r43 262r13
+3k9*Influence_Moving_Tests 2z9 5l5 5e27 35|8b14 272l5 272t27
+4U14*Run 35|260b14 271l8 271t11
+X 35 influence_moving_tests.adb
+9K12 F[40|5] 50r11 77r20 79r31 79r41 85r26 85r51 88r25 98r34 98r44 105r42
+. 105r52 120r19 123r19 129r15 129r40 130r36 132r20 133r20 134r20 143r13 143r23
+. 166r43 167r43 168r43 169r43 170r43 179r37 183r37 183r47 214r26 227r26
+10K12 I[42|3] 48r52 54r20 57r20 60r20 63r20 66r20 69r20 73r20 84r23 171r35
+. 173r30 174r30 198r34
+11K12 M[44|3] 113r15 114r15 115r15 128r12 130r15 192r25 205r27 206r27 207r27
+. 208r27 209r18 213r15 226r15 230r16 237r18 242r12 248r12 255r15
+12A9 Counts(natural)<integer> 13r19
+13a4 Seen{12A9} 153m16 153r29 264m7 268r15
+13a10 Errors{12A9} 103m10 103r25 136m10 136r25 265m7 269r15
+14V13 Tag{string} 14b13 14>18 26l8 26t11 105s27 142s40
+14r18 E{38|14R9} 16r12 18r38 21r40
+27V13 Index{natural} 27b13 27>20 47l8 47t13 150s38
+27a20 Name{string} 29r10 31r13 33r13 35r13 37r13 39r13 41r13 43r13
+48V13 Scalar{42|5R9[10]} 48b13 48>21 48>30 71l8 71t14 73s39 97s34
+48r21 R{31|10R9} 50r23
+48i30 Op{positive} 52r12
+49V16 C{34|2F9} 49>19 54s44 54s51 57s44 57s51 60s39 60s46 60s53 63s40 63s47
+. 63s54 66s44 66s51 66s58 66s65 66s72 69s39 69s46 69s53 69s60 69s67
+49i19 J{positive} 50r31
+72U14 Replay_Scalar 72b14 72>29 72>38 108l8 108t21 155s19
+72r29 R{31|10R9} 73r47 79r21 80r32 85r38 85r63 92r27 94r43 95r43 98r28 98r57
+. 105r21 106r30
+72i38 Op{positive} 73r50 81r13 90r16 90r31 97r45 103r18 103r33
+73r7 Y{42|5R9[10]} 76r10 77r30 83r21 97r24 105r32
+74r7 V{7|91R9[31|9]} 77m10 77r10 79r24 105r24
+92r16 S{31|10R9} 94m16 94r16 95m16 95r16 97r42
+109U14 Replay_Moving 109b14 109>29 109>38 145l8 145t21 157s19
+109r29 R{31|10R9} 111r44 112r44 118r24 120r31 123r31 129r27 129r52 130r48
+. 140r13 144r29
+109i38 Op{positive} 110r40 126r13 136r18 136r33
+110i7 Start{positive} 111r60 112r60 118r41 120r39 123r39
+111i7 N{natural} 113r34 118r53 123r51
+112i7 NS{natural} 114r34 118r57
+113a7 A{44|5A9[11]} 119r16 120m10 129r65 130r61
+114a7 S{44|5A9[11]} 122r16 123m10 129r68 130r64
+115r7 Y{44|7R9[11]} 125m7 131r10 132r30 133r30 134r30 142r17 142r45
+116r7 V{7|91R9[31|9]} 132m10 132r10 133m10 133r10 134m10 134r10 141r13
+119i11 J{integer} 120r13 120r51
+122i11 J{integer} 123r13 123r55
+146U14 File 146b14 146>20 190l8 190t12 266s7 267s7
+146a20 Path{string} 148r22
+148r11 R{31|10R9} 150r52 155r34 157r34 159r26 160r31 161r24 162r31 166r55
+. 167r55 168r55 169r55 170r55 180r37 181r37 182r37
+150i13 Op{natural} 152r16 153r22 153r35 154r19 155r37 157r37
+164i20 J{integer} 172r28 180r47 181r46
+166*22 L{34|2F9} 173r49 174r54
+167*22 A{34|2F9} 173r55 174r60
+168*22 X{34|2F9} 173r52 174r57
+169*22 E{34|2F9} 173r58 174r63
+170*22 B{34|2F9} 173r61 174r66
+171r22 Y{42|5R9[10]} 177r25 179r47
+191V13 Train{34|2F9} 191b13 191>20 191>26 191>35 202l8 202t13 216s34 220s16
+191*20 Span{34|2F9} 197r36 198r54
+191*26 Section{34|2F9} 198r60
+191*35 Front{34|2F9} 196r15
+192a7 A{44|5A9[11]} 195r16 196r33 198r26
+193*7 Sum{34|2F9} 198m13 198r20 201r14
+193*12 X{34|2F9} 196m10 197r13 197r31 198r69
+195i11 J{integer} 196r29 198r29
+204U14 Properties 204b14 258l8 258t18 270s7
+205a7 A{44|5A9[11]} 213r48 226r39 230r65 237r62
+206a7 S{44|5A9[11]} 213r51 226r42 230r68 237r65 248r56 255r65
+207a7 Sections{44|5A9[11]} 212r16 254r16
+208a7 Spans{44|5A9[11]} 225r16
+209r7 Y{44|7R9[11]} 213m10 214r38 216r18 216r50 221r19 226m10 227r38 233r19
+. 237r45 238r20 242m7 244r10 245r19 246r19 248m7 250r10 251r19 252r19 255m10
+. 256r18 256r47
+210*7 Tol{34|2F9} 214m10 216r69 221r35 227m10 233r35 239r16
+212*11 X{34|2F9} 213r45 216r47 220r29
+218i14 J{integer} 220r38
+225*11 L{34|2F9} 226r36 230r40 230r54 237r42
+228i14 J{integer} 230r49
+254*11 X{34|2F9} 255r45 256r63
+261a7 Suffix{string} 266r38 267r49
+X 38 ricemath_beams.ads
+3K9*Ricemath_Beams 35|3w6 3r28 4r6 5r6 6r6 9r21 10r21 11r21 38|90e19
+9n24*Invalid_Input{9E9} 35|17r15
+9n39*Length_Mismatch{9E9} 35|20r15
+9n56*No_Value{9E9} 35|23r15
+11P9*Text(string)
+14R9*Error 35|14r22 38|28e14
+14e16*Kind{9E9} 35|16r14
+17p13*Name{11P9} 35|18r40
+21p13*Slice_Name{11P9} 35|21r42
+75R12 Moving_Moment
+76*10 Value{34|2F9} 35|132r38[44|6[35|11]] 214r46[44|6[35|11]] 216r26[44|6[35|11]]
+. 221r27[44|6[35|11]] 227r46[44|6[35|11]] 232r19[44|6[35|11]] 233r27[44|6[35|11]]
+. 237r74[44|6[35|11]] 238r28[44|6[35|11]] 244r18[44|6[35|11]] 250r18[44|6[35|11]]
+. 256r26[44|6[35|11]]
+76*17 Section{34|2F9} 35|133r38[44|6[35|11]] 237r53[44|6[35|11]] 245r27[44|6[35|11]]
+. 251r27[44|6[35|11]]
+76*26 Front{34|2F9} 35|134r38[44|6[35|11]] 216r58[44|6[35|11]] 246r27[44|6[35|11]]
+. 252r27[44|6[35|11]] 256r55[44|6[35|11]]
+X 40 ricemath_beams-floats.ads
+5k24*Floats 35|4w21 9r36 40|21e26
+9*4 Epsilon{34|2F9} 35|79r43[9] 88r27[9] 98r46[9] 105r54[9] 143r25[9] 183r49[9]
+. 214r28[9] 227r28[9]
+12V13 From_F64{34|2F9} 35|50s13[9] 85s28[9] 85s53[9] 120s21[9] 123s21[9]
+. 129s17[9] 129s42[9] 130s38[9] 166s45[9] 167s45[9] 168s45[9] 169s45[9] 170s45[9]
+13V13 To_F64{long_float} 35|77s22[9] 79s33[9] 98s36[9] 105s44[9] 132s22[9]
+. 133s22[9] 134s22[9] 143s15[9] 179s39[9] 183s39[9]
+X 42 ricemath_beams-influence.ads
+3k24*Influence 35|5w21 10r36 42|38e29
+5R9 Scalar_Result 35|48r54[10] 73r22[10] 171r37[10]
+5b24 Success{boolean} 35|76r12[10] 177r27[10]
+8*13 Value{34|2F9} 35|77r32[10] 83r23[10] 86r26[10] 97r26[10] 97r49[10] 179r49[10]
+. 198r72[10]
+11r13 Fault{38|14R9} 35|105r34[10]
+16V13 Influence_Reaction_A{5R9[35|10]} 35|54s22[10]
+18V13 Influence_Reaction_B{5R9[35|10]} 35|57s22[10] 84s25[10]
+21V13 Influence_Shear{5R9[35|10]} 35|60s22[10]
+25V13 Influence_Moment{5R9[35|10]} 35|63s22[10] 198s36[10]
+31V13 Influence_Deflection{5R9[35|10]} 35|66s22[10] 174s32[10]
+36V13 Influence_Slope{5R9[35|10]} 35|69s22[10] 173s32[10]
+X 44 ricemath_beams-moving.ads
+3k24*Moving 35|6w21 11r36 44|29e26
+5A9 Real_Array(34|2F9)<integer> 35|113r17[11] 114r17[11] 192r27[11] 205r29[11]
+. 206r29[11] 207r29[11] 208r29[11]
+7R9 Moving_Result 35|115r17[11] 209r20[11]
+7b24 Success{boolean} 35|131r12[11] 142r19[11]
+10r13 Value{38|75R12[6[35|11]]} 35|132r32[11] 133r32[11] 134r32[11] 214r40[11]
+. 216r20[11] 216r52[11] 221r21[11] 227r40[11] 231r19[11] 233r21[11] 237r47[11]
+. 237r68[11] 238r22[11] 244r12[11] 245r21[11] 246r21[11] 250r12[11] 251r21[11]
+. 252r21[11] 256r20[11] 256r49[11]
+13r13 Fault{38|14R9} 35|142r47[11]
+20V13 Moving_Max_Moment_At{7R9[35|11]} 35|128s14[11] 213s17[11] 230s18[11]
+. 237s20[11] 255s17[11]
+27V13 Moving_Max_Moment{7R9[35|11]} 35|130s17[11] 226s17[11] 242s14[11] 248s14[11]
+
