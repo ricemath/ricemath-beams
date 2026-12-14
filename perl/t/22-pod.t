@@ -6,6 +6,8 @@ use Carp       qw(croak);
 use English    qw(-no_match_vars);
 use File::Find qw(find);
 use File::Temp qw(tempfile);
+use File::Spec;
+use Math::RiceMath::Beams ();
 use FindBin    qw($Bin);
 use Pod::Checker;
 use Test2::V0;
@@ -47,17 +49,15 @@ is( \@found, \@required, 'the 13 head1 sections exist in order' );
 like( $text, qr{https://justanyone[.]com}xms, 'the copyright section links justanyone.com' );
 
 # Given the exports, when the POD is read, then each name has a non-empty head2 entry.
-my @exports = eval { require Math::RiceMath::Beams; @Math::RiceMath::Beams::EXPORT_OK };
-if ( !@exports ) {    # FFI::Platypus is missing: read the names from the API table.
-    for my $row ( $text =~ /^[ ]+\['(\w+)',[ ]'rm_beams_/xmsg ) {
-        push @exports, $row, "${row}_f32";
-    }
-}
+my @exports = @Math::RiceMath::Beams::EXPORT_OK;
 cmp_ok( scalar @exports, q{==}, 24, 'there are 24 exported functions' );
 my ($functions) = $text =~ /^=head1[ ]+FUNCTIONS\n(.*?)^=head1[ ]/xmsg;
 for my $name (@exports) {
     my ($body) = $functions =~ /^=head2[ ]+\Q$name\E[ ]*\n(.*?)(?=^=head[12][ ]|\z)/xmsg;
     ok( defined $body && $body =~ /\S/xms, "$name has documentation" );
+    for my $part (qw(Inputs Returns Errors Example)) {
+        like( $body // q{}, qr/^\Q$part\E:/xms, "$name documents $part" );
+    }
 }
 
 # Given the SYNOPSIS, when it runs with this perl, then it exits 0 and prints output.
@@ -69,15 +69,19 @@ like( $synopsis, qr/\buse\s+Math::RiceMath::Beams\b/xms, 'SYNOPSIS loads the mod
 my ( $handle, $script ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
 print {$handle} $synopsis, "\n" or croak "Cannot write $script: $OS_ERROR";
 close $handle or croak "Cannot close $script: $OS_ERROR";
-open my $run, '-|', "$EXECUTABLE_NAME -I \Q$lib\E \Q$script\E 2>&1"
-    or croak "Cannot run SYNOPSIS: $OS_ERROR";
-my $output = do { local $INPUT_RECORD_SEPARATOR = undef; <$run> };
-my $exit   = close $run;
 SKIP: {
-    my $missing = $output =~ /LibraryNotFound|library|Can't[ ]locate/xmsi;
-    skip 'native library not present', 2 if !$exit && $missing;
-    ok( $exit, 'SYNOPSIS exits 0' ) or diag $output;
-    like( $output, qr/\S/xms, 'SYNOPSIS prints output' );
+    my $library = eval { Math::RiceMath::Beams::FFI::find_library() };
+    my $error = $@;
+    my $configured = defined $ENV{RICEMATH_BEAMS_LIB} && length $ENV{RICEMATH_BEAMS_LIB};
+    skip 'native library not present', 2
+        if !$configured && ref $error
+        && $error->isa('Math::RiceMath::Beams::Error::LibraryNotFound');
+    ok( $library, 'native library is present' ) or diag "$error";
+    open my $run, '-|', $EXECUTABLE_NAME, '-I', $lib, $script
+        or croak "Cannot run SYNOPSIS: $OS_ERROR";
+    my $output = do { local $INPUT_RECORD_SEPARATOR = undef; <$run> };
+    ok( close $run, 'SYNOPSIS exits 0' );
+    like( $output // q{}, qr/\S/xms, 'SYNOPSIS prints output' );
 }
 
 # Given the Changes file, when it is read, then it mentions the current version.
