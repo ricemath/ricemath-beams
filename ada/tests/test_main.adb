@@ -92,10 +92,12 @@ procedure Test_Main is
          Assert
            (F.To_Bits (F.From_F64 (0.1)) = 16#3dcc_cccd#, "f32 conversion");
          Assert (F.To_F64 (0.5) = 0.5, "exact widening");
-         Assert (F.To_Bits (F.From_F64 (Long_Float'Last)) = 16#7f80_0000#,
-                 "f32 conversion overflow");
-         Assert (F.To_Bits (F.From_F64 (-Long_Float'Last)) = 16#ff80_0000#,
-                 "negative f32 conversion overflow");
+         Assert
+           (F.To_Bits (F.From_F64 (Long_Float'Last)) = 16#7f80_0000#,
+            "f32 conversion overflow");
+         Assert
+           (F.To_Bits (F.From_F64 (-Long_Float'Last)) = 16#ff80_0000#,
+            "negative f32 conversion overflow");
          Assert (F.Epsilon = 2.0**(-23), "f32 epsilon");
          Assert (D.Epsilon = 2.0**(-52), "f64 epsilon");
          Assert (F.To_Bits (F.Max_Value) = 16#7f7f_ffff#, "f32 max");
@@ -111,14 +113,28 @@ procedure Test_Main is
            (F.Is_Finite (0.0) and then D.Is_Finite (D.Max_Value), "finite");
       end Test_Floats;
 
+      function Fixture_Row (Error_Row : Boolean) return Fixture_Replay.Row is
+         use Fixture_Replay;
+         Data : constant Rows.Vector := Read ("tests/fixtures/beams.tsv");
+      begin
+         for Item of Data loop
+            if (if Error_Row
+                then Fixture_Replay.Text.Length (Item.Error_Tag) > 0
+                else not Item.Oracle.Is_Empty and then Item.Scale (1) > 0.0)
+            then
+               return Item;
+            end if;
+         end loop;
+         raise Fixture_Error with "no suitable row";
+      end Fixture_Row;
+
       --  Given generated rows, when replayed, then values and errors are checked.
       procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          use Fixture_Replay;
 
-         Data     : constant Rows.Vector := Read ("tests/fixtures/beams.tsv");
          Selected : Rows.Vector;
-         Current  : Row;
+         Current  : Row := Fixture_Row (False);
          Wrong    : Boolean := False;
          Calls    : Natural := 0;
          function Evaluate (Ctor, Call : Values.Vector) return Outcome is
@@ -152,12 +168,6 @@ procedure Test_Main is
                null;
          end Reject;
       begin
-         for Item of Data loop
-            if not Item.Oracle.Is_Empty and then Item.Scale (1) > 0.0 then
-               Current := Item;
-               exit;
-            end if;
-         end loop;
          Selected.Append (Current);
          R :=
            Run
@@ -171,12 +181,7 @@ procedure Test_Main is
          Wrong := True;
          Reject;
          Wrong := False;
-         for Item of Data loop
-            if Fixture_Replay.Text.Length (Item.Error_Tag) > 0 then
-               Current := Item;
-               exit;
-            end if;
-         end loop;
+         Current := Fixture_Row (True);
          Selected.Clear;
          Selected.Append (Current);
          R :=
@@ -291,7 +296,9 @@ procedure Test_Main is
 
       begin
          Registration.Register_Routine
-           (T, Test_Replay'Unrestricted_Access, "Replay callbacks and reports");
+           (T,
+            Test_Replay'Unrestricted_Access,
+            "Replay callbacks and reports");
          Registration.Register_Routine
            (T,
             Test_Floats'Unrestricted_Access,
