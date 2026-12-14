@@ -8,3 +8,4 @@ The gate passed workflow contracts and pin checks; adjusted the installed-wheel 
 Gate workflow, lint, Rust tests and validation checks passed so far; standalone formatter reports pre-existing style differences, so no broad reformat was applied.
 Gate no_std, C smoke and wasm bit replay passed; the gate is now checking Go and the remaining bindings.
 Gate stopped on staticcheck's read-only user cache; rerunning with XDG_CACHE_HOME under target, and reused its existing permission mutation for both workflow forms.
+The rerun passed all 93 workflow/prerequisite tests; total task growth is 388 lines including notes, below the 400-line limit.
