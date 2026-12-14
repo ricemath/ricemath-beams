@@ -1,5 +1,7 @@
-with Interfaces; use type Interfaces.Unsigned_64;
-with Ada.Containers; use type Ada.Containers.Count_Type;
+with Interfaces;
+use type Interfaces.Unsigned_64;
+with Ada.Containers;
+use type Ada.Containers.Count_Type;
 with Fixture_Replay;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
@@ -87,18 +89,22 @@ procedure Test_Main is
          Assert (D.To_Bits (D.Absolute (-0.0)) = 0, "f64 abs negative zero");
          Assert (F.Absolute (-2.5) = 2.5, "f32 abs");
          Assert (D.From_F64 (0.5) = 0.5, "f64 conversion");
-         Assert (F.To_Bits (F.From_F64 (0.1)) = 16#3dcc_cccd#, "f32 conversion");
+         Assert
+           (F.To_Bits (F.From_F64 (0.1)) = 16#3dcc_cccd#, "f32 conversion");
          Assert (F.To_F64 (0.5) = 0.5, "exact widening");
-         Assert (F.Epsilon = 2.0 ** (-23), "f32 epsilon");
-         Assert (D.Epsilon = 2.0 ** (-52), "f64 epsilon");
+         Assert (F.Epsilon = 2.0**(-23), "f32 epsilon");
+         Assert (D.Epsilon = 2.0**(-52), "f64 epsilon");
          Assert (F.To_Bits (F.Max_Value) = 16#7f7f_ffff#, "f32 max");
          Assert (D.To_Bits (D.Max_Value) = 16#7fef_ffff_ffff_ffff#, "f64 max");
          Assert (F.Is_NaN (F.From_Bits (16#7fc0_0000#)), "f32 NaN");
          Assert (D.Is_NaN (D.From_Bits (16#7ff8_0000_0000_0000#)), "f64 NaN");
-         Assert (not F.Is_Finite (F.From_Bits (16#7f80_0000#)), "f32 infinity");
-         Assert (not D.Is_Finite (D.From_Bits (16#fff0_0000_0000_0000#)),
-                 "f64 negative infinity");
-         Assert (F.Is_Finite (0.0) and then D.Is_Finite (D.Max_Value), "finite");
+         Assert
+           (not F.Is_Finite (F.From_Bits (16#7f80_0000#)), "f32 infinity");
+         Assert
+           (not D.Is_Finite (D.From_Bits (16#fff0_0000_0000_0000#)),
+            "f64 negative infinity");
+         Assert
+           (F.Is_Finite (0.0) and then D.Is_Finite (D.Max_Value), "finite");
       end Test_Floats;
 
       --  Given each fixture, when read, then its row count equals Go.
@@ -125,27 +131,54 @@ procedure Test_Main is
             when E : Fixture_Error =>
                Assert
                  (Ada.Strings.Fixed.Index
-                    (Ada.Exceptions.Exception_Message (E), "17") > 0,
+                    (Ada.Exceptions.Exception_Message (E), "17")
+                  > 0,
                   "error does not name line 17");
          end Reject;
       begin
          Reject ("bad");
-         Reject ("f" & ASCII.HT & "at" & ASCII.HT & "1" & ASCII.HT
-                 & "1;" & ASCII.HT & "1" & ASCII.HT & "1" & ASCII.HT & "1");
-         Reject ("f" & ASCII.HT & "at" & ASCII.HT & "x" & ASCII.HT
-                 & "-;-" & ASCII.HT & "-" & ASCII.HT & "-" & ASCII.HT & "-");
+         Reject
+           ("f"
+            & ASCII.HT
+            & "at"
+            & ASCII.HT
+            & "1"
+            & ASCII.HT
+            & "1;"
+            & ASCII.HT
+            & "1"
+            & ASCII.HT
+            & "1"
+            & ASCII.HT
+            & "1");
+         Reject
+           ("f"
+            & ASCII.HT
+            & "at"
+            & ASCII.HT
+            & "x"
+            & ASCII.HT
+            & "-;-"
+            & ASCII.HT
+            & "-"
+            & ASCII.HT
+            & "-"
+            & ASCII.HT
+            & "-");
       end Test_Bad_Row;
 
       --  Given replay values, when checked, then Rust tolerance rules apply.
-      procedure Test_Comparison (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      procedure Test_Comparison (T : in out AUnit.Test_Cases.Test_Case'Class)
+      is
          pragma Unreferenced (T);
          use Fixture_Replay;
-         Eps : constant Long_Float := 2.0 ** (-52);
+         Eps : constant Long_Float := 2.0**(-52);
       begin
          Assert (Matches (1.0, 1.0, 0.0, 0.0, Eps), "exact value");
          Assert (Matches (1.0 + Eps, 1.0, 1.0, 1.0, Eps), "bound inclusive");
-         Assert (not Matches (1.0 + 2.0 * Eps, 1.0, 1.0, 1.0, Eps),
-                 "outside bound");
+         Assert
+           (not Matches (1.0 + 2.0 * Eps, 1.0, 1.0, 1.0, Eps),
+            "outside bound");
          Assert (Numbers ("-").Is_Empty, "absent list");
          Assert (Numbers ("1.25;2.5", ';').Length = 2, "list separator");
       end Test_Comparison;
@@ -156,9 +189,13 @@ procedure Test_Main is
 
       begin
          Registration.Register_Routine
-           (T, Test_Floats'Unrestricted_Access, "Float helpers for both precisions");
+           (T,
+            Test_Floats'Unrestricted_Access,
+            "Float helpers for both precisions");
          Registration.Register_Routine
-           (T, Test_Fixtures'Unrestricted_Access, "Fixture row counts equal Go");
+           (T,
+            Test_Fixtures'Unrestricted_Access,
+            "Fixture row counts equal Go");
          Registration.Register_Routine
            (T, Test_Bad_Row'Unrestricted_Access, "Bad rows name the line");
          Registration.Register_Routine

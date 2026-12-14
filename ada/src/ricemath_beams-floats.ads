@@ -5,10 +5,10 @@ generic
 package Ricemath_Beams.Floats is
    pragma SPARK_Mode (Off); --  IEEE float arithmetic is not in SPARK.
 
-   Zero : constant Real := 0.0;
-   One : constant Real := 1.0;
-   Epsilon : constant Real := Real'Model_Epsilon;
-   Max_Value : constant Real := Real'Last;
+   Zero            : constant Real := 0.0;
+   One             : constant Real := 1.0;
+   Epsilon         : constant Real := Real'Model_Epsilon;
+   Max_Value       : constant Real := Real'Last;
    Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
 
    function From_F64 (Value : Long_Float) return Real;

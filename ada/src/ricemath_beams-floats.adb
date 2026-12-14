@@ -23,28 +23,36 @@ package body Ricemath_Beams.Floats is
       return Real (Float_64 (Value));
    end From_Bits;
 
-   function From_F64 (Value : Long_Float) return Real is (Real (Value));
-   function To_F64 (Value : Real) return Long_Float is (Long_Float (Value));
+   function From_F64 (Value : Long_Float) return Real
+   is (Real (Value));
+   function To_F64 (Value : Real) return Long_Float
+   is (Long_Float (Value));
 
    function Absolute (Value : Real) return Real is
       Mask : constant Unsigned_64 :=
-        (if Mantissa_Digits = 24 then 16#7fff_ffff# else 16#7fff_ffff_ffff_ffff#);
+        (if Mantissa_Digits = 24
+         then 16#7fff_ffff#
+         else 16#7fff_ffff_ffff_ffff#);
    begin
       return From_Bits (To_Bits (Value) and Mask);
    end Absolute;
 
    function Is_NaN (Value : Real) return Boolean is
       Magnitude : constant Unsigned_64 := To_Bits (Absolute (Value));
-      Infinity : constant Unsigned_64 :=
-        (if Mantissa_Digits = 24 then 16#7f80_0000# else 16#7ff0_0000_0000_0000#);
+      Infinity  : constant Unsigned_64 :=
+        (if Mantissa_Digits = 24
+         then 16#7f80_0000#
+         else 16#7ff0_0000_0000_0000#);
    begin
       return Magnitude > Infinity;
    end Is_NaN;
 
    function Is_Finite (Value : Real) return Boolean is
       Magnitude : constant Unsigned_64 := To_Bits (Absolute (Value));
-      Infinity : constant Unsigned_64 :=
-        (if Mantissa_Digits = 24 then 16#7f80_0000# else 16#7ff0_0000_0000_0000#);
+      Infinity  : constant Unsigned_64 :=
+        (if Mantissa_Digits = 24
+         then 16#7f80_0000#
+         else 16#7ff0_0000_0000_0000#);
    begin
       return Magnitude < Infinity;
    end Is_Finite;
