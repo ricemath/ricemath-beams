@@ -20,3 +20,4 @@ All checks through Excel passed; the final Wine harness needs a writable XDG_RUN
 Final environment-corrected gate is through C/wasm and Go lint again; no implementation changes were needed for the environment failures.
 Final rerun passed Go isolation, Python wheel installation/replay, Perl and MATLAB; waiting on Excel/XLL completion.
 Wine still selects /run/user/1000 despite XDG_RUNTIME_DIR; inspecting executable resolution before choosing the next environment fix.
+Final: focused workflow tests and pin/publish checks pass; task growth is below 400 lines. Full gate passes all preceding checks but Wine's read-only /run/user/1000 runtime prevents its final XLL harness; no GATE GREEN claimed.

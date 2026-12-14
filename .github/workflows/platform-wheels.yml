@@ -1,5 +1,3 @@
-# Caller contract: python/ contains the maturin project and tests/test_replay.py;
-# the replay example writes fixture_results.tsv in the existing nine-field format.
 name: platform-wheels
 
 on:
@@ -209,7 +207,6 @@ jobs:
                   raise ValueError("source archive must use the maturin backend")
               files[config_name] = config.encode()
               files[prefix + "/wheel_backend.py"] = Path(__file__).read_bytes()
-              # Include workspace member sources, never target/ or a local binary.
               members = tomllib.loads((root / "Cargo.toml").read_text())["workspace"]["members"]
               for member in members:
                   folder = root / member
