@@ -204,10 +204,6 @@ jobs:
                   raise ValueError("expected exactly one source-built wheel")
               return wheels[0].name
 
-          def get_requires_for_build_wheel(config_settings=None):
-              """The pyproject build-system table already declares maturin."""
-              return []
-
           def complete_sdist(archive):
               """Add workspace member sources and this backend to a maturin source archive."""
               path = Path(archive)
@@ -228,12 +224,9 @@ jobs:
               members = tomllib.loads((root / "Cargo.toml").read_text())["workspace"]["members"]
               for member in members:
                   folder = root / member
-                  paths = [folder / "Cargo.toml"]
+                  paths = [folder / name for name in ("Cargo.toml", "Cargo.lock", "build.rs")]
                   for directory in ("src", "include", "tests", "examples"):
                       paths.extend((folder / directory).rglob("*"))
-                  for optional in ("Cargo.lock", "build.rs"):
-                      if (folder / optional).is_file():
-                          paths.append(folder / optional)
                   for source in paths:
                       if source.is_file():
                           files[prefix + "/" + source.relative_to(root).as_posix()] = source.read_bytes()

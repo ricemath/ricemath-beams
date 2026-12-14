@@ -87,10 +87,9 @@ prove machine availability or cross-platform execution.
 
 ## Python distributions
 
-`platform-wheels.yml` builds the following matrix. Each row uploads one wheel
-as `wheels-<platform>` after installation in a new virtual environment and a
-fixture replay comparing status, error fields and floating-point bits. The
-Python extension and bundled C library use the same target and C runtime.
+`platform-wheels.yml` uploads one `wheels-<platform>` artifact per row after
+installation in a clean environment and replay comparing status, error fields
+and floating-point bits. The extension and C library share a target and runtime.
 
 | Platform artifact suffix | Runner or target container | State |
 | --- | --- | --- |
@@ -111,30 +110,20 @@ Python extension and bundled C library use the same target and C runtime.
 | Free-threaded CPython | No build in this row | Needs a second wheel without abi3, a compatible PyO3 configuration and separate replay coverage |
 | Pyodide | No build in this row | Needs an Emscripten/Pyodide toolchain, a Python wasm extension and browser or Node replay; native ctypes libraries cannot be reused |
 
-Foreign Linux architectures compile inside the target container under QEMU.
-This avoids linking a host C library into a foreign wheel. Both the Rust reference
-example and Python replay execute on that target. The container's maturin build
-repairs platform tags; no raw `linux_*` wheel is uploaded. Container image
-availability and emulator execution require an online Actions run; the offline
-gate checks the workflow contracts, not remote infrastructure.
+Foreign Linux builds and both replays run in target containers under QEMU.
+Maturin repairs tags; raw `linux_*` wheels fail the job. Online Actions runs
+must verify container availability and emulator execution.
 
-The source archive includes the root library, C library, compiled Python module,
-workspace manifests and lockfiles. An in-tree PEP 517 backend builds the C
-library before maturin builds the extension. It contains no prebuilt libraries.
-`pip install --no-binary :all: pyrmathbeams` needs a Rust toolchain and a C linker;
-pip installs the declared maturin build requirement. The workflow preinstalls
-maturin and uses `--no-build-isolation` for its source-only package test so the
-`--no-binary` flag does not also force a source build of the build tool.
+The source archive contains Rust sources, workspace manifests, lockfiles and an
+in-tree PEP 517 backend that builds the C library before the extension, without
+prebuilt binaries. `pip install --no-binary :all: pyrmathbeams` needs Rust and a
+C linker. The source test preinstalls maturin and uses `--no-build-isolation`
+to avoid forcing a source build of that build tool too.
 
-Another repository calls the workflow as follows, replacing the placeholder
-with its reviewed **40-character** commit id:
+Another repository adds this job to a workflow with `contents: read`, replacing
+`<FULL_COMMIT_SHA>` with the reviewed **40-character** commit id:
 
 ```yaml
-name: wheels
-on:
-  workflow_dispatch:
-permissions:
-  contents: read
 jobs:
   wheels:
     uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@<FULL_COMMIT_SHA>
@@ -145,15 +134,12 @@ jobs:
       library-stem: example_math_capi
 ```
 
-The caller provides `python/pyproject.toml`, the Python import package with an
-`_lib/` folder, `python/tests/test_replay.py`, `capi/`, and a locked Cargo workspace.
-The named replay package has a `fixture_results` example. Its test reads the
-results variable formed by removing `-capi` from the C package, replacing hyphens
-with underscores, uppercasing, then appending `_RESULTS`. Licence files are
-`LICENSE-MIT` and `LICENSE-APACHE`. Source builds use the library name declared
-in `capi/Cargo.toml` (or its package name with underscores). The helper backend
-is embedded in the shared workflow; callers do not copy helper scripts.
+Callers provide `python/pyproject.toml`, an import package with `_lib/`,
+`python/tests/test_replay.py`, `capi/`, a locked Cargo workspace and both root
+licence files. The replay package supplies a `fixture_results` example; its test
+reads `<C_PACKAGE_WITHOUT_-capi_UPPERCASE_UNDERSCORED>_RESULTS`. Source builds
+use the library name in `capi/Cargo.toml`, defaulting to the underscored package
+name. The workflow embeds the backend, so callers need no helper script.
 
-This repository's `wheels.yml` retains its `py-v*` and manual triggers. Its
-`publish` job keeps the PyPI environment and OIDC permission in the original
-file, downloads `wheels-*` from the called workflow, and uploads only on a tag.
+`wheels.yml` retains `py-v*` and manual triggers and its `publish` job's PyPI
+environment and OIDC permission; it downloads `wheels-*` and uploads on tags.

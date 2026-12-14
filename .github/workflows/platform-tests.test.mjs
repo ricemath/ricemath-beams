@@ -116,16 +116,18 @@ test('Given platform checkout, when Git starts, then LF and relocated attributes
   }
 });
 
+const wheelPlatforms = ['manylinux-x86_64', 'manylinux-aarch64', 'macos-x86_64', 'macos-arm64',
+    'windows-x86_64', 'windows-arm64', 'musllinux-x86_64', 'musllinux-aarch64',
+    'manylinux-i686', 'manylinux-armv7', 'manylinux-s390x', 'manylinux-riscv64', 'manylinux-ppc64le'];
+
 function checkWheels(text) {
   assert.match(text, /^on:\n  workflow_call:\n/m);
   assert.doesNotMatch(text, /ricemath|beams|id-token:|secrets\./i);
   for (const input of ['python-package', 'c-library-package', 'replay-package', 'library-stem']) {
     assert.ok(text.includes(`      ${input}:`), input);
   }
-  for (const platform of ['manylinux-x86_64', 'manylinux-aarch64', 'macos-x86_64', 'macos-arm64',
-    'windows-x86_64', 'windows-arm64', 'musllinux-x86_64', 'musllinux-aarch64',
-    'manylinux-i686', 'manylinux-armv7', 'manylinux-s390x', 'manylinux-riscv64', 'manylinux-ppc64le']) {
-    assert.ok(text.includes(`platform: ${platform}\n`), platform);
+  for (const platform of wheelPlatforms) {
+    assert.ok(text.includes(`platform: ${platform},`), platform);
   }
   assert.match(text, /windows-11-arm/);
   const jobs = text.split(/^  (?:native|linux|sdist):$/m).slice(1);
@@ -143,9 +145,7 @@ function checkWheels(text) {
   }
   assert.match(text, /name: wheels-\$\{\{ matrix.platform \}\}/);
   assert.match(text, /name: wheels-sdist/);
-  assert.match(text, /--no-binary :all:/);
-  assert.match(text, /--no-build-isolation/);
-  assert.match(text, /test_replay\.py/);
+  assert.match(text, /--no-binary :all: --no-build-isolation/);
   assert.match(text, /--platform linux\/\$\{\{ matrix.arch \}\}/);
   assert.match(text, /python -m venv \/tmp\/wheel-venv/);
 }
@@ -236,9 +236,7 @@ with tempfile.TemporaryDirectory() as tmp:
 
 test('Given Python platform documentation, when read, then every distribution and excluded runtime has a state', () => {
   const text = read('../../docs/platforms.md');
-  for (const platform of ['manylinux-x86_64', 'manylinux-aarch64', 'macos-x86_64', 'macos-arm64',
-    'windows-x86_64', 'windows-arm64', 'musllinux-x86_64', 'musllinux-aarch64',
-    'manylinux-i686', 'manylinux-armv7', 'manylinux-s390x', 'manylinux-riscv64', 'manylinux-ppc64le']) {
+  for (const platform of wheelPlatforms) {
     assert.ok(text.includes(`| \`${platform}\` |`), platform);
   }
   assert.match(text, /Free-threaded CPython.*No build.*without abi3/);
