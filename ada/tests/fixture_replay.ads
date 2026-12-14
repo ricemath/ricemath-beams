@@ -1,5 +1,6 @@
 with Ada.Containers.Vectors;
 with Ada.Strings.Unbounded;
+
 package Fixture_Replay is
    pragma SPARK_Mode (Off); --  Test I/O and float arithmetic are not in SPARK.
    package Text renames Ada.Strings.Unbounded;
@@ -20,6 +21,7 @@ package Fixture_Replay is
    function Parse (Line : String; Number : Positive) return Row;
    function Read (Path : String) return Rows.Vector;
    function Matches (Y, Oracle, Scale, K, Epsilon : Long_Float) return Boolean;
-   procedure Replay
-     (R : Row; Y : Values.Vector; Tag : String; Eps : Long_Float);
+   function Replay
+     (R : Row; Y : Values.Vector; Tag : String; Eps : Long_Float)
+      return Boolean;
 end Fixture_Replay;

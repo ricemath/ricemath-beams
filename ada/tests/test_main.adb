@@ -114,7 +114,10 @@ procedure Test_Main is
            (Read ("tests/fixtures/beams_f32.tsv").Length
             = Read ("go/testdata/fixtures/beams_f32.tsv").Length,
             "f32 rows");
-         Replay (Wanted, Wanted.Oracle, Image (Wanted.Error_Tag), 2.0**(-52));
+         Assert
+           (Replay
+              (Wanted, Wanted.Oracle, Image (Wanted.Error_Tag), 2.0**(-52)),
+            "replay");
          Assert
            (Matches (1.0 + 2.0**(-52), 1.0, 1.0, 1.0, 2.0**(-52)), "bound");
          Assert

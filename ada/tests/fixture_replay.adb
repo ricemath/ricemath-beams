@@ -1,6 +1,7 @@
 with Ada.Characters.Handling;
 with Ada.Text_IO;
 with Ricemath_Beams.Floats;
+
 package body Fixture_Replay is
    use type Ada.Containers.Count_Type;
    use type Text.Unbounded_String;
@@ -126,23 +127,19 @@ package body Fixture_Replay is
    is (Finite (Y)
        and then (abs Scale = F.From_Bits (16#7ff0_0000_0000_0000#)
                  or else abs (Y - Oracle) <= K * Epsilon * Scale));
-   procedure Replay
+   function Replay
      (R : Row; Y : Values.Vector; Tag : String; Eps : Long_Float)
-   is
-      Good : Boolean := Tag = Image (R.Error_Tag);
-   begin
-      if Good and then Tag = "" then
-         Good := Y.Length = R.Oracle.Length and then R.Scale.Length = Y.Length;
-         if Good then
-            for J in Y.First_Index .. Y.Last_Index loop
-               Good :=
-                 Good
-                 and then Matches (Y (J), R.Oracle (J), R.Scale (J), R.K, Eps);
-            end loop;
-         end if;
-      end if;
-      if not Good then
-         raise Fixture_Error with "replay failed at line" & R.Line'Image;
-      end if;
-   end Replay;
+      return Boolean
+   is (Tag = Image (R.Error_Tag)
+       and then (Tag /= ""
+                 or else (Y.Length = R.Oracle.Length
+                          and then R.Scale.Length = Y.Length
+                          and then (for all J in
+                                      Y.First_Index .. Y.Last_Index =>
+                                      Matches
+                                        (Y (J),
+                                         R.Oracle (J),
+                                         R.Scale (J),
+                                         R.K,
+                                         Eps)))));
 end Fixture_Replay;

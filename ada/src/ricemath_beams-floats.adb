@@ -1,4 +1,5 @@
 with Ada.Unchecked_Conversion;
+
 package body Ricemath_Beams.Floats is
    use Interfaces;
    function Bits_32 is new Ada.Unchecked_Conversion (Float, Unsigned_32);
