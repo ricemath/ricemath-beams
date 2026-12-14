@@ -23,6 +23,26 @@ It prints `SKIPPED` with a reason if Python is missing. Tests that inspect track
 repository lockfiles similarly skip if git is missing. An installed tool that
 fails still fails its test. Library tests never skip for missing tools.
 
+## Line endings
+
+Git attributes are stored in `.github/.gitattributes` because the factory does
+not retain new root files. Moving an attributes file into a folder alone limits
+its scope to that folder. The workflow explicitly selects this file through
+Git's `core.attributesFile` environment configuration, so its LF text rules and
+binary exclusions apply throughout this repository. It also disables automatic
+CRLF conversion before checkout on every runner. These settings apply only to
+the workflow process; they do not write Git configuration files.
+
+For local Git commands, select the same file explicitly from the repository root:
+
+```sh
+git -c core.attributesFile="$PWD/.github/.gitattributes" check-attr text eol -- src/lib.rs
+```
+
+Other repositories may copy `.github/.gitattributes` to use the same binary
+exclusions. Without that optional file, the workflow still disables automatic
+CRLF conversion and selects LF checkout endings.
+
 ## Call from another repository
 
 Add a workflow like this in the caller's `.github/workflows/` folder. Replace

@@ -25,6 +25,15 @@ permissions:
   contents: read
 
 env:
+  # Apply LF checkout rules before checkout, without writing repository settings.
+  # The attributes file is optional in callers; LF checkout still applies without it.
+  GIT_CONFIG_COUNT: '3'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+  GIT_CONFIG_KEY_2: core.attributesFile
+  GIT_CONFIG_VALUE_2: ${{ github.workspace }}/.github/.gitattributes
   CARGO_TERM_COLOR: never
   CARGO_BUILD_JOBS: 2
   CRATE_NAME: ${{ inputs.crate-name }}
