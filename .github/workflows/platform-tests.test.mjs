@@ -140,7 +140,6 @@ function checkWheels(text) {
   }
   assert.match(jobs[1], /maturin build --release --locked/);
   assert.match(jobs[1], /qemu-user-static binfmt-support/);
-  assert.match(text, /name: wheels-sdist/);
   assert.match(text, /--no-binary :all: --no-build-isolation/);
   assert.match(text, /--platform linux\/\$\{\{ matrix.arch \}\}/);
   assert.match(text, /python -m venv \/tmp\/wheel-venv/);

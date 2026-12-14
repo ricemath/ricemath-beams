@@ -140,15 +140,12 @@ def test_wheel_holds_both_layers() -> None:
 def test_workflow_builds_and_publishes_by_trusted_publishing() -> None:
     """Given wheels.yml, when read, then it builds the platforms and publishes with no secret."""
     text = (ROOT / ".github/workflows/wheels.yml").read_text()
-    verify(
-        "uses: ./.github/workflows/platform-wheels.yml" in text,
-        "wheels.yml does not call the shared workflow",
-    )
+    verify("uses: ./.github/workflows/platform-wheels.yml" in text, "shared workflow is missing")
     shared = (ROOT / ".github/workflows/platform-wheels.yml").read_text()
     verify("PyO3/maturin-action@" in shared, "shared workflow does not use maturin-action")
     verify("cibuildwheel" not in text, "wheels.yml still uses cibuildwheel")
     for os_name, arch in PLATFORMS:
-        verify(f"os: {os_name}\n" in shared, f"platform {os_name} ({arch}) is missing")
+        verify(f"os: {os_name}," in shared, f"platform {os_name} ({arch}) is missing")
     verify("pypa/gh-action-pypi-publish@" in text, "wheels.yml has no trusted publish step")
     lowered = text.lower()
     for word in ("secrets.", "twine", "pypi_token", "upload-release"):
