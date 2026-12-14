@@ -22,8 +22,7 @@ chomp @manifest;
 sub distribution_file {
     my ($name) = @_;
     return 0 if $name =~ /\A(?:META[.](?:yml|json)|MYMETA[.].*)\z/xms;
-    return 0 if $name eq 'Makefile' || $name eq 'pm_to_blib';
-    return $name !~ m{\A blib /}xms;
+    return $name !~ m{\A(?:Makefile|pm_to_blib|blib/.*)\z}xms;
 }
 @manifest = grep { distribution_file($_) } map {s/\s+.*\z//xmsr} @manifest;
 

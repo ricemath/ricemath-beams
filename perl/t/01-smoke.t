@@ -34,7 +34,5 @@ if ($found) {
     is( influence_moment( 6, 3, 2 ), 1, 'influence_moment result' );
     ok( defined influence_reaction_a_f32( 6, 2 ), 'influence_reaction_a_f32 returns a value' );
 }
-else {
-    diag('No native library installed: live FFI calls skipped.');
-}
+else { diag('No native library installed: live FFI calls skipped.'); }
 done_testing;
