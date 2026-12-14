@@ -52,7 +52,12 @@ procedure Sqrt_Checks is
          X := (Seed and Shift_Right (Mask, 1)) mod Inf;
          Include (X);
       end loop;
-      Assert (Hash = Expected, "sqrt bits differ from Rust libm");
+      Assert
+        (Hash = Expected,
+         "sqrt bits differ from Rust libm: "
+         & Single'Image
+         & Hash'Image
+         & Expected'Image);
    end Check;
    procedure Check_Single is new Check (Float, 16#405476c6d45faf87#);
    procedure Check_Double is new Check (Long_Float, 16#f013205eb2d70689#);
