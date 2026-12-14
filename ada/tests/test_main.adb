@@ -1,5 +1,7 @@
-with Interfaces; use type Interfaces.Unsigned_64;
-with Ada.Containers; use type Ada.Containers.Count_Type;
+with Interfaces;
+use type Interfaces.Unsigned_64;
+with Ada.Containers;
+use type Ada.Containers.Count_Type;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Fixture_Replay;
@@ -85,11 +87,14 @@ procedure Test_Main is
          pragma Unreferenced (T);
          package F is new Ricemath_Beams.Floats (Real);
          Inf : constant Interfaces.Unsigned_64 :=
-           (if Real'Machine_Mantissa = 24 then 16#7f80_0000# else 16#7ff0_0000_0000_0000#);
+           (if Real'Machine_Mantissa = 24
+            then 16#7f80_0000#
+            else 16#7ff0_0000_0000_0000#);
       begin
          Assert (F.To_Bits (F.Sqrt (4.0)) = F.To_Bits (2.0), "sqrt 4");
          Assert (F.To_Bits (F.Sqrt (9.0)) = F.To_Bits (3.0), "sqrt 9");
-         Assert (F.To_Bits (F.Sqrt (-0.0)) = F.To_Bits (-0.0), "sqrt signed zero");
+         Assert
+           (F.To_Bits (F.Sqrt (-0.0)) = F.To_Bits (-0.0), "sqrt signed zero");
          Assert (F.To_Bits (F.Absolute (-0.0)) = 0, "absolute zero");
          Assert (F.Absolute (-2.5) = 2.5, "absolute value");
          Assert (F.To_F64 (F.From_F64 (0.5)) = 0.5, "conversion");
@@ -103,7 +108,7 @@ procedure Test_Main is
       procedure Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          use Fixture_Replay;
-         Data : constant Rows.Vector := Read ("tests/fixtures/beams.tsv");
+         Data   : constant Rows.Vector := Read ("tests/fixtures/beams.tsv");
          Wanted : Row := Data.First_Element;
          function Evaluate (Ctor, Call : Values.Vector) return Outcome is
             pragma Unreferenced (Ctor, Call);
@@ -112,28 +117,40 @@ procedure Test_Main is
          end Evaluate;
          procedure Run is new Replay (Evaluate);
       begin
-         Assert (Data.Length = Read ("go/testdata/fixtures/beams.tsv").Length, "f64 rows");
-         Assert (Read ("tests/fixtures/beams_f32.tsv").Length =
-                 Read ("go/testdata/fixtures/beams_f32.tsv").Length, "f32 rows");
+         Assert
+           (Data.Length = Read ("go/testdata/fixtures/beams.tsv").Length,
+            "f64 rows");
+         Assert
+           (Read ("tests/fixtures/beams_f32.tsv").Length
+            = Read ("go/testdata/fixtures/beams_f32.tsv").Length,
+            "f32 rows");
          Run (Wanted, 2.0**(-52));
-         Assert (Matches (1.0 + 2.0**(-52), 1.0, 1.0, 1.0, 2.0**(-52)), "bound");
-         Assert (not Matches (1.5, 1.0, 1.0, 1.0, 2.0**(-52)), "outside bound");
+         Assert
+           (Matches (1.0 + 2.0**(-52), 1.0, 1.0, 1.0, 2.0**(-52)), "bound");
+         Assert
+           (not Matches (1.5, 1.0, 1.0, 1.0, 2.0**(-52)), "outside bound");
          begin
             Wanted := Parse ("bad", 17);
             Assert (False, Image (Wanted.What));
          exception
             when E : Fixture_Error =>
-               Assert (Ada.Strings.Fixed.Index (Ada.Exceptions.Exception_Message (E), "17") > 0,
-                       "missing line");
+               Assert
+                 (Ada.Strings.Fixed.Index
+                    (Ada.Exceptions.Exception_Message (E), "17")
+                  > 0,
+                  "missing line");
          end;
       end Fixtures;
       overriding
       procedure Register_Tests (T : in out Test_Case) is
          use AUnit.Test_Cases;
       begin
-         Registration.Register_Routine (T, Test_Single'Unrestricted_Access, "Float helpers");
-         Registration.Register_Routine (T, Test_Double'Unrestricted_Access, "Double helpers");
-         Registration.Register_Routine (T, Fixtures'Unrestricted_Access, "Fixture reader and replay");
+         Registration.Register_Routine
+           (T, Test_Single'Unrestricted_Access, "Float helpers");
+         Registration.Register_Routine
+           (T, Test_Double'Unrestricted_Access, "Double helpers");
+         Registration.Register_Routine
+           (T, Fixtures'Unrestricted_Access, "Fixture reader and replay");
          Registration.Register_Routine
            (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
          Registration.Register_Routine

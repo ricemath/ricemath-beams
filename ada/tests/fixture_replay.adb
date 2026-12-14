@@ -132,16 +132,23 @@ package body Fixture_Replay is
        and then (abs Scale = F.From_Bits (16#7ff0_0000_0000_0000#)
                  or else abs (Y - Oracle) <= K * Epsilon * Scale));
    procedure Replay (Item : Row; Epsilon : Long_Float) is
-      Y : constant Outcome := Evaluate (Item.Ctor, Item.Call);
+      Y    : constant Outcome := Evaluate (Item.Ctor, Item.Call);
       Good : Boolean := Y.Error_Tag = Item.Error_Tag;
    begin
       if Good and then Text.Length (Item.Error_Tag) = 0 then
-         Good := Y.Value.Length = Item.Oracle.Length
+         Good :=
+           Y.Value.Length = Item.Oracle.Length
            and then Item.Scale.Length = Item.Oracle.Length;
          if Good then
             for J in Item.Oracle.First_Index .. Item.Oracle.Last_Index loop
-               Good := Good and then Matches
-                 (Y.Value (J), Item.Oracle (J), Item.Scale (J), Item.K, Epsilon);
+               Good :=
+                 Good
+                 and then Matches
+                            (Y.Value (J),
+                             Item.Oracle (J),
+                             Item.Scale (J),
+                             Item.K,
+                             Epsilon);
             end loop;
          end if;
       end if;
