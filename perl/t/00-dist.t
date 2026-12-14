@@ -77,17 +77,19 @@ like(
     qr/fastapi[.]metacpan[.]org\/v1\/release\/Math-RiceMath-Beams-/xms,
     'publish checks MetaCPAN releases'
 );
-my $tag_push    = qr/if:\s*github[.]event_name\s*==\s*'push'/xms;
-my $version_tag = qr/startsWith\(github[.]ref, 'refs\/tags\/v'/xms;
-my $perl_tag    = qr/startsWith\(github[.]ref, 'refs\/tags\/perl-v'/xms;
+my $publish_start    = index $workflow_text, "  publish:\n";
+my $publish_workflow = $publish_start >= 0 ? substr( $workflow_text, $publish_start ) : q{};
+my $tag_push         = qr/if:\s*github[.]event_name\s*==\s*'push'/xms;
+my $version_tag      = qr/refs\/tags\/v/xms;
+my $perl_tag         = qr/refs\/tags\/perl-v/xms;
 like(
-    $workflow_text,
+    $publish_workflow,
     qr/$tag_push .*? $version_tag .*? $perl_tag/xms,
     'CPAN upload job is limited to tag pushes'
 );
 my $skip_existing = qr/if:\s*steps[.]metacpan[.]outputs[.]exists\s*!=\s*'true'/xms;
 like(
-    $workflow_text,
+    $publish_workflow,
     qr/$skip_existing .*? cpan-upload/xms,
     'CPAN upload skips an existing release'
 );
