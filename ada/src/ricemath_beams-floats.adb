@@ -27,10 +27,9 @@ package body Ricemath_Beams.Floats is
    --  Port of libm 0.2.16 src/math/generic/sqrt.rs (MIT).
    --  See LICENSE-libm. Integer steps use round-to-nearest, as in Rust.
    type Wide is mod 2**128;
-   Width        : constant Positive :=
-     (if Mantissa_Digits = 24 then 32 else 64);
+   Width        : constant Positive := Real'Size;
    Fraction     : constant Positive := Mantissa_Digits - 1;
-   Bias         : constant Positive := (if Width = 32 then 127 else 1023);
+   Bias         : constant Positive := 2**(Width - Mantissa_Digits - 1) - 1;
    Implicit_Bit : constant Unsigned_64 := Shift_Left (1, Fraction);
    Word_Mask    : constant Unsigned_64 :=
      (if Width = 32 then 16#ffff_ffff# else Unsigned_64'Last);

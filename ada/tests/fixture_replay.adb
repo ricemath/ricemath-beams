@@ -56,22 +56,19 @@ package body Fixture_Replay is
       Result.Function_Name := Col (1);
       Result.What := Col (2);
       Result.Case_Number := Natural'Value (Image (Col (3)));
-      declare
-         Args   : constant Fields.Vector := Split (Image (Col (4)), ';');
-         Oracle : constant String := Image (Col (5));
-      begin
-         if Args.Length /= 2 then
-            raise Constraint_Error with "expected constructor;call";
-         end if;
-         Result.Ctor := Numbers (Image (Args (1)));
-         Result.Call := Numbers (Image (Args (2)));
-         if Oracle'Length >= 4 and then Oracle (1 .. 4) = "err:" then
-            Result.Error_Tag :=
-              Text.To_Unbounded_String (Oracle (5 .. Oracle'Last));
-         else
-            Result.Oracle := Numbers (Oracle);
-         end if;
-      end;
+      Result.Ctor := Numbers (Image (Split (Image (Col (4)), ';') (1)));
+      Result.Call := Numbers (Image (Split (Image (Col (4)), ';') (2)));
+      if Split (Image (Col (4)), ';').Length /= 2 then
+         raise Constraint_Error;
+      end if;
+      if Image (Col (5))'Length >= 4 and then Image (Col (5)) (1 .. 4) = "err:"
+      then
+         Result.Error_Tag :=
+           Text.To_Unbounded_String
+             (Image (Col (5)) (5 .. Image (Col (5))'Length));
+      else
+         Result.Oracle := Numbers (Image (Col (5)));
+      end if;
       Result.Scale := Numbers (Image (Col (6)));
       Result.K :=
         (if Image (Col (7)) = "-" then 0.0 else Scalar (Image (Col (7))));
