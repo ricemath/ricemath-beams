@@ -177,7 +177,6 @@ The C<field> method names the wrong input (see L</ERRORS>).
 
 Gives the share of a unit force that the left support carries.
 Call form: C<influence_reaction_a($span, $load_x)>.
-
 Inputs:
 C<span> (number): length of the simple span. Above 0, finite.
 C<load_x> (number): where the unit force is, measured from the left support. From 0 up to the
@@ -196,7 +195,6 @@ Example:
 
 Single precision form of L</influence_reaction_a>. Inputs and results use C C<float>.
 Call form: C<influence_reaction_a_f32($span, $load_x)>.
-
 Inputs: Use the same positional inputs and limits as L</influence_reaction_a>.
 
 Returns: A number (a Perl scalar). A number for one unit force. 1 means the left support carries
@@ -214,7 +212,6 @@ Example:
 Gives the share of a unit force that the right support carries. load_x is measured from the left
 support.
 Call form: C<influence_reaction_b($span, $load_x)>.
-
 Inputs:
 C<span> (number): length of the simple span. Above 0, finite.
 C<load_x> (number): where the unit force is, measured from the left support (not from the right
@@ -232,7 +229,6 @@ Example:
 
 Single precision form of L</influence_reaction_b>. Inputs and results use C C<float>.
 Call form: C<influence_reaction_b_f32($span, $load_x)>.
-
 Inputs: Use the same positional inputs and limits as L</influence_reaction_b>.
 
 Returns: A number (a Perl scalar). A number for one unit force.
@@ -248,7 +244,6 @@ Example:
 
 Gives the shear at one section for a unit force. Give section first, then load_x.
 Call form: C<influence_shear($span, $section, $load_x)>.
-
 Inputs:
 C<span> (number): length of the simple span. Above 0, finite.
 C<section> (number): the place that you look at, measured from the left support. From 0 up to
@@ -269,7 +264,6 @@ Example:
 
 Single precision form of L</influence_shear>. Inputs and results use C C<float>.
 Call form: C<influence_shear_f32($span, $section, $load_x)>.
-
 Inputs: Use the same positional inputs and limits as L</influence_shear>.
 
 Returns: A number (a Perl scalar). The shear at the section for one unit force.
@@ -285,7 +279,6 @@ Example:
 
 Gives the bending moment at one section for a unit force. Give section first, then load_x.
 Call form: C<influence_moment($span, $section, $load_x)>.
-
 Inputs:
 C<span> (number): length of the simple span. Above 0, finite.
 C<section> (number): the place that you look at, measured from the left support. From 0 up to
@@ -307,7 +300,6 @@ Example:
 
 Single precision form of L</influence_moment>. Inputs and results use C C<float>.
 Call form: C<influence_moment_f32($span, $section, $load_x)>.
-
 Inputs: Use the same positional inputs and limits as L</influence_moment>.
 
 Returns: A number (a Perl scalar). The bending moment at the section for one unit force, in
@@ -324,7 +316,6 @@ Example:
 
 Gives the deflection at one section for a unit force.
 Call form: C<influence_deflection($span, $section, $load_x, $e, $i)>.
-
 Inputs:
 C<span> (number): length of the simple span. Above 0, finite.
 C<section> (number): the place that you look at, measured from the left support. From 0 up to
@@ -349,7 +340,6 @@ Example:
 
 Single precision form of L</influence_deflection>. Inputs and results use C C<float>.
 Call form: C<influence_deflection_f32($span, $section, $load_x, $e, $i)>.
-
 Inputs: Use the same positional inputs and limits as L</influence_deflection>.
 
 Returns: A number (a Perl scalar). The deflection at the section for one unit force, in length
@@ -366,7 +356,6 @@ Example:
 
 Gives the slope at one section for a unit force.
 Call form: C<influence_slope($span, $section, $load_x, $e, $i)>.
-
 Inputs:
 C<span> (number): length of the simple span. Above 0, finite.
 C<section> (number): the place that you look at, measured from the left support. From 0 up to
@@ -390,7 +379,6 @@ Example:
 
 Single precision form of L</influence_slope>. Inputs and results use C C<float>.
 Call form: C<influence_slope_f32($span, $section, $load_x, $e, $i)>.
-
 Inputs: Use the same positional inputs and limits as L</influence_slope>.
 
 Returns: A number (a Perl scalar). The slope at the section for one unit force, in radians.
@@ -406,7 +394,6 @@ Example:
 
 Gives the largest bending moment at one section when a train of wheel loads crosses the span.
 Call form: C<moving_max_moment_at($span, $section, $axles, $spacings)>.
-
 Inputs:
 C<span> (number): length of the simple span. Above 0, finite.
 C<section> (number): the place that you look at, measured from the left support. From 0 up to
@@ -434,7 +421,6 @@ largest moment.
 
 Single precision form of L</moving_max_moment_at>. Inputs and results use C C<float>.
 Call form: C<moving_max_moment_at_f32($span, $section, $axles, $spacings)>.
-
 Inputs: Use the same positional inputs and limits as L</moving_max_moment_at>.
 
 Returns: A hash ref. Keys: C<value>, C<section>, C<front>. A C<MovingMoment> with the largest
@@ -453,7 +439,6 @@ Example:
 Gives the largest bending moment anywhere in the span when a train of wheel loads crosses it,
 and where it is.
 Call form: C<moving_max_moment($span, $axles, $spacings)>.
-
 Inputs:
 C<span> (number): length of the simple span. Above 0, finite.
 C<axles> (array ref of numbers): the forces of the axles, front axle first. At least one axle.
@@ -476,7 +461,6 @@ Example:
 
 Single precision form of L</moving_max_moment>. Inputs and results use C C<float>.
 Call form: C<moving_max_moment_f32($span, $axles, $spacings)>.
-
 Inputs: Use the same positional inputs and limits as L</moving_max_moment>.
 
 Returns: A hash ref. Keys: C<value>, C<section>, C<front>. A C<MovingMoment> with the largest
@@ -494,7 +478,6 @@ Example:
 
 Finds the largest bending moment and the largest deflection of a beam, each with its position.
 Call form: C<search_extremes($beam, $e, $i, $couples)>.
-
 Inputs:
 C<beam> (hash ref): hash ref with an integer C<kind> and C<args>, an array of four numbers in
 constructor order (pad unused entries with 0). For example C<{ kind => 1, args => [6, 10, 0, 0]
@@ -523,7 +506,6 @@ together.
 
 Single precision form of L</search_extremes>. Inputs and results use C C<float>.
 Call form: C<search_extremes_f32($beam, $e, $i, $couples)>.
-
 Inputs: Use the same positional inputs and limits as L</search_extremes>.
 
 Returns: A hash ref. Keys: C<moment_value>, C<moment_x>, C<deflection_value>, C<deflection_x>.
@@ -542,7 +524,6 @@ Example:
 Gives the bending moments and shear forces at the ends of each span of a beam over several
 supports. The outer two supports are simple.
 Call form: C<continuous_span_ends($spans)>.
-
 Inputs:
 C<spans> (array ref of hash refs): array ref with one hash ref for each span. A span hash has
 C<length>, C<w> (even load for each unit of length, positive down), C<p> (one point force,
@@ -566,7 +547,6 @@ Example:
 
 Single precision form of L</continuous_span_ends>. Inputs and results use C C<float>.
 Call form: C<continuous_span_ends_f32($spans)>.
-
 Inputs: Use the same positional inputs and limits as L</continuous_span_ends>.
 
 Returns: An array ref with one hash ref for each span, in order. Keys: C<moment_left>,
@@ -585,7 +565,6 @@ Example:
 
 Gives the shear, moment, slope and deflection at one place of a beam over several supports.
 Call form: C<continuous_at($spans, $span, $x, $e, $i)>.
-
 Inputs:
 C<spans> (array ref of hash refs): array ref with one hash ref for each span. A span hash has
 C<length>, C<w> (even load for each unit of length, positive down), C<p> (one point force,
@@ -614,7 +593,6 @@ Example:
 
 Single precision form of L</continuous_at>. Inputs and results use C C<float>.
 Call form: C<continuous_at_f32($spans, $span, $x, $e, $i)>.
-
 Inputs: Use the same positional inputs and limits as L</continuous_at>.
 
 Returns: A hash ref. Keys: C<shear>, C<moment>, C<slope>, C<deflection>. A C<Response> with
@@ -633,7 +611,6 @@ Example:
 Gives the largest bending moment and the largest deflection of each span of a beam over several
 supports, each with its position.
 Call form: C<continuous_extremes($spans, $e, $i)>.
-
 Inputs:
 C<spans> (array ref of hash refs): array ref with one hash ref for each span. A span hash has
 C<length>, C<w> (even load for each unit of length, positive down), C<p> (one point force,
@@ -660,7 +637,6 @@ Example:
 
 Single precision form of L</continuous_extremes>. Inputs and results use C C<float>.
 Call form: C<continuous_extremes_f32($spans, $e, $i)>.
-
 Inputs: Use the same positional inputs and limits as L</continuous_extremes>.
 
 Returns: An array ref with one hash ref for each span, in order. Keys: C<moment_value>,
