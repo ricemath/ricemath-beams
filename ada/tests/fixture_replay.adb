@@ -6,6 +6,7 @@ with Ada.Unchecked_Conversion;
 with Interfaces;
 
 package body Fixture_Replay is
+   use type Ada.Containers.Count_Type;
    use type Interfaces.Unsigned_64;
    use type Text.Unbounded_String;
    function From_Bits is new Ada.Unchecked_Conversion
