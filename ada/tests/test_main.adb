@@ -1,3 +1,7 @@
+with Ada.Containers; use type Ada.Containers.Count_Type;
+with Fixture_Replay;
+with Ada.Exceptions;
+with Ada.Strings.Fixed;
 with AUnit.Assertions; use AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
@@ -71,10 +75,66 @@ procedure Test_Main is
             "Supports has four values");
       end Test_Types;
 
+      --  Given each fixture, when read, then its row count equals Go.
+      procedure Test_Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
+         use Fixture_Replay;
+         A : constant Rows.Vector := Read ("tests/fixtures/beams.tsv");
+         B : constant Rows.Vector := Read ("tests/fixtures/beams_f32.tsv");
+      begin
+         Assert (Natural (A.Length) = 5489, "f64 row count differs from Go");
+         Assert (Natural (B.Length) = 5374, "f32 row count differs from Go");
+      end Test_Fixtures;
+
+      --  Given bad input, when parsed, then the error names its line.
+      procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
+         use Fixture_Replay;
+         procedure Reject (Line : String) is
+            R : Row;
+         begin
+            R := Parse (Line, 17);
+            Assert (False, "bad row accepted: " & Image (R.Function_Name));
+         exception
+            when E : Fixture_Error =>
+               Assert
+                 (Ada.Strings.Fixed.Index
+                    (Ada.Exceptions.Exception_Message (E), "17") > 0,
+                  "error does not name line 17");
+         end Reject;
+      begin
+         Reject ("bad");
+         Reject ("f" & ASCII.HT & "at" & ASCII.HT & "1" & ASCII.HT
+                 & "1;" & ASCII.HT & "1" & ASCII.HT & "1" & ASCII.HT & "1");
+         Reject ("f" & ASCII.HT & "at" & ASCII.HT & "x" & ASCII.HT
+                 & "-;-" & ASCII.HT & "-" & ASCII.HT & "-" & ASCII.HT & "-");
+      end Test_Bad_Row;
+
+      --  Given replay values, when checked, then Rust tolerance rules apply.
+      procedure Test_Comparison (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
+         use Fixture_Replay;
+         Eps : constant Long_Float := 2.0 ** (-52);
+      begin
+         Assert (Matches (1.0, 1.0, 0.0, 0.0, Eps), "exact value");
+         Assert (Matches (1.0 + Eps, 1.0, 1.0, 1.0, Eps), "bound inclusive");
+         Assert (not Matches (1.0 + 2.0 * Eps, 1.0, 1.0, 1.0, Eps),
+                 "outside bound");
+         Assert (Numbers ("-").Is_Empty, "absent list");
+         Assert (Numbers ("1.25;2.5", ';').Length = 2, "list separator");
+      end Test_Comparison;
+
       overriding
       procedure Register_Tests (T : in out Test_Case) is
          use AUnit.Test_Cases;
+
       begin
+         Registration.Register_Routine
+           (T, Test_Fixtures'Unrestricted_Access, "Fixture row counts equal Go");
+         Registration.Register_Routine
+           (T, Test_Bad_Row'Unrestricted_Access, "Bad rows name the line");
+         Registration.Register_Routine
+           (T, Test_Comparison'Unrestricted_Access, "Rust replay tolerance");
          Registration.Register_Routine
            (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
          Registration.Register_Routine
