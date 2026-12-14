@@ -46,9 +46,13 @@ is( \@found, \@required, 'the 13 head1 sections exist in order' );
 like( $text, qr{https://justanyone[.]com}xms, 'the copyright section links justanyone.com' );
 
 # Given the exports, when the POD is read, then each name has a non-empty head2 entry.
-require Math::RiceMath::Beams;
+my @exports = eval { require Math::RiceMath::Beams; @Math::RiceMath::Beams::EXPORT_OK };
+if ( !@exports ) {    # FFI::Platypus is missing: read the names from the API table.
+    for my $row ( $text =~ /^[ ]+\['(\w+)',[ ]'rm_beams_/xmsg ) { push @exports, $row, "${row}_f32"; }
+}
+cmp_ok( scalar @exports, q{==}, 24, 'there are 24 exported functions' );
 my ($functions) = $text =~ /^=head1[ ]+FUNCTIONS\n(.*?)^=head1[ ]/xmsg;
-for my $name (@Math::RiceMath::Beams::EXPORT_OK) {
+for my $name (@exports) {
     my ($body) = $functions =~ /^=head2[ ]+\Q$name\E[ ]*\n(.*?)(?=^=head[12][ ]|\z)/xmsg;
     ok( defined $body && $body =~ /\S/xms, "$name has documentation" );
 }
@@ -67,13 +71,13 @@ open my $run, '-|', "$EXECUTABLE_NAME -I \Q$lib\E \Q$script\E 2>&1"
 my $output = do { local $INPUT_RECORD_SEPARATOR = undef; <$run> };
 my $exit   = close $run;
 SKIP: {
-    skip 'native library not present', 2 if !$exit && $output =~ /LibraryNotFound|library/xmsi;
+    skip 'native library not present', 2 if !$exit && $output =~ /LibraryNotFound|library|Can't[ ]locate/xmsi;
     ok( $exit, 'SYNOPSIS exits 0' ) or diag $output;
     like( $output, qr/\S/xms, 'SYNOPSIS prints output' );
 }
 
 # Given the Changes file, when it is read, then it mentions the current version.
-my $version = $Math::RiceMath::Beams::VERSION;
+my ($version) = $text =~ /^our[ ]+\$VERSION[ ]*=[ ]*'([^']+)'/xms;
 ( my $bare = $version ) =~ s/\Av//xms;
 my $changes = read_text("$Bin/../Changes");
 like( $changes, qr/\bv?\Q$bare\E\b/xms, 'Changes mentions the current version' );
