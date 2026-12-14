@@ -24,3 +24,4 @@ The second gate reached the isolated Go-package check, where the environment's g
 System git produces a valid 61-entry Go archive. Restarting the unchanged gate with /usr/bin ahead of the environment shim and the writable XDG cache; all task-specific tests already pass.
 The final gate run uses the real Git executable and a writable cache. These are environment-only corrections; the shared workflow, source backend, regression checks and documentation are finished.
 The final retry passed Rust and C again and is progressing through remaining bindings with system Git selected. Awaiting the gate result before handoff.
+System Git fixed the isolated Go-package check. All 766 Python ctypes tests passed; the gate is compiling and checking the pyo3 package before installed-wheel validation.
