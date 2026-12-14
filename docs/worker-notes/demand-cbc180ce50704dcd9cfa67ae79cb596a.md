@@ -28,3 +28,4 @@ System Git fixed the isolated Go-package check. All 766 Python ctypes tests pass
 Pyo3 checks passed (14 tests, one existing skip), and the installed-wheel build completed. The gate is validating that wheel and then the remaining Perl, MATLAB/Octave and Excel bindings.
 Installed-wheel validation passed all nine checks; Perl and MATLAB/Octave checks passed. The full gate is at its final Excel checks.
 All checks through Excel passed; the final Wine harness stopped because XDG_RUNTIME_DIR points to read-only /run/user/1000. Retrying with a private runtime directory in target/, alongside the already validated Git and cache overrides.
+Final gate retry now isolates both tooling cache and Wine runtime storage inside target/ and selects system Git. All previously completed project checks passed; only the Wine environment prevented GATE GREEN.
