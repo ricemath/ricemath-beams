@@ -15,3 +15,5 @@ Source replay is green and workflow validation is complete. The gate continues t
 Implementation review is complete: publish remains in wheels.yml with its original identity and permissions, and all wheel artifacts share the download pattern. Waiting for the full gate; online platform execution remains unavailable in this offline run.
 The gate passed Rust, validation reports, no_std, C and WebAssembly checks and reached Go validation. No implementation changes are pending; source replay and workflow contracts are green.
 The gate stopped at staticcheck because its default cache is outside the writable sandbox. Retrying the unchanged gate with XDG_CACHE_HOME inside target/ so tooling can write its cache.
+The gate retry uses only a writable tooling-cache override; no gate or project code change was needed for the sandbox failure. Source installation and replay remain validated offline.
+The retry passed all 93 workflow/prerequisite tests and the complete pin/publish checks. Awaiting the cached full gate run; no further edits are planned.
