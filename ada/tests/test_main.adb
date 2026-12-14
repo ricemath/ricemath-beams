@@ -1,3 +1,4 @@
+with Sqrt_Checks;
 with Interfaces;
 use type Interfaces.Unsigned_64;
 with Ada.Containers;
@@ -108,13 +109,44 @@ procedure Test_Main is
       end Test_Floats;
       procedure Test_Single is new Test_Floats (Float);
       procedure Test_Double is new Test_Floats (Long_Float);
-      --  Given each fixture, when read, then its row count equals Go.
+      --  Given fixture files, when read, then counts equal the Go reader.
       procedure Test_Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
+         use Fixture_Replay;
+         A : constant Rows.Vector := Read ("tests/fixtures/beams.tsv");
+         B : constant Rows.Vector := Read ("tests/fixtures/beams_f32.tsv");
+      begin
+         Assert (A.Length = Read ("go/testdata/fixtures/beams.tsv").Length,
+                 "f64 count differs from Go");
+         Assert (B.Length = Read ("go/testdata/fixtures/beams_f32.tsv").Length,
+                 "f32 count differs from Go");
+         --  Given a bad row, when parsed, then the error names its line.
+         declare
+            Bad : Row;
+         begin
+            Bad := Parse ("bad", 17);
+            Assert (False, "accepted: " & Image (Bad.Function_Name));
+         exception
+            when E : Fixture_Error =>
+               Assert
+                 (Ada.Strings.Fixed.Index
+                    (Ada.Exceptions.Exception_Message (E), "17")
+                  > 0,
+                  "missing line");
+         end;
+      end Test_Fixtures;
+      --  Given the Rust reference cases, when square roots run, bits agree.
+      procedure Test_Sqrt (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
+      begin
+         Sqrt_Checks;
+      end Test_Sqrt;
+      --  Given each fixture, when read, then its row count equals Go.
+      procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          use Fixture_Replay;
          package U renames Fixture_Replay.Text;
          A   : constant Rows.Vector := Read ("tests/fixtures/beams.tsv");
-         B   : constant Rows.Vector := Read ("tests/fixtures/beams_f32.tsv");
          Eps : constant Long_Float := 2.0**(-52);
          Inf : constant Long_Float := Numbers ("inf") (1);
          Tag : U.Unbounded_String;
@@ -126,8 +158,6 @@ procedure Test_Main is
          function Run is new Replay (Evaluate);
          R   : Report;
       begin
-         Assert (Natural (A.Length) = 5489, "f64 count differs from Go");
-         Assert (Natural (B.Length) = 5374, "f32 count differs from Go");
          Assert (Matches (1.0, 1.0, 0.0, 0.0, Eps), "exact value");
          Assert (Matches (1.0 + Eps, 1.0, 1.0, 1.0, Eps), "inclusive bound");
          Assert
@@ -157,21 +187,7 @@ procedure Test_Main is
                   "replay report");
             end;
          end loop;
-         --  Given a bad row, when parsed, then the error names its line.
-         declare
-            Bad : Row;
-         begin
-            Bad := Parse ("bad", 17);
-            Assert (False, "accepted: " & Image (Bad.Function_Name));
-         exception
-            when E : Fixture_Error =>
-               Assert
-                 (Ada.Strings.Fixed.Index
-                    (Ada.Exceptions.Exception_Message (E), "17")
-                  > 0,
-                  "missing line");
-         end;
-      end Test_Fixtures;
+      end Test_Replay;
       overriding
       procedure Register_Tests (T : in out Test_Case) is
          use AUnit.Test_Cases;
@@ -181,6 +197,10 @@ procedure Test_Main is
            (T, Test_Single'Unrestricted_Access, "Float");
          Registration.Register_Routine
            (T, Test_Double'Unrestricted_Access, "Long_Float");
+         Registration.Register_Routine
+           (T, Test_Sqrt'Unrestricted_Access, "Square root Rust bits");
+         Registration.Register_Routine
+           (T, Test_Replay'Unrestricted_Access, "Replay");
          Registration.Register_Routine
            (T, Test_Fixtures'Unrestricted_Access, "Fixtures");
          Registration.Register_Routine
