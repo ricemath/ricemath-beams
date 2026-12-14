@@ -128,6 +128,19 @@ function checkWheels(text) {
     assert.ok(text.includes(`platform: ${platform}\n`), platform);
   }
   assert.match(text, /windows-11-arm/);
+  const jobs = text.split(/^  (?:native|linux|sdist):$/m).slice(1);
+  assert.equal(jobs.length, 3);
+  for (const job of jobs) {
+    assert.match(job, /test_replay\.py/);
+    assert.match(job, /--no-deps --no-index|--no-binary :all:/);
+    assert.match(job, /if-no-files-found: error/);
+  }
+  assert.match(jobs[0], /PyO3\/maturin-action@[0-9a-f]{40}/);
+  assert.match(jobs[1], /maturin build --release --locked/);
+  assert.match(jobs[1], /qemu-user-static binfmt-support/);
+  for (const line of text.split('\n').filter((line) => /^\s*(?:-\s*)?uses:/.test(line))) {
+    assert.match(line, /@[0-9a-f]{40} # \S/);
+  }
   assert.match(text, /name: wheels-\$\{\{ matrix.platform \}\}/);
   assert.match(text, /name: wheels-sdist/);
   assert.match(text, /--no-binary :all:/);
@@ -216,7 +229,7 @@ with tempfile.TemporaryDirectory() as tmp:
     finally:
         os.chdir(original)
 `], { encoding: 'utf8', timeout: 5000 });
-  if (result.error?.code === 'ENOENT') return;
+  assert.notEqual(result.error?.code, 'ENOENT', 'Python is required for source-backend checks');
   assert.ifError(result.error);
   assert.equal(result.status, 0, result.stderr);
 });

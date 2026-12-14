@@ -8,3 +8,5 @@ Workflow contract tests now pass for all thirteen platform rows and preserved pu
 Documented the platform matrix, source-install prerequisites, free-threaded and Pyodide exclusions, and a pinned caller example; the backend is embedded so another repository needs no helper copy. Started the full gate.
 The action-pin and publishing checkers pass after teaching the existing workflow checker its exact local call; native source compilation is still running and all focused Node contracts pass.
 The source archive installed successfully with Cargo offline; added a fast backend regression test proving workspace sources, removal of binaries, PEP 517 hook selection, and C build before extension build.
+Confirmed source installation produces an abi3 manylinux wheel; the full gate has passed format/lint checks and is exercising the language bindings. Reviewing target setup and artifact guards before the final gate pass.
+The installed source package passes both fixture replay tests in 0.44 seconds, using the installed pyo3 backend. Added explicit Rust setup for native runners and rejected unrepaired Linux wheel tags; all twelve Node contracts pass.
