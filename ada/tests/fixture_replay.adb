@@ -1,7 +1,6 @@
 with Ada.Characters.Handling;
 with Ada.Text_IO;
 with Ricemath_Beams.Floats;
-
 package body Fixture_Replay is
    use type Ada.Containers.Count_Type;
    use type Text.Unbounded_String;
