@@ -16,8 +16,9 @@ function check(text) {
   const blocks = text.split(/^  (?:native|musl|emulated):$/m).slice(1);
   assert.equal(blocks.length, 3);
   for (const block of blocks) assert.match(block, /fail-fast: false/);
-  for (const machine of machines) assert.ok(new RegExp(`(?:\\[|, )${machine}(?:,|\\])`).test(blocks[0]), machine);
-  for (const runner of ['ubuntu-24.04', 'ubuntu-24.04-arm']) assert.ok(blocks[1].includes(runner));
+  const matrix = (block, key) => block.match(new RegExp(`${key}: \\[([^\\]]+)\\]`))?.[1].split(', ');
+  assert.deepEqual(matrix(blocks[0], 'os'), machines);
+  assert.deepEqual(matrix(blocks[1], 'os'), ['ubuntu-24.04', 'ubuntu-24.04-arm']);
   assert.match(blocks[1], /rust:1\.100\.1-alpine/);
   assert.match(blocks[1], /apk add --no-cache build-base/);
   for (const processor of processors) assert.ok(blocks[2].includes(`${processor}-unknown-linux-`));
@@ -45,6 +46,7 @@ test('Given broken platform contracts, when checked, then each regression is rej
     ...machines.map((machine) => [machine, 'missing-runner']),
     ...processors.map((processor) => [`${processor}-unknown-linux-`, 'missing-target-']),
     ['ubuntu-24.04, ubuntu-24.04-arm', 'ubuntu-24.04'],
+    ['ubuntu-24.04, ubuntu-24.04-arm', 'ubuntu-24.04-arm'],
     ['contents: read', 'contents: write'],
     ['fail-fast: false', 'fail-fast: true'],
     ['workflow_call:', 'workflow_dispatch:'],
