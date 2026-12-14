@@ -354,6 +354,7 @@ if ! command -v gnatcheck >/dev/null 2>&1; then echo "SKIPPED: gnatcheck"
 else gnatcheck -P ada/ricemath_beams.gpr -rules -from=ada/gnatcheck.rules; fi
 step "Ada: gnatprove (level 2, silver) on the SPARK units"
 if ! command -v gnatprove >/dev/null 2>&1; then echo "SKIPPED: gnatprove"
+elif ! grep -rqE "SPARK_Mode *(=>|\\() *On" ada/src; then echo "no SPARK unit yet: gnatprove not run"
 else gnatprove -P ada/ricemath_beams.gpr --level=2 --mode=silver -j2; fi
 
 step "Python: ruff check and ruff format --check (python/)"
