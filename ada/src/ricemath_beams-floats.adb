@@ -34,7 +34,7 @@ package body Ricemath_Beams.Floats is
    Word_Mask : constant Unsigned_64 :=
      (if Width = 32 then 16#ffff_ffff# else Unsigned_64'Last);
    Rsqrt_Tab : constant array (Natural range 0 .. 127) of Unsigned_64 :=
-     (
+     [
       16#b451#, 16#b2f0#, 16#b196#, 16#b044#, 16#aef9#, 16#adb6#, 16#ac79#, 16#ab43#,
       16#aa14#, 16#a8eb#, 16#a7c8#, 16#a6aa#, 16#a592#, 16#a480#, 16#a373#, 16#a26b#,
       16#a168#, 16#a06a#, 16#9f70#, 16#9e7b#, 16#9d8a#, 16#9c9d#, 16#9bb5#, 16#9ad1#,
@@ -50,7 +50,7 @@ package body Ricemath_Beams.Floats is
       16#d07b#, 16#cf69#, 16#ce5b#, 16#cd51#, 16#cc4a#, 16#cb48#, 16#ca4a#, 16#c94f#,
       16#c858#, 16#c764#, 16#c674#, 16#c587#, 16#c49d#, 16#c3b7#, 16#c2d4#, 16#c1f4#,
       16#c116#, 16#c03c#, 16#bf65#, 16#be90#, 16#bdbe#, 16#bcef#, 16#bc23#, 16#bb59#,
-      16#ba91#, 16#b9cc#, 16#b90a#, 16#b84a#, 16#b78c#, 16#b6d0#, 16#b617#, 16#b560#);
+      16#ba91#, 16#b9cc#, 16#b90a#, 16#b84a#, 16#b78c#, 16#b6d0#, 16#b617#, 16#b560#];
    function Mul_High (A, B : Unsigned_64; Bits : Positive) return Unsigned_64
    is (Unsigned_64 ((Wide (A) * Wide (B)) / 2**Bits));
    procedure Goldschmidt
