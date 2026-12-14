@@ -123,12 +123,6 @@ This document describes version v0.1.1 of Math::RiceMath::Beams.
     my $response = continuous_at( $spans, 0, 1.5, 210.0e6, 8.0e-5 );
     printf "continuous moment %.6f\n", $response->{moment};
 
-The program prints these lines:
-
-    influence moment 1.000000
-    moving 70.000000 at 5.000000
-    continuous moment 1.125000
-
 =head1 DESCRIPTION
 
 Math::RiceMath::Beams calculates the effect of loads on beams. It has influence-line, moving-load,
@@ -166,389 +160,245 @@ Every name in C<@EXPORT_OK> is documented in L</FUNCTIONS>.
 
 =head1 FUNCTIONS
 
-Every function has a C<_f32> twin with the same arguments. The twin rounds the inputs and the result through a
-C C<float>. Other forms use a C C<double>. A wrong number of arguments, or a non-reference where an array
-reference is needed, raises an ordinary Perl error. Every function can also throw
-C<Math::RiceMath::Beams::Error::InvalidInput>, C<LengthMismatch> or C<NoValue> when an input is not valid or a
-result is not finite. The C<field> method names the wrong input (see L</ERRORS>).
+All arguments are positional. C<span> is a finite length above 0.
+C<section> and C<load_x> are finite positions from 0 through C<span>.
+C<e> is the modulus of elasticity. C<i> is the second moment of area.
+Both must be finite and above 0. Arrays are array references. Records are hash references.
+Invalid domains throw C<Math::RiceMath::Beams::Error::InvalidInput>.
+Non-finite results throw C<Math::RiceMath::Beams::Error::NoValue>.
+Other error classes and loading faults are in L</ERRORS>.
+Each C<_f32> form has the same contract as its linked double precision form.
+It rounds numeric inputs and results through C C<float> instead of C C<double>.
+The following examples assume that the named function has been imported (see L</EXPORTS>).
 
 =head2 influence_reaction_a
 
-Gives the share of a unit force that the left support carries. Call form: C<influence_reaction_a($span,
-$load_x)>. Inputs: C<span> (number): length of the simple span. Above 0, finite. C<load_x> (number): where the
-unit force is, measured from the left support. From 0 up to the span.
-
-Returns: A number (a Perl scalar). A number for one unit force. 1 means the left support carries all of it.
-Errors: C<span> is 0 or less or not finite; C<load_x> is outside the span or not finite.
-
-Example:
-
-    use Math::RiceMath::Beams qw(influence_reaction_a);
-    printf "value %.6f\n", influence_reaction_a(6, 2);
+Gives the share of a unit force carried by the left support.
+Call form: C<influence_reaction_a($span, $load_x)>.
+Inputs: Use the common span and position limits.
+Returns: A scalar number for one unit force. Multiply it by the force.
+Errors: C<InvalidInput> for an invalid span or load position.
+Example: C<influence_reaction_a(6, 2)>.
 
 =head2 influence_reaction_a_f32
 
-Single precision form of L</influence_reaction_a>. Call form: C<influence_reaction_a_f32($span, $load_x)>.
-Inputs: Same arguments and limits as L</influence_reaction_a>; values round to C C<float>. Returns: Same type
-and fields as L</influence_reaction_a>, rounded to C C<float>. Errors: Same conditions and classes as
-L</influence_reaction_a> and L</ERRORS>.
-
-Example:
-
-    use Math::RiceMath::Beams qw(influence_reaction_a_f32);
-    printf "value %.6f\n", influence_reaction_a_f32(6, 2);
+Single precision form of L</influence_reaction_a>.
+Call form: C<influence_reaction_a_f32($span, $load_x)>.
+Inputs: Same domains as L</influence_reaction_a>; rounded to C C<float>.
+Returns: Same type and fields as L</influence_reaction_a>; rounded to C C<float>.
+Errors: Same classes and conditions as L</influence_reaction_a> and L</ERRORS>.
+Example: C<influence_reaction_a_f32(6, 2)>.
 
 =head2 influence_reaction_b
 
-Gives the share of a unit force that the right support carries. load_x is measured from the left support. Call
-form: C<influence_reaction_b($span, $load_x)>. Inputs: C<span> (number): length of the simple span. Above 0,
-finite. C<load_x> (number): where the unit force is, measured from the left support (not from the right one).
-From 0 up to the span.
-
-Returns: A number (a Perl scalar). A number for one unit force. Errors: C<span> is 0 or less or not finite;
-C<load_x> is outside the span or not finite.
-
-Example:
-
-    use Math::RiceMath::Beams qw(influence_reaction_b);
-    printf "value %.6f\n", influence_reaction_b(6, 2);
+Gives the share of a unit force carried by the right support.
+Call form: C<influence_reaction_b($span, $load_x)>.
+Inputs: Use the common limits. Measure load_x from the left support.
+Returns: A scalar number for one unit force.
+Errors: C<InvalidInput> for an invalid span or load position.
+Example: C<influence_reaction_b(6, 2)>.
 
 =head2 influence_reaction_b_f32
 
-Single precision form of L</influence_reaction_b>. Call form: C<influence_reaction_b_f32($span, $load_x)>.
-Inputs: Same arguments and limits as L</influence_reaction_b>; values round to C C<float>. Returns: Same type
-and fields as L</influence_reaction_b>, rounded to C C<float>. Errors: Same conditions and classes as
-L</influence_reaction_b> and L</ERRORS>.
-
-Example:
-
-    use Math::RiceMath::Beams qw(influence_reaction_b_f32);
-    printf "value %.6f\n", influence_reaction_b_f32(6, 2);
+Single precision form of L</influence_reaction_b>.
+Call form: C<influence_reaction_b_f32($span, $load_x)>.
+Inputs: Same domains as L</influence_reaction_b>; rounded to C C<float>.
+Returns: Same type and fields as L</influence_reaction_b>; rounded to C C<float>.
+Errors: Same classes and conditions as L</influence_reaction_b> and L</ERRORS>.
+Example: C<influence_reaction_b_f32(6, 2)>.
 
 =head2 influence_shear
 
-Gives the shear at one section for a unit force. Give section first, then load_x. Call form:
-C<influence_shear($span, $section, $load_x)>. Inputs: C<span> (number): length of the simple span. Above 0,
-finite. C<section> (number): the place that you look at, measured from the left support. From 0 up to the
-span. C<load_x> (number): where the unit force is, measured from the left support. From 0 up to the span. Both
-positions must be from 0 up to C<span>. Give C<section> first, then C<load_x>.
-
-Returns: A number (a Perl scalar). The shear at the section for one unit force. Errors: C<span> is 0 or less
-or not finite; C<section> or C<load_x> is outside the span or not finite.
-
-Example:
-
-    use Math::RiceMath::Beams qw(influence_shear);
-    printf "value %.6f\n", influence_shear(6, 3, 2);
+Gives the shear at a section for a unit force.
+Call form: C<influence_shear($span, $section, $load_x)>.
+Inputs: Use the common limits. Give section before load_x.
+Returns: A scalar shear for one unit force.
+Errors: C<InvalidInput> for an invalid span or position.
+Example: C<influence_shear(6, 3, 2)>.
 
 =head2 influence_shear_f32
 
-Single precision form of L</influence_shear>. Call form: C<influence_shear_f32($span, $section, $load_x)>.
-Inputs: Same arguments and limits as L</influence_shear>; values round to C C<float>. Returns: Same type and
-fields as L</influence_shear>, rounded to C C<float>. Errors: Same conditions and classes as
-L</influence_shear> and L</ERRORS>.
-
-Example:
-
-    use Math::RiceMath::Beams qw(influence_shear_f32);
-    printf "value %.6f\n", influence_shear_f32(6, 3, 2);
+Single precision form of L</influence_shear>.
+Call form: C<influence_shear_f32($span, $section, $load_x)>.
+Inputs: Same domains as L</influence_shear>; rounded to C C<float>.
+Returns: Same type and fields as L</influence_shear>; rounded to C C<float>.
+Errors: Same classes and conditions as L</influence_shear> and L</ERRORS>.
+Example: C<influence_shear_f32(6, 3, 2)>.
 
 =head2 influence_moment
 
-Gives the bending moment at one section for a unit force. Give section first, then load_x. Call form:
-C<influence_moment($span, $section, $load_x)>. Inputs: C<span> (number): length of the simple span. Above 0,
-finite. C<section> (number): the place that you look at, measured from the left support. From 0 up to the
-span. C<load_x> (number): where the unit force is, measured from the left support. From 0 up to the span. Both
-positions must be from 0 up to C<span>. Give C<section> first, then C<load_x>.
-
-Returns: A number (a Perl scalar). The bending moment at the section for one unit force, in length units.
-Errors: C<span> is 0 or less or not finite; C<section> or C<load_x> is outside the span or not finite.
-
-Example:
-
-    use Math::RiceMath::Beams qw(influence_moment);
-    printf "value %.6f\n", influence_moment(6, 3, 2);
+Gives the bending moment at a section for a unit force.
+Call form: C<influence_moment($span, $section, $load_x)>.
+Inputs: Use the common limits. Give section before load_x.
+Returns: A scalar moment in length units for one unit force.
+Errors: C<InvalidInput> for an invalid span or position.
+Example: C<influence_moment(6, 3, 2)>.
 
 =head2 influence_moment_f32
 
-Single precision form of L</influence_moment>. Call form: C<influence_moment_f32($span, $section, $load_x)>.
-Inputs: Same arguments and limits as L</influence_moment>; values round to C C<float>. Returns: Same type and
-fields as L</influence_moment>, rounded to C C<float>. Errors: Same conditions and classes as
-L</influence_moment> and L</ERRORS>.
-
-Example:
-
-    use Math::RiceMath::Beams qw(influence_moment_f32);
-    printf "value %.6f\n", influence_moment_f32(6, 3, 2);
+Single precision form of L</influence_moment>.
+Call form: C<influence_moment_f32($span, $section, $load_x)>.
+Inputs: Same domains as L</influence_moment>; rounded to C C<float>.
+Returns: Same type and fields as L</influence_moment>; rounded to C C<float>.
+Errors: Same classes and conditions as L</influence_moment> and L</ERRORS>.
+Example: C<influence_moment_f32(6, 3, 2)>.
 
 =head2 influence_deflection
 
-Gives the deflection at one section for a unit force. Call form: C<influence_deflection($span, $section,
-$load_x, $e, $i)>. Inputs: C<span> (number): length of the simple span. Above 0, finite. C<section> (number):
-the place that you look at, measured from the left support. From 0 up to the span. C<load_x> (number): where
-the unit force is, measured from the left support. From 0 up to the span. C<e> (number): modulus of elasticity
-of the material (its stiffness). Above 0, finite. C<i> (number): second moment of area of the cross section
-(how stiff its shape is). Above 0, finite.
-
-Returns: A number (a Perl scalar). The deflection at the section for one unit force, in length units. A
-downward force gives a negative value. Errors: C<span> is 0 or less or not finite; C<section> or C<load_x> is
-outside the span or not finite; C<e> or C<i> is 0 or less or not finite.
-
-Example:
-
-    use Math::RiceMath::Beams qw(influence_deflection);
-    printf "value %.6f\n", influence_deflection(6, 3, 2, 210.0e6, 8.0e-5);
+Gives the deflection at a section for a unit force.
+Call form: C<influence_deflection($span, $section, $load_x, $e, $i)>.
+Inputs: Use the common limits for span, positions, e and i.
+Returns: A scalar deflection in length units. A downward force gives a negative value.
+Errors: C<InvalidInput> for an invalid span, position, e or i.
+Example: C<influence_deflection(6, 3, 2, 210.0e6, 8.0e-5)>.
 
 =head2 influence_deflection_f32
 
-Single precision form of L</influence_deflection>. Call form: C<influence_deflection_f32($span, $section,
-$load_x, $e, $i)>. Inputs: Same arguments and limits as L</influence_deflection>; values round to C C<float>.
-Returns: Same type and fields as L</influence_deflection>, rounded to C C<float>. Errors: Same conditions and
-classes as L</influence_deflection> and L</ERRORS>.
-
-Example:
-
-    use Math::RiceMath::Beams qw(influence_deflection_f32);
-    printf "value %.6f\n", influence_deflection_f32(6, 3, 2, 210.0e6, 8.0e-5);
+Single precision form of L</influence_deflection>.
+Call form: C<influence_deflection_f32($span, $section, $load_x, $e, $i)>.
+Inputs: Same domains as L</influence_deflection>; rounded to C C<float>.
+Returns: Same type and fields as L</influence_deflection>; rounded to C C<float>.
+Errors: Same classes and conditions as L</influence_deflection> and L</ERRORS>.
+Example: C<influence_deflection_f32(6, 3, 2, 210.0e6, 8.0e-5)>.
 
 =head2 influence_slope
 
-Gives the slope at one section for a unit force. Call form: C<influence_slope($span, $section, $load_x, $e,
-$i)>. Inputs: C<span> (number): length of the simple span. Above 0, finite. C<section> (number): the place
-that you look at, measured from the left support. From 0 up to the span. C<load_x> (number): where the unit
-force is, measured from the left support. From 0 up to the span. C<e> (number): modulus of elasticity of the
-material (its stiffness). Above 0, finite. C<i> (number): second moment of area of the cross section (how
-stiff its shape is). Above 0, finite.
-
-Returns: A number (a Perl scalar). The slope at the section for one unit force, in radians. Errors: C<span> is
-0 or less or not finite; C<section> or C<load_x> is outside the span or not finite; C<e> or C<i> is 0 or less
-or not finite.
-
-Example:
-
-    use Math::RiceMath::Beams qw(influence_slope);
-    printf "value %.6f\n", influence_slope(6, 3, 2, 210.0e6, 8.0e-5);
+Gives the slope at a section for a unit force.
+Call form: C<influence_slope($span, $section, $load_x, $e, $i)>.
+Inputs: Use the common limits for span, positions, e and i.
+Returns: A scalar slope in radians. Counterclockwise is positive.
+Errors: C<InvalidInput> for an invalid span, position, e or i.
+Example: C<influence_slope(6, 3, 2, 210.0e6, 8.0e-5)>.
 
 =head2 influence_slope_f32
 
-Single precision form of L</influence_slope>. Call form: C<influence_slope_f32($span, $section, $load_x, $e,
-$i)>. Inputs: Same arguments and limits as L</influence_slope>; values round to C C<float>. Returns: Same type
-and fields as L</influence_slope>, rounded to C C<float>. Errors: Same conditions and classes as
-L</influence_slope> and L</ERRORS>.
-
-Example:
-
-    use Math::RiceMath::Beams qw(influence_slope_f32);
-    printf "value %.6f\n", influence_slope_f32(6, 3, 2, 210.0e6, 8.0e-5);
+Single precision form of L</influence_slope>.
+Call form: C<influence_slope_f32($span, $section, $load_x, $e, $i)>.
+Inputs: Same domains as L</influence_slope>; rounded to C C<float>.
+Returns: Same type and fields as L</influence_slope>; rounded to C C<float>.
+Errors: Same classes and conditions as L</influence_slope> and L</ERRORS>.
+Example: C<influence_slope_f32(6, 3, 2, 210.0e6, 8.0e-5)>.
 
 =head2 moving_max_moment_at
 
-Gives the largest bending moment at one section when a train of wheel loads crosses the span. Call form:
-C<moving_max_moment_at($span, $section, $axles, $spacings)>. Inputs: C<span> (number): length of the simple
-span. Above 0, finite. C<section> (number): the place that you look at, measured from the left support. From 0
-up to the span. C<axles> (array ref of numbers): the forces of the axles, front axle first. At least one axle.
-Each is 0 or more, finite. C<spacings> (array ref of numbers): the distances between neighbouring axles. One
-fewer than the axles. Each is above 0, finite. They are not positions.
-
-Returns: A hash ref. Keys: C<value>, C<section>, C<front>. A C<MovingMoment> with the largest C<value>, the
-C<section> and the position of the first axle (C<front>). Errors: An input is not valid or the train is empty;
-the number of spacings is not one fewer than the axles (a length mismatch error); or the result is not finite.
-
-Example:
-
-    use Math::RiceMath::Beams qw(moving_max_moment_at);
-    my $r = moving_max_moment_at(20, 5, [10, 10], [2]);
-    printf "value %.6f\n", $r->{value};
-
-Tries the train at the places where an axle is at the section or at a support, and keeps the largest moment.
+Gives the largest moment at a section as a train crosses a simple span.
+Call form: C<moving_max_moment_at($span, $section, $axles, $spacings)>.
+Inputs: Use the common limits. Axles are finite forces, front first, each at least 0.
+Supply at least one axle. Spacings are finite distances above 0, one fewer than axles.
+Returns: A hash reference with value (moment), section and front (first axle position).
+Errors: C<InvalidInput> for invalid inputs; LengthMismatch for the wrong spacing count.
+Example: C<moving_max_moment_at(20, 5, [10, 10], [2])>.
 
 =head2 moving_max_moment_at_f32
 
-Single precision form of L</moving_max_moment_at>. Call form: C<moving_max_moment_at_f32($span, $section,
-$axles, $spacings)>. Inputs: Same arguments and limits as L</moving_max_moment_at>; values round to C
-C<float>. Returns: Same type and fields as L</moving_max_moment_at>, rounded to C C<float>. Errors: Same
-conditions and classes as L</moving_max_moment_at> and L</ERRORS>.
-
-Example:
-
-    use Math::RiceMath::Beams qw(moving_max_moment_at_f32);
-    my $r = moving_max_moment_at_f32(20, 5, [10, 10], [2]);
-    printf "value %.6f\n", $r->{value};
+Single precision form of L</moving_max_moment_at>.
+Call form: C<moving_max_moment_at_f32($span, $section, $axles, $spacings)>.
+Inputs: Same domains as L</moving_max_moment_at>; rounded to C C<float>.
+Returns: Same type and fields as L</moving_max_moment_at>; rounded to C C<float>.
+Errors: Same classes and conditions as L</moving_max_moment_at> and L</ERRORS>.
+Example: C<moving_max_moment_at_f32(20, 5, [10, 10], [2])>.
 
 =head2 moving_max_moment
 
-Gives the largest bending moment anywhere in the span when a train of wheel loads crosses it, and where it is.
-Call form: C<moving_max_moment($span, $axles, $spacings)>. Inputs: C<span> (number): length of the simple
-span. Above 0, finite. C<axles> (array ref of numbers): the forces of the axles, front axle first. At least
-one axle. Each is 0 or more, finite. C<spacings> (array ref of numbers): the distances between neighbouring
-axles. One fewer than the axles. Each is above 0, finite. They are not positions.
-
-Returns: A hash ref. Keys: C<value>, C<section>, C<front>. A C<MovingMoment> with the largest C<value>, its
-C<section> and the position of the first axle (C<front>). Errors: An input is not valid or the train is empty;
-the number of spacings is not one fewer than the axles (a length mismatch error); or the result is not finite.
-
-Example:
-
-    use Math::RiceMath::Beams qw(moving_max_moment);
-    my $r = moving_max_moment(20, [10, 10], [2]);
-    printf "value %.6f\n", $r->{value};
+Gives the largest moment anywhere on the span as a train crosses it.
+Call form: C<moving_max_moment($span, $axles, $spacings)>.
+Inputs: Use the span, axle and spacing rules in L</moving_max_moment_at>.
+Returns: A hash reference with value, section and front, as in L</moving_max_moment_at>.
+Errors: C<InvalidInput> for invalid inputs; LengthMismatch for the wrong spacing count.
+Example: C<moving_max_moment(20, [10, 10], [2])>.
 
 =head2 moving_max_moment_f32
 
-Single precision form of L</moving_max_moment>. Call form: C<moving_max_moment_f32($span, $axles, $spacings)>.
-Inputs: Same arguments and limits as L</moving_max_moment>; values round to C C<float>. Returns: Same type and
-fields as L</moving_max_moment>, rounded to C C<float>. Errors: Same conditions and classes as
-L</moving_max_moment> and L</ERRORS>.
-
-Example:
-
-    use Math::RiceMath::Beams qw(moving_max_moment_f32);
-    my $r = moving_max_moment_f32(20, [10, 10], [2]);
-    printf "value %.6f\n", $r->{value};
+Single precision form of L</moving_max_moment>.
+Call form: C<moving_max_moment_f32($span, $axles, $spacings)>.
+Inputs: Same domains as L</moving_max_moment>; rounded to C C<float>.
+Returns: Same type and fields as L</moving_max_moment>; rounded to C C<float>.
+Errors: Same classes and conditions as L</moving_max_moment> and L</ERRORS>.
+Example: C<moving_max_moment_f32(20, [10, 10], [2])>.
 
 =head2 search_extremes
 
-Finds the largest bending moment and the largest deflection of a beam, each with its position. Call form:
-C<search_extremes($beam, $e, $i, $couples)>. Inputs: C<beam> (hash ref): hash ref with an integer C<kind> and
-C<args>, an array of four numbers in constructor order (pad unused entries with 0). For example C<{ kind => 1,
-args => [6, 10, 0, 0] }> is a simply supported span of length 6 with a full even load of 10. The L<C library
-page|https://github.com/ricemath/ricemath-beams/blob/HEAD/docs/c-api.md#beam-kinds> has the table of all kind
-codes. A kind that exists; C<args> valid for that kind. C<e> (number): modulus of elasticity (stiffness of the
-material). Above 0, finite. C<i> (number): second moment of area (stiffness of the cross-section shape). Above
-0, finite. C<couples> (array ref of numbers): array ref with the place of every couple on the beam. Use C<[]>
-when there is none. Each from 0 up to the length of the beam.
-
-Returns: A hash ref. Keys: C<moment_value>, C<moment_x>, C<deflection_value>, C<deflection_x>. An extremes
-value: the largest moment and the largest deflection, each with its position. Errors: C<e> or C<i> is not
-above 0 or not finite; a couple position is outside the beam; the beam gives an error; or a result is not
-finite.
-
-Example:
-
-    use Math::RiceMath::Beams qw(search_extremes);
-    my $r = search_extremes( { kind => 1, args => [ 6, 10, 0, 0 ] }, 210.0e6, 8.0e-5, [] );
-    printf "moment_value %.6f\n", $r->{moment_value};
-
-Looks at many points of the beam and refines the best ones. It can miss two peaks very close together.
+Finds the largest moment and deflection, each with its position.
+Call form: C<search_extremes($beam, $e, $i, $couples)>.
+Inputs: Use the common e and i limits. Beam is a hash with integer kind and args.
+The args array has four constructor numbers. Pad unused entries with 0.
+See the L<kind table|https://github.com/ricemath/ricemath-beams/blob/HEAD/docs/c-api.md#beam-kinds>.
+Couples lists every couple position, finite and within the beam. Use [] for none.
+Returns: A hash reference with moment_value, moment_x, deflection_value and deflection_x.
+Values keep their signs. The bounded search can miss two peaks very close together.
+Errors: C<InvalidInput> for invalid beam data, e, i or couple positions; NoValue for overflow.
+Example: C<search_extremes({kind => 1, args => [6, 10, 0, 0]}, 210.0e6, 8.0e-5, [])>.
 
 =head2 search_extremes_f32
 
-Single precision form of L</search_extremes>. Call form: C<search_extremes_f32($beam, $e, $i, $couples)>.
-Inputs: Same arguments and limits as L</search_extremes>; values round to C C<float>. Returns: Same type and
-fields as L</search_extremes>, rounded to C C<float>. Errors: Same conditions and classes as
-L</search_extremes> and L</ERRORS>.
-
-Example:
-
-    use Math::RiceMath::Beams qw(search_extremes_f32);
-    my $r = search_extremes_f32( { kind => 1, args => [ 6, 10, 0, 0 ] }, 210.0e6, 8.0e-5, [] );
-    printf "moment_value %.6f\n", $r->{moment_value};
+Single precision form of L</search_extremes>.
+Call form: C<search_extremes_f32($beam, $e, $i, $couples)>.
+Inputs: Same domains as L</search_extremes>; rounded to C C<float>.
+Returns: Same type and fields as L</search_extremes>; rounded to C C<float>.
+Errors: Same classes and conditions as L</search_extremes> and L</ERRORS>.
+Example: C<search_extremes_f32({kind => 1, args => [6, 10, 0, 0]}, 210.0e6, 8.0e-5, [])>.
 
 =head2 continuous_span_ends
 
-Gives the bending moments and shear forces at the ends of each span of a beam over several supports. The outer
-two supports are simple. Call form: C<continuous_span_ends($spans)>. Inputs: C<spans> (array ref of hash
-refs): array ref with one hash ref for each span. A span hash has C<length>, C<w> (even load for each unit of
-length, positive down), C<p> (one point force, positive down, 0 for none) and C<a> (where C<p> acts, from the
-left support of that span). The outer two supports are simple. At least one span; C<length> above 0; C<a> from
-0 up to C<length>; all finite.
-
-Returns: An array ref with one hash ref for each span, in order. Keys: C<moment_left>, C<moment_right>,
-C<shear_left>, C<shear_right>. One C<SpanEnds> for each span: bending moments and shear forces at its left and
-right ends. Errors: The list is empty; a length is 0 or less; a number is not finite; C<a> is outside its
-span; or a result is not finite.
-
-Example:
-
-    use Math::RiceMath::Beams qw(continuous_span_ends);
-    my $r = continuous_span_ends([ { length => 3, w => 2, p => 0, a => 0 }, { length => 3, w => 2, p => 0, a => 0 } ]);
-    printf "moment_right of span 0 %.6f\n", $r->[0]{moment_right};
+Gives moments and shear forces at the ends of each continuous span.
+Call form: C<continuous_span_ends($spans)>.
+Inputs: Spans is a non-empty array of hashes with length, w, p and a.
+Each length is finite and above 0. All loads are finite. Position a is within its span.
+Load w is force per unit length. Load p is a point force at a; use 0 for none.
+Both outer supports are simple. The method uses the three-moment equation.
+Returns: An array reference of hashes in span order. Keys are moment_left, moment_right,
+shear_left and shear_right.
+Errors: C<InvalidInput> for empty or invalid spans; NoValue for a non-finite result.
+Example: C<continuous_span_ends([{length => 3, w => 2, p => 0, a => 0}])>.
 
 =head2 continuous_span_ends_f32
 
-Single precision form of L</continuous_span_ends>. Call form: C<continuous_span_ends_f32($spans)>. Inputs:
-Same arguments and limits as L</continuous_span_ends>; values round to C C<float>. Returns: Same type and
-fields as L</continuous_span_ends>, rounded to C C<float>. Errors: Same conditions and classes as
-L</continuous_span_ends> and L</ERRORS>.
-
-Example:
-
-    use Math::RiceMath::Beams qw(continuous_span_ends_f32);
-    my $r = continuous_span_ends_f32([ { length => 3, w => 2, p => 0, a => 0 }, { length => 3, w => 2, p => 0, a => 0 } ]);
-    printf "moment_right of span 0 %.6f\n", $r->[0]{moment_right};
+Single precision form of L</continuous_span_ends>.
+Call form: C<continuous_span_ends_f32($spans)>.
+Inputs: Same domains as L</continuous_span_ends>; rounded to C C<float>.
+Returns: Same type and fields as L</continuous_span_ends>; rounded to C C<float>.
+Errors: Same classes and conditions as L</continuous_span_ends> and L</ERRORS>.
+Example: C<continuous_span_ends_f32([{length => 3, w => 2, p => 0, a => 0}])>.
 
 =head2 continuous_at
 
-Gives the shear, moment, slope and deflection at one place of a beam over several supports. Call form:
-C<continuous_at($spans, $span, $x, $e, $i)>. Inputs: C<spans> (array ref of hash refs): array ref with one
-hash ref for each span. A span hash has C<length>, C<w> (even load for each unit of length, positive down),
-C<p> (one point force, positive down, 0 for none) and C<a> (where C<p> acts, from the left support of that
-span). The outer two supports are simple. At least one span; C<length> above 0; C<a> from 0 up to C<length>;
-all finite. C<span> (integer): the number of the span, counted from 0 (a zero-based index). Below the number
-of spans. C<x> (number): the place, measured from the left support of that span. From 0 up to its length. C<e>
-(number): modulus of elasticity of the material (its stiffness). Above 0, finite. C<i> (number): second moment
-of area of the cross section (how stiff its shape is). Use units that match the loads and lengths. Above 0,
-finite.
-
-Returns: A hash ref. Keys: C<shear>, C<moment>, C<slope>, C<deflection>. A C<Response> with C<shear>,
-C<moment>, C<slope> and C<deflection>. Errors: The spans are not valid (as for C<continuous_span_ends>);
-C<span> is not below the number of spans; C<x> is outside the span; or C<e> or C<i> is not above 0 or not
-finite.
-
-Example:
-
-    use Math::RiceMath::Beams qw(continuous_at);
-    my $r = continuous_at( [ { length => 3, w => 2, p => 0, a => 0 }, { length => 3, w => 2, p => 0, a => 0 } ], 0, 1.5, 210.0e6, 8.0e-5 );
-    printf "shear %.6f\n", $r->{shear};
+Gives shear, moment, slope and deflection at a position in a continuous span.
+Call form: C<continuous_at($spans, $span, $x, $e, $i)>.
+Inputs: Use the span records in L</continuous_span_ends> and the common e and i limits.
+Here span is an integer index from 0 through the span count minus 1.
+Position x is finite and from 0 through the length of that span.
+Returns: A hash reference with shear, moment, slope and deflection.
+Errors: C<InvalidInput> for invalid spans, index, x, e or i; NoValue for overflow.
+Example: C<continuous_at([{length => 3, w => 2, p => 0, a => 0}], 0, 1.5, 210.0e6, 8.0e-5)>.
 
 =head2 continuous_at_f32
 
-Single precision form of L</continuous_at>. Call form: C<continuous_at_f32($spans, $span, $x, $e, $i)>.
-Inputs: Same arguments and limits as L</continuous_at>; values round to C C<float>. Returns: Same type and
-fields as L</continuous_at>, rounded to C C<float>. Errors: Same conditions and classes as L</continuous_at>
-and L</ERRORS>.
-
-Example:
-
-    use Math::RiceMath::Beams qw(continuous_at_f32);
-    my $r = continuous_at_f32( [ { length => 3, w => 2, p => 0, a => 0 }, { length => 3, w => 2, p => 0, a => 0 } ], 0, 1.5, 210.0e6, 8.0e-5 );
-    printf "shear %.6f\n", $r->{shear};
+Single precision form of L</continuous_at>.
+Call form: C<continuous_at_f32($spans, $span, $x, $e, $i)>.
+Inputs: Same domains as L</continuous_at>; rounded to C C<float>.
+Returns: Same type and fields as L</continuous_at>; rounded to C C<float>.
+Errors: Same classes and conditions as L</continuous_at> and L</ERRORS>.
+Example: C<continuous_at_f32([{length => 3, w => 2, p => 0, a => 0}], 0, 1.5, 210.0e6, 8.0e-5)>.
 
 =head2 continuous_extremes
 
-Gives the largest bending moment and the largest deflection of each span of a beam over several supports, each
-with its position. Call form: C<continuous_extremes($spans, $e, $i)>. Inputs: C<spans> (array ref of hash
-refs): array ref with one hash ref for each span. A span hash has C<length>, C<w> (even load for each unit of
-length, positive down), C<p> (one point force, positive down, 0 for none) and C<a> (where C<p> acts, from the
-left support of that span). The outer two supports are simple. From 1 to 16 spans; C<length> above 0; C<a>
-from 0 up to C<length>; all finite. C<e> (number): modulus of elasticity of the material (its stiffness).
-Above 0, finite. C<i> (number): second moment of area of the cross section (how stiff its shape is). Above 0,
-finite.
-
-Returns: An array ref with one hash ref for each span, in order. Keys: C<moment_value>, C<moment_x>,
-C<deflection_value>, C<deflection_x>. Each item is an extremes value: the largest moment and the largest
-deflection of that span, each with its position. Errors: The list is empty or has more than 16 spans; a length
-is 0 or less; a number is not finite; C<a> is outside its span; C<e> or C<i> is 0 or less; or a result is not
-finite.
-
-Example:
-
-    use Math::RiceMath::Beams qw(continuous_extremes);
-    my $r = continuous_extremes( [ { length => 4, w => 3, p => 0, a => 0 }, { length => 4, w => 3, p => 0, a => 0 } ], 210.0e6, 8.0e-5 );
-    printf "moment_value of span 0 %.6f\n", $r->[0]{moment_value};
+Gives the largest moment and deflection of each continuous span.
+Call form: C<continuous_extremes($spans, $e, $i)>.
+Inputs: Use the span records in L</continuous_span_ends> and the common e and i limits.
+Supply from 1 through 16 spans.
+Returns: An array reference of hashes in span order. Each has moment_value, moment_x,
+deflection_value and deflection_x. Each position is measured within its span.
+Errors: C<InvalidInput> for invalid spans, more than 16 spans, e or i; NoValue for overflow.
+Example: C<continuous_extremes([{length => 4, w => 3, p => 0, a => 0}], 210.0e6, 8.0e-5)>.
 
 =head2 continuous_extremes_f32
 
-Single precision form of L</continuous_extremes>. Call form: C<continuous_extremes_f32($spans, $e, $i)>.
-Inputs: Same arguments and limits as L</continuous_extremes>; values round to C C<float>. Returns: Same type
-and fields as L</continuous_extremes>, rounded to C C<float>. Errors: Same conditions and classes as
-L</continuous_extremes> and L</ERRORS>.
-
-Example:
-
-    use Math::RiceMath::Beams qw(continuous_extremes_f32);
-    my $r = continuous_extremes_f32( [ { length => 4, w => 3, p => 0, a => 0 }, { length => 4, w => 3, p => 0, a => 0 } ], 210.0e6, 8.0e-5 );
-    printf "moment_value of span 0 %.6f\n", $r->[0]{moment_value};
+Single precision form of L</continuous_extremes>.
+Call form: C<continuous_extremes_f32($spans, $e, $i)>.
+Inputs: Same domains as L</continuous_extremes>; rounded to C C<float>.
+Returns: Same type and fields as L</continuous_extremes>; rounded to C C<float>.
+Errors: Same classes and conditions as L</continuous_extremes> and L</ERRORS>.
+Example: C<continuous_extremes_f32([{length => 4, w => 3, p => 0, a => 0}], 210.0e6, 8.0e-5)>.
 
 =head1 ERRORS
 
