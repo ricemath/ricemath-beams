@@ -210,12 +210,12 @@ jobs:
           (cd python && maturin sdist --out ../sdist)
           cat > "$RUNNER_TEMP/wheel_backend.py" <<'PY_BACKEND'
           """Complete maturin's source archive and build its caller's C library at pip build time.
-          
+
           The archive contains this module as an in-tree PEP 517 backend. Wheel metadata
           and extension compilation remain delegated to maturin. No binary is shipped in
           or needed to build the source archive.
           """
-          
+
           import io
           import os
           from pathlib import Path
@@ -224,8 +224,8 @@ jobs:
           import sys
           import tarfile
           import tomllib
-          
-          
+
+
           def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
               """Build the C layer before asking maturin to build and bundle the extension."""
               root = Path.cwd()
@@ -257,13 +257,13 @@ jobs:
               if len(wheels) != 1:
                   raise ValueError("expected exactly one source-built wheel")
               return wheels[0].name
-          
-          
+
+
           def get_requires_for_build_wheel(config_settings=None):
               """The pyproject build-system table already declares maturin."""
               return []
-          
-          
+
+
           def complete_sdist(archive):
               """Add workspace member sources and this backend to a maturin source archive."""
               path = Path(archive)
@@ -305,8 +305,8 @@ jobs:
                       member.mode = 0o644
                       result.addfile(member, io.BytesIO(data))
               temporary.replace(path)
-          
-          
+
+
           if __name__ == "__main__":
               complete_sdist(sys.argv[1])
           PY_BACKEND

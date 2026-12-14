@@ -10,3 +10,4 @@ The action-pin and publishing checkers pass after teaching the existing workflow
 The source archive installed successfully with Cargo offline; added a fast backend regression test proving workspace sources, removal of binaries, PEP 517 hook selection, and C build before extension build.
 Confirmed source installation produces an abi3 manylinux wheel; the full gate has passed format/lint checks and is exercising the language bindings. Reviewing target setup and artifact guards before the final gate pass.
 The installed source package passes both fixture replay tests in 0.44 seconds, using the installed pyo3 backend. Added explicit Rust setup for native runners and rejected unrepaired Linux wheel tags; all twelve Node contracts pass.
+All workflow shell blocks parse with bash, YAML parses, action pins validate, and publishing self-tests pass. Remaining local validation is the full project gate; target runners and emulator builds require an online GitHub run.
