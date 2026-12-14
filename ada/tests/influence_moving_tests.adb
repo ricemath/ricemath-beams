@@ -161,7 +161,7 @@ package body Influence_Moving_Tests is
               and then R.Ctor (3) = 1.0
               and then Image (R.Error_Tag) = ""
             then
-               for J in 3 .. 4 loop
+               for J in 1 .. 4 loop
                   declare
                      L : constant Real := F.From_F64 (R.Ctor (1));
                      A : constant Real := F.From_F64 (R.Ctor (2));
@@ -256,6 +256,52 @@ package body Influence_Moving_Tests is
          Assert (Y.Value.Value = 0.0 and then Y.Value.Front = X, "zero tie");
       end loop;
    end Properties;
+   --  Given invalid and extreme inputs, when called, then errors stay values.
+   procedure Edges is
+      Y : M.Moving_Result;
+      V : I.Scalar_Result;
+      A : constant M.Real_Array (5 .. 6) := [10.0, 10.0];
+      S : constant M.Real_Array (9 .. 9) := [2.0];
+   begin
+      V := I.Influence_Shear (4.0, 2.0, 2.0);
+      Assert (V.Value = -0.5, "right side shear");
+      V := I.Influence_Deflection (0.0, -1.0, -1.0, 0.0, 0.0);
+      Assert
+        (Error_Text (V.Fault)
+         = "invalid input span: must be finite and greater than 0",
+         "first input");
+      V := I.Influence_Slope (4.0, 2.0, 2.0, 0.0, 0.0);
+      Assert
+        (Error_Text (V.Fault)
+         = "invalid input e: must be finite and greater than 0",
+         "stiffness order");
+      Y := M.Moving_Max_Moment (4.0, [], []);
+      Assert
+        (Error_Text (Y.Fault)
+         = "invalid input axles: must contain at least one axle",
+         "empty train");
+      Y := M.Moving_Max_Moment (4.0, [-1.0], [0.0]);
+      Assert
+        (Error_Text (Y.Fault)
+         = "invalid input axles: must be finite and at least 0",
+         "axle before count");
+      Y := M.Moving_Max_Moment (4.0, [1.0, 1.0], []);
+      Assert (Y.Fault.Expected = 1 and then Y.Fault.Found = 0, "count detail");
+      Y := M.Moving_Max_Moment (4.0, A, S);
+      Assert
+        (Y.Value.Value
+         = M.Moving_Max_Moment (4.0, [10.0, 10.0], [2.0]).Value.Value,
+         "array bounds");
+      Y :=
+        M.Moving_Max_Moment_At
+          (F.Max_Value, F.Max_Value / 2.0, [F.Max_Value], []);
+      Assert
+        (not Y.Success and then Y.Fault.Kind = No_Value, "moment overflow");
+      V := I.Influence_Deflection (F.Max_Value, 0.0, 0.0, 1.0, 1.0);
+      Assert
+        (not V.Success and then V.Fault.Kind = No_Value,
+         "deflection overflow");
+   end Edges;
    --  Given fixture rows, when replayed, then both values and error tags pass.
    procedure Run is
       Suffix : constant String :=
@@ -268,5 +314,6 @@ package body Influence_Moving_Tests is
       Assert (Seen = [23, 23, 72, 72, 14, 14, 53, 25], "row coverage");
       Assert (Errors = [5, 5, 6, 6, 6, 6, 8, 5], "error coverage");
       Properties;
+      Edges;
    end Run;
 end Influence_Moving_Tests;
