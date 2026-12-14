@@ -37,9 +37,10 @@ for my $module ( sort @modules ) {
 # Given the main module, when its headings are read, then the 13 sections exist in order.
 my $text     = read_text($main);
 my @required = (
-    'NAME',           'VERSION',                    'SYNOPSIS', 'DESCRIPTION',
-    'INSTALLATION',   'EXPORTS',                    'FUNCTIONS', 'ERRORS',
-    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT', 'AUTHOR', 'COPYRIGHT AND LICENSE',
+    'NAME',                      'VERSION',  'SYNOPSIS',  'DESCRIPTION',
+    'INSTALLATION',              'EXPORTS',  'FUNCTIONS', 'ERRORS',
+    'NUMBER TYPES AND ACCURACY', 'SEE ALSO', 'SUPPORT',   'AUTHOR',
+    'COPYRIGHT AND LICENSE',
 );
 my @found = $text =~ /^=head1[ ]+(.+?)[ ]*$/xmsg;
 is( \@found, \@required, 'the 13 head1 sections exist in order' );
