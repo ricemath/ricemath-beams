@@ -33,7 +33,9 @@ func TestDocsReadmeExamplesRun(t *testing.T) {
 			if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0o600); err != nil {
 				t.Fatal(err)
 			}
-			out, err := exec.Command("go", "run", "./"+dir).CombinedOutput() //nolint:gosec // dir comes from os.MkdirTemp in this test
+			cmd := exec.Command("go", "run", ".")
+			cmd.Dir = dir
+			out, err := cmd.CombinedOutput()
 			if err != nil {
 				t.Fatalf("example %d does not run: %v\n%s", n+1, err, out)
 			}
