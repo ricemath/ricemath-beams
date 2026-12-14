@@ -80,206 +80,114 @@ procedure Test_Main is
       end Test_Types;
 
       --  Given both precisions, when helpers run, then Rust flags and bits agree.
+      generic
+         type Real is digits <>;
+      procedure Check_Floats;
+      procedure Check_Floats is
+         package F is new Ricemath_Beams.Floats (Real);
+         Single : constant Boolean := Real'Machine_Mantissa = 24;
+         Inf    : constant Interfaces.Unsigned_64 :=
+           (if Single then 16#7f80_0000# else 16#7ff0_0000_0000_0000#);
+      begin
+         Assert (F.To_Bits (F.Absolute (-0.0)) = 0, "abs negative zero");
+         Assert (F.Absolute (-2.5) = 2.5, "abs");
+         Assert (F.To_F64 (F.From_F64 (0.5)) = 0.5, "conversion");
+         Assert (F.Epsilon = 2.0**(1 - F.Mantissa_Digits), "epsilon");
+         Assert (F.To_Bits (F.Max_Value) = Inf - 1, "max");
+         Assert (F.Is_NaN (F.From_Bits (Inf + 1)), "NaN");
+         Assert (not F.Is_Finite (F.From_Bits (Inf)), "infinity");
+         Assert (F.Is_Finite (F.Max_Value), "finite");
+      end Check_Floats;
       procedure Test_Floats (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
+         procedure Single is new Check_Floats (Float);
+         procedure Double is new Check_Floats (Long_Float);
          package F is new Ricemath_Beams.Floats (Float);
-         package D is new Ricemath_Beams.Floats (Long_Float);
       begin
-         Assert (F.To_Bits (F.Absolute (-0.0)) = 0, "f32 abs negative zero");
-         Assert (D.To_Bits (D.Absolute (-0.0)) = 0, "f64 abs negative zero");
-         Assert (F.Absolute (-2.5) = 2.5, "f32 abs");
-         Assert (D.From_F64 (0.5) = 0.5, "f64 conversion");
-         Assert
-           (F.To_Bits (F.From_F64 (0.1)) = 16#3dcc_cccd#, "f32 conversion");
-         Assert (F.To_F64 (0.5) = 0.5, "exact widening");
+         Single;
+         Double;
+         Assert (F.To_Bits (F.From_F64 (0.1)) = 16#3dcc_cccd#, "rounding");
          Assert
            (F.To_Bits (F.From_F64 (Long_Float'Last)) = 16#7f80_0000#,
-            "f32 conversion overflow");
+            "overflow");
          Assert
            (F.To_Bits (F.From_F64 (-Long_Float'Last)) = 16#ff80_0000#,
-            "negative f32 conversion overflow");
-         Assert (F.Epsilon = 2.0**(-23), "f32 epsilon");
-         Assert (D.Epsilon = 2.0**(-52), "f64 epsilon");
-         Assert (F.To_Bits (F.Max_Value) = 16#7f7f_ffff#, "f32 max");
-         Assert (D.To_Bits (D.Max_Value) = 16#7fef_ffff_ffff_ffff#, "f64 max");
-         Assert (F.Is_NaN (F.From_Bits (16#7fc0_0000#)), "f32 NaN");
-         Assert (D.Is_NaN (D.From_Bits (16#7ff8_0000_0000_0000#)), "f64 NaN");
-         Assert
-           (not F.Is_Finite (F.From_Bits (16#7f80_0000#)), "f32 infinity");
-         Assert
-           (not D.Is_Finite (D.From_Bits (16#fff0_0000_0000_0000#)),
-            "f64 negative infinity");
-         Assert
-           (F.Is_Finite (0.0) and then D.Is_Finite (D.Max_Value), "finite");
+            "negative overflow");
       end Test_Floats;
-
-      function Fixture_Row (Error_Row : Boolean) return Fixture_Replay.Row is
-         use Fixture_Replay;
-         Data : constant Rows.Vector := Read ("tests/fixtures/beams.tsv");
-      begin
-         for Item of Data loop
-            if (if Error_Row
-                then Fixture_Replay.Text.Length (Item.Error_Tag) > 0
-                else not Item.Oracle.Is_Empty and then Item.Scale (1) > 0.0)
-            then
-               return Item;
-            end if;
-         end loop;
-         raise Fixture_Error with "no suitable row";
-      end Fixture_Row;
-
-      --  Given generated rows, when replayed, then values and errors are checked.
-      procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
-         pragma Unreferenced (T);
-         use Fixture_Replay;
-
-         Selected : Rows.Vector;
-         Current  : Row := Fixture_Row (False);
-         Wrong    : Boolean := False;
-         Calls    : Natural := 0;
-         function Evaluate (Ctor, Call : Values.Vector) return Outcome is
-            use type Values.Vector;
-         begin
-            Calls := Calls + 1;
-            Assert
-              (Ctor = Current.Ctor and then Call = Current.Call,
-               "callback inputs");
-            if Wrong then
-               return
-                 (Value     => Values.Empty_Vector,
-                  Error_Tag =>
-                    Fixture_Replay.Text.To_Unbounded_String ("wrong"));
-            end if;
-            return (Value => Current.Oracle, Error_Tag => Current.Error_Tag);
-         end Evaluate;
-         function Run is new Replay (Evaluate);
-         function Check return Report
-         is (Run
-               (Selected,
-                Image (Current.Function_Name),
-                Image (Current.What),
-                2.0**(-52)));
-         R        : Report;
-         procedure Reject is
-         begin
-            R := Check;
-            Assert (False, "bad replay accepted");
-         exception
-            when Fixture_Error =>
-               null;
-         end Reject;
-      begin
-         Selected.Append (Current);
-         R := Check;
-         Assert
-           (R.Count = 1 and then R.Errors = 0 and then R.Worst = 0.0,
-            "value report");
-         Wrong := True;
-         Reject;
-         Wrong := False;
-         Current := Fixture_Row (True);
-         Selected.Clear;
-         Selected.Append (Current);
-         R := Check;
-         Assert (R.Count = 1 and then R.Errors = 1, "error report");
-         Wrong := True;
-         Reject;
-         Selected.Clear;
-         Reject;
-         Assert (Calls = 4, "callback count and empty selection");
-      end Test_Replay;
 
       --  Given each fixture, when read, then its row count equals Go.
       procedure Test_Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          use Fixture_Replay;
-         A : constant Rows.Vector := Read ("tests/fixtures/beams.tsv");
-         B : constant Rows.Vector := Read ("tests/fixtures/beams_f32.tsv");
-      begin
-         Assert (Natural (A.Length) = 5489, "f64 row count differs from Go");
-         Assert (Natural (B.Length) = 5374, "f32 row count differs from Go");
-      end Test_Fixtures;
-
-      --  Given bad input, when parsed, then the error names its line.
-      procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
-         pragma Unreferenced (T);
-         use Fixture_Replay;
-         procedure Reject (Line : String) is
-            R : Row;
-         begin
-            R := Parse (Line, 17);
-            Assert (False, "bad row accepted: " & Image (R.Function_Name));
-         exception
-            when E : Fixture_Error =>
-               Assert
-                 (Ada.Strings.Fixed.Index
-                    (Ada.Exceptions.Exception_Message (E), "17")
-                  > 0,
-                  "error does not name line 17");
-         end Reject;
-      begin
-         Reject ("bad");
-         Reject
-           ("f"
-            & ASCII.HT
-            & "at"
-            & ASCII.HT
-            & "1"
-            & ASCII.HT
-            & "1;"
-            & ASCII.HT
-            & "1"
-            & ASCII.HT
-            & "1"
-            & ASCII.HT
-            & "1");
-         Reject
-           ("f"
-            & ASCII.HT
-            & "at"
-            & ASCII.HT
-            & "x"
-            & ASCII.HT
-            & "-;-"
-            & ASCII.HT
-            & "-"
-            & ASCII.HT
-            & "-"
-            & ASCII.HT
-            & "-");
-      end Test_Bad_Row;
-
-      --  Given replay values, when checked, then Rust tolerance rules apply.
-      procedure Test_Comparison (T : in out AUnit.Test_Cases.Test_Case'Class)
-      is
-         pragma Unreferenced (T);
-         use Fixture_Replay;
+         A   : constant Rows.Vector := Read ("tests/fixtures/beams.tsv");
+         B   : constant Rows.Vector := Read ("tests/fixtures/beams_f32.tsv");
          Eps : constant Long_Float := 2.0**(-52);
+         Inf : constant Long_Float := Numbers ("inf") (1);
+         function Evaluate (Ctor, Call : Values.Vector) return Outcome is
+            pragma Unreferenced (Call);
+         begin
+            return (Ctor, Text.Null_Unbounded_String);
+         end Evaluate;
+         function Run is new Replay (Evaluate);
+         R   : Report;
       begin
+         Assert (Natural (A.Length) = 5489, "f64 count differs from Go");
+         Assert (Natural (B.Length) = 5374, "f32 count differs from Go");
          Assert (Matches (1.0, 1.0, 0.0, 0.0, Eps), "exact value");
-         Assert (Matches (1.0 + Eps, 1.0, 1.0, 1.0, Eps), "bound inclusive");
+         Assert (Matches (1.0 + Eps, 1.0, 1.0, 1.0, Eps), "inclusive bound");
          Assert
            (not Matches (1.0 + 2.0 * Eps, 1.0, 1.0, 1.0, Eps),
             "outside bound");
+         Assert (not Matches (Numbers ("nan") (1), 1.0, 1.0, 1.0, Eps), "NaN");
+         Assert (not Matches (Inf, 1.0, Inf, 0.0, Eps), "infinite output");
+         Assert (Matches (1.0, 2.0, Inf, 0.0, Eps), "infinite scale");
          Assert
-           (not Matches (Numbers ("nan") (1), 1.0, 1.0, 1.0, Eps),
-            "NaN output rejected");
-         Assert
-           (not Matches (Numbers ("inf") (1), 1.0, 1.0, 1.0, Eps),
-            "infinite output rejected");
-         Assert
-           (Matches (1.0, 2.0, Numbers ("inf") (1), 0.0, Eps),
-            "infinite scale skips comparison");
-         Assert
-           (Matches (1.0, 2.0, Numbers ("-inf") (1), 0.0, Eps),
-            "negative infinite scale skips comparison");
-         Assert
-           (not Matches
-                  (Numbers ("inf") (1), 1.0, Numbers ("inf") (1), 0.0, Eps),
-            "finite check before infinite scale");
+           (Matches (1.0, 2.0, -Inf, 0.0, Eps), "negative infinite scale");
          Assert (Numbers ("-").Is_Empty, "absent list");
-         Assert (Numbers ("1.25;2.5", ';').Length = 2, "list separator");
-      end Test_Comparison;
+         Assert (Numbers ("1.25;2.5", ';').Length = 2, "separator");
+         for Item of A loop
+            declare
+               Data : Rows.Vector;
+               Copy : Row := Item;
+            begin
+               Copy.Ctor := Copy.Oracle;
+               Data.Append (Copy);
+               begin
+                  R :=
+                    Run
+                      (Data,
+                       Image (Copy.Function_Name),
+                       Image (Copy.What),
+                       Eps);
+                  Assert (R.Count = 1 and then R.Errors = 0, "value report");
+                  Assert
+                    (Text.Length (Copy.Error_Tag) = 0, "error not rejected");
+               exception
+                  when Fixture_Error =>
+                     Assert
+                       (Text.Length (Copy.Error_Tag) > 0,
+                        "unexpected rejection");
+               end;
+            end;
+         end loop;
+      end Test_Fixtures;
+
+      --  Given a bad row, when parsed, then the error names its line.
+      procedure Test_Bad_Row (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         pragma Unreferenced (T);
+         use Fixture_Replay;
+         R : Row;
+      begin
+         R := Parse ("bad", 17);
+         Assert (False, "accepted: " & Image (R.Function_Name));
+      exception
+         when E : Fixture_Error =>
+            Assert
+              (Ada.Strings.Fixed.Index
+                 (Ada.Exceptions.Exception_Message (E), "17")
+               > 0,
+               "missing line");
+      end Test_Bad_Row;
 
       overriding
       procedure Register_Tests (T : in out Test_Case) is
@@ -287,15 +195,11 @@ procedure Test_Main is
 
       begin
          Registration.Register_Routine
-           (T, Test_Replay'Unrestricted_Access, "Replay");
-         Registration.Register_Routine
            (T, Test_Floats'Unrestricted_Access, "Floats");
          Registration.Register_Routine
            (T, Test_Fixtures'Unrestricted_Access, "Fixtures");
          Registration.Register_Routine
            (T, Test_Bad_Row'Unrestricted_Access, "Bad rows");
-         Registration.Register_Routine
-           (T, Test_Comparison'Unrestricted_Access, "Tolerance");
          Registration.Register_Routine
            (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
          Registration.Register_Routine

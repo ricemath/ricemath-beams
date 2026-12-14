@@ -22,11 +22,12 @@ package body Fixture_Replay is
       return Long_Float'Value (Field);
    end Scalar;
 
-   package Fields is new Ada.Containers.Vectors
-     (Positive, Text.Unbounded_String);
-   function Split (Line : String; Separator : Character) return Fields.Vector is
+   package Fields is new
+     Ada.Containers.Vectors (Positive, Text.Unbounded_String);
+   function Split (Line : String; Separator : Character) return Fields.Vector
+   is
       Result : Fields.Vector;
-      Start : Positive := Line'First;
+      Start  : Positive := Line'First;
    begin
       for J in Line'Range loop
          if Line (J) = Separator then
@@ -52,7 +53,7 @@ package body Fixture_Replay is
    end Numbers;
 
    function Parse (Line : String; Number : Positive) return Row is
-      Col : constant Fields.Vector := Split (Line, ASCII.HT);
+      Col    : constant Fields.Vector := Split (Line, ASCII.HT);
       Result : Row;
    begin
       if Col.Length /= 7 then
@@ -62,7 +63,7 @@ package body Fixture_Replay is
       Result.What := Col (2);
       Result.Case_Number := Natural'Value (Image (Col (3)));
       declare
-         Args : constant Fields.Vector := Split (Image (Col (4)), ';');
+         Args   : constant Fields.Vector := Split (Image (Col (4)), ';');
          Oracle : constant String := Image (Col (5));
       begin
          if Args.Length /= 2 then
@@ -71,19 +72,25 @@ package body Fixture_Replay is
          Result.Ctor := Numbers (Image (Args (1)));
          Result.Call := Numbers (Image (Args (2)));
          if Oracle'Length >= 4 and then Oracle (1 .. 4) = "err:" then
-            Result.Error_Tag := Text.To_Unbounded_String (Oracle (5 .. Oracle'Last));
+            Result.Error_Tag :=
+              Text.To_Unbounded_String (Oracle (5 .. Oracle'Last));
          else
             Result.Oracle := Numbers (Oracle);
          end if;
       end;
       Result.Scale := Numbers (Image (Col (6)));
-      Result.K := (if Image (Col (7)) = "-" then 0.0 else Scalar (Image (Col (7))));
+      Result.K :=
+        (if Image (Col (7)) = "-" then 0.0 else Scalar (Image (Col (7))));
       Result.Line := Number;
       return Result;
    exception
       when E : Constraint_Error =>
-         raise Fixture_Error with "line" & Number'Image & ": "
-           & Ada.Exceptions.Exception_Message (E);
+         raise Fixture_Error
+           with
+             "line"
+             & Number'Image
+             & ": "
+             & Ada.Exceptions.Exception_Message (E);
    end Parse;
 
    function Read (Path : String) return Rows.Vector is

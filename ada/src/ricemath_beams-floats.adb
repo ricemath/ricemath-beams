@@ -28,7 +28,7 @@ package body Ricemath_Beams.Floats is
    function To_F64 (Value : Real) return Long_Float
    is (Long_Float (Value));
 
-   Infinity : constant Unsigned_64 :=
+   Infinity  : constant Unsigned_64 :=
      (if Mantissa_Digits = 24 then 16#7f80_0000# else 16#7ff0_0000_0000_0000#);
    Sign_Mask : constant Unsigned_64 :=
      (if Mantissa_Digits = 24 then 16#7fff_ffff# else 16#7fff_ffff_ffff_ffff#);
