@@ -1567,6 +1567,10 @@ See the [validation report](https://github.com/ricemath/ricemath-beams/blob/main
 - **Tools for the checks:** mpmath 1.3.0, SymPy 1.14.0 and NumPy 2.3.5.
 - **Details:** [PROVENANCE.md](https://github.com/ricemath/ricemath-beams/blob/main/PROVENANCE.md) has the table of sources and what was read.
 
+Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
+
+The batch functions are in the Rust library only.
+
 ## Release notes
 
 Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-beams/blob/main/CHANGELOG.md) has the notes for all languages.

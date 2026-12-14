@@ -449,6 +449,10 @@ For the way that the package loads its library, see [the Python guide](https://g
 
 The [validation report](https://github.com/ricemath/ricemath-beams/blob/main/docs/validation-report.json) records 27 groups of checks of the Rust core. They have 5,489 double precision rows and 5,374 single precision rows, with 396 error rows for each type. The report compares the closed forms with a reference calculation of 80 digits. The largest error is 1.135 for double precision and 1.123 for single precision, in units of machine epsilon times the size of the values. These values are measured on the checks. They are not bounds for all inputs.
 
+Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
+
+The batch functions are in the Rust library only.
+
 ## Release notes
 
 - Python `pyrmathbeams` 0.1.1 (2026-12-09): the first release on PyPI. It has a thread test, a checked example and the guide `docs/python.md`.
