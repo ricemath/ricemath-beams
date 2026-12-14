@@ -18,6 +18,14 @@ my @manifest = <$manifest>;
 close $manifest or croak "Cannot close MANIFEST: $OS_ERROR";
 chomp @manifest;
 
+# MakeMaker adds metadata with comments to MANIFEST and creates local build files.
+sub distribution_file {
+    my ($name) = @_;
+    return $name !~ m{\A (?: META [.] (?: yml | json ) | MYMETA [.] .* |
+        Makefile | pm_to_blib | blib / .* ) \z}xms;
+}
+@manifest = grep { distribution_file($_) } map {s/\s+.*\z//xmsr} @manifest;
+
 my @files;
 find(
     {   no_chdir => 1,
@@ -25,7 +33,7 @@ find(
             if ( -f $File::Find::name ) {
                 my $name = substr $File::Find::name, length "$dist/";
                 push @files, $name
-                    if $name !~ m{\A (?: META [.] (?: yml | json ) | MYMETA [.] .* ) \z}xms;
+                    if distribution_file($name);
             }
         },
     },
