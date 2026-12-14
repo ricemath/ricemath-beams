@@ -16,3 +16,4 @@ Go checks pass; git resolves to a launcher shim that corrupts binary archive out
 System-git rerun again passed workflow, Rust, no_std, C and wasm checks; awaiting Go isolation and installed Python wheel checks.
 Go isolation, configured Python lint, 766 package tests and 9 installed-wheel checks passed; confirmed transient Go outputs were absent from the initial checkout.
 All checks through Excel passed; the final Wine harness needs a writable XDG_RUNTIME_DIR, so the full gate is rerunning with that environment correction.
+- 2026-12-14T21:39:52Z launcher: no commit for 60 s; 738 s elapsed. Files changed so far: .github/workflows/platform-tests.test.mjs, .github/workflows/platform-wheels.yml, .github/workflows/wheels.yml, docs/platforms.md, docs/worker-notes/demand-cbc180ce50704dcd9cfa67ae79cb596a.md, python/pyproject.toml, python/wheel_tests/test_pyo3_wheel.py, tools/check_wheels_publish.py.
