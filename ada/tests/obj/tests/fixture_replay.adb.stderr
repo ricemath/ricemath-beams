@@ -1,0 +1,4 @@
+fixture_replay.adb:169:56: error: operator for type "Ada.Containers.Count_Type" is not directly visible
+fixture_replay.adb:169:56: error: use clause would make operation legal
+fixture_replay.adb:170:45: error: operator for type "Ada.Containers.Count_Type" is not directly visible
+fixture_replay.adb:170:45: error: use clause would make operation legal
