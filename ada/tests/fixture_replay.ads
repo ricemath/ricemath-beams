@@ -22,12 +22,10 @@ package Fixture_Replay is
    function Parse (Line : String; Number : Positive) return Row;
    function Read (Path : String) return Rows.Vector;
    function Matches (Y, Oracle, Scale, K, Epsilon : Long_Float) return Boolean;
-   type Outcome is record
+   --  Compare one evaluated row, including its error tag.
+   procedure Replay
+     (Item      : Row;
       Value     : Values.Vector;
-      Error_Tag : Text.Unbounded_String;
-   end record;
-   --  Callbacks convert arguments to the precision of the function under test.
-   generic
-      with function Evaluate (Ctor, Call : Values.Vector) return Outcome;
-   procedure Replay (Item : Row; Epsilon : Long_Float);
+      Error_Tag : String;
+      Epsilon   : Long_Float);
 end Fixture_Replay;

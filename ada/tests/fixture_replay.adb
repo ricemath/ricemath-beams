@@ -4,7 +4,6 @@ with Ricemath_Beams.Floats;
 
 package body Fixture_Replay is
    use type Ada.Containers.Count_Type;
-   use type Text.Unbounded_String;
    package F is new Ricemath_Beams.Floats (Long_Float);
    function Finite (X : Long_Float) return Boolean renames F.Is_Finite;
    function Scalar (Field : String) return Long_Float is
@@ -131,20 +130,24 @@ package body Fixture_Replay is
    is (Finite (Y)
        and then (abs Scale = F.From_Bits (16#7ff0_0000_0000_0000#)
                  or else abs (Y - Oracle) <= K * Epsilon * Scale));
-   procedure Replay (Item : Row; Epsilon : Long_Float) is
-      Y    : constant Outcome := Evaluate (Item.Ctor, Item.Call);
-      Good : Boolean := Y.Error_Tag = Item.Error_Tag;
+   procedure Replay
+     (Item      : Row;
+      Value     : Values.Vector;
+      Error_Tag : String;
+      Epsilon   : Long_Float)
+   is
+      Good : Boolean := Error_Tag = Image (Item.Error_Tag);
    begin
-      if Good and then Text.Length (Item.Error_Tag) = 0 then
+      if Good and then Error_Tag = "" then
          Good :=
-           Y.Value.Length = Item.Oracle.Length
-           and then Item.Scale.Length = Item.Oracle.Length;
+           Value.Length = Item.Oracle.Length
+           and then Item.Scale.Length = Value.Length;
          if Good then
-            for J in Item.Oracle.First_Index .. Item.Oracle.Last_Index loop
+            for J in Value.First_Index .. Value.Last_Index loop
                Good :=
                  Good
                  and then Matches
-                            (Y.Value (J),
+                            (Value (J),
                              Item.Oracle (J),
                              Item.Scale (J),
                              Item.K,

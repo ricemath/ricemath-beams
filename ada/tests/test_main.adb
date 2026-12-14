@@ -110,12 +110,6 @@ procedure Test_Main is
          use Fixture_Replay;
          Data   : constant Rows.Vector := Read ("tests/fixtures/beams.tsv");
          Wanted : Row := Data.First_Element;
-         function Evaluate (Ctor, Call : Values.Vector) return Outcome is
-            pragma Unreferenced (Ctor, Call);
-         begin
-            return (Wanted.Oracle, Wanted.Error_Tag);
-         end Evaluate;
-         procedure Run is new Replay (Evaluate);
       begin
          Assert
            (Data.Length = Read ("go/testdata/fixtures/beams.tsv").Length,
@@ -124,7 +118,7 @@ procedure Test_Main is
            (Read ("tests/fixtures/beams_f32.tsv").Length
             = Read ("go/testdata/fixtures/beams_f32.tsv").Length,
             "f32 rows");
-         Run (Wanted, 2.0**(-52));
+         Replay (Wanted, Wanted.Oracle, Image (Wanted.Error_Tag), 2.0**(-52));
          Assert
            (Matches (1.0 + 2.0**(-52), 1.0, 1.0, 1.0, 2.0**(-52)), "bound");
          Assert
