@@ -166,8 +166,7 @@ The following examples assume that the named function has been imported (see L</
 
 =head2 influence_reaction_a
 
-Gives the share of a unit force carried by the left support.
-Call form: C<influence_reaction_a($span, $load_x)>.
+C<influence_reaction_a($span, $load_x)> gives the share of a unit force carried by the left support.
 Inputs: Use the common span and position limits.
 Returns: A scalar number for one unit force. Multiply it by the force.
 Errors: C<InvalidInput> for an invalid span or load position.
@@ -181,8 +180,7 @@ Example: C<influence_reaction_a_f32(6, 2)>.
 
 =head2 influence_reaction_b
 
-Gives the share of a unit force carried by the right support.
-Call form: C<influence_reaction_b($span, $load_x)>.
+C<influence_reaction_b($span, $load_x)> gives the share of a unit force carried by the right support.
 Inputs: Use the common limits. Measure load_x from the left support.
 Returns: A scalar number for one unit force.
 Errors: C<InvalidInput> for an invalid span or load position.
@@ -196,8 +194,7 @@ Example: C<influence_reaction_b_f32(6, 2)>.
 
 =head2 influence_shear
 
-Gives the shear at a section for a unit force.
-Call form: C<influence_shear($span, $section, $load_x)>.
+C<influence_shear($span, $section, $load_x)> gives the shear at a section for a unit force.
 Inputs: Use the common limits. Give section before load_x.
 Returns: A scalar shear for one unit force.
 Errors: C<InvalidInput> for an invalid span or position.
@@ -211,8 +208,7 @@ Example: C<influence_shear_f32(6, 3, 2)>.
 
 =head2 influence_moment
 
-Gives the bending moment at a section for a unit force.
-Call form: C<influence_moment($span, $section, $load_x)>.
+C<influence_moment($span, $section, $load_x)> gives the bending moment at a section for a unit force.
 Inputs: Use the common limits. Give section before load_x.
 Returns: A scalar moment in length units for one unit force.
 Errors: C<InvalidInput> for an invalid span or position.
@@ -226,8 +222,7 @@ Example: C<influence_moment_f32(6, 3, 2)>.
 
 =head2 influence_deflection
 
-Gives the deflection at a section for a unit force.
-Call form: C<influence_deflection($span, $section, $load_x, $e, $i)>.
+C<influence_deflection($span, $section, $load_x, $e, $i)> gives the deflection at a section for a unit force.
 Inputs: Use the common limits for span, positions, e and i.
 Returns: A scalar deflection in length units. A downward force gives a negative value.
 Errors: C<InvalidInput> for an invalid span, position, e or i.
@@ -241,8 +236,7 @@ Example: C<influence_deflection_f32(6, 3, 2, 210.0e6, 8.0e-5)>.
 
 =head2 influence_slope
 
-Gives the slope at a section for a unit force.
-Call form: C<influence_slope($span, $section, $load_x, $e, $i)>.
+C<influence_slope($span, $section, $load_x, $e, $i)> gives the slope at a section for a unit force.
 Inputs: Use the common limits for span, positions, e and i.
 Returns: A scalar slope in radians. Counterclockwise is positive.
 Errors: C<InvalidInput> for an invalid span, position, e or i.
@@ -256,8 +250,7 @@ Example: C<influence_slope_f32(6, 3, 2, 210.0e6, 8.0e-5)>.
 
 =head2 moving_max_moment_at
 
-Gives the largest moment at a section as a train crosses a simple span.
-Call form: C<moving_max_moment_at($span, $section, $axles, $spacings)>.
+C<moving_max_moment_at($span, $section, $axles, $spacings)> gives the largest moment at a section as a train crosses a simple span.
 Inputs: Use the common limits. Axles are finite forces, front first, each at least 0.
 Supply at least one axle. Spacings are finite distances above 0, one fewer than axles.
 Returns: A hash reference with value (moment), section and front (first axle position).
@@ -272,8 +265,7 @@ Example: C<moving_max_moment_at_f32(20, 5, [10, 10], [2])>.
 
 =head2 moving_max_moment
 
-Gives the largest moment anywhere on the span as a train crosses it.
-Call form: C<moving_max_moment($span, $axles, $spacings)>.
+C<moving_max_moment($span, $axles, $spacings)> gives the largest moment anywhere on the span as a train crosses it.
 Inputs: Use the span, axle and spacing rules in L</moving_max_moment_at>.
 Returns: A hash reference with value, section and front, as in L</moving_max_moment_at>.
 Errors: C<InvalidInput> for invalid inputs; LengthMismatch for the wrong spacing count.
@@ -287,8 +279,7 @@ Example: C<moving_max_moment_f32(20, [10, 10], [2])>.
 
 =head2 search_extremes
 
-Finds the largest moment and deflection, each with its position.
-Call form: C<search_extremes($beam, $e, $i, $couples)>.
+C<search_extremes($beam, $e, $i, $couples)> finds the largest moment and deflection, each with its position.
 Inputs: Use the common e and i limits. Beam is a hash with integer kind and args.
 The args array has four constructor numbers. Pad unused entries with 0.
 See the L<kind table|https://github.com/ricemath/ricemath-beams/blob/HEAD/docs/c-api.md#beam-kinds>.
@@ -306,8 +297,7 @@ Example: C<search_extremes_f32({kind => 1, args => [6, 10, 0, 0]}, 210.0e6, 8.0e
 
 =head2 continuous_span_ends
 
-Gives moments and shear forces at the ends of each continuous span.
-Call form: C<continuous_span_ends($spans)>.
+C<continuous_span_ends($spans)> gives moments and shear forces at the ends of each continuous span.
 Inputs: Spans is a non-empty array of hashes with length, w, p and a.
 Each length is finite and above 0. All loads are finite. Position a is within its span.
 Load w is force per unit length. Load p is a point force at a; use 0 for none.
@@ -325,8 +315,7 @@ Example: C<continuous_span_ends_f32([{length => 3, w => 2, p => 0, a => 0}])>.
 
 =head2 continuous_at
 
-Gives shear, moment, slope and deflection at a position in a continuous span.
-Call form: C<continuous_at($spans, $span, $x, $e, $i)>.
+C<continuous_at($spans, $span, $x, $e, $i)> gives shear, moment, slope and deflection at a position in a continuous span.
 Inputs: Use the span records in L</continuous_span_ends> and the common e and i limits.
 Here span is an integer index from 0 through the span count minus 1.
 Position x is finite and from 0 through the length of that span.
@@ -342,8 +331,7 @@ Example: C<continuous_at_f32([{length => 3, w => 2, p => 0, a => 0}], 0, 1.5, 21
 
 =head2 continuous_extremes
 
-Gives the largest moment and deflection of each continuous span.
-Call form: C<continuous_extremes($spans, $e, $i)>.
+C<continuous_extremes($spans, $e, $i)> gives the largest moment and deflection of each continuous span.
 Inputs: Use the span records in L</continuous_span_ends> and the common e and i limits.
 Supply from 1 through 16 spans.
 Returns: An array reference of hashes in span order. Each has moment_value, moment_x,
