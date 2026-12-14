@@ -105,22 +105,16 @@ package body Ricemath_Beams.Moving is
       Best            : in out Model.Moving_Moment;
       Found           : in out Boolean)
    is
-      Lo                                : Real := Offset (Spacings, J);
-      Hi                                : Real := Span + Offset (Spacings, I);
-      W, WO                             : Real := 0.0;
-      Bound, CG, Front, Section, Moment : Real;
+      Lo                         : Real := Offset (Spacings, J);
+      Hi                         : Real := Span + Offset (Spacings, I);
+      W, WO                      : Real := 0.0;
+      CG, Front, Section, Moment : Real;
    begin
       if I > 0 then
-         Bound := Span + Offset (Spacings, I - 1);
-         if Bound > Lo then
-            Lo := Bound;
-         end if;
+         Lo := Real'Max (Lo, Span + Offset (Spacings, I - 1));
       end if;
       if J < Axles'Length - 1 then
-         Bound := Offset (Spacings, J + 1);
-         if Bound < Hi then
-            Hi := Bound;
-         end if;
+         Hi := Real'Min (Hi, Offset (Spacings, J + 1));
       end if;
       if Lo > Hi then
          return;
@@ -135,11 +129,7 @@ package body Ricemath_Beams.Moving is
       CG := WO / W;
       for K in I .. J loop
          Front := (Span + Offset (Spacings, K) + CG) / Real (Long_Float'(2.0));
-         if Front < Lo then
-            Front := Lo;
-         elsif Front > Hi then
-            Front := Hi;
-         end if;
+         Front := Real'Max (Lo, Real'Min (Hi, Front));
          Section := Front - Offset (Spacings, K);
          Moment := 0.0;
          for Q in I .. J loop
