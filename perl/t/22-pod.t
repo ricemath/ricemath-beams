@@ -51,6 +51,7 @@ like( $text, qr{https://justanyone[.]com}xms, 'the copyright section links justa
 # Given the exports, when the POD is read, then each name has a non-empty head2 entry.
 my @exports = @Math::RiceMath::Beams::EXPORT_OK;
 cmp_ok( scalar @exports, q{==}, 24, 'there are 24 exported functions' );
+my @examples;
 my ($functions) = $text =~ /^=head1[ ]+FUNCTIONS\n(.*?)^=head1[ ]/xmsg;
 for my $name (@exports) {
     my ($body) = $functions =~ /^=head2[ ]+\Q$name\E[ ]*\n(.*?)(?=^=head[12][ ]|\z)/xmsg;
@@ -58,35 +59,46 @@ for my $name (@exports) {
     for my $part (qw(Inputs Returns Errors Example)) {
         like( $body // q{}, qr/^\Q$part\E:/xms, "$name documents $part" );
     }
+    my ($example) = ( $body // q{} ) =~ /^Example:\n\n((?:[ ]{4}[^\n]*\n)+)/xms;
+    ok( defined $example, "$name has a code example" );
+    push @examples, "{\n" . ( $example // q{} ) . "}\n";
 }
 
 # Given the SYNOPSIS, when it runs with this perl, then it exits 0 and prints output.
 my ($synopsis) = $text =~ /^=head1[ ]+SYNOPSIS\n\n(.*?)\n\n(?=\S)/xms;
 ok( defined $synopsis, 'SYNOPSIS has a code block' );
 $synopsis =~ s/^[ ]{4}//xmsg;
-unlike( $synopsis, qr/\A\s*print\s+\$VERSION/xms, 'SYNOPSIS is not only a version print' );
+my @calls = grep { $synopsis =~ /\b\Q$_\E\s*\(/xms } @exports;
+cmp_ok( scalar @calls, q{>=}, 2, 'SYNOPSIS calls representative functions' );
 like( $synopsis, qr/\buse\s+Math::RiceMath::Beams\b/xms, 'SYNOPSIS loads the module' );
-my ( $handle, $script ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
-print {$handle} $synopsis, "\n" or croak "Cannot write $script: $OS_ERROR";
-close $handle or croak "Cannot close $script: $OS_ERROR";
+
+sub run_example {
+    my ( $code,   $label )  = @_;
+    my ( $handle, $script ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
+    print {$handle} $code, "\n" or croak "Cannot write $script: $OS_ERROR";
+    close $handle or croak "Cannot close $script: $OS_ERROR";
+    open my $run, '-|', $EXECUTABLE_NAME, '-I', $lib, $script
+        or croak "Cannot run $label: $OS_ERROR";
+    my $output = do { local $INPUT_RECORD_SEPARATOR = undef; <$run> };
+    ok( close $run, "$label exits 0" );
+    like( $output // q{}, qr/\S/xms, "$label prints output" );
+    return;
+}
 SKIP: {
     my $library    = eval { Math::RiceMath::Beams::FFI::find_library() };
     my $error      = $@;
     my $configured = defined $ENV{RICEMATH_BEAMS_LIB} && length $ENV{RICEMATH_BEAMS_LIB};
-    skip 'native library not present', 2
+    skip 'native library not present', 5
         if !$configured
         && ref $error
         && $error->isa('Math::RiceMath::Beams::Error::LibraryNotFound');
     ok( $library, 'native library is present' ) or diag "$error";
-    open my $run, '-|', $EXECUTABLE_NAME, '-I', $lib, $script
-        or croak "Cannot run SYNOPSIS: $OS_ERROR";
-    my $output = do { local $INPUT_RECORD_SEPARATOR = undef; <$run> };
-    ok( close $run, 'SYNOPSIS exits 0' );
-    like( $output // q{}, qr/\S/xms, 'SYNOPSIS prints output' );
+    run_example( $synopsis,                                               'SYNOPSIS' );
+    run_example( "use strict;\nuse warnings;\n" . join( q{}, @examples ), 'function examples' );
 }
 
 # Given the Changes file, when it is read, then it mentions the current version.
-my ($version) = $text =~ /^our[ ]+\$VERSION[ ]*=[ ]*'([^']+)'/xms;
+my $version = $Math::RiceMath::Beams::VERSION;
 ( my $bare = $version ) =~ s/\Av//xms;
 my $changes = read_text("$Bin/../Changes");
 like( $changes, qr/\bv?\Q$bare\E\b/xms, 'Changes mentions the current version' );
