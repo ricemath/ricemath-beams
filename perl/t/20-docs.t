@@ -2,9 +2,10 @@
 use 5.020;
 use strict;
 use warnings;
-use Carp    qw(croak);
-use English qw(-no_match_vars);
-use FindBin qw($Bin);
+use Carp       qw(croak);
+use English    qw(-no_match_vars);
+use File::Temp qw(tempfile);
+use FindBin    qw($Bin);
 use Test2::V0;
 use Math::RiceMath::Beams ();
 
@@ -41,4 +42,23 @@ for my $index ( 0 .. $#expected ) {
 for my $name (@Math::RiceMath::Beams::EXPORT_OK) {
     like( $document, qr/\b\Q$name\E\b/xms, "guide documents $name" );
 }
+
+# Given the function sections, when each example runs, then its output equals the text block after it.
+my $examples = 0;
+my $body     = qr/ (?: (?! ``` ) . )*? /xms;
+while ( $document =~ / ^ ```perl \n ($body) \n ``` \n \n ```text \n ($body) \n ``` $ /xmsg ) {
+    my ( $code,   $want ) = ( $1, $2 );
+    my ( $handle, $name ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
+    print {$handle} $code, "\n" or croak "Cannot write $name: $OS_ERROR";
+    close $handle or croak "Cannot close $name: $OS_ERROR";
+    open my $run, '-|', $EXECUTABLE_NAME, '-I', "$Bin/../lib", $name
+        or croak "Cannot run function example: $OS_ERROR";
+    my $got = do { local $INPUT_RECORD_SEPARATOR = undef; <$run> };
+    ok( close $run, 'function example exits successfully' );
+    $got =~ s/\n\z//xms;
+    is( $got, $want, 'function example output ' . ( $examples + 1 ) );
+    $examples++;
+}
+cmp_ok( $examples, q{>=}, 12, 'every function section has a checked example' );
+
 done_testing;

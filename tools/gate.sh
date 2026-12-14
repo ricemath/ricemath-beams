@@ -62,6 +62,10 @@ step "version: python/pyproject.toml equals the root Cargo.toml"
 python3 -I tools/check_versions.py
 python3 -I tools/check_versions.py --self-test
 
+step "user pages: plain words, Languages line, footer"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE'
 import json
@@ -354,8 +358,8 @@ cp target/release/libricemath_beams_capi.so python/pyrmathbeams/_lib/
 cp LICENSE-MIT LICENSE-APACHE python/
 (cd python && maturin build --offline --locked --release --interpreter python3 --auditwheel skip \
   --target-dir ../target/pyo3-wheel --out ../target/wheels)
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathbeams-0.1.1-cp311-abi3-*.whl')
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathbeams-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathbeams-0.1.2-cp311-abi3-*.whl')
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathbeams-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 WHEEL="${WHEELS[0]}"
 # Check the licence files inside the wheel, not the working copies, which can be stale.
 for f in LICENSE-MIT LICENSE-APACHE; do
