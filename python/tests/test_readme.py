@@ -78,17 +78,11 @@ def test_sections_are_in_order() -> None:
 def test_each_function_has_a_full_section() -> None:
     """Given the README, when read, then each function has a section of the full form."""
     stub = (ROOT / "python/pyrmathbeams/__init__.pyi").read_text(encoding="utf-8")
-    public = [
-        n
-        for n in re.findall(r"^def (\w+)\(", stub, re.MULTILINE)
-        if not n.endswith("_f32")
-    ]
+    public = [n for n in re.findall(r"^def (\w+)\(", stub, re.MULTILINE) if not n.endswith("_f32")]
     if sorted(public) != sorted(FUNCTIONS):
         pytest.fail(f"the stub has {public}")
     for name in FUNCTIONS:
-        found = re.search(
-            rf"^### `{name}`$(.*?)(?=^#{{1,3}} )", README, re.MULTILINE | re.DOTALL
-        )
+        found = re.search(rf"^### `{name}`$(.*?)(?=^#{{1,3}} )", README, re.MULTILINE | re.DOTALL)
         if not found:
             pytest.fail(f"no section for {name}")
         body = found.group(1)
