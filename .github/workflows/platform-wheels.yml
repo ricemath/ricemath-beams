@@ -1,0 +1,217 @@
+# Caller contract: python/ contains the maturin project and tests/test_replay.py;
+# the replay example writes fixture_results.tsv in the existing nine-field format.
+name: platform-wheels
+
+on:
+  workflow_call:
+    inputs:
+      python-package:
+        description: Python import package in python/
+        required: true
+        type: string
+      c-library-package:
+        description: Cargo package for the C shared library
+        required: true
+        type: string
+      replay-package:
+        description: Cargo package containing the fixture_results example
+        required: true
+        type: string
+      library-stem:
+        description: C library file stem without lib prefix or suffix
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_PACKAGE: ${{ inputs.python-package }}
+  C_LIBRARY_PACKAGE: ${{ inputs.c-library-package }}
+  REPLAY_PACKAGE: ${{ inputs.replay-package }}
+  LIBRARY_STEM: ${{ inputs.library-stem }}
+  CARGO_BUILD_JOBS: '2'
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+
+jobs:
+  native:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos-x86_64
+            os: macos-15-intel
+            suffix: dylib
+            prefix: lib
+          - platform: macos-arm64
+            os: macos-15
+            suffix: dylib
+            prefix: lib
+          - platform: windows-x86_64
+            os: windows-2022
+            suffix: dll
+            prefix: ''
+          - platform: windows-arm64
+            os: windows-11-arm
+            suffix: dll
+            prefix: ''
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+          architecture: ${{ runner.arch == 'ARM64' && 'arm64' || 'x64' }}
+      - name: Build C library and reference replay
+        shell: bash
+        run: |
+          cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
+          mkdir -p "python/$PYTHON_PACKAGE/_lib"
+          cp "target/release/${{ matrix.prefix }}$LIBRARY_STEM.${{ matrix.suffix }}" "python/$PYTHON_PACKAGE/_lib/"
+          cp LICENSE-MIT LICENSE-APACHE python/
+          cargo run --release --locked -j 2 -p "$REPLAY_PACKAGE" --example fixture_results > fixture_results.tsv
+      - name: Build wheel
+        uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          working-directory: python
+          args: --release --locked --out ../wheelhouse
+      - name: Install and replay wheel in clean environment
+        shell: bash
+        run: |
+          python -m venv wheel-venv
+          if [ -x wheel-venv/Scripts/python.exe ]; then PY="$PWD/wheel-venv/Scripts/python.exe"; else PY="$PWD/wheel-venv/bin/python"; fi
+          "$PY" -m pip install pytest
+          "$PY" -m pip install --no-deps --no-index wheelhouse/*.whl
+          export RICEMATH_BEAMS_RESULTS="$PWD/fixture_results.tsv"
+          mkdir -p wheel-run
+          cd wheel-run
+          "$PY" -c "import importlib, os; assert importlib.import_module(os.environ['PYTHON_PACKAGE'])._BACKEND == 'pyo3'"
+          "$PY" -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.platform }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  linux:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: manylinux-x86_64
+            os: ubuntu-24.04
+            arch: amd64
+            image: manylinux2014_x86_64
+          - platform: manylinux-aarch64
+            os: ubuntu-24.04-arm
+            arch: arm64
+            image: manylinux2014_aarch64
+          - platform: musllinux-x86_64
+            os: ubuntu-24.04
+            arch: amd64
+            image: musllinux_1_2_x86_64
+          - platform: musllinux-aarch64
+            os: ubuntu-24.04-arm
+            arch: arm64
+            image: musllinux_1_2_aarch64
+          - platform: manylinux-i686
+            os: ubuntu-24.04
+            arch: 386
+            image: manylinux2014_i686
+          - platform: manylinux-armv7
+            os: ubuntu-24.04
+            arch: arm/v7
+            image: manylinux_2_31_armv7l
+          - platform: manylinux-s390x
+            os: ubuntu-24.04
+            arch: s390x
+            image: manylinux2014_s390x
+          - platform: manylinux-riscv64
+            os: ubuntu-24.04
+            arch: riscv64
+            image: manylinux_2_39_riscv64
+          - platform: manylinux-ppc64le
+            os: ubuntu-24.04
+            arch: ppc64le
+            image: manylinux2014_ppc64le
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Enable target execution through QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y qemu-user-static binfmt-support
+          sudo update-binfmts --enable
+      - name: Build and replay on target architecture
+        # Target containers keep the C library, extension, interpreter and libc together.
+        # QEMU executes foreign architectures, including the reference replay example.
+        shell: bash
+        run: |
+          docker run --rm --platform linux/${{ matrix.arch }} \
+            -e PYTHON_PACKAGE -e C_LIBRARY_PACKAGE -e REPLAY_PACKAGE -e LIBRARY_STEM \
+            -e CARGO_BUILD_JOBS -v "$PWD:/work" -w /work \
+            quay.io/pypa/${{ matrix.image }} bash -euxo pipefail -c '
+              export PATH=/opt/python/cp311-cp311/bin:$PATH
+              python -m pip install "maturin>=1.9,<2" pytest
+              if ! command -v cargo >/dev/null; then
+                python -c "import urllib.request; urllib.request.urlretrieve(\"https://sh.rustup.rs\", \"/tmp/rustup.sh\")"
+                sh /tmp/rustup.sh -y --profile minimal --default-toolchain stable
+              fi
+              export PATH="$HOME/.cargo/bin:$PATH"
+              cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
+              mkdir -p "python/$PYTHON_PACKAGE/_lib"
+              cp "target/release/lib$LIBRARY_STEM.so" "python/$PYTHON_PACKAGE/_lib/"
+              cp LICENSE-MIT LICENSE-APACHE python/
+              cargo run --release --locked -j 2 -p "$REPLAY_PACKAGE" --example fixture_results > fixture_results.tsv
+              cd python
+              maturin build --release --locked --interpreter python --out ../wheelhouse
+              cd /tmp
+              python -m venv /tmp/wheel-venv
+              /tmp/wheel-venv/bin/python -m pip install pytest
+              /tmp/wheel-venv/bin/python -m pip install --no-deps --no-index /work/wheelhouse/*.whl
+              export RICEMATH_BEAMS_RESULTS=/work/fixture_results.tsv
+              /tmp/wheel-venv/bin/python -c "import importlib, os; assert importlib.import_module(os.environ[\"PYTHON_PACKAGE\"])._BACKEND == \"pyo3\""
+              /tmp/wheel-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir /tmp /work/python/tests/test_replay.py
+            '
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.platform }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  sdist:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+      - name: Build complete source package
+        shell: bash
+        run: |
+          python -m pip install 'maturin>=1.9,<2'
+          cp LICENSE-MIT LICENSE-APACHE python/
+          (cd python && maturin sdist --out ../sdist)
+          python .github/workflows/wheel_backend.py sdist/*.tar.gz
+          cargo run --release --locked -j 2 -p "$REPLAY_PACKAGE" --example fixture_results > fixture_results.tsv
+      - name: Install source package and replay in clean environment
+        shell: bash
+        run: |
+          python -m venv source-venv
+          source-venv/bin/python -m pip install 'maturin>=1.9,<2' pytest
+          source-venv/bin/python -m pip install --no-cache-dir --no-binary :all: --no-build-isolation sdist/*.tar.gz
+          export RICEMATH_BEAMS_RESULTS="$PWD/fixture_results.tsv"
+          PY="$PWD/source-venv/bin/python"
+          mkdir -p source-run
+          cd source-run
+          "$PY" -c "import importlib, os; assert importlib.import_module(os.environ['PYTHON_PACKAGE'])._BACKEND == 'pyo3'"
+          "$PY" -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-sdist
+          path: sdist/*.tar.gz
+          if-no-files-found: error
