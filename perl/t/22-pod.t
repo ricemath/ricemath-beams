@@ -8,7 +8,7 @@ use File::Find qw(find);
 use File::Temp qw(tempfile);
 use File::Spec;
 use Math::RiceMath::Beams ();
-use FindBin    qw($Bin);
+use FindBin               qw($Bin);
 use Pod::Checker;
 use Test2::V0;
 
@@ -70,11 +70,12 @@ my ( $handle, $script ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
 print {$handle} $synopsis, "\n" or croak "Cannot write $script: $OS_ERROR";
 close $handle or croak "Cannot close $script: $OS_ERROR";
 SKIP: {
-    my $library = eval { Math::RiceMath::Beams::FFI::find_library() };
-    my $error = $@;
+    my $library    = eval { Math::RiceMath::Beams::FFI::find_library() };
+    my $error      = $@;
     my $configured = defined $ENV{RICEMATH_BEAMS_LIB} && length $ENV{RICEMATH_BEAMS_LIB};
     skip 'native library not present', 2
-        if !$configured && ref $error
+        if !$configured
+        && ref $error
         && $error->isa('Math::RiceMath::Beams::Error::LibraryNotFound');
     ok( $library, 'native library is present' ) or diag "$error";
     open my $run, '-|', $EXECUTABLE_NAME, '-I', $lib, $script
