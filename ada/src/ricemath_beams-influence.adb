@@ -9,6 +9,9 @@ package body Ricemath_Beams.Influence is
       is (F.Is_Finite (V) and then V > 0.0);
       function Position (V : Real) return Boolean
       is (F.Is_Finite (V) and then V >= 0.0 and then V <= L);
+      Two                   : constant Real := Real (Long_Float'(2.0));
+      Three                 : constant Real := Real (Long_Float'(3.0));
+      Six                   : constant Real := Real (Long_Float'(6.0));
       A, B, Xi, D, Shape, Y : Real;
    begin
       if not Positive (L) then
@@ -22,47 +25,34 @@ package body Ricemath_Beams.Influence is
       elsif not Positive (I) then
          return (False, Invalid (I_Name'Access, Positive_Reason'Access));
       end if;
-      case Op is
-         when 1      =>
-            Y := (L - P) / L;
-
-         when 2      =>
-            Y := P / L;
-
-         when 3      =>
-            Y := (if P <= X then -(P / L) else (L - P) / L);
-
-         when 4      =>
-            Y := (if P <= X then P * ((L - X) / L) else X * ((L - P) / L));
-
-         when others =>
-            A := P / L;
-            B := (L - P) / L;
-            if X < P then
-               A := (L - P) / L;
-               B := P / L;
-               Xi := X / L;
-               D := (P - X) / L;
-            else
-               Xi := (L - X) / L;
-               D := (X - P) / L;
-            end if;
-            if Op = 5 then
-               Shape :=
-                 -A
-                 * Xi
-                 * (D * (B + Xi) + Real (Long_Float'(2.0)) * A * B)
-                 / Real (Long_Float'(6.0));
-               Y := ((L / E) * (L / I) * L) * Shape;
-            else
-               Shape :=
-                 A
-                 * (B * (1.0 + A) - Real (Long_Float'(3.0)) * Xi * Xi)
-                 / Real (Long_Float'(6.0));
-               Y :=
-                 ((L / E) * (L / I)) * ((if X < P then -1.0 else 1.0) * Shape);
-            end if;
-      end case;
+      if Op <= 4 then
+         Y :=
+           (case Op is
+              when 1      => (L - P) / L,
+              when 2      => P / L,
+              when 3      => (if P <= X then -(P / L) else (L - P) / L),
+              when others =>
+                (if P <= X then P * ((L - X) / L) else X * ((L - P) / L)));
+      else
+         A := P / L;
+         B := (L - P) / L;
+         if X < P then
+            A := (L - P) / L;
+            B := P / L;
+            Xi := X / L;
+            D := (P - X) / L;
+         else
+            Xi := (L - X) / L;
+            D := (X - P) / L;
+         end if;
+         if Op = 5 then
+            Shape := -A * Xi * (D * (B + Xi) + Two * A * B) / Six;
+            Y := ((L / E) * (L / I) * L) * Shape;
+         else
+            Shape := A * (B * (1.0 + A) - Three * Xi * Xi) / Six;
+            Y := ((L / E) * (L / I)) * ((if X < P then -1.0 else 1.0) * Shape);
+         end if;
+      end if;
       return
         (if F.Is_Finite (Y)
          then (True, Y)

@@ -24,15 +24,12 @@ package Ricemath_Beams.Influence is
    --  Units: sagging moment/force (length). Errors: span, section, load_x; No_Value.
    function Influence_Moment
      (Span, Section, Load_X : Real) return Scalar_Result;
-   --  ((Span/E)*(Span/I)*Span)*(-A*X*(D*(B+X)+2*A*B)/6).
-   --  A,B,X,D are ratios from the nearer end, as in src/influence.rs.
-   --  Units: upward length/force. Invalid_Input: span, section, load_x, e, i in order.
-   --  No_Value: nonfinite output.
+   --  ((Span/E)*(Span/I)*Span)*(-A*X*(D*(B+X)+2*A*B)/6), upward length/force.
+   --  Ratios A,B,X,D: src/influence.rs. Errors: span, section, load_x, e, i; overflow.
    function Influence_Deflection
      (Span, Section, Load_X, E, I : Real) return Scalar_Result;
-   --  ((Span/E)*(Span/I))*(Sign*A*(B*(1+A)-3*X*X)/6).
-   --  Sign is -1 before the load, +1 otherwise; ratios as above.
-   --  Units: counterclockwise radians/force. Same errors as deflection.
+   --  ((Span/E)*(Span/I))*(Sign*A*(B*(1+A)-3*X*X)/6), radians/force.
+   --  Sign is -1 before the load, +1 otherwise. Same ratios and errors as deflection.
    function Influence_Slope
      (Span, Section, Load_X, E, I : Real) return Scalar_Result;
 end Ricemath_Beams.Influence;

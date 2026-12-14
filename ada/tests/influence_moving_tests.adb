@@ -7,6 +7,9 @@ with Ricemath_Beams.Moving;
 
 package body Influence_Moving_Tests is
    package Text renames Fixture_Replay.Text;
+   use type Values.Vector;
+   function "+" (S : String) return Text.Unbounded_String
+   renames Text.To_Unbounded_String;
    package F is new Ricemath_Beams.Floats (Real);
    package I is new Ricemath_Beams.Influence (Real);
    package M is new Ricemath_Beams.Moving (Real);
@@ -101,14 +104,14 @@ package body Influence_Moving_Tests is
    end Replay_Row;
    procedure File (Path : String) is
       Names : constant array (1 .. 8) of Text.Unbounded_String :=
-        [Text.To_Unbounded_String ("influence_reaction_a"),
-         Text.To_Unbounded_String ("influence_reaction_b"),
-         Text.To_Unbounded_String ("influence_shear"),
-         Text.To_Unbounded_String ("influence_moment"),
-         Text.To_Unbounded_String ("influence_deflection"),
-         Text.To_Unbounded_String ("influence_slope"),
-         Text.To_Unbounded_String ("moving_max_moment_at"),
-         Text.To_Unbounded_String ("moving_max_moment")];
+        [+"influence_reaction_a",
+         +"influence_reaction_b",
+         +"influence_shear",
+         +"influence_moment",
+         +"influence_deflection",
+         +"influence_slope",
+         +"moving_max_moment_at",
+         +"moving_max_moment"];
       Ops   : constant array (1 .. 4) of Positive := [3, 4, 6, 5];
    begin
       for R of Read (Path) loop
@@ -123,12 +126,13 @@ package body Influence_Moving_Tests is
            and then Image (R.Error_Tag) = ""
          then
             declare
-               Args : Values.Vector := Values.To_Vector (R.Ctor (1), 1);
+               Args : constant Values.Vector :=
+                 R.Ctor.Element (1)
+                 & R.Call.Element (1)
+                 & R.Ctor.Element (2)
+                 & R.Call.Element (2)
+                 & R.Call.Element (3);
             begin
-               Args.Append (R.Call (1));
-               Args.Append (R.Ctor (2));
-               Args.Append (R.Call (2));
-               Args.Append (R.Call (3));
                for J in Ops'Range loop
                   Check
                     (Matches
