@@ -40,7 +40,7 @@ cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is 
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
 step "gate prerequisite regression tests"
-node --test .github/workflows/gate-prerequisites.mjs
+node --test .github/workflows/gate-prerequisites.mjs .github/workflows/platform-tests.test.mjs
 
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows

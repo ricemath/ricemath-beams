@@ -18,6 +18,7 @@ function checkWorkflows(directory) {
   for (const file of files.filter((name) => name.endsWith('.yml'))) {
     for (const [index, line] of readFileSync(join(directory, file), 'utf8').split('\n').entries()) {
       if (!/^\s*(?:-\s*)?uses\s*:/.test(line)) continue;
+      if (/^    uses: \.\/\.github\/workflows\/[\w-]+\.yml$/.test(line)) continue;
       if (!/^\s*(?:-\s*)?uses: [\w.-]+\/[\w.-]+(?:\/[\w./-]+)?@[a-fA-F0-9]{40} # \S.*$/.test(line)) {
         throw new Error(`${file}:${index + 1}: workflow action must be pinned by full commit hash with # TAG`);
       }
@@ -89,6 +90,8 @@ if (process.argv[2] === '--check-workflows') {
   for (const [label, contents, status] of [
     ['unpinned', '      - uses: actions/checkout@v4\n', 1],
     ['pinned', '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n', 0],
+    ['local workflow', '    uses: ./.github/workflows/platform-tests.yml\n', 0],
+    ['unpinned remote workflow', '    uses: owner/repo/.github/workflows/tests.yml@main\n', 1],
     ['empty', '', 0],
   ]) {
     test(`${label} workflow actions`, () => sandbox((directory) => {
@@ -107,8 +110,8 @@ if (process.argv[2] === '--check-workflows') {
     assert.deepEqual(requested.toSorted(), targets.toSorted());
   });
   test('CI runs setup, regression tests, then the gate directly', () => {
-    const workflow = readFileSync(join(here, 'release-ci.yml'), 'utf8');
-    const gateJob = workflow.split('\n  gate:\n')[1].split('\n  native:\n')[0];
+    const workflow = readFileSync(join(here, 'ci.yml'), 'utf8');
+    const gateJob = workflow.split('\n  gate:\n')[1];
     assert.match(gateJob, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
     assert.doesNotMatch(gateJob, /tee |gate\.log|tail /);
   });
@@ -116,7 +119,7 @@ if (process.argv[2] === '--check-workflows') {
     const toolchain = readFileSync(join(root, 'rust-toolchain.toml'), 'utf8');
     const channel = toolchain.match(/^channel\s*=\s*"([^"]+)"/m)?.[1];
     assert.match(channel ?? '', /^\d+\.\d+\.\d+$/, 'pin the checkout to a Rust release');
-    const workflow = readFileSync(join(here, 'release-ci.yml'), 'utf8');
+    const workflow = readFileSync(join(here, 'platform-tests.yml'), 'utf8');
     const releases = [...workflow.matchAll(/^\s+toolchain:\s*(\S+)\s*$/gm)].map((match) => match[1]);
     assert.ok(releases.length > 0, 'CI declares its Rust release');
     for (const release of releases) assert.equal(release, channel, 'CI and checkout Rust releases agree');
@@ -179,8 +182,11 @@ function checkSetup(gate, setup, locks) {
 if (process.argv[2] !== '--check-workflows') {
   const realGate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
   const realSetup = readFileSync(join(here, 'gate-setup.sh'), 'utf8');
-  const realLocks = spawnSync('git', ['ls-files', '*Cargo.lock'], { cwd: root, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
-  test('given gate.sh and gate-setup.sh, when compared, then setup covers every tool, target, lock and Perl::Tidy', () => {
+  const git = spawnSync('git', ['ls-files', '*Cargo.lock'], { cwd: root, encoding: 'utf8' });
+  const gitMissing = git.error?.code === 'ENOENT';
+  if (!gitMissing) assert.equal(git.status, 0, git.stderr ?? git.error?.message);
+  const realLocks = gitMissing ? [] : git.stdout.split('\n').filter(Boolean);
+  test('given gate.sh and gate-setup.sh, when compared, then setup covers every tool, target, lock and Perl::Tidy', { skip: gitMissing ? 'repository lock checks require git, which is not installed' : false }, () => {
     assert.ok(gateNeeds(realGate).names.length > 20);
     assert.ok(realLocks.includes('python/pyo3/Cargo.lock'));
     assert.deepEqual(checkSetup(realGate, realSetup, realLocks), []);
@@ -189,7 +195,7 @@ if (process.argv[2] !== '--check-workflows') {
     const problems = checkSetup(realGate.replace('for tool in c++', 'for tool in frobnicate c++'), realSetup, realLocks);
     assert.ok(problems.includes('tool frobnicate has no table entry'), problems.join());
   });
-  test('given a setup without the pyo3 fetch, when checked, then it fails', () => {
+  test('given a setup without the pyo3 fetch, when checked, then it fails', { skip: gitMissing ? 'repository lock checks require git, which is not installed' : false }, () => {
     const setup = realSetup.replace(/for lock in[\s\S]*?done\n/, 'cargo fetch --locked\n');
     assert.ok(checkSetup(realGate, setup, realLocks).includes('lock python/pyo3/Cargo.lock is not fetched'));
   });
