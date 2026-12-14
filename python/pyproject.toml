@@ -50,5 +50,6 @@ module-name = "pyrmathbeams._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathbeams"]
+# Workspace sources are completed by the shared workflow's source-archive backend.
 include = [{ path = "pyrmathbeams/_lib/*", format = "wheel" }]
 exclude = ["pyrmathbeams/*.so", "pyrmathbeams/*.pyd", "pyrmathbeams/__pycache__/**"]

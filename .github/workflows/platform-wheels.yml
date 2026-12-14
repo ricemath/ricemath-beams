@@ -86,7 +86,8 @@ jobs:
           if [ -x wheel-venv/Scripts/python.exe ]; then PY="$PWD/wheel-venv/Scripts/python.exe"; else PY="$PWD/wheel-venv/bin/python"; fi
           "$PY" -m pip install pytest
           "$PY" -m pip install --no-deps --no-index wheelhouse/*.whl
-          export RICEMATH_BEAMS_RESULTS="$PWD/fixture_results.tsv"
+          RESULTS_VARIABLE="$(printf '%s' "${C_LIBRARY_PACKAGE%-capi}" | tr '[:lower:]-' '[:upper:]_')_RESULTS"
+          export "$RESULTS_VARIABLE=$PWD/fixture_results.tsv"
           mkdir -p wheel-run
           cd wheel-run
           "$PY" -c "import importlib, os; assert importlib.import_module(os.environ['PYTHON_PACKAGE'])._BACKEND == 'pyo3'"
@@ -173,7 +174,8 @@ jobs:
               python -m venv /tmp/wheel-venv
               /tmp/wheel-venv/bin/python -m pip install pytest
               /tmp/wheel-venv/bin/python -m pip install --no-deps --no-index /work/wheelhouse/*.whl
-              export RICEMATH_BEAMS_RESULTS=/work/fixture_results.tsv
+              RESULTS_VARIABLE="$(printf "%s" "${C_LIBRARY_PACKAGE%-capi}" | tr "[:lower:]-" "[:upper:]_")_RESULTS"
+              export "$RESULTS_VARIABLE=/work/fixture_results.tsv"
               /tmp/wheel-venv/bin/python -c "import importlib, os; assert importlib.import_module(os.environ[\"PYTHON_PACKAGE\"])._BACKEND == \"pyo3\""
               /tmp/wheel-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir /tmp /work/python/tests/test_replay.py
             '
@@ -204,7 +206,8 @@ jobs:
           python -m venv source-venv
           source-venv/bin/python -m pip install 'maturin>=1.9,<2' pytest
           source-venv/bin/python -m pip install --no-cache-dir --no-binary :all: --no-build-isolation sdist/*.tar.gz
-          export RICEMATH_BEAMS_RESULTS="$PWD/fixture_results.tsv"
+          RESULTS_VARIABLE="$(printf '%s' "${C_LIBRARY_PACKAGE%-capi}" | tr '[:lower:]-' '[:upper:]_')_RESULTS"
+          export "$RESULTS_VARIABLE=$PWD/fixture_results.tsv"
           PY="$PWD/source-venv/bin/python"
           mkdir -p source-run
           cd source-run
