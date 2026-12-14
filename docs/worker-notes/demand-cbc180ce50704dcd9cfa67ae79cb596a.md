@@ -13,3 +13,4 @@ The rerun passed all 93 workflow/prerequisite tests; total task growth is 388 li
 Writable caches fixed Go lint; gate now stops at the unchanged Go isolation step because its git-archive stream is not accepted by tar. Investigating the local tool environment.
 Go checks pass; git resolves to a launcher shim that corrupts binary archive output. Using the system git for the gate's read-only archive operation.
 - 2026-12-14T21:36:17Z launcher: no commit for 60 s; 524 s elapsed. Files changed so far: .github/workflows/platform-tests.test.mjs, .github/workflows/platform-wheels.yml, .github/workflows/wheels.yml, docs/platforms.md, docs/worker-notes/demand-cbc180ce50704dcd9cfa67ae79cb596a.md, python/pyproject.toml, python/wheel_tests/test_pyo3_wheel.py, tools/check_wheels_publish.py.
+System-git rerun again passed workflow, Rust, no_std, C and wasm checks; awaiting Go isolation and installed Python wheel checks.
