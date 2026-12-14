@@ -1,4 +1,5 @@
 --  Closed-form beam formulas: a port of the Rust crate ricemath-beams.
+
 package Ricemath_Beams is
    --  The access type holds string literals; this unit is not SPARK.
    pragma SPARK_Mode (Off);
@@ -15,10 +16,12 @@ package Ricemath_Beams is
          when Invalid_Input =>
             Name   : Text;
             Reason : Text;
+
          when Length_Mismatch =>
             Slice_Name : Text;
             Expected   : Natural;
             Found      : Natural;
+
          when No_Value =>
             No_Value_Reason : Text;
       end case;

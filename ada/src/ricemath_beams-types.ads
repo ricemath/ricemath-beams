@@ -1,4 +1,5 @@
 --  The public structs and enums of src/types.rs, generic over the float type.
+
 generic
    type Real is digits <>;
 package Ricemath_Beams.Types is
@@ -29,8 +30,10 @@ package Ricemath_Beams.Types is
       case Kind is
          when Point =>
             Point_A, Point_P : Real;
+
          when Couple =>
             Couple_A, Couple_M : Real;
+
          when Distributed =>
             A1, A2, W1, W2 : Real;
       end case;
