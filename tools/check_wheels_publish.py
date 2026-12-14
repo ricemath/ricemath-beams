@@ -121,7 +121,9 @@ def check_pins(text: str) -> list[str]:
     return [
         "unpinned action: " + line.strip()
         for line in text.splitlines()
-        if re.match(r"^\s*(?:-\s*)?uses\s*:", line) and not USES_PIN.search(line.strip())
+        if re.match(r"^\s*(?:-\s*)?uses\s*:", line)
+        and line.strip() != "uses: ./.github/workflows/platform-wheels.yml"
+        and not USES_PIN.search(line.strip())
     ]
 
 
@@ -238,6 +240,19 @@ def self_test() -> list[str]:
         "retired arm64 macOS runner": good.replace("os: macos-15\n", "os: macos-14\n", 1),
         "no version check": good.replace("GITHUB_REF_NAME#py-v", "GITHUB_REF_NAME", 1),
     }
+    # Matrix regressions are checked against the called workflow, rather than the caller.
+    if "uses: ./.github/workflows/platform-wheels.yml" in good:
+        cuts.pop("id-token in a build job")
+        cuts.pop("retired x86_64 macOS runner")
+        cuts.pop("retired arm64 macOS runner")
+        cuts["remote workflow without a pin"] = good.replace(
+            "uses: ./.github/workflows/platform-wheels.yml", "uses: owner/repo/workflow@main"
+        )
+        cuts["id-token in called job"] = good.replace(
+            "    uses: ./.github/workflows/platform-wheels.yml",
+            "    permissions:\n      id-token: write\n"
+            "    uses: ./.github/workflows/platform-wheels.yml",
+        )
     failures = [
         "the check did not fail on: " + label for label, bad in cuts.items() if not check(bad)
     ]
@@ -245,7 +260,17 @@ def self_test() -> list[str]:
         failures.append("a retired runner in another workflow file is not rejected")
     if check_runners("other.yml", "runs-on: macos-15\n"):
         failures.append("a current runner in another workflow file is rejected")
-    return failures + self_test_manylinux(good)
+    inline = (
+        'on:\n  push:\n    tags: ["py-v*"]\n  workflow_dispatch:\n'
+        'jobs:\n  wheels:\n    runs-on: ${{ matrix.os }}\n'
+        '    strategy:\n      matrix:\n        include:\n'
+        '          - os: ubuntu-24.04\n          - os: ubuntu-24.04-arm\n'
+        '          - os: macos-15\n    steps:\n'
+        '      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n'
+        '        with:\n          manylinux: auto\n'
+        '\n  publish:\n' + good.split("\n  publish:\n", 1)[1]
+    )
+    return failures + self_test_manylinux(inline)
 
 
 def main(argv: list[str]) -> int:

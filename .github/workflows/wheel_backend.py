@@ -17,8 +17,6 @@ import tomllib
 
 def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
     """Build the C layer before asking maturin to build and bundle the extension."""
-    import maturin
-
     root = Path.cwd()
     project = tomllib.loads((root / "pyproject.toml").read_text())
     c_manifest = tomllib.loads((root / "capi/Cargo.toml").read_text())
@@ -39,14 +37,20 @@ def build_wheel(wheel_directory, config_settings=None, metadata_directory=None):
     destination = root / project["tool"]["maturin"]["python-packages"][0] / "_lib"
     destination.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(output / library, destination / library)
-    return maturin.build_wheel(wheel_directory, config_settings, metadata_directory)
+    command = [
+        "maturin", "build", "--release", "--locked", "--interpreter", sys.executable,
+        "--out", wheel_directory,
+    ]
+    subprocess.run(command, check=True)
+    wheels = list(Path(wheel_directory).glob("*.whl"))
+    if len(wheels) != 1:
+        raise ValueError("expected exactly one source-built wheel")
+    return wheels[0].name
 
 
 def get_requires_for_build_wheel(config_settings=None):
-    """Delegate build requirements to maturin."""
-    import maturin
-
-    return maturin.get_requires_for_build_wheel(config_settings)
+    """The pyproject build-system table already declares maturin."""
+    return []
 
 
 def complete_sdist(archive):
@@ -66,11 +70,19 @@ def complete_sdist(archive):
         raise ValueError("source archive must use the maturin backend")
     files[config_name] = config.encode()
     files[prefix + "/wheel_backend.py"] = Path(__file__).read_bytes()
-    # Include the tracked workspace members, never target/ or a local binary.
+    # Include workspace member sources, never target/ or a local binary.
     members = tomllib.loads((root / "Cargo.toml").read_text())["workspace"]["members"]
-    names = subprocess.check_output(["git", "ls-files", "-z", "--", *members]).decode().split("\0")
-    for name in filter(None, names):
-        files[prefix + "/" + name] = (root / name).read_bytes()
+    for member in members:
+        folder = root / member
+        paths = [folder / "Cargo.toml"]
+        for directory in ("src", "include", "tests", "examples"):
+            paths.extend((folder / directory).rglob("*"))
+        for optional in ("Cargo.lock", "build.rs"):
+            if (folder / optional).is_file():
+                paths.append(folder / optional)
+        for source in paths:
+            if source.is_file():
+                files[prefix + "/" + source.relative_to(root).as_posix()] = source.read_bytes()
     for name in list(files):
         if "/_lib/" in name or name.endswith((".so", ".pyd", ".dll", ".dylib")):
             del files[name]
