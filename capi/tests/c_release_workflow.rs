@@ -12,8 +12,10 @@ const TARGETS: [&str; 5] = [
 ];
 
 fn workflow() -> String {
-    fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"))
-        .unwrap_or_default()
+    fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"),
+    )
+    .unwrap_or_default()
 }
 
 // This checks the deliberately fixed YAML layout without a YAML dependency.
@@ -41,14 +43,20 @@ fn valid_workflow(text: &str) -> bool {
         && build.contains("permissions:\n  contents: read\n")
         && build.contains("fail-fast: false")
         && TARGETS.iter().all(|target| build.contains(target))
-        && release_header.lines().filter(|line| line.trim_start().starts_with("if:")).count() == 1
+        && release_header
+            .lines()
+            .filter(|line| line.trim_start().starts_with("if:"))
+            .count()
+            == 1
         && release_header.contains(&format!("    if: {RELEASE_GUARD}\n"))
         && release_header.contains("    needs: build\n")
         && release_header.contains("    permissions:\n      contents: write\n")
         && !build.contains("gh release")
         && release_steps.contains("sha256sum *.tar.gz *.zip > SHA256SUMS.txt")
         && release_steps.contains("sha256sum -c SHA256SUMS.txt")
-        && ["view", "create", "upload"].iter().all(|verb| release_steps.contains(&format!("gh release {verb}")))
+        && ["view", "create", "upload"]
+            .iter()
+            .all(|verb| release_steps.contains(&format!("gh release {verb}")))
 }
 
 #[test]
@@ -63,9 +71,18 @@ fn given_unsafe_workflow_mutations_when_checked_then_they_fail() {
     for changed in [
         original.replace(RELEASE_GUARD, "github.event_name == 'workflow_dispatch'"),
         original.replace(RELEASE_GUARD, "startsWith(github.ref, 'refs/tags/v')"),
-        original.replace(RELEASE_GUARD, &format!("{RELEASE_GUARD} || github.event_name == 'workflow_dispatch'")),
-        original.replace("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/checkout@v7"),
-        original.replace("actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1", "actions/checkout"),
+        original.replace(
+            RELEASE_GUARD,
+            &format!("{RELEASE_GUARD} || github.event_name == 'workflow_dispatch'"),
+        ),
+        original.replace(
+            "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "actions/checkout@v7",
+        ),
+        original.replace(
+            "actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1",
+            "actions/checkout",
+        ),
         original.replace("aarch64-unknown-linux-gnu", "omitted-target"),
         original.replace("sha256sum -c SHA256SUMS.txt", "true"),
     ] {
@@ -84,7 +101,10 @@ fn given_c_docs_when_read_then_prebuilt_names_targets_and_verification_are_prese
         "sha256sum -c SHA256SUMS.txt",
         ".tar.gz",
         ".zip",
-    ].into_iter().chain(TARGETS) {
+    ]
+    .into_iter()
+    .chain(TARGETS)
+    {
         assert!(docs.contains(required), "missing {required}");
     }
 }
