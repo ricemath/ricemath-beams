@@ -158,3 +158,77 @@ test('Given the wheel caller, when read, then publishing identity and tag permis
   assert.match(text, /permissions:\n      id-token: write\n      contents: read/);
   assert.match(text, /pattern: wheels-\*/);
 });
+
+test('Given the source backend, when the archive is completed, then sources replace binaries and pip uses the hook', () => {
+  const workflow = read('platform-wheels.yml');
+  const backend = workflow.split("<<'PY_BACKEND'\n")[1].split('          PY_BACKEND\n')[0]
+    .split('\n').map((line) => line.slice(10)).join('\n');
+  const result = spawnSync('python3', ['-c', `
+import io, os, pathlib, tarfile, tempfile
+namespace = {'__name__': 'backend_contract'}
+exec(${JSON.stringify(backend)}, namespace)
+with tempfile.TemporaryDirectory() as tmp:
+    root = pathlib.Path(tmp)
+    original = pathlib.Path.cwd()
+    try:
+        os.chdir(root)
+        pathlib.Path('Cargo.toml').write_text('[workspace]\\nmembers = ["capi", "wasm"]\\n')
+        for member in ('capi', 'wasm'):
+            pathlib.Path(member, 'src').mkdir(parents=True)
+            pathlib.Path(member, 'Cargo.toml').write_text('[package]\\nname = "' + member + '"\\n')
+            pathlib.Path(member, 'src', 'lib.rs').write_text('// source\\n')
+        pathlib.Path('backend.py').write_text(${JSON.stringify(backend)})
+        namespace['__file__'] = str(root / 'backend.py')
+        with tarfile.open('source.tar.gz', 'w:gz') as archive:
+            for name, data in [('package/pyproject.toml', b'[build-system]\\nbuild-backend = "maturin"\\n'),
+                               ('package/pkg/_lib/old.so', b'old binary')]:
+                entry = tarfile.TarInfo(name)
+                entry.size = len(data)
+                archive.addfile(entry, io.BytesIO(data))
+        namespace['complete_sdist']('source.tar.gz')
+        with tarfile.open('source.tar.gz') as archive:
+            names = archive.getnames()
+            assert 'package/capi/src/lib.rs' in names
+            assert 'package/wasm/src/lib.rs' in names
+            assert 'package/wheel_backend.py' in names
+            assert not any('/_lib/' in name for name in names)
+            config = archive.extractfile('package/pyproject.toml').read()
+            assert b'build-backend = "wheel_backend"' in config
+            assert b'backend-path = ["."]' in config
+        calls = []
+        pathlib.Path('pyproject.toml').write_text('[tool.maturin]\\npython-packages = ["pkg"]\\n')
+        pathlib.Path('capi/Cargo.toml').write_text('[package]\\nname = "sample-capi"\\n')
+        target = pathlib.Path('target/source-capi/release')
+        target.mkdir(parents=True)
+        library = 'sample_capi.dll' if os.name == 'nt' else 'libsample_capi.dylib' if __import__('sys').platform == 'darwin' else 'libsample_capi.so'
+        (target / library).write_bytes(b'compiled library')
+        pathlib.Path('wheels').mkdir()
+        pathlib.Path('wheels/sample.whl').write_bytes(b'wheel')
+        def run(command, check):
+            assert check
+            calls.append(command)
+        namespace['subprocess'].run = run
+        assert namespace['build_wheel'](str(root / 'wheels')) == 'sample.whl'
+        assert pathlib.Path('pkg/_lib', library).read_bytes() == b'compiled library'
+        assert calls[0][0:2] == ['cargo', 'build']
+        assert '--locked' in calls[0] and calls[0][-1] == 'sample-capi'
+        assert calls[1][0:2] == ['maturin', 'build']
+    finally:
+        os.chdir(original)
+`], { encoding: 'utf8', timeout: 5000 });
+  if (result.error?.code === 'ENOENT') return;
+  assert.ifError(result.error);
+  assert.equal(result.status, 0, result.stderr);
+});
+
+test('Given Python platform documentation, when read, then every distribution and excluded runtime has a state', () => {
+  const text = read('../../docs/platforms.md');
+  for (const platform of ['manylinux-x86_64', 'manylinux-aarch64', 'macos-x86_64', 'macos-arm64',
+    'windows-x86_64', 'windows-arm64', 'musllinux-x86_64', 'musllinux-aarch64',
+    'manylinux-i686', 'manylinux-armv7', 'manylinux-s390x', 'manylinux-riscv64', 'manylinux-ppc64le']) {
+    assert.ok(text.includes(`| \`${platform}\` |`), platform);
+  }
+  assert.match(text, /Free-threaded CPython.*No build.*without abi3/);
+  assert.match(text, /Pyodide.*No build.*Emscripten/);
+  assert.match(text, /platform-wheels.yml@<FULL_COMMIT_SHA>/);
+});
