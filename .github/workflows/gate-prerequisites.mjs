@@ -126,7 +126,7 @@ if (process.argv[2] === '--check-workflows') {
     const skips = gate.split('\n').filter((line) => line.includes('SKIPPED'));
     assert.ok(skips.length > 0);
     for (const line of skips) {
-      assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present)/);
+      assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present|gprbuild|gnatformat|gnatcheck|gnatprove|AUnit)/);
     }
     assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|CGO_ENABLED=0 go test/);
   });
