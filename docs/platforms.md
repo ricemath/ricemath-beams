@@ -84,3 +84,76 @@ run the complete repository gate. Node's standard-library contract tests in
 permissions, generic package inputs, release caller and this usage example.
 Real runner results require a GitHub Actions run; local contract tests cannot
 prove machine availability or cross-platform execution.
+
+## Python distributions
+
+`platform-wheels.yml` builds the following matrix. Each row uploads one wheel
+as `wheels-<platform>` after installation in a new virtual environment and a
+fixture replay comparing status, error fields and floating-point bits. The
+Python extension and bundled C library use the same target and C runtime.
+
+| Platform artifact suffix | Runner or target container | State |
+| --- | --- | --- |
+| `manylinux-x86_64` | Linux x86-64, `manylinux2014_x86_64` | Build and replay |
+| `manylinux-aarch64` | Linux ARM64, `manylinux2014_aarch64` | Build and replay |
+| `macos-x86_64` | `macos-15-intel` | Build and replay |
+| `macos-arm64` | `macos-15` | Build and replay |
+| `windows-x86_64` | `windows-2022` | Build and replay |
+| `windows-arm64` | `windows-11-arm` | Build and replay |
+| `musllinux-x86_64` | Linux x86-64, `musllinux_1_2_x86_64` | Build and replay |
+| `musllinux-aarch64` | Linux ARM64, `musllinux_1_2_aarch64` | Build and replay |
+| `manylinux-i686` | `manylinux2014_i686`, Linux 386 | Target container and replay under QEMU |
+| `manylinux-armv7` | `manylinux_2_31_armv7l`, Linux arm/v7 | Target container and replay under QEMU |
+| `manylinux-s390x` | `manylinux2014_s390x` | Target container and replay under QEMU |
+| `manylinux-riscv64` | `manylinux_2_39_riscv64` | Target container and replay under QEMU |
+| `manylinux-ppc64le` | `manylinux2014_ppc64le` | Target container and replay under QEMU |
+| `sdist` | Linux x86-64 | Source-only install and replay; artifact `wheels-sdist` |
+| Free-threaded CPython | No build in this row | Needs a second wheel without abi3, a compatible PyO3 configuration and separate replay coverage |
+| Pyodide | No build in this row | Needs an Emscripten/Pyodide toolchain, a Python wasm extension and browser or Node replay; native ctypes libraries cannot be reused |
+
+Foreign Linux architectures compile inside the target container under QEMU.
+This avoids linking a host C library into a foreign wheel. Both the Rust reference
+example and Python replay execute on that target. The container's maturin build
+repairs platform tags; no raw `linux_*` wheel is uploaded. Container image
+availability and emulator execution require an online Actions run; the offline
+gate checks the workflow contracts, not remote infrastructure.
+
+The source archive includes the root library, C library, compiled Python module,
+workspace manifests and lockfiles. An in-tree PEP 517 backend builds the C
+library before maturin builds the extension. It contains no prebuilt libraries.
+`pip install --no-binary :all: pyrmathbeams` needs a Rust toolchain and a C linker;
+pip installs the declared maturin build requirement. The workflow preinstalls
+maturin and uses `--no-build-isolation` for its source-only package test so the
+`--no-binary` flag does not also force a source build of the build tool.
+
+Another repository calls the workflow as follows, replacing the placeholder
+with its reviewed **40-character** commit id:
+
+```yaml
+name: wheels
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@<FULL_COMMIT_SHA>
+    with:
+      python-package: example_math
+      c-library-package: example-math-capi
+      replay-package: example-math-wasm
+      library-stem: example_math_capi
+```
+
+The caller provides `python/pyproject.toml`, the Python import package with an
+`_lib/` folder, `python/tests/test_replay.py`, `capi/`, and a locked Cargo workspace.
+The named replay package has a `fixture_results` example. Its test reads the
+results variable formed by removing `-capi` from the C package, replacing hyphens
+with underscores, uppercasing, then appending `_RESULTS`. Licence files are
+`LICENSE-MIT` and `LICENSE-APACHE`. Source builds use the library name declared
+in `capi/Cargo.toml` (or its package name with underscores). The helper backend
+is embedded in the shared workflow; callers do not copy helper scripts.
+
+This repository's `wheels.yml` retains its `py-v*` and manual triggers. Its
+`publish` job keeps the PyPI environment and OIDC permission in the original
+file, downloads `wheels-*` from the called workflow, and uploads only on a tag.
