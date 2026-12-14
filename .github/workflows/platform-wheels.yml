@@ -5,18 +5,10 @@ name: platform-wheels
 on:
   workflow_call:
     inputs:
-      python-package:
-        required: true
-        type: string
-      c-library-package:
-        required: true
-        type: string
-      replay-package:
-        required: true
-        type: string
-      library-stem:
-        required: true
-        type: string
+      python-package: { required: true, type: string }
+      c-library-package: { required: true, type: string }
+      replay-package: { required: true, type: string }
+      library-stem: { required: true, type: string }
 
 permissions:
   contents: read
@@ -108,8 +100,7 @@ jobs:
           sudo apt-get install -y qemu-user-static binfmt-support
           sudo update-binfmts --enable
       - name: Build and replay on target architecture
-        # Target containers keep the C library, extension, interpreter and libc together.
-        # QEMU executes foreign architectures, including the reference replay example.
+        # Build and replay both layers in the same target libc under QEMU.
         shell: bash
         run: |
           docker run --rm --platform linux/${{ matrix.arch }} \
@@ -185,12 +176,10 @@ jobs:
               package = c_manifest["package"]["name"]
               stem = c_manifest.get("lib", {}).get("name", package.replace("-", "_"))
               target_dir = root / "target/source-capi"
-              command = ["cargo", "build", "--release", "--locked", "-j", "2",
-                         "--manifest-path", str(root / "Cargo.toml"),
-                         "--target-dir", str(target_dir), "-p", package]
-              # Respect an explicitly requested Cargo target for source builds as well.
+              subprocess.run(["cargo", "build", "--release", "--locked", "-j", "2",
+                              "--manifest-path", str(root / "Cargo.toml"),
+                              "--target-dir", str(target_dir), "-p", package], check=True)
               target = os.environ.get("CARGO_BUILD_TARGET")
-              subprocess.run(command, check=True)
               output = target_dir / target / "release" if target else target_dir / "release"
               suffix = ".dll" if sys.platform == "win32" else ".dylib" if sys.platform == "darwin" else ".so"
               library = ("" if sys.platform == "win32" else "lib") + stem + suffix
@@ -224,10 +213,9 @@ jobs:
               members = tomllib.loads((root / "Cargo.toml").read_text())["workspace"]["members"]
               for member in members:
                   folder = root / member
-                  paths = [folder / name for name in ("Cargo.toml", "Cargo.lock", "build.rs")]
-                  for directory in ("src", "include", "tests", "examples"):
-                      paths.extend((folder / directory).rglob("*"))
-                  for source in paths:
+                  patterns = ["Cargo.toml", "Cargo.lock", "build.rs", "src/**/*",
+                              "include/**/*", "tests/**/*", "examples/**/*"]
+                  for source in (path for pattern in patterns for path in folder.glob(pattern)):
                       if source.is_file():
                           files[prefix + "/" + source.relative_to(root).as_posix()] = source.read_bytes()
               temporary = path.with_suffix(".tmp")
