@@ -13,6 +13,11 @@ package body Influence_Moving_Tests is
    package F is new Ricemath_Beams.Floats (Real);
    package I is new Ricemath_Beams.Influence (Real);
    package M is new Ricemath_Beams.Moving (Real);
+   function Max_At (L, X : Real; A, S : M.Real_Array) return M.Moving_Result
+   renames M.Moving_Max_Moment_At;
+   function Max_All (L : Real; A, S : M.Real_Array) return M.Moving_Result
+   renames M.Moving_Max_Moment;
+   Eps          : constant Long_Float := F.To_F64 (F.Epsilon);
    type Counts is array (1 .. 8) of Natural;
    Seen, Errors : Counts := [others => 0];
    procedure Check (OK : Boolean) is
@@ -60,7 +65,7 @@ package body Influence_Moving_Tests is
                   Swap.Replace_Element (3, R.Ctor (2));
                   Check
                     (abs (Y.Value - Scalar (Op, Swap).Value)
-                     <= Real (2.0 * R.K * F.To_F64 (F.Epsilon) * R.Scale (1)));
+                     <= Real (2.0 * R.K * Eps * R.Scale (1)));
                end if;
             else
                Fault := Text.To_Unbounded_String (Tag (Y.Fault));
@@ -71,27 +76,24 @@ package body Influence_Moving_Tests is
             Start : constant Positive := (if Op = 7 then 3 else 2);
             N     : constant Natural := Natural (R.Ctor.Element (Start));
             NS    : constant Natural := Natural (R.Ctor.Element (Start + 1));
-            A     : M.Real_Array (1 .. N);
-            S     : M.Real_Array (1 .. NS);
+            A     : constant M.Real_Array :=
+              [for J in 1 .. N => F.From_F64 (R.Ctor (Start + 1 + J))];
+            S     : constant M.Real_Array :=
+              [for J in 1 .. NS => F.From_F64 (R.Ctor (Start + 1 + N + J))];
             Y     : M.Moving_Result;
          begin
             Check (Natural (R.Ctor.Length) = Start + 1 + N + NS);
-            for J in A'Range loop
-               A (J) := F.From_F64 (R.Ctor (Start + 1 + J));
-            end loop;
-            for J in S'Range loop
-               S (J) := F.From_F64 (R.Ctor (Start + 1 + N + J));
-            end loop;
             Y :=
               (if Op = 7
                then
-                 M.Moving_Max_Moment_At
+                 Max_At
                    (F.From_F64 (R.Ctor (1)), F.From_F64 (R.Ctor (2)), A, S)
-               else M.Moving_Max_Moment (F.From_F64 (R.Ctor (1)), A, S));
+               else Max_All (F.From_F64 (R.Ctor (1)), A, S));
             if Y.Success then
-               V := Values.To_Vector (F.To_F64 (Y.Value.Value), 1);
-               V.Append (F.To_F64 (Y.Value.Section));
-               V.Append (F.To_F64 (Y.Value.Front));
+               V :=
+                 F.To_F64 (Y.Value.Value)
+                 & F.To_F64 (Y.Value.Section)
+                 & F.To_F64 (Y.Value.Front);
             else
                Fault := Text.To_Unbounded_String (Tag (Y.Fault));
             end if;
@@ -99,8 +101,7 @@ package body Influence_Moving_Tests is
       end if;
       Seen (Op) := Seen (Op) + 1;
       Errors (Op) := Errors (Op) + Boolean'Pos (Image (Fault) /= "");
-      Assert
-        (Replay (R, V, Image (Fault), F.To_F64 (F.Epsilon)), R.Line'Image);
+      Assert (Replay (R, V, Image (Fault), Eps), R.Line'Image);
    end Replay_Row;
    procedure File (Path : String) is
       Names : constant array (1 .. 8) of Text.Unbounded_String :=
@@ -140,7 +141,7 @@ package body Influence_Moving_Tests is
                         R.Oracle (J),
                         R.Scale (J),
                         R.K,
-                        F.To_F64 (F.Epsilon)));
+                        Eps));
                end loop;
             end;
          end if;
@@ -168,7 +169,7 @@ package body Influence_Moving_Tests is
       Tol      : Real;
    begin
       for X of Sections loop
-         Y := M.Moving_Max_Moment_At (60.0, X, A, S);
+         Y := Max_At (60.0, X, A, S);
          Tol := 8192.0 * F.Epsilon * Y.Value.Value;
          Check (abs (Y.Value.Value - Train (60.0, X, Y.Value.Front)) <= Tol);
          for J in 0 .. 2000 loop
@@ -176,29 +177,26 @@ package body Influence_Moving_Tests is
               (Train (60.0, X, Real (J) * 88.0 / 2000.0)
                <= Y.Value.Value + Tol);
          end loop;
-         Y := M.Moving_Max_Moment_At (60.0, X, [0.0, 0.0, 0.0], S);
+         Y := Max_At (60.0, X, [0.0, 0.0, 0.0], S);
          Check (Y.Value.Value = 0.0 and then Y.Value.Front = X);
       end loop;
       for L of Spans loop
-         Y := M.Moving_Max_Moment (L, A, S);
+         Y := Max_All (L, A, S);
          Tol := 8192.0 * F.Epsilon * Y.Value.Value;
          for J in 0 .. 200 loop
             Check
-              (M.Moving_Max_Moment_At (L, Real (J) * L / 200.0, A, S)
-                 .Value
-                 .Value
+              (Max_At (L, Real (J) * L / 200.0, A, S).Value.Value
                <= Y.Value.Value + Tol);
          end loop;
          Check
-           (abs (M.Moving_Max_Moment_At (L, Y.Value.Section, A, S).Value.Value
-                 - Y.Value.Value)
+           (abs (Max_At (L, Y.Value.Section, A, S).Value.Value - Y.Value.Value)
             <= Tol);
       end loop;
       Check
-        (M.Moving_Max_Moment (30.0, [10.0], []).Value
+        (Max_All (30.0, [10.0], []).Value
          = M.Model.Moving_Moment'(75.0, 15.0, 15.0));
       Check
-        (M.Moving_Max_Moment (60.0, [0.0, 0.0, 0.0], S).Value
+        (Max_All (60.0, [0.0, 0.0, 0.0], S).Value
          = M.Model.Moving_Moment'(0.0, 0.0, 0.0));
    end Properties;
    --  Given invalid or extreme inputs, when called, then errors stay values.
@@ -206,7 +204,7 @@ package body Influence_Moving_Tests is
       use type M.Model.Moving_Moment;
       A : constant M.Real_Array (5 .. 6) := [10.0, 10.0];
       S : constant M.Real_Array (9 .. 9) := [2.0];
-      Y : constant M.Moving_Result := M.Moving_Max_Moment (4.0, A, S);
+      Y : constant M.Moving_Result := Max_All (4.0, A, S);
    begin
       Check (I.Influence_Shear (4.0, 2.0, 2.0).Value = -0.5);
       Check
@@ -214,20 +212,17 @@ package body Influence_Moving_Tests is
          = "span");
       Check (I.Influence_Slope (4.0, 2.0, 2.0, 0.0, 0.0).Fault.Name.all = "e");
       Check
-        (Error_Text (M.Moving_Max_Moment (4.0, [], []).Fault)
+        (Error_Text (Max_All (4.0, [], []).Fault)
          = "invalid input axles: must contain at least one axle");
       Check
-        (Error_Text (M.Moving_Max_Moment (4.0, [-1.0], [0.0]).Fault)
+        (Error_Text (Max_All (4.0, [-1.0], [0.0]).Fault)
          = "invalid input axles: must be finite and at least 0");
-      Check (M.Moving_Max_Moment (4.0, [1.0, 1.0], []).Fault.Expected = 1);
-      Check (M.Moving_Max_Moment (4.0, [1.0, 1.0], []).Fault.Found = 0);
-      Check (Y.Value = M.Moving_Max_Moment (4.0, [10.0, 10.0], [2.0]).Value);
+      Check (Max_All (4.0, [1.0, 1.0], []).Fault.Expected = 1);
+      Check (Max_All (4.0, [1.0, 1.0], []).Fault.Found = 0);
+      Check (Y.Value = Max_All (4.0, [10.0, 10.0], [2.0]).Value);
       Check (Y.Value = M.Model.Moving_Moment'(11.25, 2.5, 2.5));
       Check
-        (M.Moving_Max_Moment_At
-           (F.Max_Value, F.Max_Value / 2.0, [F.Max_Value], [])
-           .Fault
-           .Kind
+        (Max_At (F.Max_Value, F.Max_Value / 2.0, [F.Max_Value], []).Fault.Kind
          = No_Value);
       Check
         (I.Influence_Deflection (F.Max_Value, 0.0, 0.0, 1.0, 1.0).Fault.Kind

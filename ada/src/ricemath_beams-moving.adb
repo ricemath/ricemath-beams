@@ -2,6 +2,41 @@ with Ricemath_Beams.Floats;
 
 package body Ricemath_Beams.Moving is
    package F is new Ricemath_Beams.Floats (Real);
+   function Check
+     (Span, Section : Real; Axles, Spacings : Real_Array) return Moving_Result
+   is
+   begin
+      if not F.Is_Finite (Span) or else Span <= 0.0 then
+         return (False, Invalid (Span_Name'Access, Positive_Reason'Access));
+      elsif not F.Is_Finite (Section)
+        or else Section < 0.0
+        or else Section > Span
+      then
+         return (False, Invalid (Section_Name'Access, Position_Reason'Access));
+      elsif Axles'Length = 0 then
+         return (False, Invalid (Axles_Name'Access, Empty_Reason'Access));
+      end if;
+      for P of Axles loop
+         if not F.Is_Finite (P) or else P < 0.0 then
+            return (False, Invalid (Axles_Name'Access, Axle_Reason'Access));
+         end if;
+      end loop;
+      if Spacings'Length /= Axles'Length - 1 then
+         return
+           (False,
+            Mismatch
+              (Spacings_Name'Access, Axles'Length - 1, Spacings'Length));
+      end if;
+      for K in 1 .. Spacings'Length loop
+         if not F.Is_Finite (Spacings (Spacings'First + K - 1))
+           or else Spacings (Spacings'First + K - 1) <= 0.0
+         then
+            return
+              (False, Invalid (Spacings_Name'Access, Positive_Reason'Access));
+         end if;
+      end loop;
+      return (True, (0.0, 0.0, 0.0));
+   end Check;
    function Solve
      (Span, Section : Real; Axles, Spacings : Real_Array; At_Section : Boolean)
       return Moving_Result
@@ -45,11 +80,14 @@ package body Ricemath_Beams.Moving is
          if J < Axles'Length - 1 then
             Hi := Real'Min (Hi, O (J + 1));
          end if;
+         if Lo > Hi then
+            return;
+         end if;
          for Q in I .. J loop
             W := W + A (Q);
             WO := WO + A (Q) * O (Q);
          end loop;
-         if Lo > Hi or else W <= 0.0 then
+         if W <= 0.0 then
             return;
          end if;
          CG := WO / W;
@@ -60,34 +98,14 @@ package body Ricemath_Beams.Moving is
          end loop;
       end Group;
    begin
-      if not F.Is_Finite (Span) or else Span <= 0.0 then
-         return (False, Invalid (Span_Name'Access, Positive_Reason'Access));
-      elsif not F.Is_Finite (Section)
-        or else Section < 0.0
-        or else Section > Span
-      then
-         return (False, Invalid (Section_Name'Access, Position_Reason'Access));
-      elsif Axles'Length = 0 then
-         return (False, Invalid (Axles_Name'Access, Empty_Reason'Access));
-      end if;
-      for P of Axles loop
-         if not F.Is_Finite (P) or else P < 0.0 then
-            return (False, Invalid (Axles_Name'Access, Axle_Reason'Access));
+      declare
+         C : constant Moving_Result := Check (Span, Section, Axles, Spacings);
+      begin
+         if not C.Success then
+            return C;
          end if;
-      end loop;
-      if Spacings'Length /= Axles'Length - 1 then
-         return
-           (False,
-            Mismatch
-              (Spacings_Name'Access, Axles'Length - 1, Spacings'Length));
-      end if;
+      end;
       for K in 1 .. Spacings'Length loop
-         if not F.Is_Finite (Spacings (Spacings'First + K - 1))
-           or else Spacings (Spacings'First + K - 1) <= 0.0
-         then
-            return
-              (False, Invalid (Spacings_Name'Access, Positive_Reason'Access));
-         end if;
          O (K) := O (K - 1) + Spacings (Spacings'First + K - 1);
       end loop;
       for I in 0 .. Axles'Length - 1 loop
