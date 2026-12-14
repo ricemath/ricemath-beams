@@ -1,6 +1,5 @@
 with Ada.Characters.Handling;
 with Ada.Exceptions;
-with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with Ricemath_Beams.Floats;
 
@@ -23,81 +22,68 @@ package body Fixture_Replay is
       return Long_Float'Value (Field);
    end Scalar;
 
+   package Fields is new Ada.Containers.Vectors
+     (Positive, Text.Unbounded_String);
+   function Split (Line : String; Separator : Character) return Fields.Vector is
+      Result : Fields.Vector;
+      Start : Positive := Line'First;
+   begin
+      for J in Line'Range loop
+         if Line (J) = Separator then
+            Result.Append (Text.To_Unbounded_String (Line (Start .. J - 1)));
+            Start := J + 1;
+         end if;
+      end loop;
+      Result.Append (Text.To_Unbounded_String (Line (Start .. Line'Last)));
+      return Result;
+   end Split;
+
    function Numbers
      (Field : String; Separator : Character := ',') return Values.Vector
    is
       Result : Values.Vector;
-      Start  : Positive := Field'First;
    begin
-      if Field = "-" then
-         return Result;
+      if Field /= "-" then
+         for Part of Split (Field, Separator) loop
+            Result.Append (Scalar (Image (Part)));
+         end loop;
       end if;
-      for J in Field'Range loop
-         if Field (J) = Separator then
-            Result.Append (Scalar (Field (Start .. J - 1)));
-            Start := J + 1;
-         end if;
-      end loop;
-      Result.Append (Scalar (Field (Start .. Field'Last)));
       return Result;
    end Numbers;
 
    function Parse (Line : String; Number : Positive) return Row is
-      Fields : array (1 .. 7) of Text.Unbounded_String;
-      Column : Positive := 1;
-      Start  : Positive := Line'First;
+      Col : constant Fields.Vector := Split (Line, ASCII.HT);
       Result : Row;
    begin
-      for J in Line'Range loop
-         if Line (J) = ASCII.HT then
-            if Column = Fields'Last then
-               raise Constraint_Error with "too many columns";
-            end if;
-            Fields (Column) :=
-              Text.To_Unbounded_String (Line (Start .. J - 1));
-            Column := Column + 1;
-            Start := J + 1;
-         end if;
-      end loop;
-      if Column /= Fields'Last then
+      if Col.Length /= 7 then
          raise Constraint_Error with "expected seven columns";
       end if;
-      Fields (Column) := Text.To_Unbounded_String (Line (Start .. Line'Last));
-      Result.Function_Name := Fields (1);
-      Result.What := Fields (2);
-      Result.Case_Number := Natural'Value (Image (Fields (3)));
+      Result.Function_Name := Col (1);
+      Result.What := Col (2);
+      Result.Case_Number := Natural'Value (Image (Col (3)));
       declare
-         Args   : constant String := Image (Fields (4));
-         Semi   : constant Natural := Ada.Strings.Fixed.Index (Args, ";");
-         Oracle : constant String := Image (Fields (5));
+         Args : constant Fields.Vector := Split (Image (Col (4)), ';');
+         Oracle : constant String := Image (Col (5));
       begin
-         if Semi = 0 then
-            raise Constraint_Error with "args without semicolon";
+         if Args.Length /= 2 then
+            raise Constraint_Error with "expected constructor;call";
          end if;
-         Result.Ctor := Numbers (Args (Args'First .. Semi - 1));
-         Result.Call := Numbers (Args (Semi + 1 .. Args'Last));
+         Result.Ctor := Numbers (Image (Args (1)));
+         Result.Call := Numbers (Image (Args (2)));
          if Oracle'Length >= 4 and then Oracle (1 .. 4) = "err:" then
-            Result.Error_Tag :=
-              Text.To_Unbounded_String (Oracle (5 .. Oracle'Last));
+            Result.Error_Tag := Text.To_Unbounded_String (Oracle (5 .. Oracle'Last));
          else
             Result.Oracle := Numbers (Oracle);
          end if;
       end;
-      Result.Scale := Numbers (Image (Fields (6)));
-      Result.K :=
-        (if Image (Fields (7)) = "-"
-         then 0.0
-         else Scalar (Image (Fields (7))));
+      Result.Scale := Numbers (Image (Col (6)));
+      Result.K := (if Image (Col (7)) = "-" then 0.0 else Scalar (Image (Col (7))));
       Result.Line := Number;
       return Result;
    exception
       when E : Constraint_Error =>
-         raise Fixture_Error
-           with
-             "line"
-             & Number'Image
-             & ": "
-             & Ada.Exceptions.Exception_Message (E);
+         raise Fixture_Error with "line" & Number'Image & ": "
+           & Ada.Exceptions.Exception_Message (E);
    end Parse;
 
    function Read (Path : String) return Rows.Vector is
