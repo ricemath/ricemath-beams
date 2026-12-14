@@ -1,5 +1,4 @@
 with Ada.Characters.Handling;
-with Ada.Exceptions;
 with Ada.Text_IO;
 with Ricemath_Beams.Floats;
 
@@ -84,13 +83,8 @@ package body Fixture_Replay is
       Result.Line := Number;
       return Result;
    exception
-      when E : Constraint_Error =>
-         raise Fixture_Error
-           with
-             "line"
-             & Number'Image
-             & ": "
-             & Ada.Exceptions.Exception_Message (E);
+      when Constraint_Error =>
+         raise Fixture_Error with "bad fixture line" & Number'Image;
    end Parse;
 
    function Read (Path : String) return Rows.Vector is
@@ -98,21 +92,9 @@ package body Fixture_Replay is
       Data    : Rows.Vector;
       Number  : Natural := 0;
       Header  : Boolean := False;
-      HT      : constant Character := ASCII.HT;
-      Columns : constant String :=
-        "function"
-        & HT
-        & "what"
-        & HT
-        & "case"
-        & HT
-        & "args"
-        & HT
-        & "o"
-        & HT
-        & "scale"
-        & HT
-        & "k";
+      use type Fields.Vector;
+      Columns : constant Fields.Vector :=
+        Split ("function|what|case|args|o|scale|k", '|');
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
@@ -127,7 +109,7 @@ package body Fixture_Replay is
             if Line'Length > 0 and then Line (Line'First) = '#' then
                null;
             elsif not Header then
-               if Line /= Columns then
+               if Split (Line, ASCII.HT) /= Columns then
                   raise Fixture_Error
                     with Path & ": line" & Number'Image & ": bad columns";
                end if;
@@ -167,6 +149,12 @@ package body Fixture_Replay is
       return Report
    is
       Result : Report;
+      procedure Require (Good : Boolean; Line : Positive) is
+      begin
+         if not Good then
+            raise Fixture_Error with "replay failed at line" & Line'Image;
+         end if;
+      end Require;
    begin
       for R of Data loop
          if Image (R.Function_Name) = Function_Name
@@ -174,42 +162,36 @@ package body Fixture_Replay is
          then
             Result.Count := Result.Count + 1;
             declare
-               Y    : constant Outcome := Evaluate (R.Ctor, R.Call);
-               Good : Boolean := Y.Error_Tag = R.Error_Tag;
+               Y : constant Outcome := Evaluate (R.Ctor, R.Call);
             begin
+               Require (Y.Error_Tag = R.Error_Tag, R.Line);
                if Text.Length (R.Error_Tag) > 0 then
                   Result.Errors := Result.Errors + 1;
                else
-                  Good :=
-                    Good
-                    and then Y.Value.Length = R.Oracle.Length
-                    and then R.Scale.Length = R.Oracle.Length;
-                  if Good then
-                     for J in R.Oracle.First_Index .. R.Oracle.Last_Index loop
-                        Good :=
-                          Good
-                          and Matches
-                                (Y.Value (J),
-                                 R.Oracle (J),
-                                 R.Scale (J),
-                                 R.K,
-                                 Epsilon);
-                        if Finite (Y.Value (J))
-                          and then Finite (R.Scale (J))
-                          and then R.Scale (J) > 0.0
-                        then
-                           Result.Worst :=
-                             Long_Float'Max
-                               (Result.Worst,
-                                abs (Y.Value (J) - R.Oracle (J))
-                                / (Epsilon * R.Scale (J)));
-                        end if;
-                     end loop;
-                  end if;
-               end if;
-               if not Good then
-                  raise Fixture_Error
-                    with "line" & R.Line'Image & ": replay failed";
+                  Require
+                    (Y.Value.Length = R.Oracle.Length
+                     and then R.Scale.Length = R.Oracle.Length,
+                     R.Line);
+                  for J in R.Oracle.First_Index .. R.Oracle.Last_Index loop
+                     Require
+                       (Matches
+                          (Y.Value (J),
+                           R.Oracle (J),
+                           R.Scale (J),
+                           R.K,
+                           Epsilon),
+                        R.Line);
+                     if Finite (Y.Value (J))
+                       and then Finite (R.Scale (J))
+                       and then R.Scale (J) > 0.0
+                     then
+                        Result.Worst :=
+                          Long_Float'Max
+                            (Result.Worst,
+                             abs (Y.Value (J) - R.Oracle (J))
+                             / (Epsilon * R.Scale (J)));
+                     end if;
+                  end loop;
                end if;
             end;
          end if;

@@ -161,7 +161,8 @@ procedure Test_Main is
                        Eps);
                   Assert (R.Count = 1 and then R.Errors = 0, "value report");
                   Assert
-                    (Fixture_Replay.Text.Length (Copy.Error_Tag) = 0, "error not rejected");
+                    (Fixture_Replay.Text.Length (Copy.Error_Tag) = 0,
+                     "error not rejected");
                exception
                   when Fixture_Error =>
                      Assert
