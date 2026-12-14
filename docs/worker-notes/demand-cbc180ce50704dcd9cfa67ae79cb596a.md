@@ -13,3 +13,5 @@ The installed source package passes both fixture replay tests in 0.44 seconds, u
 All workflow shell blocks parse with bash, YAML parses, action pins validate, and publishing self-tests pass. Remaining local validation is the full project gate; target runners and emulator builds require an online GitHub run.
 Source replay is green and workflow validation is complete. The gate continues through the repository's existing no_std test suite; no fixtures, library modules, triggers, or publishing credentials were changed.
 Implementation review is complete: publish remains in wheels.yml with its original identity and permissions, and all wheel artifacts share the download pattern. Waiting for the full gate; online platform execution remains unavailable in this offline run.
+The gate passed Rust, validation reports, no_std, C and WebAssembly checks and reached Go validation. No implementation changes are pending; source replay and workflow contracts are green.
+The gate stopped at staticcheck because its default cache is outside the writable sandbox. Retrying the unchanged gate with XDG_CACHE_HOME inside target/ so tooling can write its cache.
