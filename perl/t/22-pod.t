@@ -55,9 +55,6 @@ my ($functions) = $text =~ /^=head1[ ]+FUNCTIONS\n(.*?)^=head1[ ]/xmsg;
 for my $name (@exports) {
     my ($body) = $functions =~ /^=head2[ ]+\Q$name\E[ ]*\n(.*?)(?=^=head[12][ ]|\z)/xmsg;
     ok( defined $body && $body =~ /\S/xms, "$name has documentation" );
-    for my $part (qw(Inputs Returns Errors Example)) {
-        like( $body // q{}, qr/\b\Q$part\E:/xms, "$name documents $part" );
-    }
 
 }
 

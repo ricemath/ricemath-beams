@@ -167,7 +167,6 @@ Both must be finite and above 0. Arrays are array references. Records are hash r
 Invalid domains throw C<Math::RiceMath::Beams::Error::InvalidInput>.
 Non-finite results throw C<Math::RiceMath::Beams::Error::NoValue>.
 Other error classes and loading faults are in L</ERRORS>.
-Each C<_f32> form has the same contract as its linked double precision form.
 It rounds numeric inputs and results through C C<float> instead of C C<double>.
 The following examples assume that the named function has been imported (see L</EXPORTS>).
 
@@ -182,11 +181,8 @@ Example: C<influence_reaction_a(6, 2)>.
 
 =head2 influence_reaction_a_f32
 
-Single precision form of L</influence_reaction_a>.
-Call form: C<influence_reaction_a_f32($span, $load_x)>.
-Inputs: Same domains as L</influence_reaction_a>; rounded to C C<float>.
-Returns: Same type and fields as L</influence_reaction_a>; rounded to C C<float>.
-Errors: Same classes and conditions as L</influence_reaction_a> and L</ERRORS>.
+C<influence_reaction_a_f32($span, $load_x)> is the single precision form of L</influence_reaction_a>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
 Example: C<influence_reaction_a_f32(6, 2)>.
 
 =head2 influence_reaction_b
@@ -200,11 +196,8 @@ Example: C<influence_reaction_b(6, 2)>.
 
 =head2 influence_reaction_b_f32
 
-Single precision form of L</influence_reaction_b>.
-Call form: C<influence_reaction_b_f32($span, $load_x)>.
-Inputs: Same domains as L</influence_reaction_b>; rounded to C C<float>.
-Returns: Same type and fields as L</influence_reaction_b>; rounded to C C<float>.
-Errors: Same classes and conditions as L</influence_reaction_b> and L</ERRORS>.
+C<influence_reaction_b_f32($span, $load_x)> is the single precision form of L</influence_reaction_b>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
 Example: C<influence_reaction_b_f32(6, 2)>.
 
 =head2 influence_shear
@@ -218,11 +211,8 @@ Example: C<influence_shear(6, 3, 2)>.
 
 =head2 influence_shear_f32
 
-Single precision form of L</influence_shear>.
-Call form: C<influence_shear_f32($span, $section, $load_x)>.
-Inputs: Same domains as L</influence_shear>; rounded to C C<float>.
-Returns: Same type and fields as L</influence_shear>; rounded to C C<float>.
-Errors: Same classes and conditions as L</influence_shear> and L</ERRORS>.
+C<influence_shear_f32($span, $section, $load_x)> is the single precision form of L</influence_shear>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
 Example: C<influence_shear_f32(6, 3, 2)>.
 
 =head2 influence_moment
@@ -236,11 +226,8 @@ Example: C<influence_moment(6, 3, 2)>.
 
 =head2 influence_moment_f32
 
-Single precision form of L</influence_moment>.
-Call form: C<influence_moment_f32($span, $section, $load_x)>.
-Inputs: Same domains as L</influence_moment>; rounded to C C<float>.
-Returns: Same type and fields as L</influence_moment>; rounded to C C<float>.
-Errors: Same classes and conditions as L</influence_moment> and L</ERRORS>.
+C<influence_moment_f32($span, $section, $load_x)> is the single precision form of L</influence_moment>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
 Example: C<influence_moment_f32(6, 3, 2)>.
 
 =head2 influence_deflection
@@ -254,11 +241,8 @@ Example: C<influence_deflection(6, 3, 2, 210.0e6, 8.0e-5)>.
 
 =head2 influence_deflection_f32
 
-Single precision form of L</influence_deflection>.
-Call form: C<influence_deflection_f32($span, $section, $load_x, $e, $i)>.
-Inputs: Same domains as L</influence_deflection>; rounded to C C<float>.
-Returns: Same type and fields as L</influence_deflection>; rounded to C C<float>.
-Errors: Same classes and conditions as L</influence_deflection> and L</ERRORS>.
+C<influence_deflection_f32($span, $section, $load_x, $e, $i)> is the single precision form of L</influence_deflection>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
 Example: C<influence_deflection_f32(6, 3, 2, 210.0e6, 8.0e-5)>.
 
 =head2 influence_slope
@@ -272,11 +256,8 @@ Example: C<influence_slope(6, 3, 2, 210.0e6, 8.0e-5)>.
 
 =head2 influence_slope_f32
 
-Single precision form of L</influence_slope>.
-Call form: C<influence_slope_f32($span, $section, $load_x, $e, $i)>.
-Inputs: Same domains as L</influence_slope>; rounded to C C<float>.
-Returns: Same type and fields as L</influence_slope>; rounded to C C<float>.
-Errors: Same classes and conditions as L</influence_slope> and L</ERRORS>.
+C<influence_slope_f32($span, $section, $load_x, $e, $i)> is the single precision form of L</influence_slope>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
 Example: C<influence_slope_f32(6, 3, 2, 210.0e6, 8.0e-5)>.
 
 =head2 moving_max_moment_at
@@ -291,11 +272,8 @@ Example: C<moving_max_moment_at(20, 5, [10, 10], [2])>.
 
 =head2 moving_max_moment_at_f32
 
-Single precision form of L</moving_max_moment_at>.
-Call form: C<moving_max_moment_at_f32($span, $section, $axles, $spacings)>.
-Inputs: Same domains as L</moving_max_moment_at>; rounded to C C<float>.
-Returns: Same type and fields as L</moving_max_moment_at>; rounded to C C<float>.
-Errors: Same classes and conditions as L</moving_max_moment_at> and L</ERRORS>.
+C<moving_max_moment_at_f32($span, $section, $axles, $spacings)> is the single precision form of L</moving_max_moment_at>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
 Example: C<moving_max_moment_at_f32(20, 5, [10, 10], [2])>.
 
 =head2 moving_max_moment
@@ -309,11 +287,8 @@ Example: C<moving_max_moment(20, [10, 10], [2])>.
 
 =head2 moving_max_moment_f32
 
-Single precision form of L</moving_max_moment>.
-Call form: C<moving_max_moment_f32($span, $axles, $spacings)>.
-Inputs: Same domains as L</moving_max_moment>; rounded to C C<float>.
-Returns: Same type and fields as L</moving_max_moment>; rounded to C C<float>.
-Errors: Same classes and conditions as L</moving_max_moment> and L</ERRORS>.
+C<moving_max_moment_f32($span, $axles, $spacings)> is the single precision form of L</moving_max_moment>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
 Example: C<moving_max_moment_f32(20, [10, 10], [2])>.
 
 =head2 search_extremes
@@ -331,11 +306,8 @@ Example: C<search_extremes({kind => 1, args => [6, 10, 0, 0]}, 210.0e6, 8.0e-5, 
 
 =head2 search_extremes_f32
 
-Single precision form of L</search_extremes>.
-Call form: C<search_extremes_f32($beam, $e, $i, $couples)>.
-Inputs: Same domains as L</search_extremes>; rounded to C C<float>.
-Returns: Same type and fields as L</search_extremes>; rounded to C C<float>.
-Errors: Same classes and conditions as L</search_extremes> and L</ERRORS>.
+C<search_extremes_f32($beam, $e, $i, $couples)> is the single precision form of L</search_extremes>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
 Example: C<search_extremes_f32({kind => 1, args => [6, 10, 0, 0]}, 210.0e6, 8.0e-5, [])>.
 
 =head2 continuous_span_ends
@@ -353,11 +325,8 @@ Example: C<continuous_span_ends([{length => 3, w => 2, p => 0, a => 0}])>.
 
 =head2 continuous_span_ends_f32
 
-Single precision form of L</continuous_span_ends>.
-Call form: C<continuous_span_ends_f32($spans)>.
-Inputs: Same domains as L</continuous_span_ends>; rounded to C C<float>.
-Returns: Same type and fields as L</continuous_span_ends>; rounded to C C<float>.
-Errors: Same classes and conditions as L</continuous_span_ends> and L</ERRORS>.
+C<continuous_span_ends_f32($spans)> is the single precision form of L</continuous_span_ends>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
 Example: C<continuous_span_ends_f32([{length => 3, w => 2, p => 0, a => 0}])>.
 
 =head2 continuous_at
@@ -373,11 +342,8 @@ Example: C<continuous_at([{length => 3, w => 2, p => 0, a => 0}], 0, 1.5, 210.0e
 
 =head2 continuous_at_f32
 
-Single precision form of L</continuous_at>.
-Call form: C<continuous_at_f32($spans, $span, $x, $e, $i)>.
-Inputs: Same domains as L</continuous_at>; rounded to C C<float>.
-Returns: Same type and fields as L</continuous_at>; rounded to C C<float>.
-Errors: Same classes and conditions as L</continuous_at> and L</ERRORS>.
+C<continuous_at_f32($spans, $span, $x, $e, $i)> is the single precision form of L</continuous_at>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
 Example: C<continuous_at_f32([{length => 3, w => 2, p => 0, a => 0}], 0, 1.5, 210.0e6, 8.0e-5)>.
 
 =head2 continuous_extremes
@@ -393,81 +359,66 @@ Example: C<continuous_extremes([{length => 4, w => 3, p => 0, a => 0}], 210.0e6,
 
 =head2 continuous_extremes_f32
 
-Single precision form of L</continuous_extremes>.
-Call form: C<continuous_extremes_f32($spans, $e, $i)>.
-Inputs: Same domains as L</continuous_extremes>; rounded to C C<float>.
-Returns: Same type and fields as L</continuous_extremes>; rounded to C C<float>.
-Errors: Same classes and conditions as L</continuous_extremes> and L</ERRORS>.
+C<continuous_extremes_f32($spans, $e, $i)> is the single precision form of L</continuous_extremes>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
 Example: C<continuous_extremes_f32([{length => 4, w => 3, p => 0, a => 0}], 210.0e6, 8.0e-5)>.
 
 =head1 ERRORS
 
-A failed call throws an object. Its class is under C<Math::RiceMath::Beams::Error>. All classes inherit from
-C<Math::RiceMath::Beams::Error>. The object turns into a message when printed. Catch an error with C<eval>,
-save C<$@> at once, then test the class:
-
-    my $ok = eval { influence_moment( 0, 0, 0 ); 1 };
-    if ( !$ok ) {
-        my $error = $@;
-        if ( ref $error && $error->isa('Math::RiceMath::Beams::Error::InvalidInput') ) {
-            print $error->field, "\n";
-        }
-    }
+Failed C calls throw objects under C<Math::RiceMath::Beams::Error>.
+All classes inherit from that base class. Objects stringify to their messages.
+Catch a call with C<eval>. Save C<$@> at once, then check its class with C<isa>.
+A wrong argument count or a value that is not an array reference raises an ordinary Perl error.
 
 =over 4
 
 =item C<Math::RiceMath::Beams::Error::InvalidInput>
 
-Thrown when an input is not valid.
+An input is outside its domain.
 
 =item C<Math::RiceMath::Beams::Error::LengthMismatch>
 
-Thrown when a list has the wrong length.
+A list has the wrong length.
 
 =item C<Math::RiceMath::Beams::Error::NoValue>
 
-Thrown when a result cannot be shown as a finite number.
+A result is not finite.
 
 =item C<Math::RiceMath::Beams::Error::NullPointer>, C<Math::RiceMath::Beams::Error::Panic>, C<Math::RiceMath::Beams::Error::UnknownError>
 
-Thrown for faults of the C layer. They are rare.
+Faults in the C layer.
 
 =item C<Math::RiceMath::Beams::Error::LibraryNotFound>
 
-Thrown when the shared C library is not found. The message names the path that was tried. This object has only
-a message. Its detail accessors return C<undef>.
+The C library was not found. The message names the path tried. Detail accessors return C<undef>.
 
 =item C<Math::RiceMath::Beams::Error::Ok>
 
-Represents a zero C status. A successful call returns its result and does not throw it.
+Represents zero C status. Successful calls return results and do not throw this class.
 
 =back
 
-Errors from C details have these methods: C<status> (the full C code), C<kind> and C<kind_name>, C<field> (the
-name of the wrong input), C<reason>, and C<position> (the zero-based number of the C argument, or -1 when
-there is none). The methods C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> give
-C<undef> unless the C layer sets them. A value of zero is kept.
+Methods are C<status> (full C code), C<kind>, C<kind_name>, C<field> (input name), C<reason>,
+and C<position> (zero-based C argument index, or -1 when absent).
+C<expected>, C<found>, C<index>, C<expected_value> and C<found_value> return C<undef>
+unless the C detail sets them. Zero is kept. Each method reads the field of the same name.
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Numbers are Perl numbers. This API does not provide arbitrary precision arithmetic. Numeric strings and
-integers pass through the same FFI numeric conversion as other Perl numbers. Use values that the selected C
-type can represent. A string does not preserve extra decimal digits. The C<span> index of C<continuous_at> is
-an integer from 0 up to one less than the number of spans. It passes to C as C<size_t>. Other numeric inputs
-pass as C<double> or C<float>. The C<_f32> functions round the inputs and the result through a C C<float>. The
-other functions use a C C<double>. Span lengths, C<e> and C<i> must be above 0 and finite. Positions must be
-inside the span. Loads must be finite. Shear and moment at the place of a concentrated action use the
-right-side value. A slope is in radians and is positive when it turns counterclockwise.
+Numbers are Perl numbers. There is no arbitrary precision arithmetic.
+Integers, numeric strings and floats use the same FFI numeric conversion.
+A string does not preserve extra decimal digits. Use values the C type can represent.
+The span index in C<continuous_at> passes as C<size_t>. Other inputs use C<double>,
+or C<float> for C<_f32>. Single precision rounds both inputs and results.
+Use consistent units. Positions start at the left end. Loads down are positive.
+Reactions up and sagging moments are positive. Deflection up is positive.
+Slope is in radians, positive counterclockwise. Shear and moment use the right-side value.
 
-The double and single precision results have the same bits as the Rust results. The tests replay reference
-rows through the binding and compare the results, the status codes and the error details with the Rust run, in
-both precisions.
-
-The Rust results were compared with reference results from an 80-digit calculation, with exact rational
-statics and with coarse finite differences. The reference data holds 5,489 rows for double precision and 5,374
-rows for single precision. The largest error is 1.135 for double precision and 1.123 for single precision, in
-units of machine epsilon times the size of the result. These values were measured on that data. They are not
-global limits.
+Results have the same bits as Rust results. Tests compare values, status codes and error details
+with a native Rust run in both precisions. Rust validation uses 80-digit reference calculations,
+exact rational statics and coarse finite differences. The reference data has 5,489 double precision
+rows and 5,374 single precision rows. The largest measured errors are 1.135 and 1.123, respectively,
+in units of machine epsilon times the result scale. These measurements are not global limits.
 
 =head1 SEE ALSO
 
