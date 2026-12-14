@@ -130,16 +130,17 @@ package body Fixture_Replay is
    function Replay
      (R : Row; Y : Values.Vector; Tag : String; Eps : Long_Float)
       return Boolean
-   is (Tag = Image (R.Error_Tag)
-       and then (Tag /= ""
-                 or else (Y.Length = R.Oracle.Length
-                          and then R.Scale.Length = Y.Length
-                          and then (for all J in
-                                      Y.First_Index .. Y.Last_Index =>
-                                      Matches
-                                        (Y (J),
-                                         R.Oracle (J),
-                                         R.Scale (J),
-                                         R.K,
-                                         Eps)))));
+   is
+      function Fits (J : Positive) return Boolean
+      is (Matches (Y (J), R.Oracle (J), R.Scale (J), R.K, Eps));
+   begin
+      return
+        Tag = Image (R.Error_Tag)
+        and then (Tag /= ""
+                  or else (Y.Length = R.Oracle.Length
+                           and then R.Scale.Length = Y.Length
+                           and then (for all J in
+                                       Y.First_Index .. Y.Last_Index =>
+                                       Fits (J))));
+   end Replay;
 end Fixture_Replay;
