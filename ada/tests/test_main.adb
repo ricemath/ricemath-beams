@@ -285,14 +285,15 @@ procedure Test_Main is
       begin
          Wanted.Oracle := Numbers ("1");
          Wanted.Scale := Numbers ("1");
-         Wanted.Error_Tag := Text.Null_Unbounded_String;
+         Wanted.Error_Tag := Fixture_Replay.Text.Null_Unbounded_String;
          Wanted.K := 0.0;
          Data.Append (Wanted);
-         Actual := (Numbers ("2"), Text.Null_Unbounded_String);
+         Actual := (Numbers ("2"), Fixture_Replay.Text.Null_Unbounded_String);
          Rejected;
          Actual.Value.Clear;
          Rejected;
-         Actual.Error_Tag := Text.To_Unbounded_String ("NoValue");
+         Actual.Error_Tag :=
+           Fixture_Replay.Text.To_Unbounded_String ("NoValue");
          Rejected;
          Data.Clear;
          Rejected;
