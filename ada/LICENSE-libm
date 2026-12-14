@@ -1,5 +1,5 @@
-Ada square root port from rust-lang/libm 0.2.16 (MIT). Copyright (c) 2018 Jorge Aparicio
-
+Ada square root port from rust-lang/libm 0.2.16 (MIT).
+Copyright (c) 2018 Jorge Aparicio. musl libc: Copyright © 2005-2020 Rich Felker, et al. Math portions: Copyright © 1993,2004 Sun Microsystems; Copyright © 2003-2011 David Schultz; Copyright © 2003-2009 Steven G. Kargl; Copyright © 2003-2009 Bruce D. Evans; Copyright © 2008 Stephen L. Moshier; Copyright © 2017-2018 Arm Limited.
 Permission is hereby granted, free of charge, to any person obtaining a copy of this software and associated
 documentation files (the "Software"), to deal in the Software without restriction, including without
 limitation the rights to use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies of the
