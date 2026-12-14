@@ -153,15 +153,14 @@ procedure Test_Main is
             return (Value => Current.Oracle, Error_Tag => Current.Error_Tag);
          end Evaluate;
          function Run is new Replay (Evaluate);
+         function Check return Report is
+           (Run (Selected, Image (Current.Function_Name),
+                 Image (Current.What), 2.0**(-52)));
          R        : Report;
          procedure Reject is
          begin
             R :=
-              Run
-                (Selected,
-                 Image (Current.Function_Name),
-                 Image (Current.What),
-                 2.0**(-52));
+              Check;
             Assert (False, "bad replay accepted");
          exception
             when Fixture_Error =>
@@ -170,11 +169,7 @@ procedure Test_Main is
       begin
          Selected.Append (Current);
          R :=
-           Run
-             (Selected,
-              Image (Current.Function_Name),
-              Image (Current.What),
-              2.0**(-52));
+           Check;
          Assert
            (R.Count = 1 and then R.Errors = 0 and then R.Worst = 0.0,
             "value report");
@@ -185,11 +180,7 @@ procedure Test_Main is
          Selected.Clear;
          Selected.Append (Current);
          R :=
-           Run
-             (Selected,
-              Image (Current.Function_Name),
-              Image (Current.What),
-              2.0**(-52));
+           Check;
          Assert (R.Count = 1 and then R.Errors = 1, "error report");
          Wrong := True;
          Reject;
@@ -228,34 +219,10 @@ procedure Test_Main is
          end Reject;
       begin
          Reject ("bad");
-         Reject
-           ("f"
-            & ASCII.HT
-            & "at"
-            & ASCII.HT
-            & "1"
-            & ASCII.HT
-            & "1;"
-            & ASCII.HT
-            & "1"
-            & ASCII.HT
-            & "1"
-            & ASCII.HT
-            & "1");
-         Reject
-           ("f"
-            & ASCII.HT
-            & "at"
-            & ASCII.HT
-            & "x"
-            & ASCII.HT
-            & "-;-"
-            & ASCII.HT
-            & "-"
-            & ASCII.HT
-            & "-"
-            & ASCII.HT
-            & "-");
+         Reject ("f" & ASCII.HT & "at" & ASCII.HT & "1" & ASCII.HT
+                 & "1;" & ASCII.HT & "1" & ASCII.HT & "1" & ASCII.HT & "1");
+         Reject ("f" & ASCII.HT & "at" & ASCII.HT & "x" & ASCII.HT
+                 & "-;-" & ASCII.HT & "-" & ASCII.HT & "-" & ASCII.HT & "-");
       end Test_Bad_Row;
 
       --  Given replay values, when checked, then Rust tolerance rules apply.
@@ -298,19 +265,19 @@ procedure Test_Main is
          Registration.Register_Routine
            (T,
             Test_Replay'Unrestricted_Access,
-            "Replay callbacks and reports");
+            "Replay");
          Registration.Register_Routine
            (T,
             Test_Floats'Unrestricted_Access,
-            "Float helpers for both precisions");
+            "Floats");
          Registration.Register_Routine
            (T,
             Test_Fixtures'Unrestricted_Access,
-            "Fixture row counts equal Go");
+            "Fixtures");
          Registration.Register_Routine
-           (T, Test_Bad_Row'Unrestricted_Access, "Bad rows name the line");
+           (T, Test_Bad_Row'Unrestricted_Access, "Bad rows");
          Registration.Register_Routine
-           (T, Test_Comparison'Unrestricted_Access, "Rust replay tolerance");
+           (T, Test_Comparison'Unrestricted_Access, "Tolerance");
          Registration.Register_Routine
            (T, Test_Version'Unrestricted_Access, "Version equals Cargo.toml");
          Registration.Register_Routine

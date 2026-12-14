@@ -2,30 +2,23 @@ with Ada.Characters.Handling;
 with Ada.Exceptions;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
-with Ada.Unchecked_Conversion;
-with Interfaces;
+with Ricemath_Beams.Floats;
 
 package body Fixture_Replay is
    use type Ada.Containers.Count_Type;
-   use type Interfaces.Unsigned_64;
    use type Text.Unbounded_String;
-   function From_Bits is new
-     Ada.Unchecked_Conversion (Interfaces.Unsigned_64, Long_Float);
-   function Bits is new
-     Ada.Unchecked_Conversion (Long_Float, Interfaces.Unsigned_64);
-
-   function Finite (X : Long_Float) return Boolean
-   is ((Bits (X) and 16#7ff0_0000_0000_0000#) /= 16#7ff0_0000_0000_0000#);
+   package F is new Ricemath_Beams.Floats (Long_Float);
+   function Finite (X : Long_Float) return Boolean renames F.Is_Finite;
 
    function Scalar (Field : String) return Long_Float is
       S : constant String := Ada.Characters.Handling.To_Lower (Field);
    begin
       if S = "nan" then
-         return From_Bits (16#7ff8_0000_0000_0000#);
+         return F.From_Bits (16#7ff8_0000_0000_0000#);
       elsif S = "inf" or else S = "+inf" then
-         return From_Bits (16#7ff0_0000_0000_0000#);
+         return F.From_Bits (16#7ff0_0000_0000_0000#);
       elsif S = "-inf" then
-         return From_Bits (16#fff0_0000_0000_0000#);
+         return F.From_Bits (16#fff0_0000_0000_0000#);
       end if;
       return Long_Float'Value (Field);
    end Scalar;
@@ -101,10 +94,7 @@ package body Fixture_Replay is
       when E : Constraint_Error =>
          raise Fixture_Error
            with
-             "line"
-             & Number'Image
-             & ": "
-             & Ada.Exceptions.Exception_Message (E);
+             "line" & Number'Image & ": " & Ada.Exceptions.Exception_Message (E);
    end Parse;
 
    function Read (Path : String) return Rows.Vector is
@@ -112,20 +102,10 @@ package body Fixture_Replay is
       Data    : Rows.Vector;
       Number  : Natural := 0;
       Header  : Boolean := False;
+      HT : constant Character := ASCII.HT;
       Columns : constant String :=
-        "function"
-        & ASCII.HT
-        & "what"
-        & ASCII.HT
-        & "case"
-        & ASCII.HT
-        & "args"
-        & ASCII.HT
-        & "o"
-        & ASCII.HT
-        & "scale"
-        & ASCII.HT
-        & "k";
+        "function" & HT & "what" & HT & "case" & HT & "args" & HT
+        & "o" & HT & "scale" & HT & "k";
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
@@ -169,7 +149,7 @@ package body Fixture_Replay is
    begin
       if not Finite (Y) then
          return False;
-      elsif abs Scale = From_Bits (16#7ff0_0000_0000_0000#) then
+      elsif abs Scale = F.From_Bits (16#7ff0_0000_0000_0000#) then
          return True;
       end if;
       return abs (Y - Oracle) <= K * Epsilon * Scale;
