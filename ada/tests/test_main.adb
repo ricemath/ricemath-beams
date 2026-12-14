@@ -126,7 +126,7 @@ procedure Test_Main is
          function Evaluate (Ctor, Call : Values.Vector) return Outcome is
             pragma Unreferenced (Call);
          begin
-            return (Ctor, Text.Null_Unbounded_String);
+            return (Ctor, Fixture_Replay.Text.Null_Unbounded_String);
          end Evaluate;
          function Run is new Replay (Evaluate);
          R   : Report;
@@ -161,11 +161,11 @@ procedure Test_Main is
                        Eps);
                   Assert (R.Count = 1 and then R.Errors = 0, "value report");
                   Assert
-                    (Text.Length (Copy.Error_Tag) = 0, "error not rejected");
+                    (Fixture_Replay.Text.Length (Copy.Error_Tag) = 0, "error not rejected");
                exception
                   when Fixture_Error =>
                      Assert
-                       (Text.Length (Copy.Error_Tag) > 0,
+                       (Fixture_Replay.Text.Length (Copy.Error_Tag) > 0,
                         "unexpected rejection");
                end;
             end;
