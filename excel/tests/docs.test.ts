@@ -79,13 +79,15 @@ await test("Given metadata, When reading the document, Then every Excel id is na
   ) as { functions: { id: string }[] };
   for (const fn of metadata.functions) assert.ok(document.includes(`BEAMS.${fn.id}`), fn.id);
   for (const section of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${section}\n`), section);
   }
