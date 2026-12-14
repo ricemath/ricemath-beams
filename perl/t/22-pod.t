@@ -48,7 +48,9 @@ like( $text, qr{https://justanyone[.]com}xms, 'the copyright section links justa
 # Given the exports, when the POD is read, then each name has a non-empty head2 entry.
 my @exports = eval { require Math::RiceMath::Beams; @Math::RiceMath::Beams::EXPORT_OK };
 if ( !@exports ) {    # FFI::Platypus is missing: read the names from the API table.
-    for my $row ( $text =~ /^[ ]+\['(\w+)',[ ]'rm_beams_/xmsg ) { push @exports, $row, "${row}_f32"; }
+    for my $row ( $text =~ /^[ ]+\['(\w+)',[ ]'rm_beams_/xmsg ) {
+        push @exports, $row, "${row}_f32";
+    }
 }
 cmp_ok( scalar @exports, q{==}, 24, 'there are 24 exported functions' );
 my ($functions) = $text =~ /^=head1[ ]+FUNCTIONS\n(.*?)^=head1[ ]/xmsg;
@@ -71,7 +73,8 @@ open my $run, '-|', "$EXECUTABLE_NAME -I \Q$lib\E \Q$script\E 2>&1"
 my $output = do { local $INPUT_RECORD_SEPARATOR = undef; <$run> };
 my $exit   = close $run;
 SKIP: {
-    skip 'native library not present', 2 if !$exit && $output =~ /LibraryNotFound|library|Can't[ ]locate/xmsi;
+    my $missing = $output =~ /LibraryNotFound|library|Can't[ ]locate/xmsi;
+    skip 'native library not present', 2 if !$exit && $missing;
     ok( $exit, 'SYNOPSIS exits 0' ) or diag $output;
     like( $output, qr/\S/xms, 'SYNOPSIS prints output' );
 }
