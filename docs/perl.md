@@ -90,10 +90,13 @@ Import each function by name, as in `use Math::RiceMath::Beams qw(influence_mome
 | [`influence_reaction_b`](#influence_reaction_b) | how much of a moving weight does the right support carry? |
 | [`influence_shear`](#influence_shear) | how much shear (the sideways cutting force) does a moving weight cause at one chosen section of the beam? |
 | [`influence_moment`](#influence_moment) | how much bending moment does a moving weight cause at one chosen section of the beam? |
+| [`influence_deflection`](#influence_deflection) | how much does the beam bend at one chosen section when a unit force stands at one place? |
+| [`influence_slope`](#influence_slope) | how much does the beam turn at one chosen section when a unit force stands at one place? |
 | [`moving_max_moment_at`](#moving_max_moment_at) | what is the largest bending moment at one chosen section when a train of wheel loads drives over a beam? |
 | [`moving_max_moment`](#moving_max_moment) | what is the largest bending moment anywhere in the beam when a train of wheel loads drives over it, and where is it? |
 | [`continuous_span_ends`](#continuous_span_ends) | what bending moments and shear forces act at the supports of a beam that lies over three or more supports? |
 | [`continuous_at`](#continuous_at) | what are shear, moment, slope and deflection at one place of a beam over several supports? |
+| [`continuous_extremes`](#continuous_extremes) | what is the largest bending moment, and the largest bend, in each span of a beam over several supports, and where are they? |
 | [`search_extremes`](#search_extremes) | where is the bending moment largest, and where does the beam bend most? |
 
 Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
@@ -229,6 +232,72 @@ value f32 1.000000
 ```
 - **Single precision:** call `influence_moment_f32` with the same arguments. It rounds the inputs and the result through a C `float`.
 - **Method:** Uses the statics of a simple span: the moment is the moment of the forces on one side of the section.
+
+### `influence_deflection`
+
+**In plain words:** Answers: how much does the beam bend at one chosen section when a unit force stands at one place?
+
+- **Call:** `influence_deflection($span, $section, $load_x, $e, $i)`, from the module `Math::RiceMath::Beams`. Import it first: `use Math::RiceMath::Beams qw(influence_deflection);`.
+- **Inputs:** the arguments are positional, in this order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | number | length | length of the simple span. | Above 0, finite. |
+| `section` | number | length | the place that you look at, measured from the left support. | From 0 up to the span. |
+| `load_x` | number | length | where the unit force is, measured from the left support. | From 0 up to the span. |
+| `e` | number | force per length squared | modulus of elasticity of the material (its stiffness). | Above 0, finite. |
+| `i` | number | length to the fourth power | second moment of area of the cross section (how stiff its shape is). | Above 0, finite. |
+
+- **Result:** A number (a Perl scalar). The deflection at the section for one unit force, in length units. A downward force gives a negative value.
+- **Errors:**
+  - Cause: `span` is 0 or less or not finite; `section` or `load_x` is outside the span or not finite; `e` or `i` is 0 or less or not finite.
+  - The call throws an object of `Math::RiceMath::Beams::Error::InvalidInput`, `::LengthMismatch` or `::NoValue`. Catch it with `eval` and keep `$@` at once. `$error->field` names the wrong input and `$error->reason` gives the reason.
+  - Correct the input that `field` names, then call again.
+- **Example:**
+
+```perl
+use Math::RiceMath::Beams qw(influence_deflection);
+printf "value %.6f\n", influence_deflection(6, 3, 2, 210.0e6, 8.0e-5);
+```
+
+```text
+value -0.000228
+```
+- **Single precision:** call `influence_deflection_f32` with the same arguments. It rounds the inputs and the result through a C `float`.
+- **Method:** Uses the textbook equations of a simply supported beam with one point force.
+
+### `influence_slope`
+
+**In plain words:** Answers: how much does the beam turn at one chosen section when a unit force stands at one place?
+
+- **Call:** `influence_slope($span, $section, $load_x, $e, $i)`, from the module `Math::RiceMath::Beams`. Import it first: `use Math::RiceMath::Beams qw(influence_slope);`.
+- **Inputs:** the arguments are positional, in this order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | number | length | length of the simple span. | Above 0, finite. |
+| `section` | number | length | the place that you look at, measured from the left support. | From 0 up to the span. |
+| `load_x` | number | length | where the unit force is, measured from the left support. | From 0 up to the span. |
+| `e` | number | force per length squared | modulus of elasticity of the material (its stiffness). | Above 0, finite. |
+| `i` | number | length to the fourth power | second moment of area of the cross section (how stiff its shape is). | Above 0, finite. |
+
+- **Result:** A number (a Perl scalar). The slope at the section for one unit force, in radians.
+- **Errors:**
+  - Cause: `span` is 0 or less or not finite; `section` or `load_x` is outside the span or not finite; `e` or `i` is 0 or less or not finite.
+  - The call throws an object of `Math::RiceMath::Beams::Error::InvalidInput`, `::LengthMismatch` or `::NoValue`. Catch it with `eval` and keep `$@` at once. `$error->field` names the wrong input and `$error->reason` gives the reason.
+  - Correct the input that `field` names, then call again.
+- **Example:**
+
+```perl
+use Math::RiceMath::Beams qw(influence_slope);
+printf "value %.6f\n", influence_slope(6, 3, 2, 210.0e6, 8.0e-5);
+```
+
+```text
+value 0.000017
+```
+- **Single precision:** call `influence_slope_f32` with the same arguments. It rounds the inputs and the result through a C `float`.
+- **Method:** Uses the textbook equations of a simply supported beam with one point force.
 
 ### `moving_max_moment_at`
 
@@ -376,6 +445,42 @@ deflection -0.000050
 ```
 - **Single precision:** call `continuous_at_f32` with the same arguments. It rounds the inputs and the result through a C `float`.
 - **Method:** Solves the three-moment equation for all spans, then adds the effect of the loads on the chosen span.
+
+### `continuous_extremes`
+
+**In plain words:** Answers: what is the largest bending moment, and the largest bend, in each span of a beam over several supports, and where are they?
+
+- **Call:** `continuous_extremes($spans, $e, $i)`, from the module `Math::RiceMath::Beams`. Import it first: `use Math::RiceMath::Beams qw(continuous_extremes);`.
+- **Inputs:** the arguments are positional, in this order.
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `spans` | array ref of hash refs | none | array ref with one hash ref for each span. A span hash has `length`, `w` (even load for each unit of length, positive down), `p` (one point force, positive down, 0 for none) and `a` (where `p` acts, from the left support of that span). The outer two supports are simple. | From 1 to 16 spans; `length` above 0; `a` from 0 up to `length`; all finite. |
+| `e` | number | force per length squared | modulus of elasticity of the material (its stiffness). | Above 0, finite. |
+| `i` | number | length to the fourth power | second moment of area of the cross section (how stiff its shape is). | Above 0, finite. |
+
+- **Result:** An array ref with one hash ref for each span, in order. Keys: `moment_value`, `moment_x`, `deflection_value`, `deflection_x`. Each item is an `Extremes` value: the largest moment and the largest deflection of that span, each with its position.
+- **Errors:**
+  - Cause: The list is empty or has more than 16 spans; a length is 0 or less; a number is not finite; `a` is outside its span; `e` or `i` is 0 or less; or a result is not finite.
+  - The call throws an object of `Math::RiceMath::Beams::Error::InvalidInput`, `::LengthMismatch` or `::NoValue`. Catch it with `eval` and keep `$@` at once. `$error->field` names the wrong input and `$error->reason` gives the reason.
+  - Correct the input that `field` names, then call again.
+- **Example:**
+
+```perl
+use Math::RiceMath::Beams qw(continuous_extremes);
+my $r = continuous_extremes( [ { length => 4, w => 3, p => 0, a => 0 }, { length => 4, w => 3, p => 0, a => 0 } ], 210.0e6, 8.0e-5 );
+printf "moment_value of span 0 %.6f\n", $r->[0]{moment_value};
+printf "moment_x of span 0 %.6f\n", $r->[0]{moment_x};
+printf "deflection_x of span 0 %.6f\n", $r->[0]{deflection_x};
+```
+
+```text
+moment_value of span 0 -6.000000
+moment_x of span 0 4.000000
+deflection_x of span 0 1.686141
+```
+- **Single precision:** call `continuous_extremes_f32` with the same arguments. It rounds the inputs and the result through a C `float`.
+- **Method:** Solves the three-moment equation, then searches each span for its peaks.
 
 ### `search_extremes`
 
