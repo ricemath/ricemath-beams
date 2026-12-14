@@ -93,6 +93,7 @@ SKIP: {
         && ref $error
         && $error->isa('Math::RiceMath::Beams::Error::LibraryNotFound');
     ok( $library, 'native library is present' ) or diag "$error";
+    local $ENV{RICEMATH_BEAMS_LIB} = $configured ? $ENV{RICEMATH_BEAMS_LIB} : $library;
     run_example( $synopsis,                                               'SYNOPSIS' );
     run_example( "use strict;\nuse warnings;\n" . join( q{}, @examples ), 'function examples' );
 }
