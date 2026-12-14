@@ -131,7 +131,8 @@ procedure Test_Main is
                   "line");
          end;
       end Fixtures;
-      procedure Influence_Moving (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      procedure Influence_Moving (T : in out AUnit.Test_Cases.Test_Case'Class)
+      is
          pragma Unreferenced (T);
          package S is new Influence_Moving_Tests (Float);
          package D is new Influence_Moving_Tests (Long_Float);
@@ -144,7 +145,9 @@ procedure Test_Main is
          use AUnit.Test_Cases;
       begin
          Registration.Register_Routine
-           (T, Influence_Moving'Unrestricted_Access, "Influence and moving replay");
+           (T,
+            Influence_Moving'Unrestricted_Access,
+            "Influence and moving replay");
          Registration.Register_Routine
            (T, Fixtures'Unrestricted_Access, "Fixture reader and replay");
          Registration.Register_Routine
