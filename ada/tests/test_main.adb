@@ -111,32 +111,41 @@ procedure Test_Main is
       procedure Test_Replay (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
          use Fixture_Replay;
-         use type Text.Unbounded_String;
-         Data : constant Rows.Vector := Read ("tests/fixtures/beams.tsv");
+
+         Data     : constant Rows.Vector := Read ("tests/fixtures/beams.tsv");
          Selected : Rows.Vector;
-         Current : Row;
-         Wrong : Boolean := False;
-         Calls : Natural := 0;
+         Current  : Row;
+         Wrong    : Boolean := False;
+         Calls    : Natural := 0;
          function Evaluate (Ctor, Call : Values.Vector) return Outcome is
             use type Values.Vector;
          begin
             Calls := Calls + 1;
-            Assert (Ctor = Current.Ctor and then Call = Current.Call, "callback inputs");
+            Assert
+              (Ctor = Current.Ctor and then Call = Current.Call,
+               "callback inputs");
             if Wrong then
-               return (Value => Values.Empty_Vector,
-                       Error_Tag => Text.To_Unbounded_String ("wrong"));
+               return
+                 (Value     => Values.Empty_Vector,
+                  Error_Tag =>
+                    Fixture_Replay.Text.To_Unbounded_String ("wrong"));
             end if;
             return (Value => Current.Oracle, Error_Tag => Current.Error_Tag);
          end Evaluate;
          function Run is new Replay (Evaluate);
-         R : Report;
+         R        : Report;
          procedure Reject is
          begin
-            R := Run (Selected, Image (Current.Function_Name), Image (Current.What),
-                      2.0 ** (-52));
+            R :=
+              Run
+                (Selected,
+                 Image (Current.Function_Name),
+                 Image (Current.What),
+                 2.0**(-52));
             Assert (False, "bad replay accepted");
          exception
-            when Fixture_Error => null;
+            when Fixture_Error =>
+               null;
          end Reject;
       begin
          for Item of Data loop
@@ -146,23 +155,32 @@ procedure Test_Main is
             end if;
          end loop;
          Selected.Append (Current);
-         R := Run (Selected, Image (Current.Function_Name), Image (Current.What),
-                   2.0 ** (-52));
-         Assert (R.Count = 1 and then R.Errors = 0 and then R.Worst = 0.0,
-                 "value report");
+         R :=
+           Run
+             (Selected,
+              Image (Current.Function_Name),
+              Image (Current.What),
+              2.0**(-52));
+         Assert
+           (R.Count = 1 and then R.Errors = 0 and then R.Worst = 0.0,
+            "value report");
          Wrong := True;
          Reject;
          Wrong := False;
          for Item of Data loop
-            if Text.Length (Item.Error_Tag) > 0 then
+            if Fixture_Replay.Text.Length (Item.Error_Tag) > 0 then
                Current := Item;
                exit;
             end if;
          end loop;
          Selected.Clear;
          Selected.Append (Current);
-         R := Run (Selected, Image (Current.Function_Name), Image (Current.What),
-                   2.0 ** (-52));
+         R :=
+           Run
+             (Selected,
+              Image (Current.Function_Name),
+              Image (Current.What),
+              2.0**(-52));
          Assert (R.Count = 1 and then R.Errors = 1, "error report");
          Wrong := True;
          Reject;
@@ -243,16 +261,22 @@ procedure Test_Main is
          Assert
            (not Matches (1.0 + 2.0 * Eps, 1.0, 1.0, 1.0, Eps),
             "outside bound");
-         Assert (not Matches (Numbers ("nan") (1), 1.0, 1.0, 1.0, Eps),
-                 "NaN output rejected");
-         Assert (not Matches (Numbers ("inf") (1), 1.0, 1.0, 1.0, Eps),
-                 "infinite output rejected");
-         Assert (Matches (1.0, 2.0, Numbers ("inf") (1), 0.0, Eps),
-                 "infinite scale skips comparison");
-         Assert (Matches (1.0, 2.0, Numbers ("-inf") (1), 0.0, Eps),
-                 "negative infinite scale skips comparison");
-         Assert (not Matches (Numbers ("inf") (1), 1.0, Numbers ("inf") (1),
-                              0.0, Eps), "finite check before infinite scale");
+         Assert
+           (not Matches (Numbers ("nan") (1), 1.0, 1.0, 1.0, Eps),
+            "NaN output rejected");
+         Assert
+           (not Matches (Numbers ("inf") (1), 1.0, 1.0, 1.0, Eps),
+            "infinite output rejected");
+         Assert
+           (Matches (1.0, 2.0, Numbers ("inf") (1), 0.0, Eps),
+            "infinite scale skips comparison");
+         Assert
+           (Matches (1.0, 2.0, Numbers ("-inf") (1), 0.0, Eps),
+            "negative infinite scale skips comparison");
+         Assert
+           (not Matches
+                  (Numbers ("inf") (1), 1.0, Numbers ("inf") (1), 0.0, Eps),
+            "finite check before infinite scale");
          Assert (Numbers ("-").Is_Empty, "absent list");
          Assert (Numbers ("1.25;2.5", ';').Length = 2, "list separator");
       end Test_Comparison;
