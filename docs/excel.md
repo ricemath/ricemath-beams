@@ -1,44 +1,508 @@
-# Excel Office.js add-in
+# BEAMS, for Excel
 
-## Status
+**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
 
-Nothing is published: no AppSource submission or npm package. The [Excel XLL](excel-xll.md) chain follows this Office.js add-in.
+A beam is a long, stiff bar that carries weight, like a joist under a floor or a shelf on a wall. When a weight sits on a beam, the beam bends a little. This library tells you how much it bends and how hard the beam and its supports work. You give it the length of the beam, how it is held and what weight it carries. It gives back numbers that you can check against a limit. Engineers, builders, students and design programs use it. For example, give it a 4 metre beam on two supports with a weight of 10 kilonewtons in the middle (a kilonewton is a force of about 100 kilograms of weight). It answers that each support carries 5 kilonewtons.
+
+## Install
+
+These functions are in this repository. They are not in AppSource or another package registry.
+Build from a checkout. Load only one of these two add-ins at a time; both register `BEAMS` names.
+
+- The Office add-in runs the calculations in a WebAssembly module, a compiled program loaded by Excel. Use it on web, Mac or Windows hosts that support custom functions and shared runtime. It needs HTTPS hosting.
+- The XLL is a compiled local add-in for 64-bit Excel on Windows desktop. It needs no web server. It is unsigned. Follow the [XLL build and install steps](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel-xll.md#build).
+
+The Office manifest requires CustomFunctionsRuntime 1.1 and SharedRuntime 1.1.
+Check those features on your Excel host before building. No import command is needed.
+Once the add-in is loaded, type a formula with the `BEAMS.` prefix in a cell.
+
+### Office add-in build and sideload
+
+These are **owner steps**; the gate does not sideload. Use an Excel host supporting custom functions and shared runtime.
+The URLs `https://localhost:3000/...` are placeholders for local HTTPS hosting.
+The repository provides no deployed service, HTTPS server or certificate.
+
+1. Install the Rust target once with `rustup target add wasm32-unknown-unknown`.
+   Install the host JavaScript tools shown below and add their `.bin` folder to PATH.
+2. Build the module and place it where the add-in builder expects it:
+
+   ```sh
+   cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-beams-wasm
+   mkdir -p target/wasm
+   cp target/wasm32-unknown-unknown/release/ricemath_beams_wasm.wasm target/wasm/ricemath_beams_wasm.wasm
+   node excel/tools/addin.mjs build target/excel/dist
+   ```
+
+3. Serve `target/excel/dist` as the HTTPS root on `localhost:3000`, with a
+   certificate trusted by the Excel host. Preserve the output's `excel/` and
+   `wasm/` directories. Check that the page, `register.js`, metadata, and
+   `excel/src/ricemath_beams_wasm.wasm` are reachable. The build can skip the
+   module copy if it is absent; sideloading needs that file.
+4. In Excel, use **Insert > Add-ins > Upload My Add-in**, select
+   `target/excel/dist/excel/manifest.xml`, and try the numeric formulas below.
+   The exact upload entry depends on the host and its add-in policy.
+5. The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml`
+   is an owner check with separately installed tooling. The gate runs only the
+   repository's offline manifest check. Live Excel, HTTPS trust, and online
+   validation are not covered by Node tests.
+
+Build tools: use Cargo, Node 22, and TypeScript with erasable syntax and relative import-extension rewriting.
+Install the JavaScript tools listed in Technical notes before running the builder.
+
+## Quick start
+
+In a blank worksheet, enter this formula in A1. It gives the left support share of a unit load.
+
+```text
+=BEAMS.INFLUENCE_REACTION_A(6,2)
+```
+<!-- result of the formula above -->
+```text
+0.666666666667
+```
+
+Enter this second formula in A2 to see an error. The span must be greater than zero.
+
+```text
+=BEAMS.INFLUENCE_REACTION_A(0,0)
+```
+<!-- result of the formula above -->
+```text
+#NUM!: invalid_input (status 1): span must be finite and greater than 0
+```
 
 ## Functions
 
-Use namespace `BEAMS`, for example `=BEAMS.INFLUENCE_REACTION_A(6,2)`, with double precision (`f64`) only.
-The crate has no units: choose consistent force F and length L; `e` is F/L² and `i` is L⁴.
-All numeric inputs must be finite.
+A finite number is neither infinity nor NaN (a value that is not a number).
+A range is a block of cells. A spilled result expands into nearby cells.
 
-Arguments follow formula order and the shared rules below; Rust functions are in the core crate.
+- **Beam**: a long bar that carries weight across a gap.
+- **Span**: the distance between two supports.
+- **Support**: a place that holds the beam up. A simple support lets the beam turn. A fixed support holds the beam firmly and stops it from turning.
+- **Cantilever**: a beam that is held at one end only. The other end is free.
+- **Propped cantilever**: a beam that is fixed at one end and rests on a simple support at the other end.
+- **Overhang**: the part of a beam that reaches past a support.
+- **Continuous beam**: one beam that lies over three or more supports.
+- **Force**: a push or a pull. A weight is a force that pulls down. Down is positive in this library.
+- **Kilonewton (kN)**: a unit of force. One kilonewton is about the weight of 100 kilograms.
+- **Point force**: a force that acts at one place.
+- **Even (uniform) load**: a load that is spread equally along the beam. It is given as force for each unit of length.
+- **Couple**: a pure twist at one place. It is given as force times length. Clockwise is positive.
+- **Reaction**: the force with which a support pushes back on the beam.
+- **Shear**: the sideways cutting force inside the beam at one place.
+- **Bending moment**: how hard the load tries to bend the beam at one place. It is positive when the beam sags.
+- **Slope**: how much the beam is tilted at one place, in radians.
+- **Deflection**: how far the beam moves from its straight line. It is negative when the beam bends down.
+- **Modulus of elasticity (`e`)**: how stiff the material is. Steel is stiffer than wood.
+- **Second moment of area (`i`)**: how stiff the shape of the cross section is. A tall beam is stiffer than a flat one.
+- **Influence line**: a graph that shows what one unit weight does at one place when it stands at each position of the beam.
+- **Axle train**: a row of wheel loads, like a truck, that drives over the beam.
+- **Superposition**: adding the effects of single loads to get the effect of all loads.
+- **Units**: the library has no units. Use one set of units for all inputs. Metres and kilonewtons are a good choice.
+- **Result**: a number or a group of numbers in cells. An invalid call gives a cell error such as `#NUM!`.
+
+L denotes your length unit. F denotes your force unit. A radian is a unit of angle.
+All functions below use double precision. Scalar arguments can be numbers or references to one numeric cell.
+Array arguments can be numeric ranges or array constants. Empty lists have no special blank-cell convention.
+The examples use English formula separators: commas for arguments and columns, semicolons for rows.
+Examples use metres and kilonewtons. Steel has `e = 210e6` kN/m²; `i = 8e-5` m⁴ describes its section.
 
 | Excel name (id after `BEAMS.`) | Arguments, units and ranges | Rust function | Result |
 |---|---|---|---|
-| `BEAMS.INFLUENCE_REACTION_A` | `span` (L, > 0), `load_x` (L, [0, span]) | `influence::influence_reaction_a` | Upward reaction per unit force, dimensionless |
-| `BEAMS.INFLUENCE_REACTION_B` | `span` (L, > 0), `load_x` (L, [0, span]) | `influence::influence_reaction_b` | Upward reaction per unit force, dimensionless |
-| `BEAMS.INFLUENCE_SHEAR` | `span` (L, > 0), `section`, `load_x` (L, [0, span]) | `influence::influence_shear` | Shear per unit force, dimensionless |
-| `BEAMS.INFLUENCE_MOMENT` | `span` (L, > 0), `section`, `load_x` (L, [0, span]) | `influence::influence_moment` | Moment per unit force (L) |
-| `BEAMS.INFLUENCE_DEFLECTION` | `span` (L, > 0), `section`, `load_x` (L, [0, span]), `e` (F/L², > 0), `i` (L⁴, > 0) | `influence::influence_deflection` | Deflection per unit force (L/F) |
-| `BEAMS.INFLUENCE_SLOPE` | `span` (L, > 0), `section`, `load_x` (L, [0, span]), `e` (F/L², > 0), `i` (L⁴, > 0) | `influence::influence_slope` | Slope per unit force (rad/F) |
-| `BEAMS.MOVING_MAX_MOMENT_AT` | `span` (L, > 0), `section` (L, [0, span]), `axles` (F, each ≥ 0), `spacings` (L, each > 0) | `moving::moving_max_moment_at` | One row: moment (F·L), section (L), front axle position (L) |
-| `BEAMS.MOVING_MAX_MOMENT` | `span` (L, > 0), `axles` (F, each ≥ 0), `spacings` (L, each > 0) | `moving::moving_max_moment` | One row: moment (F·L), section (L), front axle position (L) |
-| `BEAMS.SEARCH_EXTREMES` | `beam` (kind and constructor values below), `e` (F/L², > 0), `i` (L⁴, > 0), `couples` (L, each in [0, beam length]) | `search::search_extremes` | One row: moment (F·L), its x (L), deflection (L), its x (L) |
-| `BEAMS.CONTINUOUS_SPAN_ENDS` | `spans` (1–16 rows, length/w/p/a below) | `continuous::continuous_span_ends` | One row per span: left/right moment (F·L), left/right shear (F) |
-| `BEAMS.CONTINUOUS_AT` | `spans` (1–16 rows), `span` (whole index, 0 to row count − 1), `x` (L, [0, selected length]), `e` (F/L², > 0), `i` (L⁴, > 0) | `continuous::continuous_at` | One row: shear (F), moment (F·L), slope (rad), deflection (L) |
-| `BEAMS.CONTINUOUS_EXTREMES` | `spans` (1–16 rows), `e` (F/L², > 0), `i` (L⁴, > 0) | `continuous::continuous_extremes` | One row per span: moment (F·L), local x (L), deflection (L), local x (L) |
+| [BEAMS.INFLUENCE_REACTION_A](#influence_reaction_a) | `span` (L, > 0), `load_x` (L, [0, span]) | `influence::influence_reaction_a` | Upward reaction per unit force, dimensionless |
+| [BEAMS.INFLUENCE_REACTION_B](#influence_reaction_b) | `span` (L, > 0), `load_x` (L, [0, span]) | `influence::influence_reaction_b` | Upward reaction per unit force, dimensionless |
+| [BEAMS.INFLUENCE_SHEAR](#influence_shear) | `span` (L, > 0), `section`, `load_x` (L, [0, span]) | `influence::influence_shear` | Shear per unit force, dimensionless |
+| [BEAMS.INFLUENCE_MOMENT](#influence_moment) | `span` (L, > 0), `section`, `load_x` (L, [0, span]) | `influence::influence_moment` | Moment per unit force (L) |
+| [BEAMS.INFLUENCE_DEFLECTION](#influence_deflection) | `span` (L, > 0), `section`, `load_x` (L, [0, span]), `e` (F/L², > 0), `i` (L⁴, > 0) | `influence::influence_deflection` | Deflection per unit force (L/F) |
+| [BEAMS.INFLUENCE_SLOPE](#influence_slope) | `span` (L, > 0), `section`, `load_x` (L, [0, span]), `e` (F/L², > 0), `i` (L⁴, > 0) | `influence::influence_slope` | Slope per unit force (rad/F) |
+| [BEAMS.MOVING_MAX_MOMENT_AT](#moving_max_moment_at) | `span` (L, > 0), `section` (L, [0, span]), `axles` (F, each ≥ 0), `spacings` (L, each > 0) | `moving::moving_max_moment_at` | One row: moment (F·L), section (L), front axle position (L) |
+| [BEAMS.MOVING_MAX_MOMENT](#moving_max_moment) | `span` (L, > 0), `axles` (F, each ≥ 0), `spacings` (L, each > 0) | `moving::moving_max_moment` | One row: moment (F·L), section (L), front axle position (L) |
+| [BEAMS.SEARCH_EXTREMES](#search_extremes) | `beam` (kind and constructor values below), `e` (F/L², > 0), `i` (L⁴, > 0), `couples` (L, each in [0, beam length]) | `search::search_extremes` | One row: moment (F·L), its x (L), deflection (L), its x (L) |
+| [BEAMS.CONTINUOUS_SPAN_ENDS](#continuous_span_ends) | `spans` (1–16 rows, length/w/p/a below) | `continuous::continuous_span_ends` | One row per span: left/right moment (F·L), left/right shear (F) |
+| [BEAMS.CONTINUOUS_AT](#continuous_at) | `spans` (1–16 rows), `span` (whole index, 0 to row count − 1), `x` (L, [0, selected length]), `e` (F/L², > 0), `i` (L⁴, > 0) | `continuous::continuous_at` | One row: shear (F), moment (F·L), slope (rad), deflection (L) |
+| [BEAMS.CONTINUOUS_EXTREMES](#continuous_extremes) | `spans` (1–16 rows), `e` (F/L², > 0), `i` (L⁴, > 0) | `continuous::continuous_extremes` | One row per span: moment (F·L), local x (L), deflection (L), local x (L) |
 
-Ranges contain numbers only. Axles, spacings and couples are read row by row.
-A train has at least one axle and exactly one fewer spacing than axles. In the
-Node API an empty list is `[[]]`; `{}` in the printed example denotes this empty
-list, not a literal formula to paste into Excel. The current worksheet signature requires a range argument and provides no
-special blank-cell convention for an empty list. The numeric example uses two
-axles and one spacing.
+### `INFLUENCE_REACTION_A`
 
-Each continuous span row is `length, w, p, a`: length (L) > 0, signed uniform load w (F/L),
-signed point force p (F; 0 for none), and its position a (L) in [0, length].
-`CONTINUOUS_AT` uses a zero-based span index and measures x from that span's left end.
+**In plain words:** Answers: how much of a moving weight does the left support carry? You get a number for each place of the weight. Multiply it by the weight.
 
-`SEARCH_EXTREMES` reads a beam row: the zero-based index in the wrapper's `kinds` table, then constructor values:
+**Call:** `=BEAMS.INFLUENCE_REACTION_A(span, load_x)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | number or one numeric cell | L | Distance between simple supports | Finite and greater than 0 |
+| `load_x` | number or one numeric cell | L | Unit force position from the left | Finite; 0 to span |
+
+**Result:** One numeric cell. Left upward reaction per unit downward force (dimensionless). Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: a numeric input violates the limits above, or a result overflows. Correct that input or use a consistent unit system with smaller numbers. `#VALUE!`: other call failures; check the argument count and range shape. Office range or beam-format errors can also propagate as runtime errors; use numeric cells and the specified layout.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_REACTION_A(6,2)
+```
+<!-- result of the formula above -->
+```text
+0.666666666667
+```
+
+**Method:** Uses the statics of a simple span: the two supports share the force by the distance to the force.
+
+### `INFLUENCE_REACTION_B`
+
+**In plain words:** Answers: how much of a moving weight does the right support carry? You get a number for each place of the weight. Multiply it by the weight.
+
+**Call:** `=BEAMS.INFLUENCE_REACTION_B(span, load_x)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | number or one numeric cell | L | Distance between simple supports | Finite and greater than 0 |
+| `load_x` | number or one numeric cell | L | Unit force position from the left | Finite; 0 to span |
+
+**Result:** One numeric cell. Right upward reaction per unit downward force (dimensionless). Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: a numeric input violates the limits above, or a result overflows. Correct that input or use a consistent unit system with smaller numbers. `#VALUE!`: other call failures; check the argument count and range shape. Office range or beam-format errors can also propagate as runtime errors; use numeric cells and the specified layout.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_REACTION_B(6,2)
+```
+<!-- result of the formula above -->
+```text
+0.333333333333
+```
+
+**Method:** Uses the statics of a simple span: the two supports share the force by the distance to the force.
+
+### `INFLUENCE_SHEAR`
+
+**In plain words:** Answers: how much shear (the sideways cutting force) does a moving weight cause at one chosen section of the beam? Multiply the result by the weight.
+
+**Call:** `=BEAMS.INFLUENCE_SHEAR(span, section, load_x)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | number or one numeric cell | L | Distance between simple supports | Finite and greater than 0 |
+| `section` | number or one numeric cell | L | Section position from the left | Finite; 0 to span |
+| `load_x` | number or one numeric cell | L | Unit force position from the left | Finite; 0 to span |
+
+**Result:** One numeric cell. Section shear per unit downward force (dimensionless). Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: a numeric input violates the limits above, or a result overflows. Correct that input or use a consistent unit system with smaller numbers. `#VALUE!`: other call failures; check the argument count and range shape. Office range or beam-format errors can also propagate as runtime errors; use numeric cells and the specified layout.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_SHEAR(6,3,2)
+```
+<!-- result of the formula above -->
+```text
+-0.333333333333
+```
+
+**Method:** Uses the statics of a simple span: the shear is the left support force, less the unit force when it is left of the section.
+
+### `INFLUENCE_MOMENT`
+
+**In plain words:** Answers: how much bending moment does a moving weight cause at one chosen section of the beam? Multiply the result by the weight.
+
+**Call:** `=BEAMS.INFLUENCE_MOMENT(span, section, load_x)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | number or one numeric cell | L | Distance between simple supports | Finite and greater than 0 |
+| `section` | number or one numeric cell | L | Section position from the left | Finite; 0 to span |
+| `load_x` | number or one numeric cell | L | Unit force position from the left | Finite; 0 to span |
+
+**Result:** One numeric cell. Section moment per unit downward force (L). Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: a numeric input violates the limits above, or a result overflows. Correct that input or use a consistent unit system with smaller numbers. `#VALUE!`: other call failures; check the argument count and range shape. Office range or beam-format errors can also propagate as runtime errors; use numeric cells and the specified layout.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_MOMENT(6,3,2)
+```
+<!-- result of the formula above -->
+```text
+1.00000000000
+```
+
+**Method:** Uses the statics of a simple span: the moment is the moment of the forces on one side of the section.
+
+### `INFLUENCE_DEFLECTION`
+
+**In plain words:** Answers: how far does a moving unit weight bend the beam at one chosen section? Multiply the result by the weight.
+
+**Call:** `=BEAMS.INFLUENCE_DEFLECTION(span, section, load_x, e, i)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | number or one numeric cell | L | Distance between simple supports | Finite and greater than 0 |
+| `section` | number or one numeric cell | L | Section position from the left | Finite; 0 to span |
+| `load_x` | number or one numeric cell | L | Unit force position from the left | Finite; 0 to span |
+| `e` | number or one numeric cell | F/L² | Modulus of elasticity | Finite and greater than 0 |
+| `i` | number or one numeric cell | L⁴ | Second moment of area | Finite and greater than 0 |
+
+**Result:** One numeric cell. Upward deflection per unit downward force (L/F). Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: a numeric input violates the limits above, or a result overflows. Correct that input or use a consistent unit system with smaller numbers. `#VALUE!`: other call failures; check the argument count and range shape. Office range or beam-format errors can also propagate as runtime errors; use numeric cells and the specified layout.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_DEFLECTION(6,3,2,210e6,8e-5)
+```
+<!-- result of the formula above -->
+```text
+-0.000228174603175
+```
+
+**Method:** Uses the Euler-Bernoulli point-force deflection equation for a simply supported beam.
+
+### `INFLUENCE_SLOPE`
+
+**In plain words:** Answers: how much does a moving unit weight tilt the beam at one chosen section? Multiply the result by the weight.
+
+**Call:** `=BEAMS.INFLUENCE_SLOPE(span, section, load_x, e, i)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | number or one numeric cell | L | Distance between simple supports | Finite and greater than 0 |
+| `section` | number or one numeric cell | L | Section position from the left | Finite; 0 to span |
+| `load_x` | number or one numeric cell | L | Unit force position from the left | Finite; 0 to span |
+| `e` | number or one numeric cell | F/L² | Modulus of elasticity | Finite and greater than 0 |
+| `i` | number or one numeric cell | L⁴ | Second moment of area | Finite and greater than 0 |
+
+**Result:** One numeric cell. Counterclockwise slope per unit downward force (radians/F). Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: a numeric input violates the limits above, or a result overflows. Correct that input or use a consistent unit system with smaller numbers. `#VALUE!`: other call failures; check the argument count and range shape. Office range or beam-format errors can also propagate as runtime errors; use numeric cells and the specified layout.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_SLOPE(6,3,2,210e6,8e-5)
+```
+<!-- result of the formula above -->
+```text
+0.0000165343915344
+```
+
+**Method:** Uses the derivative of the Euler-Bernoulli point-force deflection equation for a simply supported beam.
+
+### `MOVING_MAX_MOMENT_AT`
+
+**In plain words:** Answers: what is the largest bending moment at one chosen section when a train of wheel loads drives over a beam? Use it to check one place of a bridge.
+
+**Call:** `=BEAMS.MOVING_MAX_MOMENT_AT(span, section, axles, spacings)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | number or one numeric cell | L | Distance between simple supports | Finite and greater than 0 |
+| `section` | number or one numeric cell | L | Section position from the left | Finite; 0 to span |
+| `axles` | numeric range, read row by row | F | Axle forces, front first | At least one; finite and at least 0 |
+| `spacings` | numeric range, read row by row | L | Distances between adjacent axles | One fewer than axles; finite and greater than 0 |
+
+Office reads the two ranges row by row. The XLL allows at most 256 cells in each range.
+
+**Result:** One row of three numeric cells, in this order: value: largest moment (F·L); section: its position (L); front: position of the first axle (L). Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: a numeric input violates the limits above, or a result overflows. Correct that input or use a consistent unit system with smaller numbers. `#VALUE!`: spacing count differs from axle count minus one; correct the ranges. `#VALUE!`: other call failures; check the argument count and range shape. Office range or beam-format errors can also propagate as runtime errors; use numeric cells and the specified layout.
+
+**Example:**
+
+```text
+=BEAMS.MOVING_MAX_MOMENT_AT(6,3,{10,20},{2})
+```
+<!-- result of the formula above -->
+```text
+35.0000000000, 3.00000000000, 5.00000000000
+```
+
+**Method:** Tries the train at the places where an axle is at the section or at a support, and keeps the largest moment.
+
+### `MOVING_MAX_MOMENT`
+
+**In plain words:** Answers: what is the largest bending moment anywhere in the beam when a train of wheel loads drives over it, and where is it? The answer is not always at the middle.
+
+**Call:** `=BEAMS.MOVING_MAX_MOMENT(span, axles, spacings)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | number or one numeric cell | L | Distance between simple supports | Finite and greater than 0 |
+| `axles` | numeric range, read row by row | F | Axle forces, front first | At least one; finite and at least 0 |
+| `spacings` | numeric range, read row by row | L | Distances between adjacent axles | One fewer than axles; finite and greater than 0 |
+
+Office reads the two ranges row by row. The XLL allows at most 256 cells in each range.
+
+**Result:** One row of three numeric cells, in this order: value: largest moment (F·L); section: its position (L); front: position of the first axle (L). Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: a numeric input violates the limits above, or a result overflows. Correct that input or use a consistent unit system with smaller numbers. `#VALUE!`: spacing count differs from axle count minus one; correct the ranges. `#VALUE!`: other call failures; check the argument count and range shape. Office range or beam-format errors can also propagate as runtime errors; use numeric cells and the specified layout.
+
+**Example:**
+
+```text
+=BEAMS.MOVING_MAX_MOMENT(6,{10,20},{2})
+```
+<!-- result of the formula above -->
+```text
+35.5555555556, 2.66666666667, 4.66666666667
+```
+
+**Method:** Searches the places of the train that can give the largest moment and keeps the largest one.
+
+### `SEARCH_EXTREMES`
+
+**In plain words:** Answers: where is the bending moment largest, and where does the beam bend most? Use it for a beam type that has no exact answer.
+
+**Call:** `=BEAMS.SEARCH_EXTREMES(beam, e, i, couples)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `beam` | one numeric row | mixed | Beam kind and four values | Five entries; see beam table below |
+| `e` | number or one numeric cell | F/L² | Modulus of elasticity | Finite and greater than 0 |
+| `i` | number or one numeric cell | L⁴ | Second moment of area | Finite and greater than 0 |
+| `couples` | numeric range, read row by row | L | Positions of all applied couples | Finite; 0 to total beam length |
+
+Use the beam table below. For the XLL, the beam range has exactly five cells, and couples has at most 256 cells.
+Office accepts kind plus the needed constructor values. Supply all couple positions, including end couples.
+
+**Result:** One row of four numeric cells, in this order: moment (F·L), moment position (L), deflection (L, upward), deflection position (L). Values keep their signs. Ties use the smaller position. Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: a numeric input violates the limits above, or a result overflows. Correct that input or use a consistent unit system with smaller numbers. `#VALUE!`: other call failures; check the argument count and range shape. Office range or beam-format errors can also propagate as runtime errors; use numeric cells and the specified layout.
+
+**Example:**
+
+```text
+=BEAMS.SEARCH_EXTREMES({8,4,3,0,0},210e6,8e-5,{4})
+```
+<!-- result of the formula above -->
+```text
+#VALUE!: bad_call (status 100): wrong argument count
+```
+
+**Method:** Looks at many points of the beam and refines the best ones. It can miss two peaks very close together.
+
+### `CONTINUOUS_SPAN_ENDS`
+
+**In plain words:** Answers: what bending moments and shear forces act at the supports of a beam that lies over three or more supports? Use it for a floor beam that rests on several walls.
+
+**Call:** `=BEAMS.CONTINUOUS_SPAN_ENDS(spans)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `spans` | numeric range, four columns | mixed | Rows of length, w, p, a | 1 to 16 rows; see span rows below |
+
+Each span row is length (L, > 0), w (F/L, signed), p (F, signed), a (L, in [0, length]).
+All entries are finite. Use 1 to 16 spans and the same e and i in all spans. End supports carry no moment.
+
+**Result:** Four numeric cells for each span, in this order: moment_left, moment_right (F·L), shear_left, shear_right (F), one value per span. Office spills one row per span. XLL places all span groups in one row. Positions are local to each span. Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: a numeric input violates the limits above, or a result overflows. Correct that input or use a consistent unit system with smaller numbers. `#VALUE!`: other call failures; check the argument count and range shape. Office range or beam-format errors can also propagate as runtime errors; use numeric cells and the specified layout.
+
+**Example:**
+
+```text
+=BEAMS.CONTINUOUS_SPAN_ENDS({4,3,0,0;4,3,0,0})
+```
+<!-- result of the formula above -->
+```text
+0.00000000000, -6.00000000000, 4.50000000000, -7.50000000000; -6.00000000000, 0.00000000000, 7.50000000000, -4.50000000000
+```
+
+**Method:** Uses the three-moment equation: a set of equations that links the moments at neighbouring supports.
+
+### `CONTINUOUS_AT`
+
+**In plain words:** Answers: what are shear, moment, slope and deflection at one place of a beam over several supports?
+
+**Call:** `=BEAMS.CONTINUOUS_AT(spans, span, x, e, i)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `spans` | numeric range, four columns | mixed | Rows of length, w, p, a | 1 to 16 rows; see span rows below |
+| `span` | number or one numeric cell | none | Span row index, counted from 0 | Integer; 0 to row count minus 1 |
+| `x` | number or one numeric cell | L | Position from the left end | Finite; 0 to beam length |
+| `e` | number or one numeric cell | F/L² | Modulus of elasticity | Finite and greater than 0 |
+| `i` | number or one numeric cell | L⁴ | Second moment of area | Finite and greater than 0 |
+
+Each span row is length (L, > 0), w (F/L, signed), p (F, signed), a (L, in [0, length]).
+All entries are finite. Use 1 to 16 spans and the same e and i in all spans. End supports carry no moment.
+
+**Result:** One row of four numeric cells, in this order: shear (F), moment (F·L), slope (radians), deflection (L, upward). Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: a numeric input violates the limits above, or a result overflows. Correct that input or use a consistent unit system with smaller numbers. `#VALUE!`: other call failures; check the argument count and range shape. Office range or beam-format errors can also propagate as runtime errors; use numeric cells and the specified layout.
+
+**Example:**
+
+```text
+=BEAMS.CONTINUOUS_AT({4,3,0,0;4,3,0,0},0,2,210e6,8e-5)
+```
+<!-- result of the formula above -->
+```text
+-1.50000000000, 3.00000000000, 0.0000595238095238, -0.000238095238095
+```
+
+**Method:** Solves the three-moment equation for all spans, then adds the effect of the loads on the chosen span.
+
+### `CONTINUOUS_EXTREMES`
+
+**In plain words:** Answers: where are the largest bending moment and bend in each span of a beam over several supports?
+
+**Call:** `=BEAMS.CONTINUOUS_EXTREMES(spans, e, i)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `spans` | numeric range, four columns | mixed | Rows of length, w, p, a | 1 to 16 rows; see span rows below |
+| `e` | number or one numeric cell | F/L² | Modulus of elasticity | Finite and greater than 0 |
+| `i` | number or one numeric cell | L⁴ | Second moment of area | Finite and greater than 0 |
+
+Each span row is length (L, > 0), w (F/L, signed), p (F, signed), a (L, in [0, length]).
+All entries are finite. Use 1 to 16 spans and the same e and i in all spans. End supports carry no moment.
+
+**Result:** Four numeric cells for each span, in this order: moment (F·L), moment position (L), deflection (L, upward), deflection position (L). Values keep their signs. Ties use the smaller position. Office spills one row per span. XLL places all span groups in one row. Positions are local to each span. Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: a numeric input violates the limits above, or a result overflows. Correct that input or use a consistent unit system with smaller numbers. `#VALUE!`: other call failures; check the argument count and range shape. Office range or beam-format errors can also propagate as runtime errors; use numeric cells and the specified layout.
+
+**Example:**
+
+```text
+=BEAMS.CONTINUOUS_EXTREMES({4,3,0,0;4,3,0,0},210e6,8e-5)
+```
+<!-- result of the formula above -->
+```text
+-6.00000000000, 4.00000000000, -0.000247594130552, 1.68614066163; -6.00000000000, 0.00000000000, -0.000247594130552, 2.31385933837
+```
+
+**Method:** Solves the three-moment equation and searches each span for the largest values.
+
+### Beam rows and shared limits
 
 | Kind | Beam | Constructor values after the kind |
 |---|---|---|
@@ -71,12 +535,21 @@ closed-form guarantee of every stationary point.
 Array results spill into adjacent cells; keep that area clear. Commas separate columns
 and semicolons separate rows in the English Excel examples; other locales may differ.
 
-Sign conventions are [PLAN.md S1–S7](../PLAN.md): positions run from the left,
+Positions run from the left;
 positive loads act downward, positive couples act clockwise, and reactions act
 upward. Positive moment sags, positive deflection is upward, and slope is
 counterclockwise in radians. Shear and moment at a force or couple use the right
 side. At the right end, shear excludes the support force. Extremes keep their
 sign and choose the smaller position on a tie.
+
+Ranges contain numbers only. XLL reads ranges row by row and limits axles, spacings and couples to 256 cells each.
+Office returns a row per continuous span; XLL returns a single row with each four-cell span group in order.
+A single-axle train needs an empty spacing list. The worksheet signatures have no documented blank-cell representation for that list.
+For a reproducible worksheet example, use two axles and one spacing.
+
+Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
+
+These formulas use numeric beam records. The names in the exclusion list above are not worksheet functions.
 
 ## Errors
 
@@ -97,7 +570,41 @@ a nonnumeric range or an invalid beam-table index) pass through unchanged; the
 mapping above applies to `BeamsError` only. A Rust trap also propagates rather
 than becoming a module status.
 
-## How it works
+For the XLL, invalid numeric input or overflow gives `#NUM!`. Other C errors give `#VALUE!`.
+The XLL does not expose the C detail struct. It also uses `#NUM!` for a nonnumeric range element.
+Too many range cells or a malformed span count gives `#VALUE!`. Correct the range sizes.
+Excel can also show `#SPILL!` when result cells are occupied; clear those cells.
+
+## Number types
+
+Both add-ins use double precision (f64), which uses 64 bits per number. There is no single-precision formula.
+Use finite numeric cells. Text and error cells are not valid numeric range inputs.
+
+## Accuracy
+
+The core was compared with an 80-digit calculation and an independent exact calculation.
+The largest scaled double error in the validation report is 1.135.
+A scaled error divides absolute error by machine epsilon times the problem scale.
+Machine epsilon is the gap from 1 to the next number. The scale uses the loads and lengths.
+This number is not a percentage or a bound for all inputs.
+Office.js and XLL tests replay the available reference cases through their bindings and compare bits.
+The examples on this page are also replayed through Office.js. The XLL harness checks its example without Excel.
+Live worksheet loading is a separate check. See the [validation report](https://github.com/ricemath/ricemath-beams/blob/main/docs/validation-report.json).
+
+## Release notes
+
+### Unreleased
+
+- Office and XLL add-ins are available from this checkout.
+- No AppSource release is available.
+
+See the [full changelog](https://github.com/ricemath/ricemath-beams/blob/main/CHANGELOG.md).
+
+## Help
+
+Report a problem on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
+
+## Technical notes
 
 The manifest declares namespace `BEAMS`, CustomFunctionsRuntime 1.1 and
 SharedRuntime 1.1. The shared runtime page `excel/src/functions.html` loads
@@ -113,39 +620,7 @@ Do not edit the generated JSON by hand.
 
 TypeScript reshapes ranges and results; `wasm/js/beams.js` dispatches calculations to Rust.
 One module instance serves the runtime; use a separate instance per worker outside Excel.
-See [WebAssembly](wasm.md) for the ABI.
-
-## Build and sideload
-
-These are **owner steps**; the gate does not sideload. Use an Excel host supporting custom functions and shared runtime.
-The URLs `https://localhost:3000/...` are placeholders for local HTTPS hosting.
-The repository provides no deployed service, HTTPS server or certificate.
-
-1. Install the Rust target once with `rustup target add wasm32-unknown-unknown`.
-   Install the host JavaScript tools shown below and add their `.bin` folder to PATH.
-2. Build the module and place it where the add-in builder expects it:
-
-   ```sh
-   cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-beams-wasm
-   mkdir -p target/wasm
-   cp target/wasm32-unknown-unknown/release/ricemath_beams_wasm.wasm target/wasm/ricemath_beams_wasm.wasm
-   node excel/tools/addin.mjs build target/excel/dist
-   ```
-
-3. Serve `target/excel/dist` as the HTTPS root on `localhost:3000`, with a
-   certificate trusted by the Excel host. Preserve the output's `excel/` and
-   `wasm/` directories. Check that the page, `register.js`, metadata, and
-   `excel/src/ricemath_beams_wasm.wasm` are reachable. The build can skip the
-   module copy if it is absent; sideloading needs that file.
-4. In Excel, use **Insert > Add-ins > Upload My Add-in**, select
-   `target/excel/dist/excel/manifest.xml`, and try the numeric formulas below.
-   The exact upload entry depends on the host and its add-in policy.
-5. The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml`
-   is an owner check with separately installed tooling. The gate runs only the
-   repository's offline manifest check. Live Excel, HTTPS trust, and online
-   validation are not covered by Node tests.
-
-## Lint and tests
+See [WebAssembly](https://github.com/ricemath/ricemath-beams/blob/main/docs/wasm.md) for the ABI.
 
 Owner tool installation (the gate never runs `npm install`):
 
@@ -178,7 +653,7 @@ The gate reports skipped optional tools or targets and ends with `GATE GREEN` on
 Use only `// eslint-disable-next-line <rule> -- <reason>` for lint exceptions;
 name the rule and explain why. Do not add broad disables.
 
-## Example
+The complete command-line example checks successful and failing calls:
 
 Run from the repository root after building the WebAssembly module:
 ```sh
@@ -249,3 +724,10 @@ show("=BEAMS.MOVING_MAX_MOMENT(6,{10,20},{})", (): number[][] =>
   beams.moving_max_moment(6, [[10, 20]], [[]]),
 );
 ```
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
