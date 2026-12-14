@@ -295,6 +295,11 @@ package body Influence_Moving_Tests is
         (Y.Value.Value
          = M.Moving_Max_Moment (4.0, [10.0, 10.0], [2.0]).Value.Value,
          "array bounds");
+      Assert
+        (Y.Value.Value = 11.25
+         and then Y.Value.Front = 2.5
+         and then Y.Value.Section = 2.5,
+         "earlier front tie");
       Y :=
         M.Moving_Max_Moment_At
           (F.Max_Value, F.Max_Value / 2.0, [F.Max_Value], []);
