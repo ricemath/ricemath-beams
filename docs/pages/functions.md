@@ -385,6 +385,92 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Method:** Uses the statics of a simple span: the moment is the moment of the forces on one side of the section.
 
+## Batch functions (Rust library only)
+
+The batch functions are in the Rust library only. They give many results in one call, with the same bits as the scalar function.
+
+### influence_reaction_a_batch
+
+**In plain words:** Answers: what share of a moving weight does the left support carry, for many positions in one call?
+
+**Inputs:**
+- `span`: a slice of spans. Each above 0, finite.
+- `load_x`: a slice of load positions, as long as `span`.
+- `out`: a slice for the results, as long as `span`.
+
+**Result:** One result for each lane, the same as `influence_reaction_a`. A wrong slice length gives `BatchError` and writes nothing.
+
+**It fails when:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
+
+**Method:** Calls the scalar function for each lane, in chunks of 64.
+
+### influence_reaction_b_batch
+
+**In plain words:** Answers: what share of a moving weight does the right support carry, for many positions in one call?
+
+**Inputs:**
+- `span`: a slice of spans. Each above 0, finite.
+- `load_x`: a slice of load positions, as long as `span`.
+- `out`: a slice for the results, as long as `span`.
+
+**Result:** One result for each lane, the same as `influence_reaction_b`.
+
+**It fails when:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
+
+**Method:** Calls the scalar function for each lane, in chunks of 64.
+
+### influence_shear_batch
+
+**In plain words:** Answers: what shear does a moving weight cause at one section, for many inputs in one call?
+
+**Inputs:**
+- `span`, `section`, `load_x`: slices of the same length, in this order.
+- `out`: a slice for the results, as long as `span`.
+
+**Result:** One result for each lane, the same as `influence_shear`.
+
+**It fails when:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
+
+**Method:** Calls the scalar function for each lane, in chunks of 64.
+
+### influence_moment_batch
+
+**In plain words:** Answers: what bending moment does a moving weight cause at one section, for many inputs in one call?
+
+**Inputs:**
+- `span`, `section`, `load_x`: slices of the same length, in this order.
+- `out`: a slice for the results, as long as `span`.
+
+**Result:** One result for each lane, the same as `influence_moment`.
+
+**It fails when:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
+
+**Method:** Calls the scalar function for each lane, in chunks of 64.
+
+### BatchError
+
+**In plain words:** The error of a batch function when a slice has the wrong length.
+
+**Inputs:** None. It is a type.
+
+**Result:** `LengthMismatch` with the name of the slice, the length that is needed and the length found.
+
+**It fails when:** Not applicable.
+
+**Method:** Compares the length of each slice with the length of `span`.
+
+### batch_kernel
+
+**In plain words:** Tells which lane kernel the batch functions use.
+
+**Inputs:** None.
+
+**Result:** The text `"scalar"`.
+
+**It fails when:** Never.
+
+**Method:** Returns a fixed text.
+
 ## Moving loads and continuous beams
 
 ### moving_max_moment_at

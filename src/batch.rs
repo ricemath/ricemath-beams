@@ -138,7 +138,7 @@ pub fn influence_reaction_b_batch<T: Float>(
 /// use ricemath_beams::influence_shear_batch;
 /// let mut out = [Ok(0.0_f64); 1];
 /// influence_shear_batch(&[4.0], &[1.0], &[2.0], &mut out)?;
-/// assert_eq!(out, [Ok(-0.5)]);
+/// assert_eq!(out, [Ok(0.5)]);
 /// # Ok::<(), ricemath_beams::BatchError>(())
 /// ```
 pub fn influence_shear_batch<T: Float>(
