@@ -32,3 +32,4 @@ Final gate retry now isolates both tooling cache and Wine runtime storage inside
 Checking the Wine harness directly with the private runtime directory while the unchanged gate reruns, to verify the sandbox correction before its final stage.
 Wine still selects the original read-only runtime path despite XDG overrides. Inspecting only this run's generated Wine prefix for a cached server-directory link; repository implementation remains fully tested.
 The Wine launcher continues to use read-only /run/user storage even with private runtime overrides; investigating its installed executable location without changing or bypassing the gate.
+The installed Wine binaries expose no XDG runtime override and continue choosing read-only /run/user. The implementation and every gate stage before the final Wine harness pass; the harness needs a writable factory runtime directory.
