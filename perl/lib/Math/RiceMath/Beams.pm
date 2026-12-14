@@ -176,7 +176,6 @@ The C<field> method names the wrong input (see L</ERRORS>).
 =head2 influence_reaction_a
 
 Gives the share of a unit force that the left support carries.
-
 Call form: C<influence_reaction_a($span, $load_x)>.
 
 Inputs:
@@ -186,7 +185,6 @@ span.
 
 Returns: A number (a Perl scalar). A number for one unit force. 1 means the left support carries
 all of it.
-
 Errors: C<span> is 0 or less or not finite; C<load_x> is outside the span or not finite.
 
 Example:
@@ -197,14 +195,12 @@ Example:
 =head2 influence_reaction_a_f32
 
 Single precision form of L</influence_reaction_a>. Inputs and results use C C<float>.
-
 Call form: C<influence_reaction_a_f32($span, $load_x)>.
 
 Inputs: Use the same positional inputs and limits as L</influence_reaction_a>.
 
 Returns: A number (a Perl scalar). A number for one unit force. 1 means the left support carries
 all of it.
-
 Errors: As L</influence_reaction_a>; C<InvalidInput>, C<LengthMismatch> or C<NoValue>.
 See L</ERRORS> for full class names.
 
@@ -217,7 +213,6 @@ Example:
 
 Gives the share of a unit force that the right support carries. load_x is measured from the left
 support.
-
 Call form: C<influence_reaction_b($span, $load_x)>.
 
 Inputs:
@@ -226,7 +221,6 @@ C<load_x> (number): where the unit force is, measured from the left support (not
 one). From 0 up to the span.
 
 Returns: A number (a Perl scalar). A number for one unit force.
-
 Errors: C<span> is 0 or less or not finite; C<load_x> is outside the span or not finite.
 
 Example:
@@ -237,13 +231,11 @@ Example:
 =head2 influence_reaction_b_f32
 
 Single precision form of L</influence_reaction_b>. Inputs and results use C C<float>.
-
 Call form: C<influence_reaction_b_f32($span, $load_x)>.
 
 Inputs: Use the same positional inputs and limits as L</influence_reaction_b>.
 
 Returns: A number (a Perl scalar). A number for one unit force.
-
 Errors: As L</influence_reaction_b>; C<InvalidInput>, C<LengthMismatch> or C<NoValue>.
 See L</ERRORS> for full class names.
 
@@ -255,7 +247,6 @@ Example:
 =head2 influence_shear
 
 Gives the shear at one section for a unit force. Give section first, then load_x.
-
 Call form: C<influence_shear($span, $section, $load_x)>.
 
 Inputs:
@@ -266,7 +257,6 @@ C<load_x> (number): where the unit force is, measured from the left support. Fro
 span. Both positions must be from 0 up to C<span>. Give C<section> first, then C<load_x>.
 
 Returns: A number (a Perl scalar). The shear at the section for one unit force.
-
 Errors: C<span> is 0 or less or not finite; C<section> or C<load_x> is outside the span or not
 finite.
 
@@ -278,13 +268,11 @@ Example:
 =head2 influence_shear_f32
 
 Single precision form of L</influence_shear>. Inputs and results use C C<float>.
-
 Call form: C<influence_shear_f32($span, $section, $load_x)>.
 
 Inputs: Use the same positional inputs and limits as L</influence_shear>.
 
 Returns: A number (a Perl scalar). The shear at the section for one unit force.
-
 Errors: As L</influence_shear>; C<InvalidInput>, C<LengthMismatch> or C<NoValue>.
 See L</ERRORS> for full class names.
 
@@ -296,7 +284,6 @@ Example:
 =head2 influence_moment
 
 Gives the bending moment at one section for a unit force. Give section first, then load_x.
-
 Call form: C<influence_moment($span, $section, $load_x)>.
 
 Inputs:
@@ -308,7 +295,6 @@ span. Both positions must be from 0 up to C<span>. Give C<section> first, then C
 
 Returns: A number (a Perl scalar). The bending moment at the section for one unit force, in
 length units.
-
 Errors: C<span> is 0 or less or not finite; C<section> or C<load_x> is outside the span or not
 finite.
 
@@ -320,14 +306,12 @@ Example:
 =head2 influence_moment_f32
 
 Single precision form of L</influence_moment>. Inputs and results use C C<float>.
-
 Call form: C<influence_moment_f32($span, $section, $load_x)>.
 
 Inputs: Use the same positional inputs and limits as L</influence_moment>.
 
 Returns: A number (a Perl scalar). The bending moment at the section for one unit force, in
 length units.
-
 Errors: As L</influence_moment>; C<InvalidInput>, C<LengthMismatch> or C<NoValue>.
 See L</ERRORS> for full class names.
 
@@ -339,7 +323,6 @@ Example:
 =head2 influence_deflection
 
 Gives the deflection at one section for a unit force.
-
 Call form: C<influence_deflection($span, $section, $load_x, $e, $i)>.
 
 Inputs:
@@ -354,7 +337,6 @@ finite.
 
 Returns: A number (a Perl scalar). The deflection at the section for one unit force, in length
 units. A downward force gives a negative value.
-
 Errors: C<span> is 0 or less or not finite; C<section> or C<load_x> is outside the span or not
 finite; C<e> or C<i> is 0 or less or not finite.
 
@@ -366,14 +348,12 @@ Example:
 =head2 influence_deflection_f32
 
 Single precision form of L</influence_deflection>. Inputs and results use C C<float>.
-
 Call form: C<influence_deflection_f32($span, $section, $load_x, $e, $i)>.
 
 Inputs: Use the same positional inputs and limits as L</influence_deflection>.
 
 Returns: A number (a Perl scalar). The deflection at the section for one unit force, in length
 units. A downward force gives a negative value.
-
 Errors: As L</influence_deflection>; C<InvalidInput>, C<LengthMismatch> or C<NoValue>.
 See L</ERRORS> for full class names.
 
@@ -385,7 +365,6 @@ Example:
 =head2 influence_slope
 
 Gives the slope at one section for a unit force.
-
 Call form: C<influence_slope($span, $section, $load_x, $e, $i)>.
 
 Inputs:
@@ -399,7 +378,6 @@ C<i> (number): second moment of area of the cross section (how stiff its shape i
 finite.
 
 Returns: A number (a Perl scalar). The slope at the section for one unit force, in radians.
-
 Errors: C<span> is 0 or less or not finite; C<section> or C<load_x> is outside the span or not
 finite; C<e> or C<i> is 0 or less or not finite.
 
@@ -411,13 +389,11 @@ Example:
 =head2 influence_slope_f32
 
 Single precision form of L</influence_slope>. Inputs and results use C C<float>.
-
 Call form: C<influence_slope_f32($span, $section, $load_x, $e, $i)>.
 
 Inputs: Use the same positional inputs and limits as L</influence_slope>.
 
 Returns: A number (a Perl scalar). The slope at the section for one unit force, in radians.
-
 Errors: As L</influence_slope>; C<InvalidInput>, C<LengthMismatch> or C<NoValue>.
 See L</ERRORS> for full class names.
 
@@ -429,7 +405,6 @@ Example:
 =head2 moving_max_moment_at
 
 Gives the largest bending moment at one section when a train of wheel loads crosses the span.
-
 Call form: C<moving_max_moment_at($span, $section, $axles, $spacings)>.
 
 Inputs:
@@ -443,7 +418,6 @@ axles. Each is above 0, finite. They are not positions.
 
 Returns: A hash ref. Keys: C<value>, C<section>, C<front>. A C<MovingMoment> with the largest
 C<value>, the C<section> and the position of the first axle (C<front>).
-
 Errors: An input is not valid or the train is empty; the number of spacings is not one fewer
 than the axles (a length mismatch error); or the result is not finite.
 
@@ -459,14 +433,12 @@ largest moment.
 =head2 moving_max_moment_at_f32
 
 Single precision form of L</moving_max_moment_at>. Inputs and results use C C<float>.
-
 Call form: C<moving_max_moment_at_f32($span, $section, $axles, $spacings)>.
 
 Inputs: Use the same positional inputs and limits as L</moving_max_moment_at>.
 
 Returns: A hash ref. Keys: C<value>, C<section>, C<front>. A C<MovingMoment> with the largest
 C<value>, the C<section> and the position of the first axle (C<front>).
-
 Errors: As L</moving_max_moment_at>; C<InvalidInput>, C<LengthMismatch> or C<NoValue>.
 See L</ERRORS> for full class names.
 
@@ -480,7 +452,6 @@ Example:
 
 Gives the largest bending moment anywhere in the span when a train of wheel loads crosses it,
 and where it is.
-
 Call form: C<moving_max_moment($span, $axles, $spacings)>.
 
 Inputs:
@@ -492,7 +463,6 @@ axles. Each is above 0, finite. They are not positions.
 
 Returns: A hash ref. Keys: C<value>, C<section>, C<front>. A C<MovingMoment> with the largest
 C<value>, its C<section> and the position of the first axle (C<front>).
-
 Errors: An input is not valid or the train is empty; the number of spacings is not one fewer
 than the axles (a length mismatch error); or the result is not finite.
 
@@ -505,14 +475,12 @@ Example:
 =head2 moving_max_moment_f32
 
 Single precision form of L</moving_max_moment>. Inputs and results use C C<float>.
-
 Call form: C<moving_max_moment_f32($span, $axles, $spacings)>.
 
 Inputs: Use the same positional inputs and limits as L</moving_max_moment>.
 
 Returns: A hash ref. Keys: C<value>, C<section>, C<front>. A C<MovingMoment> with the largest
 C<value>, its C<section> and the position of the first axle (C<front>).
-
 Errors: As L</moving_max_moment>; C<InvalidInput>, C<LengthMismatch> or C<NoValue>.
 See L</ERRORS> for full class names.
 
@@ -525,7 +493,6 @@ Example:
 =head2 search_extremes
 
 Finds the largest bending moment and the largest deflection of a beam, each with its position.
-
 Call form: C<search_extremes($beam, $e, $i, $couples)>.
 
 Inputs:
@@ -540,7 +507,6 @@ C<[]> when there is none. Each from 0 up to the length of the beam.
 
 Returns: A hash ref. Keys: C<moment_value>, C<moment_x>, C<deflection_value>, C<deflection_x>.
 An extremes value: the largest moment and the largest deflection, each with its position.
-
 Errors: C<e> or C<i> is not above 0 or not finite; a couple position is outside the beam; the
 beam gives an error; or a result is not finite.
 
@@ -556,14 +522,12 @@ together.
 =head2 search_extremes_f32
 
 Single precision form of L</search_extremes>. Inputs and results use C C<float>.
-
 Call form: C<search_extremes_f32($beam, $e, $i, $couples)>.
 
 Inputs: Use the same positional inputs and limits as L</search_extremes>.
 
 Returns: A hash ref. Keys: C<moment_value>, C<moment_x>, C<deflection_value>, C<deflection_x>.
 An extremes value: the largest moment and the largest deflection, each with its position.
-
 Errors: As L</search_extremes>; C<InvalidInput>, C<LengthMismatch> or C<NoValue>.
 See L</ERRORS> for full class names.
 
@@ -577,7 +541,6 @@ Example:
 
 Gives the bending moments and shear forces at the ends of each span of a beam over several
 supports. The outer two supports are simple.
-
 Call form: C<continuous_span_ends($spans)>.
 
 Inputs:
@@ -590,7 +553,6 @@ C<length>; all finite.
 Returns: An array ref with one hash ref for each span, in order. Keys: C<moment_left>,
 C<moment_right>, C<shear_left>, C<shear_right>. One C<SpanEnds> for each span: bending moments
 and shear forces at its left and right ends.
-
 Errors: The list is empty; a length is 0 or less; a number is not finite; C<a> is outside its
 span; or a result is not finite.
 
@@ -603,7 +565,6 @@ Example:
 =head2 continuous_span_ends_f32
 
 Single precision form of L</continuous_span_ends>. Inputs and results use C C<float>.
-
 Call form: C<continuous_span_ends_f32($spans)>.
 
 Inputs: Use the same positional inputs and limits as L</continuous_span_ends>.
@@ -611,7 +572,6 @@ Inputs: Use the same positional inputs and limits as L</continuous_span_ends>.
 Returns: An array ref with one hash ref for each span, in order. Keys: C<moment_left>,
 C<moment_right>, C<shear_left>, C<shear_right>. One C<SpanEnds> for each span: bending moments
 and shear forces at its left and right ends.
-
 Errors: As L</continuous_span_ends>; C<InvalidInput>, C<LengthMismatch> or C<NoValue>.
 See L</ERRORS> for full class names.
 
@@ -624,7 +584,6 @@ Example:
 =head2 continuous_at
 
 Gives the shear, moment, slope and deflection at one place of a beam over several supports.
-
 Call form: C<continuous_at($spans, $span, $x, $e, $i)>.
 
 Inputs:
@@ -642,7 +601,6 @@ that match the loads and lengths. Above 0, finite.
 
 Returns: A hash ref. Keys: C<shear>, C<moment>, C<slope>, C<deflection>. A C<Response> with
 C<shear>, C<moment>, C<slope> and C<deflection>.
-
 Errors: The spans are not valid (as for C<continuous_span_ends>); C<span> is not below the
 number of spans; C<x> is outside the span; or C<e> or C<i> is not above 0 or not finite.
 
@@ -655,14 +613,12 @@ Example:
 =head2 continuous_at_f32
 
 Single precision form of L</continuous_at>. Inputs and results use C C<float>.
-
 Call form: C<continuous_at_f32($spans, $span, $x, $e, $i)>.
 
 Inputs: Use the same positional inputs and limits as L</continuous_at>.
 
 Returns: A hash ref. Keys: C<shear>, C<moment>, C<slope>, C<deflection>. A C<Response> with
 C<shear>, C<moment>, C<slope> and C<deflection>.
-
 Errors: As L</continuous_at>; C<InvalidInput>, C<LengthMismatch> or C<NoValue>.
 See L</ERRORS> for full class names.
 
@@ -676,7 +632,6 @@ Example:
 
 Gives the largest bending moment and the largest deflection of each span of a beam over several
 supports, each with its position.
-
 Call form: C<continuous_extremes($spans, $e, $i)>.
 
 Inputs:
@@ -692,7 +647,6 @@ finite.
 Returns: An array ref with one hash ref for each span, in order. Keys: C<moment_value>,
 C<moment_x>, C<deflection_value>, C<deflection_x>. Each item is an extremes value: the
 largest moment and the largest deflection of that span, each with its position.
-
 Errors: The list is empty or has more than 16 spans; a length is 0 or less; a number is not
 finite; C<a> is outside its span; C<e> or C<i> is 0 or less; or a result is not finite.
 
@@ -705,7 +659,6 @@ Example:
 =head2 continuous_extremes_f32
 
 Single precision form of L</continuous_extremes>. Inputs and results use C C<float>.
-
 Call form: C<continuous_extremes_f32($spans, $e, $i)>.
 
 Inputs: Use the same positional inputs and limits as L</continuous_extremes>.
@@ -713,7 +666,6 @@ Inputs: Use the same positional inputs and limits as L</continuous_extremes>.
 Returns: An array ref with one hash ref for each span, in order. Keys: C<moment_value>,
 C<moment_x>, C<deflection_value>, C<deflection_x>. Each item is an extremes value: the
 largest moment and the largest deflection of that span, each with its position.
-
 Errors: As L</continuous_extremes>; C<InvalidInput>, C<LengthMismatch> or C<NoValue>.
 See L</ERRORS> for full class names.
 
