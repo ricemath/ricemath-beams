@@ -10,13 +10,17 @@ use Math::RiceMath::Beams ();
 
 # Expected bits below were emitted by one direct run of the Rust core in both precisions.
 # Given two valid inputs per function, when called in either precision, then all Rust bits survive.
-# Given a missing configured library, when first called, then both search locations are named.
+# Given a missing configured library, when first called, then the path and releases URL are named.
 {
     local $ENV{RICEMATH_BEAMS_LIB} = "$Bin/no-library";
     my $error = dies { Math::RiceMath::Beams::influence_reaction_a( 8, 2 ); };
     isa_ok( $error, ['Math::RiceMath::Beams::Error::LibraryNotFound'] );
-    like( "$error", qr/RICEMATH_BEAMS_LIB=.*no-library/xms,        'configured location' );
-    like( "$error", qr/repository[ ]default=.*target\/release/xms, 'repository location' );
+    like( "$error", qr/RICEMATH_BEAMS_LIB=.*no-library/xms, 'configured location' );
+    like(
+        "$error",
+        qr{https://github[.]com/ricemath/ricemath-beams/releases}xms,
+        'prebuilt archives'
+    );
 }
 my $native_bits = <DATA>;
 for my $line ( split /;/xms, $native_bits ) {
