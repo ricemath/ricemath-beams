@@ -65,19 +65,6 @@ procedure Test_Main is
             "no value text");
       end Test_Texts;
 
-      procedure Test_Types (T : in out AUnit.Test_Cases.Test_Case'Class) is
-         pragma Unreferenced (T);
-         S : constant Single.Extreme := (Value => 1.0, X => 2.0);
-         D : constant Double.Extreme := (Value => 1.0, X => 2.0);
-      begin
-         Assert
-           (S.X = 2.0 and then D.X = 2.0,
-            "instances for Float and Long_Float");
-         Assert
-           (Single.Supports'Pos (Single.Fixed_Simple) = 3,
-            "Supports has four values");
-      end Test_Types;
-
       --  Given both precisions, when Go helper values run, Rust bits agree.
       generic
          type Real is digits <>;
@@ -100,6 +87,20 @@ procedure Test_Main is
       end Helpers;
       procedure Test_Single is new Helpers (Float);
       procedure Test_Double is new Helpers (Long_Float);
+      procedure Test_Types (T : in out AUnit.Test_Cases.Test_Case'Class) is
+         S : constant Single.Extreme := (Value => 1.0, X => 2.0);
+         D : constant Double.Extreme := (Value => 1.0, X => 2.0);
+      begin
+         Test_Single (T);
+         Test_Double (T);
+         Assert
+           (S.X = 2.0 and then D.X = 2.0,
+            "instances for Float and Long_Float");
+         Assert
+           (Single.Supports'Pos (Single.Fixed_Simple) = 3,
+            "Supports has four values");
+      end Test_Types;
+
       --  Given fixture files, when read and replayed, counts and bounds agree.
       procedure Fixtures (T : in out AUnit.Test_Cases.Test_Case'Class) is
          pragma Unreferenced (T);
@@ -136,10 +137,6 @@ procedure Test_Main is
       procedure Register_Tests (T : in out Test_Case) is
          use AUnit.Test_Cases;
       begin
-         Registration.Register_Routine
-           (T, Test_Single'Unrestricted_Access, "Float helpers");
-         Registration.Register_Routine
-           (T, Test_Double'Unrestricted_Access, "Double helpers");
          Registration.Register_Routine
            (T, Fixtures'Unrestricted_Access, "Fixture reader and replay");
          Registration.Register_Routine
