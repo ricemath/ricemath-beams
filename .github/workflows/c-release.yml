@@ -32,11 +32,11 @@ jobs:
             shared: libricemath_beams_capi.so
             static: libricemath_beams_capi.a
           - target: x86_64-apple-darwin
-            os: macos-14
+            os: macos-15-intel
             shared: libricemath_beams_capi.dylib
             static: libricemath_beams_capi.a
           - target: aarch64-apple-darwin
-            os: macos-14
+            os: macos-15
             shared: libricemath_beams_capi.dylib
             static: libricemath_beams_capi.a
           - target: x86_64-pc-windows-msvc

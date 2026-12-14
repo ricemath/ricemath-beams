@@ -28,11 +28,17 @@ fn valid_workflow(text: &str) -> bool {
     };
     let actions: Vec<_> = text
         .lines()
-        .filter_map(|line| line.trim().strip_prefix("- uses: "))
+        .filter_map(|line| {
+            let trimmed = line.trim();
+            trimmed
+                .strip_prefix("- ")
+                .unwrap_or(trimmed)
+                .strip_prefix("uses:")
+        })
         .collect();
     let pins_ok = !actions.is_empty()
         && actions.iter().all(|action| {
-            action.split_once('@').is_some_and(|(_, tail)| {
+            action.trim().split_once('@').is_some_and(|(_, tail)| {
                 tail.split_whitespace().next().is_some_and(|pin| {
                     pin.len() == 40 && pin.bytes().all(|byte| byte.is_ascii_hexdigit())
                 })
