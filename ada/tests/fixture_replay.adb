@@ -1,5 +1,6 @@
 with Ada.Characters.Handling;
 with Ada.Text_IO;
+with Ada.Strings.Fixed;
 with Ricemath_Beams.Floats;
 
 package body Fixture_Replay is
@@ -19,55 +20,58 @@ package body Fixture_Replay is
       end if;
       return Long_Float'Value (Field);
    end Scalar;
-   package Fields is new
-     Ada.Containers.Vectors (Positive, Text.Unbounded_String);
-   function Split (Line : String; Separator : Character) return Fields.Vector
+   function Field (Line : String; N : Positive; Sep : Character) return String
    is
-      Result : Fields.Vector;
-      Start  : Positive := Line'First;
+      Start : Positive := Line'First;
+      Stop  : Natural;
    begin
-      for J in Line'Range loop
-         if Line (J) = Separator then
-            Result.Append (Text.To_Unbounded_String (Line (Start .. J - 1)));
-            Start := J + 1;
+      for J in 1 .. N loop
+         Stop := Ada.Strings.Fixed.Index (Line, String'(1 => Sep), Start);
+         if J = N then
+            return Line (Start .. (if Stop = 0 then Line'Last else Stop - 1));
          end if;
+         Start := (if Stop = 0 then raise Constraint_Error else Stop + 1);
       end loop;
-      Result.Append (Text.To_Unbounded_String (Line (Start .. Line'Last)));
-      return Result;
-   end Split;
+      raise Constraint_Error;
+   end Field;
    function Numbers
      (Field : String; Separator : Character := ',') return Values.Vector
    is
       Result : Values.Vector;
    begin
       if Field /= "-" then
-         for Part of Split (Field, Separator) loop
-            Result.Append (Scalar (Image (Part)));
+         for J in
+           1 .. Ada.Strings.Fixed.Count (Field, String'(1 => Separator)) + 1
+         loop
+            Result.Append
+              (Scalar (Fixture_Replay.Field (Field, J, Separator)));
          end loop;
       end if;
       return Result;
    end Numbers;
    function Parse (Line : String; Number : Positive) return Row is
+      function Col (N : Positive) return String
+      is (Field (Line, N, ASCII.HT));
    begin
+      if Ada.Strings.Fixed.Count (Line, String'(1 => ASCII.HT)) /= 6
+        or else Ada.Strings.Fixed.Count (Col (4), ";") /= 1
+      then
+         raise Constraint_Error;
+      end if;
       declare
-         Col    : constant Fields.Vector := Split (Line, ASCII.HT);
-         Args   : constant Fields.Vector := Split (Image (Col (4)), ';');
-         Oracle : constant String := Image (Col (5));
+         Oracle : constant String := Col (5);
          Result : Row :=
-           (Col (1),
-            Col (2),
+           (Text.To_Unbounded_String (Col (1)),
+            Text.To_Unbounded_String (Col (2)),
             Text.Null_Unbounded_String,
-            Natural'Value (Image (Col (3))),
-            Numbers (Image (Args (1))),
-            Numbers (Image (Args (2))),
+            Natural'Value (Col (3)),
+            Numbers (Field (Col (4), 1, ';')),
+            Numbers (Field (Col (4), 2, ';')),
             Values.Empty_Vector,
-            Numbers (Image (Col (6))),
-            (if Image (Col (7)) = "-" then 0.0 else Scalar (Image (Col (7)))),
+            Numbers (Col (6)),
+            (if Col (7) = "-" then 0.0 else Scalar (Col (7))),
             Number);
       begin
-         if Col.Length /= 7 or else Args.Length /= 2 then
-            raise Constraint_Error;
-         end if;
          if Oracle'Length >= 4 and then Oracle (1 .. 4) = "err:" then
             Result.Error_Tag :=
               Text.To_Unbounded_String (Oracle (5 .. Oracle'Last));
@@ -85,9 +89,20 @@ package body Fixture_Replay is
       Data    : Rows.Vector;
       Number  : Natural := 0;
       Header  : Boolean := False;
-      use type Fields.Vector;
-      Columns : constant Fields.Vector :=
-        Split ("function|what|case|args|o|scale|k", '|');
+      Columns : constant String :=
+        "function"
+        & ASCII.HT
+        & "what"
+        & ASCII.HT
+        & "case"
+        & ASCII.HT
+        & "args"
+        & ASCII.HT
+        & "o"
+        & ASCII.HT
+        & "scale"
+        & ASCII.HT
+        & "k";
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
@@ -102,7 +117,7 @@ package body Fixture_Replay is
             if Line'Length > 0 and then Line (Line'First) = '#' then
                null;
             elsif not Header then
-               if Split (Line, ASCII.HT) /= Columns then
+               if Line /= Columns then
                   raise Fixture_Error
                     with Path & ": line" & Number'Image & ": bad columns";
                end if;
