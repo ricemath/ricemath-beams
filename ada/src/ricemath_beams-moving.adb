@@ -59,25 +59,29 @@ package body Ricemath_Beams.Moving is
        then Best
        else (False, No_Value_Error (N.Nonfinite_Result'Access)));
    function Moving_Max_Moment_At
-     (Span, X : Real; Loads, Gaps : Real_Array) return Result
+     (Span, Section : Real; Axles, Spacings : Real_Array) return Result
    is
-      Check   : constant Result := Inputs (Span, X, Loads, Gaps);
-      Best    : Result;
-      Z, X, M : Real;
+      Check         : constant Result :=
+        Inputs (Span, Section, Axles, Spacings);
+      Best          : Result;
+      Z, Section, M : Real;
    begin
       if not Check.Success then
          return Check;
       end if;
-      for K in 0 .. Loads'Length - 1 loop
-         Z := X + Offset (Gaps, K);
+      for K in 0 .. Axles'Length - 1 loop
+         Z := Section + Offset (Spacings, K);
          M := 0.0;
-         for Q in 0 .. Loads'Length - 1 loop
-            X := Z - Offset (Gaps, Q);
-            if X >= 0.0 and then X <= Span then
-               M := M + Loads (Loads'First + Q) * Unit_Moment (Span, X, X);
+         for Q in 0 .. Axles'Length - 1 loop
+            Section := Z - Offset (Spacings, Q);
+            if Section >= 0.0 and then Section <= Span then
+               M :=
+                 M
+                 + Axles (Axles'First + Q)
+                   * Unit_Moment (Span, Section, Section);
             end if;
          end loop;
-         Keep_Best (Best, (M, X, Z));
+         Keep_Best (Best, (M, Section, Z));
       end loop;
       return Checked (Best);
    end Moving_Max_Moment_At;
@@ -127,17 +131,17 @@ package body Ricemath_Beams.Moving is
       end loop;
    end Group_Candidates;
    function Moving_Max_Moment
-     (Span : Real; Loads, Gaps : Real_Array) return Result
+     (Span : Real; Axles, Spacings : Real_Array) return Result
    is
-      Check : constant Result := Inputs (Span, 0.0, Loads, Gaps);
+      Check : constant Result := Inputs (Span, 0.0, Axles, Spacings);
       Best  : Result;
    begin
       if not Check.Success then
          return Check;
       end if;
-      for A in 0 .. Loads'Length - 1 loop
-         for B in A .. Loads'Length - 1 loop
-            Group_Candidates (Span, Loads, Gaps, A, B, Best);
+      for A in 0 .. Axles'Length - 1 loop
+         for B in A .. Axles'Length - 1 loop
+            Group_Candidates (Span, Axles, Spacings, A, B, Best);
          end loop;
       end loop;
       return Checked (Best);
