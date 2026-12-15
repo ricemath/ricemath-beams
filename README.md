@@ -111,53 +111,47 @@ Each task has a guide page. See also the [guide index](https://github.com/ricema
 
 **Index.** This index follows the re-exports in [src/lib.rs](https://github.com/ricemath/ricemath-beams/blob/main/src/lib.rs). Each name links to its section.
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`batch_kernel`](#batch_kernel) | Kernel name | None | Returns `"scalar"`. |
-| [`influence_reaction_a_batch`](#influence_reaction_a_batch) | One reaction result per lane | span, load_x slices | Rust library only. |
-| [`influence_reaction_b_batch`](#influence_reaction_b_batch) | One reaction result per lane | span, load_x slices | Rust library only. |
-| [`influence_shear_batch`](#influence_shear_batch) | One shear result per lane | span, section, load_x slices | Rust library only. |
-| [`influence_moment_batch`](#influence_moment_batch) | One moment result per lane | span, section, load_x slices | Rust library only. |
-| [`influence_reaction_a`](#influence_reaction_a) | Reaction per unit force (dimensionless) | span, load_x (L) | Simply supported span; A at the left. |
-| [`influence_reaction_b`](#influence_reaction_b) | Reaction per unit force (dimensionless) | span, load_x (L) | B at the right. |
-| [`influence_shear`](#influence_shear) | Shear per unit force (dimensionless) | span, section, load_x (L) | Right-side value when the force is at the section. |
-| [`influence_moment`](#influence_moment) | Moment per unit force (L) | span, section, load_x (L) | Multiply by force F to get moment F·L. |
-| [`moving_max_moment_at`](#moving_max_moment_at) | `MovingMoment`: value (F·L), section/front (L) | span, section (L), axles (F), spacings (L) | Largest moment at a given section. |
-| [`moving_max_moment`](#moving_max_moment) | `MovingMoment`: value (F·L), section/front (L) | span (L), axles (F), spacings (L) | Largest moment anywhere on a simple span. |
-| [`continuous_span_ends`](#continuous_span_ends) | Array of `SpanEnds`: moments (F·L), shears (F) | spans: length/a (L), w (F/L), p (F) | Clapeyron equation on simple supports; outer moments zero. |
-| [`continuous_at`](#continuous_at) | `Response`: shear (F), moment (F·L), slope (rad), deflection (L) | spans as above, span index (dimensionless), x (L), e (F/L²), i (L⁴) | x is local to the selected span; constant stiffness. |
-| [`search_extremes`](#search_extremes) | `Extremes`: moment (F·L), deflection (L), positions (L) | beam, e (F/L²), i (L⁴), couples (L) | Bounded search; give each applied couple position. |
+- [`batch_kernel`](#batch_kernel): returns Kernel name; inputs None. Returns `"scalar"`.
+- [`influence_reaction_a_batch`](#influence_reaction_a_batch): returns One reaction result per lane; inputs span, load_x slices. Rust library only.
+- [`influence_reaction_b_batch`](#influence_reaction_b_batch): returns One reaction result per lane; inputs span, load_x slices. Rust library only.
+- [`influence_shear_batch`](#influence_shear_batch): returns One shear result per lane; inputs span, section, load_x slices. Rust library only.
+- [`influence_moment_batch`](#influence_moment_batch): returns One moment result per lane; inputs span, section, load_x slices. Rust library only.
+- [`influence_reaction_a`](#influence_reaction_a): returns Reaction per unit force (dimensionless); inputs span, load_x (L). Simply supported span; A at the left.
+- [`influence_reaction_b`](#influence_reaction_b): returns Reaction per unit force (dimensionless); inputs span, load_x (L). B at the right.
+- [`influence_shear`](#influence_shear): returns Shear per unit force (dimensionless); inputs span, section, load_x (L). Right-side value when the force is at the section.
+- [`influence_moment`](#influence_moment): returns Moment per unit force (L); inputs span, section, load_x (L). Multiply by force F to get moment F·L.
+- [`moving_max_moment_at`](#moving_max_moment_at): returns `MovingMoment`: value (F·L), section/front (L); inputs span, section (L), axles (F), spacings (L). Largest moment at a given section.
+- [`moving_max_moment`](#moving_max_moment): returns `MovingMoment`: value (F·L), section/front (L); inputs span (L), axles (F), spacings (L). Largest moment anywhere on a simple span.
+- [`continuous_span_ends`](#continuous_span_ends): returns Array of `SpanEnds`: moments (F·L), shears (F); inputs spans: length/a (L), w (F/L), p (F). Clapeyron equation on simple supports; outer moments zero.
+- [`continuous_at`](#continuous_at): returns `Response`: shear (F), moment (F·L), slope (rad), deflection (L); inputs spans as above, span index (dimensionless), x (L), e (F/L²), i (L⁴). x is local to the selected span; constant stiffness.
+- [`search_extremes`](#search_extremes): returns `Extremes`: moment (F·L), deflection (L), positions (L); inputs beam, e (F/L²), i (L⁴), couples (L). Bounded search; give each applied couple position.
 
 The root also exports these beam constructors. Each one returns a checked beam. Use the methods below on it.
 
-| Constructor | Returns | Main inputs (units) | Note |
-|---|---|---|---|
-| [`SimplePoint::new`](#simplepoint) | `SimplePoint` | span, a (L), p (F) | Simple span; point force. |
-| [`SimpleUniform::new`](#simpleuniform) | `SimpleUniform` | span (L), w (F/L) | Simple span; full uniform load. |
-| [`SimplePartialUniform::new`](#simplepartialuniform) | `SimplePartialUniform` | span, a1, a2 (L), w (F/L) | Simple span; partial uniform load. |
-| [`SimpleTriangular::new`](#simpletriangular) | `SimpleTriangular` | span (L), w (F/L) | Simple span; zero intensity left, w right. |
-| [`SimpleCouple::new`](#simplecouple) | `SimpleCouple` | span, a (L), m (F·L) | Simple span; applied clockwise couple. |
-| [`SimpleEndMoments::new`](#simpleendmoments) | `SimpleEndMoments` | span (L), ma, mb (F·L) | Given sagging-positive end bending moments. |
-| [`CantileverPoint::new`](#cantileverpoint) | `CantileverPoint` | length, a (L), p (F) | Fixed left; point force. |
-| [`CantileverUniform::new`](#cantileveruniform) | `CantileverUniform` | length (L), w (F/L) | Fixed left; full uniform load. |
-| [`CantileverEndCouple::new`](#cantileverendcouple) | `CantileverEndCouple` | length (L), m (F·L) | Clockwise free-end couple; moment is −m throughout. |
-| [`CantileverPartialUniform::new`](#cantileverpartialuniform) | `CantileverPartialUniform` | length, a1, a2 (L), w (F/L) | Uniform load between a1 and a2. |
-| [`CantileverTriangular::new`](#cantilevertriangular) | `CantileverTriangular` | length (L), w (F/L) | w at the fixed end, zero at the free end. |
-| [`FixedPoint::new`](#fixedpoint) | `FixedPoint` | span, a (L), p (F) | Both ends fixed; point force. |
-| [`FixedUniform::new`](#fixeduniform) | `FixedUniform` | span (L), w (F/L) | Both ends fixed; full uniform load. |
-| [`ProppedPoint::new`](#proppedpoint) | `ProppedPoint` | span, a (L), p (F) | Fixed left, simple support right. |
-| [`ProppedUniform::new`](#proppeduniform) | `ProppedUniform` | span (L), w (F/L) | Propped cantilever; full uniform load. |
-| [`OverhangPoint::new`](#overhangpoint) | `OverhangPoint` | span, overhang (L), p (F) | Supports at 0 and span; force at right free end. |
-| [`OverhangUniform::new`](#overhanguniform) | `OverhangUniform` | span, overhang (L), w (F/L) | Uniform load over span plus right overhang. |
-| [`LoadedBeam::new`](#loadedbeam) | `LoadedBeam` | length (L), supports, loads: positions (L), forces (F), couples (F·L), intensities (F/L) | Macaulay superposition; simple-simple, fixed-free, fixed-fixed or fixed-simple. |
-| [`LoadedBeam::simple`](#loadedbeam) | `LoadedBeam` | length (L), loads as above | Simple-simple shortcut constructor; borrows the load slice. |
+- [`SimplePoint::new`](#simplepoint): returns `SimplePoint`; inputs span, a (L), p (F). Simple span; point force.
+- [`SimpleUniform::new`](#simpleuniform): returns `SimpleUniform`; inputs span (L), w (F/L). Simple span; full uniform load.
+- [`SimplePartialUniform::new`](#simplepartialuniform): returns `SimplePartialUniform`; inputs span, a1, a2 (L), w (F/L). Simple span; partial uniform load.
+- [`SimpleTriangular::new`](#simpletriangular): returns `SimpleTriangular`; inputs span (L), w (F/L). Simple span; zero intensity left, w right.
+- [`SimpleCouple::new`](#simplecouple): returns `SimpleCouple`; inputs span, a (L), m (F·L). Simple span; applied clockwise couple.
+- [`SimpleEndMoments::new`](#simpleendmoments): returns `SimpleEndMoments`; inputs span (L), ma, mb (F·L). Given sagging-positive end bending moments.
+- [`CantileverPoint::new`](#cantileverpoint): returns `CantileverPoint`; inputs length, a (L), p (F). Fixed left; point force.
+- [`CantileverUniform::new`](#cantileveruniform): returns `CantileverUniform`; inputs length (L), w (F/L). Fixed left; full uniform load.
+- [`CantileverEndCouple::new`](#cantileverendcouple): returns `CantileverEndCouple`; inputs length (L), m (F·L). Clockwise free-end couple; moment is −m throughout.
+- [`CantileverPartialUniform::new`](#cantileverpartialuniform): returns `CantileverPartialUniform`; inputs length, a1, a2 (L), w (F/L). Uniform load between a1 and a2.
+- [`CantileverTriangular::new`](#cantilevertriangular): returns `CantileverTriangular`; inputs length (L), w (F/L). w at the fixed end, zero at the free end.
+- [`FixedPoint::new`](#fixedpoint): returns `FixedPoint`; inputs span, a (L), p (F). Both ends fixed; point force.
+- [`FixedUniform::new`](#fixeduniform): returns `FixedUniform`; inputs span (L), w (F/L). Both ends fixed; full uniform load.
+- [`ProppedPoint::new`](#proppedpoint): returns `ProppedPoint`; inputs span, a (L), p (F). Fixed left, simple support right.
+- [`ProppedUniform::new`](#proppeduniform): returns `ProppedUniform`; inputs span (L), w (F/L). Propped cantilever; full uniform load.
+- [`OverhangPoint::new`](#overhangpoint): returns `OverhangPoint`; inputs span, overhang (L), p (F). Supports at 0 and span; force at right free end.
+- [`OverhangUniform::new`](#overhanguniform): returns `OverhangUniform`; inputs span, overhang (L), w (F/L). Uniform load over span plus right overhang.
+- [`LoadedBeam::new`](#loadedbeam): returns `LoadedBeam`; inputs length (L), supports, loads: positions (L), forces (F), couples (F·L), intensities (F/L). Macaulay superposition; simple-simple, fixed-free, fixed-fixed or fixed-simple.
+- [`LoadedBeam::simple`](#loadedbeam): returns `LoadedBeam`; inputs length (L), loads as above. Simple-simple shortcut constructor; borrows the load slice.
 
-| Method | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`Beam::length`](#length) | Total length (L) | Checked beam | Includes an overhang when there is one. |
-| [`Beam::reactions`](#reactions) | `Reactions`: forces (F), moments (F·L) | Checked beam | Fields of absent supports are zero. |
-| [`Beam::at`](#at) | `Response`: shear (F), moment (F·L), slope (rad), deflection (L) | x (L), e (F/L²), i (L⁴) | Each beam type implements `Beam`. |
-| [`ClosedFormExtremes::extremes`](#extremes) | `Extremes`: moment (F·L), deflection (L), positions (L) | e (F/L²), i (L⁴) | Only on types that implement this trait; else use search. |
+- [`Beam::length`](#length): returns Total length (L); inputs Checked beam. Includes an overhang when there is one.
+- [`Beam::reactions`](#reactions): returns `Reactions`: forces (F), moments (F·L); inputs Checked beam. Fields of absent supports are zero.
+- [`Beam::at`](#at): returns `Response`: shear (F), moment (F·L), slope (rad), deflection (L); inputs x (L), e (F/L²), i (L⁴). Each beam type implements `Beam`.
+- [`ClosedFormExtremes::extremes`](#extremes): returns `Extremes`: moment (F·L), deflection (L), positions (L); inputs e (F/L²), i (L⁴). Only on types that implement this trait; else use search.
 
 The root also exports `Float` (sealed for `f32` and `f64`), `Load`, `Supports`, `SpanLoad` and the result types above.
 It also exports `Extreme` (one signed value and its position), `Error` and the version string `VERSION`.
