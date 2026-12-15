@@ -159,7 +159,7 @@ PLATFORM = Path(".github/workflows/platform-wheels.yml")
 def check_platform(text: str) -> list[str]:
     """Check the shared build workflow: pins, id-token, retired runners and manylinux."""
     blocks = jobs_of(text)
-    errors = check_id_token(text, {name: block for name, block in blocks.items()})
+    errors = check_id_token(text, blocks)
     return (
         errors
         + check_pins(text)
@@ -203,8 +203,12 @@ def self_test_manylinux(good: str) -> list[str]:
             if not any(f"runner {runner} " in error for error in errors)
         )
     correct = {
-        "matrix entry manylinux: auto": good.replace(arm, arm.replace(", target", ", manylinux: auto, target", 1), 1),
-        "manylinux off on a macOS entry": good.replace(mac, 'os: macos-15, manylinux: "off", target', 1),
+        "matrix entry manylinux: auto": good.replace(
+            arm, arm.replace(", target", ", manylinux: auto, target", 1), 1
+        ),
+        "manylinux off on a macOS entry": good.replace(
+            mac, 'os: macos-15, manylinux: "off", target', 1
+        ),
     }
     failures.extend(
         "the check failed on a correct file: " + label
@@ -231,7 +235,8 @@ def self_test() -> list[str]:
         "v* tag trigger": good.replace('tags: ["py-v*"]', 'tags: ["v*"]', 1),
         "id-token in a build job": good.replace(
             "    uses: ./.github/workflows/platform-wheels.yml\n",
-            "    uses: ./.github/workflows/platform-wheels.yml\n    permissions:\n      id-token: write\n",
+            "    uses: ./.github/workflows/platform-wheels.yml\n"
+            "    permissions:\n      id-token: write\n",
             1,
         ),
         "publish without needs": good.replace("    needs: [wheels]\n", "", 1),
