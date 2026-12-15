@@ -139,7 +139,7 @@ procedure Test_Main is
          use AUnit.Test_Cases;
       begin
          Registration.Register_Routine
-           (T, Document_Tests'Access, "Ada user page and example");
+           (T, Document_Tests.Checks'Access, "Ada user page and example");
          Registration.Register_Routine
            (T, Search_Tests'Access, "Bounded search");
          Registration.Register_Routine

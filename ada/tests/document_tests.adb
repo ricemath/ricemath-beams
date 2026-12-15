@@ -4,11 +4,9 @@ with Ada.Directories;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions; use AUnit.Assertions;
-with AUnit.Test_Cases;
 with Beam_Example;
 
-procedure Document_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
-   pragma Unreferenced (T);
+package body Document_Tests is
    package Lines is new Ada.Containers.Indefinite_Vectors (Positive, String);
    use Ada.Strings.Fixed;
    use Ada.Text_IO;
@@ -154,8 +152,11 @@ procedure Document_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Close (Output);
       Same_Block ("```text checked-output", Read (Path));
    end Example;
-begin
-   Coverage;
-   Metadata;
-   Example;
+   procedure Checks (T : in out AUnit.Test_Cases.Test_Case'Class) is
+      pragma Unreferenced (T);
+   begin
+      Coverage;
+      Metadata;
+      Example;
+   end Checks;
 end Document_Tests;
