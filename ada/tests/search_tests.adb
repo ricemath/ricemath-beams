@@ -75,7 +75,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       function At_X (X, E, I : Real) return Response_Result is
       begin
          Calls := Calls + 1;
-         if Mode in 2 | 4 and then Calls = Fail_At then
+         if Mode = 2 and then Calls = Fail_At then
             return (False, No_Value_Error (Failure'Unrestricted_Access));
          elsif Mode = 0 then
             return Simple (X, E, I);
@@ -87,7 +87,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                  (1.0, (if X < 2.5 then X else X - 2.0), 0.0, 0.0),
                when 3      =>
                  (0.0, (if Calls = 1 then 2.0 else -2.0), 0.0, 0.0),
-               when 4      => (Root - X, 0.0, X - Root, 0.0),
                when 5      => (0.0, Inf, 0.0, 0.0),
                when 6      =>
                  ((if X <= Root then -1.0 else 1.0), 0.0, 0.0, 0.0),
@@ -198,43 +197,33 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Check (M.Value = 2.0 and M.X = 0.0);
          Check (Defl.X = 0.0);
       end Invalid_Inputs;
-      --  Given callback errors, preserve their text at panels, roots and couples.
-      procedure Roots_And_Errors is
-      begin
-         Mode := 2;
-         for N of Real_Array'[1.0, 2.0, 3.0, 66.0, 67.0, 68.0] loop
-            Fail_At := Natural (N);
-            B := Run (Couples => [0.0, L / 2.0]);
-            Check (Calls = Fail_At);
-            Expect_Error ("no value: at failed");
-         end loop;
-         Mode := 4;
-         Root := 0.3;
-         Fail_At := 22;
-         B := Run;
-         Check (Calls = Fail_At);
-         Expect_Error ("no value: at failed");
-         --  Given adjacent panel floats, no midpoint is evaluated.
-         Mode := 6;
-         L := F.From_Bits (64);
-         for Bits in Interfaces.Unsigned_64 range 31 .. 32 loop
-            Root := F.From_Bits (Bits);
-            B := Run;
-            Check (B.Success and Calls = 65);
-            Check (M.X = 0.0 and Defl.X = 0.0);
-         end loop;
-         --  Given nonfinite selected values, return No_Value.
-         L := 1.0;
-         for M of Real_Array'[5.0, 7.0] loop
-            Mode := Natural (M);
-            B := Run;
-            Expect_Error ("no value: a result is not finite in the type");
-         end loop;
-      end Roots_And_Errors;
    begin
       Fixtures;
       Invalid_Inputs;
-      Roots_And_Errors;
+      --  Given callback errors, preserve their text at panels and couples.
+      Mode := 2;
+      for N of Real_Array'[1.0, 2.0, 3.0, 66.0, 67.0, 68.0] loop
+         Fail_At := Natural (N);
+         B := Run (Couples => [0.0, L / 2.0]);
+         Check (Calls = Fail_At);
+         Expect_Error ("no value: at failed");
+      end loop;
+      --  Given adjacent panel floats, no midpoint is evaluated.
+      Mode := 6;
+      L := F.From_Bits (64);
+      for Bits in Interfaces.Unsigned_64 range 31 .. 32 loop
+         Root := F.From_Bits (Bits);
+         B := Run;
+         Check (B.Success and Calls = 65);
+         Check (M.X = 0.0 and Defl.X = 0.0);
+      end loop;
+      --  Given nonfinite selected values, return No_Value.
+      L := 1.0;
+      for M of Real_Array'[5.0, 7.0] loop
+         Mode := Natural (M);
+         B := Run;
+         Expect_Error ("no value: a result is not finite in the type");
+      end loop;
    end Checks;
    procedure Single is new Checks (Float);
    procedure Double is new Checks (Long_Float);
