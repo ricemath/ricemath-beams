@@ -396,6 +396,8 @@ fn readme_example_23() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `moving_max_moment_at`.
+// The call is broken as in the README, so rustfmt must not join it.
+#[rustfmt::skip]
 fn readme_example_24() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
