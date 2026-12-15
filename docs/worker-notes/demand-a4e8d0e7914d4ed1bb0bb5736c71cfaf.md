@@ -4,3 +4,4 @@ Why: layout rules 2-4 of the large task.
 Broke 6 long Rust lines in README (5 signatures, 1 let) and the matching replay; next: tests, base compare.
 Gate failed on fmt; added rustfmt::skip to one replay; rerun gate.
 - 2026-12-15T22:44:24Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-a4e8d0e7914d4ed1bb0bb5736c71cfaf.md, tests/doc_examples.rs.
+- 2026-12-15T22:45:25Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-a4e8d0e7914d4ed1bb0bb5736c71cfaf.md, tests/doc_examples.rs.
