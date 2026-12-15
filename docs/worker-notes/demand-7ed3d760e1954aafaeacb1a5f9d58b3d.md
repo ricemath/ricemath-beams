@@ -11,3 +11,4 @@ The workspace test build has not produced more output or a failure yet. The gate
 Workspace tests and all 60 Rust doctests passed; the generated validation report matches. The gate has advanced to the no-default-features checks.
 The no-default-features build is compiling. Cargo emitted a nonfatal global-cache bookkeeping lock warning and continued; no test failure has occurred.
 The no-default-features compilation remains active without further output; waiting for the full gate rather than skipping required checks.
+The gate is still compiling no-default-features tests without a failure. Product changes remain limited to release.yml and its existing test file.
