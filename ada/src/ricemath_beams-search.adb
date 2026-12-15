@@ -32,7 +32,9 @@ package body Ricemath_Beams.Search is
       Best        : in out T.Extremes;
       Left, Right : Side;
       Q           : Quantity;
-      At_Position : not null Response_Function) return Response_Result
+      At_X        :
+        not null access function (X, E, I : Real) return Response_Result)
+      return Response_Result
    is
       A              : Side := Left;
       B              : Side := Right;
@@ -52,7 +54,7 @@ package body Ricemath_Beams.Search is
       for Step in 1 .. 200 loop
          Mid := A.X + (B.X - A.X) / Real (C2);
          exit when not (Mid > A.X and then Mid < B.X);
-         R := At_Position (Mid, E, I);
+         R := At_X (Mid, E, I);
          if not R.Success then
             return R;
          end if;
@@ -69,7 +71,9 @@ package body Ricemath_Beams.Search is
    function Search_Extremes
      (Length, E, I : Real;
       Couples      : Real_Array;
-      At_Position  : not null Response_Function) return Result
+      At_X         :
+        not null access function (X, E, I : Real) return Response_Result)
+      return Result
    is
       X       : Real := Length * 0.0;
       Y       : Real;
@@ -86,21 +90,20 @@ package body Ricemath_Beams.Search is
             return (False, Invalid (N.Couples'Access, N.Position'Access));
          end if;
       end loop;
-      A := At_Position (X, E, I);
+      A := At_X (X, E, I);
       if not A.Success then
          return (False, A.Fault);
       end if;
       Best := ((A.Value.Moment, X), (A.Value.Deflection, X));
       for J in 1 .. 64 loop
          Y := (if J = 64 then Length else Length * (Real (J) / Real (C64)));
-         B := At_Position (Y, E, I);
+         B := At_X (Y, E, I);
          if not B.Success then
             return (False, B.Fault);
          end if;
          Consider (Best, B.Value, Y);
          for Q in Quantity loop
-            R :=
-              Bisect (E, I, Best, (X, A.Value), (Y, B.Value), Q, At_Position);
+            R := Bisect (E, I, Best, (X, A.Value), (Y, B.Value), Q, At_X);
             if not R.Success then
                return (False, R.Fault);
             end if;
@@ -112,7 +115,7 @@ package body Ricemath_Beams.Search is
          for Left_Side in Boolean loop
             exit when Left_Side and then C <= 0.0;
             X := (if Left_Side then C * (1.0 - F.Epsilon) else C);
-            R := At_Position (X, E, I);
+            R := At_X (X, E, I);
             if not R.Success then
                return (False, R.Fault);
             end if;

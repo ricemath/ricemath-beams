@@ -17,6 +17,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       package F is new Ricemath_Beams.Floats (Real);
       package S is new Ricemath_Beams.Search (Real);
       use S;
+      use type Values.Vector;
       function D (X : Real) return Long_Float renames F.To_F64;
       B               : Result;
       L, A, P, Root   : Real := 0.0;
@@ -127,8 +128,10 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                     (R,
                      (if B.Success
                       then
-                        Values.Vector'
-                          [D (M.Value), D (M.X), D (Defl.Value), D (Defl.X)]
+                        Values.To_Vector (D (M.Value), 1)
+                        & D (M.X)
+                        & D (Defl.Value)
+                        & D (Defl.X)
                       else Values.Empty_Vector),
                      (if B.Success
                       then ""
@@ -195,27 +198,25 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          B := Run (Couples => [4.0, 0.0, 2.0]);
          Check (M.Value = 2.0 and M.X = 0.0);
          Check (Defl.X = 0.0);
-         --  Given callback errors, when searched, then their text survives.
-         Mode := 2;
-         for N of Real_Array'[1.0, 2.0, 3.0, 66.0, 67.0, 68.0] loop
-            Fail_At := Natural (N);
-            B := Run (Couples => [0.0, 2.5]);
-            Expect_Error ("no value: at failed");
-         end loop;
       end Invalid_Inputs;
-      --  Given roots on and inside panels, when bisected, then slope roots win.
+      --  Given callback errors at panels, roots or couples, preserve their text.
       procedure Roots_And_Errors is
       begin
-         L := 1.0;
-         Mode := 4;
-         --  Fixture replay covers panel and interior roots; inject bracket errors here.
          Root := 0.3;
-         Fail_At := 22;
-         for Slope_Test in Boolean loop
-            Only_Slope := Slope_Test;
-            B := Run;
-            Check (Calls = Fail_At);
-            Expect_Error ("no value: at failed");
+         for Test_Mode in 2 .. 4 loop
+            if Test_Mode /= 3 then
+               Mode := Test_Mode;
+               L := (if Mode = 2 then 4.0 else 1.0);
+               for N of Real_Array'[1.0, 2.0, 3.0, 22.0, 66.0, 67.0, 68.0] loop
+                  Fail_At := Natural (N);
+                  for Slope_Test in Boolean loop
+                     Only_Slope := Slope_Test;
+                     B := Run (Couples => [0.0, L / 2.0]);
+                     Check (Calls = Fail_At);
+                     Expect_Error ("no value: at failed");
+                  end loop;
+               end loop;
+            end if;
          end loop;
          --  Given adjacent panel floats, no midpoint is evaluated.
          Mode := 6;

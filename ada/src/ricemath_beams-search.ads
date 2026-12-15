@@ -15,8 +15,6 @@ package Ricemath_Beams.Search is
             Fault : Error;
       end case;
    end record;
-   type Response_Function is
-     access function (X, E, I : Real) return Response_Result;
    type Result (Success : Boolean := False) is record
       case Success is
          when True =>
@@ -36,7 +34,9 @@ package Ricemath_Beams.Search is
    function Search_Extremes
      (Length, E, I : Real;
       Couples      : Real_Array;
-      At_Position  : not null Response_Function) return Result;
+      At_X         :
+        not null access function (X, E, I : Real) return Response_Result)
+      return Result;
 private
    package F is new Ricemath_Beams.Floats (Real);
 end Ricemath_Beams.Search;
