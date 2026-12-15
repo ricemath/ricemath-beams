@@ -16,6 +16,8 @@ You choose the units; keep them consistent.
 - `f32` and `f64` through one public API.
 - The same bits on every platform: all math that is not exact in IEEE 754 goes through `libm`.
 
+The native Ada 2022 port is in `ada/`. See [the Ada guide](docs/ada.md).
+
 ## Install
 
 Run this command in your project:
