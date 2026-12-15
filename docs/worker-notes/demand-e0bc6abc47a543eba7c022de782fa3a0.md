@@ -1,3 +1,4 @@
 Plan: convert README 4+ column summary tables (excluding Inputs sections) to lists via script; fix tests reading README.
 Converted 3 summary tables to lists; updated doc_examples.rs check; running gate.
 - 2026-12-15T21:44:13Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-e0bc6abc47a543eba7c022de782fa3a0.md, tests/doc_examples.rs.
+- 2026-12-15T21:45:13Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: README.md, docs/worker-notes/demand-e0bc6abc47a543eba7c022de782fa3a0.md, tests/doc_examples.rs.
