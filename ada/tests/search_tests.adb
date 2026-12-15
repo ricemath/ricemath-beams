@@ -17,7 +17,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       package F is new Ricemath_Beams.Floats (Real);
       package S is new Ricemath_Beams.Search (Real);
       use S;
-      use type Values.Vector;
       function D (X : Real) return Long_Float renames F.To_F64;
       B          : Result;
       L, A, P    : Real := 0.0;
@@ -45,31 +44,34 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Q     : constant Real := Xi * XR;
          Alpha : constant Real := A / L;
          Beta  : constant Real := (L - A) / L;
-         AB2   : constant Real := 2.0 * Alpha * Beta;
-         Load  : constant Real := (if UDL then P * L else P);
-         FM    : constant Real := Load * L;
-         FT    : constant Real := (FM / E) * (L / I);
-         FD    : constant Real := FT * L;
          U     : constant Real := (if X < A then Beta else Alpha);
          V     : constant Real := (if X < A then Alpha else Beta);
          Z     : constant Real := (if X < A then Xi else XR);
-         D_X   : constant Real := (if X < A then (A - X) / L else (X - A) / L);
+         DX    : constant Real := (if X < A then (A - X) / L else (X - A) / L);
+         Load  : constant Real := (if UDL then P * L else P);
+         FM    : constant Real := Load * L;
+         FT    : constant Real := (FM / E) * (L / I);
+         R     : S.T.Response;
       begin
+         if UDL then
+            R :=
+              ((XR - Xi) / 2.0,
+               Q / 2.0,
+               -(XR - Xi) * (1.0 + 2.0 * Q) / 24.0,
+               -Q * (1.0 + Q) / 24.0);
+         else
+            R :=
+              ((if X < A then U else -U),
+               U * Z,
+               (if X < A then -U else U) * (V * (1.0 + U) - 3.0 * Z * Z) / 6.0,
+               -U * Z * (DX * (V + Z) + 2.0 * Alpha * Beta) / 6.0);
+         end if;
          return
            (True,
-            (Load * (if UDL then (XR - Xi) / 2.0 elsif X < A then U else -U),
-             FM * (if UDL then Q / 2.0 else U * Z),
-             FT
-             * (if UDL
-                then -(XR - Xi) * (1.0 + 2.0 * Q) / 24.0
-                else
-                  (if X < A then -U else U)
-                  * (V * (1.0 + U) - 3.0 * Z * Z)
-                  / 6.0),
-             FD
-             * (if UDL
-                then -Q * (1.0 + Q) / 24.0
-                else -U * Z * (D_X * (V + Z) + AB2) / 6.0)));
+            (Load * R.Shear,
+             FM * R.Moment,
+             FT * R.Slope,
+             (FT * L) * R.Deflection));
       end Simple;
       function At_X (X, E, I : Real) return Response_Result is
       begin
@@ -108,10 +110,13 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end Expect_Error;
       --  Given Rust search fixture rows, when replayed, then values and error names agree.
       procedure Fixtures is
-         Suffix : constant String :=
+         Suffix      : constant String :=
            (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
-         Counts : array (Boolean) of Natural := [others => 0];
-         Errors : Natural := 0;
+         Counts      : array (Boolean) of Natural := [others => 0];
+         Errors      : Natural := 0;
+         Left, Right : S.T.Extremes;
+         Tol         : constant Real :=
+           Real'Max (Real (1.0E-12), 32.0 * F.Epsilon);
       begin
          for R of Read ("tests/fixtures/beams" & Suffix) loop
             if Image (R.Function_Name) in "simple_point" | "simple_uniform"
@@ -127,11 +132,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                  (Replay
                     (R,
                      (if B.Success
-                      then
-                        Values.To_Vector (D (M.Value), 1)
-                        & D (M.X)
-                        & D (Defl.Value)
-                        & D (Defl.X)
+                      then [D (M.Value), D (M.X), D (Defl.Value), D (Defl.X)]
                       else Values.Empty_Vector),
                      (if B.Success
                       then ""
@@ -142,13 +143,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             end if;
          end loop;
          Check (Counts = [25, 14] and Errors = 4);
-      end Fixtures;
-      --  Given mirrored point loads, when searched, then deflection extrema mirror.
-      procedure Mirrors is
-         Left, Right : S.T.Extremes;
-         Tol         : constant Real :=
-           Real'Max (Real (1.0E-12), 32.0 * F.Epsilon);
-      begin
+         --  Given mirrored point loads, deflection extrema mirror.
          L := 10.0;
          P := 3.0;
          UDL := False;
@@ -163,7 +158,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
               (abs (Left.Deflection.Value - Right.Deflection.Value)
                <= Tol * abs Left.Deflection.Value);
          end loop;
-      end Mirrors;
+      end Fixtures;
       --  Given invalid inputs, when searched, then checks precede all callback calls.
       procedure Invalid_Inputs is
          NaN : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 2);
@@ -263,7 +258,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end Roots_And_Errors;
    begin
       Fixtures;
-      Mirrors;
       Invalid_Inputs;
       Jumps_And_Ties;
       Roots_And_Errors;
