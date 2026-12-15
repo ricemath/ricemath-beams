@@ -119,8 +119,17 @@ batch_test!(
     |c, out| influence_moment_batch(&c[0], &c[1], &c[2], out)
 );
 #[test]
-fn kernel_is_scalar() {
-    assert_eq!(batch_kernel(), "scalar");
+fn kernel_matches_processor() {
+    let mut expected = "scalar";
+    if cfg!(all(feature = "simd", feature = "std", target_arch = "x86_64"))
+        && option_env!("RICEMATH_BEAMS_FORCE_SCALAR").is_none()
+    {
+        #[cfg(target_arch = "x86_64")]
+        if std::is_x86_feature_detected!("avx2") {
+            expected = "avx2";
+        }
+    }
+    assert_eq!(batch_kernel(), expected);
 }
 #[test]
 fn length_error_text() {
