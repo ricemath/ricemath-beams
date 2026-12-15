@@ -109,8 +109,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
            (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
          Counts      : array (Boolean) of Natural := [others => 0];
          Left, Right : S.T.Extremes;
-         Tol         : constant Real :=
-           Real'Max (Real (1.0E-12), 32.0 * F.Epsilon);
+         Tol         : constant Real := Real'Max (1.0E-12, 32.0 * F.Epsilon);
       begin
          for R of Read ("tests/fixtures/beams" & Suffix) loop
             if Image (R.Function_Name) in "simple_point" | "simple_uniform"
@@ -165,17 +164,15 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             Check
               (Calls = 0
                and not B.Success
-               and then B.Fault.Kind = Invalid_Input);
-            Check
-              (B.Fault.Name.all = Name
-               and B.Fault.Reason.all
-                   = (if Name = "couples"
-                      then "must be finite and inside the beam"
-                      else "must be finite and greater than 0"));
+               and then B.Fault.Kind = Invalid_Input
+               and then B.Fault.Name.all = Name
+               and then B.Fault.Reason.all
+                        = (if Name = "couples"
+                           then "must be finite and inside the beam"
+                           else "must be finite and greater than 0"));
          end Bad;
       begin
          Bad (0.0, 0.0, -1.0, "e");
-         Bad (1.0, NaN, -1.0, "i");
          for Value of Real_Array'[NaN, Inf, -Inf, -1.0, -0.0] loop
             Bad (Value, 0.0, -1.0, "e");
             Bad (1.0, Value, -1.0, "i");
