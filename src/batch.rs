@@ -7,12 +7,13 @@
 //!
 //! Influence functions use fixed arithmetic. Search functions have no batch form.
 use crate::float::Float;
+#[cfg(doc)]
 use crate::influence::{
     influence_moment, influence_reaction_a, influence_reaction_b, influence_shear,
 };
 use crate::input::Error;
 use core::fmt;
-mod kernel;
+pub(crate) mod kernel;
 /// Why a batch function did not run.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -39,7 +40,9 @@ impl fmt::Display for BatchError {
     }
 }
 impl core::error::Error for BatchError {}
-/// The name of the lane kernel in use: `"scalar"`.
+/// The name of the lane kernel in use: `"scalar"` or `"avx2"`.
+/// AVX2 needs `simd`, `std`, and an AVX2 processor. Without `std`, the kernel is scalar.
+/// Set `RICEMATH_BEAMS_FORCE_SCALAR` at compile time to test the scalar kernel.
 ///
 /// # Usage
 /// Call this function to identify the lane kernel.
@@ -49,10 +52,10 @@ impl core::error::Error for BatchError {}
 ///
 /// # Examples
 /// ```
-/// assert_eq!(ricemath_beams::batch_kernel(), "scalar");
+/// assert!(["scalar", "avx2"].contains(&ricemath_beams::batch_kernel()));
 /// ```
 #[must_use]
-pub const fn batch_kernel() -> &'static str {
+pub fn batch_kernel() -> &'static str {
     kernel::name()
 }
 fn same(name: &'static str, expected: usize, found: usize) -> Result<(), BatchError> {
@@ -90,7 +93,7 @@ pub fn influence_reaction_a_batch<T: Float>(
 ) -> Result<(), BatchError> {
     same("load_x", span.len(), load_x.len())?;
     same("out", span.len(), out.len())?;
-    kernel::lanes2(span, load_x, out, influence_reaction_a::<T>);
+    kernel::lanes(kernel::Op::A, span, load_x, None, out);
     Ok(())
 }
 /// Computes [`influence_reaction_b`] for each lane.
@@ -117,7 +120,7 @@ pub fn influence_reaction_b_batch<T: Float>(
 ) -> Result<(), BatchError> {
     same("load_x", span.len(), load_x.len())?;
     same("out", span.len(), out.len())?;
-    kernel::lanes2(span, load_x, out, influence_reaction_b::<T>);
+    kernel::lanes(kernel::Op::B, span, load_x, None, out);
     Ok(())
 }
 /// Computes [`influence_shear`] for each lane.
@@ -146,7 +149,7 @@ pub fn influence_shear_batch<T: Float>(
     same("section", span.len(), section.len())?;
     same("load_x", span.len(), load_x.len())?;
     same("out", span.len(), out.len())?;
-    kernel::lanes3(span, section, load_x, out, influence_shear::<T>);
+    kernel::lanes(kernel::Op::Shear, span, load_x, Some(section), out);
     Ok(())
 }
 /// Computes [`influence_moment`] for each lane.
@@ -175,6 +178,6 @@ pub fn influence_moment_batch<T: Float>(
     same("section", span.len(), section.len())?;
     same("load_x", span.len(), load_x.len())?;
     same("out", span.len(), out.len())?;
-    kernel::lanes3(span, section, load_x, out, influence_moment::<T>);
+    kernel::lanes(kernel::Op::Moment, span, load_x, Some(section), out);
     Ok(())
 }

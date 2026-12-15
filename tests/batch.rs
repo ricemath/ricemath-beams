@@ -121,8 +121,11 @@ batch_test!(
 #[test]
 fn kernel_matches_processor() {
     let mut expected = "scalar";
-    if cfg!(all(feature = "simd", feature = "std", target_arch = "x86_64"))
-        && option_env!("RICEMATH_BEAMS_FORCE_SCALAR").is_none()
+    if cfg!(all(
+        feature = "simd",
+        feature = "std",
+        target_arch = "x86_64"
+    )) && option_env!("RICEMATH_BEAMS_FORCE_SCALAR").is_none()
     {
         #[cfg(target_arch = "x86_64")]
         if std::is_x86_feature_detected!("avx2") {
