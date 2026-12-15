@@ -18,18 +18,16 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       package S is new Ricemath_Beams.Search (Real);
       use S;
       use type Values.Vector;
-      L        : Real := 10.0;
-      A        : Real := 4.0;
-      P        : Real := 3.0;
-      Uniform  : Boolean := False;
-      Mode     : Natural := 0;
-      Calls    : Natural := 0;
-      Fail_At  : Natural := 1;
-      Failure  : aliased constant String := "at failed";
-      C2       : constant Long_Float := 2.0;
-      C3       : constant Long_Float := 3.0;
-      C6       : constant Long_Float := 6.0;
-      C24      : constant Long_Float := 24.0;
+      L, A, P : Real := 0.0;
+      Uniform : Boolean := False;
+      Mode    : Natural := 0;
+      Calls   : Natural := 0;
+      Fail_At : Natural := 1;
+      Failure : aliased constant String := "at failed";
+      C2      : constant Long_Float := 2.0;
+      C3      : constant Long_Float := 3.0;
+      C6      : constant Long_Float := 6.0;
+      C24     : constant Long_Float := 24.0;
       procedure Check
         (Ok : Boolean; Where : String := GNAT.Source_Info.Source_Location) is
       begin
@@ -40,16 +38,15 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Xi               : constant Real := X / L;
          XR               : constant Real := (L - X) / L;
          Q                : constant Real := Xi * XR;
-         AB2              : constant Real :=
-           Real (C2) * (A / L) * ((L - A) / L);
+         Alpha            : constant Real := A / L;
+         Beta             : constant Real := (L - A) / L;
+         AB2              : constant Real := Real (C2) * Alpha * Beta;
          Load             : constant Real := (if Uniform then P * L else P);
          FM               : constant Real := Load * L;
          FT               : constant Real := (FM / E) * (L / I);
          FD               : constant Real := FT * L;
-         U                : constant Real :=
-           (if X < A then (L - A) / L else A / L);
-         V                : constant Real :=
-           (if X < A then A / L else (L - A) / L);
+         U                : constant Real := (if X < A then Beta else Alpha);
+         V                : constant Real := (if X < A then Alpha else Beta);
          Z                : constant Real := (if X < A then Xi else XR);
          D_X              : constant Real :=
            (if X < A then (A - X) / L else (X - A) / L);
@@ -71,7 +68,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          end if;
          return (True, (Load * V_S, FM * M, FT * Theta, FD * D));
       end Simple_Response;
-      Infinity : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 1);
       function At_Position (X, E, I : Real) return Response_Result is
       begin
          Calls := Calls + 1;
@@ -134,7 +130,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                Counts (Uniform) := Counts (Uniform) + 1;
             end if;
          end loop;
-         Check (Counts (False) = 25 and Counts (True) = 14 and Errors = 4);
+         Check (Counts = [25, 14] and Errors = 4);
       end Fixtures;
       --  Given mirrored point loads, when searched, then deflection extrema mirror.
       procedure Mirrors is
@@ -159,7 +155,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end Mirrors;
       --  Given invalid inputs, when searched, then checks precede all callback calls.
       procedure Invalid_Inputs is
-         NaN : constant Real := F.From_Bits (F.To_Bits (Infinity) + 1);
+         NaN : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 2);
          B   : Result;
          procedure Bad (E, I, C : Real; Name : String) is
          begin

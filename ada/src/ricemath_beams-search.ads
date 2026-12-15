@@ -24,14 +24,12 @@ package Ricemath_Beams.Search is
             Fault : Error;
       end case;
    end record;
-   --  Max |moment| and |deflection| over 64 panels and shear/slope roots.
-   --  Bisect at most 200 times. Include c and c*(1-epsilon) for each couple.
-   --  Keep signs; ties keep smaller x. Two roots in one panel can be missed.
-   --  Length and At_Position describe a valid beam, as in Rust's Beam trait.
-   --  Units: length, e force/area, i length**4, couples length; output moment
-   --  force*length, deflection length, and positions length. Use consistent units.
-   --  Errors in order: Invalid_Input for e, i, couples; callback errors unchanged;
-   --  No_Value if a selected value or position is not finite.
+   --  Max |moment| and |deflection|: 64 panels, up to 200 shear/slope bisections,
+   --  plus c and c*(1-epsilon) per couple. Keep signs; ties keep smaller x.
+   --  Two roots per panel can be missed. Length and callback define a valid beam.
+   --  Consistent units: e force/area, i length**4, positions and deflection length,
+   --  moment force*length. Errors: Invalid_Input for e, i, couples in that order;
+   --  callback errors unchanged; No_Value for nonfinite selected values/positions.
    function Search_Extremes
      (Length, E, I : Real;
       Couples      : Real_Array;

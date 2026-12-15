@@ -70,13 +70,6 @@ package body Ricemath_Beams.Search is
       Consider (Best, B.Response, B.X);
       return (True, A.Response);
    end Bisect;
-   function Checked (Best : T.Extremes) return Result
-   is (if F.Is_Finite (Best.Moment.Value)
-         and then F.Is_Finite (Best.Moment.X)
-         and then F.Is_Finite (Best.Deflection.Value)
-         and then F.Is_Finite (Best.Deflection.X)
-       then (True, Best)
-       else (False, No_Value_Error (N.Nonfinite_Result'Access)));
    function Search_Extremes
      (Length, E, I : Real;
       Couples      : Real_Array;
@@ -85,7 +78,7 @@ package body Ricemath_Beams.Search is
       return Result
    is
       X       : Real := Length * 0.0;
-      Y, Lo   : Real;
+      Y       : Real;
       A, B, R : Response_Result;
       Best    : T.Extremes;
    begin
@@ -122,20 +115,21 @@ package body Ricemath_Beams.Search is
          A := B;
       end loop;
       for C of Couples loop
-         R := At_Position (C, E, I);
-         if not R.Success then
-            return (False, R.Fault);
-         end if;
-         Consider (Best, R.Value, C);
-         if C > 0.0 then
-            Lo := C * (1.0 - F.Epsilon);
-            R := At_Position (Lo, E, I);
+         for Left_Side in Boolean loop
+            exit when Left_Side and then C <= 0.0;
+            X := (if Left_Side then C * (1.0 - F.Epsilon) else C);
+            R := At_Position (X, E, I);
             if not R.Success then
                return (False, R.Fault);
             end if;
-            Consider (Best, R.Value, Lo);
-         end if;
+            Consider (Best, R.Value, X);
+         end loop;
       end loop;
-      return Checked (Best);
+      return (if F.Is_Finite (Best.Moment.Value)
+         and then F.Is_Finite (Best.Moment.X)
+         and then F.Is_Finite (Best.Deflection.Value)
+         and then F.Is_Finite (Best.Deflection.X)
+       then (True, Best)
+       else (False, No_Value_Error (N.Nonfinite_Result'Access)));
    end Search_Extremes;
 end Ricemath_Beams.Search;
