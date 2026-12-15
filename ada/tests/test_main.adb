@@ -1,3 +1,4 @@
+with Document_Tests;
 with Search_Tests;
 with Continuous_Tests;
 with Influence_Moving_Tests;
@@ -137,6 +138,8 @@ procedure Test_Main is
       procedure Register_Tests (T : in out Test_Case) is
          use AUnit.Test_Cases;
       begin
+         Registration.Register_Routine
+           (T, Document_Tests'Access, "Ada user page and example");
          Registration.Register_Routine
            (T, Search_Tests'Access, "Bounded search");
          Registration.Register_Routine
