@@ -4,9 +4,9 @@ generic
    type Real is digits <>;
 package Ricemath_Beams.Influence is
    pragma SPARK_Mode (Off); --  IEEE float arithmetic is not in SPARK.
-   --  Span, e and i must be finite and positive. Positions must be finite
-   --  and in 0..span. Invalid_Input names the first bad argument.
-   --  No_Value means the output is not finite in Real.
+   --  Consistent units; invalid arguments are checked in signature order.
+   --  Span, e, i: finite and positive; positions: finite, in 0..span.
+   --  Errors: Invalid_Input for these checks; No_Value for nonfinite output.
    type Result (Success : Boolean := False) is record
       case Success is
          when True =>
@@ -26,17 +26,15 @@ package Ricemath_Beams.Influence is
    --  load_x*((span-section)/span) before section; else section*((span-load_x)/span).
    --  Units: moment/force (length). Errors: span, section, load_x; No_Value.
    function Influence_Moment (Span, Section, Load_X : Real) return Result;
-   --  ((span/e)*(span/i)*span)*(-alpha*xi*(d*(beta+xi)+2*alpha*beta)/6).
-   --  Before the force: alpha=(span-load_x)/span, beta=load_x/span,
-   --  xi=section/span, d=(load_x-section)/span. After it, swap alpha/beta,
-   --  use xi=(span-section)/span and d=(section-load_x)/span.
-   --  Units: upward length/force in one consistent unit system.
-   --  Errors in order: span, section, load_x, e, i; No_Value for nonfinite output.
+   --  Deflection: ((span/e)*(span/i)*span)*(-u*xi*(d*(v+xi)+2*u*v)/6).
+   --  Before load_x: u=(span-load_x)/span, v=load_x/span, xi=section/span,
+   --  d=(load_x-section)/span; after: swap u/v, reflect xi/d to the right.
+   --  Units: upward length/force. Errors: span, section, load_x, e, i; No_Value.
    function Influence_Deflection
      (Span, Section, Load_X, E, I : Real) return Result;
-   --  ((span/e)*(span/i))*(sign*alpha*(beta*(1+alpha)-3*xi*xi)/6).
-   --  Near-end ratios; sign is negative before load_x. Units: radians/force.
-   --  Errors in order: span, section, load_x, e, i; No_Value for nonfinite output.
+   --  Slope: ((span/e)*(span/i))*(sign*u*(v*(1+u)-3*xi*xi)/6).
+   --  Ratios as above; sign=-1 before load_x, else +1. Units: radians/force.
+   --  Errors: span, section, load_x, e, i; No_Value.
    function Influence_Slope (Span, Section, Load_X, E, I : Real) return Result;
 private
    package F is new Ricemath_Beams.Floats (Real);

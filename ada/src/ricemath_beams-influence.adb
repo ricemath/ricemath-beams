@@ -7,62 +7,58 @@ package body Ricemath_Beams.Influence is
    is (if F.Is_Finite (V)
        then (True, V)
        else (False, No_Value_Error (N.Nonfinite_Result'Access)));
-   function Inputs
-     (Span, Section, Load_X : Real; E, I : Real := 1.0) return Result is
-   begin
-      if not F.Is_Finite (Span) or else Span <= 0.0 then
-         return (False, Invalid (N.Span'Access, N.Positive_Value'Access));
-      elsif not F.Is_Finite (Section)
-        or else Section < 0.0
-        or else Section > Span
-      then
-         return (False, Invalid (N.Section'Access, N.Position'Access));
-      elsif not F.Is_Finite (Load_X) or else Load_X < 0.0 or else Load_X > Span
-      then
-         return (False, Invalid (N.Load_X'Access, N.Position'Access));
-      elsif not F.Is_Finite (E) or else E <= 0.0 then
-         return (False, Invalid (N.E'Access, N.Positive_Value'Access));
-      elsif not F.Is_Finite (I) or else I <= 0.0 then
-         return (False, Invalid (N.I'Access, N.Positive_Value'Access));
-      end if;
-      return (True, 0.0);
-   end Inputs;
    type Kind is (Reaction_A, Reaction_B, Shear, Moment, Deflection, Slope);
    function Evaluate
      (Op : Kind; L, X, A : Real; E, I : Real := 1.0) return Result
    is
-      Check          : constant Result := Inputs (L, X, A, E, I);
+      Args           : constant array (1 .. 5) of Real := [L, X, A, E, I];
+      Names          : constant array (1 .. 5) of Text :=
+        [N.Span'Access,
+         N.Section'Access,
+         N.Load_X'Access,
+         N.E'Access,
+         N.I'Access];
       U, V, Xi, D, Y : Real;
    begin
-      if not Check.Success then
-         return Check;
-      end if;
-      if Op in Deflection | Slope then
-         U := (if X < A then (L - A) / L else A / L);
-         V := (if X < A then A / L else (L - A) / L);
-         Xi := (if X < A then X / L else (L - X) / L);
-         D := (if X < A then (A - X) / L else (X - A) / L);
-      end if;
+      for J in Args'Range loop
+         if not F.Is_Finite (Args (J))
+           or else (if J in 2 .. 3
+                    then Args (J) < 0.0 or Args (J) > L
+                    else Args (J) <= 0.0)
+         then
+            return
+              (False,
+               Invalid
+                 (Names (J),
+                  (if J in 2 .. 3
+                   then N.Position'Access
+                   else N.Positive_Value'Access)));
+         end if;
+      end loop;
       case Op is
-         when Reaction_A =>
+         when Reaction_A         =>
             return Checked ((L - A) / L);
 
-         when Reaction_B =>
+         when Reaction_B         =>
             return Checked (A / L);
 
-         when Shear      =>
+         when Shear              =>
             return Checked (if A <= X then -(A / L) else (L - A) / L);
 
-         when Moment     =>
+         when Moment             =>
             return
               Checked
                 (if A <= X then A * ((L - X) / L) else X * ((L - A) / L));
 
-         when Deflection =>
-            Y := -U * Xi * (D * (V + Xi) + Real (C2) * U * V) / Real (C6);
-            return Checked (((L / E) * (L / I) * L) * Y);
-
-         when Slope      =>
+         when Deflection | Slope =>
+            U := (if X < A then (L - A) / L else A / L);
+            V := (if X < A then A / L else (L - A) / L);
+            Xi := (if X < A then X / L else (L - X) / L);
+            D := (if X < A then (A - X) / L else (X - A) / L);
+            if Op = Deflection then
+               Y := -U * Xi * (D * (V + Xi) + Real (C2) * U * V) / Real (C6);
+               return Checked (((L / E) * (L / I) * L) * Y);
+            end if;
             Y := U * (V * (1.0 + U) - Real (C3) * Xi * Xi) / Real (C6);
             return
               Checked
