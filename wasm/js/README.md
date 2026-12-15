@@ -1392,6 +1392,10 @@ An internal Rust panic is a `WebAssembly.RuntimeError` (a trap).
 
 Every function gives the same bits as the Rust library. The package test compares each result of every test case with a native Rust run, for f64 and for f32, and checks that the expected errors are thrown. The Rust library was compared with an 80-digit reference calculation and with exact rational statics. The report with the largest error of each function is at [docs/validation-report.json](https://github.com/ricemath/ricemath-beams/blob/main/docs/validation-report.json). The largest error in the report is 1.135 for f64 and 1.123 for f32. The unit is the rounding step of the number type times the size of the result.
 
+Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
+
+The batch functions are in the Rust library only.
+
 ## Release notes
 
 Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-beams/blob/main/CHANGELOG.md).

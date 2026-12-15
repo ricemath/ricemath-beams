@@ -576,6 +576,10 @@ The `f64` and `f32` results have the same bits as the Rust results. The tests re
 The Rust results were compared with reference results from an 80-digit calculation, with exact rational statics and with coarse finite differences. The reference data holds 5,489 rows for `f64` and 5,374 rows for `f32`.
 The largest error is 1.135 for `f64` and 1.123 for `f32`, in units of machine epsilon times the size of the result. These values were measured on that data. They are not global limits.
 
+Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
+
+The batch functions are in the Rust library only.
+
 ## Release notes
 
 Newest first. Only changes that a Perl user can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-beams/blob/main/CHANGELOG.md).
