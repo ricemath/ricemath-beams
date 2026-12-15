@@ -151,10 +151,9 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             A := L - Pos;
             Right := Run.Value;
             Check
-              (abs (Left.Deflection.X + Right.Deflection.X - L) <= Tol * L);
-            Check
-              (abs (Left.Deflection.Value - Right.Deflection.Value)
-               <= Tol * abs Left.Deflection.Value);
+              (abs (Left.Deflection.X + Right.Deflection.X - L) <= Tol * L
+               and abs (Left.Deflection.Value - Right.Deflection.Value)
+                   <= Tol * abs Left.Deflection.Value);
          end loop;
       end Fixtures;
       --  Given invalid inputs, when searched, then checks precede all callback calls.
@@ -163,14 +162,16 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          procedure Bad (E, I, C : Real; Name : String) is
          begin
             B := Run (E, I, [C]);
-            Check (not B.Success and then B.Fault.Kind = Invalid_Input);
+            Check
+              (Calls = 0
+               and not B.Success
+               and then B.Fault.Kind = Invalid_Input);
             Check
               (B.Fault.Name.all = Name
                and B.Fault.Reason.all
                    = (if Name = "couples"
                       then "must be finite and inside the beam"
                       else "must be finite and greater than 0"));
-            Check (Calls = 0);
          end Bad;
       begin
          Bad (0.0, 0.0, -1.0, "e");

@@ -1,4 +1,7 @@
+with Ricemath_Beams.Floats;
+
 package body Ricemath_Beams.Search is
+   package F is new Ricemath_Beams.Floats (Real);
    package N renames Input_Text;
    C2  : constant Long_Float := 2.0;
    C64 : constant Long_Float := 64.0;

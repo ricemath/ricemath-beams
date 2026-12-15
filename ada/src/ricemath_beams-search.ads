@@ -1,5 +1,3 @@
-with Ricemath_Beams.Floats;
-
 generic
    type Real is digits <>;
 package Ricemath_Beams.Search is
@@ -24,11 +22,10 @@ package Ricemath_Beams.Search is
             Fault : Error;
       end case;
    end record;
-   --  Max |moment| and |deflection|: 65 ends x=length*j/64, 200-step shear/slope
-   --  bisections, c and c*(1-epsilon). Keep signs; ties keep smaller x.
-   --  Two roots in one panel can be missed; a rounded midpoint stops bisection.
-   --  Valid beam; consistent units: e force/area, i length**4, positions and
-   --  deflection length, moment force*length. Errors: e, i, couples in order;
+   --  Max absolute moment/deflection: 65 panel ends, 200-step shear/slope roots,
+   --  c and c*(1-epsilon). Keep signs; ties keep smaller x. Two roots per panel
+   --  can be missed. Units: e force/area, i length**4, x/deflection length,
+   --  moment force*length. Valid beam required. Errors: e, i, couples in order;
    --  callback errors; No_Value for nonfinite selected values or positions.
    function Search_Extremes
      (Length, E, I : Real;
@@ -36,6 +33,4 @@ package Ricemath_Beams.Search is
       At_Position  :
         not null access function (X, E, I : Real) return Response_Result)
       return Result;
-private
-   package F is new Ricemath_Beams.Floats (Real);
 end Ricemath_Beams.Search;
