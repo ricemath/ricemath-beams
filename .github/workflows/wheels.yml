@@ -21,6 +21,7 @@ jobs:
       python-package: pyrmathbeams
       c-library-package: ricemath-beams-capi
       replay-package: ricemath-beams-wasm
+      replay-results-variable: RICEMATH_BEAMS_RESULTS
       replay-example: fixture_results
       library-stem: ricemath_beams_capi
 

@@ -94,23 +94,23 @@ checks the file that starts the upload. `wheels.yml` in this repository is the f
 
 | Platform | Build | Replay test of the installed wheel | State |
 | --- | --- | --- | --- |
-| `manylinux-x86_64` | `ubuntu-24.04`, manylinux container | clean venv on the runner | built |
-| `manylinux-aarch64` | `ubuntu-24.04-arm`, manylinux container | clean venv on the runner | built |
-| `macos-x86_64` | `macos-15-intel` | clean venv on the runner | built |
-| `macos-arm64` | `macos-15` | clean venv on the runner | built |
-| `windows-x86_64` | `windows-2022` | clean venv on the runner | built |
-| `windows-arm64` | `windows-11-arm` | clean venv on the runner | built |
-| `musllinux-x86_64` | `ubuntu-24.04`, `musllinux_1_2` | clean Alpine container | built |
-| `musllinux-aarch64` | `ubuntu-24.04-arm`, `musllinux_1_2` | clean Alpine container | built |
-| `manylinux-i686` | cross build, `i686-unknown-linux-gnu` | clean Debian container under QEMU | built |
-| `manylinux-armv7` | cross build, `armv7-unknown-linux-gnueabihf` | clean Debian container under QEMU | built |
-| `manylinux-s390x` | cross build, `s390x-unknown-linux-gnu` | clean Debian container under QEMU | built |
-| `manylinux-riscv64` | cross build, `riscv64gc-unknown-linux-gnu` | clean Debian container under QEMU | built |
-| `manylinux-ppc64le` | cross build, `powerpc64le-unknown-linux-gnu` | clean Debian container under QEMU | built |
+| `manylinux-x86_64` | `ubuntu-24.04`, manylinux container | clean venv on the runner | configured; awaiting CI |
+| `manylinux-aarch64` | `ubuntu-24.04-arm`, manylinux container | clean venv on the runner | configured; awaiting CI |
+| `macos-x86_64` | `macos-15-intel` | clean venv on the runner | configured; awaiting CI |
+| `macos-arm64` | `macos-15` | clean venv on the runner | configured; awaiting CI |
+| `windows-x86_64` | `windows-2022` | clean venv on the runner | configured; awaiting CI |
+| `windows-arm64` | `windows-11-arm` | clean venv on the runner | configured; awaiting CI |
+| `musllinux-x86_64` | `ubuntu-24.04`, `musllinux_1_2` | clean Alpine container | configured; awaiting CI |
+| `musllinux-aarch64` | `ubuntu-24.04-arm`, `musllinux_1_2` | clean Alpine container | configured; awaiting CI |
+| `manylinux-i686` | cross build, `i686-unknown-linux-gnu` | clean Debian container under QEMU | configured; awaiting CI |
+| `manylinux-armv7` | cross build, `armv7-unknown-linux-gnueabihf` | clean Debian container under QEMU | configured; awaiting CI |
+| `manylinux-s390x` | cross build, `s390x-unknown-linux-gnu` | clean Debian container under QEMU | configured; awaiting CI |
+| `manylinux-riscv64` | cross build, `riscv64gc-unknown-linux-gnu` | clean Debian container under QEMU | configured; awaiting CI |
+| `manylinux-ppc64le` | cross build, `powerpc64le-unknown-linux-gnu` | clean Debian container under QEMU | configured; awaiting CI |
 
 Every test installs the wheel without dependencies in a clean environment and runs the replay
 of the fixtures against the results of the native example. The replay compares bits.
-No run of these jobs has happened yet: the first GitHub run can show that the build tool or
+These entries describe configured jobs, not successful builds. No run of these jobs has happened yet: the first GitHub run can show that the build tool or
 PyPI does not take a platform. Then the platform moves to the list below with the reason.
 
 ### Left out
@@ -125,7 +125,9 @@ PyPI does not take a platform. Then the platform moves to the list below with th
 
 Use the reviewed **40-character** commit id of this workflow in place of `<FULL_COMMIT_SHA>`.
 The caller needs `python/<package>/`, `python/tests/test_replay.py`, a replay example that prints
-the fixture results, `LICENSE-MIT` and `LICENSE-APACHE`. The publish job stays in the caller.
+the fixture results, `LICENSE-MIT` and `LICENSE-APACHE`. Set `replay-results-variable` to the
+environment variable that the replay test reads for its results file. All Cargo builds use at
+most two jobs. The publish job stays in the caller.
 
 ```yaml
 name: wheels
@@ -143,6 +145,7 @@ jobs:
       python-package: example_math
       c-library-package: example-math-capi
       replay-package: example-math-wasm
+      replay-results-variable: EXAMPLE_MATH_RESULTS
       replay-example: fixture_results
       library-stem: example_math_capi
   publish:

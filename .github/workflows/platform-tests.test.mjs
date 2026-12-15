@@ -172,11 +172,23 @@ test('Given wheel replay jobs, when inspected, then every clean environment rece
   assert.match(text, /CARGO_BUILD_JOBS: '2'/);
   const jobs = text.split(/^  (?:native|musl|emulated):$/m).slice(1);
   for (const job of jobs) {
-    assert.match(job, /env "\$REPLAY_RESULTS_VARIABLE=/);
+    assert.match(job, /(?:env|export) "\$REPLAY_RESULTS_VARIABLE=/);
     assert.match(job, /python.*-m venv/);
     assert.match(job, /--no-deps --no-index/);
     assert.match(job, /cd (?:wheel-run|\/run-clean)/);
     assert.match(job, /if-no-files-found: error/);
   }
   assert.match(read('wheels.yml'), /replay-results-variable: RICEMATH_BEAMS_RESULTS/);
+});
+
+
+test('Given native wheel builds, when architectures differ, then the C library and wheel use the same explicit Rust target', () => {
+  const native = read('platform-wheels.yml').split('\n  musl:')[0];
+  for (const target of ['x86_64-unknown-linux-gnu', 'aarch64-unknown-linux-gnu',
+    'x86_64-apple-darwin', 'aarch64-apple-darwin', 'x86_64-pc-windows-msvc',
+    'aarch64-pc-windows-msvc']) assert.ok(native.includes(`target: ${target},`), target);
+  assert.match(native, /target: \$\{\{ matrix\.target \}\}/);
+  assert.match(native, /cargo build[^\n]+--target "\$RUST_TARGET"/);
+  assert.match(native, /target\/\$RUST_TARGET\/release\/\$library/);
+  assert.match(native, /target\/manylinux\/\$RUST_TARGET\/release/);
 });
