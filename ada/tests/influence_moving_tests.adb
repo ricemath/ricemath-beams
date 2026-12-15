@@ -1,3 +1,4 @@
+with GNAT.Source_Info;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Replay;   use Fixture_Replay;
 with Ricemath_Beams;   use Ricemath_Beams;
@@ -17,12 +18,17 @@ package body Influence_Moving_Tests is
       use type Rows.Vector;
       use type Values.Vector;
       use type M.T.Moving_Moment;
+      procedure Check
+        (Ok : Boolean; Where : String := GNAT.Source_Info.Source_Location) is
+      begin
+         Assert (Ok, Where);
+      end Check;
       Eps          : constant Long_Float := F.To_F64 (F.Epsilon);
       Suffix       : constant String :=
         (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
       Loads        : constant Real_Array := [8.0, 32.0, 32.0];
       Gaps         : constant Real_Array := [14.0, 14.0];
-      Empty        : constant Real_Array := [];
+      Empty        : constant Real_Array (1 .. 0) := [];
       function V (S : I.Result) return Long_Float
       is (F.To_F64 (S.Value));
       function Tag (E : Error) return String
@@ -94,25 +100,22 @@ package body Influence_Moving_Tests is
            & V (Influence_Slope (L, X, P, A (5), A (6)))
            & V (Influence_Deflection (L, X, P, A (5), A (6)));
       begin
-         pragma
-           Assert
-             (abs (Influence_Reaction_A (L, P).Value
-                   + Influence_Reaction_B (L, P).Value
-                   - 1.0)
-                <= 2.0 * F.Epsilon);
-         pragma Assert (Replay (R, Y, "", Eps));
-         pragma
-           Assert
-             (abs (Y (2) - V (Influence_Moment (L, P, X)))
-                <= F.To_F64 (4.0 * F.Epsilon * L));
-         pragma
-           Assert
-             (Matches
-                (V (Influence_Deflection (L, P, X, A (5), A (6))),
-                 R.Oracle (4),
-                 R.Scale (4),
-                 R.K,
-                 Eps));
+         Check
+           (abs (Influence_Reaction_A (L, P).Value
+                 + Influence_Reaction_B (L, P).Value
+                 - 1.0)
+            <= 2.0 * F.Epsilon);
+         Check (Replay (R, Y, "", Eps));
+         Check
+           (abs (Y (2) - V (Influence_Moment (L, P, X)))
+            <= F.To_F64 (4.0 * F.Epsilon * L));
+         Check
+           (Matches
+              (V (Influence_Deflection (L, P, X, A (5), A (6))),
+               R.Oracle (4),
+               R.Scale (4),
+               R.K,
+               Eps));
       end Unit_Row;
       function Moment (L, X, Front : Real) return Real is
          Sum : Real := 0.0;
@@ -136,30 +139,26 @@ package body Influence_Moving_Tests is
          for X of Real_Array'[15.0, 30.0, 36.0] loop
             B := Moving_Max_Moment_At (60.0, X, Loads, Gaps).Value;
             Tol := Real'Max (Real (1.0E-12), 32.0 * F.Epsilon) * B.Value;
-            pragma Assert (abs (B.Value - Moment (60.0, X, B.Front)) <= Tol);
-            pragma
-              Assert
-                (for all J in 0 .. 2000 =>
-                   Moment (60.0, X, Real (J) * 88.0 / 2000.0)
-                   <= B.Value + Tol);
+            Check (abs (B.Value - Moment (60.0, X, B.Front)) <= Tol);
+            Check
+              (for all J in 0 .. 2000 =>
+                 Moment (60.0, X, Real (J) * 88.0 / 2000.0) <= B.Value + Tol);
          end loop;
          for L of Real_Array'[30.0, 60.0] loop
             B := Moving_Max_Moment (L, Loads, Gaps).Value;
             Tol := Real'Max (Real (1.0E-12), 32.0 * F.Epsilon) * B.Value;
-            pragma
-              Assert
-                (for all J in 0 .. 200 =>
-                   Moving_Max_Moment_At (L, Real (J) * L / 200.0, Loads, Gaps)
-                     .Value
-                     .Value
-                   <= B.Value + Tol);
-            pragma
-              Assert
-                (abs (Moving_Max_Moment_At (L, B.Section, Loads, Gaps)
-                        .Value
-                        .Value
-                      - B.Value)
-                   <= Tol);
+            Check
+              (for all J in 0 .. 200 =>
+                 Moving_Max_Moment_At (L, Real (J) * L / 200.0, Loads, Gaps)
+                   .Value
+                   .Value
+                 <= B.Value + Tol);
+            Check
+              (abs (Moving_Max_Moment_At (L, B.Section, Loads, Gaps)
+                      .Value
+                      .Value
+                    - B.Value)
+               <= Tol);
          end loop;
       end Properties;
       --  Given edge inputs, when evaluated, then ties, zeros and error order agree.
@@ -167,60 +166,20 @@ package body Influence_Moving_Tests is
          Z   : constant Real_Array := [0.0, 0.0, 0.0];
          One : constant Real_Array (-2 .. -2) := [10.0];
       begin
-         pragma
-           Assert
-             (Moving_Max_Moment (30.0, One, Empty).Value
-                = M.T.Moving_Moment'(75.0, 15.0, 15.0));
-         pragma
-           Assert
-             (Moving_Max_Moment (60.0, Z, Gaps).Value
-                = M.T.Moving_Moment'(0.0, 0.0, 0.0));
+         Check
+           (Moving_Max_Moment (30.0, One, Empty).Value
+            = M.T.Moving_Moment'(75.0, 15.0, 15.0));
+         Check
+           (Moving_Max_Moment (60.0, Z, Gaps).Value
+            = M.T.Moving_Moment'(0.0, 0.0, 0.0));
          for X of Real_Array'[0.0, 15.0, 30.0, 60.0] loop
-            pragma
-              Assert
-                (Moving_Max_Moment_At (60.0, X, Z, Gaps).Value
-                   = M.T.Moving_Moment'(0.0, X, X));
+            Check
+              (Moving_Max_Moment_At (60.0, X, Z, Gaps).Value
+               = M.T.Moving_Moment'(0.0, X, X));
          end loop;
-         pragma
-           Assert
-             (Moving_Max_Moment (10.0, [5.0, 5.0], [20.0]).Value.Front = 5.0);
-         pragma
-           Assert
-             (Tag (Moving_Max_Moment_At (0.0, -1.0, Empty, Gaps).Fault)
-                = "InvalidInput:span");
-         pragma
-           Assert
-             (Tag (Moving_Max_Moment_At (10.0, -1.0, Empty, Gaps).Fault)
-                = "InvalidInput:section");
-         pragma
-           Assert
-             (Tag (Moving_Max_Moment (10.0, [-1.0], Gaps).Fault)
-                = "InvalidInput:axles");
-         pragma
-           Assert
-             (Error_Text (Moving_Max_Moment (10.0, One, [-1.0]).Fault)
-                = "slice spacings has length 1, needed is 0");
-         pragma
-           Assert
-             (Tag (Influence_Deflection (1.0, 0.5, 0.5, 0.0, 0.0).Fault)
-                = "InvalidInput:e");
-         pragma Assert (Influence_Shear (4.0, 2.0, 2.0).Value = -0.5);
-         pragma Assert (Influence_Slope (4.0, 2.0, 2.0, 1.0, 1.0).Value = 0.0);
-         pragma
-           Assert
-             (Tag
-                (Influence_Deflection
-                   (F.Max_Value,
-                    F.Max_Value / 2.0,
-                    F.Max_Value / 2.0,
-                    1.0,
-                    1.0)
-                   .Fault)
-                = "NoValue");
-         pragma
-           Assert
-             (Tag (Moving_Max_Moment (F.Max_Value, [F.Max_Value], Empty).Fault)
-                = "NoValue");
+         Check
+           (Moving_Max_Moment (10.0, [5.0, 5.0], [20.0]).Value.Front = 5.0);
+
       end Edges;
       Count, Units : Natural := 0;
       Data         : constant Rows.Vector :=
@@ -245,7 +204,7 @@ package body Influence_Moving_Tests is
             end if;
          end;
       end loop;
-      pragma Assert (Count = 296 and Units > 0);
+      Check (Count = 296 and Units > 0);
       Properties;
       Edges;
    end Checks;

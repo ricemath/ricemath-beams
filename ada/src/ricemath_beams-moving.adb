@@ -61,10 +61,9 @@ package body Ricemath_Beams.Moving is
    function Moving_Max_Moment_At
      (Span, Section : Real; Axles, Spacings : Real_Array) return Result
    is
-      Check         : constant Result :=
-        Inputs (Span, Section, Axles, Spacings);
-      Best          : Result;
-      Z, Section, M : Real;
+      Check   : constant Result := Inputs (Span, Section, Axles, Spacings);
+      Best    : Result;
+      Z, X, M : Real;
    begin
       if not Check.Success then
          return Check;
@@ -73,12 +72,10 @@ package body Ricemath_Beams.Moving is
          Z := Section + Offset (Spacings, K);
          M := 0.0;
          for Q in 0 .. Axles'Length - 1 loop
-            Section := Z - Offset (Spacings, Q);
-            if Section >= 0.0 and then Section <= Span then
+            X := Z - Offset (Spacings, Q);
+            if X >= 0.0 and then X <= Span then
                M :=
-                 M
-                 + Axles (Axles'First + Q)
-                   * Unit_Moment (Span, Section, Section);
+                 M + Axles (Axles'First + Q) * Unit_Moment (Span, Section, X);
             end if;
          end loop;
          Keep_Best (Best, (M, Section, Z));
