@@ -59,6 +59,35 @@ fn check<T: Float>(
             }
         }
     }
+    check_edges(name, names, scalar, batch);
+    // Each secondary input and the output can be shorter or longer than span.
+    for j in 1..=names.len() {
+        for found in [0, 2, 4] {
+            let mut cols = vec![vec![T::from_f64(4.0); 3]; names.len()];
+            let output = j == names.len();
+            if !output {
+                cols[j].resize(found, T::ONE);
+            }
+            let mut out = vec![Ok(T::ONE); if output { found } else { 3 }];
+            let before = out.clone();
+            assert_eq!(
+                batch(&cols, &mut out),
+                Err(BatchError::LengthMismatch {
+                    name: if output { "out" } else { names[j] },
+                    expected: 3,
+                    found,
+                })
+            );
+            assert_eq!(out, before);
+        }
+    }
+}
+fn check_edges<T: Float>(
+    name: &str,
+    names: &[&'static str],
+    scalar: fn(&[T]) -> Out<T>,
+    batch: Batch<T>,
+) {
     // Given valid edge inputs, when vector chunks and tails run, then bits match scalar.
     let spans = [T::MAX, T::EPSILON, T::ONE, T::from_f64(1.0e-40)];
     let mut cols = vec![Vec::new(); names.len()];
@@ -98,27 +127,6 @@ fn check<T: Float>(
             &out[k],
             &scalar(&vec![T::from_f64(f64::NAN); names.len()])
         ));
-    }
-    // Each secondary input and the output can be shorter or longer than span.
-    for j in 1..=names.len() {
-        for found in [0, 2, 4] {
-            let mut cols = vec![vec![T::from_f64(4.0); 3]; names.len()];
-            let output = j == names.len();
-            if !output {
-                cols[j].resize(found, T::ONE);
-            }
-            let mut out = vec![Ok(T::ONE); if output { found } else { 3 }];
-            let before = out.clone();
-            assert_eq!(
-                batch(&cols, &mut out),
-                Err(BatchError::LengthMismatch {
-                    name: if output { "out" } else { names[j] },
-                    expected: 3,
-                    found,
-                })
-            );
-            assert_eq!(out, before);
-        }
     }
 }
 macro_rules! batch_test {
