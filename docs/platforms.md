@@ -84,3 +84,78 @@ run the complete repository gate. Node's standard-library contract tests in
 permissions, generic package inputs, release caller and this usage example.
 Real runner results require a GitHub Actions run; local contract tests cannot
 prove machine availability or cross-platform execution.
+
+## Python wheels
+
+The reusable workflow `.github/workflows/platform-wheels.yml` builds and tests the Python
+wheels of a library. It grants only `contents: read`, does not publish and does not tag. Each
+wheel is one artifact named `wheels-<platform>`. The caller keeps the publish job, because PyPI
+checks the file that starts the upload. `wheels.yml` in this repository is the first caller.
+
+| Platform | Build | Replay test of the installed wheel | State |
+| --- | --- | --- | --- |
+| `manylinux-x86_64` | `ubuntu-24.04`, manylinux container | clean venv on the runner | built |
+| `manylinux-aarch64` | `ubuntu-24.04-arm`, manylinux container | clean venv on the runner | built |
+| `macos-x86_64` | `macos-15-intel` | clean venv on the runner | built |
+| `macos-arm64` | `macos-15` | clean venv on the runner | built |
+| `windows-x86_64` | `windows-2022` | clean venv on the runner | built |
+| `windows-arm64` | `windows-11-arm` | clean venv on the runner | built |
+| `musllinux-x86_64` | `ubuntu-24.04`, `musllinux_1_2` | clean Alpine container | built |
+| `musllinux-aarch64` | `ubuntu-24.04-arm`, `musllinux_1_2` | clean Alpine container | built |
+| `manylinux-i686` | cross build, `i686-unknown-linux-gnu` | clean Debian container under QEMU | built |
+| `manylinux-armv7` | cross build, `armv7-unknown-linux-gnueabihf` | clean Debian container under QEMU | built |
+| `manylinux-s390x` | cross build, `s390x-unknown-linux-gnu` | clean Debian container under QEMU | built |
+| `manylinux-riscv64` | cross build, `riscv64gc-unknown-linux-gnu` | clean Debian container under QEMU | built |
+| `manylinux-ppc64le` | cross build, `powerpc64le-unknown-linux-gnu` | clean Debian container under QEMU | built |
+
+Every test installs the wheel without dependencies in a clean environment and runs the replay
+of the fixtures against the results of the native example. The replay compares bits.
+No run of these jobs has happened yet: the first GitHub run can show that the build tool or
+PyPI does not take a platform. Then the platform moves to the list below with the reason.
+
+### Left out
+
+| Platform | Reason |
+| --- | --- |
+| Source package (sdist) | The owner deferred it to a dependent task. It needs a build backend that copies the Rust source of the library, of the C library and of the compiled module into the package, and a change of `python/pyproject.toml`. |
+| Free-threaded Python (`cp313t`) | Needs a second wheel built without abi3, because abi3 does not exist for free-threaded builds. Not built in this row. |
+| Pyodide (WebAssembly) | Needs the `wasm32-unknown-emscripten` target, a pinned Emscripten version and a build with `pyodide build`. The C library is not used there. Not built in this row. |
+
+### Call from another repository
+
+Use the reviewed **40-character** commit id of this workflow in place of `<FULL_COMMIT_SHA>`.
+The caller needs `python/<package>/`, `python/tests/test_replay.py`, a replay example that prints
+the fixture results, `LICENSE-MIT` and `LICENSE-APACHE`. The publish job stays in the caller.
+
+```yaml
+name: wheels
+on:
+  push:
+    tags: ['py-v*']
+permissions:
+  contents: read
+jobs:
+  wheels:
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@<FULL_COMMIT_SHA>
+    permissions:
+      contents: read
+    with:
+      python-package: example_math
+      c-library-package: example-math-capi
+      replay-package: example-math-wasm
+      replay-example: fixture_results
+      library-stem: example_math_capi
+  publish:
+    needs: [wheels]
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@<FULL_COMMIT_SHA>
+        with:
+          pattern: wheels-*
+          merge-multiple: true
+          path: dist
+```
