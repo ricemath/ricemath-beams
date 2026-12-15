@@ -5,7 +5,6 @@ package body Ricemath_Beams.Search is
    package N renames Input_Text;
    C2  : constant Long_Float := 2.0;
    C64 : constant Long_Float := 64.0;
-   type Quantity is (Shear, Slope);
    type Side is record
       X        : Real;
       Response : T.Response;
@@ -24,25 +23,23 @@ package body Ricemath_Beams.Search is
       Offer (Best.Moment, Response.Moment, X);
       Offer (Best.Deflection, Response.Deflection, X);
    end Consider;
-   function Component (R : T.Response; Q : Quantity) return Real
-   is (case Q is
-         when Shear => R.Shear,
-         when Slope => R.Slope);
+   function Component (R : T.Response; Slope : Boolean) return Real
+   is (if Slope then R.Slope else R.Shear);
    function Strict_Sign (Value, Reference : Real) return Boolean
    is (if Reference > 0.0 then Value > 0.0 else Value < 0.0);
    function Bisect
      (E, I        : Real;
       Best        : in out T.Extremes;
       Left, Right : Side;
-      Q           : Quantity;
+      Slope       : Boolean;
       At_Position :
         not null access function (X, E, I : Real) return Response_Result)
       return Response_Result
    is
       A         : Side := Left;
       B         : Side := Right;
-      FA        : constant Real := Component (A.Response, Q);
-      FB        : constant Real := Component (B.Response, Q);
+      FA        : constant Real := Component (A.Response, Slope);
+      FB        : constant Real := Component (B.Response, Slope);
       Keep_Left : constant Boolean := FA /= 0.0;
       Reference : constant Real := (if Keep_Left then FA else FB);
       Mid       : Real;
@@ -60,7 +57,8 @@ package body Ricemath_Beams.Search is
          if not R.Success then
             return R;
          end if;
-         if Strict_Sign (Component (R.Value, Q), Reference) = Keep_Left then
+         if Strict_Sign (Component (R.Value, Slope), Reference) = Keep_Left
+         then
             A := (Mid, R.Value);
          else
             B := (Mid, R.Value);
@@ -104,9 +102,10 @@ package body Ricemath_Beams.Search is
             return (False, B.Fault);
          end if;
          Consider (Best, B.Value, Y);
-         for Q in Quantity loop
+         for Slope in Boolean loop
             R :=
-              Bisect (E, I, Best, (X, A.Value), (Y, B.Value), Q, At_Position);
+              Bisect
+                (E, I, Best, (X, A.Value), (Y, B.Value), Slope, At_Position);
             if not R.Success then
                return (False, R.Fault);
             end if;
