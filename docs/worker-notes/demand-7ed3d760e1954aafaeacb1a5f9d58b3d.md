@@ -18,3 +18,4 @@ Documentation, the microcontroller target build, C header/example checks, and al
 The full gate stopped at Go staticcheck because its default cache is on a read-only filesystem; WebAssembly replay and documentation checks passed. I will rerun the unchanged gate with XDG_CACHE_HOME pointing to a writable temporary cache.
 The gate rerun is active with the writable temporary cache; repository files and gate configuration are unchanged.
 The cache-adjusted gate rerun passed workflow and lint checks and reused the compiled Rust test outputs. Waiting for the remaining binding validations.
+Go staticcheck and golangci-lint passed with the temporary writable cache (zero issues). The gate has progressed to Go race tests and remaining bindings.
