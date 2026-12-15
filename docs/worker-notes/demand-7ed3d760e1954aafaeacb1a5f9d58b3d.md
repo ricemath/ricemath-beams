@@ -23,3 +23,4 @@ Go race tests and benchmarks passed; the gate is cross-building Go targets. No p
 Go cross-builds, standalone module checks, and all five Ada tests passed. Python formatting passed and binding tests are running; the gate reports its existing gnatcheck skip and no SPARK units.
 Python ctypes tests passed (766); PyO3 build, Clippy, and tests passed (14 passed, one existing skip). The gate is building the wheel for install/replay checks.
 The wheel install checks passed (nine tests), followed by Perl syntax, POD, lint, formatting, and all 248 tests. The gate is checking the standalone Perl distribution next.
+Standalone Perl distribution, MATLAB generation/lint/Octave tests, and all 19 Excel Node tests passed. The gate is completing Excel add-in and XLL checks.
