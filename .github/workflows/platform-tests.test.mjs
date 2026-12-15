@@ -120,8 +120,7 @@ const wheelPlatforms = ['manylinux-x86_64', 'manylinux-aarch64', 'macos-x86_64',
   'windows-x86_64', 'windows-arm64', 'musllinux-x86_64', 'musllinux-aarch64', 'manylinux-i686',
   'manylinux-armv7', 'manylinux-s390x', 'manylinux-riscv64', 'manylinux-ppc64le'];
 
-test('Given platform-wheels.yml, when read, then each platform has a build and a replay test and no library name', () => {
-  const text = read('platform-wheels.yml');
+function checkWheelWorkflow(text) {
   assert.match(text, /^on:\n  workflow_call:\n/m);
   assert.match(text, /^permissions:\n  contents: read\n/m);
   assert.doesNotMatch(text, /secrets|contents: write|id-token:/);
@@ -144,6 +143,45 @@ test('Given platform-wheels.yml, when read, then each platform has a build and a
   for (const line of text.split('\n').filter((l) => /^\s*(?:-\s*)?uses:/.test(l))) {
     assert.match(line, /@[0-9a-f]{40} # \S/);
   }
+}
+
+test('Given platform-wheels.yml, when read, then each platform has a build and a replay test and no library name', () => {
+  checkWheelWorkflow(read('platform-wheels.yml'));
+});
+
+test('Given broken wheel contracts, when checked, then missing platforms, replay jobs and artifact names fail', () => {
+  const good = read('platform-wheels.yml');
+  for (const [from, to] of [
+    ...wheelPlatforms.map((platform) => [`platform: ${platform},`, 'platform: missing,']),
+    ['workflow_call:', 'workflow_dispatch:'],
+    ['python-package:', 'missing-package:'],
+    ['contents: read', 'contents: write'],
+    ['name: platform-wheels', 'name: library-beams'],
+    ['musllinux_1_2', 'auto'],
+    ['binfmt', 'missing-emulator'],
+    ...['native', 'musl', 'emulated'].flatMap((job) => [
+      [`  ${job}:`, `  missing-${job}:`],
+    ]),
+  ]) {
+    const bad = good.replace(from, to);
+    assert.notEqual(bad, good, from);
+    assert.throws(() => checkWheelWorkflow(bad), undefined, from);
+  }
+  const jobs = good.split(/^  (?:native|musl|emulated):$/m);
+  for (let i = 1; i < jobs.length; i++) {
+    for (const [from, to] of [
+      ['test_replay.py', 'missing_replay.py'],
+      ['name: wheels-${{ matrix.platform }}', 'name: colliding-wheels'],
+      ['maturin-action', 'missing-builder'],
+      ['fail-fast: false', 'fail-fast: true'],
+    ]) {
+      const broken = jobs.map((job, index) => index === i ? job.replace(from, to) : job);
+      // Restore job keys removed by splitting so only the chosen contract changes.
+      const bad = broken[0] + broken.slice(1).map((job, index) =>
+        `  ${['native', 'musl', 'emulated'][index]}:${job}`).join('');
+      assert.throws(() => checkWheelWorkflow(bad), undefined, `${i}: ${from}`);
+    }
+  }
 });
 
 test('Given wheels.yml, when read, then it calls the shared workflow and the publish job is unchanged', () => {
@@ -160,7 +198,10 @@ test('Given wheels.yml, when read, then it calls the shared workflow and the pub
 test('Given docs/platforms.md, when read, then each Python platform has a state', () => {
   const docs = read('../../docs/platforms.md');
   assert.ok(docs.includes('## Python wheels'));
-  for (const platform of wheelPlatforms) assert.ok(docs.includes(`\`${platform}\``), platform);
+  for (const platform of wheelPlatforms) {
+    assert.ok(docs.split('\n').some((line) => line.startsWith(`| \`${platform}\` |`)
+      && line.endsWith('| configured; awaiting CI |')), platform);
+  }
   assert.match(docs, /platform-wheels\.yml@<FULL_COMMIT_SHA>/);
   assert.match(docs, /### Left out/);
 });
