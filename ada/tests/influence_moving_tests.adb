@@ -8,13 +8,8 @@ with Ricemath_Beams.Moving;
 package body Influence_Moving_Tests is
    generic
       type Real is digits <>;
-   package Checks is
-      procedure Fixtures;
-      procedure Unit_Rows;
-      procedure Moving_Properties;
-      procedure Edges;
-   end Checks;
-   package body Checks is
+   procedure Checks;
+   procedure Checks is
       package F is new Ricemath_Beams.Floats (Real);
       package I is new Ricemath_Beams.Influence (Real);
       package M is new Ricemath_Beams.Moving (Real);
@@ -22,19 +17,11 @@ package body Influence_Moving_Tests is
       use type Rows.Vector;
       function Arg (R : Row; J : Positive) return Real
       is (F.From_F64 (R.Ctor (J)));
-      function Tag (E : Error) return String is
-      begin
-         case E.Kind is
-            when Invalid_Input   =>
-               return "InvalidInput:" & E.Name.all;
-
-            when Length_Mismatch =>
-               return "LengthMismatch:" & E.Slice_Name.all;
-
-            when No_Value        =>
-               return "NoValue";
-         end case;
-      end Tag;
+      function Tag (E : Error) return String
+      is (case E.Kind is
+            when Invalid_Input   => "InvalidInput:" & E.Name.all,
+            when Length_Mismatch => "LengthMismatch:" & E.Slice_Name.all,
+            when No_Value        => "NoValue");
       procedure Replay_Row (R : Row) is
          Name : constant String := Image (R.Function_Name);
          Y    : Values.Vector;
@@ -174,15 +161,15 @@ package body Influence_Moving_Tests is
       function Moment (Span, X, Front : Real) return Real is
          Loads : constant M.Real_Array := [8.0, 32.0, 32.0];
          Sum   : Real := 0.0;
-         X     : Real;
+         A     : Real;
       begin
          for K in 0 .. 2 loop
-            X := Front - Real (K) * 14.0;
-            if X >= 0.0 and then X <= Span then
+            A := Front - Real (K) * 14.0;
+            if A >= 0.0 and then A <= Span then
                Sum :=
                  Sum
                  + Loads (Loads'First + K)
-                   * I.Influence_Moment (Span, X, X).Value;
+                   * I.Influence_Moment (Span, X, A).Value;
             end if;
          end loop;
          return Sum;
@@ -277,19 +264,18 @@ package body Influence_Moving_Tests is
              (F.Max_Value, M.Real_Array'[F.Max_Value], Empty);
          Assert (Tag (V.Fault) = "NoValue", "moving overflow is a value");
       end Edges;
+   begin
+      Fixtures;
+      Unit_Rows;
+      Moving_Properties;
+      Edges;
    end Checks;
-   package Single is new Checks (Float);
-   package Double is new Checks (Long_Float);
+   procedure Single is new Checks (Float);
+   procedure Double is new Checks (Long_Float);
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Single.Fixtures;
-      Double.Fixtures;
-      Single.Unit_Rows;
-      Double.Unit_Rows;
-      Single.Moving_Properties;
-      Double.Moving_Properties;
-      Single.Edges;
-      Double.Edges;
+      Single;
+      Double;
    end Run;
 end Influence_Moving_Tests;
