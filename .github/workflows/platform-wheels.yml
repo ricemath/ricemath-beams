@@ -49,48 +49,54 @@ jobs:
   native:
     name: wheel ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
+    env:
+      RUST_TARGET: ${{ matrix.target }}
     strategy:
       fail-fast: false
       matrix:
         include:
-          - {platform: manylinux-x86_64, os: ubuntu-24.04, target: x86_64, prefix: lib, suffix: .so}
-          - {platform: manylinux-aarch64, os: ubuntu-24.04-arm, target: aarch64, prefix: lib, suffix: .so}
-          - {platform: macos-x86_64, os: macos-15-intel, target: x86_64, prefix: lib, suffix: .dylib}
-          - {platform: macos-arm64, os: macos-15, target: arm64, prefix: lib, suffix: .dylib}
-          - {platform: windows-x86_64, os: windows-2022, target: AMD64, prefix: "", suffix: .dll}
-          - {platform: windows-arm64, os: windows-11-arm, target: ARM64, prefix: "", suffix: .dll}
+          - {platform: manylinux-x86_64, os: ubuntu-24.04, target: x86_64-unknown-linux-gnu, prefix: lib, suffix: .so}
+          - {platform: manylinux-aarch64, os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, prefix: lib, suffix: .so}
+          - {platform: macos-x86_64, os: macos-15-intel, target: x86_64-apple-darwin, prefix: lib, suffix: .dylib}
+          - {platform: macos-arm64, os: macos-15, target: aarch64-apple-darwin, prefix: lib, suffix: .dylib}
+          - {platform: windows-x86_64, os: windows-2022, target: x86_64-pc-windows-msvc, prefix: "", suffix: .dll}
+          - {platform: windows-arm64, os: windows-11-arm, target: aarch64-pc-windows-msvc, prefix: "", suffix: .dll}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Install the native Rust target
+        shell: bash
+        run: rustup target add "$RUST_TARGET"
       # Linux builds the C library inside the manylinux container (before-script-linux below).
       - name: C library for the wheel (macOS and Windows)
         if: runner.os != 'Linux'
         shell: bash
         run: |
-          cargo build --release --locked -p "$C_LIBRARY_PACKAGE"
+          cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" --target "$RUST_TARGET"
           mkdir -p "python/$PYTHON_PACKAGE/_lib"
           library="${{ matrix.prefix }}${LIBRARY_STEM}${{ matrix.suffix }}"
-          cp "target/release/$library" "python/$PYTHON_PACKAGE/_lib/"
+          cp "target/$RUST_TARGET/release/$library" "python/$PYTHON_PACKAGE/_lib/"
       - name: Licence files for the wheel and replay results
         shell: bash
         run: |
           cp LICENSE-MIT LICENSE-APACHE python/
-          cargo run --release --locked -p "$REPLAY_PACKAGE" --example "$REPLAY_EXAMPLE" > fixture_results.tsv
+          cargo run --release --locked -j 2 -p "$REPLAY_PACKAGE" --example "$REPLAY_EXAMPLE" > fixture_results.tsv
       - name: Build the wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: python
           command: build
-          args: --release --locked --out ../wheelhouse
+          args: --release --locked -j 2 --out ../wheelhouse
+          target: ${{ matrix.target }}
           manylinux: auto
           # A target folder of its own: target/ holds build scripts that the runner made, and
           # they can need a newer glibc than the container has.
           before-script-linux: |
-            cargo build --release --locked --manifest-path ../Cargo.toml --target-dir ../target/manylinux -p "$C_LIBRARY_PACKAGE"
+            cargo build --release --locked -j 2 --manifest-path ../Cargo.toml --target-dir ../target/manylinux -p "$C_LIBRARY_PACKAGE" --target "$RUST_TARGET"
             mkdir -p "$PYTHON_PACKAGE/_lib"
-            cp "../target/manylinux/release/lib${LIBRARY_STEM}.so" "$PYTHON_PACKAGE/_lib/"
+            cp "../target/manylinux/$RUST_TARGET/release/lib${LIBRARY_STEM}.so" "$PYTHON_PACKAGE/_lib/"
       - name: Install the wheel and run the replay
         shell: bash
         run: |
@@ -124,17 +130,17 @@ jobs:
         shell: bash
         run: |
           cp LICENSE-MIT LICENSE-APACHE python/
-          cargo run --release --locked -p "$REPLAY_PACKAGE" --example "$REPLAY_EXAMPLE" > fixture_results.tsv
+          cargo run --release --locked -j 2 -p "$REPLAY_PACKAGE" --example "$REPLAY_EXAMPLE" > fixture_results.tsv
       - name: Build the wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: python
           command: build
-          args: --release --locked --out ../wheelhouse
+          args: --release --locked -j 2 --out ../wheelhouse
           manylinux: musllinux_1_2
           target: ${{ matrix.target }}-unknown-linux-musl
           before-script-linux: |
-            cargo build --release --locked --manifest-path ../Cargo.toml --target-dir ../target/musl -p "$C_LIBRARY_PACKAGE" --target ${{ matrix.target }}-unknown-linux-musl
+            cargo build --release --locked -j 2 --manifest-path ../Cargo.toml --target-dir ../target/musl -p "$C_LIBRARY_PACKAGE" --target ${{ matrix.target }}-unknown-linux-musl
             mkdir -p "$PYTHON_PACKAGE/_lib"
             cp "../target/musl/${{ matrix.target }}-unknown-linux-musl/release/lib${LIBRARY_STEM}.so" "$PYTHON_PACKAGE/_lib/"
       - name: Install the wheel in a clean Alpine container and run the replay
@@ -174,18 +180,18 @@ jobs:
         shell: bash
         run: |
           cp LICENSE-MIT LICENSE-APACHE python/
-          cargo run --release --locked -p "$REPLAY_PACKAGE" --example "$REPLAY_EXAMPLE" > fixture_results.tsv
+          cargo run --release --locked -j 2 -p "$REPLAY_PACKAGE" --example "$REPLAY_EXAMPLE" > fixture_results.tsv
       - name: Cross build the wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
         with:
           working-directory: python
           command: build
-          args: --release --locked --out ../wheelhouse
+          args: --release --locked -j 2 --out ../wheelhouse
           manylinux: auto
           target: ${{ matrix.target }}
           before-script-linux: |
-            rustup target add ${{ matrix.target }} || true
-            cargo build --release --locked --manifest-path ../Cargo.toml --target-dir ../target/cross -p "$C_LIBRARY_PACKAGE" --target ${{ matrix.target }}
+            rustup target add ${{ matrix.target }}
+            cargo build --release --locked -j 2 --manifest-path ../Cargo.toml --target-dir ../target/cross -p "$C_LIBRARY_PACKAGE" --target ${{ matrix.target }}
             mkdir -p "$PYTHON_PACKAGE/_lib"
             cp "../target/cross/${{ matrix.target }}/release/lib${LIBRARY_STEM}.so" "$PYTHON_PACKAGE/_lib/"
       - name: Register the emulators
