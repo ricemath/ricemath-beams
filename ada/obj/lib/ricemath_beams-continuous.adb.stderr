@@ -1,2 +1,0 @@
-ricemath_beams-continuous.adb:46:33: warning: formal parameter "I" is not referenced [-gnatwf]
-ricemath_beams-continuous.adb:153:13: warning: function "Factors_From_Moment" is not referenced [-gnatwu]
