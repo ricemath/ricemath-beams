@@ -14,3 +14,4 @@ The no-default-features compilation remains active without further output; waiti
 The gate is still compiling no-default-features tests without a failure. Product changes remain limited to release.yml and its existing test file.
 No new output from the no-default-features build this minute. I am preserving the required gate run and awaiting its result.
 All no-default-features tests and doctests passed after compilation. The gate is generating documentation and proceeding to target and binding checks.
+Documentation, the microcontroller target build, C header/example checks, and all 401 C smoke checks passed. The WebAssembly build is now running.
