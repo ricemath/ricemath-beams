@@ -18,6 +18,8 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       package S is new Ricemath_Beams.Search (Real);
       use S;
       use type Values.Vector;
+      function D (X : Real) return Long_Float renames F.To_F64;
+      B          : Result;
       L, A, P    : Real := 0.0;
       Uniform    : Boolean := False;
       Mode       : Natural := 0;
@@ -28,10 +30,9 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Slope_Only : Boolean := False;
       Inf        : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 1);
       procedure Check
-        (Ok : Boolean; Where : String := GNAT.Source_Info.Source_Location) is
-      begin
-         AUnit.Assertions.Assert (Ok, Where);
-      end Check;
+        (Condition : Boolean;
+         Message   : String := GNAT.Source_Info.Source_Location)
+      renames AUnit.Assertions.Assert;
       --  Test beams use the checked response forms from src/simple.rs.
       function Simple_Response (X, E, I : Real) return Response_Result is
          Xi    : constant Real := X / L;
@@ -97,7 +98,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       function Run
         (E, I : Real := 1.0; Couples : Real_Array := []) return Result
       is (Search_Extremes (L, E, I, Couples, At_Position'Access));
-      procedure Expect_Error (B : Result; Text : String) is
+      procedure Expect_Error (Text : String) is
       begin
          Check (not B.Success and then Error_Text (B.Fault) = Text);
       end Expect_Error;
@@ -107,7 +108,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
            (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
          Counts : array (Boolean) of Natural := [others => 0];
          Errors : Natural := 0;
-         B      : Result;
       begin
          for R of Read ("tests/fixtures/beams" & Suffix) loop
             if Image (R.Function_Name) in "simple_point" | "simple_uniform"
@@ -126,15 +126,15 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                     (R,
                      (if B.Success
                       then
-                        Values.To_Vector (F.To_F64 (B.Value.Moment.Value), 1)
-                        & F.To_F64 (B.Value.Moment.X)
-                        & F.To_F64 (B.Value.Deflection.Value)
-                        & F.To_F64 (B.Value.Deflection.X)
+                        Values.To_Vector (D (B.Value.Moment.Value), 1)
+                        & D (B.Value.Moment.X)
+                        & D (B.Value.Deflection.Value)
+                        & D (B.Value.Deflection.X)
                       else Values.Empty_Vector),
                      (if B.Success
                       then ""
                       else "InvalidInput:" & B.Fault.Name.all),
-                     F.To_F64 (F.Epsilon)),
+                     D (F.Epsilon)),
                   Image (R.Function_Name) & R.Case_Number'Image & Suffix);
                Counts (Uniform) := Counts (Uniform) + 1;
             end if;
@@ -165,14 +165,12 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       --  Given invalid inputs, when searched, then checks precede all callback calls.
       procedure Invalid_Inputs is
          NaN : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 2);
-         B   : Result;
          procedure Bad (E, I, C : Real; Name : String) is
          begin
             Calls := 0;
             B := Run (E, I, [C]);
             Expect_Error
-              (B,
-               "invalid input "
+              ("invalid input "
                & Name
                & ": "
                & (if Name = "couples"
@@ -193,7 +191,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end Invalid_Inputs;
       --  Given a couple jump, when both sides count, then its left limit wins.
       procedure Jumps_And_Ties is
-         B : Result;
       begin
          L := 4.0;
          Mode := 1;
@@ -217,12 +214,11 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             Fail_At := Natural (N);
             Calls := 0;
             B := Run (Couples => [0.0, 2.5]);
-            Expect_Error (B, "no value: at failed");
+            Expect_Error ("no value: at failed");
          end loop;
       end Jumps_And_Ties;
       --  Given roots on and inside panels, when bisected, then slope roots win.
       procedure Roots_And_Errors is
-         B : Result;
       begin
          L := 1.0;
          Mode := 4;
@@ -245,13 +241,9 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             Calls := 0;
             B := Run;
             Check (Calls = Fail_At);
-            Expect_Error (B, "no value: at failed");
+            Expect_Error ("no value: at failed");
          end loop;
-      end Roots_And_Errors;
-      --  Given adjacent panel floats, when searched, then no midpoint is evaluated.
-      procedure Adjacent_Panels is
-         B : Result;
-      begin
+         --  Given adjacent panel floats, no midpoint is evaluated.
          Mode := 6;
          L := F.From_Bits (64);
          for Bits in Interfaces.Unsigned_64 range 31 .. 32 loop
@@ -261,26 +253,20 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             Check (B.Success and Calls = 65);
             Check (B.Value.Moment.X = 0.0 and B.Value.Deflection.X = 0.0);
          end loop;
-      end Adjacent_Panels;
-      --  Given nonfinite selected values, when checked, then No_Value is returned.
-      procedure Nonfinite_Results is
-         B : Result;
-      begin
+         --  Given nonfinite selected values, return No_Value.
          L := 1.0;
          for M of Real_Array'[5.0, 7.0] loop
             Mode := Natural (M);
             B := Run;
-            Expect_Error (B, "no value: a result is not finite in the type");
+            Expect_Error ("no value: a result is not finite in the type");
          end loop;
-      end Nonfinite_Results;
+      end Roots_And_Errors;
    begin
       Fixtures;
       Mirrors;
       Invalid_Inputs;
       Jumps_And_Ties;
       Roots_And_Errors;
-      Adjacent_Panels;
-      Nonfinite_Results;
    end Checks;
    procedure Single is new Checks (Float);
    procedure Double is new Checks (Long_Float);
