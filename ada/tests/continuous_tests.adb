@@ -157,7 +157,7 @@ procedure Continuous_Tests (Test : in out AUnit.Test_Cases.Test_Case'Class) is
       --  then equilibrium gives exact dyadic values; zero moments stay +0.
       procedure Reactions is
          R : Reactions_Result :=
-           Span_Reactions ((8.0, 2.0, 8.0, 2.0), -4.0, 12.0);
+           Span_Reactions (C.T.Span_Load'(8.0, 2.0, 8.0, 2.0), -4.0, 12.0);
       begin
          Check
            (R.Success
@@ -165,13 +165,13 @@ procedure Continuous_Tests (Test : in out AUnit.Test_Cases.Test_Case'Class) is
             and then F.To_Bits (R.Value.Force_B) = F.To_Bits (8.0)
             and then F.To_Bits (R.Value.Moment_A) = F.To_Bits (0.0)
             and then F.To_Bits (R.Value.Moment_B) = F.To_Bits (0.0));
-         R := Span_Reactions ((8.0, 2.0, 8.0, 2.0), 12.0, -4.0);
+         R := Span_Reactions (C.T.Span_Load'(8.0, 2.0, 8.0, 2.0), 12.0, -4.0);
          Check
            (R.Success
             and then F.To_Bits (R.Value.Moment_A) = F.To_Bits (0.0)
             and then F.To_Bits (R.Value.Moment_B) = F.To_Bits (0.0));
          Check
-           (not Span_Reactions ((F.Max_Value, F.Max_Value, 0.0, 0.0), 0.0, 0.0).Success);
+           (not Span_Reactions (C.T.Span_Load'(F.Max_Value, F.Max_Value, 0.0, 0.0), 0.0, 0.0).Success);
       end Reactions;
       --  Given a long span, when the end moments overflow, then No_Value.
       procedure Overflow is

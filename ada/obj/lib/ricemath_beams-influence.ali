@@ -34,7 +34,7 @@ RV NO_IMPLEMENTATION_PRAGMAS
 U ricemath_beams.influence%b  ricemath_beams-influence.adb  dcaa36bb NE OO PK GE
 W ricemath_beams%s	ricemath_beams.adb	ricemath_beams.ali
 
-U ricemath_beams.influence%s  ricemath_beams-influence.ads  9944feec BN EE NE OO PK GE
+U ricemath_beams.influence%s  ricemath_beams-influence.ads  eb9f4080 BN EE NE OO PK GE
 W ada%s			ada.ads			ada.ali
 Z ada.unchecked_conversion%s
 Z interfaces%s		interfac.ads		interfac.ali
@@ -44,7 +44,7 @@ W ricemath_beams.floats%s  ricemath_beams-floats.adb  ricemath_beams-floats.ali
 D ada.ads		20250523110204 76789da1 ada%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_beams.ads	20261215041722 c9d32da4 ricemath_beams%s
+D ricemath_beams.ads	20261215042008 bb0893c8 ricemath_beams%s
 D ricemath_beams-floats.ads  20261215041722 f72fc208 ricemath_beams.floats%s
 D ricemath_beams-floats.adb  20261215041722 6f009630 ricemath_beams.floats%b
 D ricemath_beams-influence.ads  20261215041722 a7b81140 ricemath_beams.influence%s
@@ -53,12 +53,12 @@ D system.ads		20250523110204 14286b0f system%s
 G a e
 G c Z s b [influence ricemath_beams 5 24 none]
 X 4 ricemath_beams.ads
-3K9*Ricemath_Beams 111e19 7|1r6 5r9 40r21 41r5 8|1r14 81r5
+3K9*Ricemath_Beams 120e19 7|1r6 5r9 40r21 41r5 8|1r14 81r5
 11P9*Text(string) 8|15r51
 14R9*Error 28e14 7|16r21
 30V13*Invalid{14R9} 8|31s16
 32V13*No_Value_Error{14R9} 8|9s21
-91K12 Input_Text 110e18 8|2r22
+91K12 Input_Text 119e18 8|2r22
 92a7*Span{string} 8|16r12
 93a7*Section{string} 8|17r12
 94a7*Load_X{string} 8|18r12
@@ -66,7 +66,7 @@ X 4 ricemath_beams.ads
 96a7*I{string} 8|20r12
 100a7*Positive_Value{string} 8|35r27
 104a7*Position{string} 8|34r27
-108a7*Nonfinite_Result{string} 8|9r39
+117a7*Nonfinite_Result{string} 8|9r39
 X 5 ricemath_beams-floats.ads
 5k24*Floats 21e26 7|1w21 40r36
 17V13 Is_Finite{boolean} 8|7s13[7|40] 24s19[7|40]

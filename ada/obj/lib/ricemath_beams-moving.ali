@@ -34,7 +34,7 @@ RV NO_IMPLEMENTATION_PRAGMAS
 U ricemath_beams.moving%b  ricemath_beams-moving.adb  d21ce451 NE OO PK GE
 W ricemath_beams%s	ricemath_beams.adb	ricemath_beams.ali
 
-U ricemath_beams.moving%s  ricemath_beams-moving.ads  7aa93319 BN EE NE OO PK GE
+U ricemath_beams.moving%s  ricemath_beams-moving.ads  08728d75 BN EE NE OO PK GE
 W ada%s			ada.ads			ada.ali
 Z ada.unchecked_conversion%s
 Z interfaces%s		interfac.ads		interfac.ali
@@ -44,7 +44,7 @@ W ricemath_beams.floats%s  ricemath_beams-floats.adb  ricemath_beams-floats.ali
 D ada.ads		20250523110204 76789da1 ada%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_beams.ads	20261215041722 c9d32da4 ricemath_beams%s
+D ricemath_beams.ads	20261215042008 bb0893c8 ricemath_beams%s
 D ricemath_beams.adb	20261215041722 d8fb5c0a ricemath_beams%b
 D ricemath_beams-floats.ads  20261215041722 f72fc208 ricemath_beams.floats%s
 D ricemath_beams-floats.adb  20261215041722 6f009630 ricemath_beams.floats%b
@@ -65,7 +65,7 @@ D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
 G a e
 G c Z s b [moving ricemath_beams 5 24 none]
 X 4 ricemath_beams.ads
-3K9*Ricemath_Beams 111e19 8|1r6 5r9 32r21 33r5 9|1r14 146r5
+3K9*Ricemath_Beams 120e19 8|1r6 5r9 32r21 33r5 9|1r14 146r5
 14R9*Error 28e14 8|15r21
 30V13*Invalid{14R9} 9|7s25 9s25 11s25 15s28 26s23
 31V13*Mismatch{14R9} 9|21s13
@@ -75,7 +75,7 @@ X 4 ricemath_beams.ads
 76*10 Value{8|4F9} 9|46r19[8|7] 46r38[8|7] 47r20[8|7] 47r39[8|7] 56r38[8|7]
 76*17 Section{8|4F9} 9|57r43[8|7]
 76*26 Front{8|4F9} 9|48r29[8|7] 48r48[8|7] 58r43[8|7]
-91K12 Input_Text 110e18 9|2r22
+91K12 Input_Text 119e18 9|2r22
 92a7*Span{string} 9|7r36
 93a7*Section{string} 9|9r36
 98a7*Axles{string} 9|11r36 15r39
@@ -84,7 +84,7 @@ X 4 ricemath_beams.ads
 102a7*Nonnegative{string} 9|15r55
 104a7*Position{string} 9|9r54
 106a7*Empty_Train{string} 9|11r52
-108a7*Nonfinite_Result{string} 9|60r39
+117a7*Nonfinite_Result{string} 9|60r39
 X 6 ricemath_beams-floats.ads
 5k24*Floats 21e26 8|1w21 32r36
 17V13 Is_Finite{boolean} 9|6s16[8|32] 8s19[8|32] 14s19[8|32] 24s19[8|32]

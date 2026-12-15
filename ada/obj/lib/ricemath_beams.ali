@@ -35,13 +35,13 @@ RV NO_DYNAMIC_SIZED_OBJECTS
 RV NO_IMPLEMENTATION_PRAGMAS
 RV NO_IMPLICIT_LOOPS
 
-U ricemath_beams%b	ricemath_beams.adb	112871ae NE OO PK
+U ricemath_beams%b	ricemath_beams.adb	63f3cfc2 NE OO PK
 Z system.img_int%s	s-imgint.ads		s-imgint.ali
 Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
 
-U ricemath_beams%s	ricemath_beams.ads	c9d32da4 EE NE OO PK
+U ricemath_beams%s	ricemath_beams.ads	bb0893c8 EE NE OO PK
 
-D ricemath_beams.ads	20261215041722 c9d32da4 ricemath_beams%s
+D ricemath_beams.ads	20261215042008 bb0893c8 ricemath_beams%s
 D ricemath_beams.adb	20261215041722 d8fb5c0a ricemath_beams%b
 D system.ads		20250523110204 14286b0f system%s
 D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
@@ -79,7 +79,7 @@ G c Z s s [span_endsIP ricemath_beams__double 83 12 89_4]
 G c Z s s [errorIP ricemath_beams 14 9 none]
 G c Z b b [image ricemath_beams 14 13 none]
 X 1 ricemath_beams.ads
-3K9*Ricemath_Beams 91E12 111l5 111e19 2|1b14 39l5 39t19
+3K9*Ricemath_Beams 91E12 120l5 120e19 2|1b14 39l5 39t19
 7a4*Version{string}
 9E9*Error_Kind 9e65 14r23
 9n24*Invalid_Input{9E9} 14r37 16r15 2|3r16 23r15
@@ -158,7 +158,7 @@ X 1 ricemath_beams.ads
 84*49 Shear_Right{39F12}
 88K12*Single[40]
 89K12*Double[40]
-91K12 Input_Text 110l8 110e18
+91K12 Input_Text 119l8 119e18
 92a7*Span{string}
 93a7*Section{string}
 94a7*Load_X{string}
@@ -171,7 +171,13 @@ X 1 ricemath_beams.ads
 102a7*Nonnegative{string}
 104a7*Position{string}
 106a7*Empty_Train{string}
-108a7*Nonfinite_Result{string}
+108a7*Spans{string}
+109a7*X{string}
+110a7*Finite_Value{string}
+111a7*Empty_Spans{string}
+113a7*Span_Count{string}
+115a7*Bad_Span_End{string}
+117a7*Nonfinite_Result{string}
 X 2 ricemath_beams.adb
 14V13 Image{string} 14b13 14>20 18l8 18t13 31s17 33s17
 14i20 N{natural} 15r45

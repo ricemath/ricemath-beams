@@ -37,14 +37,14 @@ W ada%s			ada.ads			ada.ali
 W ada.unchecked_conversion%s
 W ricemath_beams%s	ricemath_beams.adb	ricemath_beams.ali
 
-U ricemath_beams.floats%s  ricemath_beams-floats.ads  afed166d BN EE NE OO PK GE
+U ricemath_beams.floats%s  ricemath_beams-floats.ads  dd36a801 BN EE NE OO PK GE
 W interfaces%s		interfac.ads		interfac.ali
 W ricemath_beams%s	ricemath_beams.adb	ricemath_beams.ali
 
 D ada.ads		20250523110204 76789da1 ada%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_beams.ads	20261215041722 c9d32da4 ricemath_beams%s
+D ricemath_beams.ads	20261215042008 bb0893c8 ricemath_beams%s
 D ricemath_beams-floats.ads  20261215041722 f72fc208 ricemath_beams.floats%s
 D ricemath_beams-floats.adb  20261215041722 6f009630 ricemath_beams.floats%b
 D system.ads		20250523110204 14286b0f system%s
@@ -64,7 +64,7 @@ X 3 interfac.ads
 . 114s14 119s12
 171V13*Shift_Right{84M9} 6|75s45 82s40 85s26 95s18 107s15 113s12 116s16
 X 4 ricemath_beams.ads
-3K9*Ricemath_Beams 111e19 5|5r9 21r5 6|3r14 127r5
+3K9*Ricemath_Beams 120e19 5|5r9 21r5 6|3r14 127r5
 X 5 ricemath_beams-floats.ads
 4F9 Real 7r31 8r31 9r31 9r39 10r31 10r39 11r43 12r50 13r29 14r27 14r40 15r31
 . 15r44 16r29 17r32 19r30 20r63 6|9r30 13r52 15r13 16r13 17r50 18r8 19r29

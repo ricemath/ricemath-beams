@@ -37,7 +37,7 @@ RV NO_IMPLEMENTATION_PRAGMAS
 RV NO_IMPLICIT_ALIASING
 RV STATIC_DISPATCH_TABLES
 
-U test_main%b		test_main.adb		863806df NE OO SU
+U test_main%b		test_main.adb		21b43857 NE OO SU
 W ada%s			ada.ads			ada.ali
 W ada.containers%s	a-contai.ads		a-contai.ali
 W ada.exceptions%s	a-except.adb		a-except.ali
@@ -106,7 +106,7 @@ D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-test_suites.ads	20240312145141 6821dc24 aunit.test_suites%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D continuous_tests.adb	20261215042026 e06fbe48 continuous_tests%b
+D continuous_tests.adb	20261215042040 47e380c0 continuous_tests%b
 D fixture_replay.ads	20261215041722 62490ca9 fixture_replay%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s

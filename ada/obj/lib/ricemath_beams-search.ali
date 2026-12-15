@@ -40,13 +40,13 @@ Z interfaces%s		interfac.ads		interfac.ali
 W ricemath_beams%s	ricemath_beams.adb	ricemath_beams.ali
 W ricemath_beams.floats%s  ricemath_beams-floats.adb  ricemath_beams-floats.ali
 
-U ricemath_beams.search%s  ricemath_beams-search.ads  d1bdf97a BN EE NE OO PK GE
+U ricemath_beams.search%s  ricemath_beams-search.ads  a3664716 BN EE NE OO PK GE
 W ricemath_beams%s	ricemath_beams.adb	ricemath_beams.ali
 
 D ada.ads		20250523110204 76789da1 ada%s
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
-D ricemath_beams.ads	20261215041722 c9d32da4 ricemath_beams%s
+D ricemath_beams.ads	20261215042008 bb0893c8 ricemath_beams%s
 D ricemath_beams.adb	20261215041722 d8fb5c0a ricemath_beams%b
 D ricemath_beams-floats.ads  20261215041722 f72fc208 ricemath_beams.floats%s
 D ricemath_beams-floats.adb  20261215041722 6f009630 ricemath_beams.floats%b
@@ -67,7 +67,7 @@ D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
 G a e
 G c Z s b [search ricemath_beams 3 24 none]
 X 4 ricemath_beams.ads
-3K9*Ricemath_Beams 111e19 8|3r9 36r5 9|1r6 3r14 4r21 133r5
+3K9*Ricemath_Beams 120e19 8|3r9 36r5 9|1r6 3r14 4r21 133r5
 14R9*Error 28e14 8|13r21 22r21
 30V13*Invalid{14R9} 9|83s25 85s25 89s28
 32V13*No_Value_Error{14R9} 9|131s23
@@ -83,13 +83,13 @@ X 4 ricemath_beams.ads
 54R12 Extremes 8|19r23[5] 9|21r23[8|5] 32r30[8|5] 80r19[8|5]
 55r10 Moment{50R12[8|5]} 9|23m19[8|5] 126r31[8|5] 127r39[8|5]
 55r18 Deflection{50R12[8|5]} 9|24m19[8|5] 128r39[8|5] 129r39[8|5]
-91K12 Input_Text 110e18 9|5r22
+91K12 Input_Text 119e18 9|5r22
 95a7*E{string} 9|83r36
 96a7*I{string} 9|85r36
 97a7*Couples{string} 9|89r39
 100a7*Positive_Value{string} 9|83r48 85r48
 104a7*Position{string} 9|89r57
-108a7*Nonfinite_Result{string} 9|131r41
+117a7*Nonfinite_Result{string} 9|131r41
 X 6 ricemath_beams-floats.ads
 5k24*Floats 21e26 9|1w21 4r36
 9*4 Epsilon{8|2F9} 9|117r50[4]
