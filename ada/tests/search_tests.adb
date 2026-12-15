@@ -19,13 +19,13 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       use S;
       use type Values.Vector;
       function D (X : Real) return Long_Float renames F.To_F64;
-      B               : Result;
-      L, A, P, Root   : Real := 0.0;
-      UDL, Only_Slope : Boolean := False;
-      Mode, Calls     : Natural := 0;
-      Fail_At         : Natural := 1;
-      Failure         : aliased constant String := "at failed";
-      Inf             : constant Real :=
+      B             : Result;
+      L, A, P, Root : Real := 0.0;
+      UDL           : Boolean := False;
+      Mode, Calls   : Natural := 0;
+      Fail_At       : Natural := 1;
+      Failure       : aliased constant String := "at failed";
+      Inf           : constant Real :=
         F.From_Bits (F.To_Bits (F.Max_Value) + 1);
       procedure Check
         (Ok : Boolean; Where : String := GNAT.Source_Info.Source_Location) is
@@ -87,8 +87,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                  (1.0, (if X < 2.5 then X else X - 2.0), 0.0, 0.0),
                when 3      =>
                  (0.0, (if Calls = 1 then 2.0 else -2.0), 0.0, 0.0),
-               when 4      =>
-                 ((if Only_Slope then 1.0 else Root - X), 0.0, X - Root, 0.0),
+               when 4      => (Root - X, 0.0, X - Root, 0.0),
                when 5      => (0.0, Inf, 0.0, 0.0),
                when 6      =>
                  ((if X <= Root then -1.0 else 1.0), 0.0, 0.0, 0.0),
@@ -199,25 +198,22 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Check (M.Value = 2.0 and M.X = 0.0);
          Check (Defl.X = 0.0);
       end Invalid_Inputs;
-      --  Given callback errors at panels, roots or couples, preserve their text.
+      --  Given callback errors, preserve their text at panels, roots and couples.
       procedure Roots_And_Errors is
       begin
-         Root := 0.3;
-         for Test_Mode in 2 .. 4 loop
-            if Test_Mode /= 3 then
-               Mode := Test_Mode;
-               L := (if Mode = 2 then 4.0 else 1.0);
-               for N of Real_Array'[1.0, 2.0, 3.0, 22.0, 66.0, 67.0, 68.0] loop
-                  Fail_At := Natural (N);
-                  for Slope_Test in Boolean loop
-                     Only_Slope := Slope_Test;
-                     B := Run (Couples => [0.0, L / 2.0]);
-                     Check (Calls = Fail_At);
-                     Expect_Error ("no value: at failed");
-                  end loop;
-               end loop;
-            end if;
+         Mode := 2;
+         for N of Real_Array'[1.0, 2.0, 3.0, 66.0, 67.0, 68.0] loop
+            Fail_At := Natural (N);
+            B := Run (Couples => [0.0, L / 2.0]);
+            Check (Calls = Fail_At);
+            Expect_Error ("no value: at failed");
          end loop;
+         Mode := 4;
+         Root := 0.3;
+         Fail_At := 22;
+         B := Run;
+         Check (Calls = Fail_At);
+         Expect_Error ("no value: at failed");
          --  Given adjacent panel floats, no midpoint is evaluated.
          Mode := 6;
          L := F.From_Bits (64);

@@ -36,21 +36,20 @@ package body Ricemath_Beams.Search is
         not null access function (X, E, I : Real) return Response_Result)
       return Response_Result
    is
-      A              : Side := Left;
-      B              : Side := Right;
-      FA             : constant Real := Component (A.Response, Q);
-      FB             : constant Real := Component (B.Response, Q);
-      Keep_Left      : Boolean;
-      Reference, Mid : Real;
-      R              : Response_Result;
+      A         : Side := Left;
+      B         : Side := Right;
+      FA        : constant Real := Component (A.Response, Q);
+      FB        : constant Real := Component (B.Response, Q);
+      Keep_Left : constant Boolean := FA /= 0.0;
+      Reference : constant Real := (if Keep_Left then FA else FB);
+      Mid       : Real;
+      R         : Response_Result;
    begin
       if (FA = 0.0 and then FB = 0.0)
         or else (FA /= 0.0 and then Strict_Sign (FB, FA))
       then
          return (True, Left.Response);
       end if;
-      Keep_Left := FA /= 0.0;
-      Reference := (if Keep_Left then FA else FB);
       for Step in 1 .. 200 loop
          Mid := A.X + (B.X - A.X) / Real (C2);
          exit when not (Mid > A.X and then Mid < B.X);
