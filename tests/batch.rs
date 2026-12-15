@@ -1,4 +1,4 @@
-//! Batch influence functions against the scalar functions: same bits, same errors (f64, f32).
+//! Batch influence functions: fixture values, exact lane counts, and isolated errors.
 
 #[expect(
     dead_code,
@@ -7,7 +7,6 @@
 mod common;
 
 use core::cell::RefCell;
-
 use ricemath_beams::{
     BatchError, Error, Float, batch_kernel, influence_moment, influence_moment_batch,
     influence_reaction_a, influence_reaction_a_batch, influence_reaction_b,
@@ -15,8 +14,7 @@ use ricemath_beams::{
 };
 
 type Out<T> = Result<T, Error>;
-type Batch2<T> = fn(&[T], &[T], &mut [Out<T>]) -> Result<(), BatchError>;
-type Batch3<T> = fn(&[T], &[T], &[T], &mut [Out<T>]) -> Result<(), BatchError>;
+type Batch<T> = fn(&[Vec<T>], &mut [Out<T>]) -> Result<(), BatchError>;
 
 fn same<T: Float>(a: &Out<T>, b: &Out<T>) -> bool {
     match (a, b) {
@@ -26,169 +24,110 @@ fn same<T: Float>(a: &Out<T>, b: &Out<T>) -> bool {
     }
 }
 
-/// Columns of inputs for `name`: the fixture rows, then `extra` copies of the first row. The
-/// fixture rows are read through `common::replay`, which also checks them against the scalar
-/// function.
-fn columns<T: Float>(
-    name: &str,
-    arity: usize,
-    extra: usize,
-    scalar: impl Fn(&[T]) -> Out<T>,
-) -> Vec<Vec<T>> {
-    let cols = RefCell::new(vec![Vec::new(); arity]);
+fn check<T: Float>(name: &str, names: &[&str], scalar: fn(&[T]) -> Out<T>, batch: Batch<T>) {
+    let rows = RefCell::new(Vec::new());
     common::replay::<T, _>(name, "value", |c, _| {
-        for (col, v) in cols.borrow_mut().iter_mut().zip(c) {
-            col.push(*v);
-        }
+        rows.borrow_mut().push(c.to_vec());
         scalar(c).map(|v| vec![v])
     });
-    let mut cols = cols.into_inner();
-    for c in &mut cols {
-        let first = c[0];
-        c.extend(core::iter::repeat_n(first, extra));
-    }
-    cols
-}
-
-fn check2<T: Float>(name: &str, scalar: fn(T, T) -> Out<T>, batch: Batch2<T>) {
-    for extra in [0, 1, 63, 64, 65, 200] {
-        let c = columns::<T>(name, 2, extra, |c| scalar(c[0], c[1]));
-        let mut out = vec![Err(Error::NoValue { reason: "x" }); c[0].len()];
-        batch(&c[0], &c[1], &mut out).unwrap();
-        for (k, o) in out.iter().enumerate() {
-            assert!(same(o, &scalar(c[0][k], c[1][k])), "{name} lane {k}");
-        }
-    }
-    // Empty input and a bad lane among good lanes.
-    let mut none: [Out<T>; 0] = [];
-    batch(&[], &[], &mut none).unwrap();
-    let nan = T::from_f64(f64::NAN);
-    let inf = T::from_f64(f64::INFINITY);
-    let span = [T::from_f64(4.0); 3];
-    let x = [T::from_f64(1.0), nan, inf];
-    let mut out = vec![Ok(T::ZERO); 3];
-    batch(&span, &x, &mut out).unwrap();
-    assert!(out[0].is_ok() && out[1].is_err() && out[2].is_err());
-    for k in 0..3 {
-        assert!(same(&out[k], &scalar(span[k], x[k])));
-    }
-    // Length errors write nothing.
-    let mut out = vec![Ok(T::ONE); 3];
-    let before = out.clone();
-    assert_eq!(
-        batch(&span, &x[..2], &mut out),
-        Err(BatchError::LengthMismatch {
-            name: "load_x",
-            expected: 3,
-            found: 2
-        })
-    );
-    assert_eq!(
-        batch(&span, &x, &mut out[..2]),
-        Err(BatchError::LengthMismatch {
-            name: "out",
-            expected: 3,
-            found: 2
-        })
-    );
-    assert_eq!(out, before);
-}
-
-fn check3<T: Float>(name: &str, scalar: fn(T, T, T) -> Out<T>, batch: Batch3<T>) {
-    for extra in [0, 1, 63, 64, 65, 200] {
-        let c = columns::<T>(name, 3, extra, |c| scalar(c[0], c[1], c[2]));
-        let mut out = vec![Err(Error::NoValue { reason: "x" }); c[0].len()];
-        batch(&c[0], &c[1], &c[2], &mut out).unwrap();
-        for (k, o) in out.iter().enumerate() {
+    let rows = rows.into_inner();
+    for n in [rows.len(), 0, 1, 63, 64, 65, 200] {
+        let cols: Vec<Vec<T>> = (0..names.len())
+            .map(|j| (0..n).map(|k| rows[k % rows.len()][j]).collect())
+            .collect();
+        let mut out = vec![Ok(T::ZERO); n];
+        batch(&cols, &mut out).unwrap();
+        for (k, value) in out.iter().enumerate() {
             assert!(
-                same(o, &scalar(c[0][k], c[1][k], c[2][k])),
+                same(value, &scalar(&rows[k % rows.len()])),
                 "{name} lane {k}"
             );
         }
     }
-    let nan = T::from_f64(f64::NAN);
-    let inf = T::from_f64(f64::INFINITY);
-    let span = [T::from_f64(4.0); 3];
-    let sec = [T::from_f64(1.0); 3];
-    let x = [T::from_f64(2.0), nan, inf];
-    let mut out = vec![Ok(T::ZERO); 3];
-    batch(&span, &sec, &x, &mut out).unwrap();
-    assert!(out[0].is_ok() && out[1].is_err() && out[2].is_err());
-    for k in 0..3 {
-        assert!(same(&out[k], &scalar(span[k], sec[k], x[k])));
+    // Change one argument in one lane; adjacent lanes must retain their scalar result.
+    let valid = vec![T::from_f64(4.0); names.len()];
+    for j in 0..names.len() {
+        for bad in [f64::NAN, f64::INFINITY, -1.0] {
+            let mut cols = vec![vec![T::from_f64(4.0); 65]; names.len()];
+            cols[j][63] = T::from_f64(bad);
+            let mut invalid = valid.clone();
+            invalid[j] = T::from_f64(bad);
+            let mut out = vec![Ok(T::ZERO); 65];
+            batch(&cols, &mut out).unwrap();
+            assert!(out[63].is_err());
+            for (k, value) in out.iter().enumerate() {
+                assert!(same(
+                    value,
+                    &scalar(if k == 63 { &invalid } else { &valid })
+                ));
+            }
+        }
     }
-    let mut out = vec![Ok(T::ONE); 3];
-    let before = out.clone();
-    assert_eq!(
-        batch(&span, &sec[..1], &x, &mut out),
-        Err(BatchError::LengthMismatch {
-            name: "section",
-            expected: 3,
-            found: 1
-        })
-    );
-    assert_eq!(
-        batch(&span, &sec, &x[..2], &mut out),
-        Err(BatchError::LengthMismatch {
-            name: "load_x",
-            expected: 3,
-            found: 2
-        })
-    );
-    assert_eq!(
-        batch(&span, &sec, &x, &mut out[..2]),
-        Err(BatchError::LengthMismatch {
-            name: "out",
-            expected: 3,
-            found: 2
-        })
-    );
-    assert_eq!(out, before);
+    // Each secondary input and the output can be shorter or longer than span.
+    for j in 1..=names.len() {
+        for found in [0, 2, 4] {
+            let mut cols = vec![vec![T::from_f64(4.0); 3]; names.len()];
+            let output = j == names.len();
+            if !output {
+                cols[j].resize(found, T::ONE);
+            }
+            let mut out = vec![Ok(T::ONE); if output { found } else { 3 }];
+            let before = out.clone();
+            assert_eq!(
+                batch(&cols, &mut out),
+                Err(BatchError::LengthMismatch {
+                    name: if output { "out" } else { names[j] },
+                    expected: 3,
+                    found,
+                })
+            );
+            assert_eq!(out, before);
+        }
+    }
 }
+
+macro_rules! batch_test {
+    ($test:ident, $name:literal, [$($arg:literal),+], $scalar:expr, $batch:expr) => {
+        #[test]
+        fn $test() {
+            check::<f64>($name, &[$($arg),+], $scalar, $batch);
+            check::<f32>($name, &[$($arg),+], $scalar, $batch);
+        }
+    };
+}
+
+batch_test!(
+    reaction_a_batch,
+    "influence_reaction_a",
+    ["span", "load_x"],
+    |c| influence_reaction_a(c[0], c[1]),
+    |c, out| influence_reaction_a_batch(&c[0], &c[1], out)
+);
+batch_test!(
+    reaction_b_batch,
+    "influence_reaction_b",
+    ["span", "load_x"],
+    |c| influence_reaction_b(c[0], c[1]),
+    |c, out| influence_reaction_b_batch(&c[0], &c[1], out)
+);
+batch_test!(
+    shear_batch,
+    "influence_shear",
+    ["span", "section", "load_x"],
+    |c| influence_shear(c[0], c[1], c[2]),
+    |c, out| influence_shear_batch(&c[0], &c[1], &c[2], out)
+);
+batch_test!(
+    moment_batch,
+    "influence_moment",
+    ["span", "section", "load_x"],
+    |c| influence_moment(c[0], c[1], c[2]),
+    |c, out| influence_moment_batch(&c[0], &c[1], &c[2], out)
+);
 
 #[test]
 fn kernel_is_scalar() {
     assert_eq!(batch_kernel(), "scalar");
-}
-
-#[test]
-fn reaction_a_batch() {
-    check2::<f64>(
-        "influence_reaction_a",
-        influence_reaction_a,
-        influence_reaction_a_batch,
-    );
-    check2::<f32>(
-        "influence_reaction_a",
-        influence_reaction_a,
-        influence_reaction_a_batch,
-    );
-}
-
-#[test]
-fn reaction_b_batch() {
-    check2::<f64>(
-        "influence_reaction_b",
-        influence_reaction_b,
-        influence_reaction_b_batch,
-    );
-    check2::<f32>(
-        "influence_reaction_b",
-        influence_reaction_b,
-        influence_reaction_b_batch,
-    );
-}
-
-#[test]
-fn shear_batch() {
-    check3::<f64>("influence_shear", influence_shear, influence_shear_batch);
-    check3::<f32>("influence_shear", influence_shear, influence_shear_batch);
-}
-
-#[test]
-fn moment_batch() {
-    check3::<f64>("influence_moment", influence_moment, influence_moment_batch);
-    check3::<f32>("influence_moment", influence_moment, influence_moment_batch);
 }
 
 #[test]
