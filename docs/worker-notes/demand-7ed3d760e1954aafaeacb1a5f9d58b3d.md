@@ -9,3 +9,4 @@ The gate passed C, JavaScript, Python, shell, and function-documentation lint ch
 The offline workspace test build is still compiling; I am waiting for its result before the gate continues to binding checks.
 The workspace test build has not produced more output or a failure yet. The gate remains running with its configured two-job limit.
 Workspace tests and all 60 Rust doctests passed; the generated validation report matches. The gate has advanced to the no-default-features checks.
+The no-default-features build is compiling. Cargo emitted a nonfatal global-cache bookkeeping lock warning and continued; no test failure has occurred.
