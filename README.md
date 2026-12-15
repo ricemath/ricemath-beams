@@ -110,6 +110,11 @@ Each task has a guide page. See also the [guide index](https://github.com/ricema
 
 | Function | Returns (units) | Main inputs (units) | Note |
 |---|---|---|---|
+| [`batch_kernel`](#batch_kernel) | Kernel name | None | Returns `"scalar"`. |
+| [`influence_reaction_a_batch`](#influence_reaction_a_batch) | One reaction result per lane | span, load_x slices | Rust library only. |
+| [`influence_reaction_b_batch`](#influence_reaction_b_batch) | One reaction result per lane | span, load_x slices | Rust library only. |
+| [`influence_shear_batch`](#influence_shear_batch) | One shear result per lane | span, section, load_x slices | Rust library only. |
+| [`influence_moment_batch`](#influence_moment_batch) | One moment result per lane | span, section, load_x slices | Rust library only. |
 | [`influence_reaction_a`](#influence_reaction_a) | Reaction per unit force (dimensionless) | span, load_x (L) | Simply supported span; A at the left. |
 | [`influence_reaction_b`](#influence_reaction_b) | Reaction per unit force (dimensionless) | span, load_x (L) | B at the right. |
 | [`influence_shear`](#influence_shear) | Shear per unit force (dimensionless) | span, section, load_x (L) | Right-side value when the force is at the section. |
@@ -900,6 +905,93 @@ Reactions { force_a: 23.000, force_b: 19.000, moment_a: 0.000, moment_b: 0.000 }
 
 **Influence lines (one unit force that moves along the beam)**
 
+### `batch_kernel`
+
+**In plain words:** Tells which lane kernel the batch functions use.
+
+**Inputs:** None.
+
+**Result:** The text `"scalar"`.
+
+**It fails when:** Never.
+
+**Method:** Returns a fixed text.
+
+
+### `influence_reaction_a_batch`
+
+**In plain words:** Answers: what share of a moving weight does the left support carry, for many positions in one call?
+
+**Inputs:**
+- `span`: a slice of spans. Each above 0, finite.
+- `load_x`: a slice of load positions, as long as `span`.
+- `out`: a slice for the results, as long as `span`.
+
+**Result:** One result for each lane, the same as `influence_reaction_a`. A wrong slice length gives `BatchError` and writes nothing.
+
+**It fails when:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
+
+**Method:** Calls the scalar function for each lane, in chunks of 64.
+
+
+### `influence_reaction_b_batch`
+
+**In plain words:** Answers: what share of a moving weight does the right support carry, for many positions in one call?
+
+**Inputs:**
+- `span`: a slice of spans. Each above 0, finite.
+- `load_x`: a slice of load positions, as long as `span`.
+- `out`: a slice for the results, as long as `span`.
+
+**Result:** One result for each lane, the same as `influence_reaction_b`.
+
+**It fails when:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
+
+**Method:** Calls the scalar function for each lane, in chunks of 64.
+
+
+### `influence_shear_batch`
+
+**In plain words:** Answers: what shear does a moving weight cause at one section, for many inputs in one call?
+
+**Inputs:**
+- `span`, `section`, `load_x`: slices of the same length, in this order.
+- `out`: a slice for the results, as long as `span`.
+
+**Result:** One result for each lane, the same as `influence_shear`.
+
+**It fails when:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
+
+**Method:** Calls the scalar function for each lane, in chunks of 64.
+
+
+### `influence_moment_batch`
+
+**In plain words:** Answers: what bending moment does a moving weight cause at one section, for many inputs in one call?
+
+**Inputs:**
+- `span`, `section`, `load_x`: slices of the same length, in this order.
+- `out`: a slice for the results, as long as `span`.
+
+**Result:** One result for each lane, the same as `influence_moment`.
+
+**It fails when:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
+
+**Method:** Calls the scalar function for each lane, in chunks of 64.
+
+
+### `BatchError`
+
+**In plain words:** The error of a batch function when a slice has the wrong length.
+
+**Inputs:** None. It is a type.
+
+**Result:** `LengthMismatch` with the name of the slice, the length that is needed and the length found.
+
+**It fails when:** Not applicable.
+
+**Method:** Compares the length of each slice with the length of `span`.
+
 ### `influence_reaction_a`
 
 - **In plain words:** Answers: how much of a moving weight does the left support carry? You get a number for each place of the weight. Multiply it by the weight.
@@ -1566,8 +1658,6 @@ See the [validation report](https://github.com/ricemath/ricemath-beams/blob/main
 - **Formulas:** No textbook text was read to write them. The formulas were derived for this crate and checked with exact fractions.
 - **Tools for the checks:** mpmath 1.3.0, SymPy 1.14.0 and NumPy 2.3.5.
 - **Details:** [PROVENANCE.md](https://github.com/ricemath/ricemath-beams/blob/main/PROVENANCE.md) has the table of sources and what was read.
-
-Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
 
 The batch functions are in the Rust library only.
 
