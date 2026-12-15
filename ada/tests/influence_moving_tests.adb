@@ -164,7 +164,7 @@ is
                <= Tol);
          end loop;
       end Properties;
-      --  Given edge inputs, when evaluated, then ties, zeros and error order agree.
+      --  Given edge trains, when evaluated, then ties and zero moments agree.
       procedure Edges is
          Z   : constant Real_Array := [0.0, 0.0, 0.0];
          One : constant Real_Array (-2 .. -2) := [10.0];
