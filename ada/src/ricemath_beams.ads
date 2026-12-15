@@ -87,4 +87,19 @@ package Ricemath_Beams is
 
    package Single is new Types (Float);
    package Double is new Types (Long_Float);
+private
+   package Input_Text is
+      Span : aliased constant String := "span";
+      Section : aliased constant String := "section";
+      Load_X : aliased constant String := "load_x";
+      E : aliased constant String := "e";
+      I : aliased constant String := "i";
+      Axles : aliased constant String := "axles";
+      Spacings : aliased constant String := "spacings";
+      Positive_Value : aliased constant String := "must be finite and greater than 0";
+      Nonnegative : aliased constant String := "must be finite and at least 0";
+      Position : aliased constant String := "must be finite and inside the beam";
+      Empty_Train : aliased constant String := "must contain at least one axle";
+      Nonfinite_Result : aliased constant String := "a result is not finite in the type";
+   end Input_Text;
 end Ricemath_Beams;

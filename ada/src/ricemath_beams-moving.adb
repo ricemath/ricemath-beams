@@ -1,43 +1,31 @@
 package body Ricemath_Beams.Moving is
-   N_Span        : aliased constant String := "span";
-   N_Section     : aliased constant String := "section";
-   N_Axles       : aliased constant String := "axles";
-   N_Spacings    : aliased constant String := "spacings";
-   R_Positive    : aliased constant String :=
-     "must be finite and greater than 0";
-   R_Nonnegative : aliased constant String := "must be finite and at least 0";
-   R_Position    : aliased constant String :=
-     "must be finite and inside the beam";
-   R_Empty       : aliased constant String := "must contain at least one axle";
-   R_Result      : aliased constant String :=
-     "a result is not finite in the type";
    C2            : constant Long_Float := 2.0;
    function Inputs
      (Span, Section : Real; Axles, Spacings : Real_Array) return Result is
    begin
       if not F.Is_Finite (Span) or else Span <= 0.0 then
-         return (False, Invalid (N_Span'Access, R_Positive'Access));
+         return (False, Invalid (Input_Text.Span'Access, Input_Text.Positive_Value'Access));
       elsif not F.Is_Finite (Section)
         or else Section < 0.0
         or else Section > Span
       then
-         return (False, Invalid (N_Section'Access, R_Position'Access));
+         return (False, Invalid (Input_Text.Section'Access, Input_Text.Position'Access));
       elsif Axles'Length = 0 then
-         return (False, Invalid (N_Axles'Access, R_Empty'Access));
+         return (False, Invalid (Input_Text.Axles'Access, Input_Text.Empty_Train'Access));
       end if;
       for P of Axles loop
          if not F.Is_Finite (P) or else P < 0.0 then
-            return (False, Invalid (N_Axles'Access, R_Nonnegative'Access));
+            return (False, Invalid (Input_Text.Axles'Access, Input_Text.Nonnegative'Access));
          end if;
       end loop;
       if Spacings'Length /= Axles'Length - 1 then
          return
            (False,
-            Mismatch (N_Spacings'Access, Axles'Length - 1, Spacings'Length));
+            Mismatch (Input_Text.Spacings'Access, Axles'Length - 1, Spacings'Length));
       end if;
       for S of Spacings loop
          if not F.Is_Finite (S) or else S <= 0.0 then
-            return (False, Invalid (N_Spacings'Access, R_Positive'Access));
+            return (False, Invalid (Input_Text.Spacings'Access, Input_Text.Positive_Value'Access));
          end if;
       end loop;
       return (True, (0.0, 0.0, 0.0));
@@ -72,7 +60,7 @@ package body Ricemath_Beams.Moving is
         or else not F.Is_Finite (V.Section)
         or else not F.Is_Finite (V.Front)
       then
-         return (False, No_Value_Error (R_Result'Access));
+         return (False, No_Value_Error (Input_Text.Nonfinite_Result'Access));
       end if;
       return (True, V);
    end Checked;
