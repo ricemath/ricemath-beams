@@ -24,7 +24,12 @@ fn same<T: Float>(a: &Out<T>, b: &Out<T>) -> bool {
     }
 }
 
-fn check<T: Float>(name: &str, names: &[&str], scalar: fn(&[T]) -> Out<T>, batch: Batch<T>) {
+fn check<T: Float>(
+    name: &str,
+    names: &[&'static str],
+    scalar: fn(&[T]) -> Out<T>,
+    batch: Batch<T>,
+) {
     let rows = RefCell::new(Vec::new());
     common::replay::<T, _>(name, "value", |c, _| {
         rows.borrow_mut().push(c.to_vec());

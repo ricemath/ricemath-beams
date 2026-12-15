@@ -77,13 +77,12 @@ fn same(name: &'static str, expected: usize, found: usize) -> Result<(), BatchEr
     }
 }
 
-/// Batch form of [`influence_reaction_a`]: lane `k` of `out` is
-/// `influence_reaction_a(span[k], load_x[k])`.
+/// Computes [`influence_reaction_a`] for each lane.
 ///
 /// # Errors
 ///
-/// [`BatchError::LengthMismatch`]: `load_x` or `out` is not as long as `span`. Nothing is
-/// written then. The error of a lane is the error of the scalar function, in `out`.
+/// Returns a length error before writing if `load_x` or `out` differs from `span`.
+/// Each lane stores the scalar result or error.
 ///
 /// # Usage
 /// Call this function with one input slice per scalar argument.
@@ -110,13 +109,12 @@ pub fn influence_reaction_a_batch<T: Float>(
     Ok(())
 }
 
-/// Batch form of [`influence_reaction_b`]: lane `k` of `out` is
-/// `influence_reaction_b(span[k], load_x[k])`.
+/// Computes [`influence_reaction_b`] for each lane.
 ///
 /// # Errors
 ///
-/// [`BatchError::LengthMismatch`]: `load_x` or `out` is not as long as `span`. Nothing is
-/// written then. The error of a lane is the error of the scalar function, in `out`.
+/// Returns a length error before writing if `load_x` or `out` differs from `span`.
+/// Each lane stores the scalar result or error.
 ///
 /// # Usage
 /// Call this function with one input slice per scalar argument.
@@ -143,13 +141,12 @@ pub fn influence_reaction_b_batch<T: Float>(
     Ok(())
 }
 
-/// Batch form of [`influence_shear`]: lane `k` of `out` is
-/// `influence_shear(span[k], section[k], load_x[k])`.
+/// Computes [`influence_shear`] for each lane.
 ///
 /// # Errors
 ///
-/// [`BatchError::LengthMismatch`]: `section`, `load_x` or `out` is not as long as `span`.
-/// Nothing is written then. The error of a lane is the error of the scalar function, in `out`.
+/// Returns a length error before writing if any slice differs from `span`.
+/// Each lane stores the scalar result or error.
 ///
 /// # Usage
 /// Call this function with one input slice per scalar argument.
@@ -178,13 +175,12 @@ pub fn influence_shear_batch<T: Float>(
     Ok(())
 }
 
-/// Batch form of [`influence_moment`]: lane `k` of `out` is
-/// `influence_moment(span[k], section[k], load_x[k])`.
+/// Computes [`influence_moment`] for each lane.
 ///
 /// # Errors
 ///
-/// [`BatchError::LengthMismatch`]: `section`, `load_x` or `out` is not as long as `span`.
-/// Nothing is written then. The error of a lane is the error of the scalar function, in `out`.
+/// Returns a length error before writing if any slice differs from `span`.
+/// Each lane stores the scalar result or error.
 ///
 /// # Usage
 /// Call this function with one input slice per scalar argument.

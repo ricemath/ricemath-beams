@@ -13,10 +13,6 @@ pub(super) const fn name() -> &'static str {
     "scalar"
 }
 
-fn filler<T: Float>() -> Result<T, Error> {
-    Err(Error::NoValue { reason: "unset" })
-}
-
 /// Runs `f` on each lane of two input slices. The slices have the same length.
 pub(super) fn lanes2<T: Float>(
     a: &[T],
@@ -29,13 +25,11 @@ pub(super) fn lanes2<T: Float>(
         .zip(b.chunks(LANES))
         .zip(out.chunks_mut(LANES));
     for ((ca, cb), co) in chunks {
-        let mut buf = [filler::<T>(); LANES];
+        let mut buf = [Err(Error::NoValue { reason: "unset" }); LANES];
         for (slot, (x, y)) in buf.iter_mut().zip(ca.iter().zip(cb)) {
             *slot = f(*x, *y);
         }
-        for (dst, src) in co.iter_mut().zip(buf) {
-            *dst = src;
-        }
+        co.copy_from_slice(&buf[..co.len()]);
     }
 }
 
@@ -53,12 +47,10 @@ pub(super) fn lanes3<T: Float>(
         .zip(c.chunks(LANES))
         .zip(out.chunks_mut(LANES));
     for (((ca, cb), cc), co) in chunks {
-        let mut buf = [filler::<T>(); LANES];
+        let mut buf = [Err(Error::NoValue { reason: "unset" }); LANES];
         for (slot, ((x, y), z)) in buf.iter_mut().zip(ca.iter().zip(cb).zip(cc)) {
             *slot = f(*x, *y, *z);
         }
-        for (dst, src) in co.iter_mut().zip(buf) {
-            *dst = src;
-        }
+        co.copy_from_slice(&buf[..co.len()]);
     }
 }
