@@ -1,8 +1,7 @@
 package body Ricemath_Beams.Search is
    package N renames Input_Text;
-   Couples_Name : aliased constant String := "couples";
-   C2           : constant Long_Float := 2.0;
-   C64          : constant Long_Float := 64.0;
+   C2  : constant Long_Float := 2.0;
+   C64 : constant Long_Float := 64.0;
    type Quantity is (Shear, Slope);
    type Side is record
       X        : Real;
@@ -97,9 +96,7 @@ package body Ricemath_Beams.Search is
       end if;
       for C of Couples loop
          if not F.Is_Finite (C) or else C < 0.0 or else C > Length then
-            return
-              (False,
-               Invalid (Couples_Name'Unrestricted_Access, N.Position'Access));
+            return (False, Invalid (N.Couples'Access, N.Position'Access));
          end if;
       end loop;
       Left := At_Position (LX, E, I);
