@@ -14,19 +14,15 @@ package body Influence_Moving_Tests is
       package F is new Ricemath_Beams.Floats (Real);
       package I is new Ricemath_Beams.Influence (Real);
       package M is new Ricemath_Beams.Moving (Real);
-      function RA (L, A : Real) return I.Result renames I.Influence_Reaction_A;
-      function RB (L, A : Real) return I.Result renames I.Influence_Reaction_B;
-      function Shear (L, X, A : Real) return I.Result
-      renames I.Influence_Shear;
-      function Bend (L, X, A : Real) return I.Result
-      renames I.Influence_Moment;
-      function Slope (L, X, A, E, J : Real) return I.Result
-      renames I.Influence_Slope;
-      function Deflect (L, X, A, E, J : Real) return I.Result
-      renames I.Influence_Deflection;
+      use I, M;
       use type M.T.Moving_Moment;
       use type Rows.Vector;
       use type Values.Vector;
+      procedure Check
+        (Ok : Boolean; Where : String := GNAT.Source_Info.Source_Location) is
+      begin
+         Assert (Ok, Where);
+      end Check;
       Eps    : constant Long_Float := F.To_F64 (F.Epsilon);
       Suffix : constant String :=
         (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
@@ -56,17 +52,17 @@ package body Influence_Moving_Tests is
          V    : M.Result;
       begin
          if Name = "influence_reaction_a" then
-            S := RA (C (1), C (2));
+            S := Influence_Reaction_A (C (1), C (2));
          elsif Name = "influence_reaction_b" then
-            S := RB (C (1), C (2));
+            S := Influence_Reaction_B (C (1), C (2));
          elsif Name = "influence_shear" then
-            S := Shear (C (1), C (2), C (3));
+            S := Influence_Shear (C (1), C (2), C (3));
          elsif Name = "influence_moment" then
-            S := Bend (C (1), C (2), C (3));
+            S := Influence_Moment (C (1), C (2), C (3));
          elsif Name = "influence_deflection" then
-            S := Deflect (C (1), C (2), C (3), C (4), C (5));
+            S := Influence_Deflection (C (1), C (2), C (3), C (4), C (5));
          elsif Name = "influence_slope" then
-            S := Slope (C (1), C (2), C (3), C (4), C (5));
+            S := Influence_Slope (C (1), C (2), C (3), C (4), C (5));
          else
             declare
                Start : constant Positive :=
@@ -84,8 +80,8 @@ package body Influence_Moving_Tests is
                end loop;
                V :=
                  (if Start = 3
-                  then M.Moving_Max_Moment_At (C (1), C (2), Loads, Gaps)
-                  else M.Moving_Max_Moment (C (1), Loads, Gaps));
+                  then Moving_Max_Moment_At (C (1), C (2), Loads, Gaps)
+                  else Moving_Max_Moment (C (1), Loads, Gaps));
             end;
             if V.Success then
                Y.Append (F.To_F64 (V.Value.Value));
@@ -97,7 +93,9 @@ package body Influence_Moving_Tests is
          if S.Success and then Y.Is_Empty then
             Y.Append (F.To_F64 (S.Value));
          end if;
-         Check (Replay (R, Y, (if S.Success then "" else Tag (S.Fault)), Eps));
+         Assert
+           (Replay (R, Y, (if S.Success then "" else Tag (S.Fault)), Eps),
+            Name & R.Case_Number'Image);
       end Replay_Row;
       procedure Fixtures is
          Count : Natural := 0;
@@ -138,20 +136,22 @@ package body Influence_Moving_Tests is
                   Y : Values.Vector;
                begin
                   Check
-                    (abs (RA (L, A).Value + RB (L, A).Value - 1.0)
+                    (abs (Influence_Reaction_A (L, A).Value
+                          + Influence_Reaction_B (L, A).Value
+                          - 1.0)
                      <= 2.0 * F.Epsilon);
                   Y :=
-                    Values.To_Vector (V (Shear (L, X, A)), 1)
-                    & V (Bend (L, X, A))
-                    & V (Slope (L, X, A, E, J))
-                    & V (Deflect (L, X, A, E, J));
+                    Values.To_Vector (V (Influence_Shear (L, X, A)), 1)
+                    & V (Influence_Moment (L, X, A))
+                    & V (Influence_Slope (L, X, A, E, J))
+                    & V (Influence_Deflection (L, X, A, E, J));
                   Check (Replay (R, Y, "", Eps));
                   Check
-                    (abs (Y (2) - V (Bend (L, A, X)))
+                    (abs (Y (2) - V (Influence_Moment (L, A, X)))
                      <= F.To_F64 (4.0 * F.Epsilon * L));
                   Check
                     (Matches
-                       (V (Deflect (L, A, X, E, J)),
+                       (V (Influence_Deflection (L, A, X, E, J)),
                         R.Oracle (4),
                         R.Scale (4),
                         R.K,
@@ -169,7 +169,10 @@ package body Influence_Moving_Tests is
          for K in 0 .. 2 loop
             A := Front - Real (K) * 14.0;
             if A >= 0.0 and then A <= Span then
-               Sum := Sum + Loads (Loads'First + K) * Bend (Span, X, A).Value;
+               Sum :=
+                 Sum
+                 + Loads (Loads'First + K)
+                   * Influence_Moment (Span, X, A).Value;
             end if;
          end loop;
          return Sum;
@@ -180,7 +183,7 @@ package body Influence_Moving_Tests is
          V, At_X : M.Result;
       begin
          for X of M.Real_Array'[15.0, 30.0, 36.0] loop
-            V := M.Moving_Max_Moment_At (60.0, X, Loads, Gaps);
+            V := Moving_Max_Moment_At (60.0, X, Loads, Gaps);
             Near
               (V.Value.Value, Moment (60.0, X, V.Value.Front), V.Value.Value);
             for J in 0 .. 2000 loop
@@ -193,18 +196,17 @@ package body Influence_Moving_Tests is
             end loop;
          end loop;
          for Span of M.Real_Array'[30.0, 60.0] loop
-            V := M.Moving_Max_Moment (Span, Loads, Gaps);
+            V := Moving_Max_Moment (Span, Loads, Gaps);
             for J in 0 .. 200 loop
                At_X :=
-                 M.Moving_Max_Moment_At
+                 Moving_Max_Moment_At
                    (Span, Real (J) * Span / 200.0, Loads, Gaps);
                Near
                  (Real'Max (At_X.Value.Value, V.Value.Value),
                   V.Value.Value,
                   V.Value.Value);
             end loop;
-            At_X :=
-              M.Moving_Max_Moment_At (Span, V.Value.Section, Loads, Gaps);
+            At_X := Moving_Max_Moment_At (Span, V.Value.Section, Loads, Gaps);
             Near (At_X.Value.Value, V.Value.Value, V.Value.Value);
          end loop;
       end Moving_Properties;
@@ -216,42 +218,41 @@ package body Influence_Moving_Tests is
          V     : M.Result;
          S     : I.Result;
       begin
-         V := M.Moving_Max_Moment (30.0, One, Empty);
+         V := Moving_Max_Moment (30.0, One, Empty);
          Check (V.Value = M.T.Moving_Moment'(75.0, 15.0, 15.0));
-         V := M.Moving_Max_Moment (60.0, Zero, Gaps);
+         V := Moving_Max_Moment (60.0, Zero, Gaps);
          Check (V.Value = M.T.Moving_Moment'(0.0, 0.0, 0.0));
          for X of M.Real_Array'[0.0, 15.0, 30.0, 60.0] loop
-            V := M.Moving_Max_Moment_At (60.0, X, Zero, Gaps);
+            V := Moving_Max_Moment_At (60.0, X, Zero, Gaps);
             Check (V.Value.Value = 0.0 and V.Value.Front = X);
          end loop;
          V :=
-           M.Moving_Max_Moment
+           Moving_Max_Moment
              (10.0, M.Real_Array'[5.0, 5.0], M.Real_Array'[20.0]);
          Check (V.Value.Front = 5.0);
-         V := M.Moving_Max_Moment_At (0.0, -1.0, Empty, Gaps);
+         V := Moving_Max_Moment_At (0.0, -1.0, Empty, Gaps);
          Check (Tag (V.Fault) = "InvalidInput:span");
-         V := M.Moving_Max_Moment_At (10.0, -1.0, Empty, Gaps);
+         V := Moving_Max_Moment_At (10.0, -1.0, Empty, Gaps);
          Check (Tag (V.Fault) = "InvalidInput:section");
-         V := M.Moving_Max_Moment (10.0, M.Real_Array'[-1.0], Gaps);
+         V := Moving_Max_Moment (10.0, M.Real_Array'[-1.0], Gaps);
          Check
            (Error_Text (V.Fault)
             = "invalid input axles: must be finite and at least 0");
-         V := M.Moving_Max_Moment (10.0, One, M.Real_Array'[-1.0]);
+         V := Moving_Max_Moment (10.0, One, M.Real_Array'[-1.0]);
          Check
            (Error_Text (V.Fault) = "slice spacings has length 1, needed is 0");
-         S := Deflect (1.0, 0.5, 0.5, 0.0, 0.0);
+         S := Influence_Deflection (1.0, 0.5, 0.5, 0.0, 0.0);
          Check (Tag (S.Fault) = "InvalidInput:e");
-         S := Shear (4.0, 2.0, 2.0);
+         S := Influence_Shear (4.0, 2.0, 2.0);
          Check (S.Value = -0.5);
-         S := Slope (4.0, 2.0, 2.0, 1.0, 1.0);
+         S := Influence_Slope (4.0, 2.0, 2.0, 1.0, 1.0);
          Check (S.Value = 0.0);
          S :=
            Deflect
              (F.Max_Value, F.Max_Value / 2.0, F.Max_Value / 2.0, 1.0, 1.0);
          Check (Tag (S.Fault) = "NoValue");
          V :=
-           M.Moving_Max_Moment
-             (F.Max_Value, M.Real_Array'[F.Max_Value], Empty);
+           Moving_Max_Moment (F.Max_Value, M.Real_Array'[F.Max_Value], Empty);
          Check (Tag (V.Fault) = "NoValue");
       end Edges;
    begin

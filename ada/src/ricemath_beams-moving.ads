@@ -20,14 +20,14 @@ package Ricemath_Beams.Moving is
    --  Errors in order: span, section, axles, spacings (Invalid_Input);
    --  Length_Mismatch for the spacing count; No_Value for nonfinite output.
    function Moving_Max_Moment_At
-     (Span, Section : Real; Axles, Spacings : Real_Array) return Result;
+     (Span, X : Real; Loads, Gaps : Real_Array) return Result;
    --  Max sum(p*unit_moment), front=(span+offset+cg)/2, clamped per group.
    --  Units: force*length, length, length. Zero trains return all zero fields.
    --  Ties keep the earlier front, then the first section at that front.
    --  Errors in order: span, axles, spacings (Invalid_Input);
    --  Length_Mismatch for the spacing count; No_Value for nonfinite output.
    function Moving_Max_Moment
-     (Span : Real; Axles, Spacings : Real_Array) return Result;
+     (Span : Real; Loads, Gaps : Real_Array) return Result;
 private
    package F is new Ricemath_Beams.Floats (Real);
 end Ricemath_Beams.Moving;
