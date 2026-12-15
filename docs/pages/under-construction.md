@@ -14,12 +14,6 @@ Under construction. A package for R will give you the same beam functions as the
 
 Under construction. A package for Java will give you the same beam functions as the other languages, with the same plain words. It is not ready yet. Use the JavaScript and TypeScript page or the C page now.
 
-<a id="ada"></a>
-
-## Ada
-
-Under construction. A package for Ada will give you the same beam functions as the other languages, with the same plain words. It is not ready yet. Use the C page now.
-
 <a id="kotlin"></a>
 
 ## Kotlin
