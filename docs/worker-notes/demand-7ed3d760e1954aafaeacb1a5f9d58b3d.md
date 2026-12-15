@@ -17,3 +17,4 @@ All no-default-features tests and doctests passed after compilation. The gate is
 Documentation, the microcontroller target build, C header/example checks, and all 401 C smoke checks passed. The WebAssembly build is now running.
 The full gate stopped at Go staticcheck because its default cache is on a read-only filesystem; WebAssembly replay and documentation checks passed. I will rerun the unchanged gate with XDG_CACHE_HOME pointing to a writable temporary cache.
 The gate rerun is active with the writable temporary cache; repository files and gate configuration are unchanged.
+The cache-adjusted gate rerun passed workflow and lint checks and reused the compiled Rust test outputs. Waiting for the remaining binding validations.
