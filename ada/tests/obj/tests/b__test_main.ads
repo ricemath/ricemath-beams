@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#954332b0#;
+   u00001 : constant Version_32 := 16#66e3a4a0#;
    pragma Export (C, u00001, "test_mainB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -548,7 +548,7 @@ package ada_main is
    pragma Export (C, u00253, "ricemath_beams__movingB");
    u00254 : constant Version_32 := 16#7aa93319#;
    pragma Export (C, u00254, "ricemath_beams__movingS");
-   u00255 : constant Version_32 := 16#bef35b73#;
+   u00255 : constant Version_32 := 16#4d53cd63#;
    pragma Export (C, u00255, "search_testsB");
    u00256 : constant Version_32 := 16#14819d17#;
    pragma Export (C, u00256, "ricemath_beams__searchB");

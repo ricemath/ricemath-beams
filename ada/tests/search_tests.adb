@@ -34,32 +34,37 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end Check;
       --  Test beams use the checked response forms from src/simple.rs.
       function Simple_Response (X, E, I : Real) return Response_Result is
-         Xi               : constant Real := X / L;
-         XR               : constant Real := (L - X) / L;
-         Q                : constant Real := Xi * XR;
-         Alpha            : constant Real := A / L;
-         Beta             : constant Real := (L - A) / L;
-         AB2              : constant Real := 2.0 * Alpha * Beta;
-         Load             : constant Real := (if Uniform then P * L else P);
-         FM               : constant Real := Load * L;
-         FT               : constant Real := (FM / E) * (L / I);
-         FD               : constant Real := FT * L;
-         U                : constant Real := (if X < A then Beta else Alpha);
-         V                : constant Real := (if X < A then Alpha else Beta);
-         Z                : constant Real := (if X < A then Xi else XR);
-         D_X              : constant Real :=
-           (if X < A then (A - X) / L else (X - A) / L);
+         Xi    : constant Real := X / L;
+         XR    : constant Real := (L - X) / L;
+         Q     : constant Real := Xi * XR;
+         Alpha : constant Real := A / L;
+         Beta  : constant Real := (L - A) / L;
+         AB2   : constant Real := 2.0 * Alpha * Beta;
+         Load  : constant Real := (if Uniform then P * L else P);
+         FM    : constant Real := Load * L;
+         FT    : constant Real := (FM / E) * (L / I);
+         FD    : constant Real := FT * L;
+         U     : constant Real := (if X < A then Beta else Alpha);
+         V     : constant Real := (if X < A then Alpha else Beta);
+         Z     : constant Real := (if X < A then Xi else XR);
+         D_X   : constant Real := (if X < A then (A - X) / L else (X - A) / L);
       begin
          return
            (True,
-            (Load * (if Uniform then (XR - Xi) / 2.0
-                     elsif X < A then U else -U),
+            (Load
+             * (if Uniform then (XR - Xi) / 2.0 elsif X < A then U else -U),
              FM * (if Uniform then Q / 2.0 else U * Z),
-             FT * (if Uniform then -(XR - Xi) * (1.0 + 2.0 * Q) / 24.0
-                   else (if X < A then -U else U)
-                     * (V * (1.0 + U) - 3.0 * Z * Z) / 6.0),
-             FD * (if Uniform then -Q * (1.0 + Q) / 24.0
-                   else -U * Z * (D_X * (V + Z) + AB2) / 6.0)));
+             FT
+             * (if Uniform
+                then -(XR - Xi) * (1.0 + 2.0 * Q) / 24.0
+                else
+                  (if X < A then -U else U)
+                  * (V * (1.0 + U) - 3.0 * Z * Z)
+                  / 6.0),
+             FD
+             * (if Uniform
+                then -Q * (1.0 + Q) / 24.0
+                else -U * Z * (D_X * (V + Z) + AB2) / 6.0)));
       end Simple_Response;
       function At_Position (X, E, I : Real) return Response_Result is
       begin
@@ -85,8 +90,8 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                  (1.0, (if X < 2.5 then X else X - 2.0), 0.0, 0.0),
                when 3      =>
                  (0.0, (if Calls = 1 then 2.0 else -2.0), 0.0, 0.0),
-               when 5 => (0.0, Inf, 0.0, 0.0),
-               when 7 => (0.0, 0.0, 0.0, Inf),
+               when 5      => (0.0, Inf, 0.0, 0.0),
+               when 7      => (0.0, 0.0, 0.0, Inf),
                when others => (0.0, 0.0, 0.0, 0.0)));
       end At_Position;
       function Run
@@ -117,16 +122,19 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                   Errors := Errors + 1;
                end if;
                Check
-                 (Replay (R,
-                    (if B.Success then
-                       Values.To_Vector (F.To_F64 (B.Value.Moment.Value), 1)
-                       & F.To_F64 (B.Value.Moment.X)
-                       & F.To_F64 (B.Value.Deflection.Value)
-                       & F.To_F64 (B.Value.Deflection.X)
-                     else Values.Empty_Vector),
-                    (if B.Success then ""
-                     else "InvalidInput:" & B.Fault.Name.all),
-                    F.To_F64 (F.Epsilon)),
+                 (Replay
+                    (R,
+                     (if B.Success
+                      then
+                        Values.To_Vector (F.To_F64 (B.Value.Moment.Value), 1)
+                        & F.To_F64 (B.Value.Moment.X)
+                        & F.To_F64 (B.Value.Deflection.Value)
+                        & F.To_F64 (B.Value.Deflection.X)
+                      else Values.Empty_Vector),
+                     (if B.Success
+                      then ""
+                      else "InvalidInput:" & B.Fault.Name.all),
+                     F.To_F64 (F.Epsilon)),
                   Image (R.Function_Name) & R.Case_Number'Image & Suffix);
                Counts (Uniform) := Counts (Uniform) + 1;
             end if;
@@ -162,9 +170,14 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          begin
             Calls := 0;
             B := Run (E, I, [C]);
-            Expect_Error (B, "invalid input " & Name & ": " &
-              (if Name = "couples" then "must be finite and inside the beam"
-               else "must be finite and greater than 0"));
+            Expect_Error
+              (B,
+               "invalid input "
+               & Name
+               & ": "
+               & (if Name = "couples"
+                  then "must be finite and inside the beam"
+                  else "must be finite and greater than 0"));
             Check (Calls = 0);
          end Bad;
       begin
