@@ -1,8 +1,4 @@
 //! Batch influence functions: fixture values, exact lane counts, and isolated errors.
-#[expect(
-    dead_code,
-    reason = "batch tests use only scalar fixture replay helpers"
-)]
 mod common;
 use core::cell::RefCell;
 use ricemath_beams::{
@@ -134,4 +130,32 @@ fn length_error_text() {
         found: 2,
     };
     assert_eq!(e.to_string(), "slice out has length 2, needed is 3");
+}
+
+// Given malformed fixture records, when decoded, then each shared decoder rejects them.
+#[test]
+fn malformed_fixture_records() {
+    assert!(std::panic::catch_unwind(|| common::loads(&[1.0_f64])).is_err());
+    assert!(std::panic::catch_unwind(|| common::supports(4.0)).is_err());
+    assert!(std::panic::catch_unwind(|| common::train(&[1.0_f64, 0.0])).is_err());
+    assert!(std::panic::catch_unwind(|| common::spans(&[1.0_f64])).is_err());
+}
+// Given scalar beam fixtures, when replayed, then their report covers values and errors.
+#[test]
+fn scalar_fixture_reports() {
+    let make = |c: &[f64]| ricemath_beams::SimplePoint::new(c[0], c[1], c[2]);
+    let report = common::replay_beam("simple_point", make);
+    assert!(
+        report
+            .counts()
+            .iter()
+            .all(|(rows, errors)| rows >= errors && *rows > 0)
+    );
+    assert!(report.max_o_err().is_finite());
+    let extremes = common::replay_extremes(
+        "simple_point",
+        make,
+        ricemath_beams::ClosedFormExtremes::extremes,
+    );
+    assert!(extremes.rows > extremes.errors);
 }

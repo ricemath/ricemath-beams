@@ -6,17 +6,13 @@
 //! they work in chunks of at most 64 lanes on the stack.
 //!
 //! Influence functions use fixed arithmetic. Search functions have no batch form.
-
-use core::fmt;
-
 use crate::float::Float;
 use crate::influence::{
     influence_moment, influence_reaction_a, influence_reaction_b, influence_shear,
 };
 use crate::input::Error;
-
+use core::fmt;
 mod kernel;
-
 /// Why a batch function did not run.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 #[non_exhaustive]
@@ -31,7 +27,6 @@ pub enum BatchError {
         found: usize,
     },
 }
-
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
@@ -43,9 +38,7 @@ impl fmt::Display for BatchError {
         }
     }
 }
-
 impl core::error::Error for BatchError {}
-
 /// The name of the lane kernel in use: `"scalar"`.
 ///
 /// # Usage
@@ -62,7 +55,6 @@ impl core::error::Error for BatchError {}
 pub const fn batch_kernel() -> &'static str {
     kernel::name()
 }
-
 fn same(name: &'static str, expected: usize, found: usize) -> Result<(), BatchError> {
     if expected == found {
         Ok(())
@@ -74,25 +66,20 @@ fn same(name: &'static str, expected: usize, found: usize) -> Result<(), BatchEr
         })
     }
 }
-
 /// Computes [`influence_reaction_a`] for each lane.
 ///
 /// # Errors
 ///
 /// Returns a length error before writing if `load_x` or `out` differs from `span`.
 /// Each lane stores the scalar result or error.
-///
 /// # Usage
-/// Call this function with one input slice per scalar argument.
-///
+/// Pass one input slice per scalar argument.
 /// # See also
-/// [`crate::influence`] defines the scalar influence functions.
-///
+/// [`crate::influence`] defines the scalar functions.
 /// # Examples
 /// ```
-/// use ricemath_beams::influence_reaction_a_batch;
 /// let mut out = [Ok(0.0_f64); 2];
-/// influence_reaction_a_batch(&[4.0, 4.0], &[2.0, 1.0], &mut out)?;
+/// ricemath_beams::influence_reaction_a_batch(&[4.0, 4.0], &[2.0, 1.0], &mut out)?;
 /// assert_eq!(out, [Ok(0.5), Ok(0.75)]);
 /// # Ok::<(), ricemath_beams::BatchError>(())
 /// ```
@@ -106,25 +93,20 @@ pub fn influence_reaction_a_batch<T: Float>(
     kernel::lanes2(span, load_x, out, influence_reaction_a::<T>);
     Ok(())
 }
-
 /// Computes [`influence_reaction_b`] for each lane.
 ///
 /// # Errors
 ///
 /// Returns a length error before writing if `load_x` or `out` differs from `span`.
 /// Each lane stores the scalar result or error.
-///
 /// # Usage
-/// Call this function with one input slice per scalar argument.
-///
+/// Pass one input slice per scalar argument.
 /// # See also
-/// [`crate::influence`] defines the scalar influence functions.
-///
+/// [`crate::influence`] defines the scalar functions.
 /// # Examples
 /// ```
-/// use ricemath_beams::influence_reaction_b_batch;
 /// let mut out = [Ok(0.0_f64); 2];
-/// influence_reaction_b_batch(&[4.0, 4.0], &[2.0, 1.0], &mut out)?;
+/// ricemath_beams::influence_reaction_b_batch(&[4.0, 4.0], &[2.0, 1.0], &mut out)?;
 /// assert_eq!(out, [Ok(0.5), Ok(0.25)]);
 /// # Ok::<(), ricemath_beams::BatchError>(())
 /// ```
@@ -138,25 +120,20 @@ pub fn influence_reaction_b_batch<T: Float>(
     kernel::lanes2(span, load_x, out, influence_reaction_b::<T>);
     Ok(())
 }
-
 /// Computes [`influence_shear`] for each lane.
 ///
 /// # Errors
 ///
 /// Returns a length error before writing if any slice differs from `span`.
 /// Each lane stores the scalar result or error.
-///
 /// # Usage
-/// Call this function with one input slice per scalar argument.
-///
+/// Pass one input slice per scalar argument.
 /// # See also
-/// [`crate::influence`] defines the scalar influence functions.
-///
+/// [`crate::influence`] defines the scalar functions.
 /// # Examples
 /// ```
-/// use ricemath_beams::influence_shear_batch;
 /// let mut out = [Ok(0.0_f64); 1];
-/// influence_shear_batch(&[4.0], &[1.0], &[2.0], &mut out)?;
+/// ricemath_beams::influence_shear_batch(&[4.0], &[1.0], &[2.0], &mut out)?;
 /// assert_eq!(out, [Ok(0.5)]);
 /// # Ok::<(), ricemath_beams::BatchError>(())
 /// ```
@@ -172,25 +149,20 @@ pub fn influence_shear_batch<T: Float>(
     kernel::lanes3(span, section, load_x, out, influence_shear::<T>);
     Ok(())
 }
-
 /// Computes [`influence_moment`] for each lane.
 ///
 /// # Errors
 ///
 /// Returns a length error before writing if any slice differs from `span`.
 /// Each lane stores the scalar result or error.
-///
 /// # Usage
-/// Call this function with one input slice per scalar argument.
-///
+/// Pass one input slice per scalar argument.
 /// # See also
-/// [`crate::influence`] defines the scalar influence functions.
-///
+/// [`crate::influence`] defines the scalar functions.
 /// # Examples
 /// ```
-/// use ricemath_beams::influence_moment_batch;
 /// let mut out = [Ok(0.0_f64); 1];
-/// influence_moment_batch(&[4.0], &[2.0], &[2.0], &mut out)?;
+/// ricemath_beams::influence_moment_batch(&[4.0], &[2.0], &[2.0], &mut out)?;
 /// assert_eq!(out, [Ok(1.0)]);
 /// # Ok::<(), ricemath_beams::BatchError>(())
 /// ```
