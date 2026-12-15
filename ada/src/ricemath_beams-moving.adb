@@ -79,14 +79,12 @@ package body Ricemath_Beams.Moving is
          W, WO     : Real := 0.0;
          CG, Front : Real;
       begin
-         Lo :=
-           (if I > 0
-            then Real'Max (Lo, Span + Offset (Spacings, I - 1))
-            else Lo);
-         Hi :=
-           (if J < Axles'Length - 1
-            then Real'Min (Hi, Offset (Spacings, J + 1))
-            else Hi);
+         if I > 0 then
+            Lo := Real'Max (Lo, Span + Offset (Spacings, I - 1));
+         end if;
+         if J < Axles'Length - 1 then
+            Hi := Real'Min (Hi, Offset (Spacings, J + 1));
+         end if;
          if Lo > Hi then
             return;
          end if;
