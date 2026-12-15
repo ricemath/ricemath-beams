@@ -125,9 +125,8 @@ test('Given platform-wheels.yml, when read, then each platform has a build and a
   assert.match(text, /^on:\n  workflow_call:\n/m);
   assert.match(text, /^permissions:\n  contents: read\n/m);
   assert.doesNotMatch(text, /secrets|contents: write|id-token:/);
-  // The replay variable name is read by the Python test; it is not a library name for this check.
-  assert.doesNotMatch(text.replaceAll('RICEMATH_BEAMS_RESULTS', ''), /ricemath|beams/i);
-  for (const input of ['python-package', 'c-library-package', 'replay-package', 'library-stem']) {
+  assert.doesNotMatch(text, /ricemath|beams/i);
+  for (const input of ['python-package', 'c-library-package', 'replay-package', 'library-stem', 'replay-results-variable']) {
     assert.match(text, new RegExp(`^      ${input}:$`, 'm'));
   }
   const jobs = text.split(/^  (?:native|musl|emulated):$/m).slice(1);
@@ -164,4 +163,20 @@ test('Given docs/platforms.md, when read, then each Python platform has a state'
   for (const platform of wheelPlatforms) assert.ok(docs.includes(`\`${platform}\``), platform);
   assert.match(docs, /platform-wheels\.yml@<FULL_COMMIT_SHA>/);
   assert.match(docs, /### Left out/);
+});
+
+
+test('Given wheel replay jobs, when inspected, then every clean environment receives the caller replay variable', () => {
+  const text = read('platform-wheels.yml');
+  assert.match(text, /REPLAY_RESULTS_VARIABLE: \$\{\{ inputs\.replay-results-variable \}\}/);
+  assert.match(text, /CARGO_BUILD_JOBS: '2'/);
+  const jobs = text.split(/^  (?:native|musl|emulated):$/m).slice(1);
+  for (const job of jobs) {
+    assert.match(job, /env "\$REPLAY_RESULTS_VARIABLE=/);
+    assert.match(job, /python.*-m venv/);
+    assert.match(job, /--no-deps --no-index/);
+    assert.match(job, /cd (?:wheel-run|\/run-clean)/);
+    assert.match(job, /if-no-files-found: error/);
+  }
+  assert.match(read('wheels.yml'), /replay-results-variable: RICEMATH_BEAMS_RESULTS/);
 });
