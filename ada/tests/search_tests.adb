@@ -164,12 +164,12 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          begin
             B := Run (E, I, [C]);
             Check (not B.Success and then B.Fault.Kind = Invalid_Input);
-            Check (B.Fault.Name.all = Name);
             Check
-              (B.Fault.Reason.all
-               = (if Name = "couples"
-                  then "must be finite and inside the beam"
-                  else "must be finite and greater than 0"));
+              (B.Fault.Name.all = Name
+               and B.Fault.Reason.all
+                   = (if Name = "couples"
+                      then "must be finite and inside the beam"
+                      else "must be finite and greater than 0"));
             Check (Calls = 0);
          end Bad;
       begin
@@ -190,12 +190,10 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
            (B.Success and then abs (M.Value - 2.5) <= 4.0 * F.Epsilon * 2.5);
          Check (M.X < 2.5);
          B := Run;
-         Check (M.Value = 4.0 * 39.0 / 64.0);
-         Check (M.X = M.Value);
+         Check (M.Value = 4.0 * 39.0 / 64.0 and M.X = M.Value);
          Mode := 3;
          B := Run (Couples => [4.0, 0.0, 2.0]);
-         Check (M.Value = 2.0 and M.X = 0.0);
-         Check (Defl.X = 0.0);
+         Check (M.Value = 2.0 and M.X = 0.0 and Defl.X = 0.0);
       end Invalid_Inputs;
    begin
       Fixtures;

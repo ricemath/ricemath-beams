@@ -21,10 +21,8 @@ package body Ricemath_Beams.Search is
       Offer (Best.Moment, Response.Moment, X);
       Offer (Best.Deflection, Response.Deflection, X);
    end Consider;
-   function Component (Response : T.Response; Q : Quantity) return Real
-   is (case Q is
-         when Shear => Response.Shear,
-         when Slope => Response.Slope);
+   function Component (R : T.Response; Q : Quantity) return Real
+   is (if Q = Shear then R.Shear else R.Slope);
    function Strict_Sign (Value, Reference : Real) return Boolean
    is (if Reference > 0.0 then Value > 0.0 else Value < 0.0);
    function Bisect
