@@ -35,7 +35,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Assert (Ok, Where);
       end Check;
       --  Test beams use the checked response forms from src/simple.rs.
-      function At_Position (X, E, I : Real) return Response_Result is
+      function Simple_Response (X, E, I : Real) return Response_Result is
          Alpha                    : constant Real := A / L;
          Beta                     : constant Real := (L - A) / L;
          Xi                       : constant Real := X / L;
@@ -48,40 +48,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          FD                       : constant Real := FT * L;
          V, M, Slope, D, Distance : Real;
       begin
-         Calls := Calls + 1;
-         if Mode = 1 then
-            return (True, (1.0, (if X < 2.5 then X else X - 2.0), 0.0, 0.0));
-         elsif Mode = 2 and then Calls = Fail_At then
-            return (False, No_Value_Error (Failure'Unrestricted_Access));
-         elsif Mode = 2 then
-            return (True, (0.0, 0.0, 0.0, 0.0));
-         elsif Mode = 3 then
-            return (True, (0.0, (if Calls = 1 then 2.0 else -2.0), 0.0, 0.0));
-         elsif Mode = 4 then
-            return
-              (True,
-               (0.0,
-                F.From_Bits
-                  ((if Real'Machine_Mantissa = 24
-                    then 16#7f80_0000#
-                    else 16#7ff0_0000_0000_0000#)),
-                0.0,
-                0.0));
-         elsif Mode = 5 then
-            return
-              (True,
-               (A - X,
-                -(1.0 - (X - A) * (X - A)),
-                2.3456 - X,
-                1.0 - (X - 2.3456) * (X - 2.3456)));
-         elsif Mode = 6 then
-            if Calls = 3 then
-               return (False, No_Value_Error (Failure'Unrestricted_Access));
-            end if;
-            return (True, (1.0 / 128.0 - X, 0.0, 0.0, 0.0));
-         elsif Mode = 7 then
-            return (True, ((if X = 0.0 then -1.0 else 1.0), 0.0, 0.0, 0.0));
-         end if;
          if Uniform then
             V := (XR - Xi) / Real (C2);
             M := Q / Real (C2);
@@ -111,6 +77,44 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
               / Real (C6);
          end if;
          return (True, (Force * V, FM * M, FT * Slope, FD * D));
+      end Simple_Response;
+      function At_Position (X, E, I : Real) return Response_Result is
+      begin
+         Calls := Calls + 1;
+         if Mode = 1 then
+            return (True, (1.0, (if X < 2.5 then X else X - 2.0), 0.0, 0.0));
+         elsif Mode = 2 and then Calls = Fail_At then
+            return (False, No_Value_Error (Failure'Unrestricted_Access));
+         elsif Mode = 2 then
+            return (True, (0.0, 0.0, 0.0, 0.0));
+         elsif Mode = 3 then
+            return (True, (0.0, (if Calls = 1 then 2.0 else -2.0), 0.0, 0.0));
+         elsif Mode = 4 then
+            return
+              (True,
+               (0.0,
+                F.From_Bits
+                  ((if Real'Machine_Mantissa = 24
+                    then 16#7f80_0000#
+                    else 16#7ff0_0000_0000_0000#)),
+                0.0,
+                0.0));
+         elsif Mode = 5 then
+            return
+              (True,
+               (A - X,
+                -1.0 / (1.0 + (X - A) * (X - A)),
+                2.3456 - X,
+                1.0 / (1.0 + (X - 2.3456) * (X - 2.3456))));
+         elsif Mode = 6 then
+            if Calls = 3 then
+               return (False, No_Value_Error (Failure'Unrestricted_Access));
+            end if;
+            return (True, (1.0 / 128.0 - X, 0.0, 0.0, 0.0));
+         elsif Mode = 7 then
+            return (True, ((if X = 0.0 then -1.0 else 1.0), 0.0, 0.0, 0.0));
+         end if;
+         return Simple_Response (X, E, I);
       end At_Position;
       function Run
         (E, I : Real := 1.0; Couples : Real_Array := []) return Result
@@ -229,6 +233,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Check (B.Value.Moment.Value = 4.0 * 39.0 / 64.0);
          Check (B.Value.Moment.X = B.Value.Moment.Value);
          Mode := 3;
+         Calls := 0;
          B := Run (Couples => [4.0, 0.0, 2.0]);
          Check (B.Value.Moment.Value = 2.0 and B.Value.Moment.X = 0.0);
          Check (B.Value.Deflection.X = 0.0);
