@@ -31,15 +31,15 @@ package body Ricemath_Beams.Search is
      (E, I        : Real;
       Best        : in out T.Extremes;
       Left, Right : Side;
-      Slope       : Boolean;
+      Q           : Boolean;
       At_Position :
         not null access function (X, E, I : Real) return Response_Result)
       return Response_Result
    is
       A         : Side := Left;
       B         : Side := Right;
-      FA        : constant Real := Component (A.Response, Slope);
-      FB        : constant Real := Component (B.Response, Slope);
+      FA        : constant Real := Component (A.Response, Q);
+      FB        : constant Real := Component (B.Response, Q);
       Keep_Left : constant Boolean := FA /= 0.0;
       Reference : constant Real := (if Keep_Left then FA else FB);
       Mid       : Real;
@@ -57,8 +57,7 @@ package body Ricemath_Beams.Search is
          if not R.Success then
             return R;
          end if;
-         if Strict_Sign (Component (R.Value, Slope), Reference) = Keep_Left
-         then
+         if Strict_Sign (Component (R.Value, Q), Reference) = Keep_Left then
             A := (Mid, R.Value);
          else
             B := (Mid, R.Value);
@@ -102,10 +101,9 @@ package body Ricemath_Beams.Search is
             return (False, B.Fault);
          end if;
          Consider (Best, B.Value, Y);
-         for Slope in Boolean loop
+         for Q in Boolean loop
             R :=
-              Bisect
-                (E, I, Best, (X, A.Value), (Y, B.Value), Slope, At_Position);
+              Bisect (E, I, Best, (X, A.Value), (Y, B.Value), Q, At_Position);
             if not R.Success then
                return (False, R.Fault);
             end if;
