@@ -16,6 +16,10 @@ pub(super) fn name() -> &'static str {
     if option_env!("RICEMATH_BEAMS_FORCE_SCALAR").is_none() && crate::simd::x86_64::available() {
         return "avx2";
     }
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    if option_env!("RICEMATH_BEAMS_FORCE_SCALAR").is_none() {
+        return "neon";
+    }
     "scalar"
 }
 pub(super) fn lanes<T: Float>(
@@ -25,13 +29,17 @@ pub(super) fn lanes<T: Float>(
     c: Option<&[T]>,
     out: &mut [Result<T, Error>],
 ) {
-    #[cfg(not(all(feature = "simd", target_arch = "x86_64")))]
+    #[cfg(not(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64"))))]
     let done = 0;
-    #[cfg(all(feature = "simd", target_arch = "x86_64"))]
+    #[cfg(all(feature = "simd", any(target_arch = "x86_64", target_arch = "aarch64")))]
     let mut done = 0;
     #[cfg(all(feature = "simd", target_arch = "x86_64"))]
     if name() == "avx2" {
         done = crate::simd::x86_64::lanes(op, a, b, c, out);
+    }
+    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
+    if name() == "neon" {
+        done = crate::simd::aarch64::lanes(op, a, b, c, out);
     }
     for (k, ((x, y), slot)) in a.iter().zip(b).zip(out).enumerate().skip(done) {
         let section = c.and_then(|s| s.get(k)).copied().unwrap_or(T::ZERO);

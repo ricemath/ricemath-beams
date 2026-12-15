@@ -27,7 +27,7 @@ fn check<T: Float>(
         scalar(c).map(|v| vec![v])
     });
     let rows = rows.into_inner();
-    for n in [rows.len(), 0, 1, 3, 4, 7, 8, 9, 63, 64, 65, 200] {
+    for n in [rows.len(), 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 63, 64, 65, 200] {
         let cols: Vec<Vec<T>> = (0..names.len())
             .map(|j| (0..n).map(|k| rows[k % rows.len()][j]).collect())
             .collect();
