@@ -648,7 +648,7 @@ fn readme_sections_and_root_functions() -> Result<(), &'static str> {
         for name in names.split(|c: char| !c.is_alphanumeric() && c != '_') {
             if name.starts_with(char::is_lowercase) {
                 assert!(
-                    readme.contains(&format!("| [`{name}`](#{name}) |")),
+                    readme.contains(&format!("- [`{name}`](#{name}): returns ")),
                     "missing {name}"
                 );
                 assert!(
