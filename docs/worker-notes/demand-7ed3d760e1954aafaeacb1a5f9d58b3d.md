@@ -20,3 +20,4 @@ The gate rerun is active with the writable temporary cache; repository files and
 The cache-adjusted gate rerun passed workflow and lint checks and reused the compiled Rust test outputs. Waiting for the remaining binding validations.
 Go staticcheck and golangci-lint passed with the temporary writable cache (zero issues). The gate has progressed to Go race tests and remaining bindings.
 Go race tests and benchmarks passed; the gate is cross-building Go targets. No product changes have been needed during validation.
+Go cross-builds, standalone module checks, and all five Ada tests passed. Python formatting passed and binding tests are running; the gate reports its existing gnatcheck skip and no SPARK units.
