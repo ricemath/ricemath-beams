@@ -1,6 +1,8 @@
 with AUnit.Test_Cases;
 with AUnit.Assertions; use AUnit.Assertions;
 with GNAT.Source_Info;
+with Interfaces;
+use type Interfaces.Unsigned_64;
 with Fixture_Replay;   use Fixture_Replay;
 with Ricemath_Beams;   use Ricemath_Beams;
 with Ricemath_Beams.Floats;
@@ -16,19 +18,18 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       package S is new Ricemath_Beams.Search (Real);
       use S;
       use type Values.Vector;
-      type Integer_Array is array (Positive range <>) of Positive;
-      L       : Real := 10.0;
-      A       : Real := 4.0;
-      P       : Real := 3.0;
-      Uniform : Boolean := False;
-      Mode    : Natural := 0;
-      Calls   : Natural := 0;
-      Fail_At : Natural := 1;
-      Failure : aliased constant String := "at failed";
-      C2      : constant Long_Float := 2.0;
-      C3      : constant Long_Float := 3.0;
-      C6      : constant Long_Float := 6.0;
-      C24     : constant Long_Float := 24.0;
+      L        : Real := 10.0;
+      A        : Real := 4.0;
+      P        : Real := 3.0;
+      Uniform  : Boolean := False;
+      Mode     : Natural := 0;
+      Calls    : Natural := 0;
+      Fail_At  : Natural := 1;
+      Failure  : aliased constant String := "at failed";
+      C2       : constant Long_Float := 2.0;
+      C3       : constant Long_Float := 3.0;
+      C6       : constant Long_Float := 6.0;
+      C24      : constant Long_Float := 24.0;
       procedure Check
         (Ok : Boolean; Where : String := GNAT.Source_Info.Source_Location) is
       begin
@@ -36,85 +37,82 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end Check;
       --  Test beams use the checked response forms from src/simple.rs.
       function Simple_Response (X, E, I : Real) return Response_Result is
-         Alpha                    : constant Real := A / L;
-         Beta                     : constant Real := (L - A) / L;
-         Xi                       : constant Real := X / L;
-         XR                       : constant Real := (L - X) / L;
-         Q                        : constant Real := Xi * XR;
-         Force                    : constant Real :=
-           (if Uniform then P * L else P);
-         FM                       : constant Real := Force * L;
-         FT                       : constant Real := (FM / E) * (L / I);
-         FD                       : constant Real := FT * L;
-         V, M, Slope, D, Distance : Real;
+         Xi                 : constant Real := X / L;
+         XR                 : constant Real := (L - X) / L;
+         Q                  : constant Real := Xi * XR;
+         Force              : constant Real := (if Uniform then P * L else P);
+         FM                 : constant Real := Force * L;
+         FT                 : constant Real := (FM / E) * (L / I);
+         FD                 : constant Real := FT * L;
+         U                  : constant Real :=
+           (if X < A then (L - A) / L else A / L);
+         V                  : constant Real :=
+           (if X < A then A / L else (L - A) / L);
+         Z                  : constant Real := (if X < A then Xi else XR);
+         Distance           : constant Real :=
+           (if X < A then (A - X) / L else (X - A) / L);
+         Shear, M, Slope, D : Real;
       begin
          if Uniform then
-            V := (XR - Xi) / Real (C2);
+            Shear := (XR - Xi) / Real (C2);
             M := Q / Real (C2);
             Slope := -(XR - Xi) * (1.0 + Real (C2) * Q) / Real (C24);
             D := -Q * (1.0 + Q) / Real (C24);
-         elsif X < A then
-            Distance := (A - X) / L;
-            V := Beta;
-            M := Beta * Xi;
-            Slope :=
-              -Beta * (Alpha * (1.0 + Beta) - Real (C3) * Xi * Xi) / Real (C6);
-            D :=
-              -Beta
-              * Xi
-              * (Distance * (Alpha + Xi) + Real (C2) * Alpha * Beta)
-              / Real (C6);
          else
-            Distance := (X - A) / L;
-            V := -Alpha;
-            M := Alpha * XR;
+            Shear := (if X < A then U else -U);
+            M := U * Z;
             Slope :=
-              Alpha * (Beta * (1.0 + Alpha) - Real (C3) * XR * XR) / Real (C6);
+              (if X < A then -U else U)
+              * (V * (1.0 + U) - Real (C3) * Z * Z)
+              / Real (C6);
             D :=
-              -Alpha
-              * XR
-              * (Distance * (Beta + XR) + Real (C2) * Alpha * Beta)
+              -U
+              * Z
+              * (Distance * (V + Z) + Real (C2) * (A / L) * ((L - A) / L))
               / Real (C6);
          end if;
-         return (True, (Force * V, FM * M, FT * Slope, FD * D));
+         return (True, (Force * Shear, FM * M, FT * Slope, FD * D));
       end Simple_Response;
+      Infinity : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 1);
       function At_Position (X, E, I : Real) return Response_Result is
+         R : S.T.Response;
       begin
          Calls := Calls + 1;
-         if Mode = 1 then
-            return (True, (1.0, (if X < 2.5 then X else X - 2.0), 0.0, 0.0));
-         elsif Mode = 2 and then Calls = Fail_At then
+         if (Mode = 2 and then Calls = Fail_At)
+           or else (Mode = 6 and then Calls = 3)
+         then
             return (False, No_Value_Error (Failure'Unrestricted_Access));
-         elsif Mode = 2 then
-            return (True, (0.0, 0.0, 0.0, 0.0));
-         elsif Mode = 3 then
-            return (True, (0.0, (if Calls = 1 then 2.0 else -2.0), 0.0, 0.0));
-         elsif Mode = 4 then
-            return
-              (True,
-               (0.0,
-                F.From_Bits
-                  ((if Real'Machine_Mantissa = 24
-                    then 16#7f80_0000#
-                    else 16#7ff0_0000_0000_0000#)),
-                0.0,
-                0.0));
-         elsif Mode = 5 then
-            return
-              (True,
-               (A - X,
-                -1.0 / (1.0 + (X - A) * (X - A)),
-                2.3456 - X,
-                1.0 / (1.0 + (X - 2.3456) * (X - 2.3456))));
-         elsif Mode = 6 then
-            if Calls = 3 then
-               return (False, No_Value_Error (Failure'Unrestricted_Access));
-            end if;
-            return (True, (1.0 / 128.0 - X, 0.0, 0.0, 0.0));
-         elsif Mode = 7 then
-            return (True, ((if X = 0.0 then -1.0 else 1.0), 0.0, 0.0, 0.0));
          end if;
-         return Simple_Response (X, E, I);
+         case Mode is
+            when 1      =>
+               R := (1.0, (if X < 2.5 then X else X - 2.0), 0.0, 0.0);
+
+            when 2      =>
+               R := (0.0, 0.0, 0.0, 0.0);
+
+            when 3      =>
+               R := (0.0, (if Calls = 1 then 2.0 else -2.0), 0.0, 0.0);
+
+            when 4      =>
+               R := (0.0, Infinity, 0.0, 0.0);
+
+            when 5      =>
+               R :=
+                 (A - X,
+                  -1.0 / (1.0 + (X - A) * (X - A)),
+                  2.3456 - X,
+                  1.0 / (1.0 + (X - 2.3456) * (X - 2.3456)));
+
+            when 6      =>
+               R := (1.0 / 128.0 - X, 0.0, 0.0, 0.0);
+
+            when 7      =>
+               R := ((if X = 0.0 then -1.0 else 1.0), 0.0, 0.0, 0.0);
+
+            when others =>
+               return Simple_Response (X, E, I);
+         end case;
+         return (True, R);
       end At_Position;
       function Run
         (E, I : Real := 1.0; Couples : Real_Array := []) return Result
@@ -192,11 +190,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end Mirrors;
       --  Given invalid inputs, when searched, then checks precede all callback calls.
       procedure Invalid_Inputs is
-         NaN : constant Real :=
-           F.From_Bits
-             ((if Real'Machine_Mantissa = 24
-               then 16#7fc0_0000#
-               else 16#7ff8_0000_0000_0000#));
+         NaN : constant Real := F.From_Bits (F.To_Bits (Infinity) + 1);
          B   : Result;
          procedure Bad (E, I, C : Real; Name : String) is
          begin
@@ -243,8 +237,8 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          B : Result;
       begin
          Mode := 2;
-         for N of Integer_Array'[1, 2, 3, 66, 67, 68] loop
-            Fail_At := N;
+         for N of Real_Array'[1.0, 2.0, 3.0, 66.0, 67.0, 68.0] loop
+            Fail_At := Natural (N);
             Calls := 0;
             B := Run (Couples => [0.0, 2.5]);
             Check (not B.Success and then B.Fault.Kind = No_Value);
