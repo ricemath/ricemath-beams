@@ -129,7 +129,11 @@ package body Ricemath_Beams.Moving is
       CG := WO / W;
       for K in I .. J loop
          Front := (Span + Offset (Spacings, K) + CG) / Real (Long_Float'(2.0));
-         Front := Real'Max (Lo, Real'Min (Hi, Front));
+         if Front < Lo then
+            Front := Lo;
+         elsif Front > Hi then
+            Front := Hi;
+         end if;
          Section := Front - Offset (Spacings, K);
          Moment := 0.0;
          for Q in I .. J loop
