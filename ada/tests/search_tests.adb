@@ -18,18 +18,19 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       package S is new Ricemath_Beams.Search (Real);
       use S;
       use type Values.Vector;
-      L, A, P : Real := 0.0;
-      Uniform : Boolean := False;
-      Mode    : Natural := 0;
-      Calls   : Natural := 0;
-      Fail_At : Natural := 1;
-      Failure : aliased constant String := "at failed";
-      C2      : constant Long_Float := 2.0;
-      C3      : constant Long_Float := 3.0;
-      C6      : constant Long_Float := 6.0;
-      C24     : constant Long_Float := 24.0;
-      Root    : Real := 0.0;
-      Inf     : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 1);
+      L, A, P    : Real := 0.0;
+      Uniform    : Boolean := False;
+      Mode       : Natural := 0;
+      Calls      : Natural := 0;
+      Fail_At    : Natural := 1;
+      Failure    : aliased constant String := "at failed";
+      C2         : constant Long_Float := 2.0;
+      C3         : constant Long_Float := 3.0;
+      C6         : constant Long_Float := 6.0;
+      C24        : constant Long_Float := 24.0;
+      Root       : Real := 0.0;
+      Slope_Only : Boolean := False;
+      Inf        : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 1);
       procedure Check
         (Ok : Boolean; Where : String := GNAT.Source_Info.Source_Location) is
       begin
@@ -81,13 +82,16 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             if Calls = Fail_At then
                return (False, No_Value_Error (Failure'Unrestricted_Access));
             end if;
-            return (True, (Root - X, -(X - Root) ** 2, X - Root,
-                           (X - Root) ** 2 - 1.0));
+            return
+              (True,
+               ((if Slope_Only then 1.0 else Root - X),
+                -(X - Root)**2,
+                X - Root,
+                (X - Root)**2 - 1.0));
          elsif Mode = 5 then
             return (True, (0.0, Inf, 0.0, 0.0));
          elsif Mode = 6 then
-            return (True, ((if X <= Root then -1.0 else 1.0),
-                           0.0, 0.0, 0.0));
+            return (True, ((if X <= Root then -1.0 else 1.0), 0.0, 0.0, 0.0));
          elsif Mode = 7 then
             return (True, (0.0, 0.0, 0.0, Inf));
          end if;
@@ -245,11 +249,14 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          --  Given a callback failure inside a bracket, preserve its error text.
          Root := 0.3;
          Fail_At := 22;
-         Calls := 0;
-         B := Run;
-         Check (Calls = Fail_At);
-         Check (not B.Success and then B.Fault.Kind = No_Value);
-         Check (B.Fault.No_Value_Reason.all = "at failed");
+         for Only_Slope in Boolean loop
+            Slope_Only := Only_Slope;
+            Calls := 0;
+            B := Run;
+            Check (Calls = Fail_At);
+            Check (not B.Success and then B.Fault.Kind = No_Value);
+            Check (B.Fault.No_Value_Reason.all = "at failed");
+         end loop;
       end Roots_And_Errors;
       --  Given adjacent panel floats, when searched, then no midpoint is evaluated.
       procedure Adjacent_Panels is
@@ -257,11 +264,13 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       begin
          Mode := 6;
          L := F.From_Bits (64);
-         Root := F.From_Bits (32);
-         Calls := 0;
-         B := Run;
-         Check (B.Success and Calls = 65);
-         Check (B.Value.Moment.X = 0.0 and B.Value.Deflection.X = 0.0);
+         for Bits in Interfaces.Unsigned_64 range 31 .. 32 loop
+            Root := F.From_Bits (Bits);
+            Calls := 0;
+            B := Run;
+            Check (B.Success and Calls = 65);
+            Check (B.Value.Moment.X = 0.0 and B.Value.Deflection.X = 0.0);
+         end loop;
       end Adjacent_Panels;
       --  Given nonfinite selected values, when checked, then No_Value is returned.
       procedure Nonfinite_Results is
@@ -272,7 +281,9 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             Mode := Natural (M);
             B := Run;
             Check (not B.Success and then B.Fault.Kind = No_Value);
-            Check (B.Fault.No_Value_Reason.all = "a result is not finite in the type");
+            Check
+              (B.Fault.No_Value_Reason.all
+               = "a result is not finite in the type");
          end loop;
       end Nonfinite_Results;
    begin
