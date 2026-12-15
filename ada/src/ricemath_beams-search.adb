@@ -97,7 +97,9 @@ package body Ricemath_Beams.Search is
       end if;
       for C of Couples loop
          if not F.Is_Finite (C) or else C < 0.0 or else C > Length then
-            return (False, Invalid (Couples_Name'Unrestricted_Access, N.Position'Access));
+            return
+              (False,
+               Invalid (Couples_Name'Unrestricted_Access, N.Position'Access));
          end if;
       end loop;
       Left := At_Position (LX, E, I);

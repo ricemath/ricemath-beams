@@ -56,9 +56,31 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          elsif Mode = 2 then
             return (True, (0.0, 0.0, 0.0, 0.0));
          elsif Mode = 3 then
-            return (True, (0.0, (if X = 0.0 then 2.0 else -2.0), 0.0, 0.0));
+            return (True, (0.0, (if Calls = 1 then 2.0 else -2.0), 0.0, 0.0));
          elsif Mode = 4 then
-            return (True, (0.0, F.From_F64 (Long_Float'Last), 0.0, 0.0));
+            return
+              (True,
+               (0.0,
+                F.From_Bits
+                  ((if Real'Machine_Mantissa = 24
+                    then 16#7f80_0000#
+                    else 16#7ff0_0000_0000_0000#)),
+                0.0,
+                0.0));
+         elsif Mode = 5 then
+            return
+              (True,
+               (A - X,
+                -(1.0 - (X - A) * (X - A)),
+                2.3456 - X,
+                1.0 - (X - 2.3456) * (X - 2.3456)));
+         elsif Mode = 6 then
+            if Calls = 3 then
+               return (False, No_Value_Error (Failure'Unrestricted_Access));
+            end if;
+            return (True, (1.0 / 128.0 - X, 0.0, 0.0, 0.0));
+         elsif Mode = 7 then
+            return (True, ((if X = 0.0 then -1.0 else 1.0), 0.0, 0.0, 0.0));
          end if;
          if Uniform then
             V := (XR - Xi) / Real (C2);
@@ -216,20 +238,53 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          B : Result;
       begin
          Mode := 2;
-         for N of Integer_Array'[1, 2, 3, 66, 67] loop
+         for N of Integer_Array'[1, 2, 3, 66, 67, 68] loop
             Fail_At := N;
             Calls := 0;
             B := Run (Couples => [0.0, 2.5]);
             Check (not B.Success and then B.Fault.Kind = No_Value);
             Check (B.Fault.No_Value_Reason.all = "at failed");
          end loop;
+         Mode := 6;
+         Calls := 0;
+         B := Run;
+         Check (not B.Success and then B.Fault.Kind = No_Value);
+         Check (Calls = 3 and then B.Fault.No_Value_Reason.all = "at failed");
       end Callback_Errors;
+      --  Given roots in panels, when bisected, then their signed maxima are found.
+      procedure Roots_And_Limits is
+         B : Result;
+      begin
+         Mode := 5;
+         for Pos of Real_Array'[0.0, 1.25, 1.2345, 4.0] loop
+            A := Pos;
+            B := Run;
+            Check (B.Success);
+            Check (B.Value.Moment.Value = -1.0);
+            Check (abs (B.Value.Moment.X - Pos) <= 4.0 * F.Epsilon);
+            Check (B.Value.Deflection.Value = 1.0);
+            Check (abs (B.Value.Deflection.X - 2.3456) <= 4.0 * F.Epsilon);
+         end loop;
+         Mode := 4;
+         B := Run;
+         Check (not B.Success and then B.Fault.Kind = No_Value);
+         Check
+           (B.Fault.No_Value_Reason.all
+            = "a result is not finite in the type");
+         Mode := 7;
+         L := F.From_Bits (1);
+         Calls := 0;
+         B := Run;
+         Check (B.Success and then Calls = 65);
+         Check (B.Value.Moment.X = 0.0 and B.Value.Deflection.X = 0.0);
+      end Roots_And_Limits;
    begin
       Fixtures;
       Mirrors;
       Invalid_Inputs;
       Jumps_And_Ties;
       Callback_Errors;
+      Roots_And_Limits;
    end Checks;
    procedure Single is new Checks (Float);
    procedure Double is new Checks (Long_Float);
