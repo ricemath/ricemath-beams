@@ -17,7 +17,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       package F is new Ricemath_Beams.Floats (Real);
       package S is new Ricemath_Beams.Search (Real);
       use S;
-      use type Values.Vector;
       L        : Real := 10.0;
       A        : Real := 4.0;
       P        : Real := 3.0;
@@ -73,43 +72,28 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end Simple_Response;
       Infinity : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 1);
       function At_Position (X, E, I : Real) return Response_Result is
-         R : S.T.Response;
       begin
          Calls := Calls + 1;
-         if (Mode = 2 and then Calls = Fail_At) then
+         if Mode = 2 and then Calls = Fail_At then
             return (False, No_Value_Error (Failure'Unrestricted_Access));
+         elsif Mode = 0 then
+            return Simple_Response (X, E, I);
          end if;
-         case Mode is
-            when 1      =>
-               R := (1.0, (if X < 2.5 then X else X - 2.0), 0.0, 0.0);
-
-            when 2      =>
-               R := (0.0, 0.0, 0.0, 0.0);
-
-            when 3      =>
-               R := (0.0, (if Calls = 1 then 2.0 else -2.0), 0.0, 0.0);
-
-            when 4      =>
-               R := (0.0, Infinity, 0.0, 0.0);
-
-            when others =>
-               return Simple_Response (X, E, I);
-         end case;
-         return (True, R);
+         return (True, (case Mode is
+           when 1 => (1.0, (if X < 2.5 then X else X - 2.0), 0.0, 0.0),
+           when 3 => (0.0, (if Calls = 1 then 2.0 else -2.0), 0.0, 0.0),
+           when 4 => (0.0, Infinity, 0.0, 0.0),
+           when others => (0.0, 0.0, 0.0, 0.0)));
       end At_Position;
       function Run
         (E, I : Real := 1.0; Couples : Real_Array := []) return Result
       is (Search_Extremes (L, E, I, Couples, At_Position'Access));
-      function Tag (Fault : Error) return String
-      is (case Fault.Kind is
-            when Invalid_Input   => "InvalidInput:" & Fault.Name.all,
-            when Length_Mismatch => "LengthMismatch:" & Fault.Slice_Name.all,
-            when No_Value        => "NoValue");
       --  Given Rust search fixture rows, when replayed, then values and error names agree.
       procedure Fixtures is
          Suffix                             : constant String :=
            (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
-         Point_Count, Uniform_Count, Errors : Natural := 0;
+         Counts : array (Boolean) of Natural := [others => 0];
+         Errors : Natural := 0;
          B                                  : Result;
          Y                                  : Values.Vector;
       begin
@@ -125,10 +109,8 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                Y.Clear;
                if B.Success then
                   Y :=
-                    Values.To_Vector (F.To_F64 (B.Value.Moment.Value), 1)
-                    & F.To_F64 (B.Value.Moment.X)
-                    & F.To_F64 (B.Value.Deflection.Value)
-                    & F.To_F64 (B.Value.Deflection.X);
+                    [F.To_F64 (B.Value.Moment.Value), F.To_F64 (B.Value.Moment.X),
+                     F.To_F64 (B.Value.Deflection.Value), F.To_F64 (B.Value.Deflection.X)];
                else
                   Errors := Errors + 1;
                end if;
@@ -136,17 +118,16 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                  (Replay
                     (R,
                      Y,
-                     (if B.Success then "" else Tag (B.Fault)),
+                     (if B.Success then ""
+                      elsif B.Fault.Kind = Invalid_Input then "InvalidInput:" & B.Fault.Name.all
+                      else "NoValue"),
                      F.To_F64 (F.Epsilon)),
                   Image (R.Function_Name) & R.Case_Number'Image & Suffix);
-               if Uniform then
-                  Uniform_Count := Uniform_Count + 1;
-               else
-                  Point_Count := Point_Count + 1;
-               end if;
+               Counts (Uniform) := Counts (Uniform) + 1;
+            end if;
             end if;
          end loop;
-         Check (Point_Count = 25 and Uniform_Count = 14 and Errors = 4);
+         Check (Counts (False) = 25 and Counts (True) = 14 and Errors = 4);
       end Fixtures;
       --  Given mirrored point loads, when searched, then deflection extrema mirror.
       procedure Mirrors is
