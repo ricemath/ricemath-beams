@@ -6,6 +6,9 @@ package body Ricemath_Beams.Continuous is
    Spans_Name   : aliased constant String := "spans";
    Empty_Spans  : aliased constant String := "must contain at least one span";
    Finite_Only  : aliased constant String := "must be finite";
+   Span_Count   : aliased constant String :=
+     "must be less than the span count";
+   X_Name       : aliased constant String := "x";
    Bad_End      : aliased constant String := "nonfinite span end result";
    type Vec is array (Natural range <>) of Real;
    function Zero_Ends return T.Span_Ends is (0.0, 0.0, 0.0, 0.0);
@@ -16,12 +19,12 @@ package body Ricemath_Beams.Continuous is
    --  The checks of check_spans, in the order of the Rust code.
    function Spans_Fault (Sp : Span_Array) return Error is
    begin
-      for S of Sp loop
-         if not F.Is_Finite (S.Length) or else S.Length <= 0.0 then
+      for Item of Sp loop
+         if not F.Is_Finite (Item.Length) or else Item.Length <= 0.0 then
             return Fail (N.Positive_Value'Access);
-         elsif not F.Is_Finite (S.W) or else not F.Is_Finite (S.P) then
+         elsif not F.Is_Finite (Item.W) or else not F.Is_Finite (Item.P) then
             return Fail (Finite_Only'Access);
-         elsif not F.Is_Finite (S.A) or else S.A < 0.0 or else S.A > S.Length
+         elsif not F.Is_Finite (Item.A) or else Item.A < 0.0 or else Item.A > Item.Length
          then
             return Fail (N.Position'Access);
          end if;
@@ -31,18 +34,20 @@ package body Ricemath_Beams.Continuous is
 
    function Spans_Ok (Sp : Span_Array) return Boolean
    is (Sp'Length > 0
-       and then (for all S of Sp =>
-                   F.Is_Finite (S.Length)
-                   and then S.Length > 0.0
-                   and then F.Is_Finite (S.W)
-                   and then F.Is_Finite (S.P)
-                   and then F.Is_Finite (S.A)
-                   and then S.A >= 0.0
-                   and then S.A <= S.Length));
+       and then (for all Item of Sp =>
+                   F.Is_Finite (Item.Length)
+                   and then Item.Length > 0.0
+                   and then F.Is_Finite (Item.W)
+                   and then F.Is_Finite (Item.P)
+                   and then F.Is_Finite (Item.A)
+                   and then Item.A >= 0.0
+                   and then Item.A <= Item.Length));
 
    function Stiffness_Fault (E, I : Real) return Error
    is (if not F.Is_Finite (E) or else E <= 0.0
        then Invalid (N.E'Access, N.Positive_Value'Access)
+       elsif not F.Is_Finite (I) or else I <= 0.0
+       then Invalid (N.I'Access, N.Positive_Value'Access)
        else Invalid (N.I'Access, N.Positive_Value'Access));
 
    function Stiffness_Ok (E, I : Real) return Boolean
@@ -60,12 +65,13 @@ package body Ricemath_Beams.Continuous is
       Ms := [others => 0.0];
       for Q in 0 .. Count - 1 loop
          declare
-            S : constant T.Span_Load := Sp (Sp'First + Q);
-            B : constant Real := S.Length - S.A;
-            U : constant Real := S.W * S.Length * S.Length * S.Length / 4.0;
+            Item : constant T.Span_Load := Sp (Sp'First + Q);
+            L    : constant Real := Item.Length;
+            B    : constant Real := L - Item.A;
+            U    : constant Real := Item.W * L * L * L / 4.0;
          begin
-            Tl (Q) := U + S.P * S.A * B * (S.Length + B) / S.Length;
-            Tr (Q) := U + S.P * S.A * B * (S.Length + S.A) / S.Length;
+            Tl (Q) := U + Item.P * Item.A * B * (L + B) / L;
+            Tr (Q) := U + Item.P * Item.A * B * (L + Item.A) / L;
          end;
       end loop;
       if Count > 1 then
@@ -96,14 +102,15 @@ package body Ricemath_Beams.Continuous is
       Solve (Sp, Ms);
       for Q in 0 .. Count - 1 loop
          declare
-            S  : constant T.Span_Load := Sp (Sp'First + Q);
-            Ml : constant Real := Ms (Q);
-            Mr : constant Real := Ms (Q + 1);
-            G  : constant Real := (Mr - Ml) / S.Length;
-            Sl : constant Real :=
-              S.W * S.Length / 2.0 + S.P * ((S.Length - S.A) / S.Length) + G;
-            Sr : constant Real :=
-              -(S.W * S.Length / 2.0 + S.P * (S.A / S.Length)) + G;
+            Item : constant T.Span_Load := Sp (Sp'First + Q);
+            L    : constant Real := Item.Length;
+            Ml   : constant Real := Ms (Q);
+            Mr   : constant Real := Ms (Q + 1);
+            G    : constant Real := (Mr - Ml) / L;
+            Sl   : constant Real :=
+              Item.W * L / 2.0 + Item.P * ((L - Item.A) / L) + G;
+            Sr   : constant Real :=
+              -(Item.W * L / 2.0 + Item.P * (Item.A / L)) + G;
          begin
             if not (F.Is_Finite (Ml)
                     and then F.Is_Finite (Mr)
@@ -144,9 +151,6 @@ package body Ricemath_Beams.Continuous is
        Force * L,
        ((Force * L) / E) * (L / I),
        (((Force * L) / E) * (L / I)) * L);
-
-   function Factors_From_Moment (M, L, E, I : Real) return T.Response
-   is (M / L, M, (M / E) * (L / I), ((M / E) * (L / I)) * L);
 
    function Scale (Fa, Sh : T.Response) return T.Response
    is (Fa.Shear * Sh.Shear,
@@ -217,12 +221,8 @@ package body Ricemath_Beams.Continuous is
          + (Sb * L) * (-Xi * Xr * (1.0 + Xi) / 6.0));
    end Moments_Shape;
 
-   --  Sum of the three checked parts of one span (the checks of x, e and i
-   --  of each part are done by the caller).
-   function Span_At
-     (S : T.Span_Load; Ml, Mr, X, E, I : Real) return Standard.Boolean is
-     (True);
-
+   --  Sum of the three checked parts of one span. The checks of x, e and i
+   --  of each part are done by the caller.
    function Sum_At
      (Sp : T.Span_Load; Ml, Mr, X, E, I : Real) return S.Response_Result
    is
@@ -236,10 +236,10 @@ package body Ricemath_Beams.Continuous is
       end if;
       return
         Checked
-          (U.Shear + P.Shear + M.Shear,
-           U.Moment + P.Moment + M.Moment,
-           U.Slope + P.Slope + M.Slope,
-           U.Deflection + P.Deflection + M.Deflection);
+          ((U.Shear + P.Shear + M.Shear,
+            U.Moment + P.Moment + M.Moment,
+            U.Slope + P.Slope + M.Slope,
+            U.Deflection + P.Deflection + M.Deflection));
    end Sum_At;
 
    function Continuous_At
@@ -256,10 +256,10 @@ package body Ricemath_Beams.Continuous is
       end if;
       declare
          Sp   : constant T.Span_Load := Spans (Spans'First + Span);
-         Ends : Ends_Result := Ends_Of (Spans);
+         Ends : constant Ends_Result := Ends_Of (Spans);
       begin
          if not F.Is_Finite (X) or else X < 0.0 or else X > Sp.Length then
-            return (False, Invalid (N.X'Access, N.Position'Access));
+            return (False, Invalid (X_Name'Access, N.Position'Access));
          elsif not Stiffness_Ok (E, I) then
             return (False, Stiffness_Fault (E, I));
          elsif not Ends.Success then
@@ -273,4 +273,69 @@ package body Ricemath_Beams.Continuous is
               X, E, I);
       end;
    end Continuous_At;
+
+   function Span_Reactions
+     (Span : T.Span_Load; Moment_Left, Moment_Right : Real)
+      return Reactions_Result
+   is
+      L    : constant Real := Span.Length;
+      Half : constant Real := Span.W * L / 2.0;
+      R    : constant Real := (Moment_Right - Moment_Left) / L;
+      --  Uniform part, point part, end-moment part; the moments are zero.
+      Fa   : constant Real :=
+        Half + Span.P * ((L - Span.A) / L) + R;
+      Fb   : constant Real := Half + Span.P * (Span.A / L) + (-R);
+      Ma   : constant Real := 0.0 + 0.0 + R * 0.0;
+      Mb   : constant Real := 0.0 + 0.0 + R * 0.0;
+   begin
+      if F.Is_Finite (Fa)
+        and then F.Is_Finite (Fb)
+        and then F.Is_Finite (Ma)
+        and then F.Is_Finite (Mb)
+      then
+         return (True, (Fa, Fb, Ma, Mb));
+      end if;
+      return (False, No_Value_Error (N.Nonfinite_Result'Access));
+   end Span_Reactions;
+
+   function Continuous_Extremes
+     (Spans : Span_Array; E, I : Real) return Extremes_Result
+   is
+      Count : constant Natural := Spans'Length;
+      Out_X : Extremes_Array (1 .. Count) :=
+        [others => ((0.0, 0.0), (0.0, 0.0))];
+      Item  : T.Span_Load := (1.0, 0.0, 0.0, 0.0);
+      Ml    : Real := 0.0;
+      Mr    : Real := 0.0;
+      function At_Span (X, E, I : Real) return S.Response_Result
+      is (Sum_At (Item, Ml, Mr, X, E, I));
+   begin
+      if not Spans_Ok (Spans) then
+         return (False, 0, Spans_Fault (Spans));
+      elsif not Stiffness_Ok (E, I) then
+         return (False, 0, Stiffness_Fault (E, I));
+      end if;
+      declare
+         Ends : constant Ends_Result := Ends_Of (Spans);
+      begin
+         if not Ends.Success then
+            return (False, 0, Ends.Fault);
+         end if;
+         for Q in 1 .. Count loop
+            Item := Spans (Spans'First + Q - 1);
+            Ml := Ends.Value (Q).Moment_Left;
+            Mr := Ends.Value (Q).Moment_Right;
+            declare
+               R : constant S.Result :=
+                 S.Search_Extremes (Item.Length, E, I, [], At_Span'Access);
+            begin
+               if not R.Success then
+                  return (False, 0, R.Fault);
+               end if;
+               Out_X (Q) := R.Value;
+            end;
+         end loop;
+         return (True, Count, Out_X);
+      end;
+   end Continuous_Extremes;
 end Ricemath_Beams.Continuous;
