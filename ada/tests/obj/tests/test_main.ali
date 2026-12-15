@@ -116,7 +116,7 @@ D ricemath_beams-floats.ads  20261215012610 f72fc208 ricemath_beams.floats%s
 D ricemath_beams-floats.adb  20261215012610 6f009630 ricemath_beams.floats%b
 D ricemath_beams-influence.ads  20261215012610 a7b81140 ricemath_beams.influence%s
 D ricemath_beams-moving.ads  20261215012610 4455dcb5 ricemath_beams.moving%s
-D ricemath_beams-search.ads  20261215012611 b20afae5 ricemath_beams.search%s
+D ricemath_beams-search.ads  20261215012625 680ab77e ricemath_beams.search%s
 D search_tests.adb	20261215012611 77854e37 search_tests%b
 D system.ads		20250523110204 14286b0f system%s
 D s-addima.ads		20250523110204 a1ec9d3a system.address_image%s

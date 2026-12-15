@@ -5,7 +5,7 @@ generic
 package Ricemath_Beams.Search is
    pragma SPARK_Mode (Off); --  IEEE float arithmetic is not in SPARK.
    package T is new Types (Real);
-   type Real_Array is array (Integer range <>) of Real;
+   type Real_Array is array (Positive range <>) of Real;
    type Response_Result (Success : Boolean := False) is record
       case Success is
          when True =>
