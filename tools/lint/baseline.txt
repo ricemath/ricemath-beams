@@ -2,3 +2,4 @@
 excel-xll/tests/harness.c 1
 examples/validation_report.rs 4
 src/float.rs 1
+src/lib.rs 1
