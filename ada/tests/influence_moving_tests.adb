@@ -6,6 +6,7 @@ with Ricemath_Beams.Influence;
 with Ricemath_Beams.Moving;
 
 package body Influence_Moving_Tests is
+   package Text renames Fixture_Replay.Text;
    package F is new Ricemath_Beams.Floats (Real);
    package I is new Ricemath_Beams.Influence (Real);
    package M is new Ricemath_Beams.Moving (Real);
@@ -43,57 +44,63 @@ package body Influence_Moving_Tests is
    end Scalar;
    type Counts is array (1 .. 8) of Natural;
    Seen, Errors : Counts := [others => 0];
-   procedure Replay_Row (R : Row; Op : Positive) is
-      V : Values.Vector;
-      E : Text.Unbounded_String;
-      C : Values.Vector := R.Ctor;
+   function Evaluate (Op : Positive; C : Values.Vector) return M.Moving_Result
+   is
    begin
       if Op <= 6 then
          declare
             Y : constant I.Scalar_Result := Scalar (Op, C);
          begin
-            if Y.Success then
-               V.Append (W (Y.Value));
-               if Op = 1 then
-                  Check
-                    (abs (Y.Value + Scalar (2, C).Value - 1.0)
-                     <= 2.0 * F.Epsilon);
-               elsif Op = 4 or else Op = 5 then
-                  C.Replace_Element (2, R.Ctor (3));
-                  C.Replace_Element (3, R.Ctor (2));
-                  Check
-                    (abs (Y.Value - Scalar (Op, C).Value)
-                     <= N (2.0 * R.K * W (F.Epsilon) * R.Scale (1)));
-               end if;
-            else
-               E := Text.To_Unbounded_String (Tag (Y.Fault));
-            end if;
+            return
+              (if Y.Success
+               then (True, (Y.Value, 0.0, 0.0))
+               else (False, Y.Fault));
          end;
       else
          declare
             Start : constant Positive := (if Op = 7 then 3 else 2);
-            NA    : constant Natural := Natural (C (Start));
-            NS    : constant Natural := Natural (C (Start + 1));
+            NA    : constant Natural := Natural (C.Element (Start));
+            NS    : constant Natural := Natural (C.Element (Start + 1));
             A     : constant M.Real_Array :=
               [for J in 1 .. NA => N (C (Start + 1 + J))];
             S     : constant M.Real_Array :=
               [for J in 1 .. NS => N (C (Start + 1 + NA + J))];
-            Y     : constant M.Moving_Result :=
+         begin
+            Check (Natural (C.Length) = Start + 1 + NA + NS);
+            return
               (if Op = 7
                then At_X (N (C (1)), N (C (2)), A, S)
                else All_X (N (C (1)), A, S));
-         begin
-            Check (Natural (C.Length) = Start + 1 + NA + NS);
-            if Y.Success then
-               V :=
-                 W (Y.Value.Value) & W (Y.Value.Section) & W (Y.Value.Front);
-            else
-               E := Text.To_Unbounded_String (Tag (Y.Fault));
-            end if;
          end;
       end if;
+   end Evaluate;
+   procedure Replay_Row (R : Row; Op : Positive) is
+      Y : constant M.Moving_Result := Evaluate (Op, R.Ctor);
+      V : Values.Vector;
+      C : Values.Vector := R.Ctor;
+      E : Text.Unbounded_String;
+   begin
+      if Y.Success then
+         V.Append (W (Y.Value.Value));
+         if Op > 6 then
+            V.Append (W (Y.Value.Section));
+            V.Append (W (Y.Value.Front));
+         elsif Op = 1 then
+            Check
+              (abs (Y.Value.Value + Scalar (2, C).Value - 1.0)
+               <= 2.0 * F.Epsilon);
+         elsif Op = 4 or else Op = 5 then
+            C.Replace_Element (2, R.Ctor (3));
+            C.Replace_Element (3, R.Ctor (2));
+            Check
+              (abs (Y.Value.Value - Scalar (Op, C).Value)
+               <= N (2.0 * R.K * W (F.Epsilon) * R.Scale (1)));
+         end if;
+      else
+         E := Text.To_Unbounded_String (Tag (Y.Fault));
+      end if;
       Seen (Op) := Seen (Op) + 1;
-      Errors (Op) := Errors (Op) + Boolean'Pos (Image (E) /= "");
+      Errors (Op) := Errors (Op) + Boolean'Pos (not Y.Success);
       AUnit.Assertions.Assert
         (Replay (R, V, Image (E), W (F.Epsilon)), R.Line'Image);
    end Replay_Row;
