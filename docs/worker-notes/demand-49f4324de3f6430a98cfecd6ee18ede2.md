@@ -34,3 +34,5 @@ The full gate is running with writable cache and runtime directories. I am check
 The full gate is running with writable cache and runtime directories. I am checking live results; the benchmark implementation and documents remain unchanged.
 The full gate is running with writable cache and runtime directories. I am checking live results; the benchmark implementation and documents remain unchanged.
 Wine still selected /run/user/1000 despite XDG_RUNTIME_DIR. All other gate checks pass. I will test a temporary-directory override for the XLL harness before treating Wine as unavailable in this sandbox.
+Focused Wine checks with temporary-directory overrides and wine64 also fail before the harness starts: Wine requires the read-only /run/user/1000 path. The full gate cannot reach GATE GREEN in this sandbox.
+Finished: the merged benchmark, measured table, README guidance, and two passing document tests meet the task criteria. Only these worker notes were added. Every gate step before the Wine XLL harness passes; that harness remains unverified because of the runtime filesystem restriction.
