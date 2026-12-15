@@ -23,3 +23,4 @@ The gate rerun is in progress with writable tool caches. I am checking live resu
 The gate rerun is in progress with writable tool caches. I am checking live results; no source fix has been required.
 The gate rerun is in progress with writable tool caches. I am checking live results; no source fix has been required.
 The gate rerun is in progress with writable tool caches. I am checking live results; no source fix has been required.
+The rerun passed through the XLL build and lint checks, then Wine failed on the read-only /run/user runtime directory. I will also set XDG_RUNTIME_DIR under target/ and rerun the full gate; no source change is needed.
