@@ -39,14 +39,6 @@ package body Ricemath_Beams.Moving is
    is (if X <= Section
        then X * ((Span - Section) / Span)
        else Section * ((Span - X) / Span));
-   function Offset (Spacings : Real_Array; K : Natural) return Real is
-      Sum : Real := 0.0;
-   begin
-      for J in 0 .. K - 1 loop
-         Sum := Sum + Spacings (Spacings'First + J);
-      end loop;
-      return Sum;
-   end Offset;
    function Solve
      (Span, Section : Real; Axles, Spacings : Real_Array; Absolute : Boolean)
       return Moving_Result
@@ -54,12 +46,13 @@ package body Ricemath_Beams.Moving is
       C     : constant Moving_Result := Check (Span, Section, Axles, Spacings);
       Best  : Model.Moving_Moment := (0.0, 0.0, 0.0);
       Found : Boolean := False;
+      O     : Real_Array (0 .. Axles'Length) := [others => 0.0];
       procedure Candidate (X, Front : Real; First, Last : Natural) is
          Moment : Real := 0.0;
          P      : Real;
       begin
          for Q in First .. Last loop
-            P := Front - Offset (Spacings, Q);
+            P := Front - O (Q);
             if Absolute or else (P >= 0.0 and then P <= Span) then
                Moment :=
                  Moment + Axles (Axles'First + Q) * Unit_Moment (Span, X, P);
@@ -74,43 +67,38 @@ package body Ricemath_Beams.Moving is
          end if;
       end Candidate;
       procedure Group_Candidates (I, J : Natural) is
-         Lo        : Real := Offset (Spacings, J);
-         Hi        : Real := Span + Offset (Spacings, I);
+         Lo        : Real := O (J);
+         Hi        : Real := Span + O (I);
          W, WO     : Real := 0.0;
          CG, Front : Real;
       begin
-         if I > 0 then
-            Lo := Real'Max (Lo, Span + Offset (Spacings, I - 1));
-         end if;
-         if J < Axles'Length - 1 then
-            Hi := Real'Min (Hi, Offset (Spacings, J + 1));
-         end if;
+         Lo := (if I > 0 then Real'Max (Lo, Span + O (I - 1)) else Lo);
+         Hi := (if J < Axles'Length - 1 then Real'Min (Hi, O (J + 1)) else Hi);
          if Lo > Hi then
             return;
          end if;
          for Q in I .. J loop
             W := W + Axles (Axles'First + Q);
-            WO := WO + Axles (Axles'First + Q) * Offset (Spacings, Q);
+            WO := WO + Axles (Axles'First + Q) * O (Q);
          end loop;
          if W <= 0.0 then
             return;
          end if;
          CG := WO / W;
          for K in I .. J loop
+            Front := (Span + O (K) + CG) / Real (Long_Float'(2.0));
             Front :=
-              (Span + Offset (Spacings, K) + CG) / Real (Long_Float'(2.0));
-            if Front < Lo then
-               Front := Lo;
-            elsif Front > Hi then
-               Front := Hi;
-            end if;
-            Candidate (Front - Offset (Spacings, K), Front, I, J);
+              (if Front < Lo then Lo elsif Front > Hi then Hi else Front);
+            Candidate (Front - O (K), Front, I, J);
          end loop;
       end Group_Candidates;
    begin
       if not C.Success then
          return C;
       end if;
+      for K in 1 .. Spacings'Length loop
+         O (K) := O (K - 1) + Spacings (Spacings'First + K - 1);
+      end loop;
       if Absolute then
          for I in 0 .. Axles'Length - 1 loop
             for J in I .. Axles'Length - 1 loop
@@ -119,8 +107,7 @@ package body Ricemath_Beams.Moving is
          end loop;
       else
          for K in 0 .. Axles'Length - 1 loop
-            Candidate
-              (Section, Section + Offset (Spacings, K), 0, Axles'Length - 1);
+            Candidate (Section, Section + O (K), 0, Axles'Length - 1);
          end loop;
       end if;
       return

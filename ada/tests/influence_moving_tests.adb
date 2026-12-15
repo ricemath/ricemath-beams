@@ -156,32 +156,32 @@ package body Influence_Moving_Tests is
    end Train;
    --  Given a train, when maximized, then grids are bounded and maxima attained.
    procedure Properties is
-      Y   : M.Moving_Result;
-      Tol : Real;
+      type Case_Input is record
+         L, X : Real;
+      end record;
+      Cases  : constant array (1 .. 5) of Case_Input :=
+        [(60.0, 15.0), (60.0, 30.0), (60.0, 36.0), (30.0, -1.0), (60.0, -1.0)];
+      Y      : M.Model.Moving_Moment;
+      V, Tol : Real;
    begin
-      for X of M.Real_Array'[15.0, 30.0, 36.0] loop
-         Y := At_X (60.0, X, A, S);
-         Tol := 8192.0 * F.Epsilon * Y.Value.Value;
-         Check (abs (Y.Value.Value - Train (60.0, X, Y.Value.Front)) <= Tol);
+      for C of Cases loop
+         Y :=
+           (if C.X < 0.0
+            then All_X (C.L, A, S).Value
+            else At_X (C.L, C.X, A, S).Value);
+         Tol := 8192.0 * F.Epsilon * Y.Value;
          for J in 0 .. 2000 loop
-            Check
-              (Train (60.0, X, Real (J) * 88.0 / 2000.0)
-               <= Y.Value.Value + Tol);
+            V :=
+              (if C.X < 0.0
+               then At_X (C.L, Real (J) * C.L / 2000.0, A, S).Value.Value
+               else Train (C.L, C.X, Real (J) * 88.0 / 2000.0));
+            Check (V <= Y.Value + Tol);
          end loop;
-         Y := At_X (60.0, X, [0.0, 0.0, 0.0], S);
-         Check (Y.Value.Value = 0.0 and then Y.Value.Front = X);
-      end loop;
-      for L of M.Real_Array'[30.0, 60.0] loop
-         Y := All_X (L, A, S);
-         Tol := 8192.0 * F.Epsilon * Y.Value.Value;
-         for J in 0 .. 200 loop
-            Check
-              (At_X (L, Real (J) * L / 200.0, A, S).Value.Value
-               <= Y.Value.Value + Tol);
-         end loop;
-         Check
-           (abs (At_X (L, Y.Value.Section, A, S).Value.Value - Y.Value.Value)
-            <= Tol);
+         V :=
+           (if C.X < 0.0
+            then At_X (C.L, Y.Section, A, S).Value.Value
+            else Train (C.L, C.X, Y.Front));
+         Check (abs (V - Y.Value) <= Tol);
       end loop;
       Check
         (All_X (30.0, [10.0], []).Value
@@ -189,6 +189,10 @@ package body Influence_Moving_Tests is
       Check
         (All_X (60.0, [0.0, 0.0, 0.0], S).Value
          = M.Model.Moving_Moment'(0.0, 0.0, 0.0));
+      for X of M.Real_Array'[0.0, 15.0, 30.0, 60.0] loop
+         Y := At_X (60.0, X, [0.0, 0.0, 0.0], S).Value;
+         Check (Y.Value = 0.0 and then Y.Front = X);
+      end loop;
    end Properties;
    --  Given fixture rows, when replayed, then both values and error tags pass.
    procedure Run is
