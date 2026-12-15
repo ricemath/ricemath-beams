@@ -53,6 +53,7 @@ mod input;
 mod singularity;
 mod types;
 
+pub mod batch;
 pub mod cantilever;
 pub mod cantilever_couple;
 pub mod cantilever_distributed;
@@ -75,6 +76,10 @@ pub use types::{
     SpanLoad, Supports,
 };
 
+pub use batch::{
+    BatchError, batch_kernel, influence_moment_batch, influence_reaction_a_batch,
+    influence_reaction_b_batch, influence_shear_batch,
+};
 pub use cantilever::{CantileverPoint, CantileverUniform};
 pub use cantilever_couple::CantileverEndCouple;
 pub use cantilever_distributed::{CantileverPartialUniform, CantileverTriangular};

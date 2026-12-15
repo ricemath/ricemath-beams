@@ -591,6 +591,10 @@ Office.js and XLL tests replay the available reference cases through their bindi
 The examples on this page are also replayed through Office.js. The XLL harness checks its example without Excel.
 Live worksheet loading is a separate check. See the [validation report](https://github.com/ricemath/ricemath-beams/blob/main/docs/validation-report.json).
 
+Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
+
+The batch functions are in the Rust library only.
+
 ## Release notes
 
 ### Unreleased
