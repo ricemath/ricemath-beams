@@ -9,3 +9,4 @@ AVX2 and forced-scalar batch tests pass. The gate is building the no_std SIMD co
 The required gate is still running. I am checking its live output and will address any failure before completion.
 The required gate is still running. I am checking its live output and will address any failure before completion.
 The required gate is still running. I am checking its live output and will address any failure before completion.
+The gate reached Go static analysis after passing Rust, SIMD, C, and WebAssembly checks. Staticcheck failed because its default cache is read-only; I will rerun with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under target/.
