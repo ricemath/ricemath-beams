@@ -27,12 +27,21 @@ package body Ricemath_Beams.Influence is
       end if;
       return (True, 0.0);
    end Inputs;
-   type Kind is (Reaction_A, Reaction_B, Shear, Moment);
-   function Evaluate (Op : Kind; L, X, A : Real) return Result is
-      Check : constant Result := Inputs (L, X, A);
+   type Kind is (Reaction_A, Reaction_B, Shear, Moment, Deflection, Slope);
+   function Evaluate
+     (Op : Kind; L, X, A : Real; E, I : Real := 1.0) return Result
+   is
+      Check                     : constant Result := Inputs (L, X, A, E, I);
+      Alpha, Beta, Xi, D, Shape : Real;
    begin
       if not Check.Success then
          return Check;
+      end if;
+      if Op in Deflection | Slope then
+         Alpha := (if X < A then (L - A) / L else A / L);
+         Beta := (if X < A then A / L else (L - A) / L);
+         Xi := (if X < A then X / L else (L - X) / L);
+         D := (if X < A then (A - X) / L else (X - A) / L);
       end if;
       case Op is
          when Reaction_A =>
@@ -48,6 +57,22 @@ package body Ricemath_Beams.Influence is
             return
               Checked
                 (if A <= X then A * ((L - X) / L) else X * ((L - A) / L));
+
+         when Deflection =>
+            Shape :=
+              -Alpha
+              * Xi
+              * (D * (Beta + Xi) + Real (C2) * Alpha * Beta)
+              / Real (C6);
+            return Checked (((L / E) * (L / I) * L) * Shape);
+
+         when Slope      =>
+            Shape :=
+              Alpha * (Beta * (1.0 + Alpha) - Real (C3) * Xi * Xi) / Real (C6);
+            return
+              Checked
+                (((L / E) * (L / I))
+                 * ((if X < A then -1.0 else 1.0) * Shape));
       end case;
    end Evaluate;
    function Influence_Reaction_A (Span, Load_X : Real) return Result
@@ -58,50 +83,9 @@ package body Ricemath_Beams.Influence is
    is (Evaluate (Shear, Span, Section, Load_X));
    function Influence_Moment (Span, Section, Load_X : Real) return Result
    is (Evaluate (Moment, Span, Section, Load_X));
-   procedure Ratios
-     (Span, Section, Load_X : Real; Alpha, Beta, Xi, D : out Real) is
-   begin
-      if Section < Load_X then
-         Alpha := (Span - Load_X) / Span;
-         Beta := Load_X / Span;
-         Xi := Section / Span;
-         D := (Load_X - Section) / Span;
-      else
-         Alpha := Load_X / Span;
-         Beta := (Span - Load_X) / Span;
-         Xi := (Span - Section) / Span;
-         D := (Section - Load_X) / Span;
-      end if;
-   end Ratios;
    function Influence_Deflection
      (Span, Section, Load_X, E, I : Real) return Result
-   is
-      Check                     : constant Result :=
-        Inputs (Span, Section, Load_X, E, I);
-      Alpha, Beta, Xi, D, Shape : Real;
-   begin
-      if not Check.Success then
-         return Check;
-      end if;
-      Ratios (Span, Section, Load_X, Alpha, Beta, Xi, D);
-      Shape :=
-        -Alpha * Xi * (D * (Beta + Xi) + Real (C2) * Alpha * Beta) / Real (C6);
-      return Checked (((Span / E) * (Span / I) * Span) * Shape);
-   end Influence_Deflection;
+   is (Evaluate (Deflection, Span, Section, Load_X, E, I));
    function Influence_Slope (Span, Section, Load_X, E, I : Real) return Result
-   is
-      Check                     : constant Result :=
-        Inputs (Span, Section, Load_X, E, I);
-      Alpha, Beta, Xi, D, Shape : Real;
-      Sign                      : constant Real :=
-        (if Section < Load_X then -1.0 else 1.0);
-   begin
-      if not Check.Success then
-         return Check;
-      end if;
-      Ratios (Span, Section, Load_X, Alpha, Beta, Xi, D);
-      Shape :=
-        Alpha * (Beta * (1.0 + Alpha) - Real (C3) * Xi * Xi) / Real (C6);
-      return Checked (((Span / E) * (Span / I)) * (Sign * Shape));
-   end Influence_Slope;
+   is (Evaluate (Slope, Span, Section, Load_X, E, I));
 end Ricemath_Beams.Influence;

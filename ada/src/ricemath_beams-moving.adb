@@ -54,18 +54,14 @@ package body Ricemath_Beams.Moving is
          Best := (True, Candidate);
       end if;
    end Keep_Best;
-   function Checked (Best : Result) return Result is
-      V : constant T.Moving_Moment :=
-        (if Best.Success then Best.Value else (0.0, 0.0, 0.0));
-   begin
-      if not F.Is_Finite (V.Value)
-        or else not F.Is_Finite (V.Section)
-        or else not F.Is_Finite (V.Front)
-      then
-         return (False, No_Value_Error (N.Nonfinite_Result'Access));
-      end if;
-      return (True, V);
-   end Checked;
+   function Checked (Best : Result) return Result
+   is (if not Best.Success
+       then (True, (0.0, 0.0, 0.0))
+       elsif F.Is_Finite (Best.Value.Value)
+         and then F.Is_Finite (Best.Value.Section)
+         and then F.Is_Finite (Best.Value.Front)
+       then Best
+       else (False, No_Value_Error (N.Nonfinite_Result'Access)));
    function Moving_Max_Moment_At
      (Span, Section : Real; Axles, Spacings : Real_Array) return Result
    is
@@ -106,15 +102,11 @@ package body Ricemath_Beams.Moving is
    begin
       if First > 0 then
          Bound := Span + Offset (Spacings, First - 1);
-         if Bound > Lo then
-            Lo := Bound;
-         end if;
+         Lo := (if Bound > Lo then Bound else Lo);
       end if;
       if Last < Axles'Length - 1 then
          Bound := Offset (Spacings, Last + 1);
-         if Bound < Hi then
-            Hi := Bound;
-         end if;
+         Hi := (if Bound < Hi then Bound else Hi);
       end if;
       if Lo > Hi then
          return;
@@ -131,11 +123,7 @@ package body Ricemath_Beams.Moving is
       CG := WO / W;
       for K in First .. Last loop
          Front := (Span + Offset (Spacings, K) + CG) / Real (C2);
-         if Front < Lo then
-            Front := Lo;
-         elsif Front > Hi then
-            Front := Hi;
-         end if;
+         Front := (if Front < Lo then Lo elsif Front > Hi then Hi else Front);
          Section := Front - Offset (Spacings, K);
          Moment := 0.0;
          for Q in First .. Last loop
