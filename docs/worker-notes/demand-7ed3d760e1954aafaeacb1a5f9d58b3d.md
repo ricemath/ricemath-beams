@@ -15,3 +15,4 @@ The gate is still compiling no-default-features tests without a failure. Product
 No new output from the no-default-features build this minute. I am preserving the required gate run and awaiting its result.
 All no-default-features tests and doctests passed after compilation. The gate is generating documentation and proceeding to target and binding checks.
 Documentation, the microcontroller target build, C header/example checks, and all 401 C smoke checks passed. The WebAssembly build is now running.
+The full gate stopped at Go staticcheck because its default cache is on a read-only filesystem; WebAssembly replay and documentation checks passed. I will rerun the unchanged gate with XDG_CACHE_HOME pointing to a writable temporary cache.
