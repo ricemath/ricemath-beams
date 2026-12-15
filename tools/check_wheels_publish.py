@@ -122,6 +122,7 @@ def check_pins(text: str) -> list[str]:
         "unpinned action: " + line.strip()
         for line in text.splitlines()
         if re.match(r"^\s*(?:-\s*)?uses\s*:", line) and not USES_PIN.search(line.strip())
+        and not re.match(r"^\s*(?:-\s*)?uses\s*:\s*\./\.github/workflows/[\w.-]+\.yml\s*$", line)
     ]
 
 
