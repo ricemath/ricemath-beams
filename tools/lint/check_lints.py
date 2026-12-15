@@ -132,6 +132,33 @@ def rust_exceptions(text: str, fault: Callable[[str | Path, str], None], rel: st
     return count
 
 
+UNSAFE_LINES = (
+    '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]',
+    '#![cfg_attr(feature = "simd", deny(unsafe_code))]',
+)
+UNSAFE_MOD = re.compile(
+    r'#\[cfg\(feature = "simd"\)\]\s*#\[cfg_attr\([^\]]*?expect\(unsafe_code,[^\]]*\]\s*mod simd;'
+)
+
+
+def check_unsafe_policy(root: Path, fault: Callable[[str | Path, str], None]) -> None:
+    """Require the two unsafe_code lines and one expect on `mod simd;` in src/lib.rs."""
+    text = (root / "src/lib.rs").read_text(encoding="utf-8")
+    lines = [line.strip() for line in text.splitlines()]
+    for wanted in UNSAFE_LINES:
+        if wanted not in lines:
+            fault("src/lib.rs", f"missing {wanted}")
+    if "#![deny(unsafe_code)]" in lines:
+        fault("src/lib.rs", "unconditional deny(unsafe_code) is forbidden")
+    if len(UNSAFE_MOD.findall(text)) != 1:
+        fault("src/lib.rs", "need one unsafe_code expect on mod simd; after cfg(feature)")
+    total = 0
+    for path in (root / "src").rglob("*.rs"):
+        total += len(re.findall(r"expect\(\s*unsafe_code\b", path.read_text(encoding="utf-8")))
+    if total != 1:
+        fault("src", f"need exactly one unsafe_code expect, found {total}")
+
+
 def check_baseline(root: Path, counts: dict, fault: Callable[[str | Path, str], None]) -> None:
     """Require exact per-file exception counts, with no duplicate paths."""
     rel = "tools/lint/baseline.txt"
@@ -359,6 +386,26 @@ def self_test(root: Path) -> bool:
             ("tools/lint/clippy.toml", lambda text: text.replace("= 20", "= 21")),
             ("tools/lint/baseline.txt", lambda text: text + "src/lib.rs 1\n"),
             ("tools/lint/ruff-baseline.toml", lambda text: text + '\n"extra.py" = ["E501"]\n'),
+            (
+                "src/float.rs",
+                lambda text: text + '\n#[expect(unsafe_code, reason = "x")]\nfn probe() {}\n',
+            ),
+            (
+                "src/lib.rs",
+                lambda text: text.replace(
+                    '#![cfg_attr(feature = "simd", deny(unsafe_code))]', "#![deny(unsafe_code)]"
+                ),
+            ),
+            (
+                "src/lib.rs",
+                lambda text: text.replace(
+                    '#[cfg(feature = "simd")]\n#[cfg_attr(any', "#[cfg_attr(any"
+                ),
+            ),
+            (
+                "src/lib.rs",
+                lambda text: text.replace(UNSAFE_LINES[1] + "\n", ""),
+            ),
             ("src/lib.rs", lambda text: text + "\n// NOLINTNEXTLINE\n"),
             ("src/lib.rs", lambda text: text + "\n// NOLINT\n"),
             ("src/lib.rs", lambda text: text + "\n// cppcheck-suppress example\n"),
