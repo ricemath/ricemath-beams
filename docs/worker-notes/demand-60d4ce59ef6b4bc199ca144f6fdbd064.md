@@ -1,0 +1,3 @@
+- Plan: move wheel jobs to platform-wheels.yml (workflow_call), wheels.yml calls it and keeps publish unchanged.
+- Source package (parts 4) is deferred to a dependent task by the owner answer (hint); docs say so.
+- Add node tests to platform-tests.test.mjs, write docs/platforms.md section, run gate checks.
