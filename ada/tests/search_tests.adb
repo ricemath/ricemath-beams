@@ -83,10 +83,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          elsif Mode = 4 then
             return
               (True,
-               ((if Only_Slope then 1.0 else Root - X),
-                -(X - Root)**2,
-                X - Root,
-                (X - Root)**2 - 1.0));
+               ((if Only_Slope then 1.0 else Root - X), 0.0, X - Root, 0.0));
          elsif Mode = 6 then
             return (True, ((if X <= Root then -1.0 else 1.0), 0.0, 0.0, 0.0));
          end if;
@@ -139,6 +136,8 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                       else "InvalidInput:" & B.Fault.Name.all),
                      D (F.Epsilon)),
                   Image (R.Function_Name) & R.Case_Number'Image & Suffix);
+               Check (Calls <= 65 + 64 * 2 * 200);
+               Calls := 0;
                Counts (UDL) := Counts (UDL) + 1;
             end if;
          end loop;
@@ -217,18 +216,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       begin
          L := 1.0;
          Mode := 4;
-         Fail_At := Natural'Last;
-         for Pos of Real_Array'[0.0, 0.3, 0.5, 1.0] loop
-            Root := Pos;
-            Calls := 0;
-            B := Run;
-            Check (B.Success);
-            Check (Defl.Value = -1.0);
-            --  Rounded equal values may select an earlier neighbouring position.
-            Check (abs (Defl.X - Root) <= F.Sqrt (F.Epsilon));
-            Check (Calls <= 65 + 64 * 2 * 200);
-         end loop;
-         --  Given a callback failure inside a bracket, preserve its error text.
+         --  Fixture replay covers panel and interior roots; inject bracket errors here.
          Root := 0.3;
          Fail_At := 22;
          for Slope_Test in Boolean loop

@@ -32,9 +32,7 @@ package body Ricemath_Beams.Search is
       Best        : in out T.Extremes;
       Left, Right : Side;
       Q           : Quantity;
-      At_Position :
-        not null access function (X, E, I : Real) return Response_Result)
-      return Response_Result
+      At_Position : not null Response_Function) return Response_Result
    is
       A              : Side := Left;
       B              : Side := Right;
@@ -73,9 +71,7 @@ package body Ricemath_Beams.Search is
    function Search_Extremes
      (Length, E, I : Real;
       Couples      : Real_Array;
-      At_Position  :
-        not null access function (X, E, I : Real) return Response_Result)
-      return Result
+      At_Position  : not null Response_Function) return Result
    is
       X       : Real := Length * 0.0;
       Y       : Real;
