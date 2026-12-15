@@ -123,9 +123,9 @@ func replay[T Float](t *testing.T, function, what string, f func(ctor, call []T)
 type beamReports struct{ new, reactions, at, extremes replayReport }
 
 // replayBeam replays new, reactions, at and extremes rows of a closed-form beam type.
-func replayBeam[T Float, B ClosedFormExtremes[T]](t *testing.T, function string, build func(c []T) (B, error)) beamReports {
+func replayBeam[T Float, B ClosedFormExtremes[T]](t *testing.T, function string, build func(c []T) (B, error)) *beamReports {
 	t.Helper()
-	var r beamReports
+	r := new(beamReports)
 	r.new = replay(t, function, "new", func(c, _ []T) ([]T, error) { _, err := build(c); return nil, err })
 	r.reactions = replay(t, function, "reactions", func(c, _ []T) ([]T, error) {
 		b, err := build(c)
