@@ -19,3 +19,4 @@ The full gate stopped at Go staticcheck because its default cache is on a read-o
 The gate rerun is active with the writable temporary cache; repository files and gate configuration are unchanged.
 The cache-adjusted gate rerun passed workflow and lint checks and reused the compiled Rust test outputs. Waiting for the remaining binding validations.
 Go staticcheck and golangci-lint passed with the temporary writable cache (zero issues). The gate has progressed to Go race tests and remaining bindings.
+Go race tests and benchmarks passed; the gate is cross-building Go targets. No product changes have been needed during validation.
