@@ -153,8 +153,23 @@ def check_manylinux(blocks: dict[str, str]) -> list[str]:
     return errors
 
 
+PLATFORM = Path(".github/workflows/platform-wheels.yml")
+
+
+def check_platform(text: str) -> list[str]:
+    """Check the shared build workflow: pins, id-token, retired runners and manylinux."""
+    blocks = jobs_of(text)
+    errors = check_id_token(text, {name: block for name, block in blocks.items()})
+    return (
+        errors
+        + check_pins(text)
+        + check_runners(str(PLATFORM), text)
+        + check_manylinux(blocks)
+    )
+
+
 def check(text: str) -> list[str]:
-    """Return the list of problems; an empty list means the file passes."""
+    """Return the list of problems of wheels.yml; an empty list means the file passes."""
     blocks = jobs_of(text)
     return (
         check_triggers(text)
@@ -162,60 +177,48 @@ def check(text: str) -> list[str]:
         + check_id_token(text, blocks)
         + check_pins(text)
         + check_runners(str(WORKFLOW), text)
-        + check_manylinux(blocks)
     )
 
 
 def self_test_manylinux(good: str) -> list[str]:
-    """Both forms of manylinux off must fail and name the runner; correct files must pass."""
+    """Each form of manylinux off must fail and name the runner; correct files must pass."""
     step = "          manylinux: auto\n"
-    per_entry = good.replace(step, "          manylinux: ${{ matrix.manylinux }}\n", 1)
-    arm = "          - os: ubuntu-24.04-arm\n"
-    mac = "          - os: macos-15\n"
+    arm = "os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu"
+    mac = "os: macos-15, target"
     both = ["ubuntu-24.04", "ubuntu-24.04-arm"]
-    one = ["ubuntu-24.04-arm"]
     bad = {
         'step manylinux: "off"': (good.replace(step, '          manylinux: "off"\n', 1), both),
         "step manylinux: off": (good.replace(step, "          manylinux: off # x\n", 1), both),
-        'matrix entry manylinux: "off"': (
-            per_entry.replace(arm, arm + '            manylinux: "off"\n', 1),
-            one,
-        ),
-        "matrix entry with manylinux before os": (
-            per_entry.replace(
-                arm, "          - manylinux: 'off'\n            os: ubuntu-24.04-arm\n", 1
-            ),
-            one,
+        "matrix entry manylinux: off": (
+            good.replace(arm, arm.replace(", target", ", manylinux: off, target", 1), 1),
+            ["ubuntu-24.04-arm"],
         ),
     }
     failures = []
     for label, (text, runners) in bad.items():
-        errors = check(text)
+        errors = check_platform(text)
         failures.extend(
             f"the check did not name {runner} on: {label}"
             for runner in runners
             if not any(f"runner {runner} " in error for error in errors)
         )
     correct = {
-        "matrix entry manylinux: auto": per_entry.replace(
-            arm, arm + "            manylinux: auto\n", 1
-        ),
-        "manylinux off on a macOS entry": per_entry.replace(
-            mac, mac + '            manylinux: "off"\n', 1
-        ),
+        "matrix entry manylinux: auto": good.replace(arm, arm.replace(", target", ", manylinux: auto, target", 1), 1),
+        "manylinux off on a macOS entry": good.replace(mac, 'os: macos-15, manylinux: "off", target', 1),
     }
     failures.extend(
         "the check failed on a correct file: " + label
         for label, text in correct.items()
-        if text == good or check(text)
+        if text == good or check_platform(text)
     )
     return failures
 
 
 def self_test() -> list[str]:
-    """Return problems: the current file must pass, and each bad variant must fail."""
+    """Return problems: the current files must pass, and each bad variant must fail."""
     good = WORKFLOW.read_text(encoding="utf-8")
-    problems = check(good)
+    shared = PLATFORM.read_text(encoding="utf-8")
+    problems = check(good) + check_platform(shared)
     if problems:
         return ["the current workflow fails its own check: " + "; ".join(problems)]
     cuts = {
@@ -227,26 +230,36 @@ def self_test() -> list[str]:
         ),
         "v* tag trigger": good.replace('tags: ["py-v*"]', 'tags: ["v*"]', 1),
         "id-token in a build job": good.replace(
-            "    runs-on: ${{ matrix.os }}\n",
-            "    runs-on: ${{ matrix.os }}\n    permissions:\n      id-token: write\n",
+            "    uses: ./.github/workflows/platform-wheels.yml\n",
+            "    uses: ./.github/workflows/platform-wheels.yml\n    permissions:\n      id-token: write\n",
             1,
         ),
         "publish without needs": good.replace("    needs: [wheels]\n", "", 1),
         "wrong environment url": good.replace(
             "https://pypi.org/p/pyrmathbeams", "https://pypi.org/p/other", 1
         ),
-        "retired x86_64 macOS runner": good.replace("os: macos-15-intel\n", "os: macos-13\n", 1),
-        "retired arm64 macOS runner": good.replace("os: macos-15\n", "os: macos-14\n", 1),
         "no version check": good.replace("GITHUB_REF_NAME#py-v", "GITHUB_REF_NAME", 1),
     }
     failures = [
         "the check did not fail on: " + label for label, bad in cuts.items() if not check(bad)
     ]
+    shared_cuts = {
+        "retired x86_64 macOS runner": shared.replace("os: macos-15-intel", "os: macos-13", 1),
+        "retired arm64 macOS runner": shared.replace("os: macos-15,", "os: macos-14,", 1),
+        "id-token in a shared job": shared.replace(
+            "  native:\n", "  native:\n    permissions:\n      id-token: write\n", 1
+        ),
+    }
+    failures.extend(
+        "the check did not fail on: " + label
+        for label, bad in shared_cuts.items()
+        if not check_platform(bad)
+    )
     if not check_runners("other.yml", "runs-on: macos-13\n"):
         failures.append("a retired runner in another workflow file is not rejected")
     if check_runners("other.yml", "runs-on: macos-15\n"):
         failures.append("a current runner in another workflow file is rejected")
-    return failures + self_test_manylinux(good)
+    return failures + self_test_manylinux(shared)
 
 
 def main(argv: list[str]) -> int:
@@ -256,8 +269,10 @@ def main(argv: list[str]) -> int:
     else:
         path = Path(argv[1]) if len(argv) > 1 else WORKFLOW
         errors = check(path.read_text(encoding="utf-8"))
+        if PLATFORM.exists():
+            errors.extend(check_platform(PLATFORM.read_text(encoding="utf-8")))
         for other in sorted(WORKFLOWS.glob("*.yml")):
-            if other.resolve() != path.resolve():
+            if other.resolve() not in (path.resolve(), PLATFORM.resolve()):
                 errors.extend(check_runners(str(other), other.read_text(encoding="utf-8")))
     for error in errors:
         print("gate: ERROR: wheels publish: " + error, file=sys.stderr)
