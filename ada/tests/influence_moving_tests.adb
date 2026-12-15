@@ -59,25 +59,25 @@ package body Influence_Moving_Tests is
                 (Arg (R, 1), Arg (R, 2), Arg (R, 3), Arg (R, 4), Arg (R, 5));
          else
             declare
-               Start    : constant Positive :=
+               Start : constant Positive :=
                  (if Name = "moving_max_moment_at" then 3 else 2);
-               N        : constant Natural := Natural (R.Ctor.Element (Start));
-               P        : constant Positive := Start + 1;
-               Axles    : M.Real_Array (1 .. N);
-               Spacings : M.Real_Array (1 .. Natural (R.Ctor.Element (P)));
+               N     : constant Natural := Natural (R.Ctor.Element (Start));
+               P     : constant Positive := Start + 1;
+               Loads : M.Real_Array (1 .. N);
+               Gaps  : M.Real_Array (1 .. Natural (R.Ctor.Element (P)));
             begin
-               for J in Axles'Range loop
-                  Axles (J) := Arg (R, P + J);
+               for J in Loads'Range loop
+                  Loads (J) := Arg (R, P + J);
                end loop;
-               for J in Spacings'Range loop
-                  Spacings (J) := Arg (R, P + N + J);
+               for J in Gaps'Range loop
+                  Gaps (J) := Arg (R, P + N + J);
                end loop;
                V :=
                  (if Start = 3
                   then
                     M.Moving_Max_Moment_At
-                      (Arg (R, 1), Arg (R, 2), Axles, Spacings)
-                  else M.Moving_Max_Moment (Arg (R, 1), Axles, Spacings));
+                      (Arg (R, 1), Arg (R, 2), Loads, Gaps)
+                  else M.Moving_Max_Moment (Arg (R, 1), Loads, Gaps));
             end;
             if V.Success then
                Y.Append (F.To_F64 (V.Value.Value));
@@ -171,8 +171,8 @@ package body Influence_Moving_Tests is
          end loop;
          Assert (Count > 0, "unit-force fixtures");
       end Unit_Rows;
-      function Train_Moment (Span, Section, Front : Real) return Real is
-         Axles : constant M.Real_Array := [8.0, 32.0, 32.0];
+      function Moment (Span, X, Front : Real) return Real is
+         Loads : constant M.Real_Array := [8.0, 32.0, 32.0];
          Sum   : Real := 0.0;
          X     : Real;
       begin
@@ -181,85 +181,79 @@ package body Influence_Moving_Tests is
             if X >= 0.0 and then X <= Span then
                Sum :=
                  Sum
-                 + Axles (Axles'First + K)
-                   * I.Influence_Moment (Span, Section, X).Value;
+                 + Loads (Loads'First + K)
+                   * I.Influence_Moment (Span, X, X).Value;
             end if;
          end loop;
          return Sum;
-      end Train_Moment;
+      end Moment;
       --  Given a train, when maximized, then grids are bounded and the maximum is attained.
       procedure Moving_Properties is
-         Axles    : constant M.Real_Array := [8.0, 32.0, 32.0];
-         Spacings : constant M.Real_Array := [14.0, 14.0];
+         Loads : constant M.Real_Array := [8.0, 32.0, 32.0];
+         Gaps  : constant M.Real_Array := [14.0, 14.0];
 
-         V, At_Section    : M.Result;
-         Tolerance, Front : Real;
+         V, At_X    : M.Result;
+         Tol, Front : Real;
       begin
-         for Section of M.Real_Array'[15.0, 30.0, 36.0] loop
-            V := M.Moving_Max_Moment_At (60.0, Section, Axles, Spacings);
-            Tolerance :=
-              Real'Max (Real (1.0E-12), 32.0 * F.Epsilon) * V.Value.Value;
+         for X of M.Real_Array'[15.0, 30.0, 36.0] loop
+            V := M.Moving_Max_Moment_At (60.0, X, Loads, Gaps);
+            Tol := Real'Max (Real (1.0E-12), 32.0 * F.Epsilon) * V.Value.Value;
             Assert
-              (abs (V.Value.Value
-                    - Train_Moment (60.0, Section, V.Value.Front))
-               <= Tolerance,
+              (abs (V.Value.Value - Moment (60.0, X, V.Value.Front)) <= Tol,
                "at maximum attained");
             for J in 0 .. 2000 loop
                Front := Real (J) * 88.0 / 2000.0;
                Assert
-                 (Train_Moment (60.0, Section, Front)
-                  <= V.Value.Value + Tolerance,
+                 (Moment (60.0, X, Front) <= V.Value.Value + Tol,
                   "front grid bound");
             end loop;
          end loop;
          for Span of M.Real_Array'[30.0, 60.0] loop
-            V := M.Moving_Max_Moment (Span, Axles, Spacings);
-            Tolerance :=
-              Real'Max (Real (1.0E-12), 32.0 * F.Epsilon) * V.Value.Value;
+            V := M.Moving_Max_Moment (Span, Loads, Gaps);
+            Tol := Real'Max (Real (1.0E-12), 32.0 * F.Epsilon) * V.Value.Value;
             for J in 0 .. 200 loop
-               At_Section :=
+               At_X :=
                  M.Moving_Max_Moment_At
-                   (Span, Real (J) * Span / 200.0, Axles, Spacings);
+                   (Span, Real (J) * Span / 200.0, Loads, Gaps);
                Assert
-                 (At_Section.Value.Value <= V.Value.Value + Tolerance,
+                 (At_X.Value.Value <= V.Value.Value + Tol,
                   "section grid bound");
             end loop;
-            At_Section :=
-              M.Moving_Max_Moment_At (Span, V.Value.Section, Axles, Spacings);
+            At_X :=
+              M.Moving_Max_Moment_At (Span, V.Value.Section, Loads, Gaps);
             Assert
-              (abs (At_Section.Value.Value - V.Value.Value) <= Tolerance,
+              (abs (At_X.Value.Value - V.Value.Value) <= Tol,
                "absolute maximum attained");
          end loop;
       end Moving_Properties;
       --  Given edge inputs, when evaluated, then ties, zeros and first errors match Rust.
       procedure Edges is
-         Empty    : constant M.Real_Array (1 .. 0) := [];
-         Zero     : constant M.Real_Array := [0.0, 0.0, 0.0];
-         Spacings : constant M.Real_Array := [14.0, 14.0];
-         One      : constant M.Real_Array (-2 .. -2) := [10.0];
-         V        : M.Result;
-         S        : I.Result;
+         Empty : constant M.Real_Array (1 .. 0) := [];
+         Zero  : constant M.Real_Array := [0.0, 0.0, 0.0];
+         Gaps  : constant M.Real_Array := [14.0, 14.0];
+         One   : constant M.Real_Array (-2 .. -2) := [10.0];
+         V     : M.Result;
+         S     : I.Result;
       begin
          V := M.Moving_Max_Moment (30.0, One, Empty);
          Assert
            (V.Value = M.T.Moving_Moment'(75.0, 15.0, 15.0), "single axle");
-         V := M.Moving_Max_Moment (60.0, Zero, Spacings);
+         V := M.Moving_Max_Moment (60.0, Zero, Gaps);
          Assert (V.Value = M.T.Moving_Moment'(0.0, 0.0, 0.0), "zero train");
-         for Section of M.Real_Array'[0.0, 15.0, 30.0, 60.0] loop
-            V := M.Moving_Max_Moment_At (60.0, Section, Zero, Spacings);
-            Assert
-              (V.Value.Value = 0.0 and V.Value.Front = Section, "zero ties");
+         for X of M.Real_Array'[0.0, 15.0, 30.0, 60.0] loop
+            V := M.Moving_Max_Moment_At (60.0, X, Zero, Gaps);
+            Assert (V.Value.Value = 0.0 and V.Value.Front = X, "zero ties");
          end loop;
          V :=
            M.Moving_Max_Moment
              (10.0, M.Real_Array'[5.0, 5.0], M.Real_Array'[20.0]);
          Assert (V.Value.Front = 5.0, "earlier positive tie");
-         V := M.Moving_Max_Moment_At (0.0, -1.0, Empty, Spacings);
+         V := M.Moving_Max_Moment_At (0.0, -1.0, Empty, Gaps);
          Assert (Tag (V.Fault) = "InvalidInput:span", "span first");
-         V := M.Moving_Max_Moment_At (10.0, -1.0, Empty, Spacings);
+         V := M.Moving_Max_Moment_At (10.0, -1.0, Empty, Gaps);
          Assert
            (Tag (V.Fault) = "InvalidInput:section", "section before train");
-         V := M.Moving_Max_Moment (10.0, M.Real_Array'[-1.0], Spacings);
+         V := M.Moving_Max_Moment (10.0, M.Real_Array'[-1.0], Gaps);
          Assert
            (Error_Text (V.Fault)
             = "invalid input axles: must be finite and at least 0",
