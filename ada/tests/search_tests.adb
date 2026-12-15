@@ -1,0 +1,227 @@
+with AUnit.Test_Cases;
+with AUnit.Assertions;
+with GNAT.Source_Info;
+with Interfaces;
+use type Interfaces.Unsigned_64;
+with Fixture_Replay; use Fixture_Replay;
+with Ricemath_Beams; use Ricemath_Beams;
+with Ricemath_Beams.Floats;
+with Ricemath_Beams.Search;
+
+procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
+   pragma Unreferenced (T);
+   generic
+      type Real is digits <>;
+   procedure Checks;
+   procedure Checks is
+      package F is new Ricemath_Beams.Floats (Real);
+      package S is new Ricemath_Beams.Search (Real);
+      use S;
+      use type Values.Vector;
+      function D (X : Real) return Long_Float renames F.To_F64;
+      B             : Result;
+      L, A, P, Root : Real := 0.0;
+      UDL           : Boolean := False;
+      Mode, Calls   : Natural := 0;
+      Fail_At       : Natural := 1;
+      Failure       : aliased constant String := "at failed";
+      Inf           : constant Real :=
+        F.From_Bits (F.To_Bits (F.Max_Value) + 1);
+      procedure Check
+        (Ok : Boolean; Where : String := GNAT.Source_Info.Source_Location) is
+      begin
+         AUnit.Assertions.Assert (Ok, Where);
+      end Check;
+      function M return S.T.Extreme
+      is (B.Value.Moment);
+      function Defl return S.T.Extreme
+      is (B.Value.Deflection);
+      --  Test beams use the checked response forms from src/simple.rs.
+      function Simple (X, E, I : Real) return Response_Result is
+         Xi    : constant Real := X / L;
+         XR    : constant Real := (L - X) / L;
+         Q     : constant Real := Xi * XR;
+         Alpha : constant Real := A / L;
+         Beta  : constant Real := (L - A) / L;
+         U     : constant Real := (if X < A then Beta else Alpha);
+         V     : constant Real := (if X < A then Alpha else Beta);
+         Z     : constant Real := (if X < A then Xi else XR);
+         DX    : constant Real := (if X < A then (A - X) / L else (X - A) / L);
+         Load  : constant Real := (if UDL then P * L else P);
+         FM    : constant Real := Load * L;
+         FT    : constant Real := (FM / E) * (L / I);
+         R     : S.T.Response;
+      begin
+         if UDL then
+            R :=
+              ((XR - Xi) / 2.0,
+               Q / 2.0,
+               -(XR - Xi) * (1.0 + 2.0 * Q) / 24.0,
+               -Q * (1.0 + Q) / 24.0);
+         else
+            R :=
+              ((if X < A then U else -U),
+               U * Z,
+               (if X < A then -U else U) * (V * (1.0 + U) - 3.0 * Z * Z) / 6.0,
+               -U * Z * (DX * (V + Z) + 2.0 * Alpha * Beta) / 6.0);
+         end if;
+         return
+           (True,
+            (Load * R.Shear,
+             FM * R.Moment,
+             FT * R.Slope,
+             (FT * L) * R.Deflection));
+      end Simple;
+      function At_X (X, E, I : Real) return Response_Result is
+      begin
+         Calls := Calls + 1;
+         if Mode = 2 and then Calls = Fail_At then
+            return (False, No_Value_Error (Failure'Unrestricted_Access));
+         elsif Mode = 0 then
+            return Simple (X, E, I);
+         end if;
+         return
+           (True,
+            (case Mode is
+               when 1      =>
+                 (1.0, (if X < 2.5 then X else X - 2.0), 0.0, 0.0),
+               when 3      =>
+                 (0.0, (if Calls = 1 then 2.0 else -2.0), 0.0, 0.0),
+               when 5      => (0.0, Inf, 0.0, 0.0),
+               when 6      =>
+                 ((if X <= Root then -1.0 else 1.0), 0.0, 0.0, 0.0),
+               when 7      => (0.0, 0.0, 0.0, Inf),
+               when others => (0.0, 0.0, 0.0, 0.0)));
+      end At_X;
+      function Run
+        (E, I : Real := 1.0; Couples : Real_Array := []) return Result is
+      begin
+         Calls := 0;
+         return Search_Extremes (L, E, I, Couples, At_X'Access);
+      end Run;
+      procedure Expect_Error (Text : String) is
+      begin
+         Check (not B.Success and then Error_Text (B.Fault) = Text);
+      end Expect_Error;
+      --  Given Rust search fixture rows, when replayed, then values and error names agree.
+      procedure Fixtures is
+         Suffix      : constant String :=
+           (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
+         Counts      : array (Boolean) of Natural := [others => 0];
+         Left, Right : S.T.Extremes;
+         Tol         : constant Real := Real'Max (1.0E-12, 32.0 * F.Epsilon);
+      begin
+         for R of Read ("tests/fixtures/beams" & Suffix) loop
+            if Image (R.Function_Name) in "simple_point" | "simple_uniform"
+              and then Image (R.What) = "extremes"
+            then
+               L := F.From_F64 (R.Ctor (1));
+               UDL := Image (R.Function_Name) = "simple_uniform";
+               A := (if UDL then 0.0 else F.From_F64 (R.Ctor (2)));
+               P := F.From_F64 (R.Ctor ((if UDL then 2 else 3)));
+               B := Run (F.From_F64 (R.Call (1)), F.From_F64 (R.Call (2)));
+               Check
+                 (Replay
+                    (R,
+                     (if B.Success
+                      then
+                        Values.To_Vector (D (M.Value), 1)
+                        & D (M.X)
+                        & D (Defl.Value)
+                        & D (Defl.X)
+                      else Values.Empty_Vector),
+                     (if B.Success
+                      then ""
+                      else "InvalidInput:" & B.Fault.Name.all),
+                     D (F.Epsilon)),
+                  Image (R.Function_Name) & R.Case_Number'Image & Suffix);
+               Check (Calls <= 65 + 64 * 2 * 200);
+               Counts (UDL) := Counts (UDL) + 1;
+            end if;
+         end loop;
+         Check (Counts = [25, 14]);
+         --  Given mirrored point loads, deflection extrema mirror.
+         L := 10.0;
+         P := 3.0;
+         UDL := False;
+         for Pos of Real_Array'[1.0, 2.5, 4.0] loop
+            A := Pos;
+            Left := Run.Value;
+            A := L - Pos;
+            Right := Run.Value;
+            Check
+              (abs (Left.Deflection.X + Right.Deflection.X - L) <= Tol * L
+               and abs (Left.Deflection.Value - Right.Deflection.Value)
+                   <= Tol * abs Left.Deflection.Value);
+         end loop;
+      end Fixtures;
+      --  Given invalid inputs, when searched, then checks precede all callback calls.
+      procedure Invalid_Inputs is
+         NaN : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 2);
+         procedure Bad (E, I, C : Real; Name : String) is
+         begin
+            B := Run (E, I, [C]);
+            Check
+              (Calls = 0
+               and then not B.Success
+               and then B.Fault.Kind = Invalid_Input
+               and then B.Fault.Name.all = Name
+               and then B.Fault.Reason.all
+                        = (if Name = "couples"
+                           then "must be finite and inside the beam"
+                           else "must be finite and greater than 0"));
+         end Bad;
+      begin
+         Bad (0.0, 0.0, -1.0, "e");
+         for Value of Real_Array'[NaN, Inf, -Inf, -1.0, -0.0] loop
+            Bad (Value, 0.0, -1.0, "e");
+            Bad (1.0, Value, -1.0, "i");
+         end loop;
+         for C of Real_Array'[NaN, -0.5, 10.5] loop
+            Bad (1.0, 1.0, C, "couples");
+         end loop;
+         --  Given a couple jump, both sides count and its left limit wins.
+         L := 4.0;
+         Mode := 1;
+         B := Run (Couples => [2.5]);
+         Check (abs (M.Value - 2.5) <= 4.0 * F.Epsilon * 2.5);
+         Check (M.X < 2.5);
+         B := Run;
+         Check (M.Value = 4.0 * 39.0 / 64.0 and M.X = M.Value);
+         Mode := 3;
+         B := Run (Couples => [4.0, 0.0, 2.0]);
+         Check (M.Value = 2.0 and M.X = 0.0 and Defl.X = 0.0);
+      end Invalid_Inputs;
+   begin
+      Fixtures;
+      Invalid_Inputs;
+      --  Given callback errors, preserve their text at panels and couples.
+      Mode := 2;
+      for N of Real_Array'[1.0, 2.0, 3.0, 66.0, 67.0, 68.0] loop
+         Fail_At := Natural (N);
+         B := Run (Couples => [0.0, L / 2.0]);
+         Expect_Error ("no value: at failed");
+      end loop;
+      --  Given adjacent panel floats, no midpoint is evaluated.
+      Mode := 6;
+      L := F.From_Bits (64);
+      for Bits in Interfaces.Unsigned_64 range 31 .. 32 loop
+         Root := F.From_Bits (Bits);
+         B := Run;
+         Check (B.Success and Calls = 65);
+         Check (M.X = 0.0 and Defl.X = 0.0);
+      end loop;
+      --  Given nonfinite selected values, return No_Value.
+      L := 1.0;
+      for M of Real_Array'[5.0, 7.0] loop
+         Mode := Natural (M);
+         B := Run;
+         Expect_Error ("no value: a result is not finite in the type");
+      end loop;
+   end Checks;
+   procedure Single is new Checks (Float);
+   procedure Double is new Checks (Long_Float);
+begin
+   Single;
+   Double;
+end Search_Tests;

@@ -94,6 +94,7 @@ private
       Load_X           : aliased constant String := "load_x";
       E                : aliased constant String := "e";
       I                : aliased constant String := "i";
+      Couples          : aliased constant String := "couples";
       Axles            : aliased constant String := "axles";
       Spacings         : aliased constant String := "spacings";
       Positive_Value   : aliased constant String :=
