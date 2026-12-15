@@ -1,3 +1,4 @@
+with AUnit.Test_Cases;
 with GNAT.Source_Info;
 with AUnit.Assertions; use AUnit.Assertions;
 with Fixture_Replay;   use Fixture_Replay;
@@ -6,7 +7,9 @@ with Ricemath_Beams.Floats;
 with Ricemath_Beams.Influence;
 with Ricemath_Beams.Moving;
 
-package body Influence_Moving_Tests is
+procedure Influence_Moving_Tests (T : in out AUnit.Test_Cases.Test_Case'Class)
+is
+   pragma Unreferenced (T);
    generic
       type Real is digits <>;
    procedure Checks;
@@ -210,10 +213,7 @@ package body Influence_Moving_Tests is
    end Checks;
    procedure Single is new Checks (Float);
    procedure Double is new Checks (Long_Float);
-   procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
-      pragma Unreferenced (T);
-   begin
-      Single;
-      Double;
-   end Run;
+begin
+   Single;
+   Double;
 end Influence_Moving_Tests;

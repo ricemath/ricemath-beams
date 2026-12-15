@@ -136,9 +136,7 @@ procedure Test_Main is
          use AUnit.Test_Cases;
       begin
          Registration.Register_Routine
-           (T,
-            Influence_Moving_Tests.Run'Access,
-            "Influence and moving loads");
+           (T, Influence_Moving_Tests'Access, "Influence and moving loads");
          Registration.Register_Routine
            (T, Fixtures'Unrestricted_Access, "Fixture reader and replay");
          Registration.Register_Routine
