@@ -172,11 +172,9 @@ pub fn new(span: T, a: T, p: T) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the beam between its supports. | Above 0, finite. |
-| `a` | `T` (`f32` or `f64`) | L | where the force acts. | Measured from the left end. From 0 up to the span (or length), finite. |
-| `p` | `T` (`f32` or `f64`) | F | the force, in force units. | Positive means down. Any finite number. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the beam between its supports. Limits: Above 0, finite.
+  - `a` (`T` (`f32` or `f64`), unit L): where the force acts. Limits: Measured from the left end. From 0 up to the span (or length), finite.
+  - `p` (`T` (`f32` or `f64`), unit F): the force, in force units. Limits: Positive means down. Any finite number.
 
 - **Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
@@ -212,10 +210,8 @@ pub fn new(span: T, w: T) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the beam between its supports. | Above 0, finite. |
-| `w` | `T` (`f32` or `f64`) | F/L | the load for each unit of length, in force per length. | Positive means down. Any finite number. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the beam between its supports. Limits: Above 0, finite.
+  - `w` (`T` (`f32` or `f64`), unit F/L): the load for each unit of length, in force per length. Limits: Positive means down. Any finite number.
 
 - **Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
@@ -251,11 +247,9 @@ pub fn new(span: T, a1: T, a2: T, w: T) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the beam between its supports. | Above 0, finite. |
-| `a1` | `T` (`f32` or `f64`) | L | where the load starts and ends, measured from the left end and `a2`. | They must satisfy 0 <= a1 < a2 <= span. Finite. |
-| `w` | `T` (`f32` or `f64`) | F/L | the load for each unit of length, in force per length. | Positive means down. Any finite number. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the beam between its supports. Limits: Above 0, finite.
+  - `a1` (`T` (`f32` or `f64`), unit L): where the load starts and ends, measured from the left end and `a2`. Limits: They must satisfy 0 <= a1 < a2 <= span. Finite.
+  - `w` (`T` (`f32` or `f64`), unit F/L): the load for each unit of length, in force per length. Limits: Positive means down. Any finite number.
 
 - **Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
@@ -291,10 +285,8 @@ pub fn new(span: T, w: T) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the beam between its supports. | Above 0, finite. |
-| `w` | `T` (`f32` or `f64`) | F/L | the load at the right support, in force per length. | Positive means down. It is the peak, not the average and not the total. Any finite number. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the beam between its supports. Limits: Above 0, finite.
+  - `w` (`T` (`f32` or `f64`), unit F/L): the load at the right support, in force per length. Limits: Positive means down. It is the peak, not the average and not the total. Any finite number.
 
 - **Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
@@ -330,11 +322,9 @@ pub fn new(span: T, a: T, m: T) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the beam between its supports. | Above 0, finite. |
-| `a` | `T` (`f32` or `f64`) | L | where the couple acts. | Measured from the left end. From 0 up to the span (or length), finite. |
-| `m` | `T` (`f32` or `f64`) | F·L | the couple, in force times length. | Positive means clockwise. Any finite number. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the beam between its supports. Limits: Above 0, finite.
+  - `a` (`T` (`f32` or `f64`), unit L): where the couple acts. Limits: Measured from the left end. From 0 up to the span (or length), finite.
+  - `m` (`T` (`f32` or `f64`), unit F·L): the couple, in force times length. Limits: Positive means clockwise. Any finite number.
 
 - **Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
@@ -370,10 +360,8 @@ pub fn new(span: T, ma: T, mb: T) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the beam between its supports. | Above 0, finite. |
-| `ma` | `T` (`f32` or `f64`) | F·L | the bending moments at the left and right end, in force times length and `mb`. | Positive means the beam sags. Any finite number. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the beam between its supports. Limits: Above 0, finite.
+  - `ma` (`T` (`f32` or `f64`), unit F·L): the bending moments at the left and right end, in force times length and `mb`. Limits: Positive means the beam sags. Any finite number.
 
 - **Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
@@ -411,11 +399,9 @@ pub fn new(length: T, a: T, p: T) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `length` | `T` (`f32` or `f64`) | L | length of the beam from the wall to the free end. | Above 0, finite. |
-| `a` | `T` (`f32` or `f64`) | L | where the force acts, measured from the wall (the fixed end). | From 0 up to the length, finite. |
-| `p` | `T` (`f32` or `f64`) | F | the force, in force units. | Positive means down. Any finite number. |
+  - `length` (`T` (`f32` or `f64`), unit L): length of the beam from the wall to the free end. Limits: Above 0, finite.
+  - `a` (`T` (`f32` or `f64`), unit L): where the force acts, measured from the wall (the fixed end). Limits: From 0 up to the length, finite.
+  - `p` (`T` (`f32` or `f64`), unit F): the force, in force units. Limits: Positive means down. Any finite number.
 
 - **Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
@@ -451,10 +437,8 @@ pub fn new(length: T, w: T) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `length` | `T` (`f32` or `f64`) | L | length of the beam. | Above 0, finite. |
-| `w` | `T` (`f32` or `f64`) | F/L | the load for each unit of length, in force per length. | Positive means down. Any finite number. |
+  - `length` (`T` (`f32` or `f64`), unit L): length of the beam. Limits: Above 0, finite.
+  - `w` (`T` (`f32` or `f64`), unit F/L): the load for each unit of length, in force per length. Limits: Positive means down. Any finite number.
 
 - **Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
@@ -490,10 +474,8 @@ pub fn new(length: T, m: T) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `length` | `T` (`f32` or `f64`) | L | length of the beam. | Above 0, finite. |
-| `m` | `T` (`f32` or `f64`) | F·L | the couple at the free end, in force times length. | Positive means clockwise. Any finite number. |
+  - `length` (`T` (`f32` or `f64`), unit L): length of the beam. Limits: Above 0, finite.
+  - `m` (`T` (`f32` or `f64`), unit F·L): the couple at the free end, in force times length. Limits: Positive means clockwise. Any finite number.
 
 - **Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
@@ -529,11 +511,9 @@ pub fn new(length: T, a1: T, a2: T, w: T) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `length` | `T` (`f32` or `f64`) | L | length of the beam. | Above 0, finite. |
-| `a1` | `T` (`f32` or `f64`) | L | where the load starts and ends, measured from the wall and `a2`. | They must satisfy 0 <= a1 < a2 <= length. `a2` is a position, not a width. Finite. |
-| `w` | `T` (`f32` or `f64`) | F/L | the load for each unit of length, in force per length. | Positive means down. Any finite number. |
+  - `length` (`T` (`f32` or `f64`), unit L): length of the beam. Limits: Above 0, finite.
+  - `a1` (`T` (`f32` or `f64`), unit L): where the load starts and ends, measured from the wall and `a2`. Limits: They must satisfy 0 <= a1 < a2 <= length. `a2` is a position, not a width. Finite.
+  - `w` (`T` (`f32` or `f64`), unit F/L): the load for each unit of length, in force per length. Limits: Positive means down. Any finite number.
 
 - **Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
@@ -569,10 +549,8 @@ pub fn new(length: T, w: T) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `length` | `T` (`f32` or `f64`) | L | length of the beam. | Above 0, finite. |
-| `w` | `T` (`f32` or `f64`) | F/L | the load at the wall, in force per length. | Positive means down. It is the peak, not the total. Any finite number. |
+  - `length` (`T` (`f32` or `f64`), unit L): length of the beam. Limits: Above 0, finite.
+  - `w` (`T` (`f32` or `f64`), unit F/L): the load at the wall, in force per length. Limits: Positive means down. It is the peak, not the total. Any finite number.
 
 - **Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
@@ -610,11 +588,9 @@ pub fn new(span: T, a: T, p: T) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the beam between its supports. | Above 0, finite. |
-| `a` | `T` (`f32` or `f64`) | L | where the force acts. | Measured from the left end. From 0 up to the span (or length), finite. |
-| `p` | `T` (`f32` or `f64`) | F | the force, in force units. | Positive means down. Any finite number. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the beam between its supports. Limits: Above 0, finite.
+  - `a` (`T` (`f32` or `f64`), unit L): where the force acts. Limits: Measured from the left end. From 0 up to the span (or length), finite.
+  - `p` (`T` (`f32` or `f64`), unit F): the force, in force units. Limits: Positive means down. Any finite number.
 
 - **Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
@@ -650,10 +626,8 @@ pub fn new(span: T, w: T) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the beam between its supports. | Above 0, finite. |
-| `w` | `T` (`f32` or `f64`) | F/L | the load for each unit of length, in force per length. | Positive means down. Any finite number. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the beam between its supports. Limits: Above 0, finite.
+  - `w` (`T` (`f32` or `f64`), unit F/L): the load for each unit of length, in force per length. Limits: Positive means down. Any finite number.
 
 - **Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
@@ -689,11 +663,9 @@ pub fn new(span: T, a: T, p: T) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the beam between its supports. | Above 0, finite. |
-| `a` | `T` (`f32` or `f64`) | L | where the force acts. | Measured from the left end. From 0 up to the span (or length), finite. |
-| `p` | `T` (`f32` or `f64`) | F | the force, in force units. | Positive means down. Any finite number. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the beam between its supports. Limits: Above 0, finite.
+  - `a` (`T` (`f32` or `f64`), unit L): where the force acts. Limits: Measured from the left end. From 0 up to the span (or length), finite.
+  - `p` (`T` (`f32` or `f64`), unit F): the force, in force units. Limits: Positive means down. Any finite number.
 
 - **Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
@@ -729,10 +701,8 @@ pub fn new(span: T, w: T) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the beam between its supports. | Above 0, finite. |
-| `w` | `T` (`f32` or `f64`) | F/L | the load for each unit of length, in force per length. | Positive means down. Any finite number. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the beam between its supports. Limits: Above 0, finite.
+  - `w` (`T` (`f32` or `f64`), unit F/L): the load for each unit of length, in force per length. Limits: Positive means down. Any finite number.
 
 - **Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
@@ -770,11 +740,9 @@ pub fn new(span: T, overhang: T, p: T) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the beam between its supports. | Above 0, finite. |
-| `overhang` | `T` (`f32` or `f64`) | L | how far the beam reaches past the right support. | Above 0, finite. It is not the total length. |
-| `p` | `T` (`f32` or `f64`) | F | the force at the tip, in force units. | Positive means down. Any finite number. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the beam between its supports. Limits: Above 0, finite.
+  - `overhang` (`T` (`f32` or `f64`), unit L): how far the beam reaches past the right support. Limits: Above 0, finite. It is not the total length.
+  - `p` (`T` (`f32` or `f64`), unit F): the force at the tip, in force units. Limits: Positive means down. Any finite number.
 
 - **Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
@@ -810,11 +778,9 @@ pub fn new(span: T, overhang: T, w: T) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the beam between its supports. | Above 0, finite. |
-| `overhang` | `T` (`f32` or `f64`) | L | how far the beam reaches past the right support. | Above 0, finite. |
-| `w` | `T` (`f32` or `f64`) | F/L | the load for each unit of length, in force per length. | Positive means down. Any finite number. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the beam between its supports. Limits: Above 0, finite.
+  - `overhang` (`T` (`f32` or `f64`), unit L): how far the beam reaches past the right support. Limits: Above 0, finite.
+  - `w` (`T` (`f32` or `f64`), unit F/L): the load for each unit of length, in force per length. Limits: Positive means down. Any finite number.
 
 - **Result:** A beam value. Use `reactions`, `at` and `extremes` on it.
 
@@ -853,10 +819,8 @@ pub fn simple(length: T, loads: &'a [Load<T>]) -> Result<Self, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `length` | `T` (`f32` or `f64`) | L | length of the beam. | Above 0, finite. |
-| `loads` | `&[Load<T>]` | F, L, F·L, F/L (see the list) | a list of loads. | Each one is a `Point` (force and position), a `Couple` (twist and position) or a `Distributed` load (start, end and the load at each of them). All positions are from 0 up to the length. For a `Distributed` load the end must be above the start. All numbers are finite. The list may be empty. |
+  - `length` (`T` (`f32` or `f64`), unit L): length of the beam. Limits: Above 0, finite.
+  - `loads` (`&[Load<T>]`, unit F, L, F·L, F/L (see the list)): a list of loads. Limits: Each one is a `Point` (force and position), a `Couple` (twist and position) or a `Distributed` load (start, end and the load at each of them). All positions are from 0 up to the length. For a `Distributed` load the end must be above the start. All numbers are finite. The list may be empty.
 
 `supports` (only for `LoadedBeam::new`): how the beam is held. One of `SimpleSimple` (two simple supports), `FixedFree` (a cantilever), `FixedFixed` (fixed at both ends) or `FixedSimple` (a propped cantilever).
 
@@ -1019,10 +983,8 @@ pub fn influence_reaction_a<T: Float>(span: T, load_x: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the simple span. | Above 0, finite. |
-| `load_x` | `T` (`f32` or `f64`) | L | where the unit force is, measured from the left support. | From 0 up to the span. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the simple span. Limits: Above 0, finite.
+  - `load_x` (`T` (`f32` or `f64`), unit L): where the unit force is, measured from the left support. Limits: From 0 up to the span.
 
 - **Result:** A number for one unit force. 1 means the left support carries all of it.
 
@@ -1056,10 +1018,8 @@ pub fn influence_reaction_b<T: Float>(span: T, load_x: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the simple span. | Above 0, finite. |
-| `load_x` | `T` (`f32` or `f64`) | L | where the unit force is, measured from the left support (not from the right one). | From 0 up to the span. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the simple span. Limits: Above 0, finite.
+  - `load_x` (`T` (`f32` or `f64`), unit L): where the unit force is, measured from the left support (not from the right one). Limits: From 0 up to the span.
 
 - **Result:** A number for one unit force.
 
@@ -1093,11 +1053,9 @@ pub fn influence_shear<T: Float>(span: T, section: T, load_x: T) -> Result<T, Er
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the simple span. | Above 0, finite. |
-| `section` | `T` (`f32` or `f64`) | L | the place that you look at, measured from the left support. | From 0 up to the span. |
-| `load_x` | `T` (`f32` or `f64`) | L | where the unit force is, measured from the left support. | From 0 up to the span. Give `section` first, then `load_x`. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the simple span. Limits: Above 0, finite.
+  - `section` (`T` (`f32` or `f64`), unit L): the place that you look at, measured from the left support. Limits: From 0 up to the span.
+  - `load_x` (`T` (`f32` or `f64`), unit L): where the unit force is, measured from the left support. Limits: From 0 up to the span. Give `section` first, then `load_x`.
 
 - **Result:** The shear at the section for one unit force.
 
@@ -1131,11 +1089,9 @@ pub fn influence_moment<T: Float>(span: T, section: T, load_x: T) -> Result<T, E
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the simple span. | Above 0, finite. |
-| `section` | `T` (`f32` or `f64`) | L | the place that you look at, measured from the left support. | From 0 up to the span. |
-| `load_x` | `T` (`f32` or `f64`) | L | where the unit force is, measured from the left support. | From 0 up to the span. Give `section` first, then `load_x`. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the simple span. Limits: Above 0, finite.
+  - `section` (`T` (`f32` or `f64`), unit L): the place that you look at, measured from the left support. Limits: From 0 up to the span.
+  - `load_x` (`T` (`f32` or `f64`), unit L): where the unit force is, measured from the left support. Limits: From 0 up to the span. Give `section` first, then `load_x`.
 
 - **Result:** The bending moment at the section for one unit force, in length units.
 
@@ -1176,12 +1132,10 @@ pub fn moving_max_moment_at<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the simple span. | Above 0, finite. |
-| `section` | `T` (`f32` or `f64`) | L | the place that you look at, measured from the left support. | From 0 up to the span. |
-| `axles` | `&[T]` | F | the forces of the axles, front axle first. | At least one axle. Each is 0 or more, finite. |
-| `spacings` | `&[T]` | L | the distances between neighbouring axles. | One fewer than the axles. Each is above 0, finite. They are not positions. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the simple span. Limits: Above 0, finite.
+  - `section` (`T` (`f32` or `f64`), unit L): the place that you look at, measured from the left support. Limits: From 0 up to the span.
+  - `axles` (`&[T]`, unit F): the forces of the axles, front axle first. Limits: At least one axle. Each is 0 or more, finite.
+  - `spacings` (`&[T]`, unit L): the distances between neighbouring axles. Limits: One fewer than the axles. Each is above 0, finite. They are not positions.
 
 - **Result:** A `MovingMoment` with the largest `value`, the `section` and the position of the first axle (`front`).
 
@@ -1230,11 +1184,9 @@ pub fn moving_max_moment<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `span` | `T` (`f32` or `f64`) | L | length of the simple span. | Above 0, finite. |
-| `axles` | `&[T]` | F | the forces of the axles, front axle first. | At least one axle. Each is 0 or more, finite. |
-| `spacings` | `&[T]` | L | the distances between neighbouring axles. | One fewer than the axles. Each is above 0, finite. They are not positions. |
+  - `span` (`T` (`f32` or `f64`), unit L): length of the simple span. Limits: Above 0, finite.
+  - `axles` (`&[T]`, unit F): the forces of the axles, front axle first. Limits: At least one axle. Each is 0 or more, finite.
+  - `spacings` (`&[T]`, unit L): the distances between neighbouring axles. Limits: One fewer than the axles. Each is above 0, finite. They are not positions.
 
 - **Result:** A `MovingMoment` with the largest `value`, its `section` and the position of the first axle (`front`).
 
@@ -1273,9 +1225,7 @@ pub fn continuous_span_ends<T: Float, const N: usize>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `spans` | `&[SpanLoad<T>; N]` | see `SpanLoad` | a fixed-size list with one `SpanLoad` for each span. | A `SpanLoad` has `length` (above 0), `w` (even load for each unit of length, positive down), `p` (one point force, positive down, 0 for none) and `a` (where `p` acts, from the left support of that span, from 0 up to `length`). All finite. The outer two supports are simple. There must be at least one span. |
+  - `spans` (`&[SpanLoad<T>; N]`, unit see `SpanLoad`): a fixed-size list with one `SpanLoad` for each span. Limits: A `SpanLoad` has `length` (above 0), `w` (even load for each unit of length, positive down), `p` (one point force, positive down, 0 for none) and `a` (where `p` acts, from the left support of that span, from 0 up to `length`). All finite. The outer two supports are simple. There must be at least one span.
 
 Prefer `f64`: long spans can overflow `f32`.
 
@@ -1346,13 +1296,11 @@ pub fn continuous_at<T: Float, const N: usize>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `spans` | `&[SpanLoad<T>; N]` | see `SpanLoad` | a fixed-size list with one `SpanLoad` for each span. | A `SpanLoad` has `length` (above 0), `w` (even load for each unit of length, positive down), `p` (one point force, positive down, 0 for none) and `a` (where `p` acts, from the left support of that span, from 0 up to `length`). All finite. The outer two supports are simple. There must be at least one span. |
-| `span` | `usize` | none (count from 0) | the number of the span, counted from 0. | Finite. |
-| `x` | `T` (`f32` or `f64`) | L | the place, measured from the left support of that span. | From 0 up to its length. |
-| `e` | `T` (`f32` or `f64`) | F/L² | modulus of elasticity of the material (its stiffness). | Above 0, finite. |
-| `i` | `T` (`f32` or `f64`) | L⁴ | second moment of area of the cross section (how stiff its shape is). | Above 0, finite. Use units that match the loads and lengths. |
+  - `spans` (`&[SpanLoad<T>; N]`, unit see `SpanLoad`): a fixed-size list with one `SpanLoad` for each span. Limits: A `SpanLoad` has `length` (above 0), `w` (even load for each unit of length, positive down), `p` (one point force, positive down, 0 for none) and `a` (where `p` acts, from the left support of that span, from 0 up to `length`). All finite. The outer two supports are simple. There must be at least one span.
+  - `span` (`usize`, unit none (count from 0)): the number of the span, counted from 0. Limits: Finite.
+  - `x` (`T` (`f32` or `f64`), unit L): the place, measured from the left support of that span. Limits: From 0 up to its length.
+  - `e` (`T` (`f32` or `f64`), unit F/L²): modulus of elasticity of the material (its stiffness). Limits: Above 0, finite.
+  - `i` (`T` (`f32` or `f64`), unit L⁴): second moment of area of the cross section (how stiff its shape is). Limits: Above 0, finite. Use units that match the loads and lengths.
 
 - **Result:** A `Response` with `shear`, `moment`, `slope` and `deflection`.
 
@@ -1416,12 +1364,10 @@ pub fn search_extremes<T: Float, B: Beam<T>>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `beam` | `&B` (any `Beam<T>`) | none | any beam value of this library. | Finite. |
-| `e` | `T` (`f32` or `f64`) | F/L² | modulus of elasticity (stiffness of the material). | Above 0, finite. |
-| `i` | `T` (`f32` or `f64`) | L⁴ | second moment of area (stiffness of the cross-section shape). | Above 0, finite. |
-| `couples` | `&[T]` | L | the positions of all couples on the beam, each from 0 up to the length of the beam. | Use an empty list when there are none. If you leave one out, the search can miss a peak. |
+  - `beam` (`&B` (any `Beam<T>`), no unit): any beam value of this library. Limits: Finite.
+  - `e` (`T` (`f32` or `f64`), unit F/L²): modulus of elasticity (stiffness of the material). Limits: Above 0, finite.
+  - `i` (`T` (`f32` or `f64`), unit L⁴): second moment of area (stiffness of the cross-section shape). Limits: Above 0, finite.
+  - `couples` (`&[T]`, unit L): the positions of all couples on the beam, each from 0 up to the length of the beam. Limits: Use an empty list when there are none. If you leave one out, the search can miss a peak.
 
 - **Result:** An `Extremes` value: the largest moment and the largest deflection, each with its position.
 
@@ -1552,11 +1498,9 @@ fn at(&self, x: T, e: T, i: T) -> Result<Response<T>, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `x` | `T` (`f32` or `f64`) | L | the place, from 0 up to the length of the beam, finite. | Finite. |
-| `e` | `T` (`f32` or `f64`) | F/L² | modulus of elasticity (stiffness of the material). | Above 0, finite. |
-| `i` | `T` (`f32` or `f64`) | L⁴ | second moment of area (stiffness of the cross-section shape). | Above 0, finite. |
+  - `x` (`T` (`f32` or `f64`), unit L): the place, from 0 up to the length of the beam, finite. Limits: Finite.
+  - `e` (`T` (`f32` or `f64`), unit F/L²): modulus of elasticity (stiffness of the material). Limits: Above 0, finite.
+  - `i` (`T` (`f32` or `f64`), unit L⁴): second moment of area (stiffness of the cross-section shape). Limits: Above 0, finite.
 
 - **Result:** A `Response` with `shear`, `moment`, `slope` (in radians) and `deflection`. A downward load gives a negative deflection.
 
@@ -1593,10 +1537,8 @@ fn extremes(&self, e: T, i: T) -> Result<Extremes<T>, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `e` | `T` (`f32` or `f64`) | F/L² | modulus of elasticity. | Above 0, finite. |
-| `i` | `T` (`f32` or `f64`) | L⁴ | second moment of area. | Above 0, finite. |
+  - `e` (`T` (`f32` or `f64`), unit F/L²): modulus of elasticity. Limits: Above 0, finite.
+  - `i` (`T` (`f32` or `f64`), unit L⁴): second moment of area. Limits: Above 0, finite.
 
 - **Result:** An `Extremes` value: the largest moment and the largest deflection, each with its position `x`.
 
