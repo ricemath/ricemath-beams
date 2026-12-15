@@ -47,119 +47,93 @@ package body Ricemath_Beams.Moving is
       end loop;
       return Sum;
    end Offset;
-   procedure Keep_Best
-     (Best      : in out Model.Moving_Moment;
-      Found     : in out Boolean;
-      Candidate : Model.Moving_Moment) is
-   begin
-      if not Found
-        or else Candidate.Value > Best.Value
-        or else (Candidate.Value = Best.Value
-                 and then Candidate.Front < Best.Front)
-      then
-         Best := Candidate;
-         Found := True;
-      end if;
-   end Keep_Best;
-   function Checked (B : Model.Moving_Moment) return Moving_Result is
-   begin
-      if not F.Is_Finite (B.Value)
-        or else not F.Is_Finite (B.Section)
-        or else not F.Is_Finite (B.Front)
-      then
-         return (False, No_Value_Error (Result_Reason'Access));
-      end if;
-      return (True, B);
-   end Checked;
-   function Moving_Max_Moment_At
-     (Span, Section : Real; Axles, Spacings : Real_Array) return Moving_Result
+   function Solve
+     (Span, Section : Real; Axles, Spacings : Real_Array; Absolute : Boolean)
+      return Moving_Result
    is
-      C                : constant Moving_Result :=
-        Check (Span, Section, Axles, Spacings);
-      Best             : Model.Moving_Moment := (0.0, 0.0, 0.0);
-      Found            : Boolean := False;
-      Front, Moment, X : Real;
-   begin
-      if not C.Success then
-         return C;
-      end if;
-      for K in 0 .. Axles'Length - 1 loop
-         Front := Section + Offset (Spacings, K);
-         Moment := 0.0;
-         for Q in 0 .. Axles'Length - 1 loop
-            X := Front - Offset (Spacings, Q);
-            if X >= 0.0 and then X <= Span then
-               Moment :=
-                 Moment
-                 + Axles (Axles'First + Q) * Unit_Moment (Span, Section, X);
-            end if;
-         end loop;
-         Keep_Best (Best, Found, (Moment, Section, Front));
-      end loop;
-      return Checked (Best);
-   end Moving_Max_Moment_At;
-   procedure Group_Candidates
-     (Span            : Real;
-      Axles, Spacings : Real_Array;
-      I, J            : Natural;
-      Best            : in out Model.Moving_Moment;
-      Found           : in out Boolean)
-   is
-      Lo                         : Real := Offset (Spacings, J);
-      Hi                         : Real := Span + Offset (Spacings, I);
-      W, WO                      : Real := 0.0;
-      CG, Front, Section, Moment : Real;
-   begin
-      if I > 0 then
-         Lo := Real'Max (Lo, Span + Offset (Spacings, I - 1));
-      end if;
-      if J < Axles'Length - 1 then
-         Hi := Real'Min (Hi, Offset (Spacings, J + 1));
-      end if;
-      if Lo > Hi then
-         return;
-      end if;
-      for Q in I .. J loop
-         W := W + Axles (Axles'First + Q);
-         WO := WO + Axles (Axles'First + Q) * Offset (Spacings, Q);
-      end loop;
-      if W <= 0.0 then
-         return;
-      end if;
-      CG := WO / W;
-      for K in I .. J loop
-         Front := (Span + Offset (Spacings, K) + CG) / Real (Long_Float'(2.0));
-         if Front < Lo then
-            Front := Lo;
-         elsif Front > Hi then
-            Front := Hi;
-         end if;
-         Section := Front - Offset (Spacings, K);
-         Moment := 0.0;
-         for Q in I .. J loop
-            Moment :=
-              Moment
-              + Axles (Axles'First + Q)
-                * Unit_Moment (Span, Section, Front - Offset (Spacings, Q));
-         end loop;
-         Keep_Best (Best, Found, (Moment, Section, Front));
-      end loop;
-   end Group_Candidates;
-   function Moving_Max_Moment
-     (Span : Real; Axles, Spacings : Real_Array) return Moving_Result
-   is
-      C     : constant Moving_Result := Check (Span, 0.0, Axles, Spacings);
+      C     : constant Moving_Result := Check (Span, Section, Axles, Spacings);
       Best  : Model.Moving_Moment := (0.0, 0.0, 0.0);
       Found : Boolean := False;
+      procedure Candidate (X, Front : Real; First, Last : Natural) is
+         Moment : Real := 0.0;
+         P      : Real;
+      begin
+         for Q in First .. Last loop
+            P := Front - Offset (Spacings, Q);
+            if Absolute or else (P >= 0.0 and then P <= Span) then
+               Moment :=
+                 Moment + Axles (Axles'First + Q) * Unit_Moment (Span, X, P);
+            end if;
+         end loop;
+         if not Found
+           or else Moment > Best.Value
+           or else (Moment = Best.Value and then Front < Best.Front)
+         then
+            Best := (Moment, X, Front);
+            Found := True;
+         end if;
+      end Candidate;
+      procedure Group_Candidates (I, J : Natural) is
+         Lo        : Real := Offset (Spacings, J);
+         Hi        : Real := Span + Offset (Spacings, I);
+         W, WO     : Real := 0.0;
+         CG, Front : Real;
+      begin
+         if I > 0 then
+            Lo := Real'Max (Lo, Span + Offset (Spacings, I - 1));
+         end if;
+         if J < Axles'Length - 1 then
+            Hi := Real'Min (Hi, Offset (Spacings, J + 1));
+         end if;
+         if Lo > Hi then
+            return;
+         end if;
+         for Q in I .. J loop
+            W := W + Axles (Axles'First + Q);
+            WO := WO + Axles (Axles'First + Q) * Offset (Spacings, Q);
+         end loop;
+         if W <= 0.0 then
+            return;
+         end if;
+         CG := WO / W;
+         for K in I .. J loop
+            Front :=
+              (Span + Offset (Spacings, K) + CG) / Real (Long_Float'(2.0));
+            if Front < Lo then
+               Front := Lo;
+            elsif Front > Hi then
+               Front := Hi;
+            end if;
+            Candidate (Front - Offset (Spacings, K), Front, I, J);
+         end loop;
+      end Group_Candidates;
    begin
       if not C.Success then
          return C;
       end if;
-      for I in 0 .. Axles'Length - 1 loop
-         for J in I .. Axles'Length - 1 loop
-            Group_Candidates (Span, Axles, Spacings, I, J, Best, Found);
+      if Absolute then
+         for I in 0 .. Axles'Length - 1 loop
+            for J in I .. Axles'Length - 1 loop
+               Group_Candidates (I, J);
+            end loop;
          end loop;
-      end loop;
-      return Checked (Best);
-   end Moving_Max_Moment;
+      else
+         for K in 0 .. Axles'Length - 1 loop
+            Candidate
+              (Section, Section + Offset (Spacings, K), 0, Axles'Length - 1);
+         end loop;
+      end if;
+      return
+        (if F.Is_Finite (Best.Value)
+           and then F.Is_Finite (Best.Section)
+           and then F.Is_Finite (Best.Front)
+         then (True, Best)
+         else (False, No_Value_Error (Result_Reason'Access)));
+   end Solve;
+   function Moving_Max_Moment_At
+     (Span, Section : Real; Axles, Spacings : Real_Array) return Moving_Result
+   is (Solve (Span, Section, Axles, Spacings, False));
+   function Moving_Max_Moment
+     (Span : Real; Axles, Spacings : Real_Array) return Moving_Result
+   is (Solve (Span, 0.0, Axles, Spacings, True));
 end Ricemath_Beams.Moving;
