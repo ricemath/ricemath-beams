@@ -1,5 +1,9 @@
 //! Batch influence functions against the scalar functions: same bits, same errors (f64, f32).
 
+#[expect(
+    dead_code,
+    reason = "batch tests use only scalar fixture replay helpers"
+)]
 mod common;
 
 use core::cell::RefCell;

@@ -50,6 +50,12 @@ impl core::error::Error for BatchError {}
 
 /// The name of the lane kernel in use: `"scalar"`.
 ///
+/// # Usage
+/// Call this function to identify the lane kernel.
+///
+/// # See also
+/// [`crate::influence`] defines the scalar influence functions.
+///
 /// # Examples
 /// ```
 /// assert_eq!(ricemath_beams::batch_kernel(), "scalar");
@@ -79,6 +85,12 @@ fn same(name: &'static str, expected: usize, found: usize) -> Result<(), BatchEr
 /// [`BatchError::LengthMismatch`]: `load_x` or `out` is not as long as `span`. Nothing is
 /// written then. The error of a lane is the error of the scalar function, in `out`.
 ///
+/// # Usage
+/// Call this function with one input slice per scalar argument.
+///
+/// # See also
+/// [`crate::influence`] defines the scalar influence functions.
+///
 /// # Examples
 /// ```
 /// use ricemath_beams::influence_reaction_a_batch;
@@ -106,6 +118,12 @@ pub fn influence_reaction_a_batch<T: Float>(
 /// [`BatchError::LengthMismatch`]: `load_x` or `out` is not as long as `span`. Nothing is
 /// written then. The error of a lane is the error of the scalar function, in `out`.
 ///
+/// # Usage
+/// Call this function with one input slice per scalar argument.
+///
+/// # See also
+/// [`crate::influence`] defines the scalar influence functions.
+///
 /// # Examples
 /// ```
 /// use ricemath_beams::influence_reaction_b_batch;
@@ -132,6 +150,12 @@ pub fn influence_reaction_b_batch<T: Float>(
 ///
 /// [`BatchError::LengthMismatch`]: `section`, `load_x` or `out` is not as long as `span`.
 /// Nothing is written then. The error of a lane is the error of the scalar function, in `out`.
+///
+/// # Usage
+/// Call this function with one input slice per scalar argument.
+///
+/// # See also
+/// [`crate::influence`] defines the scalar influence functions.
 ///
 /// # Examples
 /// ```
@@ -161,6 +185,12 @@ pub fn influence_shear_batch<T: Float>(
 ///
 /// [`BatchError::LengthMismatch`]: `section`, `load_x` or `out` is not as long as `span`.
 /// Nothing is written then. The error of a lane is the error of the scalar function, in `out`.
+///
+/// # Usage
+/// Call this function with one input slice per scalar argument.
+///
+/// # See also
+/// [`crate::influence`] defines the scalar influence functions.
 ///
 /// # Examples
 /// ```
