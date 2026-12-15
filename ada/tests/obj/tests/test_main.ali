@@ -104,15 +104,15 @@ D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
 D aunit-test_suites.ads	20240312145141 6821dc24 aunit.test_suites%s
 D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
 D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
-D fixture_replay.ads	20261215001954 62490ca9 fixture_replay%s
+D fixture_replay.ads	20261215002259 62490ca9 fixture_replay%s
 D gnat.ads		20250523110204 b5988c27 gnat%s
 D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
-D influence_moving_tests.ads  20261215002105 e75b415b influence_moving_tests%s
+D influence_moving_tests.ads  20261215002259 e75b415b influence_moving_tests%s
 D interfac.ads		20250523110204 9111f9c1 interfaces%s
 D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
-D ricemath_beams.ads	20261215001954 634bd773 ricemath_beams%s
-D ricemath_beams-floats.ads  20261215001954 f72fc208 ricemath_beams.floats%s
-D ricemath_beams-floats.adb  20261215001954 6f009630 ricemath_beams.floats%b
+D ricemath_beams.ads	20261215002259 634bd773 ricemath_beams%s
+D ricemath_beams-floats.ads  20261215002259 f72fc208 ricemath_beams.floats%s
+D ricemath_beams-floats.adb  20261215002259 6f009630 ricemath_beams.floats%b
 D system.ads		20250523110204 14286b0f system%s
 D s-addima.ads		20250523110204 a1ec9d3a system.address_image%s
 D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
@@ -139,7 +139,7 @@ D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
 D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
 D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
 D s-wchstw.ads		20250523110204 2d112c01 system.wch_stw%s
-D test_main.adb		20261215002105 66e4bd22 test_main%b
+D test_main.adb		20261215002259 66e4bd22 test_main%b
 G a e
 G c Z b b [test_main standard 16 11 none]
 G r s test_case [test_main standard 16 11 none] [test_caseIP aunit__test_cases 116 9 none]
@@ -169,10 +169,10 @@ X 24 ada_containers-aunit_lists.ads
 53R9*Cursor
 X 25 aunit.ads
 34K9*AUnit 48e10 75|9r6 9r28 10r6 11r6 12r6 13r6 18r29 22r44 40r42 46r40
-. 72r37 73r37 88r40 103r38 136r14 155r44 158r17 164r26 165r25 166r13 172r25
-. 173r15
-36P9*Message_String(string) 75|22r50 155r50
-44V13*Format{36P9} 75|158s23
+. 72r37 73r37 88r40 103r38 136r14 157r44 160r17 166r26 167r25 168r13 174r25
+. 175r15
+36P9*Message_String(string) 75|22r50 157r50
+44V13*Format{36P9} 75|160s23
 X 26 aunit-assertions.ads
 44K15*Assertions 155e21 75|9w12 9r34
 48U14*Assert 75|43s10 49s10 54s10 59s10 63s10 78s10 79s10 80s10 81s10 82s10
@@ -183,13 +183,13 @@ X 26 aunit-assertions.ads
 110R9*Failure_Iter<24|53R9[145]>
 113V13*First_Failure{110R9}
 X 29 aunit-reporter.ads
-36K15*Reporter 58e19 75|10r12 173r21
+36K15*Reporter 58e19 75|10r12 175r21
 X 30 aunit-reporter-text.ads
-33K24*Text 66e24 75|10w21 173r30
-35R9*Text_Reporter<29|38R9> 64e14 75|173r35
+33K24*Text 66e24 75|10w21 175r30
+35R9*Text_Reporter<29|38R9> 64e14 75|175r35
 X 31 aunit-run.ads
-38K15*Run 65e14 75|11w12 172r31
-42u14*Test_Runner 75|172r35
+38K15*Run 65e14 75|11w12 174r31
+42u14*Test_Runner 75|174r35
 X 33 aunit-simple_test_cases.ads
 57U14*Set_Up
 60U14*Tear_Down
@@ -199,16 +199,16 @@ X 34 aunit-test_cases.ads
 41H9*Test_Case<33|44R9> 119e14 75|18r46 40r59 46r57 72r54 73r54 88r57 103r55
 57U14*Set_Up_Case
 60U14*Tear_Down_Case
-63K12*Registration 74e20 75|138r10 140r10 142r10 144r10 148r10
-65U17*Register_Routine 75|138s23 140s23 142s23 144s23 148s23
+63K12*Registration 74e20 75|138r10 142r10 144r10 146r10 150r10
+65U17*Register_Routine 75|138s23 142s23 144s23 146s23 150s23
 91U14*Run<33|67p14>
 98U14*Run_Test<33|53p14>
 101V13*Routine_Name{25|36P9}<33|50p13>
 X 37 aunit-test_suites.ads
-41K15*Test_Suites 86e22 75|12w12 164r32 165r31 166r19
-43R9*Test_Suite<38|38R9> 84e14 75|166r31
-44P9*Access_Test_Suite(43R9) 75|164r44 165r43
-48U14*Add_Test 75|168s14
+41K15*Test_Suites 86e22 75|12w12 166r32 167r31 168r19
+43R9*Test_Suite<38|38R9> 84e14 75|168r31
+44P9*Access_Test_Suite(43R9) 75|166r44 167r43
+48U14*Add_Test 75|170s14
 X 40 fixture_replay.ads
 4K9*Fixture_Replay 27e19 75|7w6 105r14
 7V13*Image=8:17{string} 75|118s39 126s28
@@ -223,8 +223,8 @@ X 40 fixture_replay.ads
 23V13*Matches{boolean} 75|121s13 123s17
 24V13*Replay{boolean} 75|117s13
 X 43 influence_moving_tests.ads
-2K9*Influence_Moving_Tests 5e27 75|1w6 139r16
-4U14*Run 75|139r39
+3K9*Influence_Moving_Tests 6e27 75|1w6 140r13
+5U14*Run 75|140r36
 X 44 interfac.ads
 38K9*Interfaces 233e15 75|2w6 3r10 76r25
 84M9*Unsigned_64 75|3r21 76r36
@@ -263,23 +263,23 @@ X 57 s-memory.ads
 X 66 s-stalib.adb
 87U14 Break_Start 88i<c,__gnat_break_start>22
 X 75 test_main.adb
-16U11*Test_Main 16b11 176l5 176t14
-17K12 Ricemath_Beams_Tests 23l8 23e28 25b17 160l8 160t28 162r17
+16U11*Test_Main 16b11 178l5 178t14
+17K12 Ricemath_Beams_Tests 23l8 23e28 25b17 162l8 162t28 164r17
 18R12 Test_Case<34|41R9> 26|101p14 104p14 107p13 113p13 33|57p14 60p14 34|57p14
-. 60p14 91P14 98P14 101P13 75|18e72 20P17 20r44 22P16 22r26 135r44 155r26
-. 162r38
-20U17 Register_Tests<34|54p14> 20=33 135b17 152l11 152t25
-20r33 T{18R12} 135b33 139m13 141m13 143m13 145m13 149m13
-22V16 Name{25|36P9}<33|47p13> 22>22 155b16 159l11 159t15
-22r22 T{18R12} 155b22 156r31
+. 60p14 91P14 98P14 101P13 75|18e72 20P17 20r44 22P16 22r26 135r44 157r26
+. 164r38
+20U17 Register_Tests<34|54p14> 20=33 135b17 154l11 154t25
+20r33 T{18R12} 135b33 139m13 143m13 145m13 147m13 151m13
+22V16 Name{25|36P9}<33|47p13> 22>22 157b16 161l11 161t15
+22r22 T{18R12} 157b22 158r31
 26a7 Cargo_Version{string} 43r28
 29a7 N_X{string} 51r25 56r25 60r35
 30a7 R_F{string} 51r50
 31a7 R_P{string} 56r50
 32a7 R_N{string} 64r41
-40U17 Test_Version 40b17 40=31 44l11 44t23 143r16
+40U17 Test_Version 40b17 40=31 44l11 44t23 145r16
 40c31 T<34|41R9> 41r31
-46U17 Test_Texts 46b17 46=29 67l11 67t21 146r13
+46U17 Test_Texts 46b17 46=29 67l11 67t21 148r13
 46c29 T<34|41R9> 47r31
 71F15 Real 75r50
 72u17 Helpers 72=26 73b17 85l11 85t18 86r36 87r36
@@ -289,18 +289,18 @@ X 75 test_main.adb
 76m10 Inf{44|84M9} 84r48
 86U17 Test_Single[72] 73b17 92s10
 87U17 Test_Double[72] 73b17 93s10
-88U17 Test_Types 88b17 88=29 100l11 100t21 150r13
+88U17 Test_Types 88b17 88=29 100l11 100t21 152r13
 88c29 T<34|41R9> 92m23 93m23
 89r10 S{46|50R12[46|88]} 95r13
 90r10 D{46|50R12[46|89]} 95r32
-103U17 Fixtures 103b17 103=27 133l11 133t19 141r16
+103U17 Fixtures 103b17 103=27 133l11 133t19 143r16
 103c27 T<34|41R9> 104r31
 106r10 Data{7|91R9[40|17]} 107r26 110r13
 107r10 Wanted{40|10R9} 118r16 118r24 118r46 125m13 125r13 126r35
 128r18 E{8|53R9} 130r53
-162r4 TC{18R12} 168m24 168r24
-164V13 Suite{37|44P9} 164b13 170l8 170t13 172r48
-165p7 Result{37|44P9} 168r7 169r14
-172U14 Run[31|42] 32|79b14 75|175s4
-173r4 Reporter{30|35R9} 175r9
+164r4 TC{18R12} 170m24 170r24
+166V13 Suite{37|44P9} 166b13 172l8 172t13 174r48
+167p7 Result{37|44P9} 170r7 171r14
+174U14 Run[31|42] 32|79b14 75|177s4
+175r4 Reporter{30|35R9} 177r9
 

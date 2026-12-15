@@ -1,2 +1,6 @@
-influence_moving_tests.adb:5:06: error: file "ricemath_beams-influence.ads" not found
-influence_moving_tests.adb:6:06: error: file "ricemath_beams-moving.ads" not found
+influence_moving_tests.adb:57:57: error: ambiguous operand in conversion
+influence_moving_tests.adb:57:57: error: possible interpretation at a-convec.ads:294, instance at fixture_replay.ads:9
+influence_moving_tests.adb:57:57: error: possible interpretation at a-convec.ads:293, instance at fixture_replay.ads:9
+influence_moving_tests.adb:60:56: error: ambiguous operand in conversion
+influence_moving_tests.adb:60:56: error: possible interpretation at a-convec.ads:294, instance at fixture_replay.ads:9
+influence_moving_tests.adb:60:56: error: possible interpretation at a-convec.ads:293, instance at fixture_replay.ads:9
