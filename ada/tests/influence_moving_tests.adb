@@ -203,7 +203,8 @@ package body Influence_Moving_Tests is
             if X >= 0.0 and then X <= Span then
                Sum :=
                  Sum
-                 + Axles (Axles'First + K) * I.Influence_Moment (Span, Section, X).Value;
+                 + Axles (Axles'First + K)
+                   * I.Influence_Moment (Span, Section, X).Value;
             end if;
          end loop;
          return Sum;
