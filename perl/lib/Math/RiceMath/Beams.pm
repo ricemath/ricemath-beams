@@ -102,41 +102,319 @@ for my $row (@table) {
 __END__
 =head1 NAME
 
-Math::RiceMath::Beams - Perl bindings for RiceMath beam analysis
+Math::RiceMath::Beams - beam analysis in Perl: influence lines, moving loads, extreme values and continuous
+beams
+
+=head1 VERSION
+
+This document describes version v0.1.1 of Math::RiceMath::Beams.
+
+=head1 SYNOPSIS
+
+    use strict;
+    use warnings;
+    use Math::RiceMath::Beams qw(influence_moment moving_max_moment_at continuous_at);
+
+    # Lengths in m, forces in kN, e in kN/m^2 and i in m^4.
+    printf "influence moment %.6f\n", influence_moment( 6, 3, 2 );
+    my $moving = moving_max_moment_at( 20, 5, [ 10, 10 ], [2] );
+    printf "moving %.6f at %.6f\n", @{$moving}{qw(value section)};
+    my $spans = [ { length => 3, w => 2, p => 0, a => 0 }, { length => 3, w => 2, p => 0, a => 0 } ];
+    my $response = continuous_at( $spans, 0, 1.5, 210.0e6, 8.0e-5 );
+    printf "continuous moment %.6f\n", $response->{moment};
 
 =head1 DESCRIPTION
 
-Functions accept positional arguments in Rust order. Arrays are array references;
-beam is a hash with kind and args (four values); spans are hashes with length,
-w, p and a. Results are scalars, hashes with C field names, or arrays of hashes
-for span ends and continuous extremes. Each _f32 twin rounds through C float.
-Consistent units and the sign conventions of PLAN.md apply.
+Math::RiceMath::Beams calculates the effect of loads on beams. It has influence-line, moving-load,
+extreme-value and continuous-beam functions. Each function has a double precision form and a single precision
+form (the name ends in C<_f32>).
+
+The module has no beam formulas of its own. It calls the verified Rust core through the C<ricemath-beams-capi>
+C shared library, with L<FFI::Platypus>. Prebuilt binaries are at
+L<https://github.com/ricemath/ricemath-beams/releases>. You can also set C<RICEMATH_BEAMS_LIB> to the full
+path of the library.
+
+=head1 INSTALLATION
+
+Download the prebuilt C<ricemath-beams-capi> shared library from
+L<https://github.com/ricemath/ricemath-beams/releases>. Set C<RICEMATH_BEAMS_LIB> to its full path, or install
+the library where the system loader finds it. Then run:
+
+    cpanm Math::RiceMath::Beams
+
+This module needs Perl 5.20 or later and L<FFI::Platypus> 2.00 or later. The CPAN tarball does not contain the
+C library. If the library is missing, a call throws C<Math::RiceMath::Beams::Error::LibraryNotFound>.
+
+=head1 EXPORTS
+
+The module exports nothing by default. Name each function that you need:
+
+    use Math::RiceMath::Beams qw(influence_moment influence_moment_f32);
+
+Every name in C<@EXPORT_OK> is documented in L</FUNCTIONS>.
 
 =head1 FUNCTIONS
 
-Every function has an _f32 twin with the same arguments.
+All arguments are positional. C<span> is a finite length above 0.
+C<section> and C<load_x> are finite positions from 0 through C<span>.
+C<e> is the modulus of elasticity. C<i> is the second moment of area.
+Both must be finite and above 0. Arrays are array references. Records are hash references.
+Invalid domains throw C<Math::RiceMath::Beams::Error::InvalidInput>.
+Non-finite results throw C<Math::RiceMath::Beams::Error::NoValue>.
+Other error classes and loading faults are in L</ERRORS>.
+The following examples assume that the named function has been imported (see L</EXPORTS>).
 
-    influence_reaction_a(span, load_x), influence_reaction_a_f32 -> the left reaction.
-    influence_reaction_b(span, load_x), influence_reaction_b_f32 -> the right reaction.
-    influence_shear(span, section, load_x), influence_shear_f32 -> section shear.
-    influence_moment(span, section, load_x), influence_moment_f32 -> section moment.
-    influence_deflection(span, section, load_x, e, i), influence_deflection_f32 -> upward deflection.
-    influence_slope(span, section, load_x, e, i), influence_slope_f32 -> slope.
-    moving_max_moment_at(span, section, axles, spacings), moving_max_moment_at_f32 -> a moving moment hash.
-    moving_max_moment(span, axles, spacings), moving_max_moment_f32 -> a moving moment hash.
-    search_extremes(beam, e, i, couples), search_extremes_f32 -> an extremes hash.
-    continuous_span_ends(spans), continuous_span_ends_f32 -> an array of span end hashes.
-    continuous_at(spans, span, x, e, i), continuous_at_f32 -> a response hash.
-    continuous_extremes(spans, e, i), continuous_extremes_f32 -> an array of extremes hashes.
+=head2 influence_reaction_a
+
+C<influence_reaction_a($span, $load_x)> gives the share of a unit force carried by the left support.
+Inputs: Use the common span and position limits.
+Returns: A scalar number for one unit force. Multiply it by the force.
+Errors: C<InvalidInput> for an invalid span or load position.
+Example: C<influence_reaction_a(6, 2)>.
+
+=head2 influence_reaction_a_f32
+
+C<influence_reaction_a_f32($span, $load_x)> is the single precision form of L</influence_reaction_a>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
+Example: C<influence_reaction_a_f32(6, 2)>.
+
+=head2 influence_reaction_b
+
+C<influence_reaction_b($span, $load_x)> gives the share of a unit force carried by the right support.
+Inputs: Use the common limits. Measure load_x from the left support.
+Returns: A scalar number for one unit force.
+Errors: C<InvalidInput> for an invalid span or load position.
+Example: C<influence_reaction_b(6, 2)>.
+
+=head2 influence_reaction_b_f32
+
+C<influence_reaction_b_f32($span, $load_x)> is the single precision form of L</influence_reaction_b>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
+Example: C<influence_reaction_b_f32(6, 2)>.
+
+=head2 influence_shear
+
+C<influence_shear($span, $section, $load_x)> gives the shear at a section for a unit force.
+Inputs: Use the common limits. Give section before load_x.
+Returns: A scalar shear for one unit force.
+Errors: C<InvalidInput> for an invalid span or position.
+Example: C<influence_shear(6, 3, 2)>.
+
+=head2 influence_shear_f32
+
+C<influence_shear_f32($span, $section, $load_x)> is the single precision form of L</influence_shear>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
+Example: C<influence_shear_f32(6, 3, 2)>.
+
+=head2 influence_moment
+
+C<influence_moment($span, $section, $load_x)> gives the bending moment at a section for a unit force.
+Inputs: Use the common limits. Give section before load_x.
+Returns: A scalar moment in length units for one unit force.
+Errors: C<InvalidInput> for an invalid span or position.
+Example: C<influence_moment(6, 3, 2)>.
+
+=head2 influence_moment_f32
+
+C<influence_moment_f32($span, $section, $load_x)> is the single precision form of L</influence_moment>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
+Example: C<influence_moment_f32(6, 3, 2)>.
+
+=head2 influence_deflection
+
+C<influence_deflection($span, $section, $load_x, $e, $i)> gives the deflection at a section for a unit force.
+Inputs: Use the common limits for span, positions, e and i.
+Returns: A scalar deflection in length units. A downward force gives a negative value.
+Errors: C<InvalidInput> for an invalid span, position, e or i.
+Example: C<influence_deflection(6, 3, 2, 210.0e6, 8.0e-5)>.
+
+=head2 influence_deflection_f32
+
+C<influence_deflection_f32($span, $section, $load_x, $e, $i)> is the single precision form of L</influence_deflection>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
+Example: C<influence_deflection_f32(6, 3, 2, 210.0e6, 8.0e-5)>.
+
+=head2 influence_slope
+
+C<influence_slope($span, $section, $load_x, $e, $i)> gives the slope at a section for a unit force.
+Inputs: Use the common limits for span, positions, e and i.
+Returns: A scalar slope in radians. Counterclockwise is positive.
+Errors: C<InvalidInput> for an invalid span, position, e or i.
+Example: C<influence_slope(6, 3, 2, 210.0e6, 8.0e-5)>.
+
+=head2 influence_slope_f32
+
+C<influence_slope_f32($span, $section, $load_x, $e, $i)> is the single precision form of L</influence_slope>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
+Example: C<influence_slope_f32(6, 3, 2, 210.0e6, 8.0e-5)>.
+
+=head2 moving_max_moment_at
+
+C<moving_max_moment_at($span, $section, $axles, $spacings)> gives the largest moment at a section as a train crosses a simple span.
+Inputs: Use the common limits. Axles are finite forces, front first, each at least 0.
+Supply at least one axle. Spacings are finite distances above 0, one fewer than axles.
+Returns: A hash reference with value (moment), section and front (first axle position).
+Errors: C<InvalidInput> for invalid inputs; LengthMismatch for the wrong spacing count.
+Example: C<moving_max_moment_at(20, 5, [10, 10], [2])>.
+
+=head2 moving_max_moment_at_f32
+
+C<moving_max_moment_at_f32($span, $section, $axles, $spacings)> is the single precision form of L</moving_max_moment_at>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
+Example: C<moving_max_moment_at_f32(20, 5, [10, 10], [2])>.
+
+=head2 moving_max_moment
+
+C<moving_max_moment($span, $axles, $spacings)> gives the largest moment anywhere on the span as a train crosses it.
+Inputs: Use the span, axle and spacing rules in L</moving_max_moment_at>.
+Returns: A hash reference with value, section and front, as in L</moving_max_moment_at>.
+Errors: C<InvalidInput> for invalid inputs; LengthMismatch for the wrong spacing count.
+Example: C<moving_max_moment(20, [10, 10], [2])>.
+
+=head2 moving_max_moment_f32
+
+C<moving_max_moment_f32($span, $axles, $spacings)> is the single precision form of L</moving_max_moment>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
+Example: C<moving_max_moment_f32(20, [10, 10], [2])>.
+
+=head2 search_extremes
+
+C<search_extremes($beam, $e, $i, $couples)> finds the largest moment and deflection, each with its position.
+Inputs: Use the common e and i limits. Beam is a hash with integer kind and args.
+The args array has four constructor numbers. Pad unused entries with 0.
+See the L<kind table|https://github.com/ricemath/ricemath-beams/blob/HEAD/docs/c-api.md#beam-kinds>.
+Couples lists every couple position, finite and within the beam. Use [] for none.
+Returns: A hash reference with moment_value, moment_x, deflection_value and deflection_x.
+Values keep their signs. The bounded search can miss two peaks very close together.
+Errors: C<InvalidInput> for invalid beam data, e, i or couple positions; NoValue for overflow.
+Example: C<search_extremes({kind => 1, args => [6, 10, 0, 0]}, 210.0e6, 8.0e-5, [])>.
+
+=head2 search_extremes_f32
+
+C<search_extremes_f32($beam, $e, $i, $couples)> is the single precision form of L</search_extremes>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
+Example: C<search_extremes_f32({kind => 1, args => [6, 10, 0, 0]}, 210.0e6, 8.0e-5, [])>.
+
+=head2 continuous_span_ends
+
+C<continuous_span_ends($spans)> gives moments and shear forces at the ends of each continuous span.
+Inputs: Spans is a non-empty array of hashes with length, w, p and a.
+Each length is finite and above 0. All loads are finite. Position a is within its span.
+Load w is force per unit length. Load p is a point force at a; use 0 for none.
+Both outer supports are simple. The method uses the three-moment equation.
+Returns: An array reference of hashes in span order. Keys are moment_left, moment_right,
+shear_left and shear_right.
+Errors: C<InvalidInput> for empty or invalid spans; NoValue for a non-finite result.
+Example: C<continuous_span_ends([{length => 3, w => 2, p => 0, a => 0}])>.
+
+=head2 continuous_span_ends_f32
+
+C<continuous_span_ends_f32($spans)> is the single precision form of L</continuous_span_ends>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
+Example: C<continuous_span_ends_f32([{length => 3, w => 2, p => 0, a => 0}])>.
+
+=head2 continuous_at
+
+C<continuous_at($spans, $span, $x, $e, $i)> gives shear, moment, slope and deflection at a position in a continuous span.
+Inputs: Use the span records in L</continuous_span_ends> and the common e and i limits.
+Here span is an integer index from 0 through the span count minus 1.
+Position x is finite and from 0 through the length of that span.
+Returns: A hash reference with shear, moment, slope and deflection.
+Errors: C<InvalidInput> for invalid spans, index, x, e or i; NoValue for overflow.
+Example: C<continuous_at([{length => 3, w => 2, p => 0, a => 0}], 0, 1.5, 210.0e6, 8.0e-5)>.
+
+=head2 continuous_at_f32
+
+C<continuous_at_f32($spans, $span, $x, $e, $i)> is the single precision form of L</continuous_at>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
+Example: C<continuous_at_f32([{length => 3, w => 2, p => 0, a => 0}], 0, 1.5, 210.0e6, 8.0e-5)>.
+
+=head2 continuous_extremes
+
+C<continuous_extremes($spans, $e, $i)> gives the largest moment and deflection of each continuous span.
+Inputs: Use the span records in L</continuous_span_ends> and the common e and i limits.
+Supply from 1 through 16 spans.
+Returns: An array reference of hashes in span order. Each has moment_value, moment_x,
+deflection_value and deflection_x. Each position is measured within its span.
+Errors: C<InvalidInput> for invalid spans, more than 16 spans, e or i; NoValue for overflow.
+Example: C<continuous_extremes([{length => 4, w => 3, p => 0, a => 0}], 210.0e6, 8.0e-5)>.
+
+=head2 continuous_extremes_f32
+
+C<continuous_extremes_f32($spans, $e, $i)> is the single precision form of L</continuous_extremes>.
+It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
+Example: C<continuous_extremes_f32([{length => 4, w => 3, p => 0, a => 0}], 210.0e6, 8.0e-5)>.
 
 =head1 ERRORS
 
-A nonzero C code throws a Math::RiceMath::Beams::Error subclass; see that
-module for accessors. LibraryNotFound names the configured path and repository
-fallback. Every call uses a separate detail record and retains no error state.
+Failed C calls throw objects under C<Math::RiceMath::Beams::Error>. All classes inherit from that base class.
+Objects stringify to their messages. Catch a call with C<eval>. Save C<$@> at once, then check its class with
+C<isa>. A wrong argument count or a value that is not an array reference raises an ordinary Perl error.
 
-=head1 LICENSE
+=over 4
 
-Copyright Kevin J. Rice. Licensed under MIT OR Apache-2.0.
+=item C<Math::RiceMath::Beams::Error::InvalidInput>
+
+An input is outside its domain.
+
+=item C<Math::RiceMath::Beams::Error::LengthMismatch>
+
+A list has the wrong length.
+
+=item C<Math::RiceMath::Beams::Error::NoValue>
+
+A result is not finite.
+
+=item C<Math::RiceMath::Beams::Error::NullPointer>, C<Math::RiceMath::Beams::Error::Panic>, C<Math::RiceMath::Beams::Error::UnknownError>
+
+Faults in the C layer.
+
+=item C<Math::RiceMath::Beams::Error::LibraryNotFound>
+
+The C library was not found. The message names the path tried. Detail accessors return C<undef>.
+
+=item C<Math::RiceMath::Beams::Error::Ok>
+
+Represents zero C status. Successful calls return results and do not throw this class.
+
+=back
+
+Methods are C<status> (full C code), C<kind>, C<kind_name>, C<field> (input name), C<reason>, and C<position>
+(zero-based C argument index, or -1 when absent). C<expected>, C<found>, C<index>, C<expected_value> and
+C<found_value> return C<undef> unless the C detail sets them. Zero is kept. Each method reads the field of the
+same name.
+
+=head1 NUMBER TYPES AND ACCURACY
+
+Numbers are Perl numbers. There is no arbitrary precision arithmetic. Integers, numeric strings and floats use
+the same FFI numeric conversion. A string does not preserve extra decimal digits. Use values the C type can
+represent. The span index in C<continuous_at> passes as C<size_t>. Other inputs use C<double>, or C<float> for
+C<_f32>. Single precision rounds both inputs and results. Use consistent units. Positions start at the left
+end. Loads down are positive. Reactions up and sagging moments are positive. Deflection up is positive. Slope
+is in radians, positive counterclockwise. Shear and moment use the right-side value.
+
+Results have the same bits as Rust results. Tests compare values, status codes and error details with a native
+Rust run in both precisions. Rust validation uses 80-digit reference calculations, exact rational statics and
+coarse finite differences. The reference data has 5,489 double precision rows and 5,374 single precision rows.
+The largest measured errors are 1.135 and 1.123, respectively, in units of machine epsilon times the result
+scale. These measurements are not global limits.
+
+=head1 SEE ALSO
+
+L<Math::RiceMath::Beams::Error>, L<Math::RiceMath::Beams::FFI>, L<Math::RiceMath>, L<FFI::Platypus>.
+L<https://github.com/ricemath/ricemath-beams/blob/HEAD/docs/perl.md> L<https://ricemath.com/>
+
+=head1 SUPPORT
+
+Report faults and ask questions at L<https://github.com/ricemath/ricemath-beams/issues>. The documentation is
+at L<https://metacpan.org/pod/Math::RiceMath::Beams>.
+
+=head1 AUTHOR
+
+Kevin J. Rice <info@ricemath.com>
+
+=head1 COPYRIGHT AND LICENSE
+
+Copyright (c) 2026 Kevin J. Rice. L<https://justanyone.com> This library is licensed under MIT OR Apache-2.0.
 
 =cut
