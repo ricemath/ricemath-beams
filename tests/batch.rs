@@ -1,21 +1,17 @@
 //! Batch influence functions: fixture values, exact lane counts, and isolated errors.
-
 #[expect(
     dead_code,
     reason = "batch tests use only scalar fixture replay helpers"
 )]
 mod common;
-
 use core::cell::RefCell;
 use ricemath_beams::{
     BatchError, Error, Float, batch_kernel, influence_moment, influence_moment_batch,
     influence_reaction_a, influence_reaction_a_batch, influence_reaction_b,
     influence_reaction_b_batch, influence_shear, influence_shear_batch,
 };
-
 type Out<T> = Result<T, Error>;
 type Batch<T> = fn(&[Vec<T>], &mut [Out<T>]) -> Result<(), BatchError>;
-
 fn same<T: Float>(a: &Out<T>, b: &Out<T>) -> bool {
     match (a, b) {
         (Ok(x), Ok(y)) => x.to_f64().to_bits() == y.to_f64().to_bits(),
@@ -23,7 +19,6 @@ fn same<T: Float>(a: &Out<T>, b: &Out<T>) -> bool {
         _ => false,
     }
 }
-
 fn check<T: Float>(
     name: &str,
     names: &[&'static str],
@@ -90,7 +85,6 @@ fn check<T: Float>(
         }
     }
 }
-
 macro_rules! batch_test {
     ($test:ident, $name:literal, [$($arg:literal),+], $scalar:expr, $batch:expr) => {
         #[test]
@@ -100,7 +94,6 @@ macro_rules! batch_test {
         }
     };
 }
-
 batch_test!(
     reaction_a_batch,
     "influence_reaction_a",
@@ -129,12 +122,10 @@ batch_test!(
     |c| influence_moment(c[0], c[1], c[2]),
     |c, out| influence_moment_batch(&c[0], &c[1], &c[2], out)
 );
-
 #[test]
 fn kernel_is_scalar() {
     assert_eq!(batch_kernel(), "scalar");
 }
-
 #[test]
 fn length_error_text() {
     let e = BatchError::LengthMismatch {

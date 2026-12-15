@@ -5,9 +5,7 @@
 //! slice length gives a [`BatchError`] and nothing is written. The functions allocate nothing:
 //! they work in chunks of at most 64 lanes on the stack.
 //!
-//! These functions were chosen because their work is a fixed sequence of arithmetic (subtract,
-//! multiply, divide). Functions with an early stop or with a search, and the functions whose
-//! time is mostly in a square root or a library call, gain little and have no batch form.
+//! Influence functions use fixed arithmetic. Search functions have no batch form.
 
 use core::fmt;
 
