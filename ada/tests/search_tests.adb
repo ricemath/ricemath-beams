@@ -24,10 +24,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       Calls      : Natural := 0;
       Fail_At    : Natural := 1;
       Failure    : aliased constant String := "at failed";
-      C2         : constant Long_Float := 2.0;
-      C3         : constant Long_Float := 3.0;
-      C6         : constant Long_Float := 6.0;
-      C24        : constant Long_Float := 24.0;
       Root       : Real := 0.0;
       Slope_Only : Boolean := False;
       Inf        : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 1);
@@ -43,7 +39,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Q                : constant Real := Xi * XR;
          Alpha            : constant Real := A / L;
          Beta             : constant Real := (L - A) / L;
-         AB2              : constant Real := Real (C2) * Alpha * Beta;
+         AB2              : constant Real := 2.0 * Alpha * Beta;
          Load             : constant Real := (if Uniform then P * L else P);
          FM               : constant Real := Load * L;
          FT               : constant Real := (FM / E) * (L / I);
@@ -53,47 +49,34 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Z                : constant Real := (if X < A then Xi else XR);
          D_X              : constant Real :=
            (if X < A then (A - X) / L else (X - A) / L);
-         V_S, M, Theta, D : Real;
       begin
-         if Uniform then
-            V_S := (XR - Xi) / Real (C2);
-            M := Q / Real (C2);
-            Theta := -(XR - Xi) * (1.0 + Real (C2) * Q) / Real (C24);
-            D := -Q * (1.0 + Q) / Real (C24);
-         else
-            V_S := (if X < A then U else -U);
-            M := U * Z;
-            Theta :=
-              (if X < A then -U else U)
-              * (V * (1.0 + U) - Real (C3) * Z * Z)
-              / Real (C6);
-            D := -U * Z * (D_X * (V + Z) + AB2) / Real (C6);
-         end if;
-         return (True, (Load * V_S, FM * M, FT * Theta, FD * D));
+         return
+           (True,
+            (Load * (if Uniform then (XR - Xi) / 2.0
+                     elsif X < A then U else -U),
+             FM * (if Uniform then Q / 2.0 else U * Z),
+             FT * (if Uniform then -(XR - Xi) * (1.0 + 2.0 * Q) / 24.0
+                   else (if X < A then -U else U)
+                     * (V * (1.0 + U) - 3.0 * Z * Z) / 6.0),
+             FD * (if Uniform then -Q * (1.0 + Q) / 24.0
+                   else -U * Z * (D_X * (V + Z) + AB2) / 6.0)));
       end Simple_Response;
       function At_Position (X, E, I : Real) return Response_Result is
       begin
          Calls := Calls + 1;
-         if Mode = 2 and then Calls = Fail_At then
+         if Mode in 2 | 4 and then Calls = Fail_At then
             return (False, No_Value_Error (Failure'Unrestricted_Access));
          elsif Mode = 0 then
             return Simple_Response (X, E, I);
          elsif Mode = 4 then
-            if Calls = Fail_At then
-               return (False, No_Value_Error (Failure'Unrestricted_Access));
-            end if;
             return
               (True,
                ((if Slope_Only then 1.0 else Root - X),
                 -(X - Root)**2,
                 X - Root,
                 (X - Root)**2 - 1.0));
-         elsif Mode = 5 then
-            return (True, (0.0, Inf, 0.0, 0.0));
          elsif Mode = 6 then
             return (True, ((if X <= Root then -1.0 else 1.0), 0.0, 0.0, 0.0));
-         elsif Mode = 7 then
-            return (True, (0.0, 0.0, 0.0, Inf));
          end if;
          return
            (True,
@@ -102,11 +85,17 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                  (1.0, (if X < 2.5 then X else X - 2.0), 0.0, 0.0),
                when 3      =>
                  (0.0, (if Calls = 1 then 2.0 else -2.0), 0.0, 0.0),
+               when 5 => (0.0, Inf, 0.0, 0.0),
+               when 7 => (0.0, 0.0, 0.0, Inf),
                when others => (0.0, 0.0, 0.0, 0.0)));
       end At_Position;
       function Run
         (E, I : Real := 1.0; Couples : Real_Array := []) return Result
       is (Search_Extremes (L, E, I, Couples, At_Position'Access));
+      procedure Expect_Error (B : Result; Text : String) is
+      begin
+         Check (not B.Success and then Error_Text (B.Fault) = Text);
+      end Expect_Error;
       --  Given Rust search fixture rows, when replayed, then values and error names agree.
       procedure Fixtures is
          Suffix : constant String :=
@@ -114,7 +103,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Counts : array (Boolean) of Natural := [others => 0];
          Errors : Natural := 0;
          B      : Result;
-         Y      : Values.Vector;
       begin
          for R of Read ("tests/fixtures/beams" & Suffix) loop
             if Image (R.Function_Name) in "simple_point" | "simple_uniform"
@@ -125,26 +113,20 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                A := (if Uniform then 0.0 else F.From_F64 (R.Ctor (2)));
                P := F.From_F64 (R.Ctor ((if Uniform then 2 else 3)));
                B := Run (F.From_F64 (R.Call (1)), F.From_F64 (R.Call (2)));
-               Y.Clear;
-               if B.Success then
-                  Y :=
-                    Values.To_Vector (F.To_F64 (B.Value.Moment.Value), 1)
-                    & F.To_F64 (B.Value.Moment.X)
-                    & F.To_F64 (B.Value.Deflection.Value)
-                    & F.To_F64 (B.Value.Deflection.X);
-               else
+               if not B.Success then
                   Errors := Errors + 1;
                end if;
                Check
-                 (Replay
-                    (R,
-                     Y,
-                     (if B.Success
-                      then ""
-                      elsif B.Fault.Kind = Invalid_Input
-                      then "InvalidInput:" & B.Fault.Name.all
-                      else "NoValue"),
-                     F.To_F64 (F.Epsilon)),
+                 (Replay (R,
+                    (if B.Success then
+                       Values.To_Vector (F.To_F64 (B.Value.Moment.Value), 1)
+                       & F.To_F64 (B.Value.Moment.X)
+                       & F.To_F64 (B.Value.Deflection.Value)
+                       & F.To_F64 (B.Value.Deflection.X)
+                     else Values.Empty_Vector),
+                    (if B.Success then ""
+                     else "InvalidInput:" & B.Fault.Name.all),
+                    F.To_F64 (F.Epsilon)),
                   Image (R.Function_Name) & R.Case_Number'Image & Suffix);
                Counts (Uniform) := Counts (Uniform) + 1;
             end if;
@@ -180,13 +162,10 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          begin
             Calls := 0;
             B := Run (E, I, [C]);
-            Check (not B.Success and then B.Fault.Kind = Invalid_Input);
-            Check (B.Fault.Name.all = Name and Calls = 0);
-            Check
-              (B.Fault.Reason.all
-               = (if Name = "couples"
-                  then "must be finite and inside the beam"
-                  else "must be finite and greater than 0"));
+            Expect_Error (B, "invalid input " & Name & ": " &
+              (if Name = "couples" then "must be finite and inside the beam"
+               else "must be finite and greater than 0"));
+            Check (Calls = 0);
          end Bad;
       begin
          Bad (0.0, 0.0, -1.0, "e");
@@ -225,8 +204,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             Fail_At := Natural (N);
             Calls := 0;
             B := Run (Couples => [0.0, 2.5]);
-            Check (not B.Success and then B.Fault.Kind = No_Value);
-            Check (B.Fault.No_Value_Reason.all = "at failed");
+            Expect_Error (B, "no value: at failed");
          end loop;
       end Jumps_And_Ties;
       --  Given roots on and inside panels, when bisected, then slope roots win.
@@ -254,8 +232,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             Calls := 0;
             B := Run;
             Check (Calls = Fail_At);
-            Check (not B.Success and then B.Fault.Kind = No_Value);
-            Check (B.Fault.No_Value_Reason.all = "at failed");
+            Expect_Error (B, "no value: at failed");
          end loop;
       end Roots_And_Errors;
       --  Given adjacent panel floats, when searched, then no midpoint is evaluated.
@@ -280,10 +257,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          for M of Real_Array'[5.0, 7.0] loop
             Mode := Natural (M);
             B := Run;
-            Check (not B.Success and then B.Fault.Kind = No_Value);
-            Check
-              (B.Fault.No_Value_Reason.all
-               = "a result is not finite in the type");
+            Expect_Error (B, "no value: a result is not finite in the type");
          end loop;
       end Nonfinite_Results;
    begin
