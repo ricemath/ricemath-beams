@@ -28,6 +28,8 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       C3      : constant Long_Float := 3.0;
       C6      : constant Long_Float := 6.0;
       C24     : constant Long_Float := 24.0;
+      Root    : Real := 0.0;
+      Inf     : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 1);
       procedure Check
         (Ok : Boolean; Where : String := GNAT.Source_Info.Source_Location) is
       begin
@@ -75,6 +77,19 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             return (False, No_Value_Error (Failure'Unrestricted_Access));
          elsif Mode = 0 then
             return Simple_Response (X, E, I);
+         elsif Mode = 4 then
+            if Calls = Fail_At then
+               return (False, No_Value_Error (Failure'Unrestricted_Access));
+            end if;
+            return (True, (Root - X, -(X - Root) ** 2, X - Root,
+                           (X - Root) ** 2 - 1.0));
+         elsif Mode = 5 then
+            return (True, (0.0, Inf, 0.0, 0.0));
+         elsif Mode = 6 then
+            return (True, ((if X <= Root then -1.0 else 1.0),
+                           0.0, 0.0, 0.0));
+         elsif Mode = 7 then
+            return (True, (0.0, 0.0, 0.0, Inf));
          end if;
          return
            (True,
@@ -172,6 +187,10 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       begin
          Bad (0.0, 0.0, -1.0, "e");
          Bad (1.0, NaN, -1.0, "i");
+         for Value of Real_Array'[NaN, Inf, -Inf, -1.0, -0.0] loop
+            Bad (Value, 0.0, -1.0, "e");
+            Bad (1.0, Value, -1.0, "i");
+         end loop;
          for C of Real_Array'[NaN, -0.5, 10.5] loop
             Bad (1.0, 1.0, C, "couples");
          end loop;
@@ -206,11 +225,64 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             Check (B.Fault.No_Value_Reason.all = "at failed");
          end loop;
       end Jumps_And_Ties;
+      --  Given roots on and inside panels, when bisected, then slope roots win.
+      procedure Roots_And_Errors is
+         B : Result;
+      begin
+         L := 1.0;
+         Mode := 4;
+         Fail_At := Natural'Last;
+         for Pos of Real_Array'[0.0, 0.3, 0.5, 1.0] loop
+            Root := Pos;
+            Calls := 0;
+            B := Run;
+            Check (B.Success);
+            Check (B.Value.Deflection.Value = -1.0);
+            --  Rounded equal values may select an earlier neighbouring position.
+            Check (abs (B.Value.Deflection.X - Root) <= F.Sqrt (F.Epsilon));
+            Check (Calls <= 65 + 64 * 2 * 200);
+         end loop;
+         --  Given a callback failure inside a bracket, preserve its error text.
+         Root := 0.3;
+         Fail_At := 22;
+         Calls := 0;
+         B := Run;
+         Check (Calls = Fail_At);
+         Check (not B.Success and then B.Fault.Kind = No_Value);
+         Check (B.Fault.No_Value_Reason.all = "at failed");
+      end Roots_And_Errors;
+      --  Given adjacent panel floats, when searched, then no midpoint is evaluated.
+      procedure Adjacent_Panels is
+         B : Result;
+      begin
+         Mode := 6;
+         L := F.From_Bits (64);
+         Root := F.From_Bits (32);
+         Calls := 0;
+         B := Run;
+         Check (B.Success and Calls = 65);
+         Check (B.Value.Moment.X = 0.0 and B.Value.Deflection.X = 0.0);
+      end Adjacent_Panels;
+      --  Given nonfinite selected values, when checked, then No_Value is returned.
+      procedure Nonfinite_Results is
+         B : Result;
+      begin
+         L := 1.0;
+         for M of Real_Array'[5.0, 7.0] loop
+            Mode := Natural (M);
+            B := Run;
+            Check (not B.Success and then B.Fault.Kind = No_Value);
+            Check (B.Fault.No_Value_Reason.all = "a result is not finite in the type");
+         end loop;
+      end Nonfinite_Results;
    begin
       Fixtures;
       Mirrors;
       Invalid_Inputs;
       Jumps_And_Ties;
+      Roots_And_Errors;
+      Adjacent_Panels;
+      Nonfinite_Results;
    end Checks;
    procedure Single is new Checks (Float);
    procedure Double is new Checks (Long_Float);
