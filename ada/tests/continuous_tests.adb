@@ -8,8 +8,8 @@ with Ricemath_Beams; use Ricemath_Beams;
 with Ricemath_Beams.Floats;
 with Ricemath_Beams.Continuous;
 
-procedure Continuous_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
-   pragma Unreferenced (T);
+procedure Continuous_Tests (Test : in out AUnit.Test_Cases.Test_Case'Class) is
+   pragma Unreferenced (Test);
    generic
       type Real is digits <>;
    procedure Checks;
@@ -29,7 +29,7 @@ procedure Continuous_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       NaN    : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 2);
       Inf    : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 1);
       function Spans_Of (V : Values.Vector) return Span_Array is
-         Count : constant Natural := Natural (V (1));
+         Count : constant Natural := Natural (V.Element (1));
          Result : Span_Array (1 .. Count);
       begin
          for Q in 1 .. Count loop
@@ -46,7 +46,7 @@ procedure Continuous_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
              when Invalid_Input => "InvalidInput:" & E.Name.all,
              when Length_Mismatch => "LengthMismatch:" & E.Slice_Name.all,
              when No_Value => "NoValue"));
-      function Img (R : T.Response) return Values.Vector
+      function Img (R : C.T.Response) return Values.Vector
       is (Values.To_Vector (D (R.Shear), 1)
           & D (R.Moment)
           & D (R.Slope)
@@ -79,15 +79,15 @@ procedure Continuous_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                end;
             elsif Image (R.Function_Name) = "continuous_at" then
                declare
-                  Count : constant Natural := Natural (R.Ctor (1));
+                  Count : constant Natural := Natural (R.Ctor.Element (1));
                   Base  : constant Positive := 2 + 4 * Count;
                   B     : constant S.Response_Result :=
                     Continuous_At
                       (Spans_Of (R.Ctor),
-                       Natural (R.Ctor (Base)),
-                       F.From_F64 (R.Ctor (Base + 1)),
-                       F.From_F64 (R.Ctor (Base + 2)),
-                       F.From_F64 (R.Ctor (Base + 3)));
+                       Natural (R.Ctor.Element (Base)),
+                       F.From_F64 (R.Ctor.Element (Base + 1)),
+                       F.From_F64 (R.Ctor.Element (Base + 2)),
+                       F.From_F64 (R.Ctor.Element (Base + 3)));
                begin
                   Check
                     (Replay
@@ -124,8 +124,8 @@ procedure Continuous_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       --  Given bad inputs, when solved, then the error and its order agree.
       procedure Errors is
          Empty : constant Span_Array (1 .. 0) := [];
-         Good  : constant T.Span_Load := (4.0, 3.0, 0.0, 0.0);
-         Bad   : constant array (1 .. 8) of T.Span_Load :=
+         Good  : constant C.T.Span_Load := (4.0, 3.0, 0.0, 0.0);
+         Bad   : constant array (1 .. 8) of C.T.Span_Load :=
            [(0.0, 0.0, 0.0, 0.0), (NaN, 0.0, 0.0, 0.0), (Inf, 0.0, 0.0, 0.0),
             (4.0, NaN, 0.0, 0.0), (4.0, 0.0, Inf, 0.0), (4.0, 0.0, 0.0, 5.0),
             (4.0, 0.0, 0.0, -1.0), (4.0, 0.0, 0.0, NaN)];

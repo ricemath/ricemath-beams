@@ -1,0 +1,8 @@
+continuous_tests.adb:191:04: error: instantiation error at line 160
+continuous_tests.adb:191:04: error: "Span_Load" is not visible (more references follow)
+continuous_tests.adb:191:04: error: instantiation error at line 160
+continuous_tests.adb:191:04: error: non-visible declaration from "T" at ricemath_beams.ads:79, instance at ricemath_beams-search.ads:5
+continuous_tests.adb:191:04: error: instantiation error at line 160
+continuous_tests.adb:191:04: error: non-visible declaration from "Double" at ricemath_beams.ads:79, instance at ricemath_beams.ads:89
+continuous_tests.adb:191:04: error: instantiation error at line 160
+continuous_tests.adb:191:04: error: non-visible declaration from "Single" at ricemath_beams.ads:79, instance at ricemath_beams.ads:88

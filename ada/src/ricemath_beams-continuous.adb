@@ -3,18 +3,11 @@ with Ricemath_Beams.Floats;
 package body Ricemath_Beams.Continuous is
    package F is new Ricemath_Beams.Floats (Real);
    package N renames Input_Text;
-   Spans_Name   : aliased constant String := "spans";
-   Empty_Spans  : aliased constant String := "must contain at least one span";
-   Finite_Only  : aliased constant String := "must be finite";
-   Span_Count   : aliased constant String :=
-     "must be less than the span count";
-   X_Name       : aliased constant String := "x";
-   Bad_End      : aliased constant String := "nonfinite span end result";
    type Vec is array (Natural range <>) of Real;
    function Zero_Ends return T.Span_Ends is (0.0, 0.0, 0.0, 0.0);
 
    function Fail (Reason : Text) return Error
-   is (Invalid (Spans_Name'Access, Reason));
+   is (Invalid (N.Spans'Access, Reason));
 
    --  The checks of check_spans, in the order of the Rust code.
    function Spans_Fault (Sp : Span_Array) return Error is
@@ -23,13 +16,13 @@ package body Ricemath_Beams.Continuous is
          if not F.Is_Finite (Item.Length) or else Item.Length <= 0.0 then
             return Fail (N.Positive_Value'Access);
          elsif not F.Is_Finite (Item.W) or else not F.Is_Finite (Item.P) then
-            return Fail (Finite_Only'Access);
+            return Fail (N.Finite_Value'Access);
          elsif not F.Is_Finite (Item.A) or else Item.A < 0.0 or else Item.A > Item.Length
          then
             return Fail (N.Position'Access);
          end if;
       end loop;
-      return Fail (Empty_Spans'Access);
+      return Fail (N.Empty_Spans'Access);
    end Spans_Fault;
 
    function Spans_Ok (Sp : Span_Array) return Boolean
@@ -117,7 +110,7 @@ package body Ricemath_Beams.Continuous is
                     and then F.Is_Finite (Sl)
                     and then F.Is_Finite (Sr))
             then
-               return (False, 0, No_Value_Error (Bad_End'Access));
+               return (False, 0, No_Value_Error (N.Bad_Span_End'Access));
             end if;
             Ends (Q + 1) := (Ml, Mr, Sl, Sr);
          end;
@@ -166,7 +159,7 @@ package body Ricemath_Beams.Continuous is
       return
         Scale
           (Factors_From_Force (W * L, L, E, I),
-           ((Xr - Xi) / 2.0,
+           T.Response'((Xr - Xi) / 2.0,
             Q / 2.0,
             -(Xr - Xi) * (1.0 + 2.0 * Q) / 24.0,
             -Q * (1.0 + Q) / 24.0));
@@ -187,7 +180,8 @@ package body Ricemath_Beams.Continuous is
             return
               Scale
                 (Fa,
-                 (Beta,
+                 T.Response'
+                   (Beta,
                   Beta * Xi,
                   -Beta * (Alpha * (1.0 + Beta) - 3.0 * Xi * Xi) / 6.0,
                   -Beta * Xi * (Dl * (Alpha + Xi) + Ab2) / 6.0));
@@ -199,7 +193,8 @@ package body Ricemath_Beams.Continuous is
          return
            Scale
              (Fa,
-              (-Alpha,
+              T.Response'
+                (-Alpha,
                Alpha * Xr,
                Alpha * (Beta * (1.0 + Alpha) - 3.0 * Xr * Xr) / 6.0,
                -Alpha * Xr * (Dr * (Beta + Xr) + Ab2) / 6.0));
@@ -236,7 +231,7 @@ package body Ricemath_Beams.Continuous is
       end if;
       return
         Checked
-          ((U.Shear + P.Shear + M.Shear,
+          (T.Response'(U.Shear + P.Shear + M.Shear,
             U.Moment + P.Moment + M.Moment,
             U.Slope + P.Slope + M.Slope,
             U.Deflection + P.Deflection + M.Deflection));
@@ -252,14 +247,14 @@ package body Ricemath_Beams.Continuous is
          return
            (False,
             Invalid
-              (N.Span'Access, Span_Count'Access));
+              (N.Span'Access, N.Span_Count'Access));
       end if;
       declare
          Sp   : constant T.Span_Load := Spans (Spans'First + Span);
          Ends : constant Ends_Result := Ends_Of (Spans);
       begin
          if not F.Is_Finite (X) or else X < 0.0 or else X > Sp.Length then
-            return (False, Invalid (X_Name'Access, N.Position'Access));
+            return (False, Invalid (N.X'Access, N.Position'Access));
          elsif not Stiffness_Ok (E, I) then
             return (False, Stiffness_Fault (E, I));
          elsif not Ends.Success then
