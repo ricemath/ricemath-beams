@@ -3,12 +3,12 @@
 //! For each function and each size it prints one line:
 //! `function n kernel loop_ns batch_ns` (nanoseconds for each element, best of five runs).
 //! Build with `RICEMATH_BEAMS_FORCE_SCALAR=1` for the scalar kernel.
+use core::hint::black_box;
 use ricemath_beams::{
     batch_kernel, influence_moment, influence_moment_batch, influence_reaction_a,
     influence_reaction_a_batch, influence_reaction_b, influence_reaction_b_batch, influence_shear,
     influence_shear_batch,
 };
-use core::hint::black_box;
 use std::io::Write;
 use std::time::Instant;
 
@@ -35,7 +35,9 @@ fn main() -> std::io::Result<()> {
     let kernel = batch_kernel();
     for n in SIZES {
         let span = vec![10.0_f64; n];
-        let load: Vec<f64> = (0..n).map(|k| 0.5 + f64::from(u32::try_from(k % 19).unwrap_or(0)) * 0.5).collect();
+        let load: Vec<f64> = (0..n)
+            .map(|k| 0.5 + f64::from(u32::try_from(k % 19).unwrap_or(0)) * 0.5)
+            .collect();
         let section = vec![4.0_f64; n];
         let mut res = vec![Ok(0.0_f64); n];
         let rows = [

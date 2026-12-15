@@ -33,6 +33,7 @@ ricemath-beams = "0.1"
 - **Rust version:** 1.85 or later (Rust edition 2024).
 - **Platforms:** every platform that Rust supports. The crate has no code that depends on the platform. All math that is not exact in IEEE 754 goes through `libm`, so you get the same bits everywhere.
 - **`no_std`:** set `default-features = false` in the dependency entry.
+- **SIMD:** the batch functions can use AVX2 (x86-64) or NEON (ARM64). Turn it on with `ricemath-beams = { version = "0.1", features = ["simd"] }`, or `cargo build --features simd`. The feature is off by default. It gives a second kernel for the batch functions. Results have the same bits as the scalar functions. The speed gain is small or none on some processors: see [docs/benchmarks.md](docs/benchmarks.md).
 - **Import:** `use ricemath_beams::{Beam, ClosedFormExtremes, SimpleUniform};` Import the beam types and traits that you use.
 
 For JavaScript (Node 22 or later), run `npm install @ricemath/beams`. See [the WebAssembly guide](https://github.com/ricemath/ricemath-beams/blob/main/docs/wasm.md).
