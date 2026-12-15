@@ -26,7 +26,6 @@ REPLAYED = [
 ]
 
 
-
 def verify(condition: object, message: str) -> None:
     """Fail with pytest and the message when an observed contract does not hold."""
     if not condition:
