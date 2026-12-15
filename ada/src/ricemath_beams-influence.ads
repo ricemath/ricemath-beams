@@ -11,17 +11,16 @@ package Ricemath_Beams.Influence is
             Fault : Error;
       end case;
    end record;
-   --  (Span - Load_X) / Span, upward force/force.
-   --  Errors: Invalid_Input for span then load_x; No_Value for overflow.
+   --  Units: force/force for reactions and shear; moment/force for moment.
+   --  Errors: Invalid_Input in argument order; No_Value for nonfinite output.
+   --  (Span - Load_X) / Span, upward reaction.
    function Influence_Reaction_A (Span, Load_X : Real) return Scalar_Result;
-   --  Load_X / Span, upward force/force. Same errors as reaction A.
+   --  Load_X / Span, upward reaction; same units and errors as reaction A.
    function Influence_Reaction_B (Span, Load_X : Real) return Scalar_Result;
-   --  -Load_X/Span at or after the force; (Span-Load_X)/Span before it.
-   --  Units: force/force. Errors: span, section, load_x; then No_Value.
+   --  -Load_X/Span if Load_X <= Section; otherwise (Span-Load_X)/Span.
    function Influence_Shear
      (Span, Section, Load_X : Real) return Scalar_Result;
-   --  Load_X*((Span-Section)/Span) on the left, with positions swapped on the right.
-   --  Units: sagging moment/force (length). Errors: span, section, load_x; No_Value.
+   --  Load_X*((Span-Section)/Span), swapping positions when Load_X > Section.
    function Influence_Moment
      (Span, Section, Load_X : Real) return Scalar_Result;
    --  ((Span/E)*(Span/I)*Span)*(-A*X*(D*(B+X)+2*A*B)/6), upward length/force.

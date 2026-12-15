@@ -34,17 +34,10 @@ package body Ricemath_Beams.Influence is
               when others =>
                 (if P <= X then P * ((L - X) / L) else X * ((L - P) / L)));
       else
-         A := P / L;
-         B := (L - P) / L;
-         if X < P then
-            A := (L - P) / L;
-            B := P / L;
-            Xi := X / L;
-            D := (P - X) / L;
-         else
-            Xi := (L - X) / L;
-            D := (X - P) / L;
-         end if;
+         A := (if X < P then (L - P) / L else P / L);
+         B := (if X < P then P / L else (L - P) / L);
+         Xi := (if X < P then X / L else (L - X) / L);
+         D := (if X < P then (P - X) / L else (X - P) / L);
          if Op = 5 then
             Shape := -A * Xi * (D * (B + Xi) + Two * A * B) / Six;
             Y := ((L / E) * (L / I) * L) * Shape;

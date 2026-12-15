@@ -13,17 +13,15 @@ package Ricemath_Beams.Moving is
             Fault : Error;
       end case;
    end record;
-   --  Maximize sum(P*unit_moment) with each axle at Section; ignore off-span axles.
-   --  Units: force*length, length, length. Ties keep the smaller front.
-   --  Invalid_Input: span, section, axles, spacings, in order.
-   --  Length_Mismatch: spacing count. No_Value: nonfinite output.
+   --  Results: moment (force*length), section and front (length).
+   --  Errors: Invalid_Input in argument order; Length_Mismatch for spacing count;
+   --  No_Value for nonfinite output. Equal moments keep the smaller front.
+   --  Maximize sum(P*unit_moment) with each axle at Section, ignoring off-span axles.
    function Moving_Max_Moment_At
      (Span, Section : Real; Axles, Spacings : Real_Array) return Moving_Result;
    --  Maximize sum(P*unit_moment), front=(Span+offset+centroid)/2, clamped
-   --  to each consecutive group's feasible interval. Units as above.
-   --  Ties keep the smaller front; a zero train returns three zeros.
-   --  Invalid_Input: span, axles, spacings; Length_Mismatch: spacing count;
-   --  No_Value: nonfinite output. Checks follow argument order.
+   --  to each group's feasible interval. A zero train returns three zeros.
+   --  Units and errors are as above; span is checked before axles and spacings.
    function Moving_Max_Moment
      (Span : Real; Axles, Spacings : Real_Array) return Moving_Result;
 end Ricemath_Beams.Moving;
