@@ -115,3 +115,121 @@ test('Given platform checkout, when Git starts, then LF and relocated attributes
     assert.ok(workflow.includes(`GIT_CONFIG_VALUE_${index}: ${value}`));
   }
 });
+
+const wheelPlatforms = ['manylinux-x86_64', 'manylinux-aarch64', 'macos-x86_64', 'macos-arm64',
+  'windows-x86_64', 'windows-arm64', 'musllinux-x86_64', 'musllinux-aarch64', 'manylinux-i686',
+  'manylinux-armv7', 'manylinux-s390x', 'manylinux-riscv64', 'manylinux-ppc64le'];
+
+function checkWheelWorkflow(text) {
+  assert.match(text, /^on:\n  workflow_call:\n/m);
+  assert.match(text, /^permissions:\n  contents: read\n/m);
+  assert.doesNotMatch(text, /secrets|contents: write|id-token:/);
+  assert.doesNotMatch(text, /ricemath|beams/i);
+  for (const input of ['python-package', 'c-library-package', 'replay-package', 'library-stem', 'replay-results-variable']) {
+    assert.match(text, new RegExp(`^      ${input}:$`, 'm'));
+  }
+  const jobs = text.split(/^  (?:native|musl|emulated):$/m).slice(1);
+  assert.equal(jobs.length, 3);
+  for (const job of jobs) {
+    assert.match(job, /fail-fast: false/);
+    assert.match(job, /maturin-action/);
+    assert.match(job, /test_replay\.py/);
+    assert.match(job, /name: wheels-\$\{\{ matrix\.platform \}\}/);
+  }
+  for (const platform of wheelPlatforms) assert.ok(text.includes(`platform: ${platform},`), platform);
+  assert.ok(text.includes('windows-11-arm'));
+  assert.match(jobs[1], /musllinux_1_2/);
+  assert.match(jobs[2], /binfmt/);
+  for (const line of text.split('\n').filter((l) => /^\s*(?:-\s*)?uses:/.test(l))) {
+    assert.match(line, /@[0-9a-f]{40} # \S/);
+  }
+}
+
+test('Given platform-wheels.yml, when read, then each platform has a build and a replay test and no library name', () => {
+  checkWheelWorkflow(read('platform-wheels.yml'));
+});
+
+test('Given broken wheel contracts, when checked, then missing platforms, replay jobs and artifact names fail', () => {
+  const good = read('platform-wheels.yml');
+  for (const [from, to] of [
+    ...wheelPlatforms.map((platform) => [`platform: ${platform},`, 'platform: missing,']),
+    ['workflow_call:', 'workflow_dispatch:'],
+    ['python-package:', 'missing-package:'],
+    ['contents: read', 'contents: write'],
+    ['name: platform-wheels', 'name: library-beams'],
+    ['musllinux_1_2', 'auto'],
+    ['binfmt', 'missing-emulator'],
+    ...['native', 'musl', 'emulated'].flatMap((job) => [
+      [`  ${job}:`, `  missing-${job}:`],
+    ]),
+  ]) {
+    const bad = good.replace(from, to);
+    assert.notEqual(bad, good, from);
+    assert.throws(() => checkWheelWorkflow(bad), undefined, from);
+  }
+  const jobs = good.split(/^  (?:native|musl|emulated):$/m);
+  for (let i = 1; i < jobs.length; i++) {
+    for (const [from, to] of [
+      ['test_replay.py', 'missing_replay.py'],
+      ['name: wheels-${{ matrix.platform }}', 'name: colliding-wheels'],
+      ['maturin-action', 'missing-builder'],
+      ['fail-fast: false', 'fail-fast: true'],
+    ]) {
+      const broken = jobs.map((job, index) => index === i ? job.replace(from, to) : job);
+      // Restore job keys removed by splitting so only the chosen contract changes.
+      const bad = broken[0] + broken.slice(1).map((job, index) =>
+        `  ${['native', 'musl', 'emulated'][index]}:${job}`).join('');
+      assert.throws(() => checkWheelWorkflow(bad), undefined, `${i}: ${from}`);
+    }
+  }
+});
+
+test('Given wheels.yml, when read, then it calls the shared workflow and the publish job is unchanged', () => {
+  const text = read('wheels.yml');
+  assert.match(text, /uses: \.\/\.github\/workflows\/platform-wheels\.yml/);
+  assert.match(text, /^on:\n  push:\n    tags: \["py-v\*"\]\n  workflow_dispatch:\n/m);
+  const publish = text.slice(text.indexOf('  publish:'));
+  assert.match(publish, /^  publish:\n    name: publish pyrmathbeams to PyPI\n    needs: \[wheels\]\n    if: startsWith\(github\.ref, 'refs\/tags\/py-v'\)\n/);
+  assert.match(publish, /environment:\n      name: pypi\n      url: https:\/\/pypi\.org\/p\/pyrmathbeams\n/);
+  assert.match(publish, /permissions:\n      id-token: write\n      contents: read\n/);
+  assert.match(publish, /pattern: wheels-\*\n          merge-multiple: true/);
+});
+
+test('Given docs/platforms.md, when read, then each Python platform has a state', () => {
+  const docs = read('../../docs/platforms.md');
+  assert.ok(docs.includes('## Python wheels'));
+  for (const platform of wheelPlatforms) {
+    assert.ok(docs.split('\n').some((line) => line.startsWith(`| \`${platform}\` |`)
+      && line.endsWith('| configured; awaiting CI |')), platform);
+  }
+  assert.match(docs, /platform-wheels\.yml@<FULL_COMMIT_SHA>/);
+  assert.match(docs, /### Left out/);
+});
+
+
+test('Given wheel replay jobs, when inspected, then every clean environment receives the caller replay variable', () => {
+  const text = read('platform-wheels.yml');
+  assert.match(text, /REPLAY_RESULTS_VARIABLE: \$\{\{ inputs\.replay-results-variable \}\}/);
+  assert.match(text, /CARGO_BUILD_JOBS: '2'/);
+  const jobs = text.split(/^  (?:native|musl|emulated):$/m).slice(1);
+  for (const job of jobs) {
+    assert.match(job, /(?:env|export) "\$REPLAY_RESULTS_VARIABLE=/);
+    assert.match(job, /python.*-m venv/);
+    assert.match(job, /--no-deps --no-index/);
+    assert.match(job, /cd (?:wheel-run|\/run-clean)/);
+    assert.match(job, /if-no-files-found: error/);
+  }
+  assert.match(read('wheels.yml'), /replay-results-variable: RICEMATH_BEAMS_RESULTS/);
+});
+
+
+test('Given native wheel builds, when architectures differ, then the C library and wheel use the same explicit Rust target', () => {
+  const native = read('platform-wheels.yml').split('\n  musl:')[0];
+  for (const target of ['x86_64-unknown-linux-gnu', 'aarch64-unknown-linux-gnu',
+    'x86_64-apple-darwin', 'aarch64-apple-darwin', 'x86_64-pc-windows-msvc',
+    'aarch64-pc-windows-msvc']) assert.ok(native.includes(`target: ${target},`), target);
+  assert.match(native, /target: \$\{\{ matrix\.target \}\}/);
+  assert.match(native, /cargo build[^\n]+--target "\$RUST_TARGET"/);
+  assert.match(native, /target\/\$RUST_TARGET\/release\/\$library/);
+  assert.match(native, /target\/manylinux\/\$RUST_TARGET\/release/);
+});
