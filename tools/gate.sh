@@ -240,7 +240,7 @@ python3 -I tools/lint/check_fn_docs.py
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
-step "SIMD: AVX2 dispatch and forced scalar have equal lane bits"
+step "SIMD: AVX2 dispatch and forced scalar return equal lane bits"
 cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
 cargo test --offline --locked $J --features simd
 RICEMATH_BEAMS_FORCE_SCALAR=1 cargo test --offline --locked $J --features simd --test batch
