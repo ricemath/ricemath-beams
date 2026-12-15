@@ -404,7 +404,8 @@ fn readme_example_24() -> Result<String, ricemath_beams::Error> {
     }
     use ricemath_beams::moving_max_moment_at;
     // Span 12 m, two axles of 100 kN with 3 m between them, section at 6 m.
-    let result = moving_max_moment_at(12.0_f64, 6.0, &[100.0, 100.0], &[3.0])?;
+    let result =
+        moving_max_moment_at(12.0_f64, 6.0, &[100.0, 100.0], &[3.0])?;
     println!("{:.3?}", result);
     Ok(take_printed())
 }
