@@ -16,9 +16,7 @@ Under construction. A package for Java will give you the same beam functions as 
 
 <a id="ada"></a>
 
-## Ada
-
-Under construction. A package for Ada will give you the same beam functions as the other languages, with the same plain words. It is not ready yet. Use the C page now.
+Ada is available. See [the Ada guide](../ada.md).
 
 <a id="kotlin"></a>
 
