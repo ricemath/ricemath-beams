@@ -62,41 +62,29 @@ package body Ricemath_Beams.Moving is
          and then F.Is_Finite (Best.Value.Front)
        then Best
        else (False, No_Value_Error (N.Nonfinite_Result'Access)));
-   function Train_Moment
-     (Span, Section, Front : Real;
-      Axles, Spacings      : Real_Array;
-      First, Last          : Natural) return Real
-   is
-      Sum : Real := 0.0;
-      X   : Real;
-   begin
-      for Q in First .. Last loop
-         X := Front - Offset (Spacings, Q);
-         if X >= 0.0 and then X <= Span then
-            Sum :=
-              Sum + Axles (Axles'First + Q) * Unit_Moment (Span, Section, X);
-         end if;
-      end loop;
-      return Sum;
-   end Train_Moment;
    function Moving_Max_Moment_At
      (Span, Section : Real; Axles, Spacings : Real_Array) return Result
    is
-      Check : constant Result := Inputs (Span, Section, Axles, Spacings);
-      Best  : Result;
-      Front : Real;
+      Check            : constant Result :=
+        Inputs (Span, Section, Axles, Spacings);
+      Best             : Result;
+      Front, X, Moment : Real;
    begin
       if not Check.Success then
          return Check;
       end if;
       for K in 0 .. Axles'Length - 1 loop
          Front := Section + Offset (Spacings, K);
-         Keep_Best
-           (Best,
-            (Train_Moment
-               (Span, Section, Front, Axles, Spacings, 0, Axles'Length - 1),
-             Section,
-             Front));
+         Moment := 0.0;
+         for Q in 0 .. Axles'Length - 1 loop
+            X := Front - Offset (Spacings, Q);
+            if X >= 0.0 and then X <= Span then
+               Moment :=
+                 Moment
+                 + Axles (Axles'First + Q) * Unit_Moment (Span, Section, X);
+            end if;
+         end loop;
+         Keep_Best (Best, (Moment, Section, Front));
       end loop;
       return Checked (Best);
    end Moving_Max_Moment_At;
