@@ -813,7 +813,11 @@ Reactions { force_a: 26.667, force_b: 53.333, moment_a: 0.000, moment_b: 0.000 }
 
 ```rust,ignore
 // On `impl<'a, T: Float> LoadedBeam<'a, T>`
-pub fn new(length: T, supports: Supports, loads: &'a [Load<T>]) -> Result<Self, Error>
+pub fn new(
+    length: T,
+    supports: Supports,
+    loads: &'a [Load<T>],
+) -> Result<Self, Error>
 pub fn simple(length: T, loads: &'a [Load<T>]) -> Result<Self, Error>
 ```
 
@@ -978,7 +982,10 @@ Reactions { force_a: 23.000, force_b: 19.000, moment_a: 0.000, moment_b: 0.000 }
 - **Call:**
 
 ```rust,ignore
-pub fn influence_reaction_a<T: Float>(span: T, load_x: T) -> Result<T, Error>
+pub fn influence_reaction_a<T: Float>(
+    span: T,
+    load_x: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1013,7 +1020,10 @@ println!("{}", influence_reaction_a(10.0_f64, 2.5)?);
 - **Call:**
 
 ```rust,ignore
-pub fn influence_reaction_b<T: Float>(span: T, load_x: T) -> Result<T, Error>
+pub fn influence_reaction_b<T: Float>(
+    span: T,
+    load_x: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1048,7 +1058,11 @@ println!("{}", influence_reaction_b(10.0_f64, 2.5)?);
 - **Call:**
 
 ```rust,ignore
-pub fn influence_shear<T: Float>(span: T, section: T, load_x: T) -> Result<T, Error>
+pub fn influence_shear<T: Float>(
+    span: T,
+    section: T,
+    load_x: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1084,7 +1098,11 @@ println!("{}", influence_shear(10.0_f64, 4.0, 2.5)?);
 - **Call:**
 
 ```rust,ignore
-pub fn influence_moment<T: Float>(span: T, section: T, load_x: T) -> Result<T, Error>
+pub fn influence_moment<T: Float>(
+    span: T,
+    section: T,
+    load_x: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
@@ -1158,7 +1176,8 @@ pub fn moving_max_moment_at<T: Float>(
 ```rust
 use ricemath_beams::moving_max_moment_at;
 // Span 12 m, two axles of 100 kN with 3 m between them, section at 6 m.
-let result = moving_max_moment_at(12.0_f64, 6.0, &[100.0, 100.0], &[3.0])?;
+let result =
+    moving_max_moment_at(12.0_f64, 6.0, &[100.0, 100.0], &[3.0])?;
 println!("{:.3?}", result);
 ```
 
