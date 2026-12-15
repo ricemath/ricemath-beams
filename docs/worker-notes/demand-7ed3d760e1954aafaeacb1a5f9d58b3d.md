@@ -29,3 +29,4 @@ XLL static analysis passed, but Wine failed to create its server directory under
 The third gate run is active with writable cache and runtime directories. The only previous blockers were sandbox write permissions; release regression tests and all reached code checks passed.
 The final gate rerun passed workflow, fixture/spec, formatting, Clippy, and C checks again with both temporary-directory overrides; continuing without repository changes.
 The final rerun passed Rust/no_std, C, WebAssembly, and Go static analysis again. Waiting for binding checks and the Wine harness with its writable runtime directory.
+The final rerun passed Go, Ada, Python bindings, and wheel install/replay checks. It is progressing through Perl and the remaining MATLAB/Excel/XLL checks.
