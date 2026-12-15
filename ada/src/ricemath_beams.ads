@@ -105,6 +105,15 @@ private
         "must be finite and inside the beam";
       Empty_Train      : aliased constant String :=
         "must contain at least one axle";
+      Spans            : aliased constant String := "spans";
+      X                : aliased constant String := "x";
+      Finite_Value     : aliased constant String := "must be finite";
+      Empty_Spans      : aliased constant String :=
+        "must contain at least one span";
+      Span_Count       : aliased constant String :=
+        "must be less than the span count";
+      Bad_Span_End     : aliased constant String :=
+        "nonfinite span end result";
       Nonfinite_Result : aliased constant String :=
         "a result is not finite in the type";
    end Input_Text;
