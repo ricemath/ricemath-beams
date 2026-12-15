@@ -4,6 +4,9 @@ generic
    type Real is digits <>;
 package Ricemath_Beams.Influence is
    pragma SPARK_Mode (Off); --  IEEE float arithmetic is not in SPARK.
+   --  Span, e and i must be finite and positive. Positions must be finite
+   --  and in 0..span. Invalid_Input names the first bad argument.
+   --  No_Value means the output is not finite in Real.
    type Result (Success : Boolean := False) is record
       case Success is
          when True =>
@@ -24,7 +27,10 @@ package Ricemath_Beams.Influence is
    --  Units: moment/force (length). Errors: span, section, load_x; No_Value.
    function Influence_Moment (Span, Section, Load_X : Real) return Result;
    --  ((span/e)*(span/i)*span)*(-alpha*xi*(d*(beta+xi)+2*alpha*beta)/6).
-   --  Near-end ratios alpha,beta,xi,d; upward length/force in consistent units.
+   --  Before the force: alpha=(span-load_x)/span, beta=load_x/span,
+   --  xi=section/span, d=(load_x-section)/span. After it, swap alpha/beta,
+   --  use xi=(span-section)/span and d=(section-load_x)/span.
+   --  Units: upward length/force in one consistent unit system.
    --  Errors in order: span, section, load_x, e, i; No_Value for nonfinite output.
    function Influence_Deflection
      (Span, Section, Load_X, E, I : Real) return Result;
