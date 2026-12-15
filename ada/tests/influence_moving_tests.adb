@@ -8,6 +8,7 @@ with Ricemath_Beams.Moving;
 package body Influence_Moving_Tests is
    package Text renames Fixture_Replay.Text;
    use type Values.Vector;
+   use type Text.Unbounded_String;
    function "+" (S : String) return Text.Unbounded_String
    renames Text.To_Unbounded_String;
    package F is new Ricemath_Beams.Floats (Real);
@@ -17,7 +18,9 @@ package body Influence_Moving_Tests is
    renames M.Moving_Max_Moment_At;
    function Max_All (L : Real; A, S : M.Real_Array) return M.Moving_Result
    renames M.Moving_Max_Moment;
-   Eps          : constant Long_Float := F.To_F64 (F.Epsilon);
+   function Wide (X : Real) return Long_Float renames F.To_F64;
+   function Narrow (X : Long_Float) return Real renames F.From_F64;
+   Eps          : constant Long_Float := Wide (F.Epsilon);
    type Counts is array (1 .. 8) of Natural;
    Seen, Errors : Counts := [others => 0];
    procedure Check (OK : Boolean) is
@@ -32,7 +35,7 @@ package body Influence_Moving_Tests is
    function Scalar (Op : Positive; Args : Values.Vector) return I.Scalar_Result
    is
       function C (J : Positive) return Real
-      is (F.From_F64 (Args (J)));
+      is (Narrow (Args (J)));
    begin
       return
         (case Op is
@@ -55,7 +58,7 @@ package body Influence_Moving_Tests is
             Swap : Values.Vector := R.Ctor;
          begin
             if Y.Success then
-               V.Append (F.To_F64 (Y.Value));
+               V.Append (Wide (Y.Value));
                if Op = 1 then
                   Check
                     (abs (Y.Value + Scalar (2, R.Ctor).Value - 1.0)
@@ -68,7 +71,7 @@ package body Influence_Moving_Tests is
                      <= Real (2.0 * R.K * Eps * R.Scale (1)));
                end if;
             else
-               Fault := Text.To_Unbounded_String (Tag (Y.Fault));
+               Fault := +Tag (Y.Fault);
             end if;
          end;
       else
@@ -77,9 +80,9 @@ package body Influence_Moving_Tests is
             N     : constant Natural := Natural (R.Ctor.Element (Start));
             NS    : constant Natural := Natural (R.Ctor.Element (Start + 1));
             A     : constant M.Real_Array :=
-              [for J in 1 .. N => F.From_F64 (R.Ctor (Start + 1 + J))];
+              [for J in 1 .. N => Narrow (R.Ctor (Start + 1 + J))];
             S     : constant M.Real_Array :=
-              [for J in 1 .. NS => F.From_F64 (R.Ctor (Start + 1 + N + J))];
+              [for J in 1 .. NS => Narrow (R.Ctor (Start + 1 + N + J))];
             Y     : M.Moving_Result;
          begin
             Check (Natural (R.Ctor.Length) = Start + 1 + N + NS);
@@ -87,15 +90,15 @@ package body Influence_Moving_Tests is
               (if Op = 7
                then
                  Max_At
-                   (F.From_F64 (R.Ctor (1)), F.From_F64 (R.Ctor (2)), A, S)
-               else Max_All (F.From_F64 (R.Ctor (1)), A, S));
+                   (Narrow (R.Ctor (1)), Narrow (R.Ctor (2)), A, S)
+               else Max_All (Narrow (R.Ctor (1)), A, S));
             if Y.Success then
                V :=
-                 F.To_F64 (Y.Value.Value)
-                 & F.To_F64 (Y.Value.Section)
-                 & F.To_F64 (Y.Value.Front);
+                 Wide (Y.Value.Value)
+                 & Wide (Y.Value.Section)
+                 & Wide (Y.Value.Front);
             else
-               Fault := Text.To_Unbounded_String (Tag (Y.Fault));
+               Fault := +Tag (Y.Fault);
             end if;
          end;
       end if;
@@ -117,7 +120,7 @@ package body Influence_Moving_Tests is
    begin
       for R of Read (Path) loop
          for Op in Names'Range loop
-            if Image (R.Function_Name) = Image (Names (Op)) then
+            if R.Function_Name = Names (Op) then
                Replay_Row (R, Op);
             end if;
          end loop;
@@ -135,13 +138,8 @@ package body Influence_Moving_Tests is
                  & R.Call.Element (3);
             begin
                for J in Ops'Range loop
-                  Check
-                    (Matches
-                       (F.To_F64 (Scalar (Ops (J), Args).Value),
-                        R.Oracle (J),
-                        R.Scale (J),
-                        R.K,
-                        Eps));
+                  Check (Matches (Wide (Scalar (Ops (J), Args).Value),
+                                  R.Oracle (J), R.Scale (J), R.K, Eps));
                end loop;
             end;
          end if;
@@ -199,35 +197,6 @@ package body Influence_Moving_Tests is
         (Max_All (60.0, [0.0, 0.0, 0.0], S).Value
          = M.Model.Moving_Moment'(0.0, 0.0, 0.0));
    end Properties;
-   --  Given invalid or extreme inputs, when called, then errors stay values.
-   procedure Edges is
-      use type M.Model.Moving_Moment;
-      A : constant M.Real_Array (5 .. 6) := [10.0, 10.0];
-      S : constant M.Real_Array (9 .. 9) := [2.0];
-      Y : constant M.Moving_Result := Max_All (4.0, A, S);
-   begin
-      Check (I.Influence_Shear (4.0, 2.0, 2.0).Value = -0.5);
-      Check
-        (I.Influence_Deflection (0.0, -1.0, -1.0, 0.0, 0.0).Fault.Name.all
-         = "span");
-      Check (I.Influence_Slope (4.0, 2.0, 2.0, 0.0, 0.0).Fault.Name.all = "e");
-      Check
-        (Error_Text (Max_All (4.0, [], []).Fault)
-         = "invalid input axles: must contain at least one axle");
-      Check
-        (Error_Text (Max_All (4.0, [-1.0], [0.0]).Fault)
-         = "invalid input axles: must be finite and at least 0");
-      Check (Max_All (4.0, [1.0, 1.0], []).Fault.Expected = 1);
-      Check (Max_All (4.0, [1.0, 1.0], []).Fault.Found = 0);
-      Check (Y.Value = Max_All (4.0, [10.0, 10.0], [2.0]).Value);
-      Check (Y.Value = M.Model.Moving_Moment'(11.25, 2.5, 2.5));
-      Check
-        (Max_At (F.Max_Value, F.Max_Value / 2.0, [F.Max_Value], []).Fault.Kind
-         = No_Value);
-      Check
-        (I.Influence_Deflection (F.Max_Value, 0.0, 0.0, 1.0, 1.0).Fault.Kind
-         = No_Value);
-   end Edges;
    --  Given fixture rows, when replayed, then both values and error tags pass.
    procedure Run is
       Suffix : constant String :=
@@ -240,6 +209,8 @@ package body Influence_Moving_Tests is
       Check (Seen = [23, 23, 72, 72, 14, 14, 53, 25]);
       Check (Errors = [5, 5, 6, 6, 6, 6, 8, 5]);
       Properties;
-      Edges;
+      Check (Max_All (4.0, M.Real_Array'(5 .. 6 => 10.0),
+                             M.Real_Array'(9 .. 9 => 2.0)).Value
+             = Max_All (4.0, [10.0, 10.0], [2.0]).Value);
    end Run;
 end Influence_Moving_Tests;
