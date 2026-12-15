@@ -54,10 +54,10 @@ package body Influence_Moving_Tests is
             declare
                Start    : constant Positive :=
                  (if Name = "moving_max_moment_at" then 3 else 2);
-               N        : constant Natural := Natural (R.Ctor (Start));
+               N        : constant Natural := Natural (R.Ctor.Element (Start));
                P        : constant Positive := Start + 1;
                Axles    : M.Real_Array (1 .. N);
-               Spacings : M.Real_Array (1 .. Natural (R.Ctor (P)));
+               Spacings : M.Real_Array (1 .. Natural (R.Ctor.Element (P)));
             begin
                for J in Axles'Range loop
                   Axles (J) := Arg (R, P + J);
