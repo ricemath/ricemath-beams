@@ -1,82 +1,63 @@
 package body Ricemath_Beams.Influence is
+   package N renames Input_Text;
    C2 : constant Long_Float := 2.0;
    C3 : constant Long_Float := 3.0;
    C6 : constant Long_Float := 6.0;
    function Checked (V : Real) return Result
    is (if F.Is_Finite (V)
        then (True, V)
-       else (False, No_Value_Error (Input_Text.Nonfinite_Result'Access)));
+       else (False, No_Value_Error (N.Nonfinite_Result'Access)));
    function Inputs
      (Span, Section, Load_X : Real; E, I : Real := 1.0) return Result is
    begin
       if not F.Is_Finite (Span) or else Span <= 0.0 then
-         return
-           (False,
-            Invalid
-              (Input_Text.Span'Access, Input_Text.Positive_Value'Access));
+         return (False, Invalid (N.Span'Access, N.Positive_Value'Access));
       elsif not F.Is_Finite (Section)
         or else Section < 0.0
         or else Section > Span
       then
-         return
-           (False,
-            Invalid (Input_Text.Section'Access, Input_Text.Position'Access));
+         return (False, Invalid (N.Section'Access, N.Position'Access));
       elsif not F.Is_Finite (Load_X) or else Load_X < 0.0 or else Load_X > Span
       then
-         return
-           (False,
-            Invalid (Input_Text.Load_X'Access, Input_Text.Position'Access));
+         return (False, Invalid (N.Load_X'Access, N.Position'Access));
       elsif not F.Is_Finite (E) or else E <= 0.0 then
-         return
-           (False,
-            Invalid (Input_Text.E'Access, Input_Text.Positive_Value'Access));
+         return (False, Invalid (N.E'Access, N.Positive_Value'Access));
       elsif not F.Is_Finite (I) or else I <= 0.0 then
-         return
-           (False,
-            Invalid (Input_Text.I'Access, Input_Text.Positive_Value'Access));
+         return (False, Invalid (N.I'Access, N.Positive_Value'Access));
       end if;
       return (True, 0.0);
    end Inputs;
-   function Influence_Reaction_A (Span, Load_X : Real) return Result is
-      Check : constant Result := Inputs (Span, 0.0, Load_X);
+   type Kind is (Reaction_A, Reaction_B, Shear, Moment);
+   function Evaluate (Op : Kind; L, X, A : Real) return Result is
+      Check : constant Result := Inputs (L, X, A);
    begin
       if not Check.Success then
          return Check;
       end if;
-      return Checked ((Span - Load_X) / Span);
-   end Influence_Reaction_A;
-   function Influence_Reaction_B (Span, Load_X : Real) return Result is
-      Check : constant Result := Inputs (Span, 0.0, Load_X);
-   begin
-      if not Check.Success then
-         return Check;
-      end if;
-      return Checked (Load_X / Span);
-   end Influence_Reaction_B;
-   function Influence_Shear (Span, Section, Load_X : Real) return Result is
-      Check : constant Result := Inputs (Span, Section, Load_X);
-   begin
-      if not Check.Success then
-         return Check;
-      end if;
-      return
-        Checked
-          (if Load_X <= Section
-           then -(Load_X / Span)
-           else (Span - Load_X) / Span);
-   end Influence_Shear;
-   function Influence_Moment (Span, Section, Load_X : Real) return Result is
-      Check : constant Result := Inputs (Span, Section, Load_X);
-   begin
-      if not Check.Success then
-         return Check;
-      end if;
-      return
-        Checked
-          (if Load_X <= Section
-           then Load_X * ((Span - Section) / Span)
-           else Section * ((Span - Load_X) / Span));
-   end Influence_Moment;
+      case Op is
+         when Reaction_A =>
+            return Checked ((L - A) / L);
+
+         when Reaction_B =>
+            return Checked (A / L);
+
+         when Shear      =>
+            return Checked (if A <= X then -(A / L) else (L - A) / L);
+
+         when Moment     =>
+            return
+              Checked
+                (if A <= X then A * ((L - X) / L) else X * ((L - A) / L));
+      end case;
+   end Evaluate;
+   function Influence_Reaction_A (Span, Load_X : Real) return Result
+   is (Evaluate (Reaction_A, Span, 0.0, Load_X));
+   function Influence_Reaction_B (Span, Load_X : Real) return Result
+   is (Evaluate (Reaction_B, Span, 0.0, Load_X));
+   function Influence_Shear (Span, Section, Load_X : Real) return Result
+   is (Evaluate (Shear, Span, Section, Load_X));
+   function Influence_Moment (Span, Section, Load_X : Real) return Result
+   is (Evaluate (Moment, Span, Section, Load_X));
    procedure Ratios
      (Span, Section, Load_X : Real; Alpha, Beta, Xi, D : out Real) is
    begin
