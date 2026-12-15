@@ -369,7 +369,7 @@ if (process.argv[2] !== '--check-workflows') {
     assert.match(publishSteps[0], /^ {6}- if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
     assert.ok(workflow.startsWith('# Publishes to crates.io when a v* tag is pushed. The workflow publishes nothing for a version\n# that is already on crates.io. It uses the CARGO_REGISTRY_TOKEN secret of the ricemath organization.\n'));
     const uses = workflow.split('\n').filter((line) => /^\s*(?:-\s*)?uses\s*:/.test(line));
-    assert.ok(uses.length >= 5);
+    assert.ok(uses.length >= 4);
     for (const line of uses) assert.match(line, /@[0-9a-f]{40} # v\S+$/);
   }
   test('given the release workflow, when checked, then it publishes from a v tag with the organization token only in the publish step', () => {

@@ -1,3 +1,5 @@
 I will update the crates.io release workflow to use the organization token.
 I will first add a failing regression check for token placement, preserving existing release checks.
 I will limit product changes to the release workflow and its test, then run the focused check and tools/gate.sh offline.
+The revised release tests failed against the OIDC workflow as expected; after the token change both focused tests pass, including job-level, other-step, and duplicate-token mutations. Next I will run the full prerequisite tests and gate.
+Correction: the first post-change focused run caught the old minimum action count of five; removing the auth action leaves four. I updated that count while retaining every action-pin assertion, and will rerun the checks.
