@@ -1,0 +1,17 @@
+with "aunit";
+with "../ricemath_beams.gpr";
+
+project Tests is
+   Obj := external ("RICEMATH_ADA_OBJ", "obj");
+
+   for Source_Dirs use (".", "../examples");
+   for Object_Dir use Obj & "/tests";
+   for Exec_Dir use Obj & "/tests";
+   for Main use ("test_main.adb", "beam_example.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-ffp-contract=off", "-O1");
+   end Compiler;
+end Tests;
