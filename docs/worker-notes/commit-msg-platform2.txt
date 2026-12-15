@@ -1,3 +1,3 @@
-BEAMS-PLATFORM-2-SHARED-WHEEL-WORKFLOW: shared wheel workflow, caller, tests and docs
+BEAMS-PLATFORM-2-SHARED-WHEEL-WORKFLOW: ask the owner about the wheels publish checker
 
 Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
