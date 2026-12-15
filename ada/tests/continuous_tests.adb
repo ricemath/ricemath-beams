@@ -29,7 +29,7 @@ procedure Continuous_Tests (Test : in out AUnit.Test_Cases.Test_Case'Class) is
       NaN    : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 2);
       Inf    : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 1);
       function Spans_Of (V : Values.Vector) return Span_Array is
-         Count : constant Natural := Natural (V.Element (1));
+         Count  : constant Natural := Natural (V.Element (1));
          Result : Span_Array (1 .. Count);
       begin
          for Q in 1 .. Count loop
@@ -43,9 +43,9 @@ procedure Continuous_Tests (Test : in out AUnit.Test_Cases.Test_Case'Class) is
       end Spans_Of;
       function Tag (E : Error) return String
       is ((case E.Kind is
-             when Invalid_Input => "InvalidInput:" & E.Name.all,
+             when Invalid_Input   => "InvalidInput:" & E.Name.all,
              when Length_Mismatch => "LengthMismatch:" & E.Slice_Name.all,
-             when No_Value => "NoValue"));
+             when No_Value        => "NoValue"));
       function Img (R : C.T.Response) return Values.Vector
       is (Values.To_Vector (D (R.Shear), 1)
           & D (R.Moment)
@@ -73,7 +73,8 @@ procedure Continuous_Tests (Test : in out AUnit.Test_Cases.Test_Case'Class) is
                      end loop;
                   end if;
                   Check
-                    (Replay (R, Y, (if E.Success then "" else Tag (E.Fault)), Eps),
+                    (Replay
+                       (R, Y, (if E.Success then "" else Tag (E.Fault)), Eps),
                      "span_ends" & R.Case_Number'Image & Suffix);
                   Ends_Rows := Ends_Rows + 1;
                end;
@@ -92,7 +93,9 @@ procedure Continuous_Tests (Test : in out AUnit.Test_Cases.Test_Case'Class) is
                   Check
                     (Replay
                        (R,
-                        (if B.Success then Img (B.Value) else Values.Empty_Vector),
+                        (if B.Success
+                         then Img (B.Value)
+                         else Values.Empty_Vector),
                         (if B.Success then "" else Tag (B.Fault)),
                         Eps),
                      "at" & R.Case_Number'Image & Suffix);
@@ -102,19 +105,23 @@ procedure Continuous_Tests (Test : in out AUnit.Test_Cases.Test_Case'Class) is
          end loop;
          Check (Ends_Rows = 12 and At_Rows = 115);
       end Fixtures;
-      Two  : constant Span_Array (1 .. 2) := [others => (4.0, 3.0, 0.0, 0.0)];
-      procedure Expect
-        (E : Error; Kind : Error_Kind; Name : String := "") is
+      Two    : constant Span_Array (1 .. 2) :=
+        [others => (4.0, 3.0, 0.0, 0.0)];
+      procedure Expect (E : Error; Kind : Error_Kind; Name : String := "") is
       begin
          Check
            (E.Kind = Kind
-            and then (Name = "" or else (Kind = Invalid_Input and then E.Name.all = Name)));
+            and then (Name = ""
+                      or else (Kind = Invalid_Input
+                               and then E.Name.all = Name)));
       end Expect;
       --  Given the doctest spans, when solved, then the results are exact.
       procedure Doctests is
          Ends : constant Ends_Result := Continuous_Span_Ends (Two);
-         At_1 : constant S.Response_Result := Continuous_At (Two, 0, 4.0, 1.0, 1.0);
-         Ext  : constant Extremes_Result := Continuous_Extremes (Two, 1.0, 1.0);
+         At_1 : constant S.Response_Result :=
+           Continuous_At (Two, 0, 4.0, 1.0, 1.0);
+         Ext  : constant Extremes_Result :=
+           Continuous_Extremes (Two, 1.0, 1.0);
       begin
          Check (Ends.Success and then Ends.Value (1).Moment_Right = -6.0);
          Check (At_1.Success and then At_1.Value.Moment = -6.0);
@@ -126,9 +133,14 @@ procedure Continuous_Tests (Test : in out AUnit.Test_Cases.Test_Case'Class) is
          Empty : constant Span_Array (1 .. 0) := [];
          Good  : constant C.T.Span_Load := (4.0, 3.0, 0.0, 0.0);
          Bad   : constant array (1 .. 8) of C.T.Span_Load :=
-           [(0.0, 0.0, 0.0, 0.0), (NaN, 0.0, 0.0, 0.0), (Inf, 0.0, 0.0, 0.0),
-            (4.0, NaN, 0.0, 0.0), (4.0, 0.0, Inf, 0.0), (4.0, 0.0, 0.0, 5.0),
-            (4.0, 0.0, 0.0, -1.0), (4.0, 0.0, 0.0, NaN)];
+           [(0.0, 0.0, 0.0, 0.0),
+            (NaN, 0.0, 0.0, 0.0),
+            (Inf, 0.0, 0.0, 0.0),
+            (4.0, NaN, 0.0, 0.0),
+            (4.0, 0.0, Inf, 0.0),
+            (4.0, 0.0, 0.0, 5.0),
+            (4.0, 0.0, 0.0, -1.0),
+            (4.0, 0.0, 0.0, NaN)];
       begin
          Check (not Continuous_Span_Ends (Empty).Success);
          Expect (Continuous_Span_Ends (Empty).Fault, Invalid_Input, "spans");
@@ -140,18 +152,34 @@ procedure Continuous_Tests (Test : in out AUnit.Test_Cases.Test_Case'Class) is
                Sp : constant Span_Array := [Good, B];
             begin
                Check (not Continuous_Span_Ends (Sp).Success);
-               Expect (Continuous_Span_Ends (Sp).Fault, Invalid_Input, "spans");
-               Expect (Continuous_At (Sp, 9, 0.0, 0.0, 0.0).Fault, Invalid_Input, "spans");
-               Expect (Continuous_Extremes (Sp, 0.0, 0.0).Fault, Invalid_Input, "spans");
+               Expect
+                 (Continuous_Span_Ends (Sp).Fault, Invalid_Input, "spans");
+               Expect
+                 (Continuous_At (Sp, 9, 0.0, 0.0, 0.0).Fault,
+                  Invalid_Input,
+                  "spans");
+               Expect
+                 (Continuous_Extremes (Sp, 0.0, 0.0).Fault,
+                  Invalid_Input,
+                  "spans");
             end;
          end loop;
-         Expect (Continuous_At (Two, 2, 9.0, 0.0, 0.0).Fault, Invalid_Input, "span");
-         Expect (Continuous_At (Two, 1, 4.5, 0.0, 0.0).Fault, Invalid_Input, "x");
-         Expect (Continuous_At (Two, 1, NaN, 1.0, 1.0).Fault, Invalid_Input, "x");
-         Expect (Continuous_At (Two, 1, 1.0, 0.0, 0.0).Fault, Invalid_Input, "e");
-         Expect (Continuous_At (Two, 1, 1.0, 1.0, -1.0).Fault, Invalid_Input, "i");
-         Expect (Continuous_Extremes (Two, Inf, 0.0).Fault, Invalid_Input, "e");
-         Expect (Continuous_Extremes (Two, 1.0, NaN).Fault, Invalid_Input, "i");
+         Expect
+           (Continuous_At (Two, 2, 9.0, 0.0, 0.0).Fault,
+            Invalid_Input,
+            "span");
+         Expect
+           (Continuous_At (Two, 1, 4.5, 0.0, 0.0).Fault, Invalid_Input, "x");
+         Expect
+           (Continuous_At (Two, 1, NaN, 1.0, 1.0).Fault, Invalid_Input, "x");
+         Expect
+           (Continuous_At (Two, 1, 1.0, 0.0, 0.0).Fault, Invalid_Input, "e");
+         Expect
+           (Continuous_At (Two, 1, 1.0, 1.0, -1.0).Fault, Invalid_Input, "i");
+         Expect
+           (Continuous_Extremes (Two, Inf, 0.0).Fault, Invalid_Input, "e");
+         Expect
+           (Continuous_Extremes (Two, 1.0, NaN).Fault, Invalid_Input, "i");
       end Errors;
       --  Given a span with all three load parts, when reactions are requested,
       --  then equilibrium gives exact dyadic values; zero moments stay +0.
@@ -171,7 +199,11 @@ procedure Continuous_Tests (Test : in out AUnit.Test_Cases.Test_Case'Class) is
             and then F.To_Bits (R.Value.Moment_A) = F.To_Bits (0.0)
             and then F.To_Bits (R.Value.Moment_B) = F.To_Bits (0.0));
          Check
-           (not Span_Reactions (C.T.Span_Load'(F.Max_Value, F.Max_Value, 0.0, 0.0), 0.0, 0.0).Success);
+           (not Span_Reactions
+                  (C.T.Span_Load'(F.Max_Value, F.Max_Value, 0.0, 0.0),
+                   0.0,
+                   0.0)
+                  .Success);
       end Reactions;
       --  Given a long span, when the end moments overflow, then No_Value.
       procedure Overflow is

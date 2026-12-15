@@ -4,7 +4,8 @@ package body Ricemath_Beams.Continuous is
    package F is new Ricemath_Beams.Floats (Real);
    package N renames Input_Text;
    type Vec is array (Natural range <>) of Real;
-   function Zero_Ends return T.Span_Ends is (0.0, 0.0, 0.0, 0.0);
+   function Zero_Ends return T.Span_Ends
+   is (0.0, 0.0, 0.0, 0.0);
 
    function Fail (Reason : Text) return Error
    is (Invalid (N.Spans'Access, Reason));
@@ -17,7 +18,9 @@ package body Ricemath_Beams.Continuous is
             return Fail (N.Positive_Value'Access);
          elsif not F.Is_Finite (Item.W) or else not F.Is_Finite (Item.P) then
             return Fail (N.Finite_Value'Access);
-         elsif not F.Is_Finite (Item.A) or else Item.A < 0.0 or else Item.A > Item.Length
+         elsif not F.Is_Finite (Item.A)
+           or else Item.A < 0.0
+           or else Item.A > Item.Length
          then
             return Fail (N.Position'Access);
          end if;
@@ -44,7 +47,10 @@ package body Ricemath_Beams.Continuous is
        else Invalid (N.I'Access, N.Positive_Value'Access));
 
    function Stiffness_Ok (E, I : Real) return Boolean
-   is (F.Is_Finite (E) and then E > 0.0 and then F.Is_Finite (I) and then I > 0.0);
+   is (F.Is_Finite (E)
+       and then E > 0.0
+       and then F.Is_Finite (I)
+       and then I > 0.0);
 
    --  Solve the support moments Ms (0 .. N), Ms (0) and Ms (N) are zero.
    procedure Solve (Sp : Span_Array; Ms : out Vec) is
@@ -53,7 +59,8 @@ package body Ricemath_Beams.Continuous is
       Tr    : Vec (0 .. Count - 1);
       Diag  : Vec (0 .. Count - 1) := [others => 0.0];
       Rhs   : Vec (0 .. Count - 1) := [others => 0.0];
-      function Len (Q : Natural) return Real is (Sp (Sp'First + Q).Length);
+      function Len (Q : Natural) return Real
+      is (Sp (Sp'First + Q).Length);
    begin
       Ms := [others => 0.0];
       for Q in 0 .. Count - 1 loop
@@ -138,8 +145,7 @@ package body Ricemath_Beams.Continuous is
        else (False, No_Value_Error (N.Nonfinite_Result'Access)));
 
    --  Factors of simple.rs: force, moment, slope, deflection.
-   function Factors_From_Force
-     (Force, L, E, I : Real) return T.Response
+   function Factors_From_Force (Force, L, E, I : Real) return T.Response
    is (Force,
        Force * L,
        ((Force * L) / E) * (L / I),
@@ -159,10 +165,11 @@ package body Ricemath_Beams.Continuous is
       return
         Scale
           (Factors_From_Force (W * L, L, E, I),
-           T.Response'((Xr - Xi) / 2.0,
-            Q / 2.0,
-            -(Xr - Xi) * (1.0 + 2.0 * Q) / 24.0,
-            -Q * (1.0 + Q) / 24.0));
+           T.Response'
+             ((Xr - Xi) / 2.0,
+              Q / 2.0,
+              -(Xr - Xi) * (1.0 + 2.0 * Q) / 24.0,
+              -Q * (1.0 + Q) / 24.0));
    end Uniform_Shape;
 
    function Point_Shape (L, A, P, X, E, I : Real) return T.Response is
@@ -182,9 +189,9 @@ package body Ricemath_Beams.Continuous is
                 (Fa,
                  T.Response'
                    (Beta,
-                  Beta * Xi,
-                  -Beta * (Alpha * (1.0 + Beta) - 3.0 * Xi * Xi) / 6.0,
-                  -Beta * Xi * (Dl * (Alpha + Xi) + Ab2) / 6.0));
+                    Beta * Xi,
+                    -Beta * (Alpha * (1.0 + Beta) - 3.0 * Xi * Xi) / 6.0,
+                    -Beta * Xi * (Dl * (Alpha + Xi) + Ab2) / 6.0));
          end;
       end if;
       declare
@@ -195,9 +202,9 @@ package body Ricemath_Beams.Continuous is
              (Fa,
               T.Response'
                 (-Alpha,
-               Alpha * Xr,
-               Alpha * (Beta * (1.0 + Alpha) - 3.0 * Xr * Xr) / 6.0,
-               -Alpha * Xr * (Dr * (Beta + Xr) + Ab2) / 6.0));
+                 Alpha * Xr,
+                 Alpha * (Beta * (1.0 + Alpha) - 3.0 * Xr * Xr) / 6.0,
+                 -Alpha * Xr * (Dr * (Beta + Xr) + Ab2) / 6.0));
       end;
    end Point_Shape;
 
@@ -210,9 +217,11 @@ package body Ricemath_Beams.Continuous is
       return
         ((Mb - Ma) / L,
          Ma * Xr + Mb * Xi,
-         Sa * (-(2.0 - 6.0 * Xi + 3.0 * Xi * Xi) / 6.0)
+         Sa
+         * (-(2.0 - 6.0 * Xi + 3.0 * Xi * Xi) / 6.0)
          + Sb * (-(1.0 - 3.0 * Xi * Xi) / 6.0),
-         (Sa * L) * (-Xi * Xr * (1.0 + Xr) / 6.0)
+         (Sa * L)
+         * (-Xi * Xr * (1.0 + Xr) / 6.0)
          + (Sb * L) * (-Xi * Xr * (1.0 + Xi) / 6.0));
    end Moments_Shape;
 
@@ -222,8 +231,7 @@ package body Ricemath_Beams.Continuous is
      (Sp : T.Span_Load; Ml, Mr, X, E, I : Real) return S.Response_Result
    is
       U : constant T.Response := Uniform_Shape (Sp.Length, Sp.W, X, E, I);
-      P : constant T.Response :=
-        Point_Shape (Sp.Length, Sp.A, Sp.P, X, E, I);
+      P : constant T.Response := Point_Shape (Sp.Length, Sp.A, Sp.P, X, E, I);
       M : constant T.Response := Moments_Shape (Sp.Length, Ml, Mr, X, E, I);
    begin
       if not (Finite4 (U) and then Finite4 (P) and then Finite4 (M)) then
@@ -231,10 +239,11 @@ package body Ricemath_Beams.Continuous is
       end if;
       return
         Checked
-          (T.Response'(U.Shear + P.Shear + M.Shear,
-            U.Moment + P.Moment + M.Moment,
-            U.Slope + P.Slope + M.Slope,
-            U.Deflection + P.Deflection + M.Deflection));
+          (T.Response'
+             (U.Shear + P.Shear + M.Shear,
+              U.Moment + P.Moment + M.Moment,
+              U.Slope + P.Slope + M.Slope,
+              U.Deflection + P.Deflection + M.Deflection));
    end Sum_At;
 
    function Continuous_At
@@ -244,10 +253,7 @@ package body Ricemath_Beams.Continuous is
       if not Spans_Ok (Spans) then
          return (False, Spans_Fault (Spans));
       elsif Span >= Spans'Length then
-         return
-           (False,
-            Invalid
-              (N.Span'Access, N.Span_Count'Access));
+         return (False, Invalid (N.Span'Access, N.Span_Count'Access));
       end if;
       declare
          Sp   : constant T.Span_Load := Spans (Spans'First + Span);
@@ -265,7 +271,9 @@ package body Ricemath_Beams.Continuous is
              (Sp,
               Ends.Value (Span + 1).Moment_Left,
               Ends.Value (Span + 1).Moment_Right,
-              X, E, I);
+              X,
+              E,
+              I);
       end;
    end Continuous_At;
 
@@ -277,8 +285,7 @@ package body Ricemath_Beams.Continuous is
       Half : constant Real := Span.W * L / 2.0;
       R    : constant Real := (Moment_Right - Moment_Left) / L;
       --  Uniform part, point part, end-moment part; the moments are zero.
-      Fa   : constant Real :=
-        Half + Span.P * ((L - Span.A) / L) + R;
+      Fa   : constant Real := Half + Span.P * ((L - Span.A) / L) + R;
       Fb   : constant Real := Half + Span.P * (Span.A / L) + (-R);
       Ma   : constant Real := 0.0 + 0.0 + R * 0.0;
       Mb   : constant Real := 0.0 + 0.0 + R * 0.0;

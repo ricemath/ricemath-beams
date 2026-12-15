@@ -9,7 +9,10 @@ package Ricemath_Beams.Continuous is
    type Span_Array is array (Positive range <>) of T.Span_Load;
    type Ends_Array is array (Positive range <>) of T.Span_Ends;
    type Extremes_Array is array (Positive range <>) of T.Extremes;
-   type Ends_Result (Success : Boolean; Count : Natural) is record
+   type Ends_Result
+     (Success : Boolean;
+      Count   : Natural)
+   is record
       case Success is
          when True =>
             Value : Ends_Array (1 .. Count);
@@ -19,8 +22,9 @@ package Ricemath_Beams.Continuous is
       end case;
    end record;
    type Extremes_Result
-     (Success : Boolean; Count : Natural) is
-   record
+     (Success : Boolean;
+      Count   : Natural)
+   is record
       case Success is
          when True =>
             Value : Extremes_Array (1 .. Count);
