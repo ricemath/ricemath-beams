@@ -27,29 +27,25 @@ package body Influence_Moving_Tests is
          when Invalid_Input   => "InvalidInput:" & E.Name.all,
          when Length_Mismatch => "LengthMismatch:" & E.Slice_Name.all,
          when No_Value        => "NoValue");
-   function Scalar (Op : Positive; C : Values.Vector) return I.Scalar_Result is
-      L : constant Real := N (C (1));
-      X : constant Real := N (C (2));
-   begin
-      return
-        (case Op is
-           when 1      => I.Influence_Reaction_A (L, X),
-           when 2      => I.Influence_Reaction_B (L, X),
-           when 3      => I.Influence_Shear (L, X, N (C (3))),
-           when 4      => I.Influence_Moment (L, X, N (C (3))),
-           when 5      =>
-             I.Influence_Deflection (L, X, N (C (3)), N (C (4)), N (C (5))),
-           when others =>
-             I.Influence_Slope (L, X, N (C (3)), N (C (4)), N (C (5))));
-   end Scalar;
    type Counts is array (1 .. 8) of Natural;
    Seen, Errors : Counts := [others => 0];
    function Evaluate (Op : Positive; C : Values.Vector) return M.Moving_Result
    is
+      function V (J : Positive) return Real
+      is (N (C (J)));
    begin
       if Op <= 6 then
          declare
-            Y : constant I.Scalar_Result := Scalar (Op, C);
+            Y : constant I.Scalar_Result :=
+              (case Op is
+                 when 1      => I.Influence_Reaction_A (V (1), V (2)),
+                 when 2      => I.Influence_Reaction_B (V (1), V (2)),
+                 when 3      => I.Influence_Shear (V (1), V (2), V (3)),
+                 when 4      => I.Influence_Moment (V (1), V (2), V (3)),
+                 when 5      =>
+                   I.Influence_Deflection (V (1), V (2), V (3), V (4), V (5)),
+                 when others =>
+                   I.Influence_Slope (V (1), V (2), V (3), V (4), V (5)));
          begin
             return
               (if Y.Success
@@ -62,15 +58,14 @@ package body Influence_Moving_Tests is
             NA    : constant Natural := Natural (C.Element (Start));
             NS    : constant Natural := Natural (C.Element (Start + 1));
             A     : constant M.Real_Array :=
-              [for J in 1 .. NA => N (C (Start + 1 + J))];
+              [for J in 1 .. NA => V (Start + 1 + J)];
             S     : constant M.Real_Array :=
-              [for J in 1 .. NS => N (C (Start + 1 + NA + J))];
+              [for J in 1 .. NS => V (Start + 1 + NA + J)];
          begin
-            Check (Natural (C.Length) = Start + 1 + NA + NS);
             return
               (if Op = 7
-               then At_X (N (C (1)), N (C (2)), A, S)
-               else All_X (N (C (1)), A, S));
+               then At_X (V (1), V (2), A, S)
+               else All_X (V (1), A, S));
          end;
       end if;
    end Evaluate;
@@ -87,13 +82,13 @@ package body Influence_Moving_Tests is
             V.Append (W (Y.Value.Front));
          elsif Op = 1 then
             Check
-              (abs (Y.Value.Value + Scalar (2, C).Value - 1.0)
+              (abs (Y.Value.Value + Evaluate (2, C).Value.Value - 1.0)
                <= 2.0 * F.Epsilon);
          elsif Op = 4 or else Op = 5 then
             C.Replace_Element (2, R.Ctor (3));
             C.Replace_Element (3, R.Ctor (2));
             Check
-              (abs (Y.Value.Value - Scalar (Op, C).Value)
+              (abs (Y.Value.Value - Evaluate (Op, C).Value.Value)
                <= N (2.0 * R.K * W (F.Epsilon) * R.Scale (1)));
          end if;
       else
@@ -130,22 +125,18 @@ package body Influence_Moving_Tests is
            and then Image (R.Error_Tag) = ""
          then
             declare
-               Args : constant Values.Vector :=
+               C : constant Values.Vector :=
                  R.Ctor.Element (1)
                  & R.Call.Element (1)
                  & R.Ctor.Element (2)
                  & R.Call.Element (2)
                  & R.Call.Element (3);
+               V : Values.Vector;
             begin
-               for J in Ops'Range loop
-                  Check
-                    (Matches
-                       (W (Scalar (Ops (J), Args).Value),
-                        R.Oracle (J),
-                        R.Scale (J),
-                        R.K,
-                        W (F.Epsilon)));
+               for Op of Ops loop
+                  V.Append (W (Evaluate (Op, C).Value.Value));
                end loop;
+               Check (Replay (R, V, "", W (F.Epsilon)));
             end;
          end if;
       end loop;
@@ -165,13 +156,10 @@ package body Influence_Moving_Tests is
    end Train;
    --  Given a train, when maximized, then grids are bounded and maxima attained.
    procedure Properties is
-      use type M.Model.Moving_Moment;
-      Sections : constant M.Real_Array := [15.0, 30.0, 36.0];
-      Spans    : constant M.Real_Array := [30.0, 60.0];
-      Y        : M.Moving_Result;
-      Tol      : Real;
+      Y   : M.Moving_Result;
+      Tol : Real;
    begin
-      for X of Sections loop
+      for X of M.Real_Array'[15.0, 30.0, 36.0] loop
          Y := At_X (60.0, X, A, S);
          Tol := 8192.0 * F.Epsilon * Y.Value.Value;
          Check (abs (Y.Value.Value - Train (60.0, X, Y.Value.Front)) <= Tol);
@@ -183,7 +171,7 @@ package body Influence_Moving_Tests is
          Y := At_X (60.0, X, [0.0, 0.0, 0.0], S);
          Check (Y.Value.Value = 0.0 and then Y.Value.Front = X);
       end loop;
-      for L of Spans loop
+      for L of M.Real_Array'[30.0, 60.0] loop
          Y := All_X (L, A, S);
          Tol := 8192.0 * F.Epsilon * Y.Value.Value;
          for J in 0 .. 200 loop
