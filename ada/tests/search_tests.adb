@@ -1,10 +1,10 @@
 with AUnit.Test_Cases;
-with AUnit.Assertions; use AUnit.Assertions;
+with AUnit.Assertions;
 with GNAT.Source_Info;
 with Interfaces;
 use type Interfaces.Unsigned_64;
-with Fixture_Replay;   use Fixture_Replay;
-with Ricemath_Beams;   use Ricemath_Beams;
+with Fixture_Replay; use Fixture_Replay;
+with Ricemath_Beams; use Ricemath_Beams;
 with Ricemath_Beams.Floats;
 with Ricemath_Beams.Search;
 
@@ -29,10 +29,9 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       C6      : constant Long_Float := 6.0;
       C24     : constant Long_Float := 24.0;
       procedure Check
-        (Ok : Boolean; Where : String := GNAT.Source_Info.Source_Location) is
-      begin
-         Assert (Ok, Where);
-      end Check;
+        (Condition : Boolean;
+         Message   : String := GNAT.Source_Info.Source_Location)
+      renames AUnit.Assertions.Assert;
       --  Test beams use the checked response forms from src/simple.rs.
       function Simple_Response (X, E, I : Real) return Response_Result is
          Xi               : constant Real := X / L;

@@ -125,11 +125,12 @@ package body Ricemath_Beams.Search is
             Consider (Best, R.Value, X);
          end loop;
       end loop;
-      return (if F.Is_Finite (Best.Moment.Value)
-         and then F.Is_Finite (Best.Moment.X)
-         and then F.Is_Finite (Best.Deflection.Value)
-         and then F.Is_Finite (Best.Deflection.X)
-       then (True, Best)
-       else (False, No_Value_Error (N.Nonfinite_Result'Access)));
+      return
+        (if F.Is_Finite (Best.Moment.Value)
+           and then F.Is_Finite (Best.Moment.X)
+           and then F.Is_Finite (Best.Deflection.Value)
+           and then F.Is_Finite (Best.Deflection.X)
+         then (True, Best)
+         else (False, No_Value_Error (N.Nonfinite_Result'Access)));
    end Search_Extremes;
 end Ricemath_Beams.Search;
