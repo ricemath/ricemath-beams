@@ -309,8 +309,7 @@ def check(root: Path, *, quiet: bool = False) -> bool:
             )
             if not equal:
                 fault(rel, "configuration differs from standard v1")
-        if "#![forbid(unsafe_code)]" not in (root / "src/lib.rs").read_text(encoding="utf-8"):
-            fault("src/lib.rs", "missing forbid(unsafe_code)")
+        check_unsafe_policy(root, fault)
         check_workspace(root, fault)
         counts = source_counts(root, fault)
         check_baseline(root, counts, fault)
