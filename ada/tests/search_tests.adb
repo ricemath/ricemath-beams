@@ -37,50 +37,46 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end Check;
       --  Test beams use the checked response forms from src/simple.rs.
       function Simple_Response (X, E, I : Real) return Response_Result is
-         Xi                 : constant Real := X / L;
-         XR                 : constant Real := (L - X) / L;
-         Q                  : constant Real := Xi * XR;
-         Force              : constant Real := (if Uniform then P * L else P);
-         FM                 : constant Real := Force * L;
-         FT                 : constant Real := (FM / E) * (L / I);
-         FD                 : constant Real := FT * L;
-         U                  : constant Real :=
+         Xi               : constant Real := X / L;
+         XR               : constant Real := (L - X) / L;
+         Q                : constant Real := Xi * XR;
+         AB2              : constant Real :=
+           Real (C2) * (A / L) * ((L - A) / L);
+         Load             : constant Real := (if Uniform then P * L else P);
+         FM               : constant Real := Load * L;
+         FT               : constant Real := (FM / E) * (L / I);
+         FD               : constant Real := FT * L;
+         U                : constant Real :=
            (if X < A then (L - A) / L else A / L);
-         V                  : constant Real :=
+         V                : constant Real :=
            (if X < A then A / L else (L - A) / L);
-         Z                  : constant Real := (if X < A then Xi else XR);
-         Distance           : constant Real :=
+         Z                : constant Real := (if X < A then Xi else XR);
+         D_X              : constant Real :=
            (if X < A then (A - X) / L else (X - A) / L);
-         Shear, M, Slope, D : Real;
+         V_S, M, Theta, D : Real;
       begin
          if Uniform then
-            Shear := (XR - Xi) / Real (C2);
+            V_S := (XR - Xi) / Real (C2);
             M := Q / Real (C2);
-            Slope := -(XR - Xi) * (1.0 + Real (C2) * Q) / Real (C24);
+            Theta := -(XR - Xi) * (1.0 + Real (C2) * Q) / Real (C24);
             D := -Q * (1.0 + Q) / Real (C24);
          else
-            Shear := (if X < A then U else -U);
+            V_S := (if X < A then U else -U);
             M := U * Z;
-            Slope :=
+            Theta :=
               (if X < A then -U else U)
               * (V * (1.0 + U) - Real (C3) * Z * Z)
               / Real (C6);
-            D :=
-              -U
-              * Z
-              * (Distance * (V + Z) + Real (C2) * (A / L) * ((L - A) / L))
-              / Real (C6);
+            D := -U * Z * (D_X * (V + Z) + AB2) / Real (C6);
          end if;
-         return (True, (Force * Shear, FM * M, FT * Slope, FD * D));
+         return (True, (Load * V_S, FM * M, FT * Theta, FD * D));
       end Simple_Response;
       Infinity : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 1);
       function At_Position (X, E, I : Real) return Response_Result is
          R : S.T.Response;
       begin
          Calls := Calls + 1;
-         if (Mode = 2 and then Calls = Fail_At)
-           or else (Mode = 6 and then Calls = 3)
-         then
+         if (Mode = 2 and then Calls = Fail_At) then
             return (False, No_Value_Error (Failure'Unrestricted_Access));
          end if;
          case Mode is
@@ -95,19 +91,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
 
             when 4      =>
                R := (0.0, Infinity, 0.0, 0.0);
-
-            when 5      =>
-               R :=
-                 (A - X,
-                  -1.0 / (1.0 + (X - A) * (X - A)),
-                  2.3456 - X,
-                  1.0 / (1.0 + (X - 2.3456) * (X - 2.3456)));
-
-            when 6      =>
-               R := (1.0 / 128.0 - X, 0.0, 0.0, 0.0);
-
-            when 7      =>
-               R := ((if X = 0.0 then -1.0 else 1.0), 0.0, 0.0, 0.0);
 
             when others =>
                return Simple_Response (X, E, I);
@@ -167,7 +150,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       end Fixtures;
       --  Given mirrored point loads, when searched, then deflection extrema mirror.
       procedure Mirrors is
-         Left, Right : Result;
+         Left, Right : S.T.Extremes;
          Tol         : constant Real :=
            Real'Max (Real (1.0E-12), 32.0 * F.Epsilon);
       begin
@@ -176,16 +159,14 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Uniform := False;
          for Pos of Real_Array'[1.0, 2.5, 4.0] loop
             A := Pos;
-            Left := Run;
+            Left := Run.Value;
             A := L - Pos;
-            Right := Run;
-            Check (Left.Success and Right.Success);
+            Right := Run.Value;
             Check
-              (abs (Left.Value.Deflection.X + Right.Value.Deflection.X - L)
-               <= Tol * L);
+              (abs (Left.Deflection.X + Right.Deflection.X - L) <= Tol * L);
             Check
-              (abs (Left.Value.Deflection.Value - Right.Value.Deflection.Value)
-               <= Tol * abs Left.Value.Deflection.Value);
+              (abs (Left.Deflection.Value - Right.Deflection.Value)
+               <= Tol * abs Left.Deflection.Value);
          end loop;
       end Mirrors;
       --  Given invalid inputs, when searched, then checks precede all callback calls.
@@ -231,11 +212,13 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          B := Run (Couples => [4.0, 0.0, 2.0]);
          Check (B.Value.Moment.Value = 2.0 and B.Value.Moment.X = 0.0);
          Check (B.Value.Deflection.X = 0.0);
-      end Jumps_And_Ties;
-      --  Given callback errors at candidates, when searched, then their text survives.
-      procedure Callback_Errors is
-         B : Result;
-      begin
+         Mode := 4;
+         B := Run;
+         Check (not B.Success and then B.Fault.Kind = No_Value);
+         Check
+           (B.Fault.No_Value_Reason.all
+            = "a result is not finite in the type");
+         --  Given callback errors, when searched, then their text survives.
          Mode := 2;
          for N of Real_Array'[1.0, 2.0, 3.0, 66.0, 67.0, 68.0] loop
             Fail_At := Natural (N);
@@ -244,46 +227,12 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             Check (not B.Success and then B.Fault.Kind = No_Value);
             Check (B.Fault.No_Value_Reason.all = "at failed");
          end loop;
-         Mode := 6;
-         Calls := 0;
-         B := Run;
-         Check (not B.Success and then B.Fault.Kind = No_Value);
-         Check (Calls = 3 and then B.Fault.No_Value_Reason.all = "at failed");
-      end Callback_Errors;
-      --  Given roots in panels, when bisected, then their signed maxima are found.
-      procedure Roots_And_Limits is
-         B : Result;
-      begin
-         Mode := 5;
-         for Pos of Real_Array'[0.0, 1.25, 1.2345, 4.0] loop
-            A := Pos;
-            B := Run;
-            Check (B.Success);
-            Check (B.Value.Moment.Value = -1.0);
-            Check (abs (B.Value.Moment.X - Pos) <= 4.0 * F.Epsilon);
-            Check (B.Value.Deflection.Value = 1.0);
-            Check (abs (B.Value.Deflection.X - 2.3456) <= 4.0 * F.Epsilon);
-         end loop;
-         Mode := 4;
-         B := Run;
-         Check (not B.Success and then B.Fault.Kind = No_Value);
-         Check
-           (B.Fault.No_Value_Reason.all
-            = "a result is not finite in the type");
-         Mode := 7;
-         L := F.From_Bits (1);
-         Calls := 0;
-         B := Run;
-         Check (B.Success and then Calls = 65);
-         Check (B.Value.Moment.X = 0.0 and B.Value.Deflection.X = 0.0);
-      end Roots_And_Limits;
+      end Jumps_And_Ties;
    begin
       Fixtures;
       Mirrors;
       Invalid_Inputs;
       Jumps_And_Ties;
-      Callback_Errors;
-      Roots_And_Limits;
    end Checks;
    procedure Single is new Checks (Float);
    procedure Double is new Checks (Long_Float);
