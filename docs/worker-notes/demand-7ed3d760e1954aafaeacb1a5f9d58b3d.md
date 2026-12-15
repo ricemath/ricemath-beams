@@ -27,3 +27,4 @@ Standalone Perl distribution, MATLAB generation/lint/Octave tests, and all 19 Ex
 The Windows C library and XLL cross-build passed. XLL static analysis is running before the harness tests.
 XLL static analysis passed, but Wine failed to create its server directory under read-only /run/user/1000. I will rerun the unchanged gate with a writable XDG_RUNTIME_DIR as well as XDG_CACHE_HOME.
 The third gate run is active with writable cache and runtime directories. The only previous blockers were sandbox write permissions; release regression tests and all reached code checks passed.
+The final gate rerun passed workflow, fixture/spec, formatting, Clippy, and C checks again with both temporary-directory overrides; continuing without repository changes.
