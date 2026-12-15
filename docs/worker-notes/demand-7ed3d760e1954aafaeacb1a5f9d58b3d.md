@@ -5,3 +5,4 @@ The revised release tests failed against the OIDC workflow as expected; after th
 Correction: the first post-change focused run caught the old minimum action count of five; removing the auth action leaves four. I updated that count while retaining every action-pin assertion, and will rerun the checks.
 All 89 prerequisite and platform tests now pass. The full offline gate is running again after the action-count correction; no publishing command has been executed.
 The focused release tests pass in under one second each; the full gate has passed workflow checks, fixture integrity, specs, formatting, and workspace Clippy so far. Waiting for the remaining repository checks.
+The gate passed C, JavaScript, Python, shell, and function-documentation lint checks and is compiling the Rust tests. No additional code changes are needed so far.
