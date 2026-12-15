@@ -1,3 +1,4 @@
+with Influence_Moving_Tests;
 with Interfaces;
 use type Interfaces.Unsigned_64;
 with Ada.Containers;
@@ -134,6 +135,8 @@ procedure Test_Main is
       procedure Register_Tests (T : in out Test_Case) is
          use AUnit.Test_Cases;
       begin
+         Registration.Register_Routine
+           (T, Influence_Moving_Tests.Run'Access, "Influence and moving loads");
          Registration.Register_Routine
            (T, Fixtures'Unrestricted_Access, "Fixture reader and replay");
          Registration.Register_Routine
