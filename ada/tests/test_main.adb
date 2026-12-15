@@ -1,3 +1,4 @@
+with Search_Tests;
 with Influence_Moving_Tests;
 with Interfaces;
 use type Interfaces.Unsigned_64;
@@ -135,6 +136,8 @@ procedure Test_Main is
       procedure Register_Tests (T : in out Test_Case) is
          use AUnit.Test_Cases;
       begin
+         Registration.Register_Routine
+           (T, Search_Tests'Access, "Bounded search");
          Registration.Register_Routine
            (T, Influence_Moving_Tests'Access, "Influence and moving loads");
          Registration.Register_Routine
