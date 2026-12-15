@@ -8,10 +8,10 @@ package body Ricemath_Beams.Search is
       Response : T.Response;
    end record;
    procedure Offer (Best : in out T.Extreme; Value, X : Real) is
-      AV : constant Real := F.Absolute (Value);
-      AB : constant Real := F.Absolute (Best.Value);
    begin
-      if AV > AB or else (AV = AB and then X < Best.X) then
+      if abs Value > abs Best.Value
+        or else (abs Value = abs Best.Value and then X < Best.X)
+      then
          Best := (Value, X);
       end if;
    end Offer;
@@ -84,10 +84,10 @@ package body Ricemath_Beams.Search is
         not null access function (X, E, I : Real) return Response_Result)
       return Result
    is
-      LX             : Real := Length * 0.0;
-      RX, Lo         : Real;
-      Left, Right, R : Response_Result;
-      Best           : T.Extremes;
+      X       : Real := Length * 0.0;
+      Y, Lo   : Real;
+      A, B, R : Response_Result;
+      Best    : T.Extremes;
    begin
       if not F.Is_Finite (E) or else E <= 0.0 then
          return (False, Invalid (N.E'Access, N.Positive_Value'Access));
@@ -99,34 +99,27 @@ package body Ricemath_Beams.Search is
             return (False, Invalid (N.Couples'Access, N.Position'Access));
          end if;
       end loop;
-      Left := At_Position (LX, E, I);
-      if not Left.Success then
-         return (False, Left.Fault);
+      A := At_Position (X, E, I);
+      if not A.Success then
+         return (False, A.Fault);
       end if;
-      Best := ((Left.Value.Moment, LX), (Left.Value.Deflection, LX));
+      Best := ((A.Value.Moment, X), (A.Value.Deflection, X));
       for J in 1 .. 64 loop
-         RX := (if J = 64 then Length else Length * (Real (J) / Real (C64)));
-         Right := At_Position (RX, E, I);
-         if not Right.Success then
-            return (False, Right.Fault);
+         Y := (if J = 64 then Length else Length * (Real (J) / Real (C64)));
+         B := At_Position (Y, E, I);
+         if not B.Success then
+            return (False, B.Fault);
          end if;
-         Consider (Best, Right.Value, RX);
+         Consider (Best, B.Value, Y);
          for Q in Quantity loop
             R :=
-              Bisect
-                (E,
-                 I,
-                 Best,
-                 (LX, Left.Value),
-                 (RX, Right.Value),
-                 Q,
-                 At_Position);
+              Bisect (E, I, Best, (X, A.Value), (Y, B.Value), Q, At_Position);
             if not R.Success then
                return (False, R.Fault);
             end if;
          end loop;
-         LX := RX;
-         Left := Right;
+         X := Y;
+         A := B;
       end loop;
       for C of Couples loop
          R := At_Position (C, E, I);

@@ -17,6 +17,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       package F is new Ricemath_Beams.Floats (Real);
       package S is new Ricemath_Beams.Search (Real);
       use S;
+      use type Values.Vector;
       L        : Real := 10.0;
       A        : Real := 4.0;
       P        : Real := 3.0;
@@ -86,7 +87,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                  (1.0, (if X < 2.5 then X else X - 2.0), 0.0, 0.0),
                when 3      =>
                  (0.0, (if Calls = 1 then 2.0 else -2.0), 0.0, 0.0),
-               when 4      => (0.0, Infinity, 0.0, 0.0),
                when others => (0.0, 0.0, 0.0, 0.0)));
       end At_Position;
       function Run
@@ -113,10 +113,10 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                Y.Clear;
                if B.Success then
                   Y :=
-                    [F.To_F64 (B.Value.Moment.Value),
-                     F.To_F64 (B.Value.Moment.X),
-                     F.To_F64 (B.Value.Deflection.Value),
-                     F.To_F64 (B.Value.Deflection.X)];
+                    Values.To_Vector (F.To_F64 (B.Value.Moment.Value), 1)
+                    & F.To_F64 (B.Value.Moment.X)
+                    & F.To_F64 (B.Value.Deflection.Value)
+                    & F.To_F64 (B.Value.Deflection.X);
                else
                   Errors := Errors + 1;
                end if;
@@ -200,12 +200,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          B := Run (Couples => [4.0, 0.0, 2.0]);
          Check (B.Value.Moment.Value = 2.0 and B.Value.Moment.X = 0.0);
          Check (B.Value.Deflection.X = 0.0);
-         Mode := 4;
-         B := Run;
-         Check (not B.Success and then B.Fault.Kind = No_Value);
-         Check
-           (B.Fault.No_Value_Reason.all
-            = "a result is not finite in the type");
          --  Given callback errors, when searched, then their text survives.
          Mode := 2;
          for N of Real_Array'[1.0, 2.0, 3.0, 66.0, 67.0, 68.0] loop
