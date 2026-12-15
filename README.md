@@ -907,90 +907,108 @@ Reactions { force_a: 23.000, force_b: 19.000, moment_a: 0.000, moment_b: 0.000 }
 
 ### `batch_kernel`
 
-**In plain words:** Tells which lane kernel the batch functions use.
+- **Call:** `batch_kernel()`
+- **Example:** `assert_eq!(ricemath_beams::batch_kernel(), "scalar");`
 
-**Inputs:** None.
+- **In plain words:** Tells which lane kernel the batch functions use.
 
-**Result:** The text `"scalar"`.
+- **Inputs:** None.
 
-**It fails when:** Never.
+- **Result:** The text `"scalar"`.
 
-**Method:** Returns a fixed text.
+- **Errors:** Never.
+
+- **Method:** Returns a fixed text.
 
 
 ### `influence_reaction_a_batch`
 
-**In plain words:** Answers: what share of a moving weight does the left support carry, for many positions in one call?
+- **Call:** `influence_reaction_a_batch(span, load_x, out)`
+- **Example:** `influence_reaction_a_batch(&[4.0_f64], &[2.0], &mut [Ok(0.0)])?;`
 
-**Inputs:**
+- **In plain words:** Answers: what share of a moving weight does the left support carry, for many positions in one call?
+
+- **Inputs:**
 - `span`: a slice of spans. Each above 0, finite.
 - `load_x`: a slice of load positions, as long as `span`.
 - `out`: a slice for the results, as long as `span`.
 
-**Result:** One result for each lane, the same as `influence_reaction_a`. A wrong slice length gives `BatchError` and writes nothing.
+- **Result:** One result for each lane, the same as `influence_reaction_a`. A wrong slice length gives `BatchError` and writes nothing.
 
-**It fails when:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
+- **Errors:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
 
-**Method:** Calls the scalar function for each lane, in chunks of 64.
+- **Method:** Calls the scalar function for each lane, in chunks of 64.
 
 
 ### `influence_reaction_b_batch`
 
-**In plain words:** Answers: what share of a moving weight does the right support carry, for many positions in one call?
+- **Call:** `influence_reaction_b_batch(span, load_x, out)`
+- **Example:** `influence_reaction_b_batch(&[4.0_f64], &[2.0], &mut [Ok(0.0)])?;`
 
-**Inputs:**
+- **In plain words:** Answers: what share of a moving weight does the right support carry, for many positions in one call?
+
+- **Inputs:**
 - `span`: a slice of spans. Each above 0, finite.
 - `load_x`: a slice of load positions, as long as `span`.
 - `out`: a slice for the results, as long as `span`.
 
-**Result:** One result for each lane, the same as `influence_reaction_b`.
+- **Result:** One result for each lane, the same as `influence_reaction_b`.
 
-**It fails when:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
+- **Errors:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
 
-**Method:** Calls the scalar function for each lane, in chunks of 64.
+- **Method:** Calls the scalar function for each lane, in chunks of 64.
 
 
 ### `influence_shear_batch`
 
-**In plain words:** Answers: what shear does a moving weight cause at one section, for many inputs in one call?
+- **Call:** `influence_shear_batch(span, section, load_x, out)`
+- **Example:** `influence_shear_batch(&[4.0_f64], &[1.0], &[2.0], &mut [Ok(0.0)])?;`
 
-**Inputs:**
+- **In plain words:** Answers: what shear does a moving weight cause at one section, for many inputs in one call?
+
+- **Inputs:**
 - `span`, `section`, `load_x`: slices of the same length, in this order.
 - `out`: a slice for the results, as long as `span`.
 
-**Result:** One result for each lane, the same as `influence_shear`.
+- **Result:** One result for each lane, the same as `influence_shear`.
 
-**It fails when:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
+- **Errors:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
 
-**Method:** Calls the scalar function for each lane, in chunks of 64.
+- **Method:** Calls the scalar function for each lane, in chunks of 64.
 
 
 ### `influence_moment_batch`
 
-**In plain words:** Answers: what bending moment does a moving weight cause at one section, for many inputs in one call?
+- **Call:** `influence_moment_batch(span, section, load_x, out)`
+- **Example:** `influence_moment_batch(&[4.0_f64], &[2.0], &[2.0], &mut [Ok(0.0)])?;`
 
-**Inputs:**
+- **In plain words:** Answers: what bending moment does a moving weight cause at one section, for many inputs in one call?
+
+- **Inputs:**
 - `span`, `section`, `load_x`: slices of the same length, in this order.
 - `out`: a slice for the results, as long as `span`.
 
-**Result:** One result for each lane, the same as `influence_moment`.
+- **Result:** One result for each lane, the same as `influence_moment`.
 
-**It fails when:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
+- **Errors:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
 
-**Method:** Calls the scalar function for each lane, in chunks of 64.
+- **Method:** Calls the scalar function for each lane, in chunks of 64.
 
 
 ### `BatchError`
 
-**In plain words:** The error of a batch function when a slice has the wrong length.
+- **Call:** `BatchError::LengthMismatch { name, expected, found }`
+- **Example:** `BatchError::LengthMismatch { name: "out", expected: 3, found: 2 }`
 
-**Inputs:** None. It is a type.
+- **In plain words:** The error of a batch function when a slice has the wrong length.
 
-**Result:** `LengthMismatch` with the name of the slice, the length that is needed and the length found.
+- **Inputs:** None. It is a type.
 
-**It fails when:** Not applicable.
+- **Result:** `LengthMismatch` with the name of the slice, the length that is needed and the length found.
 
-**Method:** Compares the length of each slice with the length of `span`.
+- **Errors:** Not applicable.
+
+- **Method:** Compares the length of each slice with the length of `span`.
 
 ### `influence_reaction_a`
 
