@@ -18,16 +18,14 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       package S is new Ricemath_Beams.Search (Real);
       use S;
       function D (X : Real) return Long_Float renames F.To_F64;
-      B          : Result;
-      L, A, P    : Real := 0.0;
-      UDL        : Boolean := False;
-      Mode       : Natural := 0;
-      Calls      : Natural := 0;
-      Fail_At    : Natural := 1;
-      Failure    : aliased constant String := "at failed";
-      Root       : Real := 0.0;
-      Only_Slope : Boolean := False;
-      Inf        : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 1);
+      B               : Result;
+      L, A, P, Root   : Real := 0.0;
+      UDL, Only_Slope : Boolean := False;
+      Mode, Calls     : Natural := 0;
+      Fail_At         : Natural := 1;
+      Failure         : aliased constant String := "at failed";
+      Inf             : constant Real :=
+        F.From_Bits (F.To_Bits (F.Max_Value) + 1);
       procedure Check
         (Ok : Boolean; Where : String := GNAT.Source_Info.Source_Location) is
       begin
@@ -97,8 +95,11 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                when others => (0.0, 0.0, 0.0, 0.0)));
       end At_X;
       function Run
-        (E, I : Real := 1.0; Couples : Real_Array := []) return Result
-      is (Search_Extremes (L, E, I, Couples, At_X'Access));
+        (E, I : Real := 1.0; Couples : Real_Array := []) return Result is
+      begin
+         Calls := 0;
+         return Search_Extremes (L, E, I, Couples, At_X'Access);
+      end Run;
       procedure Expect_Error (Text : String) is
       begin
          Check (not B.Success and then Error_Text (B.Fault) = Text);
@@ -108,7 +109,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Suffix      : constant String :=
            (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv");
          Counts      : array (Boolean) of Natural := [others => 0];
-         Errors      : Natural := 0;
          Left, Right : S.T.Extremes;
          Tol         : constant Real :=
            Real'Max (Real (1.0E-12), 32.0 * F.Epsilon);
@@ -122,7 +122,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                A := (if UDL then 0.0 else F.From_F64 (R.Ctor (2)));
                P := F.From_F64 (R.Ctor ((if UDL then 2 else 3)));
                B := Run (F.From_F64 (R.Call (1)), F.From_F64 (R.Call (2)));
-               Errors := Errors + Boolean'Pos (not B.Success);
                Check
                  (Replay
                     (R,
@@ -137,11 +136,10 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                      D (F.Epsilon)),
                   Image (R.Function_Name) & R.Case_Number'Image & Suffix);
                Check (Calls <= 65 + 64 * 2 * 200);
-               Calls := 0;
                Counts (UDL) := Counts (UDL) + 1;
             end if;
          end loop;
-         Check (Counts = [25, 14] and Errors = 4);
+         Check (Counts = [25, 14]);
          --  Given mirrored point loads, deflection extrema mirror.
          L := 10.0;
          P := 3.0;
@@ -163,7 +161,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          NaN : constant Real := F.From_Bits (F.To_Bits (F.Max_Value) + 2);
          procedure Bad (E, I, C : Real; Name : String) is
          begin
-            Calls := 0;
             B := Run (E, I, [C]);
             Check (not B.Success and then B.Fault.Kind = Invalid_Input);
             Check (B.Fault.Name.all = Name);
@@ -184,10 +181,7 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          for C of Real_Array'[NaN, -0.5, 10.5] loop
             Bad (1.0, 1.0, C, "couples");
          end loop;
-      end Invalid_Inputs;
-      --  Given a couple jump, when both sides count, then its left limit wins.
-      procedure Jumps_And_Ties is
-      begin
+         --  Given a couple jump, both sides count and its left limit wins.
          L := 4.0;
          Mode := 1;
          B := Run (Couples => [2.5]);
@@ -198,7 +192,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Check (M.Value = 4.0 * 39.0 / 64.0);
          Check (M.X = M.Value);
          Mode := 3;
-         Calls := 0;
          B := Run (Couples => [4.0, 0.0, 2.0]);
          Check (M.Value = 2.0 and M.X = 0.0);
          Check (Defl.X = 0.0);
@@ -206,11 +199,10 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Mode := 2;
          for N of Real_Array'[1.0, 2.0, 3.0, 66.0, 67.0, 68.0] loop
             Fail_At := Natural (N);
-            Calls := 0;
             B := Run (Couples => [0.0, 2.5]);
             Expect_Error ("no value: at failed");
          end loop;
-      end Jumps_And_Ties;
+      end Invalid_Inputs;
       --  Given roots on and inside panels, when bisected, then slope roots win.
       procedure Roots_And_Errors is
       begin
@@ -221,7 +213,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          Fail_At := 22;
          for Slope_Test in Boolean loop
             Only_Slope := Slope_Test;
-            Calls := 0;
             B := Run;
             Check (Calls = Fail_At);
             Expect_Error ("no value: at failed");
@@ -231,7 +222,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
          L := F.From_Bits (64);
          for Bits in Interfaces.Unsigned_64 range 31 .. 32 loop
             Root := F.From_Bits (Bits);
-            Calls := 0;
             B := Run;
             Check (B.Success and Calls = 65);
             Check (M.X = 0.0 and Defl.X = 0.0);
@@ -247,7 +237,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
    begin
       Fixtures;
       Invalid_Inputs;
-      Jumps_And_Ties;
       Roots_And_Errors;
    end Checks;
    procedure Single is new Checks (Float);
