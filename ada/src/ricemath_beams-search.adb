@@ -42,15 +42,13 @@ package body Ricemath_Beams.Search is
       Reference, Mid : Real;
       R              : Response_Result;
    begin
-      if FA /= 0.0 and then not Strict_Sign (FB, FA) then
-         Keep_Left := True;
-         Reference := FA;
-      elsif FA = 0.0 and then FB /= 0.0 then
-         Keep_Left := False;
-         Reference := FB;
-      else
+      if (FA = 0.0 and then FB = 0.0)
+        or else (FA /= 0.0 and then Strict_Sign (FB, FA))
+      then
          return (True, Left.Response);
       end if;
+      Keep_Left := FA /= 0.0;
+      Reference := (if Keep_Left then FA else FB);
       for Step in 1 .. 200 loop
          Mid := A.X + (B.X - A.X) / Real (C2);
          exit when not (Mid > A.X and then Mid < B.X);

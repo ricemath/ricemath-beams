@@ -80,12 +80,6 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
             return (False, No_Value_Error (Failure'Unrestricted_Access));
          elsif Mode = 0 then
             return Simple (X, E, I);
-         elsif Mode = 4 then
-            return
-              (True,
-               ((if Only_Slope then 1.0 else Root - X), 0.0, X - Root, 0.0));
-         elsif Mode = 6 then
-            return (True, ((if X <= Root then -1.0 else 1.0), 0.0, 0.0, 0.0));
          end if;
          return
            (True,
@@ -94,7 +88,11 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                  (1.0, (if X < 2.5 then X else X - 2.0), 0.0, 0.0),
                when 3      =>
                  (0.0, (if Calls = 1 then 2.0 else -2.0), 0.0, 0.0),
+               when 4      =>
+                 ((if Only_Slope then 1.0 else Root - X), 0.0, X - Root, 0.0),
                when 5      => (0.0, Inf, 0.0, 0.0),
+               when 6      =>
+                 ((if X <= Root then -1.0 else 1.0), 0.0, 0.0, 0.0),
                when 7      => (0.0, 0.0, 0.0, Inf),
                when others => (0.0, 0.0, 0.0, 0.0)));
       end At_X;
@@ -129,7 +127,9 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
                  (Replay
                     (R,
                      (if B.Success
-                      then [D (M.Value), D (M.X), D (Defl.Value), D (Defl.X)]
+                      then
+                        Values.Vector'
+                          [D (M.Value), D (M.X), D (Defl.Value), D (Defl.X)]
                       else Values.Empty_Vector),
                      (if B.Success
                       then ""
