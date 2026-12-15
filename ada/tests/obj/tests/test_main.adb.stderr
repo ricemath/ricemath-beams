@@ -1,3 +1,0 @@
-test_main.adb:1:06: error: file "ricemath_beams-search.ads" not found
-test_main.adb:1:06: error: "Test_Main (body)" depends on "Search_Tests (body)"
-test_main.adb:1:06: error: "Search_Tests (body)" depends on "Ricemath_Beams.Search (spec)"
