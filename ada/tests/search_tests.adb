@@ -29,9 +29,10 @@ procedure Search_Tests (T : in out AUnit.Test_Cases.Test_Case'Class) is
       C6      : constant Long_Float := 6.0;
       C24     : constant Long_Float := 24.0;
       procedure Check
-        (Condition : Boolean;
-         Message   : String := GNAT.Source_Info.Source_Location)
-      renames AUnit.Assertions.Assert;
+        (Ok : Boolean; Where : String := GNAT.Source_Info.Source_Location) is
+      begin
+         AUnit.Assertions.Assert (Ok, Where);
+      end Check;
       --  Test beams use the checked response forms from src/simple.rs.
       function Simple_Response (X, E, I : Real) return Response_Result is
          Xi               : constant Real := X / L;

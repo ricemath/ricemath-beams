@@ -24,12 +24,11 @@ package Ricemath_Beams.Search is
             Fault : Error;
       end case;
    end record;
-   --  Max |moment| and |deflection|: 64 panels, up to 200 shear/slope bisections,
-   --  plus c and c*(1-epsilon) per couple. Keep signs; ties keep smaller x.
-   --  Two roots per panel can be missed. Length and callback define a valid beam.
-   --  Consistent units: e force/area, i length**4, positions and deflection length,
-   --  moment force*length. Errors: Invalid_Input for e, i, couples in that order;
-   --  callback errors unchanged; No_Value for nonfinite selected values/positions.
+   --  Max |moment| and |deflection|: 64 panels, 200 shear/slope bisections,
+   --  plus c and c*(1-epsilon). Keep signs; ties keep smaller x. Roots may be missed.
+   --  Length and callback define a valid beam. Consistent units: e force/area,
+   --  i length**4, positions/deflection length, moment force*length. Errors: e, i,
+   --  couples invalid in order; callback errors; No_Value for nonfinite selections.
    function Search_Extremes
      (Length, E, I : Real;
       Couples      : Real_Array;
