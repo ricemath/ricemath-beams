@@ -115,3 +115,53 @@ test('Given platform checkout, when Git starts, then LF and relocated attributes
     assert.ok(workflow.includes(`GIT_CONFIG_VALUE_${index}: ${value}`));
   }
 });
+
+const wheelPlatforms = ['manylinux-x86_64', 'manylinux-aarch64', 'macos-x86_64', 'macos-arm64',
+  'windows-x86_64', 'windows-arm64', 'musllinux-x86_64', 'musllinux-aarch64', 'manylinux-i686',
+  'manylinux-armv7', 'manylinux-s390x', 'manylinux-riscv64', 'manylinux-ppc64le'];
+
+test('Given platform-wheels.yml, when read, then each platform has a build and a replay test and no library name', () => {
+  const text = read('platform-wheels.yml');
+  assert.match(text, /^on:\n  workflow_call:\n/m);
+  assert.match(text, /^permissions:\n  contents: read\n/m);
+  assert.doesNotMatch(text, /secrets|contents: write|id-token:/);
+  // The replay variable name is read by the Python test; it is not a library name for this check.
+  assert.doesNotMatch(text.replaceAll('RICEMATH_BEAMS_RESULTS', ''), /ricemath|beams/i);
+  for (const input of ['python-package', 'c-library-package', 'replay-package', 'library-stem']) {
+    assert.match(text, new RegExp(`^      ${input}:$`, 'm'));
+  }
+  const jobs = text.split(/^  (?:native|musl|emulated):$/m).slice(1);
+  assert.equal(jobs.length, 3);
+  for (const job of jobs) {
+    assert.match(job, /fail-fast: false/);
+    assert.match(job, /maturin-action/);
+    assert.match(job, /test_replay\.py/);
+    assert.match(job, /name: wheels-\$\{\{ matrix\.platform \}\}/);
+  }
+  for (const platform of wheelPlatforms) assert.ok(text.includes(`platform: ${platform},`), platform);
+  assert.ok(text.includes('windows-11-arm'));
+  assert.match(jobs[1], /musllinux_1_2/);
+  assert.match(jobs[2], /binfmt/);
+  for (const line of text.split('\n').filter((l) => /^\s*(?:-\s*)?uses:/.test(l))) {
+    assert.match(line, /@[0-9a-f]{40} # \S/);
+  }
+});
+
+test('Given wheels.yml, when read, then it calls the shared workflow and the publish job is unchanged', () => {
+  const text = read('wheels.yml');
+  assert.match(text, /uses: \.\/\.github\/workflows\/platform-wheels\.yml/);
+  assert.match(text, /^on:\n  push:\n    tags: \["py-v\*"\]\n  workflow_dispatch:\n/m);
+  const publish = text.slice(text.indexOf('  publish:'));
+  assert.match(publish, /^  publish:\n    name: publish pyrmathbeams to PyPI\n    needs: \[wheels\]\n    if: startsWith\(github\.ref, 'refs\/tags\/py-v'\)\n/);
+  assert.match(publish, /environment:\n      name: pypi\n      url: https:\/\/pypi\.org\/p\/pyrmathbeams\n/);
+  assert.match(publish, /permissions:\n      id-token: write\n      contents: read\n/);
+  assert.match(publish, /pattern: wheels-\*\n          merge-multiple: true/);
+});
+
+test('Given docs/platforms.md, when read, then each Python platform has a state', () => {
+  const docs = read('../../docs/platforms.md');
+  assert.ok(docs.includes('## Python wheels'));
+  for (const platform of wheelPlatforms) assert.ok(docs.includes(`\`${platform}\``), platform);
+  assert.match(docs, /platform-wheels\.yml@<FULL_COMMIT_SHA>/);
+  assert.match(docs, /### Left out/);
+});
