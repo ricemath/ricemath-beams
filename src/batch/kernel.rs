@@ -13,8 +13,7 @@ pub(crate) enum Op {
 }
 pub(super) fn name() -> &'static str {
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
-    if option_env!("RICEMATH_BEAMS_FORCE_SCALAR").is_none() && std::is_x86_feature_detected!("avx2")
-    {
+    if option_env!("RICEMATH_BEAMS_FORCE_SCALAR").is_none() && crate::x86_64::available() {
         return "avx2";
     }
     "scalar"

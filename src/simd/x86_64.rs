@@ -9,6 +9,17 @@ use core::arch::x86_64::{
     _mm256_xor_pd, _mm256_xor_ps,
 };
 
+// Detection includes the OS support required by the AVX register state.
+pub(crate) fn available() -> bool {
+    #[cfg(feature = "std")]
+    {
+        std::is_x86_feature_detected!("avx2")
+    }
+    #[cfg(not(feature = "std"))]
+    {
+        false
+    }
+}
 // The safe entry checks the processor before any target-feature call.
 pub(crate) fn lanes<T: Float>(
     op: Op,
@@ -17,15 +28,14 @@ pub(crate) fn lanes<T: Float>(
     c: Option<&[T]>,
     out: &mut [Result<T, Error>],
 ) -> usize {
-    #[cfg(feature = "std")]
-    if std::is_x86_feature_detected!("avx2") {
-        if T::MANTISSA_DIGITS == 24 {
-            return packed32(op, a, b, c, out);
-        }
-        return packed64(op, a, b, c, out);
+    if !available() {
+        return 0;
     }
-    let _ = (op, a, b, c, out);
-    0
+    if T::MANTISSA_DIGITS == 24 {
+        packed32(op, a, b, c, out)
+    } else {
+        packed64(op, a, b, c, out)
+    }
 }
 macro_rules! packed {
     ($pack:ident, $calc:ident, $t:ty, $n:literal, $load:ident, $store:ident,

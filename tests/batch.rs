@@ -27,7 +27,7 @@ fn check<T: Float>(
         scalar(c).map(|v| vec![v])
     });
     let rows = rows.into_inner();
-    for n in [rows.len(), 0, 1, 63, 64, 65, 200] {
+    for n in [rows.len(), 0, 1, 3, 4, 7, 8, 9, 63, 64, 65, 200] {
         let cols: Vec<Vec<T>> = (0..names.len())
             .map(|j| (0..n).map(|k| rows[k % rows.len()][j]).collect())
             .collect();
@@ -58,6 +58,46 @@ fn check<T: Float>(
                 ));
             }
         }
+    }
+    // Given valid edge inputs, when vector chunks and tails run, then bits match scalar.
+    let spans = [T::MAX, T::EPSILON, T::ONE, T::from_f64(1.0e-40)];
+    let mut cols = vec![Vec::new(); names.len()];
+    let mut state = 17_u32;
+    for k in 0..257 {
+        state = state.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
+        let span = spans[k % spans.len()];
+        let ratio = T::from_f64(f64::from(state) / f64::from(u32::MAX));
+        let load = if k % 7 == 0 {
+            T::from_f64(-0.0)
+        } else {
+            span * ratio
+        };
+        cols[0].push(span);
+        if names.len() == 3 {
+            cols[1].push(if k % 3 == 0 { load } else { span - load });
+            cols[2].push(load);
+        } else {
+            cols[1].push(load);
+        }
+    }
+    let mut out = vec![Ok(T::ZERO); 257];
+    batch(&cols, &mut out).unwrap();
+    for (k, result) in out.iter().enumerate() {
+        let args: Vec<T> = cols.iter().map(|col| col[k]).collect();
+        assert!(same(result, &scalar(&args)), "{name} edge lane {k}");
+    }
+    // Given multiple bad inputs in each lane, errors retain scalar precedence.
+    for k in 0..33 {
+        let mut cols = vec![vec![T::ONE; 33]; names.len()];
+        for col in &mut cols {
+            col[k] = T::from_f64(f64::NAN);
+        }
+        let mut out = vec![Ok(T::ZERO); 33];
+        batch(&cols, &mut out).unwrap();
+        assert!(same(
+            &out[k],
+            &scalar(&vec![T::from_f64(f64::NAN); names.len()])
+        ));
     }
     // Each secondary input and the output can be shorter or longer than span.
     for j in 1..=names.len() {
