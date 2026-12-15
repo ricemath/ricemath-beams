@@ -1,7 +1,7 @@
 package body Ricemath_Beams.Influence is
-   C2         : constant Long_Float := 2.0;
-   C3         : constant Long_Float := 3.0;
-   C6         : constant Long_Float := 6.0;
+   C2 : constant Long_Float := 2.0;
+   C3 : constant Long_Float := 3.0;
+   C6 : constant Long_Float := 6.0;
    function Checked (V : Real) return Result
    is (if F.Is_Finite (V)
        then (True, V)
@@ -10,19 +10,30 @@ package body Ricemath_Beams.Influence is
      (Span, Section, Load_X : Real; E, I : Real := 1.0) return Result is
    begin
       if not F.Is_Finite (Span) or else Span <= 0.0 then
-         return (False, Invalid (Input_Text.Span'Access, Input_Text.Positive_Value'Access));
+         return
+           (False,
+            Invalid
+              (Input_Text.Span'Access, Input_Text.Positive_Value'Access));
       elsif not F.Is_Finite (Section)
         or else Section < 0.0
         or else Section > Span
       then
-         return (False, Invalid (Input_Text.Section'Access, Input_Text.Position'Access));
+         return
+           (False,
+            Invalid (Input_Text.Section'Access, Input_Text.Position'Access));
       elsif not F.Is_Finite (Load_X) or else Load_X < 0.0 or else Load_X > Span
       then
-         return (False, Invalid (Input_Text.Load_X'Access, Input_Text.Position'Access));
+         return
+           (False,
+            Invalid (Input_Text.Load_X'Access, Input_Text.Position'Access));
       elsif not F.Is_Finite (E) or else E <= 0.0 then
-         return (False, Invalid (Input_Text.E'Access, Input_Text.Positive_Value'Access));
+         return
+           (False,
+            Invalid (Input_Text.E'Access, Input_Text.Positive_Value'Access));
       elsif not F.Is_Finite (I) or else I <= 0.0 then
-         return (False, Invalid (Input_Text.I'Access, Input_Text.Positive_Value'Access));
+         return
+           (False,
+            Invalid (Input_Text.I'Access, Input_Text.Positive_Value'Access));
       end if;
       return (True, 0.0);
    end Inputs;

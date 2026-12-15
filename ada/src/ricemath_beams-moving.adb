@@ -1,31 +1,46 @@
 package body Ricemath_Beams.Moving is
-   C2            : constant Long_Float := 2.0;
+   C2 : constant Long_Float := 2.0;
    function Inputs
      (Span, Section : Real; Axles, Spacings : Real_Array) return Result is
    begin
       if not F.Is_Finite (Span) or else Span <= 0.0 then
-         return (False, Invalid (Input_Text.Span'Access, Input_Text.Positive_Value'Access));
+         return
+           (False,
+            Invalid
+              (Input_Text.Span'Access, Input_Text.Positive_Value'Access));
       elsif not F.Is_Finite (Section)
         or else Section < 0.0
         or else Section > Span
       then
-         return (False, Invalid (Input_Text.Section'Access, Input_Text.Position'Access));
+         return
+           (False,
+            Invalid (Input_Text.Section'Access, Input_Text.Position'Access));
       elsif Axles'Length = 0 then
-         return (False, Invalid (Input_Text.Axles'Access, Input_Text.Empty_Train'Access));
+         return
+           (False,
+            Invalid (Input_Text.Axles'Access, Input_Text.Empty_Train'Access));
       end if;
       for P of Axles loop
          if not F.Is_Finite (P) or else P < 0.0 then
-            return (False, Invalid (Input_Text.Axles'Access, Input_Text.Nonnegative'Access));
+            return
+              (False,
+               Invalid
+                 (Input_Text.Axles'Access, Input_Text.Nonnegative'Access));
          end if;
       end loop;
       if Spacings'Length /= Axles'Length - 1 then
          return
            (False,
-            Mismatch (Input_Text.Spacings'Access, Axles'Length - 1, Spacings'Length));
+            Mismatch
+              (Input_Text.Spacings'Access, Axles'Length - 1, Spacings'Length));
       end if;
       for S of Spacings loop
          if not F.Is_Finite (S) or else S <= 0.0 then
-            return (False, Invalid (Input_Text.Spacings'Access, Input_Text.Positive_Value'Access));
+            return
+              (False,
+               Invalid
+                 (Input_Text.Spacings'Access,
+                  Input_Text.Positive_Value'Access));
          end if;
       end loop;
       return (True, (0.0, 0.0, 0.0));

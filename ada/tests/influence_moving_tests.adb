@@ -8,8 +8,13 @@ with Ricemath_Beams.Moving;
 package body Influence_Moving_Tests is
    generic
       type Real is digits <>;
-   procedure Check;
-   procedure Check is
+   package Checks is
+      procedure Fixtures;
+      procedure Unit_Rows;
+      procedure Moving_Properties;
+      procedure Edges;
+   end Checks;
+   package body Checks is
       package F is new Ricemath_Beams.Floats (Real);
       package I is new Ricemath_Beams.Influence (Real);
       package M is new Ricemath_Beams.Moving (Real);
@@ -97,46 +102,231 @@ package body Influence_Moving_Tests is
                F.To_F64 (F.Epsilon)),
             Name & R.Case_Number'Image);
       end Replay_Row;
-      Count : Natural := 0;
-   begin
-      --  Given generated rows, when both precisions run, then all values and errors agree.
-      for R of
-        Read
-          ("tests/fixtures/"
-           & (if Real'Machine_Mantissa = 24
-              then "beams_f32.tsv"
-              else "beams.tsv"))
-      loop
-         declare
-            Name : constant String := Image (R.Function_Name);
-         begin
-            if (Name'Length >= 10 and then Name (1 .. 10) = "influence_")
-              or else Name = "moving_max_moment_at"
-              or else Name = "moving_max_moment"
+      procedure Fixtures is
+         Count : Natural := 0;
+      begin
+         --  Given generated rows, when both precisions run, then all values and errors agree.
+         for R of
+           Read
+             ("tests/fixtures/"
+              & (if Real'Machine_Mantissa = 24
+                 then "beams_f32.tsv"
+                 else "beams.tsv"))
+         loop
+            declare
+               Name : constant String := Image (R.Function_Name);
+            begin
+               if (Name'Length >= 10 and then Name (1 .. 10) = "influence_")
+                 or else Name = "moving_max_moment_at"
+                 or else Name = "moving_max_moment"
+               then
+                  Replay_Row (R);
+                  Count := Count + 1;
+               end if;
+            end;
+         end loop;
+         Assert (Count = 268, "all fixture rows selected");
+         Count := 0;
+         for R of
+           Read
+             ("tests/data/influence_deflection"
+              & (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv"))
+         loop
+            Replay_Row (R);
+            Count := Count + 1;
+         end loop;
+         Assert (Count = 28, "all displacement fixture rows selected");
+      end Fixtures;
+      --  Given unit-force rows, when evaluated, then all four response fields agree.
+      procedure Unit_Rows is
+         Count : Natural := 0;
+         S     : I.Result;
+         function Fits (R : Row; J : Positive; V : Real) return Boolean
+         is (Matches
+               (F.To_F64 (V),
+                R.Oracle (J),
+                R.Scale (J),
+                R.K,
+                F.To_F64 (F.Epsilon)));
+      begin
+         for R of
+           Read
+             ("tests/fixtures/"
+              & (if Real'Machine_Mantissa = 24
+                 then "beams_f32.tsv"
+                 else "beams.tsv"))
+         loop
+            if Image (R.Function_Name) = "simple_point"
+              and then Image (R.What) = "at"
+              and then Image (R.Error_Tag) = ""
+              and then Arg (R, 3) = 1.0
             then
-               Replay_Row (R);
-               Count := Count + 1;
+               declare
+                  L       : constant Real := Arg (R, 1);
+                  A       : constant Real := Arg (R, 2);
+                  X       : constant Real := F.From_F64 (R.Call (1));
+                  E       : constant Real := F.From_F64 (R.Call (2));
+                  Inertia : constant Real := F.From_F64 (R.Call (3));
+                  RA      : constant I.Result := I.Influence_Reaction_A (L, A);
+                  RB      : constant I.Result := I.Influence_Reaction_B (L, A);
+                  Swapped : constant I.Result := I.Influence_Moment (L, A, X);
+               begin
+                  Assert
+                    (abs (RA.Value + RB.Value - 1.0) <= 2.0 * F.Epsilon,
+                     "force sum");
+                  S := I.Influence_Shear (L, X, A);
+                  Assert (Fits (R, 1, S.Value), "unit shear");
+                  S := I.Influence_Moment (L, X, A);
+                  Assert (Fits (R, 2, S.Value), "unit moment");
+                  Assert
+                    (abs (S.Value - Swapped.Value) <= 4.0 * F.Epsilon * L,
+                     "moment reciprocity");
+                  S := I.Influence_Slope (L, X, A, E, Inertia);
+                  Assert (Fits (R, 3, S.Value), "unit slope");
+                  S := I.Influence_Deflection (L, X, A, E, Inertia);
+                  Assert (Fits (R, 4, S.Value), "unit deflection");
+                  S := I.Influence_Deflection (L, A, X, E, Inertia);
+                  Assert (Fits (R, 4, S.Value), "Maxwell reciprocity");
+                  Count := Count + 1;
+               end;
             end if;
-         end;
-      end loop;
-      Assert (Count = 268, "all fixture rows selected");
-      Count := 0;
-      for R of
-        Read
-          ("tests/data/influence_deflection"
-           & (if Real'Machine_Mantissa = 24 then "_f32.tsv" else ".tsv"))
-      loop
-         Replay_Row (R);
-         Count := Count + 1;
-      end loop;
-      Assert (Count = 28, "all displacement fixture rows selected");
-   end Check;
-   procedure Single is new Check (Float);
-   procedure Double is new Check (Long_Float);
+         end loop;
+         Assert (Count > 0, "unit-force fixture coverage");
+      end Unit_Rows;
+      function Train_Moment (Span, Section, Front : Real) return Real is
+         Axles : constant M.Real_Array := [8.0, 32.0, 32.0];
+         Sum   : Real := 0.0;
+         X     : Real;
+      begin
+         for K in 0 .. 2 loop
+            X := Front - Real (K) * 14.0;
+            if X >= 0.0 and then X <= Span then
+               Sum :=
+                 Sum
+                 + Axles (Axles'First + K) * I.Influence_Moment (Span, Section, X).Value;
+            end if;
+         end loop;
+         return Sum;
+      end Train_Moment;
+      --  Given a train, when maximized, then grids are bounded and the maximum is attained.
+      procedure Moving_Properties is
+         Axles            : constant M.Real_Array := [8.0, 32.0, 32.0];
+         Spacings         : constant M.Real_Array := [14.0, 14.0];
+         Sections         : constant M.Real_Array := [15.0, 30.0, 36.0];
+         Spans            : constant M.Real_Array := [30.0, 60.0];
+         V, At_Section    : M.Result;
+         Tolerance, Front : Real;
+      begin
+         for Section of Sections loop
+            V := M.Moving_Max_Moment_At (60.0, Section, Axles, Spacings);
+            Tolerance :=
+              Real'Max (Real (1.0E-12), 32.0 * F.Epsilon) * V.Value.Value;
+            Assert
+              (abs (V.Value.Value
+                    - Train_Moment (60.0, Section, V.Value.Front))
+               <= Tolerance,
+               "at maximum attained");
+            for J in 0 .. 2000 loop
+               Front := Real (J) * 88.0 / 2000.0;
+               Assert
+                 (Train_Moment (60.0, Section, Front)
+                  <= V.Value.Value + Tolerance,
+                  "front grid bound");
+            end loop;
+         end loop;
+         for Span of Spans loop
+            V := M.Moving_Max_Moment (Span, Axles, Spacings);
+            Tolerance :=
+              Real'Max (Real (1.0E-12), 32.0 * F.Epsilon) * V.Value.Value;
+            for J in 0 .. 200 loop
+               At_Section :=
+                 M.Moving_Max_Moment_At
+                   (Span, Real (J) * Span / 200.0, Axles, Spacings);
+               Assert
+                 (At_Section.Value.Value <= V.Value.Value + Tolerance,
+                  "section grid bound");
+            end loop;
+            At_Section :=
+              M.Moving_Max_Moment_At (Span, V.Value.Section, Axles, Spacings);
+            Assert
+              (abs (At_Section.Value.Value - V.Value.Value) <= Tolerance,
+               "absolute maximum attained");
+         end loop;
+      end Moving_Properties;
+      --  Given edge inputs, when evaluated, then ties, zeros and first errors match Rust.
+      procedure Edges is
+         Empty    : constant M.Real_Array (1 .. 0) := [];
+         Zero     : constant M.Real_Array := [0.0, 0.0, 0.0];
+         Spacings : constant M.Real_Array := [14.0, 14.0];
+         One      : constant M.Real_Array (-2 .. -2) := [10.0];
+         V        : M.Result;
+         S        : I.Result;
+      begin
+         V := M.Moving_Max_Moment (30.0, One, Empty);
+         Assert
+           (V.Value.Value = 75.0
+            and then V.Value.Section = 15.0
+            and then V.Value.Front = 15.0,
+            "single axle, arbitrary array lower bound");
+         V := M.Moving_Max_Moment (60.0, Zero, Spacings);
+         Assert
+           (V.Value.Value = 0.0
+            and then V.Value.Section = 0.0
+            and then V.Value.Front = 0.0,
+            "zero train");
+         for Section of M.Real_Array'[0.0, 15.0, 30.0, 60.0] loop
+            V := M.Moving_Max_Moment_At (60.0, Section, Zero, Spacings);
+            Assert
+              (V.Value.Value = 0.0 and then V.Value.Front = Section,
+               "zero ties");
+         end loop;
+         V :=
+           M.Moving_Max_Moment
+             (10.0, M.Real_Array'[5.0, 5.0], M.Real_Array'[20.0]);
+         Assert
+           (V.Value.Front = 5.0, "equal positive maxima keep earlier front");
+         V := M.Moving_Max_Moment_At (0.0, -1.0, Empty, Spacings);
+         Assert (Tag (V.Fault) = "InvalidInput:span", "span first");
+         V := M.Moving_Max_Moment_At (10.0, -1.0, Empty, Spacings);
+         Assert
+           (Tag (V.Fault) = "InvalidInput:section", "section before train");
+         V := M.Moving_Max_Moment (10.0, M.Real_Array'[-1.0], Spacings);
+         Assert
+           (Error_Text (V.Fault)
+            = "invalid input axles: must be finite and at least 0",
+            "axles before count");
+         V := M.Moving_Max_Moment (10.0, One, M.Real_Array'[-1.0]);
+         Assert
+           (Error_Text (V.Fault) = "slice spacings has length 1, needed is 0",
+            "count first");
+         S := I.Influence_Deflection (1.0, 0.5, 0.5, 0.0, 0.0);
+         Assert (Tag (S.Fault) = "InvalidInput:e", "stiffness order");
+         S := I.Influence_Shear (4.0, 2.0, 2.0);
+         Assert (S.Value = -0.5, "right side shear");
+         S := I.Influence_Slope (4.0, 2.0, 2.0, 1.0, 1.0);
+         Assert (S.Value = 0.0, "symmetric slope");
+         S :=
+           I.Influence_Deflection
+             (F.Max_Value, F.Max_Value / 2.0, F.Max_Value / 2.0, 1.0, 1.0);
+         Assert (Tag (S.Fault) = "NoValue", "deflection overflow is a value");
+         V :=
+           M.Moving_Max_Moment
+             (F.Max_Value, M.Real_Array'[F.Max_Value], Empty);
+         Assert (Tag (V.Fault) = "NoValue", "moving overflow is a value");
+      end Edges;
+   end Checks;
+   package Single is new Checks (Float);
+   package Double is new Checks (Long_Float);
    procedure Run (T : in out AUnit.Test_Cases.Test_Case'Class) is
       pragma Unreferenced (T);
    begin
-      Single;
-      Double;
+      Single.Fixtures;
+      Double.Fixtures;
+      Single.Unit_Rows;
+      Double.Unit_Rows;
+      Single.Moving_Properties;
+      Double.Moving_Properties;
+      Single.Edges;
+      Double.Edges;
    end Run;
 end Influence_Moving_Tests;
