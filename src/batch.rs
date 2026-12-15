@@ -40,8 +40,8 @@ impl fmt::Display for BatchError {
     }
 }
 impl core::error::Error for BatchError {}
-/// The name of the lane kernel in use: `"scalar"` or `"avx2"`.
-/// AVX2 needs `simd`, `std`, and an AVX2 processor. Without `std`, the kernel is scalar.
+/// The name of the lane kernel in use: `"scalar"`, `"avx2"`, or `"neon"`.
+/// AVX2 needs `simd`, `std`, and an AVX2 processor. NEON needs `simd` and ARM64.
 /// Set `RICEMATH_BEAMS_FORCE_SCALAR` at compile time to test the scalar kernel.
 ///
 /// # Usage
@@ -52,7 +52,7 @@ impl core::error::Error for BatchError {}
 ///
 /// # Examples
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_beams::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_beams::batch_kernel()));
 /// ```
 #[must_use]
 pub fn batch_kernel() -> &'static str {
