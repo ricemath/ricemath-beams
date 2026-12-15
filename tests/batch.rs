@@ -180,6 +180,12 @@ fn kernel_matches_processor() {
             expected = "avx2";
         }
     }
+    // Given ARM64 with SIMD, when dispatch runs, then NEON is selected without std.
+    if cfg!(all(feature = "simd", target_arch = "aarch64"))
+        && option_env!("RICEMATH_BEAMS_FORCE_SCALAR").is_none()
+    {
+        expected = "neon";
+    }
     assert_eq!(batch_kernel(), expected);
 }
 #[test]
