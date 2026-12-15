@@ -12,3 +12,4 @@ Workspace tests and all 60 Rust doctests passed; the generated validation report
 The no-default-features build is compiling. Cargo emitted a nonfatal global-cache bookkeeping lock warning and continued; no test failure has occurred.
 The no-default-features compilation remains active without further output; waiting for the full gate rather than skipping required checks.
 The gate is still compiling no-default-features tests without a failure. Product changes remain limited to release.yml and its existing test file.
+No new output from the no-default-features build this minute. I am preserving the required gate run and awaiting its result.
