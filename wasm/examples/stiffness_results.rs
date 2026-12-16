@@ -95,5 +95,5 @@ fn main() -> std::io::Result<()> {
         "{{\"f64\":{},\"f32\":{}}}",
         double(),
         single()
-    );
+    )
 }

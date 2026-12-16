@@ -207,7 +207,8 @@ macro_rules! precision {
             let many = [one; 17];
             let null_loads = [RmBeamsStiffnessSpan {
                 count: 1,
-                ..spans[2]
+                loads: ptr::null(),
+                ..one
             }];
             // SAFETY: each pointer is valid for its count, or null where the call must refuse it.
             unsafe {
