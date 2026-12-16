@@ -2,14 +2,13 @@
 """Given the general stiffness method, when Python calls it, then the bits are those of Rust."""
 
 import json
+import os
 import struct
-import subprocess
 from pathlib import Path
 
 import pyrmathbeams as beams
 import pytest
 
-ROOT = Path(__file__).resolve().parents[2]
 # The inputs of wasm/examples/stiffness_results.rs.
 LOADS = ((beams.LoadKind.POINT, 1.3, 7.1),)
 SPANS = [beams.StiffnessSpan(length, 2.1, 3.0, LOADS) for length in (4.0, 5.3)]
@@ -18,24 +17,7 @@ NODES = [beams.NodeSupport.FIXED, beams.NodeSupport.PINNED, beams.NodeSupport.FR
 
 def test_results_are_the_rust_bits() -> None:
     """Given the Rust results, when Python calls both functions, then every bit is equal."""
-    done = subprocess.run(
-        [
-            "cargo",
-            "run",
-            "--offline",
-            "--locked",
-            "-q",
-            "-p",
-            "ricemath-beams-wasm",
-            "--example",
-            "stiffness_results",
-        ],
-        cwd=ROOT,
-        capture_output=True,
-        check=True,
-        timeout=55,
-    )
-    native = json.loads(done.stdout)
+    native = json.loads(Path(os.environ["RICEMATH_BEAMS_STIFFNESS"]).read_text())
     for name, suffix in (("f64", ""), ("f32", "_f32")):
         solutions = getattr(beams, "stiffness_solve" + suffix)(SPANS, NODES)
         response = getattr(beams, "stiffness_at" + suffix)(SPANS, NODES, 1, 2.0)
