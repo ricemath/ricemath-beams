@@ -28,7 +28,7 @@ NodeSupport = IntEnum("NodeSupport", {"FREE": 0, "PINNED": 1, "FIXED": 2})
 
 # One span of the general stiffness method; a load is (LoadKind, value, ...).
 StiffnessSpan = make_dataclass(
-    "StiffnessSpan", "length e i loads".split(), frozen=True, namespace=HOME
+    "StiffnessSpan", ["length", "e", "i", "loads"], frozen=True, namespace=HOME
 )
 FUNCTIONS = {
     "influence_reaction_a": "span load_x",
