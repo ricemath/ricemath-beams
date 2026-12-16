@@ -53,17 +53,20 @@ def _values(row: Iterable) -> Iterable:
     return vars(row).values() if hasattr(row, "__dict__") else row
 
 
-def _array(name: str, parameter: str, value: Iterable, types: dict, scalar: type) -> c.Array:
-    """Marshal one sequence argument into an owned array; spans keep their loads alive."""
+def _span(types: dict, scalar: type, length: float, e: float, i: float, loads: Iterable) -> Any:
+    """Marshal one stiffness span; the record keeps its load array alive."""
     number: Any = scalar
-    item, rows = number, list(value)
-    if parameter == "supports":
-        item = c.c_uint32
-    elif parameter == "spans" and name.startswith("stiffness"):
-        item, spans, rows = types["StiffnessSpan"], rows, []
-        for length, e, i, loads in map(_values, spans):
-            made = [types["Load"](kind, (number * 4)(*args)) for kind, *args in loads]
-            rows.append(item(length, e, i, (types["Load"] * len(made))(*made), len(made)))
+    made = [types["Load"](kind, (number * 4)(*args)) for kind, *args in loads]
+    array = (types["Load"] * len(made))(*made)
+    return types["StiffnessSpan"](length, e, i, array, len(made))
+
+
+def _array(name: str, parameter: str, value: Iterable, types: dict, scalar: type) -> c.Array:
+    """Marshal one sequence argument into an owned array."""
+    rows, item = list(value), c.c_uint32 if parameter == "supports" else scalar
+    if parameter == "spans" and name.startswith("stiffness"):
+        item = types["StiffnessSpan"]
+        rows = [_span(types, scalar, *_values(v)) for v in rows]
     elif parameter == "spans":
         item = types["SpanLoad"]
         rows = [item(*_values(v)) for v in rows]
