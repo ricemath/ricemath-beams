@@ -5,6 +5,7 @@ use core::{
     ffi::{CStr, c_char},
 };
 use ricemath_beams::influence::{influence_deflection, influence_slope};
+use ricemath_beams::stiffness::StiffnessSpan;
 use ricemath_beams::{
     Beam, Error, Extremes, Float, LoadedBeam, SpanEnds, SpanLoad, influence_moment,
     influence_reaction_a, influence_reaction_b, influence_shear, moving_max_moment,
@@ -12,7 +13,8 @@ use ricemath_beams::{
 };
 use ricemath_beams_capi::{
     AnyBeam, KIND_ARGS, RmBeamsLoad, continuous_at_dyn, couple_positions, error_status,
-    load_from_c, rm_beams_status_name, rm_beams_version, span_ends_dyn, supports_from_code,
+    load_from_c, node_support_from_code, rm_beams_status_name, rm_beams_version, span_ends_dyn,
+    stiffness_at_dyn, stiffness_solve_dyn, supports_from_code,
 };
 
 /// `RmBeamsError`
@@ -60,7 +62,7 @@ pub fn error_record(e: &Error) -> RmBeamsError {
 }
 
 /// Fixture function names, indexed by their stable function number.
-pub const FUNCTION_NAMES: [&CStr; 31] = [
+pub const FUNCTION_NAMES: [&CStr; 33] = [
     c"simple_point",
     c"simple_uniform",
     c"simple_partial_uniform",
@@ -92,6 +94,8 @@ pub const FUNCTION_NAMES: [&CStr; 31] = [
     c"influence_slope",
     c"search_extremes",
     c"continuous_extremes",
+    c"stiffness_solve",
+    c"stiffness_at",
 ];
 /// Construct and validate a beam, returning no values.
 pub const WHAT_NEW: u32 = 0;
@@ -263,6 +267,7 @@ fn value<T: Float>(function: u32, mut args: &[f64], out: &mut Vec<f64>) -> Resul
             }]
         }
         29 => searched::<T>(args)?,
+        31 | 32 => stiffness::<T>(function, args)?,
         _ => continuous::<T>(function, args)?,
     };
     out.extend(result.into_iter().map(T::to_f64));
@@ -302,6 +307,70 @@ fn extremes_of<T: Float>(spans: &[SpanLoad<T>], e: T, i: T) -> Result<Vec<Extrem
         };
     }
     by_count!(0 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16)
+}
+/// `stiffness_solve` (31) and `stiffness_at` (32). The arguments are the span count; per span
+/// `length`, `e`, `i`, the load count and five numbers per load; the node count and the node codes;
+/// then, for 32, `span` and `x`.
+fn stiffness<T: Float>(function: u32, args: &mut &[f64]) -> Result<Vec<T>, Fault> {
+    let mut raw = Vec::new();
+    for _ in 0..size(args)? {
+        let (length, e, i) = (float::<T>(args)?, float::<T>(args)?, float::<T>(args)?);
+        let mut loads = Vec::new();
+        for _ in 0..size(args)? {
+            let kind = whole(args)?;
+            let values = floats::<T>(args, 4)?;
+            let values = values.try_into().map_err(|_| WRONG_COUNT)?;
+            loads.push(RmBeamsLoad { kind, args: values });
+        }
+        raw.push((length, e, i, loads));
+    }
+    let mut codes = Vec::new();
+    for _ in 0..size(args)? {
+        codes.push(whole(args)?);
+    }
+    let position = if function == 32 {
+        Some((size(args)?, float::<T>(args)?))
+    } else {
+        None
+    };
+    end(args)?;
+    let loads = raw
+        .iter()
+        .map(|s| s.3.iter().map(load_from_c).collect::<Result<Vec<_>, _>>())
+        .collect::<Result<Vec<_>, _>>()?;
+    let spans: Vec<_> = raw
+        .iter()
+        .zip(&loads)
+        .map(|(&(length, e, i, _), loads)| StiffnessSpan {
+            length,
+            e,
+            i,
+            loads,
+        })
+        .collect();
+    let supports = codes
+        .into_iter()
+        .map(node_support_from_code)
+        .collect::<Result<Vec<_>, _>>()?;
+    if let Some((span, x)) = position {
+        let r = stiffness_at_dyn(&spans, &supports, span, x)?;
+        return Ok(vec![r.shear, r.moment, r.slope, r.deflection]);
+    }
+    Ok(stiffness_solve_dyn(&spans, &supports)?
+        .iter()
+        .flat_map(|v| {
+            [
+                v.ends.force_a,
+                v.ends.force_b,
+                v.ends.moment_a,
+                v.ends.moment_b,
+                v.deflection_a,
+                v.slope_a,
+                v.deflection_b,
+                v.slope_b,
+            ]
+        })
+        .collect())
 }
 fn continuous<T: Float>(function: u32, args: &mut &[f64]) -> Result<Vec<T>, Fault> {
     let mut spans = Vec::new();
@@ -476,7 +545,7 @@ exports! {
     /// Address of the calling thread's last error record.
     fn rm_beams_wasm_error_ptr() -> u32 { STATE.with(|s| address(&raw const s.borrow().error)) }
     /// Number of named functions, including reserved functions.
-    fn rm_beams_wasm_function_count() -> u32 { 31 }
+    fn rm_beams_wasm_function_count() -> u32 { 33 }
     /// Address of a nul-terminated function name, or zero for an unknown number.
     fn rm_beams_wasm_function_name(function: u32) -> u32 { FUNCTION_NAMES.get(function as usize).map_or(0, |s| address(s.as_ptr())) }
     /// Address of the nul-terminated status name.
@@ -762,8 +831,8 @@ mod tests {
             let source = include_str!("../../tests/fixtures.rs");
             let names: Vec<_> = source.split("const FUNCTIONS").nth(1).unwrap().split('"').skip(1).step_by(2).take(27).collect();
             same(&FUNCTION_NAMES.map(|s| s.to_str().unwrap())[..27], names.as_slice());
-            same(&rm_beams_wasm_function_count(), &31); same(&rm_beams_wasm_function_name(31), &0);
-            for (k, name) in (0..31).zip(FUNCTION_NAMES) { same(&rm_beams_wasm_function_name(k), &address(name.as_ptr())); }
+            same(&rm_beams_wasm_function_count(), &33); same(&rm_beams_wasm_function_name(33), &0);
+            for (k, name) in (0..33).zip(FUNCTION_NAMES) { same(&rm_beams_wasm_function_name(k), &address(name.as_ptr())); }
             same(&rm_beams_wasm_status_name(100), &address(c"bad_call".as_ptr()));
             same(&rm_beams_wasm_status_name(0), &address(rm_beams_status_name(0)));
             same(&rm_beams_wasm_version(), &address(rm_beams_version())); same(VERSION, env!("CARGO_PKG_VERSION"));

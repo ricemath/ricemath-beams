@@ -46,6 +46,7 @@ export class BeamsError extends Error {
 const WHATS = ["new", "reactions", "at", "extremes", "value"];
 const SUPPORTS = ["simple-simple", "fixed-free", "fixed-fixed", "fixed-simple"];
 const LOADS = ["point", "couple", "distributed"];
+const NODES = ["free", "pinned", "fixed"];
 
 /**
  * Bytes up to the first 0 byte, as text.
@@ -249,8 +250,41 @@ export async function load(source) {
       ...Array.from(spans, ({ length, w, p, a }) => [length, w, p, a]).flat(),
     ];
 
+    /**
+     * @param {import("./beams.js").StiffnessSpan[]} spans
+     * @param {import("./beams.js").NodeSupport[]} supports
+     */
+    const stiffnessValues = (spans, supports) => [
+      spans.length,
+      ...Array.from(spans, ({ length, e, i, loads }) => [
+        length,
+        e,
+        i,
+        loads.length,
+        ...Array.from(loads, loadValues).flat(),
+      ]).flat(),
+      supports.length,
+      ...Array.from(supports, (node) => codeOf(NODES, node, "node support")),
+    ];
+
     return {
       call,
+      stiffnessSolve: (spans, supports) => {
+        const all = value("stiffness_solve", stiffnessValues(spans, supports));
+        return Array.from({ length: all.length / 8 }, (_, k) => {
+          const [forceA, forceB, momentA, momentB, deflectionA, slopeA, deflectionB, slopeB] =
+            all.subarray(8 * k, 8 * k + 8);
+          return {
+            ends: { forceA, forceB, momentA, momentB },
+            deflectionA,
+            slopeA,
+            deflectionB,
+            slopeB,
+          };
+        });
+      },
+      stiffnessAt: (spans, supports, span, x) =>
+        responseOf(value("stiffness_at", [...stiffnessValues(spans, supports), span, x])),
       reactions: (kind, args) => reactionsOf(kindCall(kind, "reactions", args)),
       at: (kind, args, x, e, i) =>
         responseOf(kindCall(kind, "at", [

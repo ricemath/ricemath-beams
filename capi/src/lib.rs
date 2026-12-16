@@ -12,6 +12,9 @@ use ricemath_beams::{
     continuous_span_ends, influence_moment, influence_reaction_a, influence_reaction_b,
     influence_shear, moving_max_moment, moving_max_moment_at,
 };
+use ricemath_beams::stiffness::{
+    NodeSupport, SpanSolution, StiffnessSpan, stiffness_at, stiffness_solve,
+};
 use std::panic::catch_unwind;
 macro_rules! constants {
     (statuses; $($name:ident = $value:literal, $text:literal;)*) => {
@@ -371,6 +374,93 @@ pub fn continuous_at_dyn<T: Float>(
 ) -> Result<Response<T>, Error> {
     span_dispatch!(spans, a, continuous_at(a, span, x, e, i); 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16)
 }
+constants!(u32; RM_BEAMS_NODE_FREE = 0; RM_BEAMS_NODE_PINNED = 1; RM_BEAMS_NODE_FIXED = 2;);
+record!([] RmBeamsStiffnessSpan<T> { length: T, e: T, i: T, loads: *const RmBeamsLoad<T>, count: usize });
+record!([Default] RmBeamsSpanSolution<T> {
+    force_a: T, force_b: T, moment_a: T, moment_b: T,
+    deflection_a: T, slope_a: T, deflection_b: T, slope_b: T
+});
+/// Decode a C node support code.
+/// # Errors
+/// Returns `InvalidInput` named `supports` for an unknown code.
+pub fn node_support_from_code(code: u32) -> Result<NodeSupport, Error> {
+    match code {
+        0 => Ok(NodeSupport::Free),
+        1 => Ok(NodeSupport::Pinned),
+        2 => Ok(NodeSupport::Fixed),
+        _ => Err(Error::InvalidInput {
+            name: "supports",
+            reason: "is not a node support code (0 to 2)",
+        }),
+    }
+}
+macro_rules! stiffness_dispatch {
+    ($spans:ident, $array:ident, $t:ident, $call:expr; $($n:literal),*) => {
+        match $spans.len() { $($n => { let $array = <&[StiffnessSpan<'_, $t>; $n]>::try_from($spans).map_err(|_| span_limit())?; $call }),*, _ => Err(span_limit()) }
+    };
+}
+/// Dispatch the general stiffness method to the const generic core.
+/// # Errors
+/// Returns core validation errors or an error for more than 16 spans.
+pub fn stiffness_solve_dyn<T: Float>(
+    spans: &[StiffnessSpan<'_, T>],
+    supports: &[NodeSupport],
+) -> Result<Vec<SpanSolution<T>>, Error> {
+    stiffness_dispatch!(spans, a, T, Ok(stiffness_solve(a, supports)?.to_vec()); 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16)
+}
+/// Dispatch a response of the general stiffness method to the const generic core.
+/// # Errors
+/// Returns core validation errors or an error for more than 16 spans.
+pub fn stiffness_at_dyn<T: Float>(
+    spans: &[StiffnessSpan<'_, T>],
+    supports: &[NodeSupport],
+    span: usize,
+    x: T,
+) -> Result<Response<T>, Error> {
+    stiffness_dispatch!(spans, a, T, stiffness_at(a, supports, span, x); 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16)
+}
+macro_rules! stiffness_exports {
+    ($t:ty, $solve:ident, $at:ident) => {
+        boundary!($solve, (spans: *const RmBeamsStiffnessSpan<$t>, n: usize, supports: *const u32, support_count: usize), RmBeamsSpanSolution<$t>, "`spans` and `out` each point to n items, `supports` to `support_count`; each span loads pointer to its count items. Null is allowed for zero counts.", out, {
+            stiffness_exports!(@inputs $t, spans, n, supports, support_count);
+            let mut converted = stiffness_solve_dyn(&spans, &supports)?.into_iter().map(|v| RmBeamsSpanSolution {
+                force_a: v.ends.force_a, force_b: v.ends.force_b, moment_a: v.ends.moment_a, moment_b: v.ends.moment_b,
+                deflection_a: v.deflection_a, slope_a: v.slope_a, deflection_b: v.deflection_b, slope_b: v.slope_b,
+            });
+            let first = converted.next().ok_or_else(span_limit)?;
+            for (k, item) in (1..).zip(converted) {
+                // SAFETY: all validation succeeded and the caller supplies n writable items, separate from inputs.
+                let dst = unsafe { out.add(k) };
+                // SAFETY: dst is one of the validated output items; invoke checked out for null.
+                unsafe { dst.write(item); }
+            }
+            Ok(first)
+        });
+        boundary!($at, (spans: *const RmBeamsStiffnessSpan<$t>, n: usize, supports: *const u32, support_count: usize, span: usize, x: $t), RmBeamsResponse<$t>, "`spans` points to n items, `supports` to `support_count`, `out` to one; each span loads pointer to its count items. Null is allowed for zero counts.", out, {
+            stiffness_exports!(@inputs $t, spans, n, supports, support_count);
+            Ok(convert_response(stiffness_at_dyn(&spans, &supports, span, x)?))
+        });
+    };
+    (@inputs $t:ty, $spans:ident, $n:ident, $supports:ident, $count:ident) => {
+        // SAFETY: the caller supplies n readable span records; the helper checks null and size.
+        let raw = unsafe { array_slice($spans, $n, "spans") }?;
+        if raw.len() > MAX_SPANS { return Err(span_limit().into()); }
+        // SAFETY: the caller supplies support_count readable codes; the helper checks null and size.
+        let codes = unsafe { array_slice($supports, $count, "supports") }?;
+        let mut loads = Vec::with_capacity(raw.len());
+        for s in raw {
+            // SAFETY: the caller supplies count readable loads; the helper checks null and size.
+            let items = unsafe { array_slice(s.loads, s.count, "spans") }?;
+            loads.push(items.iter().map(load_from_c::<$t>).collect::<Result<Vec<_>, _>>()?);
+        }
+        let $spans: Vec<_> = raw.iter().zip(&loads)
+            .map(|(s, loads)| StiffnessSpan { length: s.length, e: s.e, i: s.i, loads })
+            .collect();
+        let $supports = codes.iter().map(|&c| node_support_from_code(c)).collect::<Result<Vec<_>, _>>()?;
+    };
+}
+stiffness_exports!(f64, rm_beams_stiffness_solve, rm_beams_stiffness_at);
+stiffness_exports!(f32, rm_beams_stiffness_solve_f32, rm_beams_stiffness_at_f32);
 impl From<Error> for BoundaryError {
     fn from(e: Error) -> Self {
         Self::Core(e)
