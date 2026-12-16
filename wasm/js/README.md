@@ -74,6 +74,7 @@ These are the functions. `f64` and `f32` have the same members. Click a name to 
 - Influence lines: [`influenceReactionA`](#influencereactiona), [`influenceReactionB`](#influencereactionb), [`influenceShear`](#influenceshear), [`influenceMoment`](#influencemoment), [`influenceDeflection`](#influencedeflection), [`influenceSlope`](#influenceslope).
 - Moving loads: [`movingMaxMomentAt`](#movingmaxmomentat), [`movingMaxMoment`](#movingmaxmoment).
 - Continuous beams: [`continuousSpanEnds`](#continuousspanends), [`continuousAt`](#continuousat), [`continuousExtremes`](#continuousextremes).
+- General stiffness method: [`stiffnessSolve`](#stiffnesssolve), [`stiffnessAt`](#stiffnessat).
 - Raw call: [`call`](#call).
 
 `load()` returns `version`, `exports`, `functionNames`, `kinds`, `f64`, `f32` and `stiffness`. The package also exports `STATUS` and `BeamsError`.
@@ -1362,7 +1363,13 @@ console.log(Array.from(result));
 
 - **Method:** Writes the values into the module, calls the function and copies the result list.
 
-**General stiffness method** (a beam over several supports): `beams.stiffness.f64` and `.f32` have `stiffnessSolve(spans, supports)`, for the end forces and movements of each span, and `stiffnessAt(spans, supports, span, x)`. `spans` is 1 to 16 objects `{ length, e, i, loads }`; `supports` has one more entry, each `"free"`, `"pinned"` or `"fixed"`.
+### `stiffnessSolve`
+
+`beams.stiffness.f64.stiffnessSolve(spans, supports)` (also `.f32`) gives the end forces and movements of each span of a beam over several supports. `spans` is 1 to 16 objects `{ length, e, i, loads }`; `supports` has one more entry, each `"free"`, `"pinned"` or `"fixed"`.
+
+### `stiffnessAt`
+
+`beams.stiffness.f64.stiffnessAt(spans, supports, span, x)` (also `.f32`) gives shear, moment, slope and deflection at `x` in span number `span`, from 0.
 
 ## Errors
 

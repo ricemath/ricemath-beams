@@ -327,12 +327,6 @@ fn stiffness<T: Float>(function: u32, args: &mut &[f64]) -> Result<Vec<T>, Fault
     for _ in 0..size(args)? {
         supports.push(node_support_from_code(whole(args)?)?);
     }
-    let position = if function == 32 {
-        Some((size(args)?, float::<T>(args)?))
-    } else {
-        None
-    };
-    end(args)?;
     let spans: Vec<_> = raw
         .iter()
         .map(|&(length, e, i, ref loads)| StiffnessSpan {
@@ -342,10 +336,13 @@ fn stiffness<T: Float>(function: u32, args: &mut &[f64]) -> Result<Vec<T>, Fault
             loads,
         })
         .collect();
-    if let Some((span, x)) = position {
+    if function == 32 {
+        let (span, x) = (size(args)?, float::<T>(args)?);
+        end(args)?;
         let r = stiffness_at_dyn(&spans, &supports, span, x)?;
         return Ok(vec![r.shear, r.moment, r.slope, r.deflection]);
     }
+    end(args)?;
     Ok(stiffness_solve_dyn(&spans, &supports)?
         .iter()
         .flat_map(|v| {

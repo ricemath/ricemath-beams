@@ -1,5 +1,5 @@
 // The stiffness method of the wasm wrapper gives the same bits as native Rust.
-// Usage: node wasm/tests/stiffness.mjs <module.wasm> < stiffness_results.json
+// Usage: node wasm/tests/stiffness.mjs <module.wasm> < <results of the stiffness_results example>
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { load } from "../js/beams.js";
