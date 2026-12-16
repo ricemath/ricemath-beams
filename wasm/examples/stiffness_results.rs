@@ -77,9 +77,13 @@ macro_rules! precision {
             let at: Vec<String> = [(0, 1.3), (1, 2.7), (2, 2.0)]
                 .iter()
                 .map(|&(span, x)| {
-                    let r = stiffness_at(&spans, &nodes, span, x as $t).unwrap();
+                    let r = stiffness_at(&spans, &nodes, span, x).unwrap();
                     let values = [r.shear, r.moment, r.slope, r.deflection].map(f64::from);
-                    format!("{{\"span\":{span},\"x\":{x},\"values\":{}}}", hex(&values))
+                    format!(
+                        "{{\"span\":{span},\"x\":{},\"values\":{}}}",
+                        hex(&values),
+                        f64::from(x)
+                    )
                 })
                 .collect();
             format!("{{\"solve\":{},\"at\":[{}]}}", hex(&solve), at.join(","))
