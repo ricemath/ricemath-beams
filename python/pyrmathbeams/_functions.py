@@ -26,7 +26,6 @@ LoadKind = IntEnum("LoadKind", {"POINT": 0, "COUPLE": 1, "DISTRIBUTED": 2})
 NodeSupport = IntEnum("NodeSupport", {"FREE": 0, "PINNED": 1, "FIXED": 2})
 
 
-# One span of the general stiffness method; a load is (LoadKind, value, ...).
 StiffnessSpan = make_dataclass(
     "StiffnessSpan", ["length", "e", "i", "loads"], frozen=True, namespace=HOME
 )

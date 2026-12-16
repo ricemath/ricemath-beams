@@ -388,7 +388,6 @@ Extremes(moment_value=45.0, moment_x=2.9999999999999996, deflection_value=-0.010
 - **Method:** It looks at many points of the beam and refines the best ones. It can miss two peaks very close together.
 
 ### `stiffness_solve`
-
 - **In plain words:** Answers: what are the forces, moments, deflections and slopes at the ends of each span of a beam over several supports, with different stiffness and loads in each span?
 - **Call:** `stiffness_solve(spans: Sequence[StiffnessSpan], supports: Sequence[int]) -> tuple[SpanSolution, ...]`. The single precision form is `stiffness_solve_f32`, with the same arguments.
 - **Inputs:** `spans` holds 1 to 16 `StiffnessSpan(length, e, i, loads)`, left to right; `length`, `e` and `i` are above 0. A load is `(LoadKind.POINT, a, p)`, `(LoadKind.COUPLE, a, m)` or `(LoadKind.DISTRIBUTED, a1, a2, w1, w2)`, with positions from the left end of the span. `supports` holds one `NodeSupport` (`FREE`, `PINNED` or `FIXED`) for each node: one more than the spans.
@@ -412,7 +411,6 @@ It prints:
 - **Method:** The direct stiffness method for Euler-Bernoulli spans.
 
 ### `stiffness_at`
-
 - **In plain words:** Answers: what are shear, moment, slope and deflection at one place of such a beam?
 - **Call:** `stiffness_at(spans: Sequence[StiffnessSpan], supports: Sequence[int], span: int, x: float) -> Response`. The single precision form is `stiffness_at_f32`, with the same arguments.
 - **Inputs:** `spans` and `supports` as for `stiffness_solve`; `span` counts from 0; `x` is measured from the left end of that span.

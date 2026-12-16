@@ -9,10 +9,9 @@ use pyo3::types::PyTuple;
 use ricemath_beams::stiffness::{NodeSupport, SpanSolution, StiffnessSpan};
 use ricemath_beams::{self as rb, Error, Load, Response};
 
-/// The C argument names of `rm_beams_stiffness_solve`, for the error position.
-const SOLVE: &[&str] = &["spans", "n", "supports", "support_count", "out"];
-/// The C argument names of `rm_beams_stiffness_at`, for the error position.
-const AT: &[&str] = &[
+/// The C argument names of `rm_beams_stiffness_at`, for the error position; the names of
+/// `rm_beams_stiffness_solve` have the same positions.
+const ARGS: &[&str] = &[
     "spans",
     "n",
     "supports",
@@ -168,11 +167,11 @@ fn codes(obj: &Bound<'_, PyAny>) -> PyResult<Vec<u32>> {
 }
 
 twin! {
-    stiffness_solve stiffness_solve_f32 [spans: beam, supports: codes] SOLVE
+    stiffness_solve stiffness_solve_f32 [spans: beam, supports: codes] ARGS
         => with_inputs::<T, _>(&spans, &supports, |s, n| {
             dispatch!(s, a => rb::stiffness::stiffness_solve(a, n).map(|v| v.to_vec()))
         }), solve_out;
-    stiffness_at stiffness_at_f32 [spans: beam, supports: codes, span: usize, x: T] AT
+    stiffness_at stiffness_at_f32 [spans: beam, supports: codes, span: usize, x: T] ARGS
         => with_inputs::<T, _>(&spans, &supports, |s, n| {
             dispatch!(s, a => rb::stiffness::stiffness_at(a, n, span, x))
         }), at_out;

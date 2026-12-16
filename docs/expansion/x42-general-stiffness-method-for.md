@@ -42,8 +42,7 @@ of `PLAN.md`. A port must keep the order of the checks: spans, support count, me
 The C library (`rm_beams_stiffness_*`) and the JavaScript/TypeScript wrapper (`beams.stiffness`) have both
 functions for 1 to 16 spans; MATLAB does not.
 
-The Python package (`pyrmathbeams.stiffness_solve`, `stiffness_at` and their `_f32` forms, over ctypes and
-pyo3) has both functions for 1 to 16 spans. `python/tests/test_stiffness.py` compares them with the Rust bits.
+The Python package (`pyrmathbeams.stiffness_solve`, `stiffness_at`, `_f32`; ctypes and pyo3) also has both.
 
 ## Method
 

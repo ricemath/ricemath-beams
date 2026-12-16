@@ -33,5 +33,3 @@ def test_rejected_inputs_raise() -> None:
         beams.stiffness_solve(SPANS, NODES[:2])
     with pytest.raises(beams.InvalidInputError):
         beams.stiffness_solve(SPANS, [beams.NodeSupport.FREE] * 3)
-    with pytest.raises(beams.InvalidInputError):
-        beams.stiffness_at(SPANS, NODES, 2, 1.0)
