@@ -1,5 +1,8 @@
 //! C ABI for checked beam types; results use the core crate's sign and unit conventions.
 use core::{ffi::c_char, panic::AssertUnwindSafe};
+use ricemath_beams::stiffness::{
+    NodeSupport, SpanSolution, StiffnessSpan, stiffness_at, stiffness_solve,
+};
 use ricemath_beams::{
     Beam, CantileverEndCouple, CantileverPartialUniform, CantileverPoint, CantileverTriangular,
     CantileverUniform, ClosedFormExtremes, Error, Extremes, FixedPoint, FixedUniform, Float,
@@ -11,9 +14,6 @@ use ricemath_beams::{
     Load, LoadedBeam, MovingMoment, SpanEnds, SpanLoad, Supports, continuous_at,
     continuous_span_ends, influence_moment, influence_reaction_a, influence_reaction_b,
     influence_shear, moving_max_moment, moving_max_moment_at,
-};
-use ricemath_beams::stiffness::{
-    NodeSupport, SpanSolution, StiffnessSpan, stiffness_at, stiffness_solve,
 };
 use std::panic::catch_unwind;
 macro_rules! constants {
