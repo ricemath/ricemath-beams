@@ -3,7 +3,7 @@
 
 import ctypes as c
 from collections.abc import Callable, Iterable
-from dataclasses import dataclass, make_dataclass
+from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
 from typing import Any
@@ -25,17 +25,13 @@ LoadKind = IntEnum("LoadKind", {"POINT": 0, "COUPLE": 1, "DISTRIBUTED": 2})
 NodeSupport = IntEnum("NodeSupport", {"FREE": 0, "PINNED": 1, "FIXED": 2})
 
 
-@dataclass(frozen=True)
-class StiffnessSpan:
-    """One span of the general stiffness method; a load is (LoadKind, value, ...)."""
-
-    length: float
-    e: float
-    i: float
-    loads: tuple
-
-
-StiffnessSpan.__module__ = "pyrmathbeams"
+# One span of the general stiffness method; a load is (LoadKind, value, ...).
+StiffnessSpan = make_dataclass(
+    "StiffnessSpan",
+    ["length", "e", "i", "loads"],
+    frozen=True,
+    namespace={"__module__": "pyrmathbeams"},
+)
 FUNCTIONS = {
     "influence_reaction_a": "span load_x",
     "influence_reaction_b": "span load_x",
@@ -55,28 +51,24 @@ OUTPUTS |= {"stiffness_solve": "SpanSolution", "stiffness_at": "Response"}
 SEQUENCES = {"beam", "spans", "axles", "spacings", "couples", "supports"}
 
 
-def _stiffness_spans(value: Iterable, types: dict, scalar: type) -> c.Array:
-    """Marshal the spans and their loads; the arrays keep their loads alive."""
-    rows = []
-    for span in value:
-        length, e, i, loads = vars(span).values() if hasattr(span, "__dict__") else span
-        items = [types["Load"](kind, (scalar * 4)(*args)) for kind, *args in loads]
-        array = (types["Load"] * len(items))(*items)
-        rows.append(types["StiffnessSpan"](length, e, i, array, len(items)))
-    return (types["StiffnessSpan"] * len(rows))(*rows)
+def _values(row: Any) -> Iterable:
+    """Return the fields of a record, or the plain sequence itself."""
+    return vars(row).values() if hasattr(row, "__dict__") else row
 
 
-def _array(name: str, parameter: str, value: Iterable, types: dict, scalar: type) -> c.Array:
-    """Marshal one sequence argument into an owned array."""
+def _array(name: str, parameter: str, value: Iterable, types: dict, scalar: Any) -> c.Array:
+    """Marshal one sequence argument into an owned array; spans keep their loads alive."""
+    item, rows = scalar, list(value)
     if parameter == "supports":
-        codes = list(value)
-        return (c.c_uint32 * len(codes))(*codes)
-    if parameter == "spans" and name.startswith("stiffness"):
-        return _stiffness_spans(value, types, scalar)
-    item = types["SpanLoad"] if parameter == "spans" else scalar
-    rows = list(value)
-    if parameter == "spans":
-        rows = [item(*(vars(v).values() if hasattr(v, "__dict__") else v)) for v in rows]
+        item = c.c_uint32
+    elif parameter == "spans" and name.startswith("stiffness"):
+        item, spans, rows = types["StiffnessSpan"], rows, []
+        for length, e, i, loads in map(_values, spans):
+            made = [types["Load"](kind, (scalar * 4)(*args)) for kind, *args in loads]
+            rows.append(item(length, e, i, (types["Load"] * len(made))(*made), len(made)))
+    elif parameter == "spans":
+        item = types["SpanLoad"]
+        rows = [item(*_values(v)) for v in rows]
     return (item * len(rows))(*rows)
 
 

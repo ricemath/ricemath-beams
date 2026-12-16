@@ -155,9 +155,6 @@ def stiffness_solve(
 def stiffness_at(
     spans: Sequence[StiffnessSpan], supports: Sequence[int], span: int, x: float
 ) -> Response: ...
-def stiffness_solve_f32(
-    spans: Sequence[StiffnessSpan], supports: Sequence[int]
-) -> tuple[SpanSolution, ...]: ...
-def stiffness_at_f32(
-    spans: Sequence[StiffnessSpan], supports: Sequence[int], span: int, x: float
-) -> Response: ...
+
+stiffness_solve_f32 = stiffness_solve
+stiffness_at_f32 = stiffness_at

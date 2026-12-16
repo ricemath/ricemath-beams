@@ -390,20 +390,10 @@ Extremes(moment_value=45.0, moment_x=2.9999999999999996, deflection_value=-0.010
 ### `stiffness_solve`
 
 - **In plain words:** Answers: what are the forces, moments, deflections and slopes at the ends of each span of a beam over several supports, with different stiffness and loads in each span?
-
 - **Call:** `stiffness_solve(spans: Sequence[StiffnessSpan], supports: Sequence[int]) -> tuple[SpanSolution, ...]`. The single precision form is `stiffness_solve_f32`, with the same arguments.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `spans` | sequence of `StiffnessSpan` | see meaning | One item for each span, from left to right: `length`, `e` (modulus of elasticity), `i` (second moment of area) and `loads`. A load is `(LoadKind.POINT, a, p)`, `(LoadKind.COUPLE, a, m)` or `(LoadKind.DISTRIBUTED, a1, a2, w1, w2)`, with positions from the left end of the span. | 1 to 16 spans; lengths, `e` and `i` above 0 and finite; positions inside the span. |
-| `supports` | sequence of `NodeSupport` (or `int`) | none | The support at each node: `FREE`, `PINNED` or `FIXED`. | One more item than there are spans; the beam must not be able to move as a rigid body. |
-
-- **Result:** a tuple of `SpanSolution`, one for each span: `force_a`, `force_b`, `moment_a`, `moment_b`, `deflection_a`, `slope_a`, `deflection_b` and `slope_b`. The letter `a` is the left end and `b` the right end.
-- **Errors:**
-  - `InvalidInputError` (a `ValueError`): a value is outside its limits, or the supports let the beam move freely. Correct the value.
-  - `LengthMismatchError` (a `ValueError`): `supports` does not have one more item than `spans`. Correct the list.
-  - `NoValueError` (an `ArithmeticError`): a result is not finite. Use smaller or more reasonable numbers.
+- **Inputs:** `spans` holds 1 to 16 `StiffnessSpan(length, e, i, loads)`, left to right; `length`, `e` and `i` are above 0. A load is `(LoadKind.POINT, a, p)`, `(LoadKind.COUPLE, a, m)` or `(LoadKind.DISTRIBUTED, a1, a2, w1, w2)`, with positions from the left end of the span. `supports` holds one `NodeSupport` (`FREE`, `PINNED` or `FIXED`) for each node: one more than the spans.
+- **Result:** one `SpanSolution` for each span: `force_a`, `force_b`, `moment_a`, `moment_b`, `deflection_a`, `slope_a`, `deflection_b`, `slope_b` (`a` is the left end).
+- **Errors:** `InvalidInputError` (a value is outside its limits, or the beam can move freely), `LengthMismatchError` (`supports` has the wrong length), `NoValueError` (a result is not finite).
 - **Example:**
 
 ```python
@@ -428,22 +418,10 @@ It prints:
 ### `stiffness_at`
 
 - **In plain words:** Answers: what are shear, moment, slope and deflection at one place of such a beam?
-
 - **Call:** `stiffness_at(spans: Sequence[StiffnessSpan], supports: Sequence[int], span: int, x: float) -> Response`. The single precision form is `stiffness_at_f32`, with the same arguments.
-- **Inputs:**
-
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `spans` | sequence of `StiffnessSpan` | see meaning | One item for each span, from left to right: `length`, `e` (modulus of elasticity), `i` (second moment of area) and `loads`. A load is `(LoadKind.POINT, a, p)`, `(LoadKind.COUPLE, a, m)` or `(LoadKind.DISTRIBUTED, a1, a2, w1, w2)`, with positions from the left end of the span. | 1 to 16 spans; lengths, `e` and `i` above 0 and finite; positions inside the span. |
-| `supports` | sequence of `NodeSupport` (or `int`) | none | The support at each node: `FREE`, `PINNED` or `FIXED`. | One more item than there are spans; the beam must not be able to move as a rigid body. |
-| `span` | `int` | none | The span, counted from 0. | Below the number of spans. |
-| `x` | `float` | length | The place, from the left end of that span. | From 0 up to the length of the span. |
-
+- **Inputs:** `spans` and `supports` as for `stiffness_solve`; `span` counts from 0; `x` is measured from the left end of that span.
 - **Result:** `Response`: `shear`, `moment`, `slope` and `deflection`.
-- **Errors:**
-  - `InvalidInputError` (a `ValueError`): a value is outside its limits, or the supports let the beam move freely. Correct the value.
-  - `LengthMismatchError` (a `ValueError`): `supports` does not have one more item than `spans`. Correct the list.
-  - `NoValueError` (an `ArithmeticError`): a result is not finite. Use smaller or more reasonable numbers.
+- **Errors:** `InvalidInputError` (a value is outside its limits, or the beam can move freely), `LengthMismatchError` (`supports` has the wrong length), `NoValueError` (a result is not finite).
 - **Example:**
 
 ```python

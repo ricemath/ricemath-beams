@@ -2,7 +2,7 @@
 //! General stiffness method: `stiffness_*` over the crate module `stiffness`, with the C library
 //! limit of 16 spans. The inputs are read and checked in the order of the C library.
 
-use crate::values::{Scalar, record, twin};
+use crate::values::{Scalar, fields, record, twin};
 use pyo3::exceptions::PyTypeError;
 use pyo3::prelude::*;
 use pyo3::types::PyTuple;
@@ -49,16 +49,6 @@ type RawLoad<T> = (u32, [T; 4]);
 /// One span: length, E, I and the loads.
 type RawSpan<T> = (T, T, T, Vec<RawLoad<T>>);
 
-/// The values of a record (`StiffnessSpan`) or of a plain sequence.
-fn values(item: Bound<'_, PyAny>) -> PyResult<Vec<Bound<'_, PyAny>>> {
-    let item = if item.hasattr("__dict__")? {
-        item.getattr("__dict__")?.call_method0("values")?
-    } else {
-        item
-    };
-    item.try_iter()?.collect()
-}
-
 /// Read one load: `(kind, value, ...)`, missing numbers are 0.
 fn load<T: Scalar>(item: &Bound<'_, PyAny>) -> PyResult<RawLoad<T>> {
     let parts: Vec<Bound<'_, PyAny>> = item.try_iter()?.collect::<PyResult<_>>()?;
@@ -79,7 +69,7 @@ fn load<T: Scalar>(item: &Bound<'_, PyAny>) -> PyResult<RawLoad<T>> {
 fn raw_spans<T: Scalar>(obj: &Bound<'_, PyAny>) -> PyResult<Vec<RawSpan<T>>> {
     obj.try_iter()?
         .map(|item| {
-            let parts = values(item?)?;
+            let parts: Vec<_> = fields(item?)?.try_iter()?.collect::<PyResult<_>>()?;
             let [length, e, i, loads] = parts.as_slice() else {
                 return Err(PyTypeError::new_err("a span is (length, e, i, loads)"));
             };
@@ -146,16 +136,13 @@ fn with_inputs<T: Scalar, R>(
     run(&core, &supports)
 }
 
-/// The solution of each span (an error for no span, as the C library).
+/// The solution of each span.
 fn solve<T: Scalar>(spans: &[RawSpan<T>], codes: &[u32]) -> Result<Vec<SpanSolution<T>>, Error> {
-    with_inputs(spans, codes, |s, n| {
-        let all = dispatch!(s, a => rb::stiffness::stiffness_solve(a, n).map(|v| v.to_vec()))?;
-        if all.is_empty() {
-            Err(SPAN_LIMIT)
-        } else {
-            Ok(all)
-        }
-    })
+    with_inputs(
+        spans,
+        codes,
+        |s, n| dispatch!(s, a => rb::stiffness::stiffness_solve(a, n).map(|v| v.to_vec())),
+    )
 }
 
 /// The response at one point of one span.
