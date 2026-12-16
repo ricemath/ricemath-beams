@@ -78,6 +78,8 @@ The package has no units. Use one set of units for all inputs. Positive forces a
 - [`continuous_span_ends`](#continuous_span_ends): Answers: what bending moments and shear forces act at the supports of a beam that lies over three or more supports?
 - [`continuous_at`](#continuous_at): Answers: what are shear, moment, slope and deflection at one place of a beam over several supports?
 - [`search_extremes`](#search_extremes): Answers: where is the bending moment largest, and where does the beam bend most?
+- [`stiffness_solve`](#stiffness_solve): Answers: what are the forces, moments, deflections and slopes at the ends of each span of a beam over several supports, with different stiffness and loads in each span?
+- [`stiffness_at`](#stiffness_at): Answers: what are shear, moment, slope and deflection at one place of such a beam?
 
 Each function also has a single precision form with the suffix `_f32`.
 
@@ -384,6 +386,82 @@ Extremes(moment_value=45.0, moment_x=2.9999999999999996, deflection_value=-0.010
 ```
 
 - **Method:** It looks at many points of the beam and refines the best ones. It can miss two peaks very close together.
+
+### `stiffness_solve`
+
+- **In plain words:** Answers: what are the forces, moments, deflections and slopes at the ends of each span of a beam over several supports, with different stiffness and loads in each span?
+
+- **Call:** `stiffness_solve(spans: Sequence[StiffnessSpan], supports: Sequence[int]) -> tuple[SpanSolution, ...]`. The single precision form is `stiffness_solve_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `spans` | sequence of `StiffnessSpan` | see meaning | One item for each span, from left to right: `length`, `e` (modulus of elasticity), `i` (second moment of area) and `loads`. A load is `(LoadKind.POINT, a, p)`, `(LoadKind.COUPLE, a, m)` or `(LoadKind.DISTRIBUTED, a1, a2, w1, w2)`, with positions from the left end of the span. | 1 to 16 spans; lengths, `e` and `i` above 0 and finite; positions inside the span. |
+| `supports` | sequence of `NodeSupport` (or `int`) | none | The support at each node: `FREE`, `PINNED` or `FIXED`. | One more item than there are spans; the beam must not be able to move as a rigid body. |
+
+- **Result:** a tuple of `SpanSolution`, one for each span: `force_a`, `force_b`, `moment_a`, `moment_b`, `deflection_a`, `slope_a`, `deflection_b` and `slope_b`. The letter `a` is the left end and `b` the right end.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): a value is outside its limits, or the supports let the beam move freely. Correct the value.
+  - `LengthMismatchError` (a `ValueError`): `supports` does not have one more item than `spans`. Correct the list.
+  - `NoValueError` (an `ArithmeticError`): a result is not finite. Use smaller or more reasonable numbers.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+load = (beams.LoadKind.DISTRIBUTED, 0.0, 4.0, 10.0, 10.0)
+span = beams.StiffnessSpan(4.0, 210e6, 8.0e-5, (load,))
+pinned = beams.NodeSupport.PINNED
+for solution in beams.stiffness_solve([span, span], [pinned, pinned, pinned]):
+    print(solution.force_a, solution.force_b, solution.moment_b)
+```
+
+It prints:
+
+```text
+15.0 25.0 -19.999999999999996
+24.999999999999996 15.000000000000004 0.0
+```
+
+- **Method:** The direct stiffness method for Euler-Bernoulli spans.
+
+### `stiffness_at`
+
+- **In plain words:** Answers: what are shear, moment, slope and deflection at one place of such a beam?
+
+- **Call:** `stiffness_at(spans: Sequence[StiffnessSpan], supports: Sequence[int], span: int, x: float) -> Response`. The single precision form is `stiffness_at_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `spans` | sequence of `StiffnessSpan` | see meaning | One item for each span, from left to right: `length`, `e` (modulus of elasticity), `i` (second moment of area) and `loads`. A load is `(LoadKind.POINT, a, p)`, `(LoadKind.COUPLE, a, m)` or `(LoadKind.DISTRIBUTED, a1, a2, w1, w2)`, with positions from the left end of the span. | 1 to 16 spans; lengths, `e` and `i` above 0 and finite; positions inside the span. |
+| `supports` | sequence of `NodeSupport` (or `int`) | none | The support at each node: `FREE`, `PINNED` or `FIXED`. | One more item than there are spans; the beam must not be able to move as a rigid body. |
+| `span` | `int` | none | The span, counted from 0. | Below the number of spans. |
+| `x` | `float` | length | The place, from the left end of that span. | From 0 up to the length of the span. |
+
+- **Result:** `Response`: `shear`, `moment`, `slope` and `deflection`.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): a value is outside its limits, or the supports let the beam move freely. Correct the value.
+  - `LengthMismatchError` (a `ValueError`): `supports` does not have one more item than `spans`. Correct the list.
+  - `NoValueError` (an `ArithmeticError`): a result is not finite. Use smaller or more reasonable numbers.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+load = (beams.LoadKind.POINT, 2.0, 10.0)
+span = beams.StiffnessSpan(4.0, 210e6, 8.0e-5, (load,))
+supports = [beams.NodeSupport.FIXED, beams.NodeSupport.FIXED]
+print(beams.stiffness_at([span], supports, 0, 2.0))
+```
+
+It prints:
+
+```text
+Response(shear=-5.0, moment=5.0, slope=0.0, deflection=-0.00019841269841269839)
+```
+
+- **Method:** The direct stiffness method for Euler-Bernoulli spans.
 
 Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
 
