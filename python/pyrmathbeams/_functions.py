@@ -53,8 +53,9 @@ def _values(row: Iterable) -> Iterable:
     return vars(row).values() if hasattr(row, "__dict__") else row
 
 
-def _span(types: dict, scalar: type, length: float, e: float, i: float, loads: Iterable) -> Any:
+def _span(row: Iterable, types: dict, scalar: type) -> c.Structure:
     """Marshal one stiffness span; the record keeps its load array alive."""
+    length, e, i, loads = _values(row)
     number: Any = scalar
     made = [types["Load"](kind, (number * 4)(*args)) for kind, *args in loads]
     array = (types["Load"] * len(made))(*made)
@@ -66,7 +67,7 @@ def _array(name: str, parameter: str, value: Iterable, types: dict, scalar: type
     rows, item = list(value), c.c_uint32 if parameter == "supports" else scalar
     if parameter == "spans" and name.startswith("stiffness"):
         item = types["StiffnessSpan"]
-        rows = [_span(types, scalar, *_values(v)) for v in rows]
+        rows = [_span(v, types, scalar) for v in rows]
     elif parameter == "spans":
         item = types["SpanLoad"]
         rows = [item(*_values(v)) for v in rows]
