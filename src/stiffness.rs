@@ -167,21 +167,14 @@ fn element<T: Float>(s: &StiffnessSpan<'_, T>) -> [Matrix<T>; 3] {
     let d = T::from_f64(2.0) * unit;
     let b = T::from_f64(6.0) * unit / l;
     let a = T::from_f64(12.0) * unit / l / l;
-    [
-        [[a, b], [b, c]],
-        [[-a, b], [-b, d]],
-        [[a, -b], [-b, c]],
-    ]
+    [[[a, b], [b, c]], [[-a, b], [-b, d]], [[a, -b], [-b, c]]]
 }
 
 fn fixed_end<T: Float>(s: &StiffnessSpan<'_, T>) -> Result<Reactions<T>, Error> {
     LoadedBeam::new(s.length, Supports::FixedFixed, s.loads)?.reactions()
 }
 
-fn check<T: Float>(
-    spans: &[StiffnessSpan<'_, T>],
-    supports: &[NodeSupport],
-) -> Result<(), Error> {
+fn check<T: Float>(spans: &[StiffnessSpan<'_, T>], supports: &[NodeSupport]) -> Result<(), Error> {
     let bad_spans = |reason| Error::InvalidInput {
         name: "spans",
         reason,
@@ -410,14 +403,12 @@ pub fn stiffness_at<T: Float, const N: usize>(
     let l = s.length;
     let r = x / l;
     let q = T::ONE - r;
-    let deflection = v1 * q * q * (T::ONE + two * r)
-        + t1 * l * r * q * q
-        + v2 * r * r * (three - two * r)
-        - t2 * l * r * r * q;
+    let deflection =
+        v1 * q * q * (T::ONE + two * r) + t1 * l * r * q * q + v2 * r * r * (three - two * r)
+            - t2 * l * r * r * q;
     let six = T::from_f64(6.0);
-    let slope = six * r * q * ((v2 - v1) / l)
-        + t1 * q * (T::ONE - three * r)
-        - t2 * r * (two - three * r);
+    let slope =
+        six * r * q * ((v2 - v1) / l) + t1 * q * (T::ONE - three * r) - t2 * r * (two - three * r);
     Response {
         shear: base.shear + shear,
         moment: base.moment + moment + shear * x,
