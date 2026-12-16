@@ -49,21 +49,8 @@ export interface SpanLoad {
 }
 
 export type NodeSupport = "free" | "pinned" | "fixed";
-
-export interface StiffnessSpan {
-  length: number;
-  e: number;
-  i: number;
-  loads: LoadSpec[];
-}
-
-export interface SpanSolution {
-  ends: Reactions;
-  deflectionA: number;
-  slopeA: number;
-  deflectionB: number;
-  slopeB: number;
-}
+export interface StiffnessSpan { length: number; e: number; i: number; loads: LoadSpec[] }
+export interface SpanSolution { ends: Reactions; deflectionA: number; slopeA: number; deflectionB: number; slopeB: number }
 
 export interface Reactions {
   forceA: number;

@@ -247,24 +247,13 @@ static void name_checks(const char *group)
 static void stiffness_checks(const char *group)
 {
     const rm_beams_load load = {RM_BEAMS_LOAD_POINT, {2.0, 3.0, 0.0, 0.0}};
-    const rm_beams_load_f32 load_f = {RM_BEAMS_LOAD_POINT, {2.0f, 3.0f, 0.0f, 0.0f}};
     const rm_beams_stiffness_span span = {2.0, 1.0, 1.0, &load, 1};
-    const rm_beams_stiffness_span_f32 span_f = {2.0f, 1.0f, 1.0f, &load_f, 1};
     const uint32_t nodes[2] = {RM_BEAMS_NODE_FIXED, RM_BEAMS_NODE_FREE};
     rm_beams_span_solution s;
-    rm_beams_span_solution_f32 s_f;
-    rm_beams_response r;
-    rm_beams_response_f32 r_f;
 
     CHECK(rm_beams_stiffness_solve(&span, 1, nodes, 2, &s, NULL) == RM_BEAMS_OK);
     CHECK(s.moment_a < -5.999 && s.moment_a > -6.001);
     CHECK(s.deflection_b < -7.999 && s.deflection_b > -8.001);
-    CHECK(rm_beams_stiffness_solve_f32(&span_f, 1, nodes, 2, &s_f, NULL) == RM_BEAMS_OK);
-    CHECK(s_f.moment_a < -5.99f && s_f.moment_a > -6.01f);
-    CHECK(rm_beams_stiffness_at(&span, 1, nodes, 2, 0, 0.0, &r, NULL) == RM_BEAMS_OK);
-    CHECK(r.moment < -5.999 && r.moment > -6.001);
-    CHECK(rm_beams_stiffness_at_f32(&span_f, 1, nodes, 2, 0, 0.0f, &r_f, NULL) == RM_BEAMS_OK);
-    CHECK(r_f.moment < -5.99f && r_f.moment > -6.01f);
 }
 
 int main(void)

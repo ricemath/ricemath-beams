@@ -140,24 +140,10 @@ typedef struct rm_beams_span_load_f32 { float length, w, p, a; } rm_beams_span_l
 typedef struct rm_beams_span_ends { double moment_left, moment_right, shear_left, shear_right; } rm_beams_span_ends;
 typedef struct rm_beams_span_ends_f32 { float moment_left, moment_right, shear_left, shear_right; } rm_beams_span_ends_f32;
 
-typedef struct rm_beams_stiffness_span {
-    double length, e, i;
-    const rm_beams_load *loads;
-    size_t count;
-} rm_beams_stiffness_span;
-typedef struct rm_beams_span_solution {
-    double force_a, force_b, moment_a, moment_b;
-    double deflection_a, slope_a, deflection_b, slope_b;
-} rm_beams_span_solution;
-typedef struct rm_beams_stiffness_span_f32 {
-    float length, e, i;
-    const rm_beams_load_f32 *loads;
-    size_t count;
-} rm_beams_stiffness_span_f32;
-typedef struct rm_beams_span_solution_f32 {
-    float force_a, force_b, moment_a, moment_b;
-    float deflection_a, slope_a, deflection_b, slope_b;
-} rm_beams_span_solution_f32;
+typedef struct rm_beams_stiffness_span { double length, e, i; const rm_beams_load *loads; size_t count; } rm_beams_stiffness_span;
+typedef struct rm_beams_stiffness_span_f32 { float length, e, i; const rm_beams_load_f32 *loads; size_t count; } rm_beams_stiffness_span_f32;
+typedef struct rm_beams_span_solution { double force_a, force_b, moment_a, moment_b, deflection_a, slope_a, deflection_b, slope_b; } rm_beams_span_solution;
+typedef struct rm_beams_span_solution_f32 { float force_a, force_b, moment_a, moment_b, deflection_a, slope_a, deflection_b, slope_b; } rm_beams_span_solution_f32;
 
 /* Beam types. */
 int32_t rm_beams_reactions(const rm_beams_beam *beam, rm_beams_reactions_t *out, rm_beams_error_detail *detail);
@@ -187,22 +173,16 @@ int32_t rm_beams_influence_reaction_b_f32(float span, float load_x, float *out, 
 int32_t rm_beams_influence_shear_f32(float span, float section, float load_x, float *out, rm_beams_error_detail *detail);
 int32_t rm_beams_influence_moment_f32(float span, float section, float load_x, float *out, rm_beams_error_detail *detail);
 
-/* General stiffness method, 1 to 16 spans. `supports` has n + 1 node codes, left to right.
-   `spans` and the `out` of a solve have n items. Errors follow the core order: spans, supports,
-   span, x. These prototypes are on more than one line on purpose: the MATLAB generator binds only
-   one-line prototypes, and MATLAB has no stiffness functions yet. */
-int32_t rm_beams_stiffness_solve(
-    const rm_beams_stiffness_span *spans, size_t n, const uint32_t *supports, size_t support_count,
-    rm_beams_span_solution *out, rm_beams_error_detail *detail);
-int32_t rm_beams_stiffness_at(
-    const rm_beams_stiffness_span *spans, size_t n, const uint32_t *supports, size_t support_count,
-    size_t span, double x, rm_beams_response *out, rm_beams_error_detail *detail);
-int32_t rm_beams_stiffness_solve_f32(
-    const rm_beams_stiffness_span_f32 *spans, size_t n, const uint32_t *supports, size_t support_count,
-    rm_beams_span_solution_f32 *out, rm_beams_error_detail *detail);
-int32_t rm_beams_stiffness_at_f32(
-    const rm_beams_stiffness_span_f32 *spans, size_t n, const uint32_t *supports, size_t support_count,
-    size_t span, float x, rm_beams_response_f32 *out, rm_beams_error_detail *detail);
+/* General stiffness method, 1 to 16 spans; `supports` has n + 1 node codes. The prototypes use two
+   lines on purpose: the MATLAB generator binds only one-line prototypes and has no stiffness yet. */
+int32_t rm_beams_stiffness_solve(const rm_beams_stiffness_span *spans, size_t n, const uint32_t *supports,
+    size_t support_count, rm_beams_span_solution *out, rm_beams_error_detail *detail);
+int32_t rm_beams_stiffness_at(const rm_beams_stiffness_span *spans, size_t n, const uint32_t *supports,
+    size_t support_count, size_t span, double x, rm_beams_response *out, rm_beams_error_detail *detail);
+int32_t rm_beams_stiffness_solve_f32(const rm_beams_stiffness_span_f32 *spans, size_t n, const uint32_t *supports,
+    size_t support_count, rm_beams_span_solution_f32 *out, rm_beams_error_detail *detail);
+int32_t rm_beams_stiffness_at_f32(const rm_beams_stiffness_span_f32 *spans, size_t n, const uint32_t *supports,
+    size_t support_count, size_t span, float x, rm_beams_response_f32 *out, rm_beams_error_detail *detail);
 
 /* Moving loads. */
 int32_t rm_beams_moving_max_moment_at(double span, double section, const double *axles, size_t axle_count, const double *spacings, size_t spacing_count, rm_beams_moving_moment *out, rm_beams_error_detail *detail);

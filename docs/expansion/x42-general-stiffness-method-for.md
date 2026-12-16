@@ -39,12 +39,8 @@ pub fn stiffness_at<T: Float, const N: usize>(
 Units, valid range, errors, citation and an example are in the rustdoc of each item. The signs are S1 to S7
 of `PLAN.md`. A port must keep the order of the checks: spans, support count, mechanism, `span`, `x`.
 
-## C and WebAssembly
-
-Both functions are in the C library (`rm_beams_stiffness_solve`, `rm_beams_stiffness_at` and `_f32`) and in the
-JavaScript/TypeScript wrapper (`beams.stiffness.f64` and `.f32`: `stiffnessSolve`, `stiffnessAt`), for 1 to 16
-spans. `capi/tests/stiffness.rs` and `wasm/tests/stiffness.mjs` compare their bits with Rust. The MATLAB
-generator does not bind them.
+The C library (`rm_beams_stiffness_*`) and the JavaScript/TypeScript wrapper (`beams.stiffness`) have both
+functions for 1 to 16 spans; MATLAB does not.
 
 ## Method
 
