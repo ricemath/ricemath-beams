@@ -78,6 +78,8 @@ The package has no units. Use one set of units for all inputs. Positive forces a
 - [`continuous_span_ends`](#continuous_span_ends): Answers: what bending moments and shear forces act at the supports of a beam that lies over three or more supports?
 - [`continuous_at`](#continuous_at): Answers: what are shear, moment, slope and deflection at one place of a beam over several supports?
 - [`search_extremes`](#search_extremes): Answers: where is the bending moment largest, and where does the beam bend most?
+- [`stiffness_solve`](#stiffness_solve): Answers: what are the forces, moments, deflections and slopes at the ends of each span of a beam over several supports, with different stiffness and loads in each span?
+- [`stiffness_at`](#stiffness_at): Answers: what are shear, moment, slope and deflection at one place of such a beam?
 
 Each function also has a single precision form with the suffix `_f32`.
 
@@ -384,6 +386,50 @@ Extremes(moment_value=45.0, moment_x=2.9999999999999996, deflection_value=-0.010
 ```
 
 - **Method:** It looks at many points of the beam and refines the best ones. It can miss two peaks very close together.
+
+### `stiffness_solve`
+- **In plain words:** Answers: what are the forces, moments, deflections and slopes at the ends of each span of a beam over several supports, with different stiffness and loads in each span?
+- **Call:** `stiffness_solve(spans: Sequence[StiffnessSpan], supports: Sequence[int]) -> tuple[SpanSolution, ...]`. The single precision form is `stiffness_solve_f32`, with the same arguments.
+- **Inputs:** `spans` holds 1 to 16 `StiffnessSpan(length, e, i, loads)`, left to right; `length`, `e` and `i` are above 0. A load is `(LoadKind.POINT, a, p)`, `(LoadKind.COUPLE, a, m)` or `(LoadKind.DISTRIBUTED, a1, a2, w1, w2)`, with positions from the left end of the span. `supports` holds one `NodeSupport` (`FREE`, `PINNED` or `FIXED`) for each node: one more than the spans.
+- **Result:** one `SpanSolution` for each span: `force_a`, `force_b`, `moment_a`, `moment_b`, `deflection_a`, `slope_a`, `deflection_b`, `slope_b` (`a` is the left end).
+- **Errors:** `InvalidInputError` (a value is outside its limits, or the beam can move freely), `LengthMismatchError` (`supports` has the wrong length), `NoValueError` (a result is not finite).
+- **Example:**
+```python
+import pyrmathbeams as beams
+
+load = (beams.LoadKind.DISTRIBUTED, 0.0, 4.0, 10.0, 10.0)
+span = beams.StiffnessSpan(4.0, 210e6, 8.0e-5, (load,))
+pinned = beams.NodeSupport.PINNED
+for solution in beams.stiffness_solve([span, span], [pinned, pinned, pinned]):
+    print(solution.force_a, solution.force_b, solution.moment_b)
+```
+It prints:
+```text
+15.0 25.0 -19.999999999999996
+24.999999999999996 15.000000000000004 0.0
+```
+- **Method:** The direct stiffness method for Euler-Bernoulli spans.
+
+### `stiffness_at`
+- **In plain words:** Answers: what are shear, moment, slope and deflection at one place of such a beam?
+- **Call:** `stiffness_at(spans: Sequence[StiffnessSpan], supports: Sequence[int], span: int, x: float) -> Response`. The single precision form is `stiffness_at_f32`, with the same arguments.
+- **Inputs:** `spans` and `supports` as for `stiffness_solve`; `span` counts from 0; `x` is measured from the left end of that span.
+- **Result:** `Response`: `shear`, `moment`, `slope` and `deflection`.
+- **Errors:** `InvalidInputError` (a value is outside its limits, or the beam can move freely), `LengthMismatchError` (`supports` has the wrong length), `NoValueError` (a result is not finite).
+- **Example:**
+```python
+import pyrmathbeams as beams
+
+load = (beams.LoadKind.POINT, 2.0, 10.0)
+span = beams.StiffnessSpan(4.0, 210e6, 8.0e-5, (load,))
+supports = [beams.NodeSupport.FIXED, beams.NodeSupport.FIXED]
+print(beams.stiffness_at([span], supports, 0, 2.0))
+```
+It prints:
+```text
+Response(shear=-5.0, moment=5.0, slope=0.0, deflection=-0.00019841269841269839)
+```
+- **Method:** The direct stiffness method for Euler-Bernoulli spans.
 
 Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
 

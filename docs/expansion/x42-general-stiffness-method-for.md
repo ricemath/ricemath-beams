@@ -42,6 +42,8 @@ of `PLAN.md`. A port must keep the order of the checks: spans, support count, me
 The C library (`rm_beams_stiffness_*`) and the JavaScript/TypeScript wrapper (`beams.stiffness`) have both
 functions for 1 to 16 spans; MATLAB does not.
 
+The Python package (`pyrmathbeams.stiffness_solve`, `stiffness_at`, `_f32`; ctypes and pyo3) also has both.
+
 ## Method
 
 The direct stiffness method with the cubic element of an Euler-Bernoulli span. Only one method is built: the
@@ -66,4 +68,4 @@ checks the two-equal-span table values and compares with the three-moment equati
 | Extreme values | not named by this task |
 | `spec/*.yaml` for the new items | `tools/check_specs.py` accepts specs only for its fixed module list; that tool is not in the scope of this task |
 | Fixtures in `tests/fixtures/` | that folder belongs to `gen_fixtures.py`; the values are in `tests/data/` |
-| Python, Go, Excel, MATLAB and other ports | later tasks |
+| Go, Excel, MATLAB and other ports | later tasks |

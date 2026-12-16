@@ -16,6 +16,7 @@ mod values;
 mod continuous;
 mod influence;
 mod moving;
+mod stiffness;
 
 /// The full name of this module, also the `__module__` of each class.
 const MODULE: &str = "pyrmathbeams._native_pyo3";
@@ -255,5 +256,6 @@ fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     influence::register(m)?;
     moving::register(m)?;
     continuous::register(m)?;
+    stiffness::register(m)?;
     Ok(())
 }

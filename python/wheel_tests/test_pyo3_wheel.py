@@ -23,6 +23,7 @@ ROOT = Path(os.environ.get("RICEMATH_BEAMS_ROOT", Path(__file__).resolve().paren
 REPLAYED = [
     *("influence_reaction_a", "influence_reaction_b", "influence_shear", "influence_moment"),
     *("moving_max_moment_at", "moving_max_moment", "continuous_span_ends", "continuous_at"),
+    *("stiffness_solve", "stiffness_at"),
 ]
 
 

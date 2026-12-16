@@ -20,6 +20,8 @@ FUNCTIONS = [
     "moving_max_moment",
     "continuous_span_ends",
     "continuous_at",
+    "stiffness_solve",
+    "stiffness_at",
     "search_extremes",
 ]
 FORMS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")

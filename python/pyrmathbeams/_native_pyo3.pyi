@@ -10,6 +10,8 @@ from . import NoValueError as NoValueError
 from . import NullPointerError as NullPointerError
 from . import PanicError as PanicError
 from . import UnknownError as UnknownError
+from . import stiffness_at as _at
+from . import stiffness_solve as _solve
 
 ERRORS: tuple[type[BeamsError], ...]
 ABI_TAG: str
@@ -46,3 +48,8 @@ moving_max_moment_at_f32 = moving_max_moment_at
 moving_max_moment_f32 = moving_max_moment
 continuous_span_ends_f32 = continuous_span_ends
 continuous_at_f32 = continuous_at
+
+stiffness_solve = _solve
+stiffness_at = _at
+stiffness_solve_f32 = stiffness_solve
+stiffness_at_f32 = stiffness_at

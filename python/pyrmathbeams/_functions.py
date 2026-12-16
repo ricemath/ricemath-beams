@@ -2,7 +2,7 @@
 """Table-driven public calls; arrays, results and detail belong to each call."""
 
 import ctypes as c
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
@@ -12,15 +12,23 @@ from ._errors import check
 from ._native import FIELDS, LIB, TYPES, Detail
 
 BeamKind = IntEnum("BeamKind", {LIB.rm_beams_kind_name(n).decode().upper(): n for n in range(17)})
+HOME = {"__module__": "pyrmathbeams"}
 RESULTS = {
     name: make_dataclass(
         name,
         [(f, float) for f in fields.split()],
         frozen=True,
-        namespace={"__module__": "pyrmathbeams"},
+        namespace=HOME,
     )
     for name, fields in FIELDS.items()
 }
+LoadKind = IntEnum("LoadKind", {"POINT": 0, "COUPLE": 1, "DISTRIBUTED": 2})
+NodeSupport = IntEnum("NodeSupport", {"FREE": 0, "PINNED": 1, "FIXED": 2})
+
+
+StiffnessSpan = make_dataclass(
+    "StiffnessSpan", ["length", "e", "i", "loads"], frozen=True, namespace=HOME
+)
 FUNCTIONS = {
     "influence_reaction_a": "span load_x",
     "influence_reaction_b": "span load_x",
@@ -31,16 +39,45 @@ FUNCTIONS = {
     "search_extremes": "beam e i couples",
     "continuous_span_ends": "spans",
     "continuous_at": "spans span x e i",
+    "stiffness_solve": "spans supports",
+    "stiffness_at": "spans supports span x",
 }
 OUTPUTS = {"continuous_span_ends": "SpanEnds", "continuous_at": "Response"}
-OUTPUTS |= {"search_extremes": "Extremes"}
-SEQUENCES = {"beam", "spans", "axles", "spacings", "couples"}
+OUTPUTS |= {"search_extremes": "Extremes", "stiffness_at": "Response"}
+OUTPUTS["stiffness_solve"] = "SpanSolution"
+SEQUENCES = {"beam", "spans", "axles", "spacings", "couples", "supports"}
+
+
+def _values(row: Iterable) -> Iterable:
+    """Return the fields of a record, or the plain sequence itself."""
+    return vars(row).values() if hasattr(row, "__dict__") else row
+
+
+def _span(row: Iterable, types: dict, scalar: type) -> c.Structure:
+    """Marshal one stiffness span; the record keeps its load array alive."""
+    length, e, i, loads = _values(row)
+    number: Any = scalar
+    made = [types["Load"](kind, (number * 4)(*args)) for kind, *args in loads]
+    array = (types["Load"] * len(made))(*made)
+    return types["StiffnessSpan"](length, e, i, array, len(made))
+
+
+def _array(name: str, parameter: str, value: Iterable, types: dict, scalar: type) -> c.Array:
+    """Marshal one sequence argument into an owned array."""
+    rows, item = list(value), c.c_uint32 if parameter == "supports" else scalar
+    if parameter == "spans" and name.startswith("stiffness"):
+        item = types["StiffnessSpan"]
+        rows = [_span(v, types, scalar) for v in rows]
+    elif parameter == "spans":
+        item = types["SpanLoad"]
+        rows = [item(*_values(v)) for v in rows]
+    return (item * len(rows))(*rows)
 
 
 def factory(name: str, suffix: str = "") -> Callable[..., Any]:
     """Bind Python arguments, marshal owned arrays, and copy immutable results."""
     annotations = {p: tuple if p in SEQUENCES else float for p in FUNCTIONS[name].split()}
-    annotations |= {"span": int} if name == "continuous_at" else {}
+    annotations |= {"span": int} if name in ("continuous_at", "stiffness_at") else {}
     signature = Signature(
         [
             Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=t)
@@ -59,16 +96,11 @@ def factory(name: str, suffix: str = "") -> Callable[..., Any]:
             if parameter == "beam":
                 native.append(c.pointer(types["Beam"](value[0], (scalar * 4)(*value[1]))))
             elif parameter in SEQUENCES:
-                item = types["SpanLoad"] if parameter == "spans" else scalar
-                rows = list(value)
-                if parameter == "spans":
-                    rows = [
-                        item(*(vars(v).values() if hasattr(v, "__dict__") else v)) for v in rows
-                    ]
-                native.extend(((item * len(rows))(*rows), len(rows)))
+                array = _array(name, parameter, value, types, scalar)
+                native.extend((array, len(array)))
             else:
                 native.append(value)
-        many = name == "continuous_span_ends"
+        many = name in ("continuous_span_ends", "stiffness_solve")
         output: Any = scalar() if name.startswith("influence") else types[output_name]()
         if many:
             output = (types[output_name] * len(native[0]))()
