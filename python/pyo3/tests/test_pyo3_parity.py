@@ -27,7 +27,10 @@ OK += [("moving_max_moment_at", 30.0, 12.0, [10.0, 8.0], [4.0])]
 OK += [("moving_max_moment", 30.0, (10.0, 8.0, 6.0), (4.0, 3.0)), ("continuous_span_ends", SPANS)]
 OK += [("continuous_span_ends", [pyrmathbeams.SpanLoad(*SPANS[1])])]
 OK += [("continuous_at", SPANS, 1, 2.0, 200.0, 3.0)]
-BEAM = [(4.0, 2.0, 3.0, [(0, 1.5, 7.0)]), pyrmathbeams.StiffnessSpan(5.0, 2.0, 3.0, ((1, 1.0, 4.0),))]
+BEAM = [
+    (4.0, 2.0, 3.0, [(0, 1.5, 7.0)]),
+    pyrmathbeams.StiffnessSpan(5.0, 2.0, 3.0, ((1, 1.0, 4.0),)),
+]
 BEAM += [(3.0, 2.0, 3.0, [(2, 0.5, 2.5, 2.0, 3.0)])]
 NODES = [2, 1, 1, 0]
 OK += [("stiffness_solve", BEAM, NODES), ("stiffness_at", BEAM, NODES, 1, 2.0)]
@@ -42,7 +45,10 @@ BAD += [("continuous_at", MANY, 0, 1.0, 200.0, 3.0), ("continuous_at", SPANS, 0,
 BAD += [("stiffness_solve", [], [1]), ("stiffness_solve", BEAM * 6, [1] * 19)]
 BAD += [("stiffness_solve", BEAM, [1]), ("stiffness_solve", BEAM, [0, 0, 0, 0])]
 BAD += [("stiffness_solve", BEAM, [3, 1, 1, 1]), ("stiffness_at", BEAM, NODES, 9, 1.0)]
-BAD += [("stiffness_at", BEAM, NODES, 0, 99.0), ("stiffness_at", [(4.0, 1.0, 1.0, [(7,)])], [1, 1], 0, 1.0)]
+BAD += [
+    ("stiffness_at", BEAM, NODES, 0, 99.0),
+    ("stiffness_at", [(4.0, 1.0, 1.0, [(7,)])], [1, 1], 0, 1.0),
+]
 
 
 def same(name: str, *args: object) -> tuple[str, object]:
