@@ -2,7 +2,7 @@
 """Table-driven public calls; arrays, results and detail belong to each call."""
 
 import ctypes as c
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass, make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
@@ -55,7 +55,7 @@ OUTPUTS |= {"stiffness_solve": "SpanSolution", "stiffness_at": "Response"}
 SEQUENCES = {"beam", "spans", "axles", "spacings", "couples", "supports"}
 
 
-def _stiffness_spans(value: Any, types: dict, scalar: Any) -> Any:
+def _stiffness_spans(value: Iterable, types: dict, scalar: type) -> c.Array:
     """Marshal the spans and their loads; the arrays keep their loads alive."""
     rows = []
     for span in value:
@@ -64,6 +64,20 @@ def _stiffness_spans(value: Any, types: dict, scalar: Any) -> Any:
         array = (types["Load"] * len(items))(*items)
         rows.append(types["StiffnessSpan"](length, e, i, array, len(items)))
     return (types["StiffnessSpan"] * len(rows))(*rows)
+
+
+def _array(name: str, parameter: str, value: Iterable, types: dict, scalar: type) -> c.Array:
+    """Marshal one sequence argument into an owned array."""
+    if parameter == "supports":
+        codes = list(value)
+        return (c.c_uint32 * len(codes))(*codes)
+    if parameter == "spans" and name.startswith("stiffness"):
+        return _stiffness_spans(value, types, scalar)
+    item = types["SpanLoad"] if parameter == "spans" else scalar
+    rows = list(value)
+    if parameter == "spans":
+        rows = [item(*(vars(v).values() if hasattr(v, "__dict__") else v)) for v in rows]
+    return (item * len(rows))(*rows)
 
 
 def factory(name: str, suffix: str = "") -> Callable[..., Any]:
@@ -87,20 +101,9 @@ def factory(name: str, suffix: str = "") -> Callable[..., Any]:
         for parameter, value in signature.bind(*args, **kwargs).arguments.items():
             if parameter == "beam":
                 native.append(c.pointer(types["Beam"](value[0], (scalar * 4)(*value[1]))))
-            elif parameter == "spans" and name.startswith("stiffness"):
-                rows = _stiffness_spans(value, types, scalar)
-                native.extend((rows, len(rows)))
-            elif parameter == "supports":
-                codes = list(value)
-                native.extend(((c.c_uint32 * len(codes))(*codes), len(codes)))
             elif parameter in SEQUENCES:
-                item = types["SpanLoad"] if parameter == "spans" else scalar
-                rows = list(value)
-                if parameter == "spans":
-                    rows = [
-                        item(*(vars(v).values() if hasattr(v, "__dict__") else v)) for v in rows
-                    ]
-                native.extend(((item * len(rows))(*rows), len(rows)))
+                array = _array(name, parameter, value, types, scalar)
+                native.extend((array, len(array)))
             else:
                 native.append(value)
         many = name in ("continuous_span_ends", "stiffness_solve")

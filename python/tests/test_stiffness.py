@@ -18,8 +18,23 @@ NODES = [beams.NodeSupport.FIXED, beams.NodeSupport.PINNED, beams.NodeSupport.FR
 
 def test_results_are_the_rust_bits() -> None:
     """Given the Rust results, when Python calls both functions, then every bit is equal."""
-    command = "cargo run --offline --locked -q -p ricemath-beams-wasm --example stiffness_results"
-    done = subprocess.run(command.split(), cwd=ROOT, capture_output=True, check=True, timeout=55)
+    done = subprocess.run(
+        [
+            "cargo",
+            "run",
+            "--offline",
+            "--locked",
+            "-q",
+            "-p",
+            "ricemath-beams-wasm",
+            "--example",
+            "stiffness_results",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        check=True,
+        timeout=55,
+    )
     native = json.loads(done.stdout)
     for name, suffix in (("f64", ""), ("f32", "_f32")):
         solutions = getattr(beams, "stiffness_solve" + suffix)(SPANS, NODES)
