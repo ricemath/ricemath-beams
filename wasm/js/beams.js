@@ -165,7 +165,6 @@ export async function load(source) {
     if (item.kind === "couple") return [code, item.a, item.m, 0, 0];
     return [code, item.a1, item.a2, item.w1, item.w2];
   };
-  // The general stiffness method for one precision; its Rust module is not re-exported at the root.
   /**
    * @param {import("./beams.js").Functions["call"]} call
    * @returns {import("./beams.js").StiffnessFunctions}

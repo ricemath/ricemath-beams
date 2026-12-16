@@ -250,7 +250,6 @@ static void stiffness_checks(const char *group)
     const rm_beams_stiffness_span span = {2.0, 1.0, 1.0, &load, 1};
     const uint32_t nodes[2] = {RM_BEAMS_NODE_FIXED, RM_BEAMS_NODE_FREE};
     rm_beams_span_solution s;
-
     CHECK(rm_beams_stiffness_solve(&span, 1, nodes, 2, &s, NULL) == RM_BEAMS_OK);
     CHECK(s.moment_a < -5.999 && s.moment_a > -6.001);
     CHECK(s.deflection_b < -7.999 && s.deflection_b > -8.001);

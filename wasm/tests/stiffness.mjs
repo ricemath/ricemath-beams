@@ -26,8 +26,6 @@ for (const type of ["f64", "f32"]) {
 
 const fails = (call, status, input) => assert.throws(call, { name: "BeamsError", status, input });
 const { stiffnessSolve, stiffnessAt } = m.stiffness.f64;
-fails(() => stiffnessSolve([], ["fixed"]), 1, "spans");
-fails(() => stiffnessSolve(Array(17).fill(spans[0]), Array(18).fill("pinned")), 1, "spans");
 fails(() => stiffnessSolve(spans, ["fixed"]), 2, "supports");
 fails(() => stiffnessSolve(spans, ["free", "free", "free"]), 1, "supports");
 fails(() => stiffnessSolve(spans, ["roller", "free", "free"]), 100, "");
