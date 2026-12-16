@@ -117,6 +117,9 @@ export interface Functions {
   movingMaxMoment(span: number, axles: ArrayLike<number>, spacings: ArrayLike<number>): MovingMoment;
   continuousSpanEnds(spans: SpanLoad[]): SpanEnds[];
   continuousAt(spans: SpanLoad[], span: number, x: number, e: number, i: number): Response;
+}
+
+export interface StiffnessFunctions {
   stiffnessSolve(spans: StiffnessSpan[], supports: NodeSupport[]): SpanSolution[];
   stiffnessAt(spans: StiffnessSpan[], supports: NodeSupport[], span: number, x: number): Response;
 }
@@ -128,4 +131,5 @@ export interface Beams {
   kinds: readonly string[];
   f64: Functions;
   f32: Functions;
+  stiffness: { f64: StiffnessFunctions; f32: StiffnessFunctions };
 }

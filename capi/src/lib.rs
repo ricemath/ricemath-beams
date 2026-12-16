@@ -419,48 +419,6 @@ pub fn stiffness_at_dyn<T: Float>(
 ) -> Result<Response<T>, Error> {
     stiffness_dispatch!(spans, a, T, stiffness_at(a, supports, span, x); 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16)
 }
-macro_rules! stiffness_exports {
-    ($t:ty, $solve:ident, $at:ident) => {
-        boundary!($solve, (spans: *const RmBeamsStiffnessSpan<$t>, n: usize, supports: *const u32, support_count: usize), RmBeamsSpanSolution<$t>, "`spans` and `out` each point to n items, `supports` to `support_count`; each span loads pointer to its count items. Null is allowed for zero counts.", out, {
-            stiffness_exports!(@inputs $t, spans, n, supports, support_count);
-            let mut converted = stiffness_solve_dyn(&spans, &supports)?.into_iter().map(|v| RmBeamsSpanSolution {
-                force_a: v.ends.force_a, force_b: v.ends.force_b, moment_a: v.ends.moment_a, moment_b: v.ends.moment_b,
-                deflection_a: v.deflection_a, slope_a: v.slope_a, deflection_b: v.deflection_b, slope_b: v.slope_b,
-            });
-            let first = converted.next().ok_or_else(span_limit)?;
-            for (k, item) in (1..).zip(converted) {
-                // SAFETY: all validation succeeded and the caller supplies n writable items, separate from inputs.
-                let dst = unsafe { out.add(k) };
-                // SAFETY: dst is one of the validated output items; invoke checked out for null.
-                unsafe { dst.write(item); }
-            }
-            Ok(first)
-        });
-        boundary!($at, (spans: *const RmBeamsStiffnessSpan<$t>, n: usize, supports: *const u32, support_count: usize, span: usize, x: $t), RmBeamsResponse<$t>, "`spans` points to n items, `supports` to `support_count`, `out` to one; each span loads pointer to its count items. Null is allowed for zero counts.", out, {
-            stiffness_exports!(@inputs $t, spans, n, supports, support_count);
-            Ok(convert_response(stiffness_at_dyn(&spans, &supports, span, x)?))
-        });
-    };
-    (@inputs $t:ty, $spans:ident, $n:ident, $supports:ident, $count:ident) => {
-        // SAFETY: the caller supplies n readable span records; the helper checks null and size.
-        let raw = unsafe { array_slice($spans, $n, "spans") }?;
-        if raw.len() > MAX_SPANS { return Err(span_limit().into()); }
-        // SAFETY: the caller supplies support_count readable codes; the helper checks null and size.
-        let codes = unsafe { array_slice($supports, $count, "supports") }?;
-        let mut loads = Vec::with_capacity(raw.len());
-        for s in raw {
-            // SAFETY: the caller supplies count readable loads; the helper checks null and size.
-            let items = unsafe { array_slice(s.loads, s.count, "spans") }?;
-            loads.push(items.iter().map(load_from_c::<$t>).collect::<Result<Vec<_>, _>>()?);
-        }
-        let $spans: Vec<_> = raw.iter().zip(&loads)
-            .map(|(s, loads)| StiffnessSpan { length: s.length, e: s.e, i: s.i, loads })
-            .collect();
-        let $supports = codes.iter().map(|&c| node_support_from_code(c)).collect::<Result<Vec<_>, _>>()?;
-    };
-}
-stiffness_exports!(f64, rm_beams_stiffness_solve, rm_beams_stiffness_at);
-stiffness_exports!(f32, rm_beams_stiffness_solve_f32, rm_beams_stiffness_at_f32);
 impl From<Error> for BoundaryError {
     fn from(e: Error) -> Self {
         Self::Core(e)
@@ -615,6 +573,48 @@ engine_exports!(
     rm_beams_continuous_span_ends_f32,
     rm_beams_continuous_at_f32
 );
+macro_rules! stiffness_exports {
+    ($t:ty, $solve:ident, $at:ident) => {
+        boundary!($solve, (spans: *const RmBeamsStiffnessSpan<$t>, n: usize, supports: *const u32, support_count: usize), RmBeamsSpanSolution<$t>, "`spans` and `out` each point to n items, `supports` to `support_count`; each span loads pointer to its count items. Null is allowed for zero counts.", out, {
+            stiffness_exports!(@inputs $t, spans, n, supports, support_count);
+            let mut converted = stiffness_solve_dyn(&spans, &supports)?.into_iter().map(|v| RmBeamsSpanSolution {
+                force_a: v.ends.force_a, force_b: v.ends.force_b, moment_a: v.ends.moment_a, moment_b: v.ends.moment_b,
+                deflection_a: v.deflection_a, slope_a: v.slope_a, deflection_b: v.deflection_b, slope_b: v.slope_b,
+            });
+            let first = converted.next().ok_or_else(span_limit)?;
+            for (k, item) in (1..).zip(converted) {
+                // SAFETY: all validation succeeded and the caller supplies n writable items, separate from inputs.
+                let dst = unsafe { out.add(k) };
+                // SAFETY: dst is one of the validated output items; invoke checked out for null.
+                unsafe { dst.write(item); }
+            }
+            Ok(first)
+        });
+        boundary!($at, (spans: *const RmBeamsStiffnessSpan<$t>, n: usize, supports: *const u32, support_count: usize, span: usize, x: $t), RmBeamsResponse<$t>, "`spans` points to n items, `supports` to `support_count`, `out` to one; each span loads pointer to its count items. Null is allowed for zero counts.", out, {
+            stiffness_exports!(@inputs $t, spans, n, supports, support_count);
+            Ok(convert_response(stiffness_at_dyn(&spans, &supports, span, x)?))
+        });
+    };
+    (@inputs $t:ty, $spans:ident, $n:ident, $supports:ident, $count:ident) => {
+        // SAFETY: the caller supplies n readable span records; the helper checks null and size.
+        let raw = unsafe { array_slice($spans, $n, "spans") }?;
+        if raw.len() > MAX_SPANS { return Err(span_limit().into()); }
+        // SAFETY: the caller supplies support_count readable codes; the helper checks null and size.
+        let codes = unsafe { array_slice($supports, $count, "supports") }?;
+        let mut loads = Vec::with_capacity(raw.len());
+        for s in raw {
+            // SAFETY: the caller supplies count readable loads; the helper checks null and size.
+            let items = unsafe { array_slice(s.loads, s.count, "spans") }?;
+            loads.push(items.iter().map(load_from_c::<$t>).collect::<Result<Vec<_>, _>>()?);
+        }
+        let $spans: Vec<_> = raw.iter().zip(&loads)
+            .map(|(s, loads)| StiffnessSpan { length: s.length, e: s.e, i: s.i, loads })
+            .collect();
+        let $supports = codes.iter().map(|&c| node_support_from_code(c)).collect::<Result<Vec<_>, _>>()?;
+    };
+}
+stiffness_exports!(f64, rm_beams_stiffness_solve, rm_beams_stiffness_at);
+stiffness_exports!(f32, rm_beams_stiffness_solve_f32, rm_beams_stiffness_at_f32);
 enum BoundaryError {
     Core(Error),
     Null(&'static str),
