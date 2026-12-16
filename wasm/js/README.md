@@ -74,9 +74,10 @@ These are the functions. `f64` and `f32` have the same members. Click a name to 
 - Influence lines: [`influenceReactionA`](#influencereactiona), [`influenceReactionB`](#influencereactionb), [`influenceShear`](#influenceshear), [`influenceMoment`](#influencemoment), [`influenceDeflection`](#influencedeflection), [`influenceSlope`](#influenceslope).
 - Moving loads: [`movingMaxMomentAt`](#movingmaxmomentat), [`movingMaxMoment`](#movingmaxmoment).
 - Continuous beams: [`continuousSpanEnds`](#continuousspanends), [`continuousAt`](#continuousat), [`continuousExtremes`](#continuousextremes).
+- General stiffness method: [`stiffnessSolve`](#stiffnesssolve), [`stiffnessAt`](#stiffnessat).
 - Raw call: [`call`](#call).
 
-`load()` returns `version`, `exports`, `functionNames`, `kinds`, `f64` and `f32`. The package also exports `STATUS` and `BeamsError`.
+`load()` returns `version`, `exports`, `functionNames`, `kinds`, `f64`, `f32` and `stiffness`. The package also exports `STATUS` and `BeamsError`.
 
 Not in this language: length
 
@@ -1361,6 +1362,58 @@ console.log(Array.from(result));
 ```
 
 - **Method:** Writes the values into the module, calls the function and copies the result list.
+
+### `stiffnessSolve`
+
+- **In plain words:** Answers: what forces, moments and movements are at the ends of each span of a beam over several supports?
+
+- **Call:** `beams.stiffness.f64.stiffnessSolve(spans, supports)`. Use `beams.stiffness.f32` for single precision.
+
+- **Inputs:** `spans` is 1 to 16 objects `{ length, e, i, loads }`, left to right. `length`, `e` and `i` are above 0; `loads` are as for `loadedAt`, measured from the left node of the span. `supports` has one more entry than `spans`, each `"free"`, `"pinned"` or `"fixed"`.
+
+- **Result:** one `{ ends: { forceA, forceB, momentA, momentB }, deflectionA, slopeA, deflectionB, slopeB }` for each span.
+
+- **Errors:** It throws `BeamsError` with `code` `invalid_input` or `length_mismatch` for bad spans, a wrong support count or a mechanism; an unknown support name throws code `bad_call`.
+
+```js
+import { load } from "@ricemath/beams";
+
+const beams = await load();
+// A cantilever of length 2 with a force of 3 at its free end.
+const spans = [{ length: 2, e: 1, i: 1, loads: [{ kind: "point", a: 2, p: 3 }] }];
+const [span] = beams.stiffness.f64.stiffnessSolve(spans, ["fixed", "free"]);
+console.log(span.ends.momentA.toFixed(3), span.deflectionB.toFixed(3));
+```
+
+```text
+-6.000 -8.000
+```
+
+### `stiffnessAt`
+
+- **In plain words:** Answers: what are shear, moment, slope and deflection at one place of such a beam?
+
+- **Call:** `beams.stiffness.f64.stiffnessAt(spans, supports, span, x)`. Use `beams.stiffness.f32` for single precision.
+
+- **Inputs:** `spans` is 1 to 16 objects `{ length, e, i, loads }`, left to right. `length`, `e` and `i` are above 0; `loads` are as for `loadedAt`, measured from the left node of the span. `supports` has one more entry than `spans`, each `"free"`, `"pinned"` or `"fixed"`. `span` counts from 0; `x` is from the left node of that span, from 0 up to its length.
+
+- **Result:** `{ shear, moment, slope, deflection }`, all numbers.
+
+- **Errors:** It throws `BeamsError` with `code` `invalid_input` or `length_mismatch` for bad spans, a wrong support count or a mechanism; an unknown support name throws code `bad_call`.
+
+```js
+import { load } from "@ricemath/beams";
+
+const beams = await load();
+// A cantilever of length 2 with a force of 3 at its free end.
+const spans = [{ length: 2, e: 1, i: 1, loads: [{ kind: "point", a: 2, p: 3 }] }];
+const r = beams.stiffness.f64.stiffnessAt(spans, ["fixed", "free"], 0, 1);
+console.log([r.shear, r.moment, r.slope, r.deflection].map((v) => v.toFixed(3)).join(" "));
+```
+
+```text
+3.000 -3.000 -4.500 -2.500
+```
 
 ## Errors
 
