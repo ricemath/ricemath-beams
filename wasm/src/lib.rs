@@ -135,7 +135,7 @@ pub fn call<T: Float>(
     out.clear();
     match function {
         17 | 18 => loaded::<T>(function == 18, what, args, out),
-        19..=30 if what == WHAT_VALUE => value::<T>(function, args, out),
+        19..=32 if what == WHAT_VALUE => value::<T>(function, args, out),
         19..=30 => Err(Fault::BadCall("unsupported operation")),
         _ => beam_type::<T>(function, what, args, out),
     }
