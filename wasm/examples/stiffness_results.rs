@@ -1,13 +1,9 @@
 //! Native results of the stiffness method for `wasm/tests/stiffness.mjs`, as JSON.
 //! Each number of a result is written as the hex bits of its `f64` value.
-#![allow(
-    clippy::unwrap_used,
-    clippy::print_stdout,
-    reason = "a test data writer"
-)]
 
 use ricemath_beams::Load;
 use ricemath_beams::stiffness::{NodeSupport, StiffnessSpan, stiffness_at, stiffness_solve};
+use std::io::Write;
 
 fn hex(values: &[f64]) -> String {
     let words: Vec<_> = values
@@ -93,6 +89,11 @@ macro_rules! precision {
 precision!(double, f64);
 precision!(single, f32);
 
-fn main() {
-    println!("{{\"f64\":{},\"f32\":{}}}", double(), single());
+fn main() -> std::io::Result<()> {
+    writeln!(
+        std::io::stdout(),
+        "{{\"f64\":{},\"f32\":{}}}",
+        double(),
+        single()
+    );
 }
