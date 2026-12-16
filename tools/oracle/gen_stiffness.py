@@ -38,7 +38,7 @@ CASES = [
 Row = tuple[list[Any], Any]
 
 
-def terms(loads: list[tuple[Any, ...]], x: Any) -> list[Any]:
+def terms(loads: list[tuple[Any, ...]], x: mp.mpf) -> list[Any]:
     """Return the load sums LV, LM, LT, LD at x (a load at x counts)."""
     out = [mp.mpf(0)] * 4
     for load in loads:
@@ -60,7 +60,7 @@ def terms(loads: list[tuple[Any, ...]], x: Any) -> list[Any]:
     return out
 
 
-def rows_at(x: Any, loads: list[tuple[Any, ...]], ei: Any) -> list[Row]:
+def rows_at(x: mp.mpf, loads: list[tuple[Any, ...]], ei: mp.mpf) -> list[Row]:
     """Return V, M, slope and deflection at x."""
     lv, lm, lt, ld = terms(loads, x)
     return [
@@ -89,7 +89,7 @@ def node_equations(kind: str, left: list[tuple[int, list[Row]]],
     return equations
 
 
-def solve(supports: str, spans: list[tuple[Any, ...]]) -> Any:
+def solve(supports: str, spans: list[tuple[Any, ...]]) -> mp.matrix:
     """Return the four unknowns of each span."""
     n = len(spans)
     ends = [(k, rows_at(mp.mpf(s[0]), s[3], mp.mpf(s[1]) * s[2])) for k, s in enumerate(spans)]
@@ -107,7 +107,7 @@ def solve(supports: str, spans: list[tuple[Any, ...]]) -> Any:
     return mp.lu_solve(a, b)
 
 
-def number(v: Any) -> str:
+def number(v: mp.mpf) -> str:
     """Format 17 significant digits; rounding noise of the 80-digit solve becomes 0."""
     return mp.nstr(v if abs(v) > mp.mpf("1e-60") else mp.mpf(0), 17)
 
