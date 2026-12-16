@@ -243,6 +243,18 @@ static void name_checks(const char *group)
     CHECK(rm_beams_reactions_f32(&huge, &r, NULL) == RM_BEAMS_NO_VALUE);
 }
 
+/* The header of the general stiffness method against the library: a cantilever. */
+static void stiffness_checks(const char *group)
+{
+    const rm_beams_load load = {RM_BEAMS_LOAD_POINT, {2.0, 3.0, 0.0, 0.0}};
+    const rm_beams_stiffness_span span = {2.0, 1.0, 1.0, &load, 1};
+    const uint32_t nodes[2] = {RM_BEAMS_NODE_FIXED, RM_BEAMS_NODE_FREE};
+    rm_beams_span_solution s;
+    CHECK(rm_beams_stiffness_solve(&span, 1, nodes, 2, &s, NULL) == RM_BEAMS_OK);
+    CHECK(s.moment_a < -5.999 && s.moment_a > -6.001);
+    CHECK(s.deflection_b < -7.999 && s.deflection_b > -8.001);
+}
+
 int main(void)
 {
     layout_checks("layout");
@@ -252,6 +264,7 @@ int main(void)
         run_type_f32("float");
         name_checks("names");
         detail_checks("details");
+        stiffness_checks("stiffness");
     }
     printf("%d checks, %d failed\n", checks, failures);
     return failures == 0 ? 0 : 1;
