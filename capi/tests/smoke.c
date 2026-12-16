@@ -244,7 +244,7 @@ static void name_checks(const char *group)
 }
 
 /* The header of the general stiffness method against the library: a cantilever. */
-static void stiffness_checks(void)
+static void stiffness_checks(const char *group)
 {
     const rm_beams_load load = {RM_BEAMS_LOAD_POINT, {2.0, 3.0, 0.0, 0.0}};
     const rm_beams_load_f32 load_f = {RM_BEAMS_LOAD_POINT, {2.0f, 3.0f, 0.0f, 0.0f}};
@@ -276,7 +276,7 @@ int main(void)
         run_type_f32("float");
         name_checks("names");
         detail_checks("details");
-        stiffness_checks();
+        stiffness_checks("stiffness");
     }
     printf("%d checks, %d failed\n", checks, failures);
     return failures == 0 ? 0 : 1;
