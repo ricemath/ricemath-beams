@@ -78,6 +78,7 @@ pub mod search;
 pub mod simple;
 pub mod simple_distributed;
 pub mod simple_moments;
+pub mod stiffness;
 pub mod superposition;
 
 pub use float::Float;
