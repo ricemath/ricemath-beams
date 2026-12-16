@@ -2,7 +2,7 @@
 //! General stiffness method: `stiffness_*` over the crate module `stiffness`, with the C library
 //! limit of 16 spans. The inputs are read and checked in the order of the C library.
 
-use crate::values::{Scalar, floats, record};
+use crate::values::{Scalar, record, twin};
 use pyo3::exceptions::PyTypeError;
 use pyo3::prelude::*;
 use pyo3::types::PyTuple;
@@ -93,13 +93,13 @@ fn with_inputs<T: Scalar, R>(
     }
     let mut loads = Vec::with_capacity(spans.len());
     for (.., raw) in spans {
-        let items = raw.iter().map(|&(kind, [a, b, c, _])| match kind {
+        let items = raw.iter().map(|&(kind, [a, b, c, d])| match kind {
             0 => Ok(Load::Point { a, p: b }),
-            1 => Ok(Load::Couple { a, c: b }),
-            2 => Ok(Load::Distributed { a, b, w1: c, w2: raw_w2(raw, a, b, c) }),
+            1 => Ok(Load::Couple { a, m: b }),
+            2 => Ok(Load::Distributed { a1: a, a2: b, w1: c, w2: d }),
             _ => Err(Error::InvalidInput {
                 name: "loads",
-                reason: "unknown load kind",
+                reason: "has a load kind that is not 0, 1 or 2",
             }),
         });
         loads.push(items.collect::<Result<Vec<_>, _>>()?);
@@ -115,9 +115,51 @@ fn with_inputs<T: Scalar, R>(
         .map(|&code| {
             nodes.get(code as usize).copied().ok_or(Error::InvalidInput {
                 name: "supports",
-                reason: "unknown node support",
+                reason: "is not a node support code (0 to 2)",
             })
         })
         .collect::<Result<Vec<_>, _>>()?;
     run(&core, &supports)
+}
+
+/// The solution of each span (an error for no span, as the C library).
+fn solve<T: Scalar>(spans: &[RawSpan<T>], codes: &[u32]) -> Result<Vec<SpanSolution<T>>, Error> {
+    with_inputs(spans, codes, |s, n| {
+        let all = dispatch!(s, a => rb::stiffness::stiffness_solve(a, n).map(|v| v.to_vec()))?;
+        if all.is_empty() { Err(SPAN_LIMIT) } else { Ok(all) }
+    })
+}
+
+/// The response at one point of one span.
+fn at<T: Scalar>(spans: &[RawSpan<T>], codes: &[u32], span: usize, x: T) -> Result<Response<T>, Error> {
+    with_inputs(spans, codes, |s, n| {
+        dispatch!(s, a => rb::stiffness::stiffness_at(a, n, span, x))
+    })
+}
+
+/// The tuple of `pyrmathbeams.SpanSolution` records.
+fn solve_out<T: Scalar>(py: Python<'_>, all: &[SpanSolution<T>]) -> PyResult<Py<PyAny>> {
+    let fields = |v: &SpanSolution<T>| {
+        let e = &v.ends;
+        [e.force_a, e.force_b, e.moment_a, e.moment_b, v.deflection_a, v.slope_a, v.deflection_b, v.slope_b]
+    };
+    let items = all.iter().map(|v| record(py, "SpanSolution", &fields(v)));
+    Ok(PyTuple::new(py, items.collect::<PyResult<Vec<_>>>()?)?.into_any().unbind())
+}
+
+/// The `pyrmathbeams.Response` record.
+fn at_out<T: Scalar>(py: Python<'_>, r: &Response<T>) -> PyResult<Py<PyAny>> {
+    record(py, "Response", &[r.shear, r.moment, r.slope, r.deflection])
+}
+
+/// The node support codes (the same conversion for both float forms).
+fn codes(obj: &Bound<'_, PyAny>) -> PyResult<Vec<u32>> {
+    obj.try_iter()?.map(|v| v?.extract()).collect()
+}
+
+twin! {
+    stiffness_solve stiffness_solve_f32 [spans: beam, supports: codes] SOLVE
+        => solve::<T>(&spans, &supports), solve_out;
+    stiffness_at stiffness_at_f32 [spans: beam, supports: codes, span: usize, x: T] AT
+        => at::<T>(&spans, &supports, span, x), at_out;
 }

@@ -3,7 +3,7 @@
 
 import ctypes as c
 from collections.abc import Callable
-from dataclasses import make_dataclass
+from dataclasses import dataclass, make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
 from typing import Any
@@ -21,6 +21,21 @@ RESULTS = {
     )
     for name, fields in FIELDS.items()
 }
+LoadKind = IntEnum("LoadKind", {"POINT": 0, "COUPLE": 1, "DISTRIBUTED": 2})
+NodeSupport = IntEnum("NodeSupport", {"FREE": 0, "PINNED": 1, "FIXED": 2})
+
+
+@dataclass(frozen=True)
+class StiffnessSpan:
+    """One span of the general stiffness method; a load is (LoadKind, value, ...)."""
+
+    length: float
+    e: float
+    i: float
+    loads: tuple
+
+
+StiffnessSpan.__module__ = "pyrmathbeams"
 FUNCTIONS = {
     "influence_reaction_a": "span load_x",
     "influence_reaction_b": "span load_x",
@@ -31,16 +46,30 @@ FUNCTIONS = {
     "search_extremes": "beam e i couples",
     "continuous_span_ends": "spans",
     "continuous_at": "spans span x e i",
+    "stiffness_solve": "spans supports",
+    "stiffness_at": "spans supports span x",
 }
 OUTPUTS = {"continuous_span_ends": "SpanEnds", "continuous_at": "Response"}
 OUTPUTS |= {"search_extremes": "Extremes"}
-SEQUENCES = {"beam", "spans", "axles", "spacings", "couples"}
+OUTPUTS |= {"stiffness_solve": "SpanSolution", "stiffness_at": "Response"}
+SEQUENCES = {"beam", "spans", "axles", "spacings", "couples", "supports"}
+
+
+def _stiffness_spans(value: Any, types: dict, scalar: Any) -> Any:
+    """Marshal the spans and their loads; the arrays keep their loads alive."""
+    rows = []
+    for span in value:
+        length, e, i, loads = vars(span).values() if hasattr(span, "__dict__") else span
+        items = [types["Load"](kind, (scalar * 4)(*args)) for kind, *args in loads]
+        array = (types["Load"] * len(items))(*items)
+        rows.append(types["StiffnessSpan"](length, e, i, array, len(items)))
+    return (types["StiffnessSpan"] * len(rows))(*rows)
 
 
 def factory(name: str, suffix: str = "") -> Callable[..., Any]:
     """Bind Python arguments, marshal owned arrays, and copy immutable results."""
     annotations = {p: tuple if p in SEQUENCES else float for p in FUNCTIONS[name].split()}
-    annotations |= {"span": int} if name == "continuous_at" else {}
+    annotations |= {"span": int} if name in ("continuous_at", "stiffness_at") else {}
     signature = Signature(
         [
             Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=t)
@@ -58,6 +87,12 @@ def factory(name: str, suffix: str = "") -> Callable[..., Any]:
         for parameter, value in signature.bind(*args, **kwargs).arguments.items():
             if parameter == "beam":
                 native.append(c.pointer(types["Beam"](value[0], (scalar * 4)(*value[1]))))
+            elif parameter == "spans" and name.startswith("stiffness"):
+                rows = _stiffness_spans(value, types, scalar)
+                native.extend((rows, len(rows)))
+            elif parameter == "supports":
+                codes = list(value)
+                native.extend(((c.c_uint32 * len(codes))(*codes), len(codes)))
             elif parameter in SEQUENCES:
                 item = types["SpanLoad"] if parameter == "spans" else scalar
                 rows = list(value)
@@ -68,7 +103,7 @@ def factory(name: str, suffix: str = "") -> Callable[..., Any]:
                 native.extend(((item * len(rows))(*rows), len(rows)))
             else:
                 native.append(value)
-        many = name == "continuous_span_ends"
+        many = name in ("continuous_span_ends", "stiffness_solve")
         output: Any = scalar() if name.startswith("influence") else types[output_name]()
         if many:
             output = (types[output_name] * len(native[0]))()

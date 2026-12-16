@@ -5,7 +5,7 @@ from typing import TypeAlias
 from . import BeamsError as BeamsError
 from . import InvalidInputError as InvalidInputError
 from . import LengthMismatchError as LengthMismatchError
-from . import MovingMoment, Response, SpanEnds, SpanLoad
+from . import MovingMoment, Response, SpanEnds, SpanLoad, SpanSolution, StiffnessSpan
 from . import NoValueError as NoValueError
 from . import NullPointerError as NullPointerError
 from . import PanicError as PanicError
@@ -46,3 +46,11 @@ moving_max_moment_at_f32 = moving_max_moment_at
 moving_max_moment_f32 = moving_max_moment
 continuous_span_ends_f32 = continuous_span_ends
 continuous_at_f32 = continuous_at
+def stiffness_solve(
+    spans: Sequence[StiffnessSpan], supports: Sequence[int]
+) -> tuple[SpanSolution, ...]: ...
+def stiffness_at(
+    spans: Sequence[StiffnessSpan], supports: Sequence[int], span: int, x: float
+) -> Response: ...
+stiffness_solve_f32 = stiffness_solve
+stiffness_at_f32 = stiffness_at

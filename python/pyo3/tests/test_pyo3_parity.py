@@ -27,6 +27,10 @@ OK += [("moving_max_moment_at", 30.0, 12.0, [10.0, 8.0], [4.0])]
 OK += [("moving_max_moment", 30.0, (10.0, 8.0, 6.0), (4.0, 3.0)), ("continuous_span_ends", SPANS)]
 OK += [("continuous_span_ends", [pyrmathbeams.SpanLoad(*SPANS[1])])]
 OK += [("continuous_at", SPANS, 1, 2.0, 200.0, 3.0)]
+BEAM = [(4.0, 2.0, 3.0, [(0, 1.5, 7.0)]), pyrmathbeams.StiffnessSpan(5.0, 2.0, 3.0, ((1, 1.0, 4.0),))]
+BEAM += [(3.0, 2.0, 3.0, [(2, 0.5, 2.5, 2.0, 3.0)])]
+NODES = [2, 1, 1, 0]
+OK += [("stiffness_solve", BEAM, NODES), ("stiffness_at", BEAM, NODES, 1, 2.0)]
 BAD = [("influence_reaction_a", -1.0, 0.0), ("influence_reaction_b", 10.0, 11.0)]
 BAD += [("influence_shear", 10.0, 12.0, 3.0), ("influence_moment", 0.0, 1.0, 1.0)]
 BAD += [("moving_max_moment_at", 30.0, 12.0, [10.0, 8.0], [])]
@@ -34,6 +38,11 @@ BAD += [("moving_max_moment_at", 30.0, 40.0, [10.0], []), ("moving_max_moment", 
 BAD += [("moving_max_moment", -3.0, [1.0], []), ("continuous_span_ends", [])]
 BAD += [("continuous_span_ends", MANY), ("continuous_at", SPANS, 7, 1.0, 200.0, 3.0)]
 BAD += [("continuous_at", MANY, 0, 1.0, 200.0, 3.0), ("continuous_at", SPANS, 0, 1.0, -2.0, 3.0)]
+
+BAD += [("stiffness_solve", [], [1]), ("stiffness_solve", BEAM * 6, [1] * 19)]
+BAD += [("stiffness_solve", BEAM, [1]), ("stiffness_solve", BEAM, [0, 0, 0, 0])]
+BAD += [("stiffness_solve", BEAM, [3, 1, 1, 1]), ("stiffness_at", BEAM, NODES, 9, 1.0)]
+BAD += [("stiffness_at", BEAM, NODES, 0, 99.0), ("stiffness_at", [(4.0, 1.0, 1.0, [(7,)])], [1, 1], 0, 1.0)]
 
 
 def same(name: str, *args: object) -> tuple[str, object]:
@@ -54,7 +63,7 @@ def same(name: str, *args: object) -> tuple[str, object]:
 def test_every_public_name_exists_in_both_and_float_forms_match() -> None:
     """Given both layers, then each public name and each f64 and f32 form exists in both."""
     module = native()
-    verify(len(NAMES) == 18)
+    verify(len(NAMES) == 22)
     verify(all(hasattr(module, n) != (n in PENDING) for n in NAMES))
     ours = {n for n in dir(module) if n.split("_f32")[0] in pyrmathbeams.__all__ and n.islower()}
     verify(ours == set(DONE) and all(n + "_f32" in ours for n in DONE if "_f32" not in n))

@@ -104,6 +104,8 @@ macro_rules! twin {
     (@ty $other:tt, $t:ty) => { &Bound<'_, PyAny> };
     (@in slice, $arg:ident) => { $crate::values::floats::<T>($arg)? };
     (@in spans, $arg:ident) => { $crate::values::spans::<T>($arg)? };
+    (@in beam, $arg:ident) => { raw_spans::<T>($arg)? };
+    (@in codes, $arg:ident) => { codes($arg)? };
     (@in $other:tt, $arg:ident) => { $arg };
 }
 pub(crate) use twin;
