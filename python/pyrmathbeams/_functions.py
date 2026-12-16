@@ -12,12 +12,13 @@ from ._errors import check
 from ._native import FIELDS, LIB, TYPES, Detail
 
 BeamKind = IntEnum("BeamKind", {LIB.rm_beams_kind_name(n).decode().upper(): n for n in range(17)})
+HOME = {"__module__": "pyrmathbeams"}
 RESULTS = {
     name: make_dataclass(
         name,
         [(f, float) for f in fields.split()],
         frozen=True,
-        namespace={"__module__": "pyrmathbeams"},
+        namespace=HOME,
     )
     for name, fields in FIELDS.items()
 }
@@ -27,10 +28,7 @@ NodeSupport = IntEnum("NodeSupport", {"FREE": 0, "PINNED": 1, "FIXED": 2})
 
 # One span of the general stiffness method; a load is (LoadKind, value, ...).
 StiffnessSpan = make_dataclass(
-    "StiffnessSpan",
-    ["length", "e", "i", "loads"],
-    frozen=True,
-    namespace={"__module__": "pyrmathbeams"},
+    "StiffnessSpan", "length e i loads".split(), frozen=True, namespace=HOME
 )
 FUNCTIONS = {
     "influence_reaction_a": "span load_x",
@@ -46,25 +44,26 @@ FUNCTIONS = {
     "stiffness_at": "spans supports span x",
 }
 OUTPUTS = {"continuous_span_ends": "SpanEnds", "continuous_at": "Response"}
-OUTPUTS |= {"search_extremes": "Extremes"}
-OUTPUTS |= {"stiffness_solve": "SpanSolution", "stiffness_at": "Response"}
+OUTPUTS |= {"search_extremes": "Extremes", "stiffness_at": "Response"}
+OUTPUTS["stiffness_solve"] = "SpanSolution"
 SEQUENCES = {"beam", "spans", "axles", "spacings", "couples", "supports"}
 
 
-def _values(row: Any) -> Iterable:
+def _values(row: Iterable) -> Iterable:
     """Return the fields of a record, or the plain sequence itself."""
     return vars(row).values() if hasattr(row, "__dict__") else row
 
 
-def _array(name: str, parameter: str, value: Iterable, types: dict, scalar: Any) -> c.Array:
+def _array(name: str, parameter: str, value: Iterable, types: dict, scalar: type) -> c.Array:
     """Marshal one sequence argument into an owned array; spans keep their loads alive."""
-    item, rows = scalar, list(value)
+    number: Any = scalar
+    item, rows = number, list(value)
     if parameter == "supports":
         item = c.c_uint32
     elif parameter == "spans" and name.startswith("stiffness"):
         item, spans, rows = types["StiffnessSpan"], rows, []
         for length, e, i, loads in map(_values, spans):
-            made = [types["Load"](kind, (scalar * 4)(*args)) for kind, *args in loads]
+            made = [types["Load"](kind, (number * 4)(*args)) for kind, *args in loads]
             rows.append(item(length, e, i, (types["Load"] * len(made))(*made), len(made)))
     elif parameter == "spans":
         item = types["SpanLoad"]

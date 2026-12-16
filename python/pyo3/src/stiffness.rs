@@ -136,29 +136,6 @@ fn with_inputs<T: Scalar, R>(
     run(&core, &supports)
 }
 
-/// The solution of each span.
-fn solve<T: Scalar>(spans: &[RawSpan<T>], codes: &[u32]) -> Result<Vec<SpanSolution<T>>, Error> {
-    with_inputs(
-        spans,
-        codes,
-        |s, n| dispatch!(s, a => rb::stiffness::stiffness_solve(a, n).map(|v| v.to_vec())),
-    )
-}
-
-/// The response at one point of one span.
-fn at<T: Scalar>(
-    spans: &[RawSpan<T>],
-    codes: &[u32],
-    span: usize,
-    x: T,
-) -> Result<Response<T>, Error> {
-    with_inputs(
-        spans,
-        codes,
-        |s, n| dispatch!(s, a => rb::stiffness::stiffness_at(a, n, span, x)),
-    )
-}
-
 /// The tuple of `pyrmathbeams.SpanSolution` records.
 fn solve_out<T: Scalar>(py: Python<'_>, all: &[SpanSolution<T>]) -> PyResult<Py<PyAny>> {
     let fields = |v: &SpanSolution<T>| {
@@ -192,7 +169,11 @@ fn codes(obj: &Bound<'_, PyAny>) -> PyResult<Vec<u32>> {
 
 twin! {
     stiffness_solve stiffness_solve_f32 [spans: beam, supports: codes] SOLVE
-        => solve::<T>(&spans, &supports), solve_out;
+        => with_inputs::<T, _>(&spans, &supports, |s, n| {
+            dispatch!(s, a => rb::stiffness::stiffness_solve(a, n).map(|v| v.to_vec()))
+        }), solve_out;
     stiffness_at stiffness_at_f32 [spans: beam, supports: codes, span: usize, x: T] AT
-        => at::<T>(&spans, &supports, span, x), at_out;
+        => with_inputs::<T, _>(&spans, &supports, |s, n| {
+            dispatch!(s, a => rb::stiffness::stiffness_at(a, n, span, x))
+        }), at_out;
 }
