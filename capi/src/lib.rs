@@ -340,7 +340,7 @@ fn span_limit() -> Error {
 }
 macro_rules! span_dispatch {
     ($spans:ident, $array:ident, $call:expr; $($n:literal),*) => {
-        match $spans.len() { $($n => { let $array = <&[SpanLoad<T>; $n]>::try_from($spans).map_err(|_| span_limit())?; $call }),*, _ => Err(span_limit()) }
+        match $spans.len() { $($n => { let $array = <&[_; $n]>::try_from($spans).map_err(|_| span_limit())?; $call }),*, _ => Err(span_limit()) }
     };
 }
 /// Dispatch continuous span ends to the const generic core.
@@ -384,20 +384,14 @@ record!([Default] RmBeamsSpanSolution<T> {
 /// # Errors
 /// Returns `InvalidInput` named `supports` for an unknown code.
 pub fn node_support_from_code(code: u32) -> Result<NodeSupport, Error> {
-    match code {
-        0 => Ok(NodeSupport::Free),
-        1 => Ok(NodeSupport::Pinned),
-        2 => Ok(NodeSupport::Fixed),
-        _ => Err(Error::InvalidInput {
+    let nodes = [NodeSupport::Free, NodeSupport::Pinned, NodeSupport::Fixed];
+    nodes
+        .get(code as usize)
+        .copied()
+        .ok_or(Error::InvalidInput {
             name: "supports",
             reason: "is not a node support code (0 to 2)",
-        }),
-    }
-}
-macro_rules! stiffness_dispatch {
-    ($spans:ident, $array:ident, $t:ident, $call:expr; $($n:literal),*) => {
-        match $spans.len() { $($n => { let $array = <&[StiffnessSpan<'_, $t>; $n]>::try_from($spans).map_err(|_| span_limit())?; $call }),*, _ => Err(span_limit()) }
-    };
+        })
 }
 /// Dispatch the general stiffness method to the const generic core.
 /// # Errors
@@ -406,7 +400,7 @@ pub fn stiffness_solve_dyn<T: Float>(
     spans: &[StiffnessSpan<'_, T>],
     supports: &[NodeSupport],
 ) -> Result<Vec<SpanSolution<T>>, Error> {
-    stiffness_dispatch!(spans, a, T, Ok(stiffness_solve(a, supports)?.to_vec()); 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16)
+    span_dispatch!(spans, a, Ok(stiffness_solve(a, supports)?.to_vec()); 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16)
 }
 /// Dispatch a response of the general stiffness method to the const generic core.
 /// # Errors
@@ -417,7 +411,7 @@ pub fn stiffness_at_dyn<T: Float>(
     span: usize,
     x: T,
 ) -> Result<Response<T>, Error> {
-    stiffness_dispatch!(spans, a, T, stiffness_at(a, supports, span, x); 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16)
+    span_dispatch!(spans, a, stiffness_at(a, supports, span, x); 0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16)
 }
 impl From<Error> for BoundaryError {
     fn from(e: Error) -> Self {

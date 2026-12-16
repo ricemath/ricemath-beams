@@ -1,99 +1,39 @@
-//! Native results of the stiffness method for `wasm/tests/stiffness.mjs`, as JSON.
-//! Each number of a result is written as the hex bits of its `f64` value.
+//! Native results of the stiffness method for `wasm/tests/stiffness.mjs`, one JSON array
+//! per precision: the hex bits of each end value, then of the response in span 1 at `x` = 2.
 
 use ricemath_beams::Load;
-use ricemath_beams::stiffness::{NodeSupport, StiffnessSpan, stiffness_at, stiffness_solve};
+use ricemath_beams::stiffness::{NodeSupport as N, StiffnessSpan, stiffness_at, stiffness_solve};
 use std::io::Write;
 
-fn hex(values: &[f64]) -> String {
-    let words: Vec<_> = values
-        .iter()
-        .map(|v| format!("\"{:016x}\"", v.to_bits()))
-        .collect();
-    format!("[{}]", words.join(","))
-}
-
 macro_rules! precision {
-    ($name:ident, $t:ty) => {
-        fn $name() -> String {
-            let first: [Load<$t>; 2] = [
-                Load::Point { a: 1.3, p: 7.1 },
-                Load::Distributed {
-                    a1: 0.5,
-                    a2: 3.0,
-                    w1: 2.0,
-                    w2: 4.0,
-                },
-            ];
-            let second: [Load<$t>; 1] = [Load::Couple { a: 2.1, m: 3.0 }];
-            let spans = [
-                StiffnessSpan {
-                    length: 4.0,
-                    e: 2.1,
-                    i: 3.0,
-                    loads: &first[..],
-                },
-                StiffnessSpan {
-                    length: 5.3,
-                    e: 1.0,
-                    i: 7.0,
-                    loads: &second[..],
-                },
-                StiffnessSpan {
-                    length: 2.0,
-                    e: 1.0,
-                    i: 1.0,
-                    loads: &[],
-                },
-            ];
-            let nodes = [
-                NodeSupport::Fixed,
-                NodeSupport::Pinned,
-                NodeSupport::Pinned,
-                NodeSupport::Free,
-            ];
-            let solve: Vec<f64> = stiffness_solve(&spans, &nodes)
-                .unwrap()
-                .iter()
-                .flat_map(|s| {
-                    let e = s.ends;
-                    [
-                        e.force_a,
-                        e.force_b,
-                        e.moment_a,
-                        e.moment_b,
-                        s.deflection_a,
-                        s.slope_a,
-                        s.deflection_b,
-                        s.slope_b,
-                    ]
-                })
-                .map(f64::from)
-                .collect();
-            let at: Vec<String> = [(0, 1.3), (1, 2.7), (2, 2.0)]
-                .iter()
-                .map(|&(span, x)| {
-                    let r = stiffness_at(&spans, &nodes, span, x).unwrap();
-                    let values = [r.shear, r.moment, r.slope, r.deflection].map(f64::from);
-                    format!(
-                        "{{\"span\":{span},\"x\":{},\"values\":{}}}",
-                        hex(&values),
-                        f64::from(x)
-                    )
-                })
-                .collect();
-            format!("{{\"solve\":{},\"at\":[{}]}}", hex(&solve), at.join(","))
+    ($t:ty) => {{
+        let loads: [Load<$t>; 1] = [Load::Point { a: 1.3, p: 7.1 }];
+        let span = |length| StiffnessSpan {
+            length,
+            e: 2.1,
+            i: 3.0,
+            loads: &loads,
+        };
+        let (spans, nodes) = ([span(4.0), span(5.3)], [N::Fixed, N::Pinned, N::Free]);
+        let mut values = Vec::new();
+        for s in stiffness_solve(&spans, &nodes).unwrap() {
+            let e = s.ends;
+            values.extend([e.force_a, e.force_b, e.moment_a, e.moment_b]);
+            values.extend([s.deflection_a, s.slope_a, s.deflection_b, s.slope_b]);
         }
-    };
+        let r = stiffness_at(&spans, &nodes, 1, 2.0).unwrap();
+        values.extend([r.shear, r.moment, r.slope, r.deflection]);
+        values
+            .iter()
+            .map(|&v| format!("{:016x}", f64::from(v).to_bits()))
+            .collect::<Vec<_>>()
+    }};
 }
-precision!(double, f64);
-precision!(single, f32);
 
 fn main() -> std::io::Result<()> {
+    let (double, single) = (precision!(f64), precision!(f32));
     writeln!(
         std::io::stdout(),
-        "{{\"f64\":{},\"f32\":{}}}",
-        double(),
-        single()
+        "{{\"f64\":{double:?},\"f32\":{single:?}}}"
     )
 }

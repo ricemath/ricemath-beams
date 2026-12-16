@@ -314,19 +314,18 @@ fn extremes_of<T: Float>(spans: &[SpanLoad<T>], e: T, i: T) -> Result<Vec<Extrem
 fn stiffness<T: Float>(function: u32, args: &mut &[f64]) -> Result<Vec<T>, Fault> {
     let mut raw = Vec::new();
     for _ in 0..size(args)? {
-        let (length, e, i) = (float::<T>(args)?, float::<T>(args)?, float::<T>(args)?);
+        let span = floats::<T>(args, 3)?;
         let mut loads = Vec::new();
         for _ in 0..size(args)? {
             let kind = whole(args)?;
-            let values = floats::<T>(args, 4)?;
-            let values = values.try_into().map_err(|_| WRONG_COUNT)?;
-            loads.push(RmBeamsLoad { kind, args: values });
+            let values = floats::<T>(args, 4)?.try_into().map_err(|_| WRONG_COUNT)?;
+            loads.push(load_from_c(&RmBeamsLoad { kind, args: values })?);
         }
-        raw.push((length, e, i, loads));
+        raw.push((span, loads));
     }
-    let mut codes = Vec::new();
+    let mut supports = Vec::new();
     for _ in 0..size(args)? {
-        codes.push(whole(args)?);
+        supports.push(node_support_from_code(whole(args)?)?);
     }
     let position = if function == 32 {
         Some((size(args)?, float::<T>(args)?))
@@ -334,24 +333,15 @@ fn stiffness<T: Float>(function: u32, args: &mut &[f64]) -> Result<Vec<T>, Fault
         None
     };
     end(args)?;
-    let loads = raw
-        .iter()
-        .map(|s| s.3.iter().map(load_from_c).collect::<Result<Vec<_>, _>>())
-        .collect::<Result<Vec<_>, _>>()?;
     let spans: Vec<_> = raw
         .iter()
-        .zip(&loads)
-        .map(|(&(length, e, i, _), loads)| StiffnessSpan {
-            length,
-            e,
-            i,
+        .map(|(v, loads)| StiffnessSpan {
+            length: v[0],
+            e: v[1],
+            i: v[2],
             loads,
         })
         .collect();
-    let supports = codes
-        .into_iter()
-        .map(node_support_from_code)
-        .collect::<Result<Vec<_>, _>>()?;
     if let Some((span, x)) = position {
         let r = stiffness_at_dyn(&spans, &supports, span, x)?;
         return Ok(vec![r.shear, r.moment, r.slope, r.deflection]);
