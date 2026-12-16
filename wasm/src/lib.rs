@@ -314,14 +314,14 @@ fn extremes_of<T: Float>(spans: &[SpanLoad<T>], e: T, i: T) -> Result<Vec<Extrem
 fn stiffness<T: Float>(function: u32, args: &mut &[f64]) -> Result<Vec<T>, Fault> {
     let mut raw = Vec::new();
     for _ in 0..size(args)? {
-        let span = floats::<T>(args, 3)?;
+        let [length, e, i]: [T; 3] = floats::<T>(args, 3)?.try_into().map_err(|_| WRONG_COUNT)?;
         let mut loads = Vec::new();
         for _ in 0..size(args)? {
             let kind = whole(args)?;
             let values = floats::<T>(args, 4)?.try_into().map_err(|_| WRONG_COUNT)?;
             loads.push(load_from_c(&RmBeamsLoad { kind, args: values })?);
         }
-        raw.push((span, loads));
+        raw.push((length, e, i, loads));
     }
     let mut supports = Vec::new();
     for _ in 0..size(args)? {
@@ -335,10 +335,10 @@ fn stiffness<T: Float>(function: u32, args: &mut &[f64]) -> Result<Vec<T>, Fault
     end(args)?;
     let spans: Vec<_> = raw
         .iter()
-        .map(|(v, loads)| StiffnessSpan {
-            length: v[0],
-            e: v[1],
-            i: v[2],
+        .map(|&(length, e, i, ref loads)| StiffnessSpan {
+            length,
+            e,
+            i,
             loads,
         })
         .collect();

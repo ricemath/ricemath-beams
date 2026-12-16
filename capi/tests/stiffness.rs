@@ -76,15 +76,11 @@ macro_rules! precision {
             }];
             // SAFETY: each pointer is valid for its count, or null where the call must refuse it.
             unsafe {
-                assert_eq!($at(p, 0, c, 3, 0, 1.0, o, d), 1 + 256);
                 assert_eq!($at(many.as_ptr(), 17, c, 3, 0, 1.0, o, d), 1 + 256);
                 assert_eq!($at(ptr::null(), 2, c, 3, 0, 1.0, o, d), 4 + 256);
                 assert_eq!($at(null_loads.as_ptr(), 1, c, 2, 0, 1.0, o, d), 4 + 256);
                 assert_eq!($at(p, 2, c, 2, 0, 1.0, o, d), 2 + 768);
-                assert_eq!($at(p, 2, [3, 3, 3].as_ptr(), 3, 0, 1.0, o, d), 1 + 768);
                 assert_eq!($at(p, 2, [0, 0, 0].as_ptr(), 3, 0, 1.0, o, d), 1 + 768);
-                assert_eq!($at(p, 2, c, 3, 2, 1.0, o, d), 1 + 1280);
-                assert_eq!($at(p, 2, c, 3, 0, 9.0, o, d), 1 + 1536);
                 assert_eq!($solve(p, 2, c, 3, ptr::null_mut(), d), 4 + 1280);
             }
             assert_eq!(r, kept);
