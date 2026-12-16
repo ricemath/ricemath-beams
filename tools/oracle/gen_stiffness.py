@@ -7,6 +7,7 @@ Run: python3 -I tools/oracle/gen_stiffness.py
 """
 import importlib
 from pathlib import Path
+from typing import Any
 
 mp = importlib.import_module("mpmath")
 mp.mp.dps = 80
@@ -33,9 +34,12 @@ CASES = [
     ]),
 ]
 
+# A linear expression of the four unknowns of one span: coefficients and a constant.
+Row = tuple[list[Any], Any]
 
-def terms(loads, x):
-    """The load sums LV, LM, LT, LD at x (a load at x counts)."""
+
+def terms(loads: list[tuple[Any, ...]], x: Any) -> list[Any]:
+    """Return the load sums LV, LM, LT, LD at x (a load at x counts)."""
     out = [mp.mpf(0)] * 4
     for load in loads:
         kind, a = load[0], mp.mpf(load[1])
@@ -56,8 +60,8 @@ def terms(loads, x):
     return out
 
 
-def rows_at(x, loads, ei):
-    """V, M, slope, deflection at x as (coefficients of the four unknowns, constant)."""
+def rows_at(x: Any, loads: list[tuple[Any, ...]], ei: Any) -> list[Row]:
+    """Return V, M, slope and deflection at x."""
     lv, lm, lt, ld = terms(loads, x)
     return [
         ([1, 0, 0, 0], -lv),
@@ -67,56 +71,54 @@ def rows_at(x, loads, ei):
     ]
 
 
-def solve(supports, spans):
-    """The four unknowns of each span."""
-    n = len(spans)
-    ends = [rows_at(mp.mpf(s[0]), s[3], mp.mpf(s[1]) * s[2]) for s in spans]
-    starts = [rows_at(mp.mpf(0), [], mp.mpf(s[1]) * s[2]) for s in spans]
-    a, b = mp.zeros(4 * n), mp.zeros(4 * n, 1)
-    row = 0
+def node_equations(kind: str, left: list[tuple[int, list[Row]]],
+                   right: list[tuple[int, list[Row]]]) -> list[list[tuple[int, Row, int]]]:
+    """Return the equations of one node; left and right hold at most one adjacent span."""
+    equations = []
+    # deflection (index 3) with force (0); slope (2) with moment (1)
+    for dof, force, fixed in ((3, 0, kind != "F"), (2, 1, kind == "X")):
+        parts = [(span, rows[dof], 1) for span, rows in left]
+        parts += [(span, rows[dof], -1) for span, rows in right]
+        if fixed:
+            equations += [[part] for part in parts]
+            continue
+        if left and right:
+            equations.append(parts)
+        equations.append([(span, rows[force], -1) for span, rows in left]
+                         + [(span, rows[force], 1) for span, rows in right])
+    return equations
 
-    def add(parts):
-        nonlocal row
+
+def solve(supports: str, spans: list[tuple[Any, ...]]) -> Any:
+    """Return the four unknowns of each span."""
+    n = len(spans)
+    ends = [(k, rows_at(mp.mpf(s[0]), s[3], mp.mpf(s[1]) * s[2])) for k, s in enumerate(spans)]
+    starts = [(k, rows_at(mp.mpf(0), [], mp.mpf(s[1]) * s[2])) for k, s in enumerate(spans)]
+    equations = []
+    for q, kind in enumerate(supports):
+        equations += node_equations(kind, ends[max(q - 1, 0):q], starts[q:q + 1])
+    assert len(equations) == 4 * n, len(equations)
+    a, b = mp.zeros(4 * n), mp.zeros(4 * n, 1)
+    for row, parts in enumerate(equations):
         for span, (coef, const), sign in parts:
             for j in range(4):
                 a[row, 4 * span + j] += sign * coef[j]
             b[row] -= sign * const
-        row += 1
-
-    for q, kind in enumerate(supports):
-        left, right = q - 1, q
-        has_l, has_r = q > 0, q < n
-        # deflection (index 3) with force (0); slope (2) with moment (1)
-        for dof, force, fixed in ((3, 0, kind != "F"), (2, 1, kind == "X")):
-            parts_l = [(left, ends[left][dof], 1)] if has_l else []
-            parts_r = [(right, starts[right][dof], 1)] if has_r else []
-            if fixed:
-                for part in parts_l + parts_r:
-                    add([part])
-                continue
-            if has_l and has_r:
-                add([parts_l[0], (right, parts_r[0][1], -1)])
-            balance = []
-            if has_l:
-                balance.append((left, ends[left][force], -1))
-            if has_r:
-                balance.append((right, starts[right][force], 1))
-            add(balance)
-    assert row == 4 * n, row
     return mp.lu_solve(a, b)
 
 
-def number(v):
-    """17 significant digits; rounding noise of the 80-digit solve becomes 0."""
+def number(v: Any) -> str:
+    """Format 17 significant digits; rounding noise of the 80-digit solve becomes 0."""
     return mp.nstr(v if abs(v) > mp.mpf("1e-60") else mp.mpf(0), 17)
 
 
-def main():
+def main() -> None:
     """Write the case definitions (C rows) and the values (V rows)."""
     lines = [f"# gen_stiffness.py 1.0; mpmath {mp.__version__}; 80 digits"]
     for name, supports, spans in CASES:
         text = ";".join(
-            ":".join([str(s[0]), str(s[1]), str(s[2]), "|".join(",".join(map(str, t)) for t in s[3])])
+            ":".join([str(s[0]), str(s[1]), str(s[2]),
+                      "|".join(",".join(map(str, t)) for t in s[3])])
             for s in spans
         )
         lines.append(f"C\t{name}\t{supports}\t{text}")
