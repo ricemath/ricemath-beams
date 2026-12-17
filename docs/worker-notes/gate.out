@@ -3439,3 +3439,43 @@ ok  	ricemath.com/beams	3.931s
 ?   	ricemath.com/beams/internal/fixture	[no test files]
 
 == Ada: version equals Cargo.toml, build with warnings as errors, AUnit tests (Float and Long_Float)
+
+OK Ricemath_Beams : Ada user page and example
+OK Ricemath_Beams : Bounded search
+OK Ricemath_Beams : Continuous beams
+OK Ricemath_Beams : General stiffness method
+OK Ricemath_Beams : Influence and moving loads
+OK Ricemath_Beams : Fixture reader and replay
+OK Ricemath_Beams : Version equals Cargo.toml
+OK Ricemath_Beams : Error text equals the Rust Display text
+OK Ricemath_Beams : Types for Float and Long_Float
+
+Total Tests Run:   9
+Successful Tests:  9
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove (level 2, silver) on the SPARK units
+no SPARK unit yet: gnatprove not run
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+18 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 46%]
+........................................................................ [ 56%]
+........................................................................ [ 65%]
+........................................................................ [ 74%]
+........................................................................ [ 84%]
+........................................................................ [ 93%]
+...........................
