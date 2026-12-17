@@ -3412,3 +3412,68 @@ stiffness: wasm agrees with native Rust
 0 issues.
 
 == Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/beams	7.819s
+ok  	ricemath.com/beams/cgo	2.579s
+?   	ricemath.com/beams/internal/fixture	[no test files]
+PASS
+ok  	ricemath.com/beams	0.008s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/beams/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkContinuousSpanEndsGo-88     	       1	      3733 ns/op
+BenchmarkContinuousSpanEndsCgo-88    	       1	     67192 ns/op
+BenchmarkInfluenceReactionAGo-88     	       1	      1742 ns/op
+BenchmarkInfluenceReactionACgo-88    	       1	     21997 ns/op
+PASS
+ok  	ricemath.com/beams/cgo	0.040s
+?   	ricemath.com/beams/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/beams	4.177s
+?   	ricemath.com/beams/cgo	[no test files]
+?   	ricemath.com/beams/internal/fixture	[no test files]
+
+== Ada: version equals Cargo.toml, build with warnings as errors, AUnit tests (Float and Long_Float)
+
+OK Ricemath_Beams : Ada user page and example
+OK Ricemath_Beams : Bounded search
+OK Ricemath_Beams : Continuous beams
+OK Ricemath_Beams : General stiffness method
+OK Ricemath_Beams : Influence and moving loads
+OK Ricemath_Beams : Fixture reader and replay
+OK Ricemath_Beams : Version equals Cargo.toml
+OK Ricemath_Beams : Error text equals the Rust Display text
+OK Ricemath_Beams : Types for Float and Long_Float
+
+Total Tests Run:   9
+Successful Tests:  9
+Failed Assertions: 0
+Unexpected Errors: 0
+
+== Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove (level 2, silver) on the SPARK units
+no SPARK unit yet: gnatprove not run
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+18 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 46%]
+........................................................................ [ 56%]
+........................................................................ [ 65%]
+........................................................................ [ 74%]
+........................................................................ [ 84%]
+........................................................................ [ 93%]
+.................................................
