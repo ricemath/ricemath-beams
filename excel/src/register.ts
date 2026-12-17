@@ -22,6 +22,8 @@ export const registrations = {
   CONTINUOUS_SPAN_ENDS: functions.continuous_span_ends,
   CONTINUOUS_AT: functions.continuous_at,
   CONTINUOUS_EXTREMES: functions.continuous_extremes,
+  STIFFNESS_SOLVE: functions.stiffness_solve,
+  STIFFNESS_AT: functions.stiffness_at,
 };
 
 Office.onReady(async (): Promise<void> => {
