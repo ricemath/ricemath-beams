@@ -899,7 +899,7 @@ fprintf('%d\n', numel(r));
 ```
 <!-- result of the program above -->
 ```text
-18
+20
 ```
 
 **Method:** Returns the list of computing names supported by the gateway.
