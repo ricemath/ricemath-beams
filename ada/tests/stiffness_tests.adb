@@ -77,7 +77,7 @@ procedure Stiffness_Tests (Test : in out AUnit.Test_Cases.Test_Case'Class) is
          is
             File : Ada.Text_IO.File_Type;
          begin
-            Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+            Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path, "shared=no");
             while not Ada.Text_IO.End_Of_File (File) loop
                declare
                   Row : constant String := Ada.Text_IO.Get_Line (File);
@@ -165,7 +165,7 @@ procedure Stiffness_Tests (Test : in out AUnit.Test_Cases.Test_Case'Class) is
          File          : Ada.Text_IO.File_Type;
          Cases, Values : Natural := 0;
       begin
-         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path, "shared=no");
          while not Ada.Text_IO.End_Of_File (File) loop
             declare
                Line : constant String := Ada.Text_IO.Get_Line (File);
