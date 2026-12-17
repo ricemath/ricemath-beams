@@ -2,7 +2,7 @@ Package: ricemathbeams
 Type: Package
 Title: Beam Reactions, Deflection, Influence Lines and Moving Loads
 Version: 0.1.1
-Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"))
+Authors@R: person("Kevin J.", "Rice", email = "noreply@ricemath.com", role = c("aut", "cre", "cph"))
 Description: Calculates support reactions, shear, bending moment, slope and
     deflection of beams, influence lines, moving wheel loads, continuous
     spans and the stiffness method. It calls the C library of ricemath-beams.
