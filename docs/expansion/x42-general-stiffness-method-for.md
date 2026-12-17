@@ -73,4 +73,4 @@ checks the two-equal-span table values and compares with the three-moment equati
 | Extreme values | not named by this task |
 | `spec/*.yaml` for the new items | `tools/check_specs.py` accepts specs only for its fixed module list; that tool is not in the scope of this task |
 | Fixtures in `tests/fixtures/` | that folder belongs to `gen_fixtures.py`; the values are in `tests/data/` |
-| Excel, MATLAB and ports other than C, wasm, Python, Ada, Perl and Go | later tasks |
+| Excel and ports other than C, wasm, MATLAB/Octave, Python, Ada, Perl and Go | later tasks |
