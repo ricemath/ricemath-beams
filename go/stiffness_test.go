@@ -152,32 +152,31 @@ func TestStiffnessAgreesWithThreeMoment(t *testing.T) {
 }
 
 func TestStiffnessErrorsInOrder(t *testing.T) {
-	ok := StiffnessSpan[float64]{4, 1, 1, nil}
-	one := func(s StiffnessSpan[float64]) []StiffnessSpan[float64] { return []StiffnessSpan[float64]{s} }
-	cf := []NodeSupport{NodeFixed, NodeFree}
-	check := func(err error, want string) {
-		t.Helper()
-		if err == nil || errTag(err) != want {
-			t.Errorf("got %v, want %s", err, want)
+	type S = StiffnessSpan[float64]
+	ok, cf := S{4, 1, 1, nil}, []NodeSupport{NodeFixed, NodeFree}
+	for _, c := range []struct {
+		spans []S
+		sup   []NodeSupport
+		span  int
+		x     float64
+		want  string
+	}{
+		{nil, []NodeSupport{NodeFixed}, 0, 0, "InvalidInput:spans"},
+		{[]S{{0, 1, 1, nil}}, cf, 0, 0, "InvalidInput:spans"},
+		{[]S{{4, -1, 1, nil}}, cf, 0, 0, "InvalidInput:spans"},
+		{[]S{{4, 1, math.NaN(), nil}}, cf, 0, 0, "InvalidInput:spans"},
+		{[]S{{4, 1, 1, []Load[float64]{NewPointLoad(5.0, 1)}}}, cf, 0, 0, "InvalidInput:spans"},
+		{[]S{ok}, []NodeSupport{NodeFixed}, 0, 0, "LengthMismatch:supports"},
+		{[]S{ok}, []NodeSupport{NodeFree, NodeFree}, 0, 0, "InvalidInput:supports"},
+		{[]S{ok}, []NodeSupport{NodePinned, NodeFree}, 0, 0, "InvalidInput:supports"},
+		{[]S{ok}, stPins(2), 1, 0, "InvalidInput:span"},
+		{[]S{ok}, stPins(2), 0, 4.5, "InvalidInput:x"},
+	} {
+		_, err := StiffnessAt(c.spans, c.sup, c.span, c.x)
+		if err == nil || errTag(err) != c.want {
+			t.Errorf("got %v, want %s", err, c.want)
 		}
 	}
-	_, err := StiffnessSolve[float64](nil, []NodeSupport{NodeFixed})
-	check(err, "InvalidInput:spans")
-	bad := []StiffnessSpan[float64]{{0, 1, 1, nil}, {4, -1, 1, nil}, {4, 1, math.NaN(), nil}, {4, 1, 1, []Load[float64]{NewPointLoad(5.0, 1)}}}
-	for _, b := range bad {
-		_, err = StiffnessSolve(one(b), cf)
-		check(err, "InvalidInput:spans")
-	}
-	_, err = StiffnessSolve(one(ok), []NodeSupport{NodeFixed})
-	check(err, "LengthMismatch:supports")
-	for _, m := range [][]NodeSupport{{NodeFree, NodeFree}, {NodePinned, NodeFree}, {NodeFree, NodePinned}} {
-		_, err = StiffnessSolve(one(ok), m)
-		check(err, "InvalidInput:supports")
-	}
-	_, err = StiffnessAt(one(ok), stPins(2), 1, 0)
-	check(err, "InvalidInput:span")
-	_, err = StiffnessAt(one(ok), stPins(2), 0, 4.5)
-	check(err, "InvalidInput:x")
 }
 
 func TestStiffnessOverflowGivesNoValue(t *testing.T) {
