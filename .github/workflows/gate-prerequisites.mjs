@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
-const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+const tools = 'R Rscript c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu'];
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -138,7 +138,7 @@ if (process.argv[2] === '--check-workflows') {
 // Check that a setup text installs everything a gate text requires. Returns a list of problems.
 const provided = 'ci';
 const installedBy = {
-  'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
+  R: 'r-base', Rscript: 'r-base', 'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', cargo: provided, rustup: provided, node: provided, go: provided,
   gofumpt: 'gofumpt@', goimports: 'goimports@', 'golangci-lint': 'golangci-lint', staticcheck: 'staticcheck@',
   mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit', maturin: 'maturin==',
@@ -193,7 +193,7 @@ if (process.argv[2] !== '--check-workflows') {
     assert.deepEqual(checkSetup(realGate, realSetup, realLocks), []);
   });
   test('given a gate that requires an unlisted tool, when checked, then it fails', () => {
-    const problems = checkSetup(realGate.replace('for tool in c++', 'for tool in frobnicate c++'), realSetup, realLocks);
+    const problems = checkSetup(realGate.replace('for tool in R Rscript', 'for tool in frobnicate R Rscript'), realSetup, realLocks);
     assert.ok(problems.includes('tool frobnicate has no table entry'), problems.join());
   });
   test('given a setup without the pyo3 fetch, when checked, then it fails', { skip: gitMissing ? 'repository lock checks require git, which is not installed' : false }, () => {

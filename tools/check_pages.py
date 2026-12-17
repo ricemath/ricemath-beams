@@ -18,7 +18,7 @@ LANGS = [
     ("Python", "python/README.md"),
     ("JavaScript and TypeScript", "wasm/js/README.md"),
     ("C", "docs/c-api.md"),
-    ("R (under construction)", UC + "r"),
+    ("R", "r/README.md"),
     ("Perl", "docs/perl.md"),
     ("Java (under construction)", UC + "java"),
     ("Ada (under construction)", UC + "ada"),
@@ -54,9 +54,15 @@ HEADER = re.compile(
 )
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*(.+?)(?:\n\s*\n|\Z)", re.DOTALL)
 TYPE_MODULES = {"float", "input", "types"}
-PAGES = re.split(
-    " ", "README.md python/README.md wasm/js/README.md go/README.md docs/*.md docs/pages/*.md"
-)
+PAGES = [
+    "README.md",
+    "python/README.md",
+    "wasm/js/README.md",
+    "go/README.md",
+    "r/README.md",
+    "docs/*.md",
+    "docs/pages/*.md",
+]
 SOURCE_PAGES = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 
 
