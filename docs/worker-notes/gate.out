@@ -3476,4 +3476,64 @@ All checks passed!
 ........................................................................ [ 74%]
 ........................................................................ [ 84%]
 ........................................................................ [ 93%]
-.................................................
+..................................................                       [100%]
+770 passed in 8.89s
+
+== Python: pyo3 package build, clippy and tests (python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.41s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.25s
+..............s                                                          [100%]
+14 passed, 1 skipped in 0.45s
+
+== Python: wheel build with maturin (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
+    Finished `release` profile [optimized] target(s) in 0.32s
+📦 Including files matching "pyrmathbeams/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathbeams-0.1.2-cp311-abi3-linux_x86_64.whl
+.........                                                                [100%]
+9 passed in 0.46s
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/Beams/Error.pm syntax OK
+perl/lib/Math/RiceMath/Beams/FFI.pm syntax OK
+perl/lib/Math/RiceMath/Beams.pm syntax OK
+perl/Makefile.PL syntax OK
+perl/t/00-dist.t syntax OK
+perl/t/01-smoke.t syntax OK
+perl/t/02-part2.t syntax OK
+perl/t/10-replay.t syntax OK
+perl/t/20-docs.t syntax OK
+perl/t/21-dist.t syntax OK
+perl/t/22-pod.t syntax OK
+perl/t/30-stiffness.t syntax OK
+perl/t/lib/Replay.pm syntax OK
+perl/lib/Math/RiceMath/Beams/Error.pm pod syntax OK.
+perl/lib/Math/RiceMath/Beams/FFI.pm pod syntax OK.
+perl/lib/Math/RiceMath/Beams.pm pod syntax OK.
+perl/t/lib/Replay.pm pod syntax OK.
+
+== Perl: perlcritic severity 3 with perl/.perlcriticrc
+perl/examples/example.pl source OK
+perl/lib/Math/RiceMath/Beams/Error.pm source OK
+perl/lib/Math/RiceMath/Beams/FFI.pm source OK
+perl/lib/Math/RiceMath/Beams.pm source OK
+perl/Makefile.PL source OK
+perl/t/00-dist.t source OK
+perl/t/01-smoke.t source OK
+perl/t/02-part2.t source OK
+perl/t/10-replay.t source OK
+perl/t/20-docs.t source OK
+perl/t/21-dist.t source OK
+perl/t/22-pod.t source OK
+perl/t/30-stiffness.t source OK
+perl/t/lib/Replay.pm source OK
+
+== Perl: perltidy -st shows no change
+This is perltidy, v20260826
+
+== Perl: tests under prove
+    Finished `release` profile [optimized] target(s) in 0.02s
