@@ -518,7 +518,7 @@ All entries are finite. Use 1 to 16 spans and the same e and i in all spans. End
 | `supports` | numeric range | none | Node codes read row by row: 0 free, 1 pinned, 2 fixed | One more than the spans |
 | `loads` | numeric range, six columns | mixed | Rows of span index (from 0), kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2 | Finite; positions inside the span |
 
-**Result:** Eight numeric cells for each span: force A, force B, moment A, moment B, deflection A, slope A, deflection B, slope B. Values keep the signs of PLAN.md. Keep the result area empty so the cells can expand.
+**Result:** Eight numeric cells for each span: force A, force B, moment A, moment B, deflection A, slope A, deflection B, slope B. Values keep their signs. Keep the result area empty so the cells can expand.
 
 **Errors:** `#NUM!`: a numeric input violates the limits above, or the beam is a mechanism. `#VALUE!`: other call failures; check the argument count and range shapes.
 
@@ -540,7 +540,7 @@ All entries are finite. Use 1 to 16 spans and the same e and i in all spans. End
 | `span` | number | none | Span index from 0 | A whole number inside the spans |
 | `x` | number | L | Position from the left end of the span | In [0, length] |
 
-**Result:** Four numeric cells: shear, moment, slope, deflection. Values keep the signs of PLAN.md. Keep the result area empty so the cells can expand.
+**Result:** Four numeric cells: shear, moment, slope, deflection. Values keep their signs. Keep the result area empty so the cells can expand.
 
 **Errors:** `#NUM!`: a numeric input violates the limits above, or the beam is a mechanism. `#VALUE!`: other call failures; check the argument count and range shapes.
 
