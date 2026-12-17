@@ -24,8 +24,10 @@ type SpanSolution[T Float] struct {
 	DeflectionA, SlopeA, DeflectionB, SlopeB T
 }
 
-type stVec[T Float] [2]T
-type stMat[T Float] [2][2]T
+type (
+	stVec[T Float] [2]T
+	stMat[T Float] [2][2]T
+)
 
 func stMul[T Float](m stMat[T], v stVec[T]) stVec[T] {
 	return stVec[T]{T(m[0][0]*v[0]) + T(m[0][1]*v[1]), T(m[1][0]*v[0]) + T(m[1][1]*v[1])}
@@ -36,7 +38,9 @@ func stProduct[T Float](m, n stMat[T]) stMat[T] {
 	return stMat[T]{{p[0], q[0]}, {p[1], q[1]}}
 }
 
-func stTranspose[T Float](m stMat[T]) stMat[T] { return stMat[T]{{m[0][0], m[1][0]}, {m[0][1], m[1][1]}} }
+func stTranspose[T Float](m stMat[T]) stMat[T] {
+	return stMat[T]{{m[0][0], m[1][0]}, {m[0][1], m[1][1]}}
+}
 
 // stInverse inverts a positive definite matrix by elimination (no determinant, which can overflow).
 func stInverse[T Float](m stMat[T]) stMat[T] {
