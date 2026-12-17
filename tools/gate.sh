@@ -472,7 +472,11 @@ step "Perl: tests under prove"
 cargo build --offline --locked $J --release -p ricemath-beams-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example fixture_results > target/perl/fixture_results.tsv
-RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" RICEMATH_BEAMS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+perl_log=$(RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" RICEMATH_BEAMS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -v -I perl/lib -r perl/t 2>&1) || { printf '%s\n' "$perl_log"; fail "Perl tests failed"; }
+printf '%s\n' "$perl_log"
+if printf '%s\n' "$perl_log" | grep -Eq '# skip|skipped:'; then
+  fail "Perl tests were skipped although the C library is built: every test must run here"
+fi
 
 step "Perl: standalone CPAN tarball test outside the repository"
 perl_src=$(mktemp -d)
@@ -481,6 +485,11 @@ cp -R perl/. "$perl_src/"
 (cd "$perl_src" && perl Makefile.PL && make distcheck && make dist) || fail "perl make dist failed"
 tar -xzf "$perl_src/Math-RiceMath-Beams-v0.1.1.tar.gz" -C "$perl_out"
 (cd "$perl_out/Math-RiceMath-Beams-v0.1.1" && perl Makefile.PL && RICEMATH_BEAMS_LIB="$OLDPWD/target/release/libricemath_beams_capi.so" make test) || fail "standalone tarball test failed"
+
+step "Perl: standalone CPAN tarball test with no C library and no repository"
+perl_bare=$(mktemp -d)
+tar -xzf "$perl_src/Math-RiceMath-Beams-v0.1.1.tar.gz" -C "$perl_bare"
+(cd "$perl_bare/Math-RiceMath-Beams-v0.1.1" && env -u RICEMATH_BEAMS_LIB -u RICEMATH_BEAMS_RESULTS perl Makefile.PL && env -u RICEMATH_BEAMS_LIB -u RICEMATH_BEAMS_RESULTS make test) || fail "tarball test without the C library failed"
 
 step "R: build the package over the C library and run the testthat tests (r/)"
 cargo build --offline --locked $J --release -p ricemath-beams-capi
