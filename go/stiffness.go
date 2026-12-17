@@ -166,7 +166,7 @@ func stSolution[T Float](s StiffnessSpan[T], left, right stVec[T]) (SpanSolution
 	shear := a[0] + b[0]
 	ends, err := Reactions[T]{f.ForceA + shear, f.ForceB - shear, f.MomentA - (a[1] + b[1]), f.MomentB + (c[1] + d[1])}.checked()
 	sol := SpanSolution[T]{ends, left[0], left[1], right[0], right[1]}
-	if err == nil && !(isFinite(sol.DeflectionA) && isFinite(sol.SlopeA) && isFinite(sol.DeflectionB) && isFinite(sol.SlopeB)) {
+	if err == nil && (!isFinite(sol.DeflectionA) || !isFinite(sol.SlopeA) || !isFinite(sol.DeflectionB) || !isFinite(sol.SlopeB)) {
 		err = noValue()
 	}
 	return sol, err

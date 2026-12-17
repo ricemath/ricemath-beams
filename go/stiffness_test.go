@@ -114,7 +114,7 @@ func TestStiffnessTwoEqualSpans(t *testing.T) {
 
 func TestStiffnessAgreesWithThreeMoment(t *testing.T) {
 	three := []SpanLoad[float64]{{4, 2, 5, 1}, {4, 1, 7, 3}}
-	var spans []StiffnessSpan[float64]
+	spans := make([]StiffnessSpan[float64], 0, len(three))
 	for _, s := range three {
 		spans = append(spans, StiffnessSpan[float64]{4, 1, 1, append(stUniform(s.W), NewPointLoad(s.A, s.P))})
 	}
