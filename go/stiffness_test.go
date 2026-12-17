@@ -158,18 +158,11 @@ func TestStiffnessErrorsInOrder(t *testing.T) {
 		{[]S{ok}, []NodeSupport{NodePinned, NodeFree}, 0, 0, "InvalidInput:supports"},
 		{[]S{ok}, stPins(2), 1, 0, "InvalidInput:span"},
 		{[]S{ok}, stPins(2), 0, 4.5, "InvalidInput:x"},
+		{[]S{{4, 1, 1, stUniform(math.MaxFloat64)}}, cf, 0, 0, "NoValue"},
 	} {
 		_, err := StiffnessAt(c.spans, c.sup, c.span, c.x)
-		if err == nil || errTag(err) != c.want {
+		if err == nil || !strings.HasPrefix(errTag(err), c.want) {
 			t.Errorf("got %v, want %s", err, c.want)
 		}
-	}
-}
-
-func TestStiffnessOverflowGivesNoValue(t *testing.T) {
-	sp := StiffnessSpan[float64]{4, 1, 1, stUniform(math.MaxFloat64)}
-	_, err := StiffnessSolve([]StiffnessSpan[float64]{sp}, []NodeSupport{NodeFixed, NodeFree})
-	if err == nil || !strings.HasPrefix(errTag(err), "NoValue") {
-		t.Errorf("got %v", err)
 	}
 }

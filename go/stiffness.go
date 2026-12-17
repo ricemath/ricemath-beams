@@ -122,16 +122,10 @@ func stCheck[T Float](spans []StiffnessSpan[T], supports []NodeSupport) error {
 	return nil
 }
 
-type stRow[T Float] struct {
-	inv stMat[T]
-	r   stVec[T]
-	k12 stMat[T]
-}
-
 // stDisplacements gives the node displacements [v, slope] of the left and right end of each span.
 func stDisplacements[T Float](spans []StiffnessSpan[T], supports []NodeSupport) ([][2]stVec[T], error) {
 	n := len(spans)
-	rows := make([]stRow[T], n)
+	invs, rs, ks := make([]stMat[T], n), make([]stVec[T], n), make([]stMat[T], n)
 	var carry stMat[T]
 	var rhs stVec[T]
 	for q, s := range spans {
@@ -151,15 +145,14 @@ func stDisplacements[T Float](spans []StiffnessSpan[T], supports []NodeSupport) 
 		carry = stMat[T]{{k22[0][0] - u[0][0], k22[0][1] - u[0][1]}, {k22[1][0] - u[1][0], k22[1][1] - u[1][1]}}
 		y := stMul(g, r)
 		rhs = stVec[T]{-f.ForceB - y[0], -f.MomentB - y[1]}
-		rows[q] = stRow[T]{inv, r, k12}
+		invs[q], rs[q], ks[q] = inv, r, k12
 	}
 	inv := stPivot(carry, &rhs, supports[n])
 	next := stMul(inv, rhs)
 	out := make([][2]stVec[T], n)
 	for q := n - 1; q >= 0; q-- {
-		row := rows[q]
-		u := stMul(row.k12, next)
-		here := stMul(row.inv, stVec[T]{row.r[0] - u[0], row.r[1] - u[1]})
+		u := stMul(ks[q], next)
+		here := stMul(invs[q], stVec[T]{rs[q][0] - u[0], rs[q][1] - u[1]})
 		out[q] = [2]stVec[T]{here, next}
 		next = here
 	}
@@ -181,10 +174,8 @@ func stSolution[T Float](s StiffnessSpan[T], left, right stVec[T]) (SpanSolution
 	if err != nil {
 		return sol, err
 	}
-	for _, v := range [4]T{sol.DeflectionA, sol.SlopeA, sol.DeflectionB, sol.SlopeB} {
-		if !isFinite(v) {
-			return sol, noValue()
-		}
+	if !(isFinite(sol.DeflectionA) && isFinite(sol.SlopeA) && isFinite(sol.DeflectionB) && isFinite(sol.SlopeB)) {
+		return sol, noValue()
 	}
 	return sol, nil
 }
