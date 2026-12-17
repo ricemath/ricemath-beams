@@ -1,0 +1,18 @@
+name = "ricemath_beams"
+version = "0.1.1"
+license = "MIT OR Apache-2.0"
+author = "Kevin J. Rice"
+maintainer = "Kevin J. Rice"
+copyright = "Copyright (c) 2026 Kevin J. Rice"
+description = "Fortran binding of the ricemath-beams C library: beam reactions, shear, moment, slope and deflection"
+
+[build]
+auto-executables = false
+auto-tests = true
+auto-examples = true
+link = ["ricemath_beams_capi"]
+
+[fortran]
+implicit-typing = false
+implicit-external = false
+source-form = "free"
