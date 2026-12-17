@@ -2,10 +2,8 @@
 #![cfg_attr(
     not(test),
     expect(
-        clippy::expect_used,
         clippy::indexing_slicing,
         clippy::panic,
-        clippy::unwrap_used,
         reason = "fixture validation executable uses the shared test assertions to reject invalid rows"
     )
 )]
@@ -145,7 +143,10 @@ fn continuous_n<T: Float, const N: usize>(
     s: Vec<SpanLoad<T>>,
     rest: &[T],
 ) -> Result<Vec<T>, Error> {
-    let a: [SpanLoad<T>; N] = s.try_into().expect("N spans");
+    let a: [SpanLoad<T>; N] = match s.try_into() {
+        Ok(a) => a,
+        Err(_) => panic!("N spans"),
+    };
     if rest.is_empty() {
         Ok(continuous_span_ends(&a)?
             .iter()
@@ -278,7 +279,9 @@ fn check_coverage<T: Float>(entries: &[(&str, Entry)]) {
     );
 }
 fn main() {
-    let path = std::env::args_os().nth(1).expect("output path required");
+    let Some(path) = std::env::args_os().nth(1) else {
+        panic!("output path required");
+    };
     let (f64s, f32s) = (entries::<f64>(), entries::<f32>());
     assert_eq!((f64s.len(), f32s.len()), (27, 27));
     check_coverage::<f64>(&f64s);
@@ -286,15 +289,20 @@ fn main() {
     let mut json = String::from("{\n");
     for (q, ((name, a), (other, b))) in f64s.iter().zip(&f32s).enumerate() {
         assert_eq!(name, other);
-        writeln!(
+        if writeln!(
             json,
             "  \"{name}\":{{\"f64\":{},\"f32\":{}}}{}",
             a.json(),
             b.json(),
             if q == 26 { "" } else { "," }
         )
-        .unwrap();
+        .is_err()
+        {
+            panic!("write report");
+        }
     }
     json.push_str("}\n");
-    std::fs::write(path, json).expect("write report");
+    if let Err(err) = std::fs::write(&path, json) {
+        panic!("write report: {err}");
+    }
 }
