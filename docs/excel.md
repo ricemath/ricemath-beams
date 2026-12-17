@@ -522,6 +522,16 @@ All entries are finite. Use 1 to 16 spans and the same e and i in all spans. End
 
 **Errors:** `#NUM!`: a numeric input violates the limits above, or the beam is a mechanism. `#VALUE!`: other call failures; check the argument count and range shapes.
 
+**Example:**
+
+```text
+=BEAMS.STIFFNESS_SOLVE({6,200,4},{2,0},{0,0,6,10})
+```
+<!-- result of the formula above -->
+```text
+10.0000000000, 0.00000000000, -60.0000000000, 0.00000000000, 0.00000000000, 0.00000000000, -0.900000000000, -0.225000000000
+```
+
 **Method:** Direct stiffness method with the cubic element of an Euler-Bernoulli span.
 
 ### `STIFFNESS_AT`
@@ -543,6 +553,16 @@ All entries are finite. Use 1 to 16 spans and the same e and i in all spans. End
 **Result:** Four numeric cells: shear, moment, slope, deflection. Values keep their signs. Keep the result area empty so the cells can expand.
 
 **Errors:** `#NUM!`: a numeric input violates the limits above, or the beam is a mechanism. `#VALUE!`: other call failures; check the argument count and range shapes.
+
+**Example:**
+
+```text
+=BEAMS.STIFFNESS_AT({6,200,4},{2,0},{0,0,6,10},0,3)
+```
+<!-- result of the formula above -->
+```text
+10.0000000000, -30.0000000000, -0.168750000000, -0.281250000000
+```
 
 **Method:** Direct stiffness method with the cubic element of an Euler-Bernoulli span.
 
