@@ -3433,3 +3433,12 @@ ok  	ricemath.com/beams/cgo	0.069s
 ?   	ricemath.com/beams/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/beams	3.936s
+?   	ricemath.com/beams/cgo	[no test files]
+?   	ricemath.com/beams/internal/fixture	[no test files]
+
+== Ada: version equals Cargo.toml, build with warnings as errors, AUnit tests (Float and Long_Float)
+gate: ERROR: ada/alire.toml version differs from Cargo.toml
+exit 1
