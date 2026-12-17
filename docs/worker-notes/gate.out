@@ -660,3 +660,86 @@ check_specs: 35 specs, 35 implemented, all consistent
 
 == lint standard v1
 lint standard v1: ok, 7 baseline exceptions
+lint standard v1: ok, 7 baseline exceptions
+check_lints: self-test: ok (clean copy and 16 rejected mutations)
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.06s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-138068-a56b1afdd86e48b8891506810ddc40d9/demand-fc9f560213894ed78d0eee72fab2decf-20261217-092100/work/capi/examples/example.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-138068-a56b1afdd86e48b8891506810ddc40d9/demand-fc9f560213894ed78d0eee72fab2decf-20261217-092100/work/capi/tests/smoke.c.
+5573 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== every public function has Usage, Examples, See also (and Errors) rustdoc sections
+
+== cargo test
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.04s
+     Running unittests src/lib.rs (target/debug/build/ricemath-beams/bf570d35550096cb/out/ricemath_beams-bf570d35550096cb)
+
+running 21 tests
+test continuous::tests::span_reactions_add_all_three_load_parts ... ok
+test continuous::tests::support_moment_zero_bits_survive_a_negative_end_moment_gradient ... ok
+test float::tests::conversions_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test input::tests::checks_at_len_value ... ok
+test input::tests::checks_positions ... ok
+test input::tests::checks_scalars ... ok
+test input::tests::errors_display ... ok
+test moving::tests::ties_keep_the_earlier_front_and_identical_front_keeps_the_section ... ok
+test search::mutant_tests::adjacent_endpoints_need_no_bisection_evaluations ... ok
+test search::mutant_tests::equal_position_keeps_the_first_sign ... ok
+test search::mutant_tests::zero_is_never_a_strict_sign_match ... ok
+test search::mutant_tests::zero_reference_selects_the_negative_side ... ok
+test simple::tests::point_force_values_and_errors ... ok
+test simple::tests::uniform_load_values_and_errors ... ok
+test singularity::tests::values ... ok
+test superposition::mutant_tests::negative_distributed_terms_keep_their_zero_sign_at_start ... ok
+test tests::version_is_set ... ok
+test types::mutant_tests::checked_response_rejects_each_nonfinite_field ... ok
+test types::tests::factors_and_checks ... ok
+test types::tests::non_finite_results_are_no_value ... ok
+
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/batch.rs (target/debug/build/ricemath-beams/5767a3440c8a88c7/out/batch-5767a3440c8a88c7)
+
+running 8 tests
+test kernel_matches_processor ... ok
+test length_error_text ... ok
+test malformed_fixture_records ... ok
+test moment_batch ... ok
+test reaction_a_batch ... ok
+test reaction_b_batch ... ok
+test scalar_fixture_reports ... ok
+test shear_batch ... ok
+
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+
+     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-beams/456e0e6ee11c5549/out/benchmarks_doc-456e0e6ee11c5549)
+
+running 2 tests
+test readme_shows_the_feature ... ok
+test table_has_three_sizes_for_each_function ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests/cantilever.rs (target/debug/build/ricemath-beams/e2653a79b5c5f1d6/out/cantilever-e2653a79b5c5f1d6)
+
+running 12 tests
+test fixture_loads_rejects_malformed_record ... ok
+test fixture_spans_rejects_malformed_record ... ok
+test p_boundaries ... ok
+test fixture_train_rejects_malformed_record ... ok
+test p_load_doubling ... ok
+test fixture_supports_rejects_malformed_record ... ok
+test p_derivatives ... ok
+test p_maxwell_betti ... ok
