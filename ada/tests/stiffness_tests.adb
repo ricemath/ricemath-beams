@@ -181,12 +181,13 @@ procedure Stiffness_Tests (Test : in out AUnit.Test_Cases.Test_Case'Class) is
          Check (Cases = 6 and then Values = 75);
       end Reference;
 
+      Far  : aliased constant Load_Array := [(T.Point, 5.0, 1.0)];
+      Huge : aliased constant Load_Array :=
+        [(T.Distributed, 0.0, 4.0, F.Max_Value, F.Max_Value)];
+
       --  Given one bad input, when solved, then the error names it, in the
       --  order of the Rust checks.
       procedure Errors is
-         Far  : aliased constant Load_Array := [(T.Point, 5.0, 1.0)];
-         Huge : aliased constant Load_Array :=
-           [(T.Distributed, 0.0, 4.0, F.Max_Value, F.Max_Value)];
          Good : constant Span := (4.0, 1.0, 1.0, null);
          None : constant Span_Array (1 .. 0) := [others => Good];
          Pins : constant Support_Array := [Pinned, Pinned];
