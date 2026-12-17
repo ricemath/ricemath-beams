@@ -99,16 +99,15 @@ def array_adapter(export: Export) -> str:
     """Marshal typed slices and records, with buffer lengths from the C contract."""
     name, _, _, _, params, _ = export
     scalar = "float" if name.endswith("_f32") else "double"
-    lines, args, cleanup = ["    (void)k;"], [], []
-    index = 0
+    index, lines, args, cleanup = 0, ["    (void)k;"], [], []
     for param in params:
         typ, key = param.rsplit(" ", 1)
         pointer = key.startswith("*")
         key = key.lstrip("*")
         if "stiffness_span" in typ:
             lines.extend(stiffness_records(scalar, index))
-            cleanup.append("mxFree(spans); mxFree(loads); mxFree(supports);")
-            args.append("spans")
+            cleanup += ["mxFree(spans); mxFree(loads); mxFree(supports);"]
+            args += ["spans"]
             index += 3
             continue
         if key == "supports" and "stiffness" in name:
