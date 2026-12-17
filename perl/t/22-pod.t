@@ -67,11 +67,8 @@ like( $synopsis, qr/\buse\s+Math::RiceMath::Beams\b/xms, 'SYNOPSIS loads the mod
 SKIP: {
     my $library    = eval { Math::RiceMath::Beams::FFI::find_library() };
     my $error      = $@;
-    my $configured = defined $ENV{RICEMATH_BEAMS_LIB} && length $ENV{RICEMATH_BEAMS_LIB};
-    skip 'native library not present', 3
-        if !$configured
-        && ref $error
-        && $error->isa('Math::RiceMath::Beams::Error::LibraryNotFound');
+    skip 'native library not present: set RICEMATH_BEAMS_LIB', 3
+        if !$library && ref $error && $error->isa('Math::RiceMath::Beams::Error::LibraryNotFound');
     ok( $library, 'native library is present' ) or diag "$error";
     local $ENV{RICEMATH_BEAMS_LIB} = $configured ? $ENV{RICEMATH_BEAMS_LIB} : $library;
     my ( $handle, $script ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
