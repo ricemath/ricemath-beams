@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin:$PATH"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -23,7 +23,7 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in R Rscript c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
@@ -31,6 +31,7 @@ for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 done
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
 for tool in eslint prettier; do require_tool "$tool"; done
 for package in @types/node typescript-eslint; do
@@ -480,6 +481,12 @@ cp -R perl/. "$perl_src/"
 (cd "$perl_src" && perl Makefile.PL && make distcheck && make dist) || fail "perl make dist failed"
 tar -xzf "$perl_src/Math-RiceMath-Beams-v0.1.1.tar.gz" -C "$perl_out"
 (cd "$perl_out/Math-RiceMath-Beams-v0.1.1" && perl Makefile.PL && RICEMATH_BEAMS_LIB="$OLDPWD/target/release/libricemath_beams_capi.so" make test) || fail "standalone tarball test failed"
+
+step "R: build the package over the C library and run the testthat tests (r/)"
+cargo build --offline --locked $J --release -p ricemath-beams-capi
+r_lib=$(mktemp -d)
+RICEMATH_BEAMS_LIB_DIR="$PWD/target/release" R CMD INSTALL --no-docs --library="$r_lib" r
+(cd r/tests && R_LIBS="$r_lib" Rscript testthat.R) || fail "R tests failed"
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
