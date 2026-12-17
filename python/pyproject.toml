@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathbeams"
-version = "0.1.1"
+version = "0.1.2"
 description = "Calculate beam bending, influence lines, moving loads and continuous beams in Python."
 keywords = ["beam", "structural engineering", "bending moment", "shear", "deflection", "influence line", "moving load", "continuous beam", "Euler-Bernoulli"]
 license = "MIT OR Apache-2.0"

@@ -194,6 +194,6 @@ contains
     call check(rm_beams_reactions(beam, r) /= RM_BEAMS_OK, 'unknown beam kind')
     call check(rm_beams_text(rm_beams_status_name(RM_BEAMS_NO_VALUE)) == 'no_value', 'status name')
     call check(rm_beams_text(rm_beams_kind_name(RM_BEAMS_SIMPLE_POINT)) /= '', 'beam kind name')
-    call check(rm_beams_text(rm_beams_version()) == '0.1.1', 'version')
+    call check(rm_beams_text(rm_beams_version()) == '0.1.2', 'version')
   end subroutine
 end program c_results
