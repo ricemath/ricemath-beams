@@ -5,6 +5,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | Source | Version | Licence | May read | Use |
 |---|---|---|---|---|
 | Textbook mechanics: Euler-Bernoulli beam theory, singularity (Macaulay) functions, superposition, Maxwell-Betti reciprocity, the three-moment equation (Clapeyron), influence lines | as published in the standard textbooks | not code | text | the formulas; no textbook was read for the seed (`read: none` in every spec). Each formula was derived for this crate and checked by route S |
+| libm | 0.2.16 | MIT; per-file notices retained | `src/math/sqrt.rs`, `src/math/generic/sqrt.rs` and required support code | Ada square root port; licence checked in the offline crate `LICENSE.txt` |
 | mpmath | 1.3.0 | BSD-3-Clause | documentation | route O, imported by `tools/oracle/gen_fixtures.py` |
 | sympy | 1.14.0 | BSD-3-Clause | documentation | route S: exact rational piecewise integration, imported by `tools/oracle/exact.py` |
 | numpy | 2.3.5 | BSD-3-Clause | documentation | float64 and float32 evaluation of the checked forms (factor k), route X (finite differences) |

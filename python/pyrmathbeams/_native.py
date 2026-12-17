@@ -36,6 +36,7 @@ FIELDS = {
     "MovingMoment": "value section front",
     "SpanLoad": "length w p a",
     "SpanEnds": "moment_left moment_right shear_left shear_right",
+    "SpanSolution": "force_a force_b moment_a moment_b deflection_a slope_a deflection_b slope_b",
 }
 TYPES, PROTOTYPES = {}, {}
 for suffix, scalar in (("", c.c_double), ("_f32", c.c_float)):
@@ -54,6 +55,14 @@ for suffix, scalar in (("", c.c_double), ("_f32", c.c_float)):
             ("count", c.c_size_t),
         ],
     )
+    types["StiffnessSpan"] = record(
+        "StiffnessSpan" + suffix,
+        [
+            *((n, scalar) for n in ("length", "e", "i")),
+            ("loads", c.POINTER(types["Load"])),
+            ("count", c.c_size_t),
+        ],
+    )
     TYPES[suffix] = types
     pointer, count = c.POINTER(scalar), c.c_size_t
     kinds = {
@@ -63,6 +72,8 @@ for suffix, scalar in (("", c.c_double), ("_f32", c.c_float)):
         "b": c.POINTER(types["Beam"]),
         "l": c.POINTER(types["LoadedBeam"]),
         "s": c.POINTER(types["SpanLoad"]),
+        "t": c.POINTER(types["StiffnessSpan"]),
+        "u": c.POINTER(c.c_uint32),
     }
     # Export order follows engine_exports!, then pairs!, in capi/src/lib.rs.
     table = """loaded_reactions l Reactions
@@ -76,6 +87,8 @@ moving_max_moment_at ffpnpn MovingMoment
 moving_max_moment fpnpn MovingMoment
 continuous_span_ends sn SpanEnds
 continuous_at snnfff Response
+stiffness_solve tnun SpanSolution
+stiffness_at tnunnf Response
 reactions b Reactions
 at bfff Response
 extremes bff Extremes

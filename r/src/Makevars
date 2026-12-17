@@ -1,0 +1,4 @@
+# The C library of capi/: set RICEMATH_BEAMS_LIB_DIR to the folder of libricemath_beams_capi.a.
+RICEMATH_BEAMS_LIB_DIR ?= ../../target/release
+PKG_CPPFLAGS = -I../../capi/include
+PKG_LIBS = $(RICEMATH_BEAMS_LIB_DIR)/libricemath_beams_capi.a -ldl -lpthread -lm

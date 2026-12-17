@@ -1,6 +1,6 @@
 # pyrmathbeams
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
 
 A beam is a long, stiff bar that carries weight, like a joist under a floor or a shelf on a wall. When a weight sits on a beam, the beam bends a little. This library tells you how much it bends and how hard the beam and its supports work. You give it the length of the beam, how it is held and what weight it carries. It gives back numbers that you can check against a limit. Engineers, builders, students and design programs use it. For example, give it a 4 metre beam on two supports with a weight of 10 kilonewtons in the middle (a kilonewton is a force of about 100 kilograms of weight). It answers that each support carries 5 kilonewtons.
 
@@ -78,6 +78,8 @@ The package has no units. Use one set of units for all inputs. Positive forces a
 - [`continuous_span_ends`](#continuous_span_ends): Answers: what bending moments and shear forces act at the supports of a beam that lies over three or more supports?
 - [`continuous_at`](#continuous_at): Answers: what are shear, moment, slope and deflection at one place of a beam over several supports?
 - [`search_extremes`](#search_extremes): Answers: where is the bending moment largest, and where does the beam bend most?
+- [`stiffness_solve`](#stiffness_solve): Answers: what are the forces, moments, deflections and slopes at the ends of each span of a beam over several supports, with different stiffness and loads in each span?
+- [`stiffness_at`](#stiffness_at): Answers: what are shear, moment, slope and deflection at one place of such a beam?
 
 Each function also has a single precision form with the suffix `_f32`.
 
@@ -385,6 +387,50 @@ Extremes(moment_value=45.0, moment_x=2.9999999999999996, deflection_value=-0.010
 
 - **Method:** It looks at many points of the beam and refines the best ones. It can miss two peaks very close together.
 
+### `stiffness_solve`
+- **In plain words:** Answers: what are the forces, moments, deflections and slopes at the ends of each span of a beam over several supports, with different stiffness and loads in each span?
+- **Call:** `stiffness_solve(spans: Sequence[StiffnessSpan], supports: Sequence[int]) -> tuple[SpanSolution, ...]`. The single precision form is `stiffness_solve_f32`, with the same arguments.
+- **Inputs:** `spans` holds 1 to 16 `StiffnessSpan(length, e, i, loads)`, left to right; `length`, `e` and `i` are above 0. A load is `(LoadKind.POINT, a, p)`, `(LoadKind.COUPLE, a, m)` or `(LoadKind.DISTRIBUTED, a1, a2, w1, w2)`, with positions from the left end of the span. `supports` holds one `NodeSupport` (`FREE`, `PINNED` or `FIXED`) for each node: one more than the spans.
+- **Result:** one `SpanSolution` for each span: `force_a`, `force_b`, `moment_a`, `moment_b`, `deflection_a`, `slope_a`, `deflection_b`, `slope_b` (`a` is the left end).
+- **Errors:** `InvalidInputError` (a value is outside its limits, or the beam can move freely), `LengthMismatchError` (`supports` has the wrong length), `NoValueError` (a result is not finite).
+- **Example:**
+```python
+import pyrmathbeams as beams
+
+load = (beams.LoadKind.DISTRIBUTED, 0.0, 4.0, 10.0, 10.0)
+span = beams.StiffnessSpan(4.0, 210e6, 8.0e-5, (load,))
+pinned = beams.NodeSupport.PINNED
+for solution in beams.stiffness_solve([span, span], [pinned, pinned, pinned]):
+    print(solution.force_a, solution.force_b, solution.moment_b)
+```
+It prints:
+```text
+15.0 25.0 -19.999999999999996
+24.999999999999996 15.000000000000004 0.0
+```
+- **Method:** The direct stiffness method for Euler-Bernoulli spans.
+
+### `stiffness_at`
+- **In plain words:** Answers: what are shear, moment, slope and deflection at one place of such a beam?
+- **Call:** `stiffness_at(spans: Sequence[StiffnessSpan], supports: Sequence[int], span: int, x: float) -> Response`. The single precision form is `stiffness_at_f32`, with the same arguments.
+- **Inputs:** `spans` and `supports` as for `stiffness_solve`; `span` counts from 0; `x` is measured from the left end of that span.
+- **Result:** `Response`: `shear`, `moment`, `slope` and `deflection`.
+- **Errors:** `InvalidInputError` (a value is outside its limits, or the beam can move freely), `LengthMismatchError` (`supports` has the wrong length), `NoValueError` (a result is not finite).
+- **Example:**
+```python
+import pyrmathbeams as beams
+
+load = (beams.LoadKind.POINT, 2.0, 10.0)
+span = beams.StiffnessSpan(4.0, 210e6, 8.0e-5, (load,))
+supports = [beams.NodeSupport.FIXED, beams.NodeSupport.FIXED]
+print(beams.stiffness_at([span], supports, 0, 2.0))
+```
+It prints:
+```text
+Response(shear=-5.0, moment=5.0, slope=0.0, deflection=-0.00019841269841269839)
+```
+- **Method:** The direct stiffness method for Euler-Bernoulli spans.
+
 Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
 
 The beam kinds of `search_extremes` are the 17 names of `BeamKind`: `SIMPLE_POINT`, `SIMPLE_UNIFORM`, `SIMPLE_PARTIAL_UNIFORM`, `SIMPLE_TRIANGULAR`, `SIMPLE_COUPLE`, `SIMPLE_END_MOMENTS`, `CANTILEVER_POINT`, `CANTILEVER_UNIFORM`, `CANTILEVER_END_COUPLE`, `CANTILEVER_PARTIAL_UNIFORM`, `CANTILEVER_TRIANGULAR`, `FIXED_POINT`, `FIXED_UNIFORM`, `PROPPED_POINT`, `PROPPED_UNIFORM`, `OVERHANG_POINT` and `OVERHANG_UNIFORM`.
@@ -449,10 +495,12 @@ For the way that the package loads its library, see [the Python guide](https://g
 
 The [validation report](https://github.com/ricemath/ricemath-beams/blob/main/docs/validation-report.json) records 27 groups of checks of the Rust core. They have 5,489 double precision rows and 5,374 single precision rows, with 396 error rows for each type. The report compares the closed forms with a reference calculation of 80 digits. The largest error is 1.135 for double precision and 1.123 for single precision, in units of machine epsilon times the size of the values. These values are measured on the checks. They are not bounds for all inputs.
 
+Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
+
+The batch functions are in the Rust library only.
+
 ## Release notes
 
-- Python `pyrmathbeams` 0.1.2 (2026-12-14): a new page. Each function has a section in plain words with its inputs, result, errors and an example. No change to the functions or their results.
-- Rust `ricemath-beams` 0.1.2 (2026-12-14): new pages in the same form. No change to the functions or their results.
 - Python `pyrmathbeams` 0.1.1 (2026-12-09): the first release on PyPI. It has a thread test, a checked example and the guide `docs/python.md`.
 - Rust `ricemath-beams` 0.1.1 (2026-12-08): a new README for users of the crate. No change to the functions or their results.
 - Rust `ricemath-beams` 0.1.0 (2026-12-07): the first release on crates.io. The Python package gives the same numbers as this core.

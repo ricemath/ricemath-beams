@@ -4,7 +4,7 @@
 # "GATE GREEN".
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.local/bin:$HOME/.cargo/bin:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$PATH:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -23,14 +23,15 @@ require_target() {
   esac
 }
 
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in R Rscript c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
   require_target "$target"
 done
 perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
 for tool in eslint prettier; do require_tool "$tool"; done
 for package in @types/node typescript-eslint; do
@@ -40,7 +41,7 @@ cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is 
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
 step "gate prerequisite regression tests"
-node --test .github/workflows/gate-prerequisites.mjs
+node --test .github/workflows/gate-prerequisites.mjs .github/workflows/platform-tests.test.mjs
 
 step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows
@@ -240,6 +241,24 @@ python3 -I tools/lint/check_fn_docs.py
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
+step "SIMD: AVX2 dispatch and forced scalar return equal lane bits"
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+cargo test --offline --locked $J --features simd
+RICEMATH_BEAMS_FORCE_SCALAR=1 cargo test --offline --locked $J --features simd --test batch
+cargo test --offline --locked $J --no-default-features --features simd
+
+step "SIMD: ARM64 NEON lint and batch lane bits under QEMU"
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+# Use the cross compiler's loader directory as the emulator's library root.
+AARCH64_LOADER=$(aarch64-linux-gnu-gcc -print-file-name=ld-linux-aarch64.so.1)
+AARCH64_ROOT=$(dirname "$(dirname "$AARCH64_LOADER")")
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="qemu-aarch64 -L $AARCH64_ROOT"
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --features simd -- -D warnings
+cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets --no-default-features --features simd -- -D warnings
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --no-default-features --features simd --test batch
+RICEMATH_BEAMS_FORCE_SCALAR=1 cargo test --offline --locked $J --target aarch64-unknown-linux-gnu --features simd --test batch
+
 step "validation report matches docs/validation-report.json"
 cargo run --offline --locked $J --example validation_report -- target/validation-report.json
 cmp docs/validation-report.json target/validation-report.json
@@ -282,6 +301,7 @@ node wasm/tests/check-types.mjs target/wasm/ricemath_beams_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_beams_wasm.wasm < target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
+cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example stiffness_results | node wasm/tests/stiffness.mjs target/wasm/ricemath_beams_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_beams_wasm.wasm > target/wasm/example.actual
@@ -321,11 +341,42 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+git archive --format=tar --output="$tmp/go.tar" HEAD go
+tar -xf "$tmp/go.tar" -C "$tmp"
 (cd "$tmp/go" && unset RICEMATH_REPO_TESTS && export CGO_ENABLED=0 \
   && test "$(go list -m)" = ricemath.com/beams \
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
+
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+ADA_GPR_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
+step "Ada: version equals Cargo.toml, build with warnings as errors, AUnit tests (Float and Long_Float)"
+if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
+else
+  cargo_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+  grep -q "^version = \"$cargo_version\"" ada/alire.toml || fail "ada/alire.toml version differs from Cargo.toml"
+  grep -q "Version : constant String := \"$cargo_version\"" ada/src/ricemath_beams.ads || fail "Ada Version differs from Cargo.toml"
+  gprbuild -p -q -P ada/ricemath_beams.gpr
+  if GPR_PROJECT_PATH="$ADA_GPR_PATH" gprbuild -p -q -P ada/tests/tests.gpr; then
+    "$RICEMATH_ADA_OBJ/tests/test_main" | tee target/ada/test.log
+    ! grep -q "^FAIL\|^ERROR" target/ada/test.log || fail "Ada tests failed"
+  else
+    fail "Ada tests do not build (is AUnit installed?)"
+  fi
+fi
+step "Ada: gnatformat --check"
+if ! command -v gnatformat >/dev/null 2>&1; then echo "SKIPPED: gnatformat"
+else
+  gnatformat --check -P ada/ricemath_beams.gpr
+  GPR_PROJECT_PATH="$ADA_GPR_PATH" gnatformat --check -P ada/tests/tests.gpr
+fi
+step "Ada: gnatcheck"
+if ! command -v gnatcheck >/dev/null 2>&1; then echo "SKIPPED: gnatcheck"
+else gnatcheck -P ada/ricemath_beams.gpr -rules -from=ada/gnatcheck.rules; fi
+step "Ada: gnatprove (level 2, silver) on the SPARK units"
+if ! command -v gnatprove >/dev/null 2>&1; then echo "SKIPPED: gnatprove"
+elif ! grep -rqE "SPARK_Mode *(=>|\\() *On" ada/src; then echo "no SPARK unit yet: gnatprove not run"
+else gnatprove -P ada/ricemath_beams.gpr --level=2 --mode=silver -j2; fi
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
@@ -334,7 +385,8 @@ ruff format --config tools/lint/ruff.toml --check python
 step "Python: package tests under pytest (ctypes over the C library)"
 mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example fixture_results > target/python/fixture_results.tsv
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" RICEMATH_BEAMS_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
+cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example stiffness_results > target/python/stiffness_results.json
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" RICEMATH_BEAMS_RESULTS="$PWD/target/python/fixture_results.tsv" RICEMATH_BEAMS_STIFFNESS="$PWD/target/python/stiffness_results.json" python3 -m pytest -q -p no:cacheprovider python/tests
 
 step "Python: pyo3 package build, clippy and tests (python/pyo3)"
 PYO3_ARGS=(--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-build)
@@ -420,7 +472,30 @@ step "Perl: tests under prove"
 cargo build --offline --locked $J --release -p ricemath-beams-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example fixture_results > target/perl/fixture_results.tsv
-RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" RICEMATH_BEAMS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+perl_log=$(RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" RICEMATH_BEAMS_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -v -I perl/lib -r perl/t 2>&1) || { printf '%s\n' "$perl_log"; fail "Perl tests failed"; }
+printf '%s\n' "$perl_log"
+if printf '%s\n' "$perl_log" | grep -Eq '# skip|skipped:'; then
+  fail "Perl tests were skipped although the C library is built: every test must run here"
+fi
+
+step "Perl: standalone CPAN tarball test outside the repository"
+perl_src=$(mktemp -d)
+perl_out=$(mktemp -d)
+cp -R perl/. "$perl_src/"
+(cd "$perl_src" && perl Makefile.PL && make distcheck && make dist) || fail "perl make dist failed"
+tar -xzf "$perl_src/Math-RiceMath-Beams-v0.1.1.tar.gz" -C "$perl_out"
+(cd "$perl_out/Math-RiceMath-Beams-v0.1.1" && perl Makefile.PL && RICEMATH_BEAMS_LIB="$OLDPWD/target/release/libricemath_beams_capi.so" make test) || fail "standalone tarball test failed"
+
+step "Perl: standalone CPAN tarball test with no C library and no repository"
+perl_bare=$(mktemp -d)
+tar -xzf "$perl_src/Math-RiceMath-Beams-v0.1.1.tar.gz" -C "$perl_bare"
+(cd "$perl_bare/Math-RiceMath-Beams-v0.1.1" && env -u RICEMATH_BEAMS_LIB -u RICEMATH_BEAMS_RESULTS perl Makefile.PL && env -u RICEMATH_BEAMS_LIB -u RICEMATH_BEAMS_RESULTS make test) || fail "tarball test without the C library failed"
+
+step "R: build the package over the C library and run the testthat tests (r/)"
+cargo build --offline --locked $J --release -p ricemath-beams-capi
+r_lib=$(mktemp -d)
+RICEMATH_BEAMS_LIB_DIR="$PWD/target/release" R CMD INSTALL --no-docs --library="$r_lib" r
+(cd r/tests && R_LIBS="$r_lib" Rscript testthat.R) || fail "R tests failed"
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

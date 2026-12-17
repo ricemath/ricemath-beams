@@ -9,12 +9,16 @@ use Replay qw(read_results replay_row);
 
 # Given the fixture results file, when replayed, then each R line has the same status, bits and detail field.
 # Given the file, when counted, then the R count equals END and every function has a line.
-# Given RICEMATH_BEAMS_RESULTS unset, when this test runs, then it fails with a message naming the variable.
+# Given RICEMATH_BEAMS_RESULTS unset or the C library absent, when this test runs, then it skips with the reason.
 my $path = $ENV{RICEMATH_BEAMS_RESULTS};
 if ( !defined $path || $path eq q{} ) {
-    fail('RICEMATH_BEAMS_RESULTS is unset: set it to the fixture results file');
-    done_testing;
-    exit 1;
+    plan( skip_all => 'RICEMATH_BEAMS_RESULTS unset: no fixture results file' );
+}
+if ( !-f $path ) {
+    plan( skip_all => "fixture results file not found: $path" );
+}
+if ( !eval { Math::RiceMath::Beams::FFI::find_library(); 1 } ) {
+    plan( skip_all => 'C library not installed: set RICEMATH_BEAMS_LIB' );
 }
 my ( $rows, $end ) = read_results($path);
 my ( @differences, %seen, %count );

@@ -20,6 +20,7 @@ include = [
 [features]
 default = ["std"]
 std = []
+simd = []
 
 # The only dependency (owner decision 2026-11-28: all math that is not exact in IEEE 754
 # arithmetic goes through libm, so results are bit-identical on every platform). No
@@ -67,3 +68,7 @@ unwrap_used = "deny"
 
 [lints]
 workspace = true
+
+[[bench]]
+name = "batch"
+harness = false

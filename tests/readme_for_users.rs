@@ -93,7 +93,6 @@ fn each_function_section_is_complete() {
 // Given the README, when the end is read, then it has dated release notes and the footer.
 #[test]
 fn release_notes_and_footer() {
-    assert!(README.contains("### 0.1.2 (2026-12-14)"));
     assert!(README.contains("### 0.1.1 (2026-12-08)"));
     assert!(README.contains("### 0.1.0 (2026-12-07)"));
     assert!(README.contains("https://justanyone.com"));

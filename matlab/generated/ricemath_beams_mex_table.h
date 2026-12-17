@@ -359,6 +359,142 @@ static int32_t call_search_extremes_f32(const mxArray *const *a, size_t k, doubl
     mxFree(couples);
     return rc;
 }
+static int32_t call_stiffness_at(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
+    (void)k;
+    size_t spans_n = matrix_rows(a[0], 3, 16);
+    size_t supports_n = vector_size(a[1]);
+    size_t loads_n = mxGetNumberOfElements(a[2]) == 0 ? 0 : matrix_rows(a[2], 6, SIZE_MAX);
+    rm_beams_stiffness_span *spans = mxCalloc(spans_n + 1, sizeof *spans);
+    rm_beams_load *loads = mxCalloc(loads_n + 1, sizeof *loads);
+    uint32_t *supports = mxCalloc(supports_n + 1, sizeof *supports);
+    for (size_t q = 0; q < supports_n; q++) {
+        supports[q] = (uint32_t)integer_element(a[1], q, UINT32_MAX);
+    }
+    size_t used = 0;
+    for (size_t q = 0; q < spans_n; q++) {
+        spans[q].length = value_at(a[0], q);
+        spans[q].e = value_at(a[0], q + spans_n);
+        spans[q].i = value_at(a[0], q + 2 * spans_n);
+        spans[q].loads = loads + used;
+        spans[q].count = 0;
+        for (size_t r = 0; r < loads_n; r++) {
+            if (integer_element(a[2], r, spans_n) != q) { continue; }
+            loads[used].kind = (uint32_t)integer_element(a[2], r + loads_n, UINT32_MAX);
+            for (size_t m = 0; m < 4; m++) {
+                loads[used].args[m] = value_at(a[2], r + (2 + m) * loads_n);
+            }
+            used++;
+            spans[q].count++;
+        }
+    }
+    rm_beams_response r[1];
+    int32_t rc = rm_beams_stiffness_at(spans, spans_n, supports, supports_n, integer_value(a[3], SIZE_MAX), scalar_value(a[4]), r, d);
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = r[q].shear; o[q * 4 + 1] = r[q].moment; o[q * 4 + 2] = r[q].slope; o[q * 4 + 3] = r[q].deflection; } }
+    mxFree(spans); mxFree(loads); mxFree(supports);
+    return rc;
+}
+static int32_t call_stiffness_at_f32(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
+    (void)k;
+    size_t spans_n = matrix_rows(a[0], 3, 16);
+    size_t supports_n = vector_size(a[1]);
+    size_t loads_n = mxGetNumberOfElements(a[2]) == 0 ? 0 : matrix_rows(a[2], 6, SIZE_MAX);
+    rm_beams_stiffness_span_f32 *spans = mxCalloc(spans_n + 1, sizeof *spans);
+    rm_beams_load_f32 *loads = mxCalloc(loads_n + 1, sizeof *loads);
+    uint32_t *supports = mxCalloc(supports_n + 1, sizeof *supports);
+    for (size_t q = 0; q < supports_n; q++) {
+        supports[q] = (uint32_t)integer_element(a[1], q, UINT32_MAX);
+    }
+    size_t used = 0;
+    for (size_t q = 0; q < spans_n; q++) {
+        spans[q].length = (float)value_at(a[0], q);
+        spans[q].e = (float)value_at(a[0], q + spans_n);
+        spans[q].i = (float)value_at(a[0], q + 2 * spans_n);
+        spans[q].loads = loads + used;
+        spans[q].count = 0;
+        for (size_t r = 0; r < loads_n; r++) {
+            if (integer_element(a[2], r, spans_n) != q) { continue; }
+            loads[used].kind = (uint32_t)integer_element(a[2], r + loads_n, UINT32_MAX);
+            for (size_t m = 0; m < 4; m++) {
+                loads[used].args[m] = (float)value_at(a[2], r + (2 + m) * loads_n);
+            }
+            used++;
+            spans[q].count++;
+        }
+    }
+    rm_beams_response_f32 r[1];
+    int32_t rc = rm_beams_stiffness_at_f32(spans, spans_n, supports, supports_n, integer_value(a[3], SIZE_MAX), (float)scalar_value(a[4]), r, d);
+    if (rc == 0) { for (size_t q = 0; q < 1; q++) { o[q * 4 + 0] = (double)r[q].shear; o[q * 4 + 1] = (double)r[q].moment; o[q * 4 + 2] = (double)r[q].slope; o[q * 4 + 3] = (double)r[q].deflection; } }
+    mxFree(spans); mxFree(loads); mxFree(supports);
+    return rc;
+}
+static int32_t call_stiffness_solve(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
+    (void)k;
+    size_t spans_n = matrix_rows(a[0], 3, 16);
+    size_t supports_n = vector_size(a[1]);
+    size_t loads_n = mxGetNumberOfElements(a[2]) == 0 ? 0 : matrix_rows(a[2], 6, SIZE_MAX);
+    rm_beams_stiffness_span *spans = mxCalloc(spans_n + 1, sizeof *spans);
+    rm_beams_load *loads = mxCalloc(loads_n + 1, sizeof *loads);
+    uint32_t *supports = mxCalloc(supports_n + 1, sizeof *supports);
+    for (size_t q = 0; q < supports_n; q++) {
+        supports[q] = (uint32_t)integer_element(a[1], q, UINT32_MAX);
+    }
+    size_t used = 0;
+    for (size_t q = 0; q < spans_n; q++) {
+        spans[q].length = value_at(a[0], q);
+        spans[q].e = value_at(a[0], q + spans_n);
+        spans[q].i = value_at(a[0], q + 2 * spans_n);
+        spans[q].loads = loads + used;
+        spans[q].count = 0;
+        for (size_t r = 0; r < loads_n; r++) {
+            if (integer_element(a[2], r, spans_n) != q) { continue; }
+            loads[used].kind = (uint32_t)integer_element(a[2], r + loads_n, UINT32_MAX);
+            for (size_t m = 0; m < 4; m++) {
+                loads[used].args[m] = value_at(a[2], r + (2 + m) * loads_n);
+            }
+            used++;
+            spans[q].count++;
+        }
+    }
+    rm_beams_span_solution r[16];
+    int32_t rc = rm_beams_stiffness_solve(spans, spans_n, supports, supports_n, r, d);
+    if (rc == 0) { for (size_t q = 0; q < spans_n; q++) { o[q * 8 + 0] = r[q].force_a; o[q * 8 + 1] = r[q].force_b; o[q * 8 + 2] = r[q].moment_a; o[q * 8 + 3] = r[q].moment_b; o[q * 8 + 4] = r[q].deflection_a; o[q * 8 + 5] = r[q].slope_a; o[q * 8 + 6] = r[q].deflection_b; o[q * 8 + 7] = r[q].slope_b; } }
+    mxFree(spans); mxFree(loads); mxFree(supports);
+    return rc;
+}
+static int32_t call_stiffness_solve_f32(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
+    (void)k;
+    size_t spans_n = matrix_rows(a[0], 3, 16);
+    size_t supports_n = vector_size(a[1]);
+    size_t loads_n = mxGetNumberOfElements(a[2]) == 0 ? 0 : matrix_rows(a[2], 6, SIZE_MAX);
+    rm_beams_stiffness_span_f32 *spans = mxCalloc(spans_n + 1, sizeof *spans);
+    rm_beams_load_f32 *loads = mxCalloc(loads_n + 1, sizeof *loads);
+    uint32_t *supports = mxCalloc(supports_n + 1, sizeof *supports);
+    for (size_t q = 0; q < supports_n; q++) {
+        supports[q] = (uint32_t)integer_element(a[1], q, UINT32_MAX);
+    }
+    size_t used = 0;
+    for (size_t q = 0; q < spans_n; q++) {
+        spans[q].length = (float)value_at(a[0], q);
+        spans[q].e = (float)value_at(a[0], q + spans_n);
+        spans[q].i = (float)value_at(a[0], q + 2 * spans_n);
+        spans[q].loads = loads + used;
+        spans[q].count = 0;
+        for (size_t r = 0; r < loads_n; r++) {
+            if (integer_element(a[2], r, spans_n) != q) { continue; }
+            loads[used].kind = (uint32_t)integer_element(a[2], r + loads_n, UINT32_MAX);
+            for (size_t m = 0; m < 4; m++) {
+                loads[used].args[m] = (float)value_at(a[2], r + (2 + m) * loads_n);
+            }
+            used++;
+            spans[q].count++;
+        }
+    }
+    rm_beams_span_solution_f32 r[16];
+    int32_t rc = rm_beams_stiffness_solve_f32(spans, spans_n, supports, supports_n, r, d);
+    if (rc == 0) { for (size_t q = 0; q < spans_n; q++) { o[q * 8 + 0] = (double)r[q].force_a; o[q * 8 + 1] = (double)r[q].force_b; o[q * 8 + 2] = (double)r[q].moment_a; o[q * 8 + 3] = (double)r[q].moment_b; o[q * 8 + 4] = (double)r[q].deflection_a; o[q * 8 + 5] = (double)r[q].slope_a; o[q * 8 + 6] = (double)r[q].deflection_b; o[q * 8 + 7] = (double)r[q].slope_b; } }
+    mxFree(spans); mxFree(loads); mxFree(supports);
+    return rc;
+}
 static const rm_mex_entry rm_mex_table[] = {
     {"at", 4, 4, {"shear", "moment", "slope", "deflection"}, call_at, call_at_f32, 1},
     {"continuous_at", 5, 4, {"shear", "moment", "slope", "deflection"}, call_continuous_at, call_continuous_at_f32, 1},
@@ -378,4 +514,6 @@ static const rm_mex_entry rm_mex_table[] = {
     {"moving_max_moment_at", 4, 3, {"value", "section", "front"}, call_moving_max_moment_at, call_moving_max_moment_at_f32, 1},
     {"reactions", 1, 4, {"force_a", "force_b", "moment_a", "moment_b"}, call_reactions, call_reactions_f32, 1},
     {"search_extremes", 4, 4, {"moment_value", "moment_x", "deflection_value", "deflection_x"}, call_search_extremes, call_search_extremes_f32, 1},
+    {"stiffness_at", 5, 4, {"shear", "moment", "slope", "deflection"}, call_stiffness_at, call_stiffness_at_f32, 1},
+    {"stiffness_solve", 3, 8, {"force_a", "force_b", "moment_a", "moment_b", "deflection_a", "slope_a", "deflection_b", "slope_b"}, call_stiffness_solve, call_stiffness_solve_f32, 2},
 };

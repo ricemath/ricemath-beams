@@ -18,12 +18,22 @@ my @manifest = <$manifest>;
 close $manifest or croak "Cannot close MANIFEST: $OS_ERROR";
 chomp @manifest;
 
+# MakeMaker adds metadata with comments to MANIFEST and creates local build files.
+sub distribution_file {
+    my ($name) = @_;
+    return 0 if $name =~ /\A(?:META[.](?:yml|json)|MYMETA[.].*)\z/xms;
+    return $name !~ m{\A(?:Makefile|pm_to_blib|blib/.*)\z}xms;
+}
+@manifest = grep { distribution_file($_) } map {s/\s+.*\z//xmsr} @manifest;
+
 my @files;
 find(
     {   no_chdir => 1,
         wanted   => sub {
             if ( -f $File::Find::name ) {
-                push @files, substr $File::Find::name, length "$dist/";
+                my $name = substr $File::Find::name, length "$dist/";
+                push @files, $name
+                    if distribution_file($name);
             }
         },
     },
@@ -34,17 +44,58 @@ for my $file (@manifest) {
     ok( -f "$dist/$file", "MANIFEST entry exists: $file" );
 }
 
-open my $cargo, '<', "$dist/../Cargo.toml" or croak "Cannot read Cargo.toml: $OS_ERROR";
 my $cargo_version;
-while ( my $line = <$cargo> ) {
-    if ( $line =~ /\A version \s* = \s* " ([^"]+) " /xms ) {
-        $cargo_version = $1;
-        last;
+if ( -f "$dist/../Cargo.toml" ) {
+    open my $cargo, '<', "$dist/../Cargo.toml" or croak "Cannot read Cargo.toml: $OS_ERROR";
+    while ( my $line = <$cargo> ) {
+        if ( $line =~ /\A version \s* = \s* " ([^"]+) " /xms ) {
+            $cargo_version = $1;
+            last;
+        }
     }
+    close $cargo or croak "Cannot close Cargo.toml: $OS_ERROR";
+    ok( defined $cargo_version, 'Cargo.toml has a version' );
+    is( $Math::RiceMath::Beams::VERSION =~ s/\A v//xmsr, $cargo_version, 'Perl and Cargo versions agree' );
 }
-close $cargo or croak "Cannot close Cargo.toml: $OS_ERROR";
-ok( defined $cargo_version, 'Cargo.toml has a version' );
-is( $Math::RiceMath::Beams::VERSION, $cargo_version, 'Perl and Cargo versions agree' );
 ok( Math::RiceMath::Beams->can('VERSION'), 'module loads' );
 
+# Given the repository checkout, when the CPAN workflow is checked, then publish is tag-only and guarded.
+my $workflow = "$dist/../.github/workflows/cpan.yml";
+if ( -f $workflow ) {
+    pass('CPAN workflow exists');
+    open my $workflow_file, '<', $workflow or croak "Cannot read CPAN workflow: $OS_ERROR";
+    my $workflow_text = do { local $INPUT_RECORD_SEPARATOR = undef; <$workflow_file> };
+    close $workflow_file or croak "Cannot close CPAN workflow: $OS_ERROR";
+    like(
+        $workflow_text,
+        qr/tags:\s*\[[^\]]*v\*[^\]]*perl-v\*/xms,
+        'workflow runs on v* and perl-v* tags'
+    );
+    like( $workflow_text, qr/^\s{2}workflow_dispatch:\s*$/xms, 'workflow supports manual runs' );
+    like( $workflow_text, qr/environment:\s*cpan/xms, 'publish uses the cpan environment' );
+    like(
+        $workflow_text,
+        qr/fastapi[.]metacpan[.]org\/v1\/release\/Math-RiceMath-Beams-/xms,
+        'publish checks MetaCPAN releases'
+    );
+    my $publish_start    = index $workflow_text, "  publish:\n";
+    my $publish_workflow = $publish_start >= 0 ? substr( $workflow_text, $publish_start ) : q{};
+    my $tag_push         = qr/if:\s*github[.]event_name\s*==\s*'push'/xms;
+    my $version_tag      = qr/refs\/tags\/v/xms;
+    my $perl_tag         = qr/refs\/tags\/perl-v/xms;
+    like(
+        $publish_workflow,
+        qr/$tag_push .*? $version_tag .*? $perl_tag/xms,
+        'CPAN upload job is limited to tag pushes'
+    );
+    my $skip_existing = qr/if:\s*steps[.]metacpan[.]outputs[.]exists\s*!=\s*'true'/xms;
+    like(
+        $publish_workflow,
+        qr/$skip_existing .*? cpan-upload/xms,
+        'CPAN upload skips an existing release'
+    );
+}
+else {
+    note('CPAN workflow checks require a repository checkout');
+}
 done_testing;

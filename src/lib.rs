@@ -45,14 +45,26 @@
 //! assert_eq!(extremes.moment.x, 3.0);
 //! assert!(extremes.deflection.value < 0.0);
 //! ```
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 #![cfg_attr(not(feature = "std"), no_std)]
+
+#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
 
 mod float;
 mod input;
 mod singularity;
 mod types;
 
+pub mod batch;
 pub mod cantilever;
 pub mod cantilever_couple;
 pub mod cantilever_distributed;
@@ -66,6 +78,7 @@ pub mod search;
 pub mod simple;
 pub mod simple_distributed;
 pub mod simple_moments;
+pub mod stiffness;
 pub mod superposition;
 
 pub use float::Float;
@@ -75,6 +88,10 @@ pub use types::{
     SpanLoad, Supports,
 };
 
+pub use batch::{
+    BatchError, batch_kernel, influence_moment_batch, influence_reaction_a_batch,
+    influence_reaction_b_batch, influence_shear_batch,
+};
 pub use cantilever::{CantileverPoint, CantileverUniform};
 pub use cantilever_couple::CantileverEndCouple;
 pub use cantilever_distributed::{CantileverPartialUniform, CantileverTriangular};

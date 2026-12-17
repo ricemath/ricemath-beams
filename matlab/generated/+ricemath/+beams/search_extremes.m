@@ -7,6 +7,8 @@ function [r, err] = search_extremes(beam, e, i, couples)
 %   couples: real array, units length
 %   axles, spacings, couples: real vectors; empty where C allows.
 %   spans: N-by-4 [length w p a], 1 <= N <= 16; span index is zero-based.
+%   stiffness: spans N-by-3 [length e i]; supports 1-by-(N+1) node codes
+%   (0 free, 1 pinned, 2 fixed); loads M-by-6 [span kind args(1:4)].
 %   beam: [kind args(1:4)]; loads: N-by-5 [kind args(1:4)].
 %   Other inputs are scalars; buffer result fields are column vectors.
 %   Scalars broadcast; shape and precision are kept. Any single input selects _f32.

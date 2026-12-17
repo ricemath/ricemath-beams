@@ -46,6 +46,7 @@ export class BeamsError extends Error {
 const WHATS = ["new", "reactions", "at", "extremes", "value"];
 const SUPPORTS = ["simple-simple", "fixed-free", "fixed-fixed", "fixed-simple"];
 const LOADS = ["point", "couple", "distributed"];
+const NODES = ["free", "pinned", "fixed"];
 
 /**
  * Bytes up to the first 0 byte, as text.
@@ -156,6 +157,41 @@ export async function load(source) {
     return code;
   };
 
+  // The five numbers of one load.
+  /** @param {import("./beams.js").LoadSpec} item */
+  const loadValues = (item) => {
+    const code = codeOf(LOADS, item.kind, "load kind");
+    if (item.kind === "point") return [code, item.a, item.p, 0, 0];
+    if (item.kind === "couple") return [code, item.a, item.m, 0, 0];
+    return [code, item.a1, item.a2, item.w1, item.w2];
+  };
+  /**
+   * @param {import("./beams.js").Functions["call"]} call
+   * @returns {import("./beams.js").StiffnessFunctions}
+   */
+  const stiffness = (call) => {
+    /** @type {(spans: import("./beams.js").StiffnessSpan[], supports: import("./beams.js").NodeSupport[]) => number[]} */
+    const pack = (spans, supports) => [
+      spans.length,
+      ...Array.from(spans, ({ length, e, i, loads }) => [length, e, i, loads.length, ...Array.from(loads, loadValues).flat()]).flat(),
+      supports.length,
+      ...Array.from(supports, (node) => codeOf(NODES, node, "node support")),
+    ];
+    return {
+      stiffnessSolve: (spans, supports) => {
+        const all = call("stiffness_solve", "value", pack(spans, supports));
+        return Array.from({ length: all.length / 8 }, (_, k) => {
+          const [forceA, forceB, momentA, momentB, deflectionA, slopeA, deflectionB, slopeB] = all.subarray(8 * k);
+          return { ends: { forceA, forceB, momentA, momentB }, deflectionA, slopeA, deflectionB, slopeB };
+        });
+      },
+      stiffnessAt: (spans, supports, span, x) => {
+        const [shear, moment, slope, deflection] = call("stiffness_at", "value", [...pack(spans, supports), span, x]);
+        return { shear, moment, slope, deflection };
+      },
+    };
+  };
+
   // The named members for one precision; `run` is the name of the call export.
   /**
    * @param {"rm_beams_wasm_call" | "rm_beams_wasm_call_f32"} run
@@ -203,14 +239,6 @@ export async function load(source) {
     /** @param {Float64Array} values */
     const movingOf = ([value, section, front]) => ({ value, section, front });
 
-    // The five numbers of one load.
-    /** @param {import("./beams.js").LoadSpec} item */
-    const loadValues = (item) => {
-      const code = codeOf(LOADS, item.kind, "load kind");
-      if (item.kind === "point") return [code, item.a, item.p, 0, 0];
-      if (item.kind === "couple") return [code, item.a, item.m, 0, 0];
-      return [code, item.a1, item.a2, item.w1, item.w2];
-    };
     /**
      * @param {import("./beams.js").What} what
      * @param {number} length
@@ -307,12 +335,15 @@ export async function load(source) {
     };
   };
 
+  const f64 = precision("rm_beams_wasm_call");
+  const f32 = precision("rm_beams_wasm_call_f32");
   return {
     version,
     exports: wasm,
     functionNames,
     kinds,
-    f64: precision("rm_beams_wasm_call"),
-    f32: precision("rm_beams_wasm_call_f32"),
+    f64,
+    f32,
+    stiffness: { f64: stiffness(f64.call), f32: stiffness(f32.call) },
   };
 }

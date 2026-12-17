@@ -23,13 +23,7 @@ ROOT = Path(os.environ.get("RICEMATH_BEAMS_ROOT", Path(__file__).resolve().paren
 REPLAYED = [
     *("influence_reaction_a", "influence_reaction_b", "influence_shear", "influence_moment"),
     *("moving_max_moment_at", "moving_max_moment", "continuous_span_ends", "continuous_at"),
-]
-PLATFORMS = [
-    ("ubuntu-24.04", "x86_64"),
-    ("ubuntu-24.04-arm", "aarch64"),
-    ("macos-15-intel", "x86_64"),
-    ("macos-15", "arm64"),
-    ("windows-2022", "AMD64"),
+    *("stiffness_solve", "stiffness_at"),
 ]
 
 
@@ -138,17 +132,26 @@ def test_wheel_holds_both_layers() -> None:
 
 
 def test_workflow_builds_and_publishes_by_trusted_publishing() -> None:
-    """Given wheels.yml, when read, then it builds the platforms and publishes with no secret."""
-    text = (ROOT / ".github/workflows/wheels.yml").read_text()
-    verify("PyO3/maturin-action@" in text, "wheels.yml does not use maturin-action")
-    verify("cibuildwheel" not in text, "wheels.yml still uses cibuildwheel")
-    for os_name, arch in PLATFORMS:
-        verify(f"os: {os_name}\n" in text, f"platform {os_name} is missing")
-        verify(f"target: {arch}\n" in text, f"target {arch} is missing")
-    verify("pypa/gh-action-pypi-publish@" in text, "wheels.yml has no trusted publish step")
-    lowered = text.lower()
-    for word in ("secrets.", "twine", "pypi_token", "upload-release"):
-        verify(word not in lowered, f"wheels.yml has {word}")
+    """Given the wheel caller, when read, then builds are shared and publishing stays local."""
+    workflows = ROOT / ".github/workflows"
+    caller = (workflows / "wheels.yml").read_text()
+    shared = (workflows / "platform-wheels.yml").read_text()
+    verify(
+        "uses: ./.github/workflows/platform-wheels.yml" in caller,
+        "wheels.yml does not call the shared wheel workflow",
+    )
+    verify("workflow_call:" in shared, "platform-wheels.yml is not reusable")
+    verify("PyO3/maturin-action@" in shared, "platform-wheels.yml does not use maturin-action")
+    verify("cibuildwheel" not in shared, "platform-wheels.yml still uses cibuildwheel")
+    verify(
+        "pypa/gh-action-pypi-publish@" in caller,
+        "wheels.yml has no trusted publish step",
+    )
+    verify("pypa/gh-action-pypi-publish@" not in shared, "shared workflow publishes")
+    for text in (caller, shared):
+        lowered = text.lower()
+        for word in ("secrets.", "twine", "pypi_token", "upload-release"):
+            verify(word not in lowered, f"wheel workflow has {word}")
 
 
 def test_docs_describe_the_compiled_module() -> None:

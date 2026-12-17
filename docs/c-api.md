@@ -1,6 +1,6 @@
 # C API of ricemath-beams, for C
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
 
 A beam is a long, stiff bar that carries weight, like a joist under a floor or a shelf on a wall. When a weight sits on a beam, the beam bends a little. This library tells you how much it bends and how hard the beam and its supports work. You give it the length of the beam, how it is held and what weight it carries. It gives back numbers that you can check against a limit. Engineers, builders, students and design programs use it. For example, give it a 4 metre beam on two supports with a weight of 10 kilonewtons in the middle (a kilonewton is a force of about 100 kilograms of weight). It answers that each support carries 5 kilonewtons.
 
@@ -29,6 +29,48 @@ Link the shared library, and set `LD_LIBRARY_PATH` to run the program:
 cc -std=c99 -I capi/include prog.c -L target/release -lricemath_beams_capi -lm
 LD_LIBRARY_PATH=target/release ./a.out
 ```
+
+## Prebuilt archives
+
+Download the C archives from [GitHub Releases](https://github.com/ricemath/ricemath-beams/releases).
+Tags `v<version>` and `c-v<version>` build release archives.
+A manual workflow run builds test artifacts only.
+
+The archive name is `ricemath-beams-capi-<version>-<target>.tar.gz`.
+Windows uses `ricemath-beams-capi-<version>-<target>.zip`.
+Each archive has a folder named `ricemath-beams-capi-<version>-<target>`.
+It contains `include/ricemath_beams.h`, the libraries in `lib/`, and `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+
+| Target | Shared library | Static or import library |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | `libricemath_beams_capi.so` | `libricemath_beams_capi.a` |
+| `aarch64-unknown-linux-gnu` | `libricemath_beams_capi.so` | `libricemath_beams_capi.a` |
+| `x86_64-apple-darwin` | `libricemath_beams_capi.dylib` | `libricemath_beams_capi.a` |
+| `aarch64-apple-darwin` | `libricemath_beams_capi.dylib` | `libricemath_beams_capi.a` |
+| `x86_64-pc-windows-msvc` | `ricemath_beams_capi.dll` | `ricemath_beams_capi.dll.lib` (import) and `ricemath_beams_capi.lib` (static, if built) |
+
+The Linux archives are built on Ubuntu 24.04.
+Use a compatible system with glibc 2.39 or later.
+The Windows archives use the MSVC ABI.
+Keep the DLL on the program search path when you use its import library.
+
+Download `SHA256SUMS.txt` and the archives from the same release into one folder.
+Verify the files before you extract them:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+This command checks all five archives.
+If you download only one archive, select its line first:
+
+```sh
+grep -F 'ricemath-beams-capi-<version>-<target>.tar.gz' SHA256SUMS.txt | sha256sum -c -
+```
+
+Replace `<version>` and `<target>` with the archive values.
+Use `.zip` for Windows.
+Use the extracted `include/` and `lib/` paths in your compiler command.
 
 ## Quick start
 
@@ -1596,6 +1638,10 @@ These sign rules (S1 to S7) hold for every function:
 ## Accuracy
 
 Every function gives the same bits as the Rust library. The test of this library runs each case through the C functions and compares the result with a native Rust run, for f64 and for f32. The Rust library was compared with an 80-digit reference calculation and with exact rational statics. The report with the largest error of each function is at [docs/validation-report.json](https://github.com/ricemath/ricemath-beams/blob/main/docs/validation-report.json). The largest error in the report is 1.135 for f64 and 1.123 for f32. The unit is the rounding step of the number type times the size of the result.
+
+Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
+
+The batch functions are in the Rust library only.
 
 ## Release notes
 

@@ -4,6 +4,8 @@ What is new for a user of each release. The date is the day that the release wen
 
 ## Unreleased
 
+- ARM64 uses NEON for influence batch functions with the `simd` feature. Each lane keeps the scalar result bits.
+
 - C library (`capi/`): a static and a shared library with the header `capi/include/ricemath_beams.h`. Every public function is there in `f64` and `f32`. Build it from a checkout of this repository.
 - Go module (`go/`): the same beam functions in Go. Build it from a checkout, as `docs/go.md` shows. `go get` does not work yet.
 - Perl (`perl/`), MATLAB and Octave (`matlab/`) and Excel (`excel/`): the same beam functions through the C library or the WebAssembly module. Build them from a checkout.

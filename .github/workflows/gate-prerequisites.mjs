@@ -6,8 +6,8 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
-const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const tools = 'R Rscript c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu'];
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
 
@@ -18,6 +18,7 @@ function checkWorkflows(directory) {
   for (const file of files.filter((name) => name.endsWith('.yml'))) {
     for (const [index, line] of readFileSync(join(directory, file), 'utf8').split('\n').entries()) {
       if (!/^\s*(?:-\s*)?uses\s*:/.test(line)) continue;
+      if (/^    uses: \.\/\.github\/workflows\/[\w-]+\.yml$/.test(line)) continue;
       if (!/^\s*(?:-\s*)?uses: [\w.-]+\/[\w.-]+(?:\/[\w./-]+)?@[a-fA-F0-9]{40} # \S.*$/.test(line)) {
         throw new Error(`${file}:${index + 1}: workflow action must be pinned by full commit hash with # TAG`);
       }
@@ -89,6 +90,8 @@ if (process.argv[2] === '--check-workflows') {
   for (const [label, contents, status] of [
     ['unpinned', '      - uses: actions/checkout@v4\n', 1],
     ['pinned', '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n', 0],
+    ['local workflow', '    uses: ./.github/workflows/platform-tests.yml\n', 0],
+    ['unpinned remote workflow', '    uses: owner/repo/.github/workflows/tests.yml@main\n', 1],
     ['empty', '', 0],
   ]) {
     test(`${label} workflow actions`, () => sandbox((directory) => {
@@ -107,8 +110,8 @@ if (process.argv[2] === '--check-workflows') {
     assert.deepEqual(requested.toSorted(), targets.toSorted());
   });
   test('CI runs setup, regression tests, then the gate directly', () => {
-    const workflow = readFileSync(join(here, 'release-ci.yml'), 'utf8');
-    const gateJob = workflow.split('\n  gate:\n')[1].split('\n  native:\n')[0];
+    const workflow = readFileSync(join(here, 'ci.yml'), 'utf8');
+    const gateJob = workflow.split('\n  gate:\n')[1];
     assert.match(gateJob, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
     assert.doesNotMatch(gateJob, /tee |gate\.log|tail /);
   });
@@ -116,7 +119,7 @@ if (process.argv[2] === '--check-workflows') {
     const toolchain = readFileSync(join(root, 'rust-toolchain.toml'), 'utf8');
     const channel = toolchain.match(/^channel\s*=\s*"([^"]+)"/m)?.[1];
     assert.match(channel ?? '', /^\d+\.\d+\.\d+$/, 'pin the checkout to a Rust release');
-    const workflow = readFileSync(join(here, 'release-ci.yml'), 'utf8');
+    const workflow = readFileSync(join(here, 'platform-tests.yml'), 'utf8');
     const releases = [...workflow.matchAll(/^\s+toolchain:\s*(\S+)\s*$/gm)].map((match) => match[1]);
     assert.ok(releases.length > 0, 'CI declares its Rust release');
     for (const release of releases) assert.equal(release, channel, 'CI and checkout Rust releases agree');
@@ -126,7 +129,7 @@ if (process.argv[2] === '--check-workflows') {
     const skips = gate.split('\n').filter((line) => line.includes('SKIPPED'));
     assert.ok(skips.length > 0);
     for (const line of skips) {
-      assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present)/);
+      assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present|gprbuild|gnatformat|gnatcheck|gnatprove|AUnit)/);
     }
     assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|CGO_ENABLED=0 go test/);
   });
@@ -135,7 +138,7 @@ if (process.argv[2] === '--check-workflows') {
 // Check that a setup text installs everything a gate text requires. Returns a list of problems.
 const provided = 'ci';
 const installedBy = {
-  'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
+  R: 'r-base', Rscript: 'r-base', 'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
   'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', cargo: provided, rustup: provided, node: provided, go: provided,
   gofumpt: 'gofumpt@', goimports: 'goimports@', 'golangci-lint': 'golangci-lint', staticcheck: 'staticcheck@',
   mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit', maturin: 'maturin==',
@@ -143,6 +146,7 @@ const installedBy = {
   perltidy: 'Perl::Tidy@', podchecker: provided, prove: provided, python3: provided, ruff: 'ruff==',
   tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
   eslint: 'eslint@', prettier: 'prettier@',
+  'qemu-aarch64': 'qemu-user', 'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu',
 };
 function gateNeeds(gate) {
   const names = new Set();
@@ -179,17 +183,20 @@ function checkSetup(gate, setup, locks) {
 if (process.argv[2] !== '--check-workflows') {
   const realGate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
   const realSetup = readFileSync(join(here, 'gate-setup.sh'), 'utf8');
-  const realLocks = spawnSync('git', ['ls-files', '*Cargo.lock'], { cwd: root, encoding: 'utf8' }).stdout.split('\n').filter(Boolean);
-  test('given gate.sh and gate-setup.sh, when compared, then setup covers every tool, target, lock and Perl::Tidy', () => {
+  const git = spawnSync('git', ['ls-files', '*Cargo.lock'], { cwd: root, encoding: 'utf8' });
+  const gitMissing = git.error?.code === 'ENOENT';
+  if (!gitMissing) assert.equal(git.status, 0, git.stderr ?? git.error?.message);
+  const realLocks = gitMissing ? [] : git.stdout.split('\n').filter(Boolean);
+  test('given gate.sh and gate-setup.sh, when compared, then setup covers every tool, target, lock and Perl::Tidy', { skip: gitMissing ? 'repository lock checks require git, which is not installed' : false }, () => {
     assert.ok(gateNeeds(realGate).names.length > 20);
     assert.ok(realLocks.includes('python/pyo3/Cargo.lock'));
     assert.deepEqual(checkSetup(realGate, realSetup, realLocks), []);
   });
   test('given a gate that requires an unlisted tool, when checked, then it fails', () => {
-    const problems = checkSetup(realGate.replace('for tool in c++', 'for tool in frobnicate c++'), realSetup, realLocks);
+    const problems = checkSetup(realGate.replace('for tool in R Rscript', 'for tool in frobnicate R Rscript'), realSetup, realLocks);
     assert.ok(problems.includes('tool frobnicate has no table entry'), problems.join());
   });
-  test('given a setup without the pyo3 fetch, when checked, then it fails', () => {
+  test('given a setup without the pyo3 fetch, when checked, then it fails', { skip: gitMissing ? 'repository lock checks require git, which is not installed' : false }, () => {
     const setup = realSetup.replace(/for lock in[\s\S]*?done\n/, 'cargo fetch --locked\n');
     assert.ok(checkSetup(realGate, setup, realLocks).includes('lock python/pyo3/Cargo.lock is not fetched'));
   });
@@ -344,25 +351,43 @@ if (process.argv[2] !== '--check-workflows') {
     assert.equal(result.status, 1, result.stdout + result.stderr);
     assert.match(result.stderr, /cargo package --list failed with exit status 1/);
   });
-  test('given the release workflow, when read, then it publishes from a v tag with the organization token only', () => {
-    const workflow = readFileSync(join(here, 'release.yml'), 'utf8');
+  function checkReleaseWorkflow(workflow) {
     assert.match(workflow, /^name: release$/m);
     assert.match(workflow, /^on:\n {2}push:\n {4}tags: \["v\*"\]\npermissions:\n {2}contents: read\njobs:$/m);
     assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule|branches/);
-    assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
+    assert.doesNotMatch(workflow, /id-token|crates-io-auth-action/);
+    assert.equal((workflow.match(/secrets\./g) ?? []).length, 1, 'one organization secret reference');
     const [head, check, publish] = workflow.split(/\n {2}(?:check|publish-crate):\n/);
     assert.ok(head && check && publish, 'jobs check and publish-crate');
-    assert.doesNotMatch(workflow, /id-token/);
-    assert.doesNotMatch(head + check, /secrets\./);
     assert.match(publish, /^ {4}needs: check$/m);
     assert.match(publish, /^ {4}environment: crates-io$/m);
-    assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {4}steps:$/m);
+    assert.match(publish, /^ {4}permissions:\n {6}contents: read$/m);
     assert.match(check, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: nice -n 10 tools\/gate\.sh[\s\S]*test "\$\{GITHUB_REF_NAME\}" = "v\$\{v\}"[\s\S]*run: cargo publish --dry-run --locked/);
     assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-beams[\s\S]*found=true[\s\S]*found=false/);
-    assert.match(publish, /if: steps\.exists\.outputs\.found == 'false'\n\s+run: cargo publish --locked\n\s+env:\n\s+CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
+    const steps = publish.split(/\n(?= {6}- )/).slice(1);
+    const publishSteps = steps.filter((step) => /^ {8}run: cargo publish --locked$/m.test(step));
+    assert.equal(publishSteps.length, 1, 'one cargo publish step');
+    assert.match(publishSteps[0], /^ {6}- if: steps\.exists\.outputs\.found == 'false'\n {8}run: cargo publish --locked\n {8}env:\n {10}CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
+    assert.ok(workflow.startsWith('# Publishes to crates.io when a v* tag is pushed. The workflow publishes nothing for a version\n# that is already on crates.io. It uses the CARGO_REGISTRY_TOKEN secret of the ricemath organization.\n'));
     const uses = workflow.split('\n').filter((line) => /^\s*(?:-\s*)?uses\s*:/.test(line));
-    assert.ok(uses.length >= 3);
+    assert.ok(uses.length >= 4);
     for (const line of uses) assert.match(line, /@[0-9a-f]{40} # v\S+$/);
+  }
+  test('given the release workflow, when checked, then it publishes from a v tag with the organization token only in the publish step', () => {
+    checkReleaseWorkflow(readFileSync(join(here, 'release.yml'), 'utf8'));
     checkWorkflows(here);
+  });
+  test('given a release workflow with a misplaced token, when checked, then job and other step tokens fail', () => {
+    const workflow = readFileSync(join(here, 'release.yml'), 'utf8');
+    const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+    assert.ok(workflow.includes(tokenEnv), 'mutation starts with the publish step token');
+    const withoutToken = workflow.replace(tokenEnv, '');
+    const jobToken = withoutToken.replace('    environment: crates-io\n',
+      '    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
+    const otherStepToken = withoutToken + '      - run: echo ready\n' + tokenEnv;
+    for (const bad of [jobToken, otherStepToken, workflow + '      - run: echo ready\n' + tokenEnv]) {
+      assert.notEqual(bad, workflow, 'mutation changes the workflow');
+      assert.throws(() => checkReleaseWorkflow(bad), assert.AssertionError);
+    }
   });
 }

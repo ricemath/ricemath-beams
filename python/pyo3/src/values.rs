@@ -27,17 +27,20 @@ pub(crate) fn floats<T: Scalar>(obj: &Bound<'_, PyAny>) -> PyResult<Vec<T>> {
         .collect()
 }
 
+/// The values of a record (a dataclass) or the plain sequence itself.
+pub(crate) fn fields(item: Bound<'_, PyAny>) -> PyResult<Bound<'_, PyAny>> {
+    if item.hasattr("__dict__")? {
+        return item.getattr("__dict__")?.call_method0("values");
+    }
+    Ok(item)
+}
+
 /// Read the span records: each is a `SpanLoad` or a sequence of at most 4 numbers (missing
 /// numbers are 0), as the ctypes layer reads them.
 pub(crate) fn spans<T: Scalar>(obj: &Bound<'_, PyAny>) -> PyResult<Vec<SpanLoad<T>>> {
     obj.try_iter()?
         .map(|item| {
-            let item = item?;
-            let values = if item.hasattr("__dict__")? {
-                item.getattr("__dict__")?.call_method0("values")?
-            } else {
-                item
-            };
+            let values = fields(item?)?;
             let numbers = floats::<T>(&values)?;
             if numbers.len() > 4 {
                 return Err(PyTypeError::new_err("too many initializers"));
@@ -104,6 +107,8 @@ macro_rules! twin {
     (@ty $other:tt, $t:ty) => { &Bound<'_, PyAny> };
     (@in slice, $arg:ident) => { $crate::values::floats::<T>($arg)? };
     (@in spans, $arg:ident) => { $crate::values::spans::<T>($arg)? };
+    (@in beam, $arg:ident) => { raw_spans::<T>($arg)? };
+    (@in codes, $arg:ident) => { codes($arg)? };
     (@in $other:tt, $arg:ident) => { $arg };
 }
 pub(crate) use twin;

@@ -82,6 +82,34 @@ class SpanLoad:
     p: float
     a: float
 
+class LoadKind(IntEnum):
+    POINT = 0
+    COUPLE = 1
+    DISTRIBUTED = 2
+
+class NodeSupport(IntEnum):
+    FREE = 0
+    PINNED = 1
+    FIXED = 2
+
+@dataclass(frozen=True)
+class StiffnessSpan:
+    length: float
+    e: float
+    i: float
+    loads: Sequence[Sequence[float]]
+
+@dataclass(frozen=True)
+class SpanSolution:
+    force_a: float
+    force_b: float
+    moment_a: float
+    moment_b: float
+    deflection_a: float
+    slope_a: float
+    deflection_b: float
+    slope_b: float
+
 @dataclass(frozen=True)
 class SpanEnds:
     moment_left: float
@@ -121,3 +149,15 @@ def moving_max_moment_f32(span: float, axles: Seq, spacings: Seq) -> MovingMomen
 def search_extremes_f32(beam: Beam, e: float, i: float, couples: Seq) -> Extremes: ...
 def continuous_span_ends_f32(spans: Spans) -> tuple[SpanEnds, ...]: ...
 def continuous_at_f32(spans: Spans, span: int, x: float, e: float, i: float) -> Response: ...
+def stiffness_solve(
+    spans: Sequence[StiffnessSpan], supports: Sequence[int]
+) -> tuple[SpanSolution, ...]: ...
+def stiffness_at(
+    spans: Sequence[StiffnessSpan], supports: Sequence[int], span: int, x: float
+) -> Response: ...
+def stiffness_solve_f32(
+    spans: Sequence[StiffnessSpan], supports: Sequence[int]
+) -> tuple[SpanSolution, ...]: ...
+def stiffness_at_f32(
+    spans: Sequence[StiffnessSpan], supports: Sequence[int], span: int, x: float
+) -> Response: ...

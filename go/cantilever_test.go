@@ -25,7 +25,7 @@ func equilibrium[T Float](t *testing.T, rep replayReport, point bool) {
 	}
 }
 
-func replayCounts(t *testing.T, r beamReports, want [4][2]int) {
+func replayCounts(t *testing.T, r *beamReports, want [4][2]int) {
 	t.Helper()
 	for i, rep := range []replayReport{r.new, r.reactions, r.at, r.extremes} {
 		if rep.rows != want[i][0] || rep.errors != want[i][1] {

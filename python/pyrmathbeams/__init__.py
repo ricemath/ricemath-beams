@@ -17,7 +17,7 @@ from ._errors import (
     PanicError,
     UnknownError,
 )
-from ._functions import RESULTS, BeamKind
+from ._functions import RESULTS, BeamKind, LoadKind, NodeSupport, StiffnessSpan
 from ._functions import pair as _ctypes_pair
 from ._native import LIB, LibraryNotFoundError
 
@@ -69,6 +69,7 @@ Reactions = RESULTS["Reactions"]
 Response = RESULTS["Response"]
 SpanEnds = RESULTS["SpanEnds"]
 SpanLoad = RESULTS["SpanLoad"]
+SpanSolution = RESULTS["SpanSolution"]
 continuous_at, continuous_at_f32 = pair("continuous_at")
 continuous_span_ends, continuous_span_ends_f32 = pair("continuous_span_ends")
 influence_moment, influence_moment_f32 = pair("influence_moment")
@@ -78,6 +79,8 @@ influence_shear, influence_shear_f32 = pair("influence_shear")
 moving_max_moment, moving_max_moment_f32 = pair("moving_max_moment")
 moving_max_moment_at, moving_max_moment_at_f32 = pair("moving_max_moment_at")
 search_extremes, search_extremes_f32 = pair("search_extremes")
+stiffness_at, stiffness_at_f32 = pair("stiffness_at")
+stiffness_solve, stiffness_solve_f32 = pair("stiffness_solve")
 __all__ = [
     "BeamKind",
     "BeamsError",
@@ -85,14 +88,18 @@ __all__ = [
     "InvalidInputError",
     "LengthMismatchError",
     "LibraryNotFoundError",
+    "LoadKind",
     "MovingMoment",
     "NoValueError",
+    "NodeSupport",
     "NullPointerError",
     "PanicError",
     "Reactions",
     "Response",
     "SpanEnds",
     "SpanLoad",
+    "SpanSolution",
+    "StiffnessSpan",
     "UnknownError",
     "continuous_at",
     "continuous_at_f32",
@@ -112,4 +119,8 @@ __all__ = [
     "moving_max_moment_f32",
     "search_extremes",
     "search_extremes_f32",
+    "stiffness_at",
+    "stiffness_at_f32",
+    "stiffness_solve",
+    "stiffness_solve_f32",
 ]

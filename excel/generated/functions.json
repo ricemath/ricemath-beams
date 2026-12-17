@@ -371,6 +371,76 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "STIFFNESS_SOLVE",
+      "name": "STIFFNESS_SOLVE",
+      "description": "End forces, end moments, deflections and slopes of each span of a continuous beam by the stiffness method.",
+      "parameters": [
+        {
+          "name": "spans",
+          "description": "Range with one row for each span: length, e, i; 1 to 16 spans.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "supports",
+          "description": "Node codes, a range read row by row, one more than spans: 0 free, 1 pinned, 2 fixed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "loads",
+          "description": "Range with one row for each load: span index from zero, kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STIFFNESS_AT",
+      "name": "STIFFNESS_AT",
+      "description": "Shear, moment, slope and deflection at a place of one span of a continuous beam by the stiffness method.",
+      "parameters": [
+        {
+          "name": "spans",
+          "description": "Range with one row for each span: length, e, i; 1 to 16 spans.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "supports",
+          "description": "Node codes, a range read row by row, one more than spans: 0 free, 1 pinned, 2 fixed.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "loads",
+          "description": "Range with one row for each load: span index from zero, kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "span",
+          "description": "Span index counted from zero, a whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "x",
+          "description": "Position from the left end of the span, in [0, length], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

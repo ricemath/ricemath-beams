@@ -1,6 +1,6 @@
 # Math::RiceMath::Beams, for Perl
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
 
 A beam is a long, stiff bar that carries weight, like a joist under a floor or a shelf on a wall. When a weight sits on a beam, the beam bends a little. This library tells you how much it bends and how hard the beam and its supports work. You give it the length of the beam, how it is held and what weight it carries. It gives back numbers that you can check against a limit. Engineers, builders, students and design programs use it. For example, give it a 4 metre beam on two supports with a weight of 10 kilonewtons in the middle (a kilonewton is a force of about 100 kilograms of weight). It answers that each support carries 5 kilonewtons.
 
@@ -8,12 +8,20 @@ A beam is a long, stiff bar that carries weight, like a joist under a floor or a
 
 ## Install
 
-`Math::RiceMath::Beams` 0.1.2 is in this repository. It is not on CPAN or in any other package registry. Build it from a checkout.
+Install `Math::RiceMath::Beams` from [CPAN](https://metacpan.org/pod/Math::RiceMath::Beams):
+
+```sh
+cpanm Math::RiceMath::Beams
+```
+
+Download the prebuilt C library from the [release page](https://github.com/ricemath/ricemath-beams/releases). Set `RICEMATH_BEAMS_LIB` to its full path. You can also install the C library on your system and make it available to the loader.
 
 - Perl version: 5.20 or later.
 - Platforms: Linux and macOS. On macOS the library suffix is `.dylib`.
-- Needs: FFI::Platypus 2.00 or later (the only runtime dependency) and Test2::V0 for the tests. Install them with your Perl package manager first.
-- The module calls the shared C library, which calls the Rust core. The Perl code has no beam formulas of its own. The tarball of the module does not hold the C library: build the library yourself.
+- Needs: FFI::Platypus 2.00 or later (the only runtime dependency).
+- The module calls the shared C library, which calls the Rust core. The Perl code has no beam formulas of its own. The module tarball does not hold the C library.
+
+To build the module from a checkout instead, follow these steps.
 
 From the repository root:
 
@@ -96,6 +104,8 @@ Import each function by name, as in `use Math::RiceMath::Beams qw(influence_mome
 | [`moving_max_moment`](#moving_max_moment) | what is the largest bending moment anywhere in the beam when a train of wheel loads drives over it, and where is it? |
 | [`continuous_span_ends`](#continuous_span_ends) | what bending moments and shear forces act at the supports of a beam that lies over three or more supports? |
 | [`continuous_at`](#continuous_at) | what are shear, moment, slope and deflection at one place of a beam over several supports? |
+| [`stiffness_solve`](#stiffness_solve) | what forces and moments act at the ends of each span of a continuous beam with any supports? |
+| [`stiffness_at`](#stiffness_at) | what are shear, moment, slope and deflection at one place of such a beam? |
 | [`continuous_extremes`](#continuous_extremes) | what is the largest bending moment, and the largest bend, in each span of a beam over several supports, and where are they? |
 | [`search_extremes`](#search_extremes) | where is the bending moment largest, and where does the beam bend most? |
 
@@ -521,6 +531,50 @@ deflection_x 3.000000
 - **Single precision:** call `search_extremes_f32` with the same arguments. It rounds the inputs and the result through a C `float`.
 - **Method:** Looks at many points of the beam and refines the best ones. It can miss two peaks very close together.
 
+### `stiffness_solve`
+
+**In plain words:** Answers: what forces and moments act at the ends of each span of a continuous beam with any supports?
+
+- **Call:** `stiffness_solve($spans, $supports)`, from the module `Math::RiceMath::Beams`. `spans` has 1 to 16 hashes with `length`, `e`, `i` (all above 0) and `loads` (each `{kind, args}`: 0 point `a, p`; 1 couple `a, m`; 2 distributed `a1, a2, w1, w2`). `supports` has one code for each node, one more than the spans: 0 free, 1 pinned, 2 fixed. Use consistent units.
+- **Result:** An array ref with one hash ref for each span: `force_a`, `force_b`, `moment_a`, `moment_b`, `deflection_a`, `slope_a`, `deflection_b`, `slope_b`.
+- **Errors:** `InvalidInput` names `spans`, `supports` (a mechanism or unknown code), `span` or `x`; `LengthMismatch` names `supports`; `NoValue` means that a result is not finite.
+- **Example:**
+
+```perl
+use Math::RiceMath::Beams qw(stiffness_solve);
+my $span = { length => 4, e => 1, i => 1, loads => [ { kind => 2, args => [ 0, 4, 3, 3 ] } ] };
+my $r = stiffness_solve( [ $span, $span ], [ 1, 1, 1 ] );
+printf "moment_b of span 0 %.6f\n", $r->[0]{moment_b};
+```
+
+```text
+moment_b of span 0 -6.000000
+```
+- **Single precision:** call `stiffness_solve_f32` with the same arguments.
+- **Method:** The direct stiffness method of an Euler-Bernoulli beam.
+
+### `stiffness_at`
+
+**In plain words:** Answers: what are shear, moment, slope and deflection at one place of such a beam?
+
+- **Call:** `stiffness_at($spans, $supports, $span, $x)`, from the module `Math::RiceMath::Beams`. `spans` has 1 to 16 hashes with `length`, `e`, `i` (all above 0) and `loads` (each `{kind, args}`: 0 point `a, p`; 1 couple `a, m`; 2 distributed `a1, a2, w1, w2`). `supports` has one code for each node, one more than the spans: 0 free, 1 pinned, 2 fixed. Use consistent units.
+- **Result:** A hash ref: `shear`, `moment`, `slope`, `deflection`, at `x` from the left node of the zero-based span.
+- **Errors:** `InvalidInput` names `spans`, `supports` (a mechanism or unknown code), `span` or `x`; `LengthMismatch` names `supports`; `NoValue` means that a result is not finite.
+- **Example:**
+
+```perl
+use Math::RiceMath::Beams qw(stiffness_at);
+my $span = { length => 4, e => 1, i => 1, loads => [ { kind => 2, args => [ 0, 4, 3, 3 ] } ] };
+my $r = stiffness_at( [ $span, $span ], [ 1, 1, 1 ], 0, 2 );
+printf "moment %.6f\n", $r->{moment};
+```
+
+```text
+moment 3.000000
+```
+- **Single precision:** call `stiffness_at_f32` with the same arguments.
+- **Method:** The direct stiffness method of an Euler-Bernoulli beam.
+
 ## Errors
 
 A failed call throws an object. Its class is under `Math::RiceMath::Beams::Error`. The object turns into a message when printed.
@@ -567,6 +621,10 @@ A wrong number of arguments, or a value that is not an array ref where one is ne
 The `f64` and `f32` results have the same bits as the Rust results. The tests replay reference rows through the binding and compare the results, the status codes and the error details with the Rust run, in both precisions.
 The Rust results were compared with reference results from an 80-digit calculation, with exact rational statics and with coarse finite differences. The reference data holds 5,489 rows for `f64` and 5,374 rows for `f32`.
 The largest error is 1.135 for `f64` and 1.123 for `f32`, in units of machine epsilon times the size of the result. These values were measured on that data. They are not global limits.
+
+Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
+
+The batch functions are in the Rust library only.
 
 ## Release notes
 

@@ -69,12 +69,12 @@ await test("Given a manifest, When namespace, resource or XML is invalid, Then r
     assert.notEqual(run("check-manifest").status, 0);
   }
 });
-await test("Given metadata, When registering, Then all twelve ids and matrix shapes match", () => {
+await test("Given metadata, When registering, Then all fourteen ids and matrix shapes match", () => {
   const { read, run } = sandbox();
   assert.equal(run("functions-json", "--check").status, 0);
   const metadata = JSON.parse(read("generated/functions.json")) as Metadata;
   const ids = [...read("src/register.ts").matchAll(/^  ([A-Z_]+):/gm)].map((m) => m[1]);
-  assert.equal(metadata.functions.length, 12);
+  assert.equal(metadata.functions.length, 14);
   assert.deepEqual(ids.sort(), metadata.functions.map((fn) => fn.id).sort());
   const moving = metadata.functions.find((fn) => fn.id === "MOVING_MAX_MOMENT");
   assert.deepEqual(

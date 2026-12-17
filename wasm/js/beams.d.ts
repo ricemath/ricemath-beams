@@ -48,6 +48,10 @@ export interface SpanLoad {
   a: number;
 }
 
+export type NodeSupport = "free" | "pinned" | "fixed";
+export interface StiffnessSpan { length: number; e: number; i: number; loads: LoadSpec[] }
+export interface SpanSolution { ends: Reactions; deflectionA: number; slopeA: number; deflectionB: number; slopeB: number }
+
 export interface Reactions {
   forceA: number;
   forceB: number;
@@ -102,6 +106,11 @@ export interface Functions {
   continuousAt(spans: SpanLoad[], span: number, x: number, e: number, i: number): Response;
 }
 
+export interface StiffnessFunctions {
+  stiffnessSolve(spans: StiffnessSpan[], supports: NodeSupport[]): SpanSolution[];
+  stiffnessAt(spans: StiffnessSpan[], supports: NodeSupport[], span: number, x: number): Response;
+}
+
 export interface Beams {
   version: string;
   exports: WebAssembly.Exports;
@@ -109,4 +118,5 @@ export interface Beams {
   kinds: readonly string[];
   f64: Functions;
   f32: Functions;
+  stiffness: { f64: StiffnessFunctions; f32: StiffnessFunctions };
 }

@@ -1,5 +1,5 @@
 import { call, engine } from "./engine.ts";
-import type { SpanLoad } from "../../wasm/js/beams.js";
+import type { LoadSpec, NodeSupport, SpanLoad, StiffnessSpan } from "../../wasm/js/beams.js";
 
 /**
  * Influence of a unit downward force on the upward reaction at support A.
@@ -213,4 +213,71 @@ export function continuous_at(
 export function continuous_extremes(spans: Range, e: number, i: number): number[][] {
   const all = call(() => engine().f64.continuousExtremes(toSpans(spans), e, i));
   return all.map((v) => [v.moment.value, v.moment.x, v.deflection.value, v.deflection.x]);
+}
+
+/** Build the spans of the stiffness method from a range of length, e, i and a range of load rows. */
+function toStiffness(spans: Range, loads: Range): StiffnessSpan[] {
+  const rows = spans.map((row) => {
+    const [length = NaN, e = NaN, i = NaN] = cells([row], "spans");
+    return { length, e, i, loads: [] as LoadSpec[] };
+  });
+  for (const row of loads) {
+    const [index = NaN, kind = NaN, a = NaN, b = NaN, c = NaN, d = NaN] = cells([row], "loads");
+    const span = Number.isInteger(index) ? rows[index] : undefined;
+    if (span === undefined) throw new RangeError("loads: span index is not a span of the range");
+    const name = tableName(["point", "couple", "distributed"], kind, "load kind");
+    if (name === "point") span.loads.push({ kind: "point", a, p: b });
+    else if (name === "couple") span.loads.push({ kind: "couple", a, m: b });
+    else span.loads.push({ kind: "distributed", a1: a, a2: b, w1: c, w2: d });
+  }
+  return rows;
+}
+
+const nodeCodes = ["free", "pinned", "fixed"] as const;
+const toSupports = (supports: Range): NodeSupport[] =>
+  cells(supports, "supports").map((v) => tableName(nodeCodes, v, "support") as NodeSupport);
+
+/**
+ * End forces, end moments, deflections and slopes of each span of a continuous beam by the stiffness method.
+ * @customfunction STIFFNESS_SOLVE
+ * @param spans Range with one row for each span: length, e, i; 1 to 16 spans.
+ * @param supports Node codes, a range read row by row, one more than spans: 0 free, 1 pinned, 2 fixed.
+ * @param loads Range with one row for each load: span index from zero, kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2.
+ * @returns One row for each span: force A, force B, moment A, moment B, deflection A, slope A, deflection B, slope B.
+ */
+export function stiffness_solve(spans: Range, supports: Range, loads: Range): number[][] {
+  const rows = toStiffness(spans, loads);
+  const all = call(() => engine().stiffness.f64.stiffnessSolve(rows, toSupports(supports)));
+  return all.map((v) => [
+    v.ends.forceA,
+    v.ends.forceB,
+    v.ends.momentA,
+    v.ends.momentB,
+    v.deflectionA,
+    v.slopeA,
+    v.deflectionB,
+    v.slopeB,
+  ]);
+}
+
+/**
+ * Shear, moment, slope and deflection at a place of one span of a continuous beam by the stiffness method.
+ * @customfunction STIFFNESS_AT
+ * @param spans Range with one row for each span: length, e, i; 1 to 16 spans.
+ * @param supports Node codes, a range read row by row, one more than spans: 0 free, 1 pinned, 2 fixed.
+ * @param loads Range with one row for each load: span index from zero, kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2.
+ * @param span Span index counted from zero, a whole number.
+ * @param x Position from the left end of the span, in [0, length], in length units.
+ * @returns One row: shear, moment, slope, deflection.
+ */
+export function stiffness_at(
+  spans: Range,
+  supports: Range,
+  loads: Range,
+  span: number,
+  x: number,
+): number[][] {
+  const rows = toStiffness(spans, loads);
+  const r = call(() => engine().stiffness.f64.stiffnessAt(rows, toSupports(supports), span, x));
+  return [[r.shear, r.moment, r.slope, r.deflection]];
 }

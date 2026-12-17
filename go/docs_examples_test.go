@@ -29,8 +29,12 @@ func TestDocsReadmeExamplesRun(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			t.Cleanup(func() { _ = os.RemoveAll(dir) })
-			if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0o600); err != nil {
+			t.Cleanup(func() {
+				if rmErr := os.RemoveAll(dir); rmErr != nil {
+					t.Errorf("remove %s: %v", dir, rmErr)
+				}
+			})
+			if err = os.WriteFile(filepath.Join(dir, "main.go"), []byte(code), 0o600); err != nil {
 				t.Fatal(err)
 			}
 			cmd := exec.Command("go", "run", ".")
