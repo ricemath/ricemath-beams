@@ -410,8 +410,8 @@ cp target/release/libricemath_beams_capi.so python/pyrmathbeams/_lib/
 cp LICENSE-MIT LICENSE-APACHE python/
 (cd python && maturin build --offline --locked --release --interpreter python3 --auditwheel skip \
   --target-dir ../target/pyo3-wheel --out ../target/wheels)
-mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathbeams-0.1.1-cp311-abi3-*.whl')
-[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathbeams-0.1.1-cp311-abi3-*.whl, found ${#WHEELS[@]}"
+mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathbeams-0.1.2-cp311-abi3-*.whl')
+[ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathbeams-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 WHEEL="${WHEELS[0]}"
 # Check the licence files inside the wheel, not the working copies, which can be stale.
 for f in LICENSE-MIT LICENSE-APACHE; do
@@ -483,13 +483,13 @@ perl_src=$(mktemp -d)
 perl_out=$(mktemp -d)
 cp -R perl/. "$perl_src/"
 (cd "$perl_src" && perl Makefile.PL && make distcheck && make dist) || fail "perl make dist failed"
-tar -xzf "$perl_src/Math-RiceMath-Beams-v0.1.1.tar.gz" -C "$perl_out"
-(cd "$perl_out/Math-RiceMath-Beams-v0.1.1" && perl Makefile.PL && RICEMATH_BEAMS_LIB="$OLDPWD/target/release/libricemath_beams_capi.so" make test) || fail "standalone tarball test failed"
+tar -xzf "$perl_src/Math-RiceMath-Beams-v0.1.2.tar.gz" -C "$perl_out"
+(cd "$perl_out/Math-RiceMath-Beams-v0.1.2" && perl Makefile.PL && RICEMATH_BEAMS_LIB="$OLDPWD/target/release/libricemath_beams_capi.so" make test) || fail "standalone tarball test failed"
 
 step "Perl: standalone CPAN tarball test with no C library and no repository"
 perl_bare=$(mktemp -d)
-tar -xzf "$perl_src/Math-RiceMath-Beams-v0.1.1.tar.gz" -C "$perl_bare"
-(cd "$perl_bare/Math-RiceMath-Beams-v0.1.1" && env -u RICEMATH_BEAMS_LIB -u RICEMATH_BEAMS_RESULTS perl Makefile.PL && env -u RICEMATH_BEAMS_LIB -u RICEMATH_BEAMS_RESULTS make test) || fail "tarball test without the C library failed"
+tar -xzf "$perl_src/Math-RiceMath-Beams-v0.1.2.tar.gz" -C "$perl_bare"
+(cd "$perl_bare/Math-RiceMath-Beams-v0.1.2" && env -u RICEMATH_BEAMS_LIB -u RICEMATH_BEAMS_RESULTS perl Makefile.PL && env -u RICEMATH_BEAMS_LIB -u RICEMATH_BEAMS_RESULTS make test) || fail "tarball test without the C library failed"
 
 step "R: build the package over the C library and run the testthat tests (r/)"
 cargo build --offline --locked $J --release -p ricemath-beams-capi
