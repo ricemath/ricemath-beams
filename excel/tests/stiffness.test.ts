@@ -23,8 +23,18 @@ const loads = [
   [1, 2, 0, 4, 1, 1],
 ];
 const model = [
-  { length: 4, e: 200, i: 3, loads: [{ kind: "distributed" as const, a1: 0, a2: 4, w1: 1, w2: 1 }] },
-  { length: 4, e: 200, i: 3, loads: [{ kind: "distributed" as const, a1: 0, a2: 4, w1: 1, w2: 1 }] },
+  {
+    length: 4,
+    e: 200,
+    i: 3,
+    loads: [{ kind: "distributed" as const, a1: 0, a2: 4, w1: 1, w2: 1 }],
+  },
+  {
+    length: 4,
+    e: 200,
+    i: 3,
+    loads: [{ kind: "distributed" as const, a1: 0, a2: 4, w1: 1, w2: 1 }],
+  },
 ];
 const nodes = ["pinned", "pinned", "pinned"] as const;
 

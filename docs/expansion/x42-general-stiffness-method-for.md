@@ -42,7 +42,7 @@ of `PLAN.md`. A port must keep the order of the checks: spans, support count, me
 The Excel Office.js add-in (`STIFFNESS_SOLVE`, `STIFFNESS_AT` in `excel/src/functions.ts`; ranges: spans N-by-3 length, e, i; supports N+1 codes 0 free, 1 pinned, 2 fixed; loads rows of span index, kind, then the load values) also has both.
 
 The C library (`rm_beams_stiffness_*`) and the JavaScript/TypeScript wrapper (`beams.stiffness`) have both
-functions for 1 to 16 spans; MATLAB does not.
+functions for 1 to 16 spans; MATLAB/Octave (`ricemath.beams.stiffness_solve`, `stiffness_at`) has both as well.
 
 The Python package (`pyrmathbeams.stiffness_solve`, `stiffness_at`, `_f32`; ctypes and pyo3) also has both.
 
