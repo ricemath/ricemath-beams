@@ -3454,3 +3454,42 @@ Failed Assertions: 0
 Unexpected Errors: 0
 
 == Ada: gnatformat --check
+
+== Ada: gnatcheck
+SKIPPED: gnatcheck
+
+== Ada: gnatprove (level 2, silver) on the SPARK units
+no SPARK unit yet: gnatprove not run
+
+== Python: ruff check and ruff format --check (python/)
+All checks passed!
+18 files already formatted
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [  9%]
+........................................................................ [ 18%]
+........................................................................ [ 28%]
+........................................................................ [ 37%]
+........................................................................ [ 46%]
+........................................................................ [ 56%]
+........................................................................ [ 65%]
+........................................................................ [ 74%]
+........................................................................ [ 84%]
+........................................................................ [ 93%]
+..................................................                       [100%]
+770 passed in 9.07s
+
+== Python: pyo3 package build, clippy and tests (python/pyo3)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.08s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.52s
+..............s                                                          [100%]
+14 passed, 1 skipped in 0.55s
+
+== Python: wheel build with maturin (pyo3 module and ctypes layer), install and replay
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options bindings from pyproject.toml
+    Finished `release` profile [optimized] target(s) in 2.06s
+📦 Including files matching "pyrmathbeams/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathbeams-0.1.2-cp311-abi3-linux_x86_64.whl
