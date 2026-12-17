@@ -529,7 +529,7 @@ All entries are finite. Use 1 to 16 spans and the same e and i in all spans. End
 ```
 <!-- result of the formula above -->
 ```text
-10.0000000000, 0.00000000000, -60.0000000000, 0.00000000000, 0.00000000000, 0.00000000000, -0.900000000000, -0.225000000000
+10.0000000000, -3.55271367880e-15, -60.0000000000, 0.00000000000, 0.00000000000, 0.00000000000, -0.900000000000, -0.225000000000
 ```
 
 **Method:** Direct stiffness method with the cubic element of an Euler-Bernoulli span.
