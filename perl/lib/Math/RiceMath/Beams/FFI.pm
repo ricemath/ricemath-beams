@@ -19,6 +19,7 @@ my %fields = (
     Span      => [qw(length w p a)],
     Ends      => [qw(moment_left moment_right shear_left shear_right)],
     Beam      => [ 'kind', 'args' ],
+    Solution  => [qw(force_a force_b moment_a moment_b deflection_a slope_a deflection_b slope_b)],
 );
 sub fields { my ( $class, $name ) = @_; return $fields{$name}; }
 
@@ -95,6 +96,13 @@ sub instance {
             _record( $class, @layout );
             $new->type( "record($class)*" => "${shape}_${precision}" );
         }
+    }
+    for my $precision (qw(double float)) {
+        _record(
+            __PACKAGE__ . "::Stiffness_$precision",
+            ( map { ( $precision, $_ ) } qw(length e i) ),
+            'opaque', 'loads', 'size_t', 'count'
+        );
     }
     _record(
         __PACKAGE__ . '::Detail', 'sint32',      'code',        'uint32',

@@ -89,6 +89,89 @@ sub _call {
     }
     return $array ? \@out : $out[0];
 }
+
+# Loads of one span, packed as C load records.
+sub _loads_buffer {
+    my ( $precision, $loads ) = @_;
+    croak 'loads must be an array reference' if ref $loads ne 'ARRAY';
+    my $class  = "Math::RiceMath::Beams::FFI::Beam_$precision";
+    my $buffer = q{};
+    for my $load ( @{$loads} ) {
+        my @args = @{ $load->{args} };
+        croak 'a load takes at most 4 args' if @args > 4;
+        push @args, (0) x ( 4 - @args );
+        my $record = $class->new( kind => $load->{kind}, args => \@args );
+        $buffer .= ${$record};
+    }
+    return $buffer;
+}
+
+# General stiffness method. A true $at selects stiffness_at, with a span index and a position.
+sub _stiffness {
+    my ( $at, $precision, @values ) = @_;
+    my $name = $at ? 'stiffness_at' : 'stiffness_solve';
+    croak "$name expects " . ( $at ? 4 : 2 ) . ' arguments' if @values != ( $at ? 4 : 2 );
+    my ( $spans, $supports, @position ) = @values;
+    croak 'spans must be an array reference'    if ref $spans ne 'ARRAY';
+    croak 'supports must be an array reference' if ref $supports ne 'ARRAY';
+    my $ffi = Math::RiceMath::Beams::FFI->instance;
+    my ( @loads, @records );
+
+    for my $span ( @{$spans} ) {
+        my $loads = $span->{loads} // [];
+        push @loads, _loads_buffer( $precision, $loads );
+        my ($address) = scalar_to_buffer( $loads[-1] );
+        my $record = "Math::RiceMath::Beams::FFI::Stiffness_$precision"->new(
+            length => $span->{length},
+            e      => $span->{e},
+            i      => $span->{i},
+            loads  => $address,
+            count  => scalar @{$loads},
+        );
+        push @records, ${$record};
+    }
+    my $input       = join q{}, @records;
+    my $codes       = pack 'L*', @{$supports};
+    my $result      = $at ? 'Response' : 'Solution';
+    my $size        = $ffi->sizeof("${result}_$precision");
+    my $count       = $at ? 1 : scalar @{$spans};
+    my $output      = "\0" x ( $size * ( $count || 1 ) );
+    my ($input_at)  = scalar_to_buffer($input);
+    my ($codes_at)  = scalar_to_buffer($codes);
+    my ($output_at) = scalar_to_buffer($output);
+    my @types       = ( 'opaque', 'size_t', 'opaque', 'size_t' );
+    push @types, 'size_t', $precision if $at;
+    my $symbol   = "rm_beams_$name" . ( $precision eq 'float' ? '_f32' : q{} );
+    my $function = $ffi->function( $symbol, [ @types, 'opaque', 'Detail' ], 'sint32' );
+    my $detail   = Math::RiceMath::Beams::FFI::Detail->new;
+    my $status   = $function->call(
+        $input_at, scalar @{$spans},
+        $codes_at, scalar @{$supports},
+        @position, $output_at, $detail
+    );
+    croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
+    my $fields = Math::RiceMath::Beams::FFI->fields($result);
+    my @out;
+
+    for my $index ( 0 .. $count - 1 ) {
+        my %solution;
+        @solution{ @{$fields} } = unpack _format($precision) . '*', substr $output, $index * $size,
+            $size;
+        push @out, \%solution;
+    }
+    return $at ? $out[0] : \@out;
+}
+
+for my $precision (qw(double float)) {
+    my $suffix = $precision eq 'float' ? '_f32' : q{};
+    for my $at ( 0, 1 ) {
+        my $name = ( $at ? 'stiffness_at' : 'stiffness_solve' ) . $suffix;
+        push @EXPORT_OK, $name;
+        ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Public functions are installed by name.
+        no strict 'refs';
+        *{$name} = sub { return _stiffness( $at, $precision, @_ ); };
+    }
+}
 for my $row (@table) {
     for my $precision (qw(double float)) {
         my $name = $row->[0] . ( $precision eq 'float' ? '_f32' : q{} );
