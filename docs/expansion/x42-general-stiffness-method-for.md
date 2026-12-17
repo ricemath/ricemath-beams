@@ -39,8 +39,10 @@ pub fn stiffness_at<T: Float, const N: usize>(
 Units, valid range, errors, citation and an example are in the rustdoc of each item. The signs are S1 to S7
 of `PLAN.md`. A port must keep the order of the checks: spans, support count, mechanism, `span`, `x`.
 
+The Excel Office.js add-in (`STIFFNESS_SOLVE`, `STIFFNESS_AT` in `excel/src/functions.ts`; ranges: spans N-by-3 length, e, i; supports N+1 codes 0 free, 1 pinned, 2 fixed; loads rows of span index, kind, then the load values) also has both.
+
 The C library (`rm_beams_stiffness_*`) and the JavaScript/TypeScript wrapper (`beams.stiffness`) have both
-functions for 1 to 16 spans; MATLAB does not.
+functions for 1 to 16 spans; MATLAB/Octave (`ricemath.beams.stiffness_solve`, `stiffness_at`) has both as well.
 
 The Python package (`pyrmathbeams.stiffness_solve`, `stiffness_at`, `_f32`; ctypes and pyo3) also has both.
 
@@ -73,4 +75,5 @@ checks the two-equal-span table values and compares with the three-moment equati
 | Extreme values | not named by this task |
 | `spec/*.yaml` for the new items | `tools/check_specs.py` accepts specs only for its fixed module list; that tool is not in the scope of this task |
 | Fixtures in `tests/fixtures/` | that folder belongs to `gen_fixtures.py`; the values are in `tests/data/` |
-| Excel, MATLAB and ports other than C, wasm, Python, Ada, Perl and Go | later tasks |
+| Excel XLL (`excel-xll/`) | not built; later task |
+| Ports other than C, wasm, MATLAB/Octave, Excel Office.js, Python, Ada, Perl and Go | later tasks |

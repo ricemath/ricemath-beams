@@ -121,6 +121,8 @@ Examples use metres and kilonewtons. Steel has `e = 210e6` kN/m²; `i = 8e-5` m�
 | [BEAMS.CONTINUOUS_SPAN_ENDS](#continuous_span_ends) | `spans` (1–16 rows, length/w/p/a below) | `continuous::continuous_span_ends` | One row per span: left/right moment (F·L), left/right shear (F) |
 | [BEAMS.CONTINUOUS_AT](#continuous_at) | `spans` (1–16 rows), `span` (whole index, 0 to row count − 1), `x` (L, [0, selected length]), `e` (F/L², > 0), `i` (L⁴, > 0) | `continuous::continuous_at` | One row: shear (F), moment (F·L), slope (rad), deflection (L) |
 | [BEAMS.CONTINUOUS_EXTREMES](#continuous_extremes) | `spans` (1–16 rows), `e` (F/L², > 0), `i` (L⁴, > 0) | `continuous::continuous_extremes` | One row per span: moment (F·L), local x (L), deflection (L), local x (L) |
+| [BEAMS.STIFFNESS_SOLVE](#stiffness_solve) | `spans` (1–16 rows), `supports`, `loads` | `stiffness::stiffness_solve` | One row per span: force A, force B, moment A, moment B, deflection A, slope A, deflection B, slope B |
+| [BEAMS.STIFFNESS_AT](#stiffness_at) | `spans`, `supports`, `loads`, `span`, `x` | `stiffness::stiffness_at` | One row: shear, moment, slope, deflection |
 
 ### `INFLUENCE_REACTION_A`
 
@@ -501,6 +503,68 @@ All entries are finite. Use 1 to 16 spans and the same e and i in all spans. End
 ```
 
 **Method:** Solves the three-moment equation and searches each span for the largest values.
+
+### `STIFFNESS_SOLVE`
+
+**In plain words:** Answers: what are the end forces, end moments, deflections and slopes of each span of a beam over several supports?
+
+**Call:** `=BEAMS.STIFFNESS_SOLVE(spans, supports, loads)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `spans` | numeric range, three columns | mixed | Rows of length, e, i | 1 to 16 rows; length > 0, e > 0, i > 0 |
+| `supports` | numeric range | none | Node codes read row by row: 0 free, 1 pinned, 2 fixed | One more than the spans |
+| `loads` | numeric range, six columns | mixed | Rows of span index (from 0), kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2 | Finite; positions inside the span |
+
+**Result:** Eight numeric cells for each span: force A, force B, moment A, moment B, deflection A, slope A, deflection B, slope B. Values keep their signs. Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: a numeric input violates the limits above, or the beam is a mechanism. `#VALUE!`: other call failures; check the argument count and range shapes.
+
+**Example:**
+
+```text
+=BEAMS.STIFFNESS_SOLVE({6,200,4},{2,0},{0,0,6,10})
+```
+<!-- result of the formula above -->
+```text
+10.0000000000, -3.55271367880e-15, -60.0000000000, 0.00000000000, 0.00000000000, 0.00000000000, -0.900000000000, -0.225000000000
+```
+
+**Method:** Direct stiffness method with the cubic element of an Euler-Bernoulli span.
+
+### `STIFFNESS_AT`
+
+**In plain words:** Answers: what are the shear, moment, slope and deflection at one place of a span of a beam over several supports?
+
+**Call:** `=BEAMS.STIFFNESS_AT(spans, supports, loads, span, x)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `spans` | numeric range, three columns | mixed | Rows of length, e, i | 1 to 16 rows; length > 0, e > 0, i > 0 |
+| `supports` | numeric range | none | Node codes read row by row: 0 free, 1 pinned, 2 fixed | One more than the spans |
+| `loads` | numeric range, six columns | mixed | Rows of span index (from 0), kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2 | Finite; positions inside the span |
+| `span` | number | none | Span index from 0 | A whole number inside the spans |
+| `x` | number | L | Position from the left end of the span | In [0, length] |
+
+**Result:** Four numeric cells: shear, moment, slope, deflection. Values keep their signs. Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: a numeric input violates the limits above, or the beam is a mechanism. `#VALUE!`: other call failures; check the argument count and range shapes.
+
+**Example:**
+
+```text
+=BEAMS.STIFFNESS_AT({6,200,4},{2,0},{0,0,6,10},0,3)
+```
+<!-- result of the formula above -->
+```text
+10.0000000000, -30.0000000000, -0.168750000000, -0.281250000000
+```
+
+**Method:** Direct stiffness method with the cubic element of an Euler-Bernoulli span.
 
 ### Beam rows and shared limits
 
