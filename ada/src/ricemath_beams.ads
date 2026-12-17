@@ -116,5 +116,9 @@ private
         "nonfinite span end result";
       Nonfinite_Result : aliased constant String :=
         "a result is not finite in the type";
+      Supports         : aliased constant String := "supports";
+      Bad_Load         : aliased constant String := "a load is not valid";
+      Mechanism        : aliased constant String :=
+        "the beam is a mechanism: fix one node or support two nodes";
    end Input_Text;
 end Ricemath_Beams;
