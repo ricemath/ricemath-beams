@@ -225,7 +225,7 @@ func StiffnessAt[T Float](spans []StiffnessSpan[T], supports []NodeSupport, span
 	if err != nil {
 		return Response[T]{}, err
 	}
-	loadEnds, err :=fixed.Reactions()
+	loadEnds, err := fixed.Reactions()
 	if err != nil {
 		return Response[T]{}, err
 	}
