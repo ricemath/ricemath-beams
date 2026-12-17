@@ -73,7 +73,7 @@ for my $solve ( \&stiffness_solve, \&stiffness_solve_f32 ) {
 my $free = { length => 4, e => 1, i => 1 };
 for my $case (
     [ 'spans',    sub { return stiffness_solve( [],                            [2] ) } ],
-    [ 'spans',    sub { return stiffness_solve( [ { %{$free}, length => 0 } ], [ 2, 0 ] ) } ],
+    [ 'spans',    sub { return stiffness_solve( [ { %{$free}, length => 0 } ], [ 2, 0 ] ) } ],    ## no critic (ValuesAndExpressions::ProhibitCommaSeparatedStatements) -- call arguments, not statements
     [ 'supports', sub { return stiffness_solve( [$free],                       [ 0, 0 ] ) } ],
     [ 'supports', sub { return stiffness_solve( [$free],                       [ 9, 9 ] ) } ],
     [ 'span',     sub { return stiffness_at( [$free], [ 1, 1 ], 1, 0 ) } ],
