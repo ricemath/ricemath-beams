@@ -379,8 +379,6 @@ elif ! grep -rqE "SPARK_Mode *(=>|\\() *On" ada/src; then echo "no SPARK unit ye
 else gnatprove -P ada/ricemath_beams.gpr --level=2 --mode=silver -j2; fi
 
 step "Fortran: version equals Cargo.toml, build with warnings as errors, fixture replay, C results, example"
-require_tool gfortran
-require_tool fpm
 (
   cargo_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
   grep -q "^version = \"$cargo_version\"" fortran/fpm.toml || fail "fortran/fpm.toml version differs from Cargo.toml"
