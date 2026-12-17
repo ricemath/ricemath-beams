@@ -10,7 +10,6 @@ import (
 )
 
 func stNum[T Float](t *testing.T, s string) T {
-	t.Helper()
 	v, err := strconv.ParseFloat(s, 64)
 	if err != nil {
 		t.Fatal(err)
@@ -98,9 +97,7 @@ func TestStiffnessReplayF32(t *testing.T) { stReplay[float32](t, 2e-4) }
 
 func stUniform(w float64) []Load[float64] { return []Load[float64]{NewDistributedLoad(0, 4, w, w)} }
 
-func stPins(n int) []NodeSupport {
-	return slices.Repeat([]NodeSupport{NodePinned}, n)
-}
+func stPins(n int) []NodeSupport { return slices.Repeat([]NodeSupport{NodePinned}, n) }
 
 func TestStiffnessTwoEqualSpans(t *testing.T) {
 	sp := StiffnessSpan[float64]{4, 1, 1, stUniform(3)}
@@ -117,7 +114,7 @@ func TestStiffnessTwoEqualSpans(t *testing.T) {
 
 func TestStiffnessAgreesWithThreeMoment(t *testing.T) {
 	three := []SpanLoad[float64]{{4, 2, 5, 1}, {4, 1, 7, 3}}
-	spans := make([]StiffnessSpan[float64], 0, len(three))
+	var spans []StiffnessSpan[float64]
 	for _, s := range three {
 		spans = append(spans, StiffnessSpan[float64]{4, 1, 1, append(stUniform(s.W), NewPointLoad(s.A, s.P))})
 	}

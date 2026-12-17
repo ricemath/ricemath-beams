@@ -24,10 +24,8 @@ type SpanSolution[T Float] struct {
 	DeflectionA, SlopeA, DeflectionB, SlopeB T
 }
 
-type (
-	stVec[T Float] [2]T
-	stMat[T Float] [2][2]T
-)
+type stVec[T Float] [2]T
+type stMat[T Float] [2][2]T
 
 func stMul[T Float](m stMat[T], v stVec[T]) stVec[T] {
 	return stVec[T]{T(m[0][0]*v[0]) + T(m[0][1]*v[1]), T(m[1][0]*v[0]) + T(m[1][1]*v[1])}
@@ -75,13 +73,11 @@ func stPivot[T Float](d stMat[T], r *stVec[T], support NodeSupport) stMat[T] {
 	return stInverse(d)
 }
 
-func stElement[T Float](s StiffnessSpan[T]) [3]stMat[T] {
-	l := s.Length
-	unit := s.E * (s.I / l)
-	c, d := 4*unit, 2*unit
-	b := 6 * unit / l
-	a := 12 * unit / l / l
-	return [3]stMat[T]{{{a, b}, {b, c}}, {{-a, b}, {-b, d}}, {{a, -b}, {-b, c}}}
+func stElement[T Float](s StiffnessSpan[T]) (k11, k12, k22 stMat[T]) {
+	unit := s.E * (s.I / s.Length)
+	c, d, b := 4*unit, 2*unit, 6*unit/s.Length
+	a := 12 * unit / s.Length / s.Length
+	return stMat[T]{{a, b}, {b, c}}, stMat[T]{{-a, b}, {-b, d}}, stMat[T]{{a, -b}, {-b, c}}
 }
 
 func stFixedEnd[T Float](s StiffnessSpan[T]) (Reactions[T], error) {
@@ -130,8 +126,7 @@ func stDisplacements[T Float](spans []StiffnessSpan[T], supports []NodeSupport) 
 	var rhs stVec[T]
 	for q, s := range spans {
 		left, right := supports[q], supports[q+1]
-		el := stElement(s)
-		k11, k12, k22 := el[0], el[1], el[2]
+		k11, k12, k22 := stElement(s)
 		f, err := stFixedEnd(s)
 		if err != nil {
 			return nil, err
@@ -160,8 +155,7 @@ func stDisplacements[T Float](spans []StiffnessSpan[T], supports []NodeSupport) 
 }
 
 func stSolution[T Float](s StiffnessSpan[T], left, right stVec[T]) (SpanSolution[T], error) {
-	el := stElement(s)
-	k11, k12, k22 := el[0], el[1], el[2]
+	k11, k12, k22 := stElement(s)
 	a, b := stMul(k11, left), stMul(k12, right)
 	c, d := stMul(stTranspose(k12), left), stMul(k22, right)
 	f, err := stFixedEnd(s)
@@ -171,13 +165,10 @@ func stSolution[T Float](s StiffnessSpan[T], left, right stVec[T]) (SpanSolution
 	shear := a[0] + b[0]
 	ends, err := Reactions[T]{f.ForceA + shear, f.ForceB - shear, f.MomentA - (a[1] + b[1]), f.MomentB + (c[1] + d[1])}.checked()
 	sol := SpanSolution[T]{ends, left[0], left[1], right[0], right[1]}
-	if err != nil {
-		return sol, err
+	if err == nil && !(isFinite(sol.DeflectionA) && isFinite(sol.SlopeA) && isFinite(sol.DeflectionB) && isFinite(sol.SlopeB)) {
+		err = noValue()
 	}
-	if !(isFinite(sol.DeflectionA) && isFinite(sol.SlopeA) && isFinite(sol.DeflectionB) && isFinite(sol.SlopeB)) {
-		return sol, noValue()
-	}
-	return sol, nil
+	return sol, err
 }
 
 // StiffnessSolve solves a continuous beam by the direct stiffness method with the cubic Euler-Bernoulli
