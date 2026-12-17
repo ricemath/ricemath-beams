@@ -1,0 +1,230 @@
+V "GNAT Lib v14"
+M P W=b
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_ACCESS_SUBPROGRAMS
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IO
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LONG_LONG_INTEGERS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_LOOPS
+
+U beam_example%b	beam_example.adb	ba9b8bb8 NE OO SU
+W ada%s			ada.ads			ada.ali
+Z ada.exceptions%s	a-except.adb		a-except.ali
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+W ada.text_io%s		a-textio.adb		a-textio.ali
+Z ada.text_io.float_aux%s
+Z ada.text_io.float_io%s
+Z ada.text_io.generic_aux%s  a-tigeau.adb	a-tigeau.ali
+Z ada.unchecked_conversion%s
+Z interfaces%s		interfac.ads		interfac.ali
+W ricemath_beams%s	ricemath_beams.adb	ricemath_beams.ali
+W ricemath_beams.continuous%s  ricemath_beams-continuous.adb  ricemath_beams-continuous.ali
+Z ricemath_beams.floats%s  ricemath_beams-floats.adb  ricemath_beams-floats.ali
+W ricemath_beams.influence%s  ricemath_beams-influence.adb  ricemath_beams-influence.ali
+W ricemath_beams.moving%s  ricemath_beams-moving.adb  ricemath_beams-moving.ali
+Z ricemath_beams.search%s  ricemath_beams-search.adb  ricemath_beams-search.ali
+W system%s		system.ads		system.ali
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.concat_2%s	s-conca2.adb		s-conca2.ali
+Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
+Z system.img_flt%s	s-imgflt.ads		s-imgflt.ali
+Z system.img_lflt%s	s-imglfl.ads		s-imglfl.ali
+Z system.img_llf%s	s-imgllf.ads		s-imgllf.ali
+Z system.img_util%s	s-imguti.adb		s-imguti.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+Z system.val_flt%s	s-valflt.ads		s-valflt.ali
+Z system.val_lflt%s	s-vallfl.ads		s-vallfl.ali
+Z system.val_llf%s	s-valllf.ads		s-valllf.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-tiflau.ads		20250523110204 40ab5f5e ada.text_io.float_aux%s
+D a-tiflau.adb		20250523110204 1a734a41 ada.text_io.float_aux%b
+D a-tiflio.ads		20250523110204 48a0360d ada.text_io.float_io%s
+D a-tiflio.adb		20250523110204 46ae63e6 ada.text_io.float_io%b
+D a-tigeau.ads		20250523110204 e643cdf3 ada.text_io.generic_aux%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D beam_example.adb	20261215050633 159d5d0a beam_example%b
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D ricemath_beams.ads	20261215050247 bb0893c8 ricemath_beams%s
+D ricemath_beams.adb	20261215050247 d8fb5c0a ricemath_beams%b
+D ricemath_beams-continuous.ads  20261215050247 c30ccf51 ricemath_beams.continuous%s
+D ricemath_beams-continuous.adb  20261215050247 f1188b57 ricemath_beams.continuous%b
+D ricemath_beams-floats.ads  20261215050247 f72fc208 ricemath_beams.floats%s
+D ricemath_beams-floats.adb  20261215050247 6f009630 ricemath_beams.floats%b
+D ricemath_beams-influence.ads  20261215050247 a7b81140 ricemath_beams.influence%s
+D ricemath_beams-influence.adb  20261215050247 7b1227fb ricemath_beams.influence%b
+D ricemath_beams-moving.ads  20261215050247 4455dcb5 ricemath_beams.moving%s
+D ricemath_beams-moving.adb  20261215050247 964938e4 ricemath_beams.moving%b
+D ricemath_beams-search.ads  20261215050247 186ed4de ricemath_beams.search%s
+D ricemath_beams-search.adb  20261215050247 42e945ec ricemath_beams.search%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-conca2.ads		20250523110204 b5fb73f7 system.concat_2%s
+D s-conca4.ads		20250523110204 33f85f3e system.concat_4%s
+D s-conca6.ads		20250523110204 8252f108 system.concat_6%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
+D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imager.ads		20250523110204 45c7157d system.image_r%s
+D s-imageu.ads		20250523110204 b0b50650 system.image_u%s
+D s-imgflt.ads		20250523110204 d12816b5 system.img_flt%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-imglfl.ads		20250523110204 941be202 system.img_lflt%s
+D s-imgllf.ads		20250523110204 e85a7fe5 system.img_llf%s
+D s-imgllu.ads		20250523110204 55ba53d8 system.img_llu%s
+D s-imguns.ads		20250523110204 c4e23690 system.img_uns%s
+D s-imguti.ads		20250523110204 7719a4b9 system.img_util%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-powflt.ads		20250523110204 a51ab9b8 system.powten_flt%s
+D s-powlfl.ads		20250523110204 ac0852c8 system.powten_lflt%s
+D s-powllf.ads		20250523110204 9b99e843 system.powten_llf%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valflt.ads		20250523110204 78fc9326 system.val_flt%s
+D s-vallfl.ads		20250523110204 944236a7 system.val_lflt%s
+D s-valllf.ads		20250523110204 03043e61 system.val_llf%s
+D s-valrea.ads		20250523110204 f0598c00 system.val_real%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_llu.ads		20250523110204 8f3536c5 system.vs_llu%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+G a e
+G c Z b b [beam_example standard 7 11 none]
+G r i none [beam_example standard 7 11 none] [floats ricemath_beams 5 24 none]
+G r i none [beam_example standard 7 11 none] [influence ricemath_beams 5 24 none]
+G r i none [beam_example standard 7 11 none] [types ricemath_beams 40 12 none]
+G r i none [beam_example standard 7 11 none] [moving ricemath_beams 5 24 none]
+G r i none [beam_example standard 7 11 none] [search ricemath_beams 3 24 none]
+G r i none [beam_example standard 7 11 none] [continuous ricemath_beams 5 24 none]
+G r c none [beam_example standard 7 11 none] [invalid ricemath_beams 30 13 none]
+G r c none [beam_example standard 7 11 none] [no_value_error ricemath_beams 32 13 none]
+G r c none [beam_example standard 7 11 none] [mismatch ricemath_beams 31 13 none]
+G r s error [beam_example standard 7 11 none] [errorIP ricemath_beams 14 9 none]
+G r c none [beam_example standard 7 11 none] [error_text ricemath_beams 35 13 none]
+X 1 ada.ads
+16K9*Ada 20e8 17|1r6 1r26 11r27
+X 10 a-textio.ads
+58K13*Text_IO 785e16 17|1w10 1r30 11r31
+89I12*Field{integer}
+284U14*New_Line 17|22s7
+515U14*Put 17|20s7
+565U14*Put_Line 17|47s4
+X 13 a-tiflio.ads
+46k21*Float_IO 121e25 17|11r39
+88U14 Put 17|21s15[11]
+90i7 Fore{10|89I12} 17|21r27[11]
+91i7 Aft{10|89I12} 17|21r38[11]
+92i7 Exp{10|89I12} 17|21r48[11]
+X 17 beam_example.adb
+7U11*Beam_Example 7b11 48l5 48t17
+8K12 IL[26|5] 24r24 24r37 31r24 31r37
+9K12 Train[28|5] 25r24 26r6 26r43
+10K12 CB[22|5] 12r24 14r48 16r14 27r24 27r42 28r24 29r24 30r6
+11K12 Numbers[13|46] 21r7
+12a4 Spans{22|9A9[10]} 16r32 27r67
+14V13 At_X{30|7R9[22|7[17|10]]} 14b13 14>19 14>22 14>25 17l8 17t12 28s48
+. 30r49
+14f19 X{long_float} 16r42
+14f22 E{long_float} 16r45
+14f25 I{long_float} 16r48
+18U14 Show 18b14 18>20 18>36 23l8 23t12 42s4 43s4 44s4 45s4 46s4
+18a20 Label{string} 20r12
+18f36 Value{long_float} 21r20
+24r4 Reaction{26|10R9[8]} 33r12 42r37
+25r4 Moving{28|9R9[9]} 34r16 43r27
+27r4 Ends{22|12R9[10]} 35r16 44r24
+28r4 Response{30|7R9[22|7[17|10]]} 36r16 45r32
+29r4 Peak{30|16R9[22|7[17|10]]} 37r16 46r25
+31r4 Bad{26|10R9[8]} 38r14 47r26
+X 20 ricemath_beams.ads
+3K9*Ricemath_Beams 17|2w6 2r26 3r6 4r6 5r6 8r22 9r25 10r22 20|120e19
+35V13*Error_Text{string} 17|47s14
+42R12 Response
+43f32 Deflection{long_float} 17|45r47[30|5[22|7[17|10]]]
+50R12 Extreme
+51f10 Value{long_float} 17|46r43[30|5[22|7[17|10]]]
+54R12 Extremes
+55r10 Moment{50R12[30|5[22|7[17|10]]]} 17|46r36[30|5[22|7[17|10]]]
+75R12 Moving_Moment
+76f10 Value{long_float} 17|43r40[28|7[17|9]]
+79R12 Span_Load
+80f10 Length{long_float} 17|13m8[30|5[22|7[17|10]]]
+80f18 W{long_float} 17|13m23[30|5[22|7[17|10]]]
+80f21 P{long_float} 17|13m33[30|5[22|7[17|10]]]
+80f24 A{long_float} 17|13m43[30|5[22|7[17|10]]]
+83R12 Span_Ends
+84f37 Shear_Left{long_float} 17|44r39[30|5[22|7[17|10]]]
+X 22 ricemath_beams-continuous.ads
+5k24*Continuous 17|5w21 10r37 22|73e30
+7K12 S[30|3] 17|14r51[10] 28r27[10] 29r27[10] 30r9[10]
+9A9 Span_Array(20|79R12[30|5[22|7[17|10]]])<integer> 17|12r27[10]
+10A9 Ends_Array(20|83R12[30|5[22|7[17|10]]])<integer>
+12R9 Ends_Result 17|27r27[10]
+18a13 Value{10A9[17|10]} 17|44r29[10]
+52V13 Continuous_Span_Ends{12R9[17|10]} 17|27s45[10]
+58V13 Continuous_At{30|7R9[7[17|10]]} 17|16s17[10]
+X 26 ricemath_beams-influence.ads
+5k24*Influence 17|3w21 8r37 26|41e29
+10R9 Result 17|24r27[8] 31r27[8]
+10b17 Success{boolean} 17|33r21[8] 38r18[8]
+13f13 Value{long_float} 17|42r46[8]
+16r13 Fault{20|14R9} 17|47r30[8]
+20V13 Influence_Reaction_A{10R9[17|8]} 17|24s40[8] 31s40[8]
+X 28 ricemath_beams-moving.ads
+5k24*Moving 17|4w21 9r40 28|33e26
+8A9 Real_Array(long_float)<integer> 17|26r49[9]
+9R9 Result 17|25r30[9]
+9b17 Success{boolean} 17|34r23[9]
+12r13 Value{20|75R12[7[17|9]]} 17|43r34[9]
+29V13 Moving_Max_Moment{9R9[17|9]} 17|26s12[9]
+X 30 ricemath_beams-search.ads
+7R9 Response_Result 17|14r53[22|7[17|10]] 28r29[22|7[17|10]]
+7b26 Success{boolean} 17|36r25[22|7[17|10]]
+10r13 Value{20|42R12[5[22|7[17|10]]]} 17|45r41[22|7[17|10]]
+16R9 Result 17|29r29[22|7[17|10]]
+16b17 Success{boolean} 17|37r21[22|7[17|10]]
+19r13 Value{20|54R12[5[22|7[17|10]]]} 17|46r30[22|7[17|10]]
+30V13 Search_Extremes{16R9[22|7[17|10]]} 17|30s11[22|7[17|10]]
+

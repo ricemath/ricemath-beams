@@ -1,6 +1,7 @@
 with Document_Tests;
 with Search_Tests;
 with Continuous_Tests;
+with Stiffness_Tests;
 with Influence_Moving_Tests;
 with Interfaces;
 use type Interfaces.Unsigned_64;
@@ -144,6 +145,8 @@ procedure Test_Main is
            (T, Search_Tests'Access, "Bounded search");
          Registration.Register_Routine
            (T, Continuous_Tests'Access, "Continuous beams");
+         Registration.Register_Routine
+           (T, Stiffness_Tests'Access, "General stiffness method");
          Registration.Register_Routine
            (T, Influence_Moving_Tests'Access, "Influence and moving loads");
          Registration.Register_Routine
