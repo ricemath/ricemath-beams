@@ -145,7 +145,7 @@ fn continuous_n<T: Float, const N: usize>(
 ) -> Result<Vec<T>, Error> {
     let a: [SpanLoad<T>; N] = match s.try_into() {
         Ok(a) => a,
-        Err(_) => panic!("N spans"),
+        Err(rejected) => panic!("N spans: {rejected:?}"),
     };
     if rest.is_empty() {
         Ok(continuous_span_ends(&a)?
@@ -289,16 +289,14 @@ fn main() {
     let mut json = String::from("{\n");
     for (q, ((name, a), (other, b))) in f64s.iter().zip(&f32s).enumerate() {
         assert_eq!(name, other);
-        if writeln!(
+        if let Err(err) = writeln!(
             json,
             "  \"{name}\":{{\"f64\":{},\"f32\":{}}}{}",
             a.json(),
             b.json(),
             if q == 26 { "" } else { "," }
-        )
-        .is_err()
-        {
-            panic!("write report");
+        ) {
+            panic!("write report: {err}");
         }
     }
     json.push_str("}\n");
