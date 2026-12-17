@@ -64,7 +64,10 @@ func stReplay[T Float](t *testing.T, tol float64) {
 				scale[f[1]] = new([4]float64)
 			}
 			for j := range scale[f[1]] {
-				v, _ := strconv.ParseFloat(f[4+j], 64)
+				v, err := strconv.ParseFloat(f[4+j], 64)
+				if err != nil {
+					t.Fatal(err)
+				}
 				scale[f[1]][j] = math.Max(scale[f[1]][j], math.Abs(v))
 			}
 		}
@@ -72,13 +75,19 @@ func stReplay[T Float](t *testing.T, tol float64) {
 	for name, def := range cases {
 		sup, spans := stParse[T](t, def)
 		for _, f := range rows[name] {
-			k, _ := strconv.Atoi(f[2])
+			k, err := strconv.Atoi(f[2])
+			if err != nil {
+				t.Fatal(err)
+			}
 			r, err := StiffnessAt(spans, sup, k, stNum[T](t, f[3]))
 			if err != nil {
 				t.Fatal(name, err)
 			}
 			for j, g := range [4]T{r.Shear, r.Moment, r.Slope, r.Deflection} {
-				want, _ := strconv.ParseFloat(f[4+j], 64)
+				want, err := strconv.ParseFloat(f[4+j], 64)
+				if err != nil {
+					t.Fatal(err)
+				}
 				if math.Abs(float64(g)-want) > tol*scale[name][j] {
 					t.Errorf("%s span %d x %s item %d: got %g want %g", name, k, f[3], j, g, want)
 				}
