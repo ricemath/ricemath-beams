@@ -62,7 +62,8 @@ def parse(text: str) -> tuple[list[Export], list[str]]:
                     )
                 mode = (
                     2
-                    if name.replace("_f32", "") in {"continuous_span_ends", "continuous_extremes", "stiffness_solve"}
+                    if name.replace("_f32", "")
+                    in {"continuous_span_ends", "continuous_extremes", "stiffness_solve"}
                     else 1
                 )
                 exports.append(
@@ -96,7 +97,7 @@ def adapter(export: Export) -> str:
 
 def array_adapter(export: Export) -> str:
     """Marshal typed slices and records, with buffer lengths from the C contract."""
-    name, _, output, fields, params, mode = export
+    name, _, _, _, params, _ = export
     scalar = "float" if name.endswith("_f32") else "double"
     lines, args, cleanup = ["    (void)k;"], [], []
     index = 0
@@ -178,6 +179,12 @@ def array_adapter(export: Export) -> str:
             )
             args.append(value)
         index += 1
+    return adapter_tail(export, lines, args, cleanup)
+
+
+def adapter_tail(export: Export, lines: list[str], args: list[str], cleanup: list[str]) -> str:
+    """Close a typed adapter: call the C function and copy the records out."""
+    name, _, output, fields, _, mode = export
     count = "spans_n" if mode == 2 else "1"
     lines.append(f"    {output} r[{16 if mode == 2 else 1}];")
     lines.append(f"    int32_t rc = rm_beams_{name}({', '.join(args)}, r, d);")
@@ -201,7 +208,10 @@ def stiffness_records(scalar: str, index: int) -> list[str]:
     return [
         f"    size_t spans_n = matrix_rows({a}, 3, 16);",
         f"    size_t supports_n = vector_size({b});",
-        f"    size_t loads_n = mxGetNumberOfElements({c}) == 0 ? 0 : matrix_rows({c}, 6, SIZE_MAX);",
+        (
+            f"    size_t loads_n = mxGetNumberOfElements({c}) == 0 ? 0 : "
+            f"matrix_rows({c}, 6, SIZE_MAX);"
+        ),
         f"    {span_type} *spans = mxCalloc(spans_n + 1, sizeof *spans);",
         f"    {load_type} *loads = mxCalloc(loads_n + 1, sizeof *loads);",
         "    uint32_t *supports = mxCalloc(supports_n + 1, sizeof *supports);",
