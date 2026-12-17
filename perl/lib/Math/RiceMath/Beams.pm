@@ -100,8 +100,8 @@ sub _loads_buffer {
         my @args = @{ $load->{args} };
         croak 'a load takes at most 4 args' if @args > 4;
         push @args, (0) x ( 4 - @args );
-        my $record = $class->new( kind => $load->{kind}, args => \@args );
-        $buffer .= ${$record};
+        my $packed = $class->new( kind => $load->{kind}, args => \@args );
+        $buffer .= ${$packed};
     }
     return $buffer;
 }
@@ -121,14 +121,14 @@ sub _stiffness {
         my $loads = $span->{loads} // [];
         push @loads, _loads_buffer( $precision, $loads );
         my ($address) = scalar_to_buffer( $loads[-1] );
-        my $record = "Math::RiceMath::Beams::FFI::Stiffness_$precision"->new(
+        my $packed = "Math::RiceMath::Beams::FFI::Stiffness_$precision"->new(
             length => $span->{length},
             e      => $span->{e},
             i      => $span->{i},
             loads  => $address,
             count  => scalar @{$loads},
         );
-        push @records, ${$record};
+        push @records, ${$packed};
     }
     my $input       = join q{}, @records;
     my $codes       = pack 'L*', @{$supports};
@@ -427,6 +427,35 @@ Example: C<continuous_extremes([{length => 4, w => 3, p => 0, a => 0}], 210.0e6,
 C<continuous_extremes_f32($spans, $e, $i)> is the single precision form of L</continuous_extremes>.
 It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
 Example: C<continuous_extremes_f32([{length => 4, w => 3, p => 0, a => 0}], 210.0e6, 8.0e-5)>.
+
+=head2 stiffness_solve
+
+C<stiffness_solve($spans, $supports)> solves a continuous beam by the general stiffness method, for 1 to 16
+spans. A span is a hash with C<length>, C<e>, C<i> and C<loads> (an array of C<< {kind, args} >>; kind 0 is a
+point force C<a, p>, 1 a couple C<a, m>, 2 a distributed load C<a1, a2, w1, w2>). C<supports> has one code for
+each node, one more than the spans: 0 free, 1 pinned, 2 fixed. Returns one hash for each span with C<force_a>,
+C<force_b>, C<moment_a>, C<moment_b>, C<deflection_a>, C<slope_a>, C<deflection_b> and C<slope_b>.
+
+Example: C<stiffness_solve([{length => 4, e => 1, i => 1}], [2, 0])>.
+
+=head2 stiffness_solve_f32
+
+C<stiffness_solve_f32($spans, $supports)> is the single precision form of L</stiffness_solve>.
+
+Example: C<stiffness_solve_f32([{length => 4, e => 1, i => 1}], [2, 0])>.
+
+=head2 stiffness_at
+
+C<stiffness_at($spans, $supports, $span, $x)> gives C<shear>, C<moment>, C<slope> and C<deflection> at C<x>
+from the left node of the zero-based C<span>. The other arguments are those of L</stiffness_solve>.
+
+Example: C<stiffness_at([{length => 4, e => 1, i => 1}], [1, 1], 0, 2)>.
+
+=head2 stiffness_at_f32
+
+C<stiffness_at_f32($spans, $supports, $span, $x)> is the single precision form of L</stiffness_at>.
+
+Example: C<stiffness_at_f32([{length => 4, e => 1, i => 1}], [1, 1], 0, 2)>.
 
 =head1 ERRORS
 

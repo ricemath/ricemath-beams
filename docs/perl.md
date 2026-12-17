@@ -104,6 +104,8 @@ Import each function by name, as in `use Math::RiceMath::Beams qw(influence_mome
 | [`moving_max_moment`](#moving_max_moment) | what is the largest bending moment anywhere in the beam when a train of wheel loads drives over it, and where is it? |
 | [`continuous_span_ends`](#continuous_span_ends) | what bending moments and shear forces act at the supports of a beam that lies over three or more supports? |
 | [`continuous_at`](#continuous_at) | what are shear, moment, slope and deflection at one place of a beam over several supports? |
+| [`stiffness_solve`](#stiffness_solve) | what forces and moments act at the ends of each span of a continuous beam with any supports? |
+| [`stiffness_at`](#stiffness_at) | what are shear, moment, slope and deflection at one place of such a beam? |
 | [`continuous_extremes`](#continuous_extremes) | what is the largest bending moment, and the largest bend, in each span of a beam over several supports, and where are they? |
 | [`search_extremes`](#search_extremes) | where is the bending moment largest, and where does the beam bend most? |
 
@@ -528,6 +530,50 @@ deflection_x 3.000000
 ```
 - **Single precision:** call `search_extremes_f32` with the same arguments. It rounds the inputs and the result through a C `float`.
 - **Method:** Looks at many points of the beam and refines the best ones. It can miss two peaks very close together.
+
+### `stiffness_solve`
+
+**In plain words:** Answers: what forces and moments act at the ends of each span of a continuous beam with any supports?
+
+- **Call:** `stiffness_solve($spans, $supports)`, from the module `Math::RiceMath::Beams`. `spans` has 1 to 16 hashes with `length`, `e`, `i` (all above 0) and `loads` (each `{kind, args}`: 0 point `a, p`; 1 couple `a, m`; 2 distributed `a1, a2, w1, w2`). `supports` has one code for each node, one more than the spans: 0 free, 1 pinned, 2 fixed. Use consistent units.
+- **Result:** An array ref with one hash ref for each span: `force_a`, `force_b`, `moment_a`, `moment_b`, `deflection_a`, `slope_a`, `deflection_b`, `slope_b`.
+- **Errors:** `InvalidInput` names `spans`, `supports` (a mechanism or unknown code), `span` or `x`; `LengthMismatch` names `supports`; `NoValue` means that a result is not finite.
+- **Example:**
+
+```perl
+use Math::RiceMath::Beams qw(stiffness_solve);
+my $span = { length => 4, e => 1, i => 1, loads => [ { kind => 2, args => [ 0, 4, 3, 3 ] } ] };
+my $r = stiffness_solve( [ $span, $span ], [ 1, 1, 1 ] );
+printf "moment_b of span 0 %.6f\n", $r->[0]{moment_b};
+```
+
+```text
+moment_b of span 0 -6.000000
+```
+- **Single precision:** call `stiffness_solve_f32` with the same arguments.
+- **Method:** The direct stiffness method of an Euler-Bernoulli beam.
+
+### `stiffness_at`
+
+**In plain words:** Answers: what are shear, moment, slope and deflection at one place of such a beam?
+
+- **Call:** `stiffness_at($spans, $supports, $span, $x)`, from the module `Math::RiceMath::Beams`. `spans` has 1 to 16 hashes with `length`, `e`, `i` (all above 0) and `loads` (each `{kind, args}`: 0 point `a, p`; 1 couple `a, m`; 2 distributed `a1, a2, w1, w2`). `supports` has one code for each node, one more than the spans: 0 free, 1 pinned, 2 fixed. Use consistent units.
+- **Result:** A hash ref: `shear`, `moment`, `slope`, `deflection`, at `x` from the left node of the zero-based span.
+- **Errors:** `InvalidInput` names `spans`, `supports` (a mechanism or unknown code), `span` or `x`; `LengthMismatch` names `supports`; `NoValue` means that a result is not finite.
+- **Example:**
+
+```perl
+use Math::RiceMath::Beams qw(stiffness_at);
+my $span = { length => 4, e => 1, i => 1, loads => [ { kind => 2, args => [ 0, 4, 3, 3 ] } ] };
+my $r = stiffness_at( [ $span, $span ], [ 1, 1, 1 ], 0, 2 );
+printf "moment %.6f\n", $r->{moment};
+```
+
+```text
+moment 3.000000
+```
+- **Single precision:** call `stiffness_at_f32` with the same arguments.
+- **Method:** The direct stiffness method of an Euler-Bernoulli beam.
 
 ## Errors
 

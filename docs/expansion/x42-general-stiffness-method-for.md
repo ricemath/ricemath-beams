@@ -44,6 +44,9 @@ functions for 1 to 16 spans; MATLAB does not.
 
 The Python package (`pyrmathbeams.stiffness_solve`, `stiffness_at`, `_f32`; ctypes and pyo3) also has both.
 
+The Ada crate (`Ricemath_Beams.Stiffness`, native code, `Stiffness_Solve` and `Stiffness_At`) and the Perl
+module (`stiffness_solve`, `stiffness_at`, `_f32`; FFI over the C library, 1 to 16 spans) also have both.
+
 ## Method
 
 The direct stiffness method with the cubic element of an Euler-Bernoulli span. Only one method is built: the
@@ -68,4 +71,4 @@ checks the two-equal-span table values and compares with the three-moment equati
 | Extreme values | not named by this task |
 | `spec/*.yaml` for the new items | `tools/check_specs.py` accepts specs only for its fixed module list; that tool is not in the scope of this task |
 | Fixtures in `tests/fixtures/` | that folder belongs to `gen_fixtures.py`; the values are in `tests/data/` |
-| Go, Excel, MATLAB and other ports | later tasks |
+| Go, Excel, MATLAB and ports other than C, wasm, Python, Ada and Perl | later tasks |

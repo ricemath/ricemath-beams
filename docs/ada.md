@@ -159,6 +159,24 @@ An Error is a value; it does not raise an exception.
 **Errors:** Invalid_Input names the first invalid argument. No_Value means that a result is not finite. Checks run in order: spans, e, i.
 **Example:** `CB.Continuous_Extremes (Spans, 200.0, 1.0)`.
 
+### Stiffness_Solve
+
+**In plain words:** Answers: what forces and moments act at the ends of each span of a continuous beam with free, pinned or fixed nodes?
+
+**Call:** `ST.Stiffness_Solve (Spans : ST.Span_Array; Supports : ST.Support_Array) return ST.Solve_Result`. **Units:** any consistent set.
+**Result and limits:** Value has one Span_Solution per span. ST is an instance of Ricemath_Beams.Stiffness. A Span has Length, E, I (above 0) and Loads (a Load_Ref, or null). Supports has one entry more than Spans.
+**Errors:** Invalid_Input names spans or supports (mechanism); Length_Mismatch names supports; No_Value means that a result is not finite.
+**Example:** `ST.Stiffness_Solve (Spans, [ST.Fixed, ST.Free])`.
+
+### Stiffness_At
+
+**In plain words:** Answers: what are shear, moment, slope and deflection at one place of such a beam?
+
+**Call:** `ST.Stiffness_At (Spans : ST.Span_Array; Supports : ST.Support_Array; Index : Natural; X : Real) return ST.S.Response_Result`. **Units:** shear: force; moment: force * length; slope: radians; deflection: length.
+**Result and limits:** Value is a Response. Index is the zero-based span; X is local to it.
+**Errors:** As Stiffness_Solve, then Invalid_Input names span or x.
+**Example:** `ST.Stiffness_At (Spans, [ST.Pinned, ST.Pinned], 0, 2.0)`.
+
 ### Span_Reactions
 
 **In plain words:** Gives the support forces for one span with an even load, one point force and known end moments.
