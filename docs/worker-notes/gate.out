@@ -4246,3 +4246,9 @@ ok 22 - bad input gives \#NUM! or a range error
    Compiling libm v0.2.16
    Compiling ricemath-beams v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-138068-a56b1afdd86e48b8891506810ddc40d9/demand-fc9f560213894ed78d0eee72fab2decf-20261217-092100/work)
    Compiling ricemath-beams-capi v0.1.2 (/home/kevin/.cache/skybuild-keeper-runs/run-138068-a56b1afdd86e48b8891506810ddc40d9/demand-fc9f560213894ed78d0eee72fab2decf-20261217-092100/work/capi)
+    Finished `release` profile [optimized] target(s) in 16.36s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-138068-a56b1afdd86e48b8891506810ddc40d9/demand-fc9f560213894ed78d0eee72fab2decf-20261217-092100/work/excel-xll/src/xll.c.
