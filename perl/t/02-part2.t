@@ -29,7 +29,9 @@ use Math::RiceMath::Beams::FFI ();
 my $no_library = eval { Math::RiceMath::Beams::FFI::find_library(); 1 }
     ? q{}
     : 'C library not installed: set RICEMATH_BEAMS_LIB';
-subtest 'C library calls' => sub {
+subtest 'C library calls' => \&library_calls;
+
+sub library_calls {
     plan( skip_all => $no_library ) if $no_library;
     my $native_bits = <DATA>;
     for my $line ( split /;/xms, $native_bits ) {
@@ -90,7 +92,8 @@ subtest 'C library calls' => sub {
         }
     }
     done_testing;
-};
+    return;
+}
 
 open my $pod, '<', "$Bin/../lib/Math/RiceMath/Beams.pm" or croak $OS_ERROR;
 my $text = do { local $INPUT_RECORD_SEPARATOR = undef; <$pod> };
