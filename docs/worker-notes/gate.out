@@ -3537,3 +3537,530 @@ This is perltidy, v20260826
 
 == Perl: tests under prove
     Finished `release` profile [optimized] target(s) in 0.02s
+perl/t/00-dist.t ....... 
+# Seeded srand with seed '20261217' from local date.
+ok 1 - MANIFEST lists every distribution file exactly once
+ok 2 - MANIFEST entry exists: Changes
+ok 3 - MANIFEST entry exists: examples/example.pl
+ok 4 - MANIFEST entry exists: lib/Math/RiceMath/Beams/Error.pm
+ok 5 - MANIFEST entry exists: lib/Math/RiceMath/Beams/FFI.pm
+ok 6 - MANIFEST entry exists: lib/Math/RiceMath/Beams.pm
+ok 7 - MANIFEST entry exists: LICENSE
+ok 8 - MANIFEST entry exists: Makefile.PL
+ok 9 - MANIFEST entry exists: MANIFEST
+ok 10 - MANIFEST entry exists: .perlcriticrc
+ok 11 - MANIFEST entry exists: .perltidyrc
+ok 12 - MANIFEST entry exists: README.md
+ok 13 - MANIFEST entry exists: t/00-dist.t
+ok 14 - MANIFEST entry exists: t/01-smoke.t
+ok 15 - MANIFEST entry exists: t/02-part2.t
+ok 16 - MANIFEST entry exists: t/10-replay.t
+ok 17 - MANIFEST entry exists: t/20-docs.t
+ok 18 - MANIFEST entry exists: t/21-dist.t
+ok 19 - MANIFEST entry exists: t/22-pod.t
+ok 20 - MANIFEST entry exists: t/30-stiffness.t
+ok 21 - MANIFEST entry exists: t/lib/Replay.pm
+ok 22 - Cargo.toml has a version
+ok 23 - Perl and Cargo versions agree
+ok 24 - module loads
+ok 25 - CPAN workflow exists
+ok 26 - workflow runs on v* and perl-v* tags
+ok 27 - workflow supports manual runs
+ok 28 - publish uses the cpan environment
+ok 29 - publish checks MetaCPAN releases
+ok 30 - CPAN upload job is limited to tag pushes
+ok 31 - CPAN upload skips an existing release
+1..31
+ok
+perl/t/01-smoke.t ...... 
+# Seeded srand with seed '20261217' from local date.
+ok 1 - MSWin32 names
+ok 2 - darwin names
+ok 3 - linux names
+ok 4 - version is strict
+ok 5 - error class
+ok 6 - message names the variable
+ok 7 - releases URL
+ok 8 - influence_moment result
+ok 9 - influence_reaction_a_f32 returns a value
+1..9
+ok
+perl/t/02-part2.t ...... 
+# Seeded srand with seed '20261217' from local date.
+ok 1 - Math::RiceMath::Beams::Error::LibraryNotFound=HASH->isa('Math::RiceMath::Beams::Error::LibraryNotFound')
+ok 2 - configured location
+ok 3 - prebuilt archives
+ok 4 - C library calls {
+    ok 1 - influence_reaction_a case 0 bits
+    ok 2 - influence_reaction_b case 0 bits
+    ok 3 - influence_shear case 0 bits
+    ok 4 - influence_moment case 0 bits
+    ok 5 - influence_deflection case 0 bits
+    ok 6 - influence_slope case 0 bits
+    ok 7 - moving_max_moment_at case 0 bits
+    ok 8 - moving_max_moment case 0 bits
+    ok 9 - search_extremes case 0 bits
+    ok 10 - continuous_span_ends case 0 bits
+    ok 11 - continuous_at case 0 bits
+    ok 12 - continuous_extremes case 0 bits
+    ok 13 - influence_reaction_a case 1 bits
+    ok 14 - influence_reaction_b case 1 bits
+    ok 15 - influence_shear case 1 bits
+    ok 16 - influence_moment case 1 bits
+    ok 17 - influence_deflection case 1 bits
+    ok 18 - influence_slope case 1 bits
+    ok 19 - moving_max_moment_at case 1 bits
+    ok 20 - moving_max_moment case 1 bits
+    ok 21 - search_extremes case 1 bits
+    ok 22 - continuous_span_ends case 1 bits
+    ok 23 - continuous_at case 1 bits
+    ok 24 - continuous_extremes case 1 bits
+    ok 25 - influence_reaction_a_f32 case 0 bits
+    ok 26 - influence_reaction_b_f32 case 0 bits
+    ok 27 - influence_shear_f32 case 0 bits
+    ok 28 - influence_moment_f32 case 0 bits
+    ok 29 - influence_deflection_f32 case 0 bits
+    ok 30 - influence_slope_f32 case 0 bits
+    ok 31 - moving_max_moment_at_f32 case 0 bits
+    ok 32 - moving_max_moment_f32 case 0 bits
+    ok 33 - search_extremes_f32 case 0 bits
+    ok 34 - continuous_span_ends_f32 case 0 bits
+    ok 35 - continuous_at_f32 case 0 bits
+    ok 36 - continuous_extremes_f32 case 0 bits
+    ok 37 - influence_reaction_a_f32 case 1 bits
+    ok 38 - influence_reaction_b_f32 case 1 bits
+    ok 39 - influence_shear_f32 case 1 bits
+    ok 40 - influence_moment_f32 case 1 bits
+    ok 41 - influence_deflection_f32 case 1 bits
+    ok 42 - influence_slope_f32 case 1 bits
+    ok 43 - moving_max_moment_at_f32 case 1 bits
+    ok 44 - moving_max_moment_f32 case 1 bits
+    ok 45 - search_extremes_f32 case 1 bits
+    ok 46 - continuous_span_ends_f32 case 1 bits
+    ok 47 - continuous_at_f32 case 1 bits
+    ok 48 - continuous_extremes_f32 case 1 bits
+    ok 49 - Math::RiceMath::Beams::Error::InvalidInput=HASH->isa('Math::RiceMath::Beams::Error::InvalidInput')
+    ok 50 - influence_reaction_a C detail
+    ok 51 - set retains a zero count
+    ok 52 - Math::RiceMath::Beams::Error::LengthMismatch=HASH->isa('Math::RiceMath::Beams::Error::LengthMismatch')
+    ok 53 - moving_max_moment C detail
+    ok 54 - set retains a zero count
+    ok 55 - Math::RiceMath::Beams::Error::InvalidInput=HASH->isa('Math::RiceMath::Beams::Error::InvalidInput')
+    ok 56 - search_extremes C detail
+    ok 57 - set retains a zero count
+    ok 58 - Math::RiceMath::Beams::Error::InvalidInput=HASH->isa('Math::RiceMath::Beams::Error::InvalidInput')
+    ok 59 - continuous_at C detail
+    ok 60 - set retains a zero count
+    ok 61 - Math::RiceMath::Beams::Error::InvalidInput=HASH->isa('Math::RiceMath::Beams::Error::InvalidInput')
+    ok 62 - influence_reaction_a C detail
+    ok 63 - set retains a zero count
+    ok 64 - Math::RiceMath::Beams::Error::LengthMismatch=HASH->isa('Math::RiceMath::Beams::Error::LengthMismatch')
+    ok 65 - moving_max_moment C detail
+    ok 66 - set retains a zero count
+    ok 67 - Math::RiceMath::Beams::Error::InvalidInput=HASH->isa('Math::RiceMath::Beams::Error::InvalidInput')
+    ok 68 - search_extremes C detail
+    ok 69 - set retains a zero count
+    ok 70 - Math::RiceMath::Beams::Error::InvalidInput=HASH->isa('Math::RiceMath::Beams::Error::InvalidInput')
+    ok 71 - continuous_at C detail
+    ok 72 - set retains a zero count
+    1..72
+}
+ok 5 - stiffness_solve POD
+ok 6 - stiffness_at POD
+ok 7 - stiffness_solve_f32 POD
+ok 8 - stiffness_at_f32 POD
+ok 9 - influence_reaction_a POD
+ok 10 - influence_reaction_a_f32 POD
+ok 11 - influence_reaction_b POD
+ok 12 - influence_reaction_b_f32 POD
+ok 13 - influence_shear POD
+ok 14 - influence_shear_f32 POD
+ok 15 - influence_moment POD
+ok 16 - influence_moment_f32 POD
+ok 17 - influence_deflection POD
+ok 18 - influence_deflection_f32 POD
+ok 19 - influence_slope POD
+ok 20 - influence_slope_f32 POD
+ok 21 - moving_max_moment_at POD
+ok 22 - moving_max_moment_at_f32 POD
+ok 23 - moving_max_moment POD
+ok 24 - moving_max_moment_f32 POD
+ok 25 - search_extremes POD
+ok 26 - search_extremes_f32 POD
+ok 27 - continuous_span_ends POD
+ok 28 - continuous_span_ends_f32 POD
+ok 29 - continuous_at POD
+ok 30 - continuous_at_f32 POD
+ok 31 - continuous_extremes POD
+ok 32 - continuous_extremes_f32 POD
+ok 33 - all functions exported
+1..33
+ok
+perl/t/10-replay.t ..... 
+# Seeded srand with seed '20261217' from local date.
+# R lines: 10863 (f32 5374, f64 5489)
+# differences: 0
+ok 1 - every R line has the same status, bits and detail field
+ok 2 - the R count equals END
+ok 3 - every function has an R line
+1..3
+ok
+perl/t/20-docs.t ....... 
+# Seeded srand with seed '20261217' from local date.
+ok 1 - documented Perl block equals the example script
+ok 2 - expected output marker has a text block
+ok 3 - example runs {
+    ok 1 - example exits successfully
+    ok 2 - example output line count
+    ok 3 - example output line 1
+    ok 4 - example output line 2
+    ok 5 - example output line 3
+    ok 6 - example output line 4
+    ok 7 - example output line 5
+    ok 8 - example output line 6
+    ok 9 - function example exits successfully
+    ok 10 - function example output 1
+    ok 11 - function example exits successfully
+    ok 12 - function example output 2
+    ok 13 - function example exits successfully
+    ok 14 - function example output 3
+    ok 15 - function example exits successfully
+    ok 16 - function example output 4
+    ok 17 - function example exits successfully
+    ok 18 - function example output 5
+    ok 19 - function example exits successfully
+    ok 20 - function example output 6
+    ok 21 - function example exits successfully
+    ok 22 - function example output 7
+    ok 23 - function example exits successfully
+    ok 24 - function example output 8
+    ok 25 - function example exits successfully
+    ok 26 - function example output 9
+    ok 27 - function example exits successfully
+    ok 28 - function example output 10
+    ok 29 - function example exits successfully
+    ok 30 - function example output 11
+    ok 31 - function example exits successfully
+    ok 32 - function example output 12
+    ok 33 - function example exits successfully
+    ok 34 - function example output 13
+    ok 35 - function example exits successfully
+    ok 36 - function example output 14
+    ok 37 - every function section has a checked example
+    1..37
+}
+ok 4 - guide documents stiffness_solve
+ok 5 - guide documents stiffness_at
+ok 6 - guide documents stiffness_solve_f32
+ok 7 - guide documents stiffness_at_f32
+ok 8 - guide documents influence_reaction_a
+ok 9 - guide documents influence_reaction_a_f32
+ok 10 - guide documents influence_reaction_b
+ok 11 - guide documents influence_reaction_b_f32
+ok 12 - guide documents influence_shear
+ok 13 - guide documents influence_shear_f32
+ok 14 - guide documents influence_moment
+ok 15 - guide documents influence_moment_f32
+ok 16 - guide documents influence_deflection
+ok 17 - guide documents influence_deflection_f32
+ok 18 - guide documents influence_slope
+ok 19 - guide documents influence_slope_f32
+ok 20 - guide documents moving_max_moment_at
+ok 21 - guide documents moving_max_moment_at_f32
+ok 22 - guide documents moving_max_moment
+ok 23 - guide documents moving_max_moment_f32
+ok 24 - guide documents search_extremes
+ok 25 - guide documents search_extremes_f32
+ok 26 - guide documents continuous_span_ends
+ok 27 - guide documents continuous_span_ends_f32
+ok 28 - guide documents continuous_at
+ok 29 - guide documents continuous_at_f32
+ok 30 - guide documents continuous_extremes
+ok 31 - guide documents continuous_extremes_f32
+1..31
+ok
+perl/t/21-dist.t ....... 
+# Seeded srand with seed '20261217' from local date.
+ok 1 - MANIFEST has no missing files
+ok 2 - MANIFEST omits no distribution files
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Beams
+Writing MYMETA.yml and MYMETA.json
+ok 3 - perl Makefile.PL succeeds
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+ok 4 - make distcheck succeeds
+rm -rf Math-RiceMath-Beams-v0.1.2
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Beams-v0.1.2', 'best');"
+mkdir Math-RiceMath-Beams-v0.1.2
+mkdir Math-RiceMath-Beams-v0.1.2/lib
+mkdir Math-RiceMath-Beams-v0.1.2/lib/Math
+mkdir Math-RiceMath-Beams-v0.1.2/lib/Math/RiceMath
+mkdir Math-RiceMath-Beams-v0.1.2/t
+mkdir Math-RiceMath-Beams-v0.1.2/lib/Math/RiceMath/Beams
+mkdir Math-RiceMath-Beams-v0.1.2/t/lib
+mkdir Math-RiceMath-Beams-v0.1.2/examples
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-Beams-v0.1.2.tar Math-RiceMath-Beams-v0.1.2
+Math-RiceMath-Beams-v0.1.2/
+Math-RiceMath-Beams-v0.1.2/META.json
+Math-RiceMath-Beams-v0.1.2/META.yml
+Math-RiceMath-Beams-v0.1.2/MANIFEST
+Math-RiceMath-Beams-v0.1.2/Changes
+Math-RiceMath-Beams-v0.1.2/examples/
+Math-RiceMath-Beams-v0.1.2/examples/example.pl
+Math-RiceMath-Beams-v0.1.2/.perltidyrc
+Math-RiceMath-Beams-v0.1.2/LICENSE
+Math-RiceMath-Beams-v0.1.2/Makefile.PL
+Math-RiceMath-Beams-v0.1.2/t/
+Math-RiceMath-Beams-v0.1.2/t/lib/
+Math-RiceMath-Beams-v0.1.2/t/lib/Replay.pm
+Math-RiceMath-Beams-v0.1.2/t/01-smoke.t
+Math-RiceMath-Beams-v0.1.2/t/30-stiffness.t
+Math-RiceMath-Beams-v0.1.2/t/02-part2.t
+Math-RiceMath-Beams-v0.1.2/t/21-dist.t
+Math-RiceMath-Beams-v0.1.2/t/00-dist.t
+Math-RiceMath-Beams-v0.1.2/t/10-replay.t
+Math-RiceMath-Beams-v0.1.2/t/22-pod.t
+Math-RiceMath-Beams-v0.1.2/t/20-docs.t
+Math-RiceMath-Beams-v0.1.2/lib/
+Math-RiceMath-Beams-v0.1.2/lib/Math/
+Math-RiceMath-Beams-v0.1.2/lib/Math/RiceMath/
+Math-RiceMath-Beams-v0.1.2/lib/Math/RiceMath/Beams/
+Math-RiceMath-Beams-v0.1.2/lib/Math/RiceMath/Beams/Error.pm
+Math-RiceMath-Beams-v0.1.2/lib/Math/RiceMath/Beams/FFI.pm
+Math-RiceMath-Beams-v0.1.2/lib/Math/RiceMath/Beams.pm
+Math-RiceMath-Beams-v0.1.2/.perlcriticrc
+Math-RiceMath-Beams-v0.1.2/README.md
+rm -rf Math-RiceMath-Beams-v0.1.2
+gzip --best Math-RiceMath-Beams-v0.1.2.tar
+Created Math-RiceMath-Beams-v0.1.2.tar.gz
+ok 5 - make dist succeeds
+ok 6 - distribution tarball exists and is nonempty
+ok 7 - packaging leaves no files in the source tree
+1..7
+ok
+perl/t/22-pod.t ........ 
+# Seeded srand with seed '20261217' from local date.
+ok 1 - found modules under lib/
+ok 2 - /home/kevin/.cache/skybuild-keeper-runs/run-138068-a56b1afdd86e48b8891506810ddc40d9/demand-fc9f560213894ed78d0eee72fab2decf-20261217-092100/work/perl/t/../lib/Math/RiceMath/Beams.pm has no POD errors
+ok 3 - /home/kevin/.cache/skybuild-keeper-runs/run-138068-a56b1afdd86e48b8891506810ddc40d9/demand-fc9f560213894ed78d0eee72fab2decf-20261217-092100/work/perl/t/../lib/Math/RiceMath/Beams.pm has no POD warnings
+ok 4 - /home/kevin/.cache/skybuild-keeper-runs/run-138068-a56b1afdd86e48b8891506810ddc40d9/demand-fc9f560213894ed78d0eee72fab2decf-20261217-092100/work/perl/t/../lib/Math/RiceMath/Beams/Error.pm has no POD errors
+ok 5 - /home/kevin/.cache/skybuild-keeper-runs/run-138068-a56b1afdd86e48b8891506810ddc40d9/demand-fc9f560213894ed78d0eee72fab2decf-20261217-092100/work/perl/t/../lib/Math/RiceMath/Beams/Error.pm has no POD warnings
+ok 6 - /home/kevin/.cache/skybuild-keeper-runs/run-138068-a56b1afdd86e48b8891506810ddc40d9/demand-fc9f560213894ed78d0eee72fab2decf-20261217-092100/work/perl/t/../lib/Math/RiceMath/Beams/FFI.pm has no POD errors
+ok 7 - /home/kevin/.cache/skybuild-keeper-runs/run-138068-a56b1afdd86e48b8891506810ddc40d9/demand-fc9f560213894ed78d0eee72fab2decf-20261217-092100/work/perl/t/../lib/Math/RiceMath/Beams/FFI.pm has no POD warnings
+ok 8 - the 13 head1 sections exist in order
+ok 9 - the copyright section links justanyone.com
+ok 10 - stiffness_solve has documentation
+ok 11 - stiffness_at has documentation
+ok 12 - stiffness_solve_f32 has documentation
+ok 13 - stiffness_at_f32 has documentation
+ok 14 - influence_reaction_a has documentation
+ok 15 - influence_reaction_a_f32 has documentation
+ok 16 - influence_reaction_b has documentation
+ok 17 - influence_reaction_b_f32 has documentation
+ok 18 - influence_shear has documentation
+ok 19 - influence_shear_f32 has documentation
+ok 20 - influence_moment has documentation
+ok 21 - influence_moment_f32 has documentation
+ok 22 - influence_deflection has documentation
+ok 23 - influence_deflection_f32 has documentation
+ok 24 - influence_slope has documentation
+ok 25 - influence_slope_f32 has documentation
+ok 26 - moving_max_moment_at has documentation
+ok 27 - moving_max_moment_at_f32 has documentation
+ok 28 - moving_max_moment has documentation
+ok 29 - moving_max_moment_f32 has documentation
+ok 30 - search_extremes has documentation
+ok 31 - search_extremes_f32 has documentation
+ok 32 - continuous_span_ends has documentation
+ok 33 - continuous_span_ends_f32 has documentation
+ok 34 - continuous_at has documentation
+ok 35 - continuous_at_f32 has documentation
+ok 36 - continuous_extremes has documentation
+ok 37 - continuous_extremes_f32 has documentation
+ok 38 - SYNOPSIS has a code block
+ok 39 - SYNOPSIS calls representative functions
+ok 40 - SYNOPSIS loads the module
+ok 41 - native library is present
+ok 42 - SYNOPSIS exits 0
+ok 43 - SYNOPSIS prints output
+ok 44 - Changes mentions the current version
+1..44
+ok
+perl/t/30-stiffness.t .. 
+# Seeded srand with seed '20261217' from local date.
+ok 1 - f64 two_equal_uniform
+ok 2 - f64 unequal_mixed
+ok 3 - f64 fixed_ends
+ok 4 - f64 overhangs
+ok 5 - f64 cantilever_two_parts
+ok 6 - f64 interior_fixed_and_hanger
+ok 7 - f64 counts
+ok 8 - f32 two_equal_uniform
+ok 9 - f32 unequal_mixed
+ok 10 - f32 fixed_ends
+ok 11 - f32 overhangs
+ok 12 - f32 cantilever_two_parts
+ok 13 - f32 interior_fixed_and_hanger
+ok 14 - f32 counts
+ok 15 - one solution per span
+ok 16 - middle moment
+ok 17 - middle reaction
+ok 18 - one solution per span
+ok 19 - middle moment
+ok 20 - middle reaction
+ok 21 - Math::RiceMath::Beams::Error::InvalidInput=HASH->isa('Math::RiceMath::Beams::Error::InvalidInput')
+ok 22 - error names spans
+ok 23 - Math::RiceMath::Beams::Error::InvalidInput=HASH->isa('Math::RiceMath::Beams::Error::InvalidInput')
+ok 24 - error names spans
+ok 25 - Math::RiceMath::Beams::Error::InvalidInput=HASH->isa('Math::RiceMath::Beams::Error::InvalidInput')
+ok 26 - error names supports
+ok 27 - Math::RiceMath::Beams::Error::InvalidInput=HASH->isa('Math::RiceMath::Beams::Error::InvalidInput')
+ok 28 - error names supports
+ok 29 - Math::RiceMath::Beams::Error::InvalidInput=HASH->isa('Math::RiceMath::Beams::Error::InvalidInput')
+ok 30 - error names span
+ok 31 - Math::RiceMath::Beams::Error::InvalidInput=HASH->isa('Math::RiceMath::Beams::Error::InvalidInput')
+ok 32 - error names x
+ok 33 - Math::RiceMath::Beams::Error::LengthMismatch=HASH->isa('Math::RiceMath::Beams::Error::LengthMismatch')
+1..33
+ok
+All tests successful.
+Files=8, Tests=191,  6 wallclock secs ( 0.08 usr  0.02 sys +  4.35 cusr  0.59 csys =  5.04 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball test outside the repository
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Beams
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-Beams-v0.1.2
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-Beams-v0.1.2', 'best');"
+mkdir Math-RiceMath-Beams-v0.1.2
+mkdir Math-RiceMath-Beams-v0.1.2/t
+mkdir Math-RiceMath-Beams-v0.1.2/lib
+mkdir Math-RiceMath-Beams-v0.1.2/lib/Math
+mkdir Math-RiceMath-Beams-v0.1.2/lib/Math/RiceMath
+mkdir Math-RiceMath-Beams-v0.1.2/lib/Math/RiceMath/Beams
+mkdir Math-RiceMath-Beams-v0.1.2/t/lib
+mkdir Math-RiceMath-Beams-v0.1.2/examples
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-Beams-v0.1.2.tar Math-RiceMath-Beams-v0.1.2
+Math-RiceMath-Beams-v0.1.2/
+Math-RiceMath-Beams-v0.1.2/META.json
+Math-RiceMath-Beams-v0.1.2/META.yml
+Math-RiceMath-Beams-v0.1.2/examples/
+Math-RiceMath-Beams-v0.1.2/examples/example.pl
+Math-RiceMath-Beams-v0.1.2/README.md
+Math-RiceMath-Beams-v0.1.2/LICENSE
+Math-RiceMath-Beams-v0.1.2/Makefile.PL
+Math-RiceMath-Beams-v0.1.2/Changes
+Math-RiceMath-Beams-v0.1.2/.perlcriticrc
+Math-RiceMath-Beams-v0.1.2/MANIFEST
+Math-RiceMath-Beams-v0.1.2/lib/
+Math-RiceMath-Beams-v0.1.2/lib/Math/
+Math-RiceMath-Beams-v0.1.2/lib/Math/RiceMath/
+Math-RiceMath-Beams-v0.1.2/lib/Math/RiceMath/Beams/
+Math-RiceMath-Beams-v0.1.2/lib/Math/RiceMath/Beams/Error.pm
+Math-RiceMath-Beams-v0.1.2/lib/Math/RiceMath/Beams/FFI.pm
+Math-RiceMath-Beams-v0.1.2/lib/Math/RiceMath/Beams.pm
+Math-RiceMath-Beams-v0.1.2/.perltidyrc
+Math-RiceMath-Beams-v0.1.2/t/
+Math-RiceMath-Beams-v0.1.2/t/22-pod.t
+Math-RiceMath-Beams-v0.1.2/t/02-part2.t
+Math-RiceMath-Beams-v0.1.2/t/30-stiffness.t
+Math-RiceMath-Beams-v0.1.2/t/lib/
+Math-RiceMath-Beams-v0.1.2/t/lib/Replay.pm
+Math-RiceMath-Beams-v0.1.2/t/10-replay.t
+Math-RiceMath-Beams-v0.1.2/t/21-dist.t
+Math-RiceMath-Beams-v0.1.2/t/20-docs.t
+Math-RiceMath-Beams-v0.1.2/t/00-dist.t
+Math-RiceMath-Beams-v0.1.2/t/01-smoke.t
+rm -rf Math-RiceMath-Beams-v0.1.2
+gzip --best Math-RiceMath-Beams-v0.1.2.tar
+Created Math-RiceMath-Beams-v0.1.2.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Beams
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Beams.pm blib/lib/Math/RiceMath/Beams.pm
+cp lib/Math/RiceMath/Beams/Error.pm blib/lib/Math/RiceMath/Beams/Error.pm
+cp lib/Math/RiceMath/Beams/FFI.pm blib/lib/Math/RiceMath/Beams/FFI.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t ....... ok
+t/01-smoke.t ...... ok
+t/02-part2.t ...... ok
+t/10-replay.t ..... skipped: RICEMATH_BEAMS_RESULTS unset: no fixture results file
+t/20-docs.t ....... skipped: repository checkout required
+t/21-dist.t ....... skipped: repository checkout required
+t/22-pod.t ........ ok
+t/30-stiffness.t .. skipped: reference file not found (repository checkout required): /tmp/skybuild-worker-demand-fc9f560213894ed78d0eee72fab2decf/tmp.sDSoZnu6zU/Math-RiceMath-Beams-v0.1.2/t/../../tests/data/stiffness.tsv
+All tests successful.
+Files=8, Tests=108,  2 wallclock secs ( 0.06 usr  0.02 sys +  1.60 cusr  0.24 csys =  1.92 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball test with no C library and no repository
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::Beams
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/Beams/FFI.pm blib/lib/Math/RiceMath/Beams/FFI.pm
+cp lib/Math/RiceMath/Beams/Error.pm blib/lib/Math/RiceMath/Beams/Error.pm
+cp lib/Math/RiceMath/Beams.pm blib/lib/Math/RiceMath/Beams.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t ....... ok
+t/01-smoke.t ...... ok
+t/02-part2.t ...... ok
+t/10-replay.t ..... skipped: RICEMATH_BEAMS_RESULTS unset: no fixture results file
+t/20-docs.t ....... skipped: repository checkout required
+t/21-dist.t ....... skipped: repository checkout required
+t/22-pod.t ........ ok
+t/30-stiffness.t .. skipped: reference file not found (repository checkout required): /tmp/skybuild-worker-demand-fc9f560213894ed78d0eee72fab2decf/tmp.2xa12UlcG1/Math-RiceMath-Beams-v0.1.2/t/../../tests/data/stiffness.tsv
+All tests successful.
+Files=8, Tests=108,  2 wallclock secs ( 0.06 usr  0.03 sys +  1.70 cusr  0.25 csys =  2.04 CPU)
+Result: PASS
+
+== R: build the package over the C library and run the testthat tests (r/)
+    Finished `release` profile [optimized] target(s) in 0.01s
+* installing *source* package ‘ricemathbeams’ ...
+** this is package ‘ricemathbeams’ version ‘0.1.2’
+** using staged installation
+** libs
+using C compiler: ‘gcc (Ubuntu 15.2.0-16ubuntu1) 15.2.0’
+make: Nothing to be done for 'all'.
+installing to /tmp/skybuild-worker-demand-fc9f560213894ed78d0eee72fab2decf/tmp.lQ20EEX8lo/00LOCK-r/00new/ricemathbeams/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+No man pages found in package  ‘ricemathbeams’ 
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ricemathbeams)
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 59 ]
+
+== MATLAB: generated files match the C header
+generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 11 file(s) analysed, everything seems fine; 22 file(s) excluded from analysis
+MISS_HIT Lint Summary: 11 file(s) analysed, everything seems fine; 22 file(s) excluded from analysis
+MISS_HIT Metric Summary: 11 file(s) analysed, everything seems fine; 22 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+4474 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.03s
