@@ -7,7 +7,7 @@ use Carp    qw(croak);
 use English qw(-no_match_vars);
 use FindBin qw($Bin);
 use Test2::V0;
-use Math::RiceMath::Beams ();
+use Math::RiceMath::Beams      ();
 use Math::RiceMath::Beams::FFI ();
 
 # Expected bits below were emitted by one direct run of the Rust core in both precisions.
@@ -26,7 +26,8 @@ use Math::RiceMath::Beams::FFI ();
 }
 
 # The calls below need the C library: without it, this group skips with the reason.
-my $no_library = eval { Math::RiceMath::Beams::FFI::find_library(); 1 }
+my $no_library
+    = eval { Math::RiceMath::Beams::FFI::find_library(); 1 }
     ? q{}
     : 'C library not installed: set RICEMATH_BEAMS_LIB';
 subtest 'C library calls' => \&library_calls;
@@ -54,14 +55,15 @@ sub library_calls {
         $inputs{span} = 1 if $name eq 'continuous_at';
         my $function = $name . ( $type eq 'f32' ? '_f32' : q{} );
         my $result
-            = Math::RiceMath::Beams->can($function)->( @inputs{ split /[ ]/xms, $arguments{$name} } );
+            = Math::RiceMath::Beams->can($function)
+            ->( @inputs{ split /[ ]/xms, $arguments{$name} } );
         my @records = ref $result eq 'ARRAY' ? @{$result} : ($result);
         my @values;
         my @fields
             = $name =~ /moving/xms            ? qw(value section front)
             : $name eq 'continuous_at'        ? qw(shear moment slope deflection)
             : $name eq 'continuous_span_ends' ? qw(moment_left moment_right shear_left shear_right)
-            :                                   qw(moment_value moment_x deflection_value deflection_x);
+            :   qw(moment_value moment_x deflection_value deflection_x);
         for my $item (@records) { push @values, ref $item ? @{$item}{@fields} : $item; }
         my @want    = split /,/xms, $bits;
         my $format  = $type eq 'f32' ? 'f' : 'd';
