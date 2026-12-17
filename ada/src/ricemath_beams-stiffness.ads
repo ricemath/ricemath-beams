@@ -17,10 +17,13 @@ package Ricemath_Beams.Stiffness is
    type Support_Array is array (Positive range <>) of Node_Support;
    type Load_Array is array (Positive range <>) of T.Load;
 
-   --  Loads are from the left node of the span; null means no load.
+   --  Loads are from the left node of the span; null means no load. Make the
+   --  value with "new", or with 'Access of an aliased constant that is not
+   --  nested deeper than the instance of this package.
+   type Load_Ref is access constant Load_Array;
    type Span is record
       Length, E, I : Real;
-      Loads        : access constant Load_Array;
+      Loads        : Load_Ref;
    end record;
    type Span_Array is array (Positive range <>) of Span;
 

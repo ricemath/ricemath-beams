@@ -3,7 +3,6 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with AUnit.Test_Cases;
 with GNAT.Source_Info;
-with Fixture_Replay; use Fixture_Replay;
 with Ricemath_Beams; use Ricemath_Beams;
 with Ricemath_Beams.Floats;
 with Ricemath_Beams.Stiffness;
@@ -142,8 +141,7 @@ procedure Stiffness_Tests (Test : in out AUnit.Test_Cases.Test_Case'Class) is
                Loads : constant String := Field (Part, 4, ':');
                Total : constant Positive :=
                  Ada.Strings.Fixed.Count (Loads, "|") + 1;
-               List  : constant access Load_Array :=
-                 new Load_Array (1 .. Total);
+               List  : constant Load_Ref := new Load_Array (1 .. Total);
             begin
                for J in List'Range loop
                   List (J) := Load_Of (Field (Loads, J, '|'));
