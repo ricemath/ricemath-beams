@@ -31,6 +31,7 @@ def parse(text: str) -> tuple[list[Export], list[str]]:
             r"typedef struct \w+ \{ (?:double|float) ([\w, ]+); \} (\w+);", text
         )
     }
+    text = re.sub(r",\n\s+", ", ", text)  # a prototype may continue on a second line
     exports, skipped = [], []
     for name, params in re.findall(r"^int32_t rm_beams_(\w+)\((.*)\);$", text, re.MULTILINE):
         args = params.split(", ")
@@ -49,14 +50,19 @@ def parse(text: str) -> tuple[list[Export], list[str]]:
                 for arg in args[:-2]:
                     typ, key = arg.rsplit(" ", 1)
                     key = key.lstrip("*")
-                    if key in {"count", "n", "axle_count", "spacing_count"}:
+                    if key in {"count", "n", "axle_count", "spacing_count", "support_count"}:
+                        continue
+                    if "stiffness_span" in typ:
+                        public.extend(["spans", "supports", "loads"])
+                        continue
+                    if "stiffness" in name and key == "supports":
                         continue
                     public.extend(
                         ["length", "supports", "loads"] if "loaded_beam" in typ else [key]
                     )
                 mode = (
                     2
-                    if name.replace("_f32", "") in {"continuous_span_ends", "continuous_extremes"}
+                    if name.replace("_f32", "") in {"continuous_span_ends", "continuous_extremes", "stiffness_solve"}
                     else 1
                 )
                 exports.append(
@@ -98,9 +104,19 @@ def array_adapter(export: Export) -> str:
         typ, key = param.rsplit(" ", 1)
         pointer = key.startswith("*")
         key = key.lstrip("*")
-        if key in {"n", "count", "axle_count", "spacing_count"}:
+        if "stiffness_span" in typ:
+            lines.extend(stiffness_records(scalar, index))
+            cleanup.append("mxFree(spans); mxFree(loads); mxFree(supports);")
+            args.append("spans")
+            index += 3
+            continue
+        if key == "supports" and "stiffness" in name:
+            args.append("supports")
+            continue
+        if key in {"n", "count", "axle_count", "spacing_count", "support_count"}:
             args.append(
                 {
+                    "support_count": "supports_n",
                     "n": "spans_n",
                     "count": "couples_n",
                     "axle_count": "axles_n",
@@ -177,6 +193,41 @@ def array_adapter(export: Export) -> str:
     )
 
 
+def stiffness_records(scalar: str, index: int) -> list[str]:
+    """Read span rows [length e i], node codes and load rows [span kind args(1:4)], zero-based."""
+    load_type = "rm_beams_load_f32" if scalar == "float" else "rm_beams_load"
+    span_type = "rm_beams_stiffness_span_f32" if scalar == "float" else "rm_beams_stiffness_span"
+    a, b, c = (f"a[{index + n}]" for n in range(3))
+    return [
+        f"    size_t spans_n = matrix_rows({a}, 3, 16);",
+        f"    size_t supports_n = vector_size({b});",
+        f"    size_t loads_n = mxGetNumberOfElements({c}) == 0 ? 0 : matrix_rows({c}, 6, SIZE_MAX);",
+        f"    {span_type} *spans = mxCalloc(spans_n + 1, sizeof *spans);",
+        f"    {load_type} *loads = mxCalloc(loads_n + 1, sizeof *loads);",
+        "    uint32_t *supports = mxCalloc(supports_n + 1, sizeof *supports);",
+        "    for (size_t q = 0; q < supports_n; q++) {",
+        f"        supports[q] = (uint32_t)integer_element({b}, q, UINT32_MAX);",
+        "    }",
+        "    size_t used = 0;",
+        "    for (size_t q = 0; q < spans_n; q++) {",
+        f"        spans[q].length = ({scalar})value_at({a}, q);",
+        f"        spans[q].e = ({scalar})value_at({a}, q + spans_n);",
+        f"        spans[q].i = ({scalar})value_at({a}, q + 2 * spans_n);",
+        "        spans[q].loads = loads + used;",
+        "        spans[q].count = 0;",
+        "        for (size_t r = 0; r < loads_n; r++) {",
+        f"            if (integer_element({c}, r, spans_n) != q) {{ continue; }}",
+        f"            loads[used].kind = (uint32_t)integer_element({c}, r + loads_n, UINT32_MAX);",
+        "            for (size_t m = 0; m < 4; m++) {",
+        f"                loads[used].args[m] = ({scalar})value_at({c}, r + (2 + m) * loads_n);",
+        "            }",
+        "            used++;",
+        "            spans[q].count++;",
+        "        }",
+        "    }",
+    ]
+
+
 def record_array(ctype: str, key: str, members: list[str], index: int, scalar: str) -> list[str]:
     """Read one C record per MATLAB matrix row, without aliasing C layouts."""
     a = f"a[{index}]"
@@ -208,6 +259,8 @@ def wrapper(name: str, inputs: list[str], fields: list[str]) -> str:
     if any(x in inputs for x in ("axles", "spans", "beam", "loads")):
         help_inputs += "\n%   axles, spacings, couples: real vectors; empty where C allows."
         help_inputs += "\n%   spans: N-by-4 [length w p a], 1 <= N <= 16; span index is zero-based."
+        help_inputs += "\n%   stiffness: spans N-by-3 [length e i]; supports 1-by-(N+1) node codes"
+        help_inputs += "\n%   (0 free, 1 pinned, 2 fixed); loads M-by-6 [span kind args(1:4)]."
         help_inputs += "\n%   beam: [kind args(1:4)]; loads: N-by-5 [kind args(1:4)]."
         help_inputs += "\n%   Other inputs are scalars; buffer result fields are column vectors."
     return f"""function [r, err] = {name}({args})
