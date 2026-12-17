@@ -14,3 +14,11 @@ __pycache__/
 /wasm/js/NOTICE
 ada/obj/
 ada/tests/obj/
+ada/examples/obj/
+# R package build output
+r/src/*.o
+r/src/*.so
+r/src/*.dll
+*.o
+*.ali
+*.bexch
