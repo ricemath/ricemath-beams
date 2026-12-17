@@ -23,7 +23,7 @@ require_target() {
   esac
 }
 
-for tool in R Rscript c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint gfortran fpm mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in R Rscript c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
@@ -379,6 +379,8 @@ elif ! grep -rqE "SPARK_Mode *(=>|\\() *On" ada/src; then echo "no SPARK unit ye
 else gnatprove -P ada/ricemath_beams.gpr --level=2 --mode=silver -j2; fi
 
 step "Fortran: version equals Cargo.toml, build with warnings as errors, fixture replay, C results, example"
+require_tool gfortran
+require_tool fpm
 (
   cargo_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
   grep -q "^version = \"$cargo_version\"" fortran/fpm.toml || fail "fortran/fpm.toml version differs from Cargo.toml"
