@@ -5,12 +5,9 @@ type NodeSupport int
 
 // The node supports.
 const (
-	// NodeFree has no support: the node can deflect and turn.
-	NodeFree NodeSupport = iota
-	// NodePinned holds the deflection; the node can turn.
-	NodePinned
-	// NodeFixed holds the deflection and the slope.
-	NodeFixed
+	NodeFree   NodeSupport = iota // no support: the node can deflect and turn
+	NodePinned                    // holds the deflection; the node can turn
+	NodeFixed                     // holds the deflection and the slope
 )
 
 // StiffnessSpan is one span with its stiffness and loads. Length, E and I are finite and above 0 in
@@ -23,9 +20,8 @@ type StiffnessSpan[T Float] struct {
 // SpanSolution holds the end forces and moments (Ends) and the node deflections and slopes of one span.
 // Deflection is upward positive and slope counterclockwise positive.
 type SpanSolution[T Float] struct {
-	Ends                Reactions[T]
-	DeflectionA, SlopeA T
-	DeflectionB, SlopeB T
+	Ends                                     Reactions[T]
+	DeflectionA, SlopeA, DeflectionB, SlopeB T
 }
 
 type (
@@ -73,8 +69,7 @@ func stPivot[T Float](d stMat[T], r *stVec[T], support NodeSupport) stMat[T] {
 	stMask(&d, h, h)
 	for k := range h {
 		if h[k] {
-			d[k][k] = 1
-			r[k] = 0
+			d[k][k], r[k] = 1, 0
 		}
 	}
 	return stInverse(d)
@@ -121,10 +116,10 @@ func stCheck[T Float](spans []StiffnessSpan[T], supports []NodeSupport) error {
 		}
 		fixed = fixed || s == NodeFixed
 	}
-	if fixed || held >= 2 {
-		return nil
+	if !fixed && held < 2 {
+		return invalid("supports", "the beam is a mechanism: fix one node or support two nodes")
 	}
-	return invalid("supports", "the beam is a mechanism: fix one node or support two nodes")
+	return nil
 }
 
 type stRow[T Float] struct {
@@ -176,16 +171,16 @@ func stSolution[T Float](s StiffnessSpan[T], left, right stVec[T]) (SpanSolution
 	k11, k12, k22 := el[0], el[1], el[2]
 	a, b := stMul(k11, left), stMul(k12, right)
 	c, d := stMul(stTranspose(k12), left), stMul(k22, right)
-	shear := a[0] + b[0]
 	f, err := stFixedEnd(s)
 	if err != nil {
 		return SpanSolution[T]{}, err
 	}
+	shear := a[0] + b[0]
 	ends, err := Reactions[T]{f.ForceA + shear, f.ForceB - shear, f.MomentA - (a[1] + b[1]), f.MomentB + (c[1] + d[1])}.checked()
-	if err != nil {
-		return SpanSolution[T]{}, err
-	}
 	sol := SpanSolution[T]{ends, left[0], left[1], right[0], right[1]}
+	if err != nil {
+		return sol, err
+	}
 	for _, v := range [4]T{sol.DeflectionA, sol.SlopeA, sol.DeflectionB, sol.SlopeB} {
 		if !isFinite(v) {
 			return sol, noValue()
@@ -248,10 +243,8 @@ func StiffnessAt[T Float](spans []StiffnessSpan[T], supports []NodeSupport, span
 		return Response[T]{}, err
 	}
 	loadEnds, _ := fixed.Reactions()
-	shear := end.Ends.ForceA - loadEnds.ForceA
-	moment := end.Ends.MomentA - loadEnds.MomentA
-	v1, t1, v2, t2 := left[0], left[1], right[0], right[1]
-	l := s.Length
+	shear, moment := end.Ends.ForceA-loadEnds.ForceA, end.Ends.MomentA-loadEnds.MomentA
+	v1, t1, v2, t2, l := left[0], left[1], right[0], right[1], s.Length
 	r := x / l
 	q := 1 - r
 	deflection := T(T(v1*q)*q)*(1+2*r) + T(T(T(t1*l)*r)*q)*q + T(T(v2*r)*r)*(3-2*r) - T(T(T(t2*l)*r)*r)*q

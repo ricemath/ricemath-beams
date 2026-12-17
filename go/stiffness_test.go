@@ -3,16 +3,11 @@ package beams
 import (
 	"math"
 	"os"
+	"slices"
 	"strconv"
 	"strings"
 	"testing"
 )
-
-type stCase[T Float] struct {
-	name     string
-	supports []NodeSupport
-	spans    []StiffnessSpan[T]
-}
 
 func stNum[T Float](t *testing.T, s string) T {
 	t.Helper()
@@ -35,10 +30,9 @@ func stLoad[T Float](t *testing.T, s string) Load[T] {
 	return NewDistributedLoad(n(1), n(2), n(3), n(4))
 }
 
-func stParse[T Float](t *testing.T, f []string) stCase[T] {
-	c := stCase[T]{name: f[1]}
+func stParse[T Float](t *testing.T, f []string) (sup []NodeSupport, spans []StiffnessSpan[T]) {
 	for _, ch := range f[2] {
-		c.supports = append(c.supports, map[rune]NodeSupport{'F': NodeFree, 'P': NodePinned, 'X': NodeFixed}[ch])
+		sup = append(sup, map[rune]NodeSupport{'F': NodeFree, 'P': NodePinned, 'X': NodeFixed}[ch])
 	}
 	for _, sp := range strings.Split(f[3], ";") {
 		p := strings.Split(sp, ":")
@@ -46,9 +40,9 @@ func stParse[T Float](t *testing.T, f []string) stCase[T] {
 		for _, l := range strings.Split(p[3], "|") {
 			s.Loads = append(s.Loads, stLoad[T](t, l))
 		}
-		c.spans = append(c.spans, s)
+		spans = append(spans, s)
 	}
-	return c
+	return
 }
 
 func stReplay[T Float](t *testing.T, tol float64) {
@@ -56,7 +50,7 @@ func stReplay[T Float](t *testing.T, tol float64) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	cases := map[string]stCase[T]{}
+	cases := map[string][]string{}
 	rows := map[string][][]string{}
 	scale := map[string]*[4]float64{}
 	values := 0
@@ -64,7 +58,7 @@ func stReplay[T Float](t *testing.T, tol float64) {
 		f := strings.Split(line, "\t")
 		switch f[0] {
 		case "C":
-			cases[f[1]] = stParse[T](t, f)
+			cases[f[1]] = f
 		case "V":
 			rows[f[1]] = append(rows[f[1]], f)
 			if scale[f[1]] == nil {
@@ -76,10 +70,11 @@ func stReplay[T Float](t *testing.T, tol float64) {
 			}
 		}
 	}
-	for name, c := range cases {
+	for name, def := range cases {
+		sup, spans := stParse[T](t, def)
 		for _, f := range rows[name] {
 			k, _ := strconv.Atoi(f[2])
-			r, err := StiffnessAt(c.spans, c.supports, k, stNum[T](t, f[3]))
+			r, err := StiffnessAt(spans, sup, k, stNum[T](t, f[3]))
 			if err != nil {
 				t.Fatal(name, err)
 			}
@@ -104,11 +99,7 @@ func TestStiffnessReplayF32(t *testing.T) { stReplay[float32](t, 2e-4) }
 func stUniform(w float64) []Load[float64] { return []Load[float64]{NewDistributedLoad(0, 4, w, w)} }
 
 func stPins(n int) []NodeSupport {
-	out := make([]NodeSupport, n)
-	for i := range out {
-		out[i] = NodePinned
-	}
-	return out
+	return slices.Repeat([]NodeSupport{NodePinned}, n)
 }
 
 func TestStiffnessTwoEqualSpans(t *testing.T) {
@@ -117,11 +108,9 @@ func TestStiffnessTwoEqualSpans(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	got := []float64{s[0].Ends.MomentB, s[1].Ends.MomentA, s[0].Ends.ForceA, s[0].Ends.ForceB + s[1].Ends.ForceA, s[1].Ends.ForceB}
-	want := []float64{-6, -6, 4.5, 15, 4.5}
-	for i := range got {
-		if math.Abs(got[i]-want[i]) > 1e-12 {
-			t.Errorf("%g vs %g", got[i], want[i])
+	for i, g := range []float64{s[0].Ends.MomentB, s[1].Ends.MomentA, s[0].Ends.ForceA, s[0].Ends.ForceB + s[1].Ends.ForceA, s[1].Ends.ForceB} {
+		if want := []float64{-6, -6, 4.5, 15, 4.5}[i]; math.Abs(g-want) > 1e-12 {
+			t.Errorf("%g vs %g", g, want)
 		}
 	}
 }
@@ -142,10 +131,8 @@ func TestStiffnessAgreesWithThreeMoment(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			for _, d := range []float64{a.Shear - b.Shear, a.Moment - b.Moment, a.Slope - b.Slope, a.Deflection - b.Deflection} {
-				if math.Abs(d) > 1e-11 {
-					t.Errorf("span %d x %g differs by %g", k, x, d)
-				}
+			if d := math.Max(math.Max(math.Abs(a.Shear-b.Shear), math.Abs(a.Moment-b.Moment)), math.Max(math.Abs(a.Slope-b.Slope), math.Abs(a.Deflection-b.Deflection))); d > 1e-11 {
+				t.Errorf("span %d x %g differs by %g", k, x, d)
 			}
 		}
 	}
