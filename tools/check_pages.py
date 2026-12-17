@@ -55,7 +55,8 @@ HEADER = re.compile(
 PLAIN = re.compile(r"\*\*In plain words:\*\*[ \t]*(.+?)(?:\n\s*\n|\Z)", re.DOTALL)
 TYPE_MODULES = {"float", "input", "types"}
 PAGES = re.split(
-    " ", "README.md python/README.md wasm/js/README.md go/README.md r/README.md docs/*.md docs/pages/*.md"
+    " ",
+    "README.md python/README.md wasm/js/README.md go/README.md r/README.md docs/*.md docs/pages/*.md",
 )
 SOURCE_PAGES = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 
