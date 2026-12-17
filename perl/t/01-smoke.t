@@ -30,9 +30,10 @@ ok( version::is_strict($Math::RiceMath::Beams::VERSION), 'version is strict' );
 
 # Given a native library, when core functions run, then they return numbers.
 my $found = eval { Math::RiceMath::Beams::FFI::find_library() };
-if ($found) {
+my $no_library = $found ? q{} : 'C library not installed: set RICEMATH_BEAMS_LIB';
+SKIP: {
+    skip $no_library, 2 if !$found;
     is( influence_moment( 6, 3, 2 ), 1, 'influence_moment result' );
     ok( defined influence_reaction_a_f32( 6, 2 ), 'influence_reaction_a_f32 returns a value' );
 }
-else { diag('No native library installed: live FFI calls skipped.'); }
 done_testing;

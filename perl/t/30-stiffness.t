@@ -7,10 +7,13 @@ use English qw(-no_match_vars);
 use FindBin qw($Bin);
 use Test2::V0;
 use Math::RiceMath::Beams qw(stiffness_solve stiffness_at stiffness_at_f32 stiffness_solve_f32);
+use Math::RiceMath::Beams::FFI ();
 
 # The reference file of the Rust test tests/stiffness.rs, with the same tolerances.
 my $path = "$Bin/../../tests/data/stiffness.tsv";
-plan( skip_all => 'repository checkout required' ) if !-f $path;
+plan( skip_all => "reference file not found (repository checkout required): $path" ) if !-f $path;
+plan( skip_all => 'C library not installed: set RICEMATH_BEAMS_LIB' )
+    if !eval { Math::RiceMath::Beams::FFI::find_library(); 1 };
 open my $file, '<', $path or croak "Cannot read $path: $OS_ERROR";
 chomp( my @lines = <$file> );
 close $file or croak "Cannot close $path: $OS_ERROR";
