@@ -1,0 +1,5 @@
+# COBOL binding notes
+
+Will add `cobol/` over the C library (`capi/include/ricemath_beams.h`): copybooks for structs, status codes and constants; CALL each C function (COMP-2/COMP-1, integers by C width, scalars BY VALUE); PROCEDURE-POINTER for callbacks; name functions that cannot be called that way. Tests replay fixtures or C results, including a rejected input that returns a status without stopping. Gate step requires cobc (GnuCOBOL 3+), no skip. User page `cobol/README.md` matches the other language pages and is registered in `tools/check_pages.py`.
+
+cobc 3.2.0 is installed. Next: read the header, a sibling binding, gate.sh and the user-page checker.
