@@ -141,7 +141,8 @@ procedure Stiffness_Tests (Test : in out AUnit.Test_Cases.Test_Case'Class) is
                Loads : constant String := Field (Part, 4, ':');
                Total : constant Positive :=
                  Ada.Strings.Fixed.Count (Loads, "|") + 1;
-               List  : constant Load_Ref := new Load_Array (1 .. Total);
+               type Draft is access Load_Array;
+               List  : constant Draft := new Load_Array (1 .. Total);
             begin
                for J in List'Range loop
                   List (J) := Load_Of (Field (Loads, J, '|'));
@@ -150,7 +151,7 @@ procedure Stiffness_Tests (Test : in out AUnit.Test_Cases.Test_Case'Class) is
                  (Value (Field (Part, 1, ':')),
                   Value (Field (Part, 2, ':')),
                   Value (Field (Part, 3, ':')),
-                  List);
+                  new Load_Array'(List.all));
             end;
          end loop;
          Each_Row (Measure'Access);
