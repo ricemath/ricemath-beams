@@ -23,7 +23,7 @@ require_target() {
   esac
 }
 
-for tool in R Rscript c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in R Rscript c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
@@ -377,6 +377,25 @@ step "Ada: gnatprove (level 2, silver) on the SPARK units"
 if ! command -v gnatprove >/dev/null 2>&1; then echo "SKIPPED: gnatprove"
 elif ! grep -rqE "SPARK_Mode *(=>|\\() *On" ada/src; then echo "no SPARK unit yet: gnatprove not run"
 else gnatprove -P ada/ricemath_beams.gpr --level=2 --mode=silver -j2; fi
+
+step "Fortran: version equals Cargo.toml, build with warnings as errors, fixture replay, C results, example"
+(
+  cargo_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
+  grep -q "^version = \"$cargo_version\"" fortran/fpm.toml || fail "fortran/fpm.toml version differs from Cargo.toml"
+  cargo build --offline --locked $J --release -p ricemath-beams-capi
+  lib="$(realpath -m "${CARGO_TARGET_DIR:-target}")/release"
+  export LD_LIBRARY_PATH="$lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+  flags=(--flag "-std=f2018 -Wall -Wextra -Werror"
+    --c-flag "-std=c99 -Wall -Wextra -Werror -I$PWD/capi/include" --link-flag "-L$lib")
+  cd fortran
+  fpm test "${flags[@]}"
+  out=$(fpm run --example beam_example "${flags[@]}")
+  printf '%s\n' "$out"
+  want='moment 45.0 kN m at 3.0 m
+deflection -0.01004 m at 3.0 m
+error: invalid_input: load_x: must be finite and inside the beam'
+  [ "$(printf '%s\n' "$out" | tail -n 3)" = "$want" ] || fail "Fortran example output differs from the README"
+)
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
