@@ -10,7 +10,7 @@ use Test2::V0;
 
 BEGIN {
     my $top = "$FindBin::Bin/../..";
-    if ( !-e "$top/.git" ) { plan( skip_all => 'repository checkout required' ); }
+    if ( !-e "$top/.git" )         { plan( skip_all => 'repository checkout required' ); }
     if ( !-f "$top/docs/perl.md" ) { plan( skip_all => 'docs/perl.md missing' ); }
 }
 use Math::RiceMath::Beams ();
@@ -54,7 +54,7 @@ sub example_runs {
         is( $actual[$index], $expected[$index], 'example output line ' . ( $index + 1 ) );
     }
 
-    # Given the function sections, when each example runs, then its output equals the text block after it.
+# Given the function sections, when each example runs, then its output equals the text block after it.
     my $examples = 0;
     my $body     = qr/ (?: (?! ``` ) . )*? /xms;
     while ( $document =~ / ^ ```perl \n ($body) \n ``` \n \n ```text \n ($body) \n ``` $ /xmsg ) {
