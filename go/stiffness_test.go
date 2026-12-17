@@ -25,27 +25,20 @@ func stNum[T Float](t *testing.T, s string) T {
 
 func stLoad[T Float](t *testing.T, s string) Load[T] {
 	f := strings.Split(s, ",")
+	n := func(i int) T { return stNum[T](t, f[i]) }
 	switch f[0] {
 	case "P":
-		return NewPointLoad(stNum[T](t, f[1]), stNum[T](t, f[2]))
+		return NewPointLoad(n(1), n(2))
 	case "C":
-		return NewCoupleLoad(stNum[T](t, f[1]), stNum[T](t, f[2]))
+		return NewCoupleLoad(n(1), n(2))
 	}
-	return NewDistributedLoad(stNum[T](t, f[1]), stNum[T](t, f[2]), stNum[T](t, f[3]), stNum[T](t, f[4]))
+	return NewDistributedLoad(n(1), n(2), n(3), n(4))
 }
 
-func stParse[T Float](t *testing.T, line string) stCase[T] {
-	f := strings.Split(line, "\t")
+func stParse[T Float](t *testing.T, f []string) stCase[T] {
 	c := stCase[T]{name: f[1]}
 	for _, ch := range f[2] {
-		switch ch {
-		case 'F':
-			c.supports = append(c.supports, NodeFree)
-		case 'P':
-			c.supports = append(c.supports, NodePinned)
-		default:
-			c.supports = append(c.supports, NodeFixed)
-		}
+		c.supports = append(c.supports, map[rune]NodeSupport{'F': NodeFree, 'P': NodePinned, 'X': NodeFixed}[ch])
 	}
 	for _, sp := range strings.Split(f[3], ";") {
 		p := strings.Split(sp, ":")
@@ -63,43 +56,44 @@ func stReplay[T Float](t *testing.T, tol float64) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	lines := strings.Split(strings.TrimSpace(string(raw)), "\n")
-	cases, values := 0, 0
-	for _, line := range lines {
-		if !strings.HasPrefix(line, "C\t") {
-			continue
-		}
-		c := stParse[T](t, line)
-		cases++
-		var rows [][]string
-		var scale [4]float64
-		for _, l := range lines {
-			if f := strings.Split(l, "\t"); f[0] == "V" && f[1] == c.name {
-				rows = append(rows, f)
-				for j := range scale {
-					v, _ := strconv.ParseFloat(f[4+j], 64)
-					scale[j] = math.Max(scale[j], math.Abs(v))
-				}
+	cases := map[string]stCase[T]{}
+	rows := map[string][][]string{}
+	scale := map[string]*[4]float64{}
+	values := 0
+	for _, line := range strings.Split(strings.TrimSpace(string(raw)), "\n") {
+		f := strings.Split(line, "\t")
+		switch f[0] {
+		case "C":
+			cases[f[1]] = stParse[T](t, f)
+		case "V":
+			rows[f[1]] = append(rows[f[1]], f)
+			if scale[f[1]] == nil {
+				scale[f[1]] = new([4]float64)
+			}
+			for j := range scale[f[1]] {
+				v, _ := strconv.ParseFloat(f[4+j], 64)
+				scale[f[1]][j] = math.Max(scale[f[1]][j], math.Abs(v))
 			}
 		}
-		for _, f := range rows {
+	}
+	for name, c := range cases {
+		for _, f := range rows[name] {
 			k, _ := strconv.Atoi(f[2])
 			r, err := StiffnessAt(c.spans, c.supports, k, stNum[T](t, f[3]))
 			if err != nil {
-				t.Fatal(c.name, err)
+				t.Fatal(name, err)
 			}
-			got := [4]T{r.Shear, r.Moment, r.Slope, r.Deflection}
-			for j := range got {
+			for j, g := range [4]T{r.Shear, r.Moment, r.Slope, r.Deflection} {
 				want, _ := strconv.ParseFloat(f[4+j], 64)
-				if math.Abs(float64(got[j])-want) > tol*scale[j] {
-					t.Errorf("%s span %d x %s item %d: got %g want %g", c.name, k, f[3], j, got[j], want)
+				if math.Abs(float64(g)-want) > tol*scale[name][j] {
+					t.Errorf("%s span %d x %s item %d: got %g want %g", name, k, f[3], j, g, want)
 				}
 			}
 			values++
 		}
 	}
-	if cases != 6 || values != 75 {
-		t.Fatalf("cases %d values %d", cases, values)
+	if len(cases) != 6 || values != 75 {
+		t.Fatalf("cases %d values %d", len(cases), values)
 	}
 }
 

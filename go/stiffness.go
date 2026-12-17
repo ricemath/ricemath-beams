@@ -97,22 +97,15 @@ func stFixedEnd[T Float](s StiffnessSpan[T]) (Reactions[T], error) {
 	return b.Reactions()
 }
 
-func firstError(errs ...error) error {
-	for _, err := range errs {
-		if err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 func stCheck[T Float](spans []StiffnessSpan[T], supports []NodeSupport) error {
 	if len(spans) == 0 {
 		return invalid("spans", "must contain at least one span")
 	}
 	for _, s := range spans {
-		if err := firstError(checkPositive("spans", s.Length), checkPositive("spans", s.E), checkPositive("spans", s.I)); err != nil {
-			return err
+		for _, v := range [3]T{s.Length, s.E, s.I} {
+			if err := checkPositive("spans", v); err != nil {
+				return err
+			}
 		}
 		if _, err := NewLoadedBeam(s.Length, SupportsFixedFixed, s.Loads); err != nil {
 			return invalid("spans", "a load is not valid")
@@ -121,8 +114,7 @@ func stCheck[T Float](spans []StiffnessSpan[T], supports []NodeSupport) error {
 	if err := checkLen("supports", supports, len(spans)+1); err != nil {
 		return err
 	}
-	held := 0
-	fixed := false
+	held, fixed := 0, false
 	for _, s := range supports {
 		if s != NodeFree {
 			held++
@@ -155,12 +147,7 @@ func stDisplacements[T Float](spans []StiffnessSpan[T], supports []NodeSupport) 
 		if err != nil {
 			return nil, err
 		}
-		d := carry
-		for a := range d {
-			for b := range d[a] {
-				d[a][b] += k11[a][b]
-			}
-		}
+		d := stMat[T]{{carry[0][0] + k11[0][0], carry[0][1] + k11[0][1]}, {carry[1][0] + k11[1][0], carry[1][1] + k11[1][1]}}
 		r := stVec[T]{rhs[0] - f.ForceA, rhs[1] + f.MomentA}
 		inv := stPivot(d, &r, left)
 		stMask(&k12, stHeld(left), stHeld(right))
@@ -198,12 +185,13 @@ func stSolution[T Float](s StiffnessSpan[T], left, right stVec[T]) (SpanSolution
 	if err != nil {
 		return SpanSolution[T]{}, err
 	}
-	for _, v := range [4]T{left[0], left[1], right[0], right[1]} {
+	sol := SpanSolution[T]{ends, left[0], left[1], right[0], right[1]}
+	for _, v := range [4]T{sol.DeflectionA, sol.SlopeA, sol.DeflectionB, sol.SlopeB} {
 		if !isFinite(v) {
-			return SpanSolution[T]{}, noValue()
+			return sol, noValue()
 		}
 	}
-	return SpanSolution[T]{ends, left[0], left[1], right[0], right[1]}, nil
+	return sol, nil
 }
 
 // StiffnessSolve solves a continuous beam by the direct stiffness method with the cubic Euler-Bernoulli
@@ -259,10 +247,7 @@ func StiffnessAt[T Float](spans []StiffnessSpan[T], supports []NodeSupport, span
 	if err != nil {
 		return Response[T]{}, err
 	}
-	loadEnds, err := fixed.Reactions()
-	if err != nil {
-		return Response[T]{}, err
-	}
+	loadEnds, _ := fixed.Reactions()
 	shear := end.Ends.ForceA - loadEnds.ForceA
 	moment := end.Ends.MomentA - loadEnds.MomentA
 	v1, t1, v2, t2 := left[0], left[1], right[0], right[1]
@@ -271,10 +256,5 @@ func StiffnessAt[T Float](spans []StiffnessSpan[T], supports []NodeSupport, span
 	q := 1 - r
 	deflection := T(T(v1*q)*q)*(1+2*r) + T(T(T(t1*l)*r)*q)*q + T(T(v2*r)*r)*(3-2*r) - T(T(T(t2*l)*r)*r)*q
 	slope := T(T(6*r)*q)*((v2-v1)/l) + T(t1*q)*(1-3*r) - T(t2*r)*(2-3*r)
-	return Response[T]{
-		base.Shear + shear,
-		base.Moment + moment + T(shear*x),
-		base.Slope + slope,
-		base.Deflection + deflection,
-	}.checked()
+	return Response[T]{base.Shear + shear, base.Moment + moment + T(shear*x), base.Slope + slope, base.Deflection + deflection}.checked()
 }
