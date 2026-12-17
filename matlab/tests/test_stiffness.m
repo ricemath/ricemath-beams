@@ -78,11 +78,11 @@ end
 %! % A load that names a missing span is an argument error; a bad node count is a C error.
 %! id = '';
 %! try
-%!   ricemath.beams.stiffness_solve([4 1 1], [1 1 1], [3 2 0 4 3 3]);
+%!   ricemath.beams.stiffness_solve([4 1 1], [1 1], [3 2 0 4 3 3]);
 %! catch err
 %!   id = err.identifier;
 %! end
 %! assert(id, 'ricemath:beams:argument');
-%! [r, e] = ricemath.beams.stiffness_solve([4 1 1], [1 1], zeros(0, 6));
+%! [r, e] = ricemath.beams.stiffness_solve([4 1 1], [1 1 1], zeros(0, 6));
 %! assert(isempty(r));
 %! assert(~isempty(e.kind_name));

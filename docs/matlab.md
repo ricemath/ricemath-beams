@@ -171,6 +171,8 @@ Steel has `e = 210e6` kN/m² in the examples. `i = 8e-5` m⁴ describes the beam
 | [continuous_span_ends](#continuous_span_ends) | `ricemath.beams.continuous_span_ends(spans)` |
 | [continuous_at](#continuous_at) | `ricemath.beams.continuous_at(spans, span, x, e, i)` |
 | [continuous_extremes](#continuous_extremes) | `ricemath.beams.continuous_extremes(spans, e, i)` |
+| [stiffness_solve](#stiffness_solve) | `ricemath.beams.stiffness_solve(spans, supports, loads)` |
+| [stiffness_at](#stiffness_at) | `ricemath.beams.stiffness_at(spans, supports, loads, span, x)` |
 | [version](#version) | `ricemath.beams.version()` |
 | [functions](#functions) | `ricemath.beams.functions()` |
 
@@ -775,6 +777,74 @@ fprintf('%.12g %.12g %.12g %.12g\n', r.moment_value(1), r.moment_x(1), r.deflect
 ```
 
 **Method:** Solves the three-moment equation and searches each span for the largest values.
+
+### `stiffness_solve`
+
+**In plain words:** Answers: what are the end forces, end moments, deflections and slopes of each span of a beam on several supports, by the general stiffness method?
+
+**Call:** `r = ricemath.beams.stiffness_solve(spans, supports, loads)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `spans` | real N-by-3 matrix | mixed | Rows of length, e, i | 1 to 16 rows; length, e and i finite and greater than 0 |
+| `supports` | real vector | none | Node codes, 0 free, 1 pinned, 2 fixed | N + 1 entries; the beam must not be a mechanism |
+| `loads` | real M-by-6 matrix, or empty | mixed | Rows of span index, kind, args(1:4) | Span index counted from 0; kind 0 point, 1 couple, 2 distributed |
+
+Full real numeric and logical classes are accepted; integer inputs convert to `double`. Any `single` input selects single precision for the whole call and for its numeric result fields. Use the record or vector sizes in the table.
+
+**Result:** A scalar struct. Each numeric field is an N-by-1 column, one row per span. `force_a`, `force_b` (F), `moment_a`, `moment_b` (F·L), `deflection_a`, `deflection_b` (L, upward) and `slope_a`, `slope_b` (radians).
+
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above, or the supports make a mechanism; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or span index.
+
+**Example:**
+
+```matlab
+r = ricemath.beams.stiffness_solve([4 1 1; 4 1 1], [1 1 1], [0 2 0 4 3 3; 1 2 0 4 3 3]);
+fprintf('%.12g %.12g %.12g\n', r.moment_b(1), r.force_a(1), r.force_b(1) + r.force_a(2));
+```
+<!-- result of the program above -->
+```text
+-6 4.5 15
+```
+
+**Method:** Uses the direct stiffness method with the cubic element of an Euler-Bernoulli span; the loads enter through fixed-end values.
+
+### `stiffness_at`
+
+**In plain words:** Answers: what are shear, moment, slope and deflection at one place of a beam on several supports, by the general stiffness method?
+
+**Call:** `r = ricemath.beams.stiffness_at(spans, supports, loads, span, x)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `spans` | real N-by-3 matrix | mixed | Rows of length, e, i | 1 to 16 rows; length, e and i finite and greater than 0 |
+| `supports` | real vector | none | Node codes, 0 free, 1 pinned, 2 fixed | N + 1 entries; the beam must not be a mechanism |
+| `loads` | real M-by-6 matrix, or empty | mixed | Rows of span index, kind, args(1:4) | Span index counted from 0; kind 0 point, 1 couple, 2 distributed |
+| `span` | real numeric scalar | none | Span row index, counted from 0 | Integer; 0 to row count minus 1 |
+| `x` | real numeric scalar | L | Position from the left node of that span | Finite; 0 to the span length |
+
+Full real numeric and logical classes are accepted; integer inputs convert to `double`. Any `single` input selects single precision for the whole call and for its numeric result fields. Use the record or vector sizes in the table.
+
+**Result:** A scalar struct. Each numeric field is 1-by-1. `shear` (F), `moment` (F·L), `slope` (radians), `deflection` (L, upward).
+
+**Errors:** `ricemath:beams:invalid_input`: an input violates the limits above, or the supports make a mechanism; correct that input. `ricemath:beams:no_value`: a result overflows; use a consistent unit system with smaller numbers. `ricemath:beams:argument`: correct an input class, array size, kind code or span index.
+
+**Example:**
+
+```matlab
+r = ricemath.beams.stiffness_at([4 1 1; 4 1 1], [1 1 1], [0 2 0 4 3 3; 1 2 0 4 3 3], 0, 2);
+fprintf('%.12g %.12g %.12g %.12g\n', r.shear, r.moment, r.slope, r.deflection);
+```
+<!-- result of the program above -->
+```text
+-1.5 3 1 -4
+```
+
+**Method:** Solves the node displacements by the stiffness method, then adds the effect of the loads on the chosen span.
 
 ### `version`
 
