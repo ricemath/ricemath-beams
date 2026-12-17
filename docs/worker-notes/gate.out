@@ -660,3 +660,14 @@ check_specs: 35 specs, 35 implemented, all consistent
 
 == lint standard v1
 lint standard v1: ok, 7 baseline exceptions
+lint standard v1: ok, 7 baseline exceptions
+check_lints: self-test: ok (clean copy and 16 rejected mutations)
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.07s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-138068-a56b1afdd86e48b8891506810ddc40d9/demand-fc9f560213894ed78d0eee72fab2decf-20261217-092100/work/capi/examples/example.c.
+1452 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-138068-a56b1afdd86e48b8891506810ddc40d9/demand-fc9f560213894ed78d0eee72fab2decf-20261217-092100/work/capi/tests/smoke.c.
+5573 warnings generated.
+
+== JavaScript lint v1
