@@ -72,12 +72,12 @@ for my $solve ( \&stiffness_solve, \&stiffness_solve_f32 ) {
 # Given one bad input, when solved, then the error names it, in the order of the Rust checks.
 my $free = { length => 4, e => 1, i => 1 };
 for my $case (
-    [ 'spans',    sub { stiffness_solve( [],                            [2] ) } ],
-    [ 'spans',    sub { stiffness_solve( [ { %{$free}, length => 0 } ], [ 2, 0 ] ) } ],
-    [ 'supports', sub { stiffness_solve( [$free],                       [ 0, 0 ] ) } ],
-    [ 'supports', sub { stiffness_solve( [$free],                       [ 9, 9 ] ) } ],
-    [ 'span',     sub { stiffness_at( [$free], [ 1, 1 ], 1, 0 ) } ],
-    [ 'x',        sub { stiffness_at( [$free], [ 1, 1 ], 0, 4.5 ) } ],
+    [ 'spans',    sub { return stiffness_solve( [],                            [2] ) } ],
+    [ 'spans',    sub { return stiffness_solve( [ { %{$free}, length => 0 } ], [ 2, 0 ] ) } ],
+    [ 'supports', sub { return stiffness_solve( [$free],                       [ 0, 0 ] ) } ],
+    [ 'supports', sub { return stiffness_solve( [$free],                       [ 9, 9 ] ) } ],
+    [ 'span',     sub { return stiffness_at( [$free], [ 1, 1 ], 1, 0 ) } ],
+    [ 'x',        sub { return stiffness_at( [$free], [ 1, 1 ], 0, 4.5 ) } ],
     )
 {
     my ( $field, $call ) = @{$case};
