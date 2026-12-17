@@ -42,7 +42,7 @@ pkg('load', 'ricemath-beams');
 r = ricemath.beams.influence_reaction_a(8, 2);
 ```
 
-`build_pkg(out_dir, mex_file)` returns `ricemath-beams-0.1.1.tar.gz` under an external `out_dir`.
+`build_pkg(out_dir, mex_file)` returns `ricemath-beams-0.1.2.tar.gz` under an external `out_dir`.
 Use an output folder outside the checkout. To remove the package:
 `pkg('unload', 'ricemath-beams'); pkg('uninstall', '-local', 'ricemath-beams');`.
 
@@ -870,7 +870,7 @@ fprintf('%s\n', r);
 ```
 <!-- result of the program above -->
 ```text
-0.1.1
+0.1.2
 ```
 
 **Method:** Returns the version string from the C library.
