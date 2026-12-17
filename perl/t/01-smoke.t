@@ -29,7 +29,7 @@ ok( version::is_strict($Math::RiceMath::Beams::VERSION), 'version is strict' );
 }
 
 # Given a native library, when core functions run, then they return numbers.
-my $found = eval { Math::RiceMath::Beams::FFI::find_library() };
+my $found      = eval { Math::RiceMath::Beams::FFI::find_library() };
 my $no_library = $found ? q{} : 'C library not installed: set RICEMATH_BEAMS_LIB';
 SKIP: {
     skip $no_library, 2 if !$found;

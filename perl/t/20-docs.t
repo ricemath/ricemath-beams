@@ -11,6 +11,7 @@ use Test2::V0;
 BEGIN {
     my $top = "$FindBin::Bin/../..";
     if ( !-e "$top/.git" ) { plan( skip_all => 'repository checkout required' ); }
+    if ( !-f "$top/docs/perl.md" ) { plan( skip_all => 'docs/perl.md not found (repository checkout required)' ); }
 }
 use Math::RiceMath::Beams ();
 
