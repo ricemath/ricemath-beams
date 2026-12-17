@@ -55,7 +55,8 @@ contains
       got = buffer(1:n)
       if (field(5)(1:4) == 'err:') then
         errors = errors + 1
-        if (.not. error_matches(trim(field(5)(5:)), status, detail) .or. any(got /= marker)) &
+        if (.not. error_matches(trim(field(5)(5:)), status, detail) .or. &
+            any(transfer(got, [0_c_int64_t]) /= transfer(marker, 0_c_int64_t))) &
             call fail(path, field, status)
       else if (status /= RM_BEAMS_OK) then
         call fail(path, field, status)
