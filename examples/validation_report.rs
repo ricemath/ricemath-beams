@@ -4,7 +4,7 @@
     expect(
         clippy::indexing_slicing,
         clippy::panic,
-        reason = "fixture validation executable uses the shared test assertions to reject invalid rows"
+        reason = "stays: the lints fire in the shared tests/common/mod.rs assertions, which this row may not change"
     )
 )]
 #[path = "../tests/common/mod.rs"]
