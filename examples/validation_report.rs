@@ -39,7 +39,10 @@ fn parse_list(field: &str, line: &str) -> Result<Vec<f64>, String> {
     }
     field
         .split(',')
-        .map(|v| v.parse().map_err(|e| format!("bad number {v:?} in {line:?}: {e}")))
+        .map(|v| {
+            v.parse()
+                .map_err(|e| format!("bad number {v:?} in {line:?}: {e}"))
+        })
         .collect()
 }
 
@@ -120,7 +123,12 @@ fn parse_loads<T: Float>(v: &[T]) -> Result<Vec<Load<T>>, String> {
             [kind, a, b, c, d] => match parse_size(kind.to_f64())? {
                 0 => Ok(Load::Point { a, p: b }),
                 1 => Ok(Load::Couple { a, m: b }),
-                2 => Ok(Load::Distributed { a1: a, a2: b, w1: c, w2: d }),
+                2 => Ok(Load::Distributed {
+                    a1: a,
+                    a2: b,
+                    w1: c,
+                    w2: d,
+                }),
                 k => Err(format!("engine row: load kind {k}")),
             },
             _ => Err("engine row: bad load chunk".into()),
@@ -146,7 +154,9 @@ fn parse_train<T: Float>(v: &[T]) -> Result<(Vec<T>, Vec<T>), String> {
     if rest.len() != n + m {
         return Err("moving load row: bad number of values".into());
     }
-    let (ax, sp) = rest.split_at_checked(n).ok_or("moving load row: bad split")?;
+    let (ax, sp) = rest
+        .split_at_checked(n)
+        .ok_or("moving load row: bad split")?;
     Ok((ax.to_vec(), sp.to_vec()))
 }
 
@@ -209,11 +219,17 @@ fn replay<T: Float>(
     let eps = T::EPSILON.to_f64();
     let mut report = Report::default();
     let mut failures = Vec::new();
-    for row in rows.iter().filter(|r| r.function == function && r.what == what) {
+    for row in rows
+        .iter()
+        .filter(|r| r.function == function && r.what == what)
+    {
         report.rows += 1;
         let ctor: Vec<T> = row.ctor.iter().map(|&v| T::from_f64(v)).collect();
         let call: Vec<T> = row.call.iter().map(|&v| T::from_f64(v)).collect();
-        let at = format!("{function} {what} case {} {:?} {:?}", row.case, row.ctor, row.call);
+        let at = format!(
+            "{function} {what} case {} {:?} {:?}",
+            row.case, row.ctor, row.call
+        );
         let result = f(&ctor, &call)?;
         let Ok(o) = &row.o else {
             report.errors += 1;
@@ -237,7 +253,11 @@ fn replay<T: Float>(
         return Err(format!("no rows for {function} {what}"));
     }
     if !failures.is_empty() {
-        return Err(format!("{} failed rows:\n{}", failures.len(), failures.join("\n")));
+        return Err(format!(
+            "{} failed rows:\n{}",
+            failures.len(),
+            failures.join("\n")
+        ));
     }
     Ok(report)
 }
@@ -262,7 +282,11 @@ impl Entry {
         let number = |n: Option<f64>| n.map_or("null".into(), |v| format!("{v:.3e}"));
         format!(
             "{{\"rows\":{},\"errors\":{},\"max_o_err\":{:.3e},\"search_max_o_err\":{},\"closed_form_max_o_err\":{}}}",
-            self.rows, self.errors, self.max, number(self.search), number(self.closed)
+            self.rows,
+            self.errors,
+            self.max,
+            number(self.search),
+            number(self.closed)
         )
     }
 }
@@ -282,7 +306,12 @@ impl<T: Float, B: Beam<T>> Beam<T> for WithCouples<T, B> {
 }
 
 fn extremes_vec<T: Float>(r: &Extremes<T>) -> Vec<T> {
-    vec![r.moment.value, r.moment.x, r.deflection.value, r.deflection.x]
+    vec![
+        r.moment.value,
+        r.moment.x,
+        r.deflection.value,
+        r.deflection.x,
+    ]
 }
 
 fn beam<T: Float, B: Beam<T>>(
@@ -293,7 +322,9 @@ fn beam<T: Float, B: Beam<T>>(
     closed: Closed<T, B>,
 ) -> Result<Entry, String> {
     let mut entry = Entry::default();
-    entry.add(&replay::<T>(rows, name, "new", |c, _| Ok(make(c)?.map(|_| vec![])))?);
+    entry.add(&replay::<T>(rows, name, "new", |c, _| {
+        Ok(make(c)?.map(|_| vec![]))
+    })?);
     entry.add(&replay::<T>(rows, name, "reactions", |c, _| {
         Ok(make(c)?.and_then(|b| {
             let r = b.reactions()?;
@@ -317,7 +348,10 @@ fn beam<T: Float, B: Beam<T>>(
             return Err(format!("{name} extremes: expected 2 args, got {}", a.len()));
         };
         let pos = if couple {
-            vec![*c.get(1).ok_or_else(|| format!("{name}: missing couple position"))?]
+            vec![
+                *c.get(1)
+                    .ok_or_else(|| format!("{name}: missing couple position"))?,
+            ]
         } else {
             vec![]
         };
@@ -342,19 +376,30 @@ fn beam<T: Float, B: Beam<T>>(
     Ok(entry)
 }
 
-fn eval_loaded<T: Float>(what: &str, b: &LoadedBeam<'_, T>, loads: &[Load<T>], a: &[T]) -> EvalResult<T> {
+fn eval_loaded<T: Float>(
+    what: &str,
+    b: &LoadedBeam<'_, T>,
+    loads: &[Load<T>],
+    a: &[T],
+) -> EvalResult<T> {
     match what {
         "new" => Ok(Ok(vec![])),
-        "reactions" => Ok(b.reactions().map(|r| vec![r.force_a, r.force_b, r.moment_a, r.moment_b])),
+        "reactions" => Ok(b
+            .reactions()
+            .map(|r| vec![r.force_a, r.force_b, r.moment_a, r.moment_b])),
         "at" => {
             let [x, e, i] = *a else {
                 return Err(format!("loaded_beam at: expected 3 args, got {}", a.len()));
             };
-            Ok(b.at(x, e, i).map(|r| vec![r.shear, r.moment, r.slope, r.deflection]))
+            Ok(b.at(x, e, i)
+                .map(|r| vec![r.shear, r.moment, r.slope, r.deflection]))
         }
         _ => {
             let [e, i] = *a else {
-                return Err(format!("loaded_beam extremes: expected 2 args, got {}", a.len()));
+                return Err(format!(
+                    "loaded_beam extremes: expected 2 args, got {}",
+                    a.len()
+                ));
             };
             let couples: Vec<T> = loads
                 .iter()
@@ -411,7 +456,10 @@ fn continuous_n<T: Float, const N: usize>(s: Vec<SpanLoad<T>>, rest: &[T]) -> Ev
         }))
     } else {
         let [idx, x, e, i] = *rest else {
-            return Err(format!("continuous_at: expected 4 args, got {}", rest.len()));
+            return Err(format!(
+                "continuous_at: expected 4 args, got {}",
+                rest.len()
+            ));
         };
         let idx = parse_size(idx.to_f64())?;
         Ok(continuous_at(&a, idx, x, e, i).map(|r| vec![r.shear, r.moment, r.slope, r.deflection]))
@@ -431,7 +479,10 @@ fn continuous<T: Float>(c: &[T]) -> EvalResult<T> {
     }
 }
 
-fn beam_entries<T: Float>(rows: &[Row], out: &mut Vec<(&'static str, Entry)>) -> Result<(), String> {
+fn beam_entries<T: Float>(
+    rows: &[Row],
+    out: &mut Vec<(&'static str, Entry)>,
+) -> Result<(), String> {
     macro_rules! beam {
         ($name:literal, $ty:ident, [$($p:ident),+], closed) => {
             beam!($name, $ty, [$($p),+], Some($ty::extremes));
@@ -451,15 +502,30 @@ fn beam_entries<T: Float>(rows: &[Row], out: &mut Vec<(&'static str, Entry)>) ->
     }
     beam!("simple_point", SimplePoint, [a, b, c], closed);
     beam!("simple_uniform", SimpleUniform, [a, b], closed);
-    beam!("simple_partial_uniform", SimplePartialUniform, [a, b, c, d], None);
+    beam!(
+        "simple_partial_uniform",
+        SimplePartialUniform,
+        [a, b, c, d],
+        None
+    );
     beam!("simple_triangular", SimpleTriangular, [a, b], closed);
     beam!("simple_couple", SimpleCouple, [a, b, c], None);
     beam!("simple_end_moments", SimpleEndMoments, [a, b, c], None);
     beam!("cantilever_point", CantileverPoint, [a, b, c], closed);
     beam!("cantilever_uniform", CantileverUniform, [a, b], closed);
     beam!("cantilever_end_couple", CantileverEndCouple, [a, b], closed);
-    beam!("cantilever_partial_uniform", CantileverPartialUniform, [a, b, c, d], closed);
-    beam!("cantilever_triangular", CantileverTriangular, [a, b], closed);
+    beam!(
+        "cantilever_partial_uniform",
+        CantileverPartialUniform,
+        [a, b, c, d],
+        closed
+    );
+    beam!(
+        "cantilever_triangular",
+        CantileverTriangular,
+        [a, b],
+        closed
+    );
     beam!("fixed_point", FixedPoint, [a, b, c], closed);
     beam!("fixed_uniform", FixedUniform, [a, b], closed);
     beam!("propped_point", ProppedPoint, [a, b, c], None);
@@ -467,11 +533,17 @@ fn beam_entries<T: Float>(rows: &[Row], out: &mut Vec<(&'static str, Entry)>) ->
     beam!("overhang_point", OverhangPoint, [a, b, c], closed);
     beam!("overhang_uniform", OverhangUniform, [a, b, c], None);
     out.push(("loaded_beam", engine::<T>(rows, "loaded_beam", false)?));
-    out.push(("loaded_beam_supports", engine::<T>(rows, "loaded_beam_supports", true)?));
+    out.push((
+        "loaded_beam_supports",
+        engine::<T>(rows, "loaded_beam_supports", true)?,
+    ));
     Ok(())
 }
 
-fn value_entries<T: Float>(rows: &[Row], out: &mut Vec<(&'static str, Entry)>) -> Result<(), String> {
+fn value_entries<T: Float>(
+    rows: &[Row],
+    out: &mut Vec<(&'static str, Entry)>,
+) -> Result<(), String> {
     macro_rules! value {
         ($name:literal, $f:expr) => {{
             let r = replay::<T>(rows, $name, "value", $f)?;
@@ -523,7 +595,11 @@ fn check_coverage(rows: &[Row], entries: &[(&str, Entry)]) -> Result<(), String>
     for (name, entry) in entries {
         let expected: Vec<_> = rows.iter().filter(|r| r.function == *name).collect();
         if entry.rows != expected.len() {
-            return Err(format!("{name}: row coverage {} != {}", entry.rows, expected.len()));
+            return Err(format!(
+                "{name}: row coverage {} != {}",
+                entry.rows,
+                expected.len()
+            ));
         }
         let errs = expected.iter().filter(|r| r.o.is_err()).count();
         if entry.errors != errs {
@@ -550,7 +626,11 @@ fn main() -> Result<(), String> {
     let path = std::env::args_os().nth(1).ok_or("output path required")?;
     let (f64s, f32s) = (run_type::<f64>()?, run_type::<f32>()?);
     if (f64s.len(), f32s.len()) != (27, 27) {
-        return Err(format!("expected 27 entries, got ({}, {})", f64s.len(), f32s.len()));
+        return Err(format!(
+            "expected 27 entries, got ({}, {})",
+            f64s.len(),
+            f32s.len()
+        ));
     }
     let mut json = String::from("{\n");
     for (q, ((name, a), (other, b))) in f64s.iter().zip(&f32s).enumerate() {
