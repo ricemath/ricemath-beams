@@ -189,10 +189,13 @@ fn parse_supports(code: f64) -> Result<Supports, String> {
 }
 
 fn parse_train<T: Float>(v: &[T]) -> Result<(Vec<T>, Vec<T>), String> {
-    let [n_val, ns_val, rest @ ..] = v else {
+    let [axle_count, spacing_count, rest @ ..] = v else {
         return Err("moving load row: too few values".into());
     };
-    let (n, ns) = (parse_size(n_val.to_f64())?, parse_size(ns_val.to_f64())?);
+    let (n, ns) = (
+        parse_size(axle_count.to_f64())?,
+        parse_size(spacing_count.to_f64())?,
+    );
     if rest.len() != n + ns {
         return Err("moving load row: bad number of values".into());
     }
@@ -216,7 +219,7 @@ fn parse_spans<T: Float>(v: &[T]) -> Result<(Vec<SpanLoad<T>>, Vec<T>), String> 
             [length, w, p, a] => Ok(SpanLoad { length, w, p, a }),
             _ => Err("continuous beam row: bad span chunk".into()),
         })
-        .collect::<Result<Vec<_>, _>>()?;
+        .collect::<Result<Vec<_>, String>>()?;
     Ok((spans, tail.to_vec()))
 }
 
@@ -230,7 +233,11 @@ fn check_values(
     failures: &mut Vec<String>,
 ) {
     if y.len() != o.len() || row.scale.len() != o.len() {
-        failures.push(format!("{at}: {} values, the fixture has {}", y.len(), o.len()));
+        failures.push(format!(
+            "{at}: {} values, the fixture has {}",
+            y.len(),
+            o.len()
+        ));
         return;
     }
     for (i, ((&yi, &oi), &s)) in y.iter().zip(o).zip(&row.scale).enumerate() {
@@ -488,20 +495,21 @@ fn engine<T: Float>(name: &str, supports: bool) -> Result<Entry, String> {
     let mut entry = Entry::default();
     for what in ["new", "reactions", "at", "extremes"] {
         let r = replay::<T, _>(name, what, |c, a| {
-            let (loads, built) = if supports {
+            let (len, sup, rest) = if supports {
                 let [code, len, rest @ ..] = c else {
                     return Err(format!("{name}: missing support/length"));
                 };
-                let loads = parse_loads(rest)?;
-                let built = LoadedBeam::new(*len, parse_supports(code.to_f64())?, &loads);
-                (loads, built)
+                (*len, Some(parse_supports(code.to_f64())?), rest)
             } else {
                 let [len, rest @ ..] = c else {
                     return Err(format!("{name}: missing length"));
                 };
-                let loads = parse_loads(rest)?;
-                let built = LoadedBeam::simple(*len, &loads);
-                (loads, built)
+                (*len, None, rest)
+            };
+            let loads = parse_loads(rest)?;
+            let built = match sup {
+                Some(s) => LoadedBeam::new(len, s, &loads),
+                None => LoadedBeam::simple(len, &loads),
             };
             match built {
                 Ok(b) => eval_loaded_beam(what, &b, &loads, a),
@@ -531,11 +539,13 @@ fn continuous_n<T: Float, const N: usize>(
         }))
     } else {
         let [span_idx, x, e, i] = *rest else {
-            return Err(format!("continuous_at: expected 4 args, got {}", rest.len()));
+            return Err(format!(
+                "continuous_at: expected 4 args, got {}",
+                rest.len()
+            ));
         };
         let idx = parse_size(span_idx.to_f64())?;
-        Ok(continuous_at(&a, idx, x, e, i)
-            .map(|r| vec![r.shear, r.moment, r.slope, r.deflection]))
+        Ok(continuous_at(&a, idx, x, e, i).map(|r| vec![r.shear, r.moment, r.slope, r.deflection]))
     }
 }
 
@@ -585,12 +595,7 @@ fn beam_entries<T: Float>(out: &mut Vec<(&'static str, Entry)>) -> Result<(), St
     beam!("simple_end_moments", SimpleEndMoments, [a, b, c], None);
     beam!("cantilever_point", CantileverPoint, [a, b, c], closed);
     beam!("cantilever_uniform", CantileverUniform, [a, b], closed);
-    beam!(
-        "cantilever_end_couple",
-        CantileverEndCouple,
-        [a, b],
-        closed
-    );
+    beam!("cantilever_end_couple", CantileverEndCouple, [a, b], closed);
     beam!(
         "cantilever_partial_uniform",
         CantileverPartialUniform,
@@ -705,7 +710,11 @@ fn main() -> Result<(), String> {
     };
     let (f64s, f32s) = (entries::<f64>()?, entries::<f32>()?);
     if (f64s.len(), f32s.len()) != (27, 27) {
-        return Err(format!("expected 27 entries, got ({}, {})", f64s.len(), f32s.len()));
+        return Err(format!(
+            "expected 27 entries, got ({}, {})",
+            f64s.len(),
+            f32s.len()
+        ));
     }
     check_coverage::<f64>(&f64s)?;
     check_coverage::<f32>(&f32s)?;
