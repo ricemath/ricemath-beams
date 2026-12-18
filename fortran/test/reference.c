@@ -1,6 +1,14 @@
 /* C results for the functions that have no fixture rows. */
 #include "ricemath_beams.h"
 
+/* Prototypes: Fortran calls these helpers, no header declares them. */
+int32_t ref_influence_deflection(double *out);
+int32_t ref_influence_slope(double *out);
+int32_t ref_continuous_extremes(rm_beams_extremes_t *out);
+int32_t ref_search_extremes(rm_beams_extremes_t *out);
+int32_t ref_stiffness(rm_beams_span_solution *solution, rm_beams_response *response);
+void ref_sizes(size_t *out);
+
 int32_t ref_influence_deflection(double *out) {
     return rm_beams_influence_deflection(10.0, 4.0, 3.0, 200.0, 3.0, out, NULL);
 }
