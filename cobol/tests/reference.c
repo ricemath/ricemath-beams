@@ -5,6 +5,19 @@
 #include <stddef.h>
 #include <stdint.h>
 
+/* Prototypes: COBOL calls these helpers, no header declares them. */
+void ref_sizes(size_t *out);
+int32_t ref_influence_deflection(double *out);
+int32_t ref_influence_deflection_f32(float *out);
+int32_t ref_influence_slope(double *out);
+int32_t ref_influence_slope_f32(float *out);
+int32_t ref_continuous_extremes(rm_beams_extremes_t *out);
+int32_t ref_continuous_extremes_f32(rm_beams_extremes_f32_t *out);
+int32_t ref_search_extremes(rm_beams_extremes_t *out);
+int32_t ref_search_extremes_f32(rm_beams_extremes_f32_t *out);
+int32_t ref_stiffness(rm_beams_span_solution *solution, rm_beams_response *response);
+int32_t ref_stiffness_f32(rm_beams_span_solution_f32 *solution, rm_beams_response_f32 *response);
+
 void ref_sizes(size_t *out) {
     out[0] = sizeof(rm_beams_error_detail);
     out[1] = sizeof(rm_beams_beam);
