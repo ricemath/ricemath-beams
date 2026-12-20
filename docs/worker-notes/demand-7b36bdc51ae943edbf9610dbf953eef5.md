@@ -2,3 +2,4 @@ Removed publish=false guard (Cargo.toml lines 19-20) per task.
 - 2026-12-20T17:58:56Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-7b36bdc51ae943edbf9610dbf953eef5.md.
 Also dropped the sverif.rs assertion that required publish = false (it contradicts the release state).
 - 2026-12-20T18:00:27Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-7b36bdc51ae943edbf9610dbf953eef5.md, tests/sverif.rs.
+- 2026-12-20T18:01:28Z launcher: no commit for 60 s; 242 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-7b36bdc51ae943edbf9610dbf953eef5.md, tests/sverif.rs.
