@@ -52,7 +52,7 @@ test('Given broken platform contracts, when checked, then each regression is rej
     ['contents: read', 'contents: write'],
     ['fail-fast: false', 'fail-fast: true'],
     ['workflow_call:', 'workflow_dispatch:'],
-    ['actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683', 'actions/checkout@v4'],
+    ['actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'actions/checkout@v4'],
     ['name: platform-tests', 'name: ricemath-beams'],
     ['-p "$CRATE_NAME"', '--workspace'],
   ]) {

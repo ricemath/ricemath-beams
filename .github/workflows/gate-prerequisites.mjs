@@ -89,7 +89,7 @@ if (process.argv[2] === '--check-workflows') {
   }
   for (const [label, contents, status] of [
     ['unpinned', '      - uses: actions/checkout@v4\n', 1],
-    ['pinned', '      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2\n', 0],
+    ['pinned', '      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1\n', 0],
     ['local workflow', '    uses: ./.github/workflows/platform-tests.yml\n', 0],
     ['unpinned remote workflow', '    uses: owner/repo/.github/workflows/tests.yml@main\n', 1],
     ['empty', '', 0],

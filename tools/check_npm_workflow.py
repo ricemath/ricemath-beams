@@ -157,7 +157,7 @@ def self_test(path: Path) -> list[str]:
         "tag pattern not npm-v*": good.replace("tags: ['npm-v*']", "tags: ['v*']", 1),
         "no tag/version check": good.replace('"npm-v${v}"', '"v${v}"', 1),
         "action not pinned by sha": good.replace(
-            "actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020",
+            "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
             "actions/setup-node@v4",
             1,
         ),
