@@ -1,1 +1,2 @@
 Removed publish=false guard (Cargo.toml lines 19-20) per task.
+- 2026-12-20T17:58:56Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: Cargo.toml, docs/worker-notes/demand-7b36bdc51ae943edbf9610dbf953eef5.md.
