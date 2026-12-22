@@ -96,7 +96,19 @@ macro_rules! measured_smooth {
                 context.position("x", x, l)?;
                 context.positive("e", e)?;
                 context.positive("i", i)?;
-                let jet = crate::$beam::new(l, w)?.at(x, e, i)?;
+                let jet = if stringify!($beam) == "CantileverEndCouple" {
+                    // Cancel length analytically before differentiating: at a fixed section
+                    // an end couple's slope and deflection do not depend on beam length.
+                    let slope = -(w / e) * (x / i);
+                    crate::Response {
+                        shear: super::Jet::constant(0.0),
+                        moment: -w,
+                        slope,
+                        deflection: slope * x / super::Jet::constant(2.0),
+                    }
+                } else {
+                    crate::$beam::new(l, w)?.at(x, e, i)?
+                };
                 finish_response(&context, plain, jet)
             }
             /// Propagates exact-form extrema; array order is constructor arguments, e, i.
