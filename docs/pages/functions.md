@@ -610,14 +610,6 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Method:** Uses the exact textbook equations for the peak of that beam type. Types without this method use `search_extremes`.
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
-
 ## Uncertainty in Rust
 
 Keep the plain call when the inputs are exact. To include measurement uncertainty, use
@@ -644,4 +636,11 @@ Their arrays follow constructor argument order, then the method arguments. A war
 names inputs whose uncertainty reaches a limit or corner. Near a point load, shear can
 be unavailable while moment, slope, and deflection remain available. Each result field
 reports its own availability. Formatting an available result shows its warning.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
 
