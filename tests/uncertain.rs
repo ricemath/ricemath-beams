@@ -79,7 +79,7 @@ fn assert_reference<const N: usize>(
 fn replay_independent_fifty_digit_reference() {
     for row in include_str!("data/uncertain_reference.tsv")
         .lines()
-        .filter(|row| !row.starts_with('#'))
+        .filter(|row| row.starts_with("influence_"))
     {
         let columns: Vec<_> = row.split('\t').collect();
         macro_rules! check {

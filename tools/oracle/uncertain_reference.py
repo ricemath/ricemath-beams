@@ -10,6 +10,7 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
+import formulas
 import mpmath as mp
 
 
@@ -57,15 +58,91 @@ def encode(values: Sequence[mp.mpf]) -> str:
     return ",".join(mp.nstr(x, 48) for x in values)
 
 
+def beam_references() -> list[str]:
+    """Differentiate the checked spec forms independently of the Rust adapters."""
+    rows = []
+    for name in [
+        "simple_uniform",
+        "simple_triangular",
+        "cantilever_uniform",
+        "cantilever_triangular",
+        "cantilever_end_couple",
+        "fixed_uniform",
+        "propped_uniform",
+    ]:
+        for length, load in [(4, 2), (7, -3), (2, 0)]:
+            for operation, suffix, extra, fields in [
+                (
+                    "reactions",
+                    "react",
+                    [],
+                    ["force_a", "force_b", "moment_a", "moment_b"],
+                ),
+                (
+                    "at",
+                    "at",
+                    [mp.mpf(length) / 3, 21, 3],
+                    ["shear", "moment", "slope", "deflection"],
+                ),
+                (
+                    "extremes",
+                    "ext",
+                    [21, 3],
+                    ["moment", "moment_x", "deflection", "deflection_x"],
+                ),
+            ]:
+                function = getattr(formulas, name + "_" + suffix)
+                values = list(map(mp.mpf, [length, load, *extra]))
+                count = len(values)
+                deviations = [mp.mpf(j + 1) / 1000 for j in range(count)]
+                for component, field in enumerate(fields):
+                    derivatives = []
+                    for j in range(count):
+
+                        def varied(
+                            x: mp.mpf,
+                            j: int = j,
+                            values: list[mp.mpf] = values,
+                            function: Callable = function,
+                            component: int = component,
+                        ) -> mp.mpf:
+                            args = values.copy()
+                            args[j] = x
+                            return function(formulas.MP, args)[component]
+
+                        derivatives.append(mp.diff(varied, values[j]))
+                    variance = sum(
+                        (g * u) ** 2
+                        for g, u in zip(derivatives, deviations, strict=True)
+                    )
+                    rows.append(
+                        "\t".join(
+                            [
+                                name + ":" + operation + ":" + field,
+                                encode(values),
+                                encode(deviations),
+                                "none",
+                                encode(derivatives),
+                                mp.nstr(mp.sqrt(variance), 48),
+                            ]
+                        )
+                    )
+    return rows
+
+
 def generate() -> None:
     """Write reproducible derivatives and propagated deviations, not hand values."""
     mp.mp.dps = 50
     lines = [
         "# Generator: tools/oracle/uncertain_reference.py v1",
-        (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-         f"date {datetime.now(UTC).date()}; precision 50 digits"),
-        ("# Relative tolerance 1e-9 for f64 derivatives and std_dev;"
-         " absolute 1e-45 only for exact zeros."),
+        (
+            f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+            f"date {datetime.now(UTC).date()}; precision 50 digits"
+        ),
+        (
+            "# Relative tolerance 1e-9 for f64 derivatives and std_dev;"
+            " absolute 1e-45 only for exact zeros."
+        ),
         "# function\tvalues\tstd_devs\tcorrelation (row-major or none)\tgradient\tstd_dev",
     ]
     for name in ["reaction_a", "reaction_b", "shear", "moment", "deflection", "slope"]:
@@ -86,7 +163,9 @@ def generate() -> None:
             values = list(map(mp.mpf, raw))
             count = len(values)
             deviations = [mp.mpf(j + 1) / 1000 for j in range(count)]
-            derivatives = [mp.diff(variation(name, values, j), values[j]) for j in range(count)]
+            derivatives = [
+                mp.diff(variation(name, values, j), values[j]) for j in range(count)
+            ]
             for linked in [False, True]:
                 matrix = [
                     [
@@ -118,6 +197,7 @@ def generate() -> None:
                         ]
                     )
                 )
+    lines.extend(beam_references())
     output = Path(__file__).resolve().parents[2] / "tests/data/uncertain_reference.tsv"
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
