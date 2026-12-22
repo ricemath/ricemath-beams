@@ -642,14 +642,24 @@ fn simple_end_moments_bits_and_gradient() {
     )
     .unwrap();
     let r: ricemath_beams::uncertain::Uncertain<f64, 3> = b.reactions_u().unwrap().force_a.unwrap();
-    assert_eq!(r.value.to_bits(), plain.reactions().unwrap().force_a.to_bits());
+    assert_eq!(
+        r.value.to_bits(),
+        plain.reactions().unwrap().force_a.to_bits()
+    );
     // force_a = (mb - ma)/span: d/dma = -1/8, d/dspan = -(mb-ma)/span^2 = -0.25
     let expected = ((0.2_f64 / 8.0).powi(2) + (0.1_f64 * 0.25).powi(2)).sqrt();
     assert!((r.std_dev - expected).abs() < 1e-12);
     let at = b
-        .at_u(Measured::exact(2.0), Measured::exact(2.0), Measured::exact(3.0))
+        .at_u(
+            Measured::exact(2.0),
+            Measured::exact(2.0),
+            Measured::exact(3.0),
+        )
         .unwrap();
     let p = plain.at(2.0, 2.0, 3.0).unwrap();
     assert_eq!(at.moment.unwrap().value.to_bits(), p.moment.to_bits());
-    assert_eq!(at.deflection.unwrap().value.to_bits(), p.deflection.to_bits());
+    assert_eq!(
+        at.deflection.unwrap().value.to_bits(),
+        p.deflection.to_bits()
+    );
 }
