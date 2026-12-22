@@ -72,3 +72,7 @@ workspace = true
 [[bench]]
 name = "batch"
 harness = false
+
+[[bench]]
+name = "plain_calls"
+harness = false
