@@ -245,7 +245,10 @@ def self_test() -> list[str]:
         "no version check": good.replace("GITHUB_REF_NAME#py-v", "GITHUB_REF_NAME", 1),
     }
     failures = [
-        "the check did not fail on: " + label for label, bad in cuts.items() if not check(bad)
+        "the mutation did not apply: " + label
+        if bad == good else "the check did not fail on: " + label
+        for label, bad in cuts.items()
+        if bad == good or not check(bad)
     ]
     shared_cuts = {
         "retired x86_64 macOS runner": shared.replace("os: macos-15-intel", "os: macos-13", 1),
