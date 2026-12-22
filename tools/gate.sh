@@ -23,7 +23,7 @@ require_target() {
   esac
 }
 
-for tool in R Rscript c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in java javac javadoc R Rscript c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
@@ -274,6 +274,9 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-beams-capi
+
+step "Java: strict Java 22 compilation, documentation, header coverage, replay, errors, loader and four threads"
+bash java/run-tests.sh
 mkdir -p target/capi
 
 step "C library: C99 smoke test"

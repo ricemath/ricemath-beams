@@ -13,6 +13,7 @@ public final class CoverageTest {
     public static void main(String[] args) throws Exception {
         var header = Files.readString(Path.of("capi/include/ricemath_beams.h"));
         var matcher = Pattern.compile("(?:int32_t|const char \\*)\\s*(rm_beams_([a-z0-9_]+))\\s*\\((.*?)\\);", Pattern.DOTALL).matcher(header);
+        String page = Files.readString(Path.of("java/README.md"));
         int count = 0;
         while (matcher.find()) {
             String name = matcher.group(2).replaceFirst("_f32$", "");
@@ -27,6 +28,7 @@ public final class CoverageTest {
                 && (!single || Arrays.stream(m.getParameterTypes()).anyMatch(t ->
                     t == float.class || t == float[].class || t.getSimpleName().contains("F32"))));
             if (!found) throw new AssertionError("Missing binding: " + matcher.group(1));
+            if (!page.contains(camel + "(")) throw new AssertionError("Method missing from user page: " + camel);
             count++;
         }
         if (count < 40) throw new AssertionError("Header parser missed functions: " + count);
