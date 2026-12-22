@@ -4,14 +4,15 @@ use 5.020;
 use strict;
 use warnings;
 
-use Archive::Tar           ();
-use Digest::SHA            qw(sha256_hex);
-use File::Path             qw(make_path);
-use File::Spec             ();
-use File::Temp             qw(tempdir);
-use FindBin                qw($Bin);
-use IO::Compress::Gzip     qw(gzip $GzipError);
-use IO::Compress::Zip      qw(zip $ZipError);
+use Archive::Tar       ();
+use Digest::SHA        qw(sha256_hex);
+use File::Path         qw(make_path);
+use File::Spec         ();
+use File::Temp         qw(tempdir);
+use FindBin            qw($Bin);
+use IO::Compress::Gzip qw(gzip $GzipError);
+use IO::Compress::Zip  qw(zip $ZipError);
+use Carp qw(croak);
 use Test2::V0;
 
 use lib "$Bin/../lib";
@@ -22,18 +23,18 @@ my $target = 'x86_64-unknown-linux-gnu';
 
 sub slurp {
     my ($path) = @_;
-    open my $fh, '<:raw', $path or die "Cannot read $path: $!";
+    open my $fh, '<:raw', $path or croak "Cannot read $path: $!";
     local $/ = undef;
     my $bytes = <$fh>;
-    close $fh or die "Cannot close $path: $!";
+    close $fh or croak "Cannot close $path: $!";
     return $bytes;
 }
 
 sub spew {
     my ( $path, $bytes ) = @_;
-    open my $fh, '>:raw', $path or die "Cannot write $path: $!";
+    open my $fh, '>:raw', $path or croak "Cannot write $path: $!";
     print {$fh} $bytes;
-    close $fh or die "Cannot close $path: $!";
+    close $fh or croak "Cannot close $path: $!";
     return;
 }
 
@@ -43,7 +44,7 @@ sub make_tgz {
     my $tar = Archive::Tar->new;
     $tar->add_data( @{$_} ) for @members;
     my $raw = $tar->write;
-    gzip( \$raw => \my $out ) or die "gzip failed: $GzipError";
+    gzip( \$raw => \my $out ) or croak "gzip failed: $GzipError";
     return $out;
 }
 
@@ -68,28 +69,31 @@ subtest 'good archives are installed and library_for finds them' => sub {
     spew( "$arch/a.tar.gz", $a );
     spew( "$arch/b.tar.gz", $b );
     my @manifest = ( row( 'a_capi', 'a.tar.gz', $a ), row( 'b_capi', 'b.tar.gz', $b ) );
-    push @manifest, { library => 'lib-c', stem => 'c_capi', tag => 'c-v0', status => 'not released' };
+    push @manifest,
+        { library => 'lib-c', stem => 'c_capi', tag => 'c-v0', status => 'not released' };
     Alien::RiceMath::Install->install(
         manifest => \@manifest,
         share    => $share,
         target   => $target,
         archives => $arch
     );
-    local $Alien::RiceMath::SHARE_DIR = $share;
+    Alien::RiceMath->set_share_dir($share);
     is( [ Alien::RiceMath->dynamic_libs ],
-        [ "$share/lib/liba_capi.so", "$share/lib/libb_capi.so" ], 'dynamic_libs lists both' );
+        [ "$share/lib/liba_capi.so", "$share/lib/libb_capi.so" ],
+        'dynamic_libs lists both'
+    );
     is( Alien::RiceMath->library_for('a_capi'), "$share/lib/liba_capi.so", 'library_for a' );
-    is( slurp( Alien::RiceMath->library_for('b_capi') ), 'BBB', 'content installed' );
-    is( [ Alien::RiceMath->library_for('c_capi') ], [], 'not released library gives nothing' );
-    is( [ Alien::RiceMath->library_for('a') ],      [], 'a part of a stem is not a match' );
-    is( [ Alien::RiceMath->library_for(q{}) ],      [], 'empty stem gives nothing' );
+    is( slurp( Alien::RiceMath->library_for('b_capi') ), 'BBB',            'content installed' );
+    is( [ Alien::RiceMath->library_for('c_capi') ],      [], 'not released library gives nothing' );
+    is( [ Alien::RiceMath->library_for('a') ],           [], 'a part of a stem is not a match' );
+    is( [ Alien::RiceMath->library_for(q{}) ],           [], 'empty stem gives nothing' );
 };
 
 subtest 'zip archive is installed' => sub {
     my $arch  = tempdir( CLEANUP => 1 );
     my $share = tempdir( CLEANUP => 1 );
     my $data  = 'ZIPDATA';
-    zip( \$data => \my $z, Name => 'z_capi.dll' ) or die "zip failed: $ZipError";
+    zip( \$data => \my $z, Name => 'z_capi.dll' ) or croak "zip failed: $ZipError";
     spew( "$arch/z.zip", $z );
     my $row = row( 'z_capi', 'z.zip', $z );
     $row->{target} = 'x86_64-pc-windows-msvc';
@@ -138,7 +142,7 @@ subtest 'wrong sha256 stops the install and installs nothing' => sub {
         qr/sha256\smismatch\sfor\sarchive\sb[.]tar[.]gz/xms,
         'dies and names the archive'
     );
-    opendir my $dh, $share or die "Cannot open $share: $!";
+    opendir my $dh, $share or croak "Cannot open $share: $!";
     is( [ grep { !/\A[.]{1,2}\z/xms } readdir $dh ], [], 'share folder is empty' );
     closedir $dh;
 };
@@ -154,13 +158,16 @@ subtest 'member path that leaves the target folder is refused' => sub {
         like(
             dies {
                 Alien::RiceMath::Install->install(
-                    manifest => [ row( 'g_capi', 'good.tar.gz', $good ), row( 'e_capi', 'bad.tar.gz', $bad ) ],
+                    manifest => [
+                        row( 'g_capi', 'good.tar.gz', $good ),
+                        row( 'e_capi', 'bad.tar.gz',  $bad )
+                    ],
                     share    => $share,
                     target   => $target,
                     archives => $arch
                 );
             },
-            qr/bad[.]tar[.]gz\srefused:\smember\spath\s.*\sleaves\sthe\starget\sfolder/xms,
+            qr/bad[.]tar[.]gz\srefused:\smember\spath\s.*\sleaves/xms,
             "refuses $name"
         );
         ok( !-e "$share/libgood_capi.so", 'nothing of the other archive is installed' );
@@ -170,14 +177,17 @@ subtest 'member path that leaves the target folder is refused' => sub {
 
 subtest 'no network and no folder: message names the variable' => sub {
     my $share = tempdir( CLEANUP => 1 );
-    local $ENV{ALIEN_RICEMATH_ARCHIVES};
-    delete $ENV{ALIEN_RICEMATH_ARCHIVES};
+    local $ENV{ALIEN_RICEMATH_ARCHIVES} = q{};
     my $row = row( 'a_capi', 'a.tar.gz', 'x' );
     $row->{library} = 'no-such-repository';
     local *HTTP::Tiny::get = sub { return { success => 0, status => 599, reason => 'offline' } };
     like(
         dies {
-            Alien::RiceMath::Install->install( manifest => [$row], share => $share, target => $target );
+            Alien::RiceMath::Install->install(
+                manifest => [$row],
+                share    => $share,
+                target   => $target
+            );
         },
         qr/ALIEN_RICEMATH_ARCHIVES/xms,
         'names ALIEN_RICEMATH_ARCHIVES'

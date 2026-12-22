@@ -4,18 +4,24 @@ use 5.020;
 use strict;
 use warnings;
 
-use Carp qw(croak);
+use Carp           qw(croak);
 use File::Basename qw(dirname);
-use File::Find qw(find);
-use File::Spec ();
+use File::Find     qw(find);
+use File::Spec     ();
 
 our $VERSION = '0.1.2';
 
-# Tests set this to read another share folder.
-our $SHARE_DIR;
+# Tests set another share folder with set_share_dir.
+my $share_override;
+
+sub set_share_dir {
+    my ( $class, $dir ) = @_;
+    $share_override = $dir;
+    return $class;
+}
 
 sub share_dir {
-    return $SHARE_DIR if defined $SHARE_DIR;
+    return $share_override if defined $share_override;
     my $module = $INC{'Alien/RiceMath.pm'} // croak 'Alien::RiceMath is not loaded';
     return File::Spec->catdir( dirname( dirname($module) ), qw(auto share dist Alien-RiceMath) );
 }
@@ -38,7 +44,8 @@ sub dynamic_libs {
         },
         $dir
     );
-    return sort @libs;
+    my @sorted = sort @libs;
+    return @sorted;
 }
 
 sub library_for {

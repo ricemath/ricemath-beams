@@ -39,8 +39,10 @@ sub platform {
 sub read_manifest {
     my ( $class, $file ) = @_;
     open my $fh, '<', $file or croak "Cannot read $file: $!";
+    my @lines = <$fh>;
+    close $fh or croak "Cannot close $file: $!";
     my @rows;
-    while ( my $line = <$fh> ) {
+    for my $line (@lines) {
         chomp $line;
         next if $line =~ /\A\s*(?:\#|\z)/xms;
         my ( $library, $stem, $tag, $status, $target, $archive, $sha ) = split /\t/xms, $line;
@@ -56,7 +58,6 @@ sub read_manifest {
             sha256  => $sha,
             };
     }
-    close $fh or croak "Cannot close $file: $!";
     return @rows;
 }
 
@@ -93,7 +94,7 @@ sub install {
         make_path( dirname($path) );
         open my $out, '>:raw', $path or croak "Cannot write $path: $!";
         print {$out} $data or croak "Cannot write $path: $!";
-        close $out or croak "Cannot close $path: $!";
+        close $out         or croak "Cannot close $path: $!";
     }
     return scalar @todo;
 }
@@ -110,8 +111,8 @@ sub _read_local {
 
 sub _download {
     my ($row) = @_;
-    my $url =
-        "https://github.com/ricemath/$row->{library}/releases/download/$row->{tag}/$row->{archive}";
+    my $url
+        = "https://github.com/ricemath/$row->{library}/releases/download/$row->{tag}/$row->{archive}";
     my $res = HTTP::Tiny->new( timeout => 60 )->get($url);
     if ( !$res->{success} ) {
         croak "Cannot download $url ($res->{status} $res->{reason}). "
@@ -134,7 +135,9 @@ sub _tar_members {
         or croak "Bad archive $archive: $GunzipError";
     open my $fh, '<', \$raw or croak "Cannot open archive $archive: $!";
     my $tar = Archive::Tar->new;
-    $tar->read($fh) or croak "Bad archive $archive: " . $tar->error;
+    my $ok = $tar->read($fh);
+    close $fh or croak "Cannot close archive $archive: $!";
+    croak "Bad archive $archive: " . $tar->error if !$ok;
     my @members;
     for my $f ( $tar->get_files ) {
         if ( $f->is_symlink || $f->is_hardlink ) {
@@ -164,7 +167,8 @@ sub _zip_members {
 
 sub _safe_path {
     my ( $share, $archive, $name ) = @_;
-    my $bad = $name =~ m{\A[/\\]}xms
+    my $bad
+        = $name  =~ m{\A[/\\]}xms
         || $name =~ m{\A[A-Za-z]:}xms
         || $name =~ /\0/xms
         || grep { $_ eq q{..} } split m{[/\\]}xms, $name;
