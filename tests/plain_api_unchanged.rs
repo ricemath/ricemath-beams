@@ -1,7 +1,7 @@
 //! Plain API compatibility pins. This is a regression baseline, not a numerical oracle.
 //!
 //! Regenerate deliberately (the test itself never writes a file):
-//! `cargo test --offline --locked -j 2 --test plain_api_unchanged emit_baseline -- --ignored --exact --nocapture | sed -n '/^BEGIN PLAIN API$/,/^END PLAIN API$/{ /^BEGIN PLAIN API$/d; /^END PLAIN API$/d; p; }' > tests/data/plain_api.txt`
+//! `nice -n 10 cargo test --offline --locked -j 2 --test plain_api_unchanged emit_baseline -- --ignored --exact --nocapture | sed -n '/^BEGIN PLAIN API$/,/^END PLAIN API$/{ /^BEGIN PLAIN API$/d; /^END PLAIN API$/d; p; }' > tests/data/plain_api.txt`
 //! Run the replay after regeneration and review the diff before accepting a new baseline.
 
 use core::fmt::Write as _;
