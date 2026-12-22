@@ -36,5 +36,6 @@ final class NativeLibrary {
             throw error;
         }
     }
+    @SuppressWarnings("restricted") // Native access is explicitly enabled by the caller.
     private static SymbolLookup open(Path path) { return SymbolLookup.libraryLookup(path, Arena.global()); }
 }

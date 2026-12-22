@@ -30,7 +30,7 @@ public final class BeamsException extends RuntimeException {
      * @param reason explanation
      */
     public record Detail(int code, int set, long expected, long found, long index,
-                         double expectedValue, double foundValue, String field, String reason) {}
+                         double expectedValue, double foundValue, String field, String reason) implements java.io.Serializable {}
 
     private final Kind kind;
     private final Detail detail;

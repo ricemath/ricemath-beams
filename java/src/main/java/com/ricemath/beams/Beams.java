@@ -21,6 +21,7 @@ public final class Beams {
         }
     }
 
+    @SuppressWarnings("restricted") // FFM downcalls use the checked C header signatures.
     private static Object invoke(String name, MemoryLayout result, Object... args) {
         MemoryLayout[] layouts = Arrays.stream(args).map(v -> {
             if (v instanceof Double) return ValueLayout.JAVA_DOUBLE;
@@ -1009,6 +1010,7 @@ public final class Beams {
     public static String kindName(int kind) { return string("kind_name", kind); }
     /** Gets the native version. @return version */
     public static String version() { return string("version"); }
+    @SuppressWarnings("restricted") // The C header guarantees static, null-terminated name strings.
     private static String string(String name, Object... args) {
         MemorySegment address = (MemorySegment) invoke(name, ValueLayout.ADDRESS, args);
         return address.reinterpret(256).getString(0);
