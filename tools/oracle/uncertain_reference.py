@@ -1,0 +1,75 @@
+"""Independent 50-digit uncertainty reference from spec/influence_*.yaml.
+
+The deflection/slope formulas use the textbook Green function, rather than the
+Rust product form. No Rust derivative implementation is imported or inspected.
+Run from the repository root with python3 tools/oracle/uncertain_reference.py.
+"""
+
+from datetime import date
+from pathlib import Path
+import platform
+
+import mpmath as mp
+
+
+def influence(name, args):
+    """Evaluate the influence formulas identified by the corresponding spec."""
+    length, load = args[0], args[-1] if len(args) == 2 else args[2]
+    if name == "reaction_a":
+        return (length - load) / length
+    if name == "reaction_b":
+        return load / length
+    section = args[1]
+    if name == "shear":
+        return -load / length if load <= section else (length - load) / length
+    if name == "moment":
+        return load * (length - section) / length if load <= section else section * (length - load) / length
+    young, inertia = args[3:]
+    if section < load:
+        x, b, sign = section, length - load, -1
+    else:
+        x, b, sign = length - section, load, 1
+    if name == "deflection":
+        return -b * x * (length**2 - b**2 - x**2) / (6 * length * young * inertia)
+    return sign * b * (length**2 - b**2 - 3 * x**2) / (6 * length * young * inertia)
+
+
+def generate():
+    """Write reproducible derivatives and propagated deviations, not hand values."""
+    mp.mp.dps = 50
+    lines = [
+        "# Generator: tools/oracle/uncertain_reference.py v1",
+        f"# Python {platform.python_version()}; mpmath {mp.__version__}; date {date.today()}; precision 50 digits",
+        "# Relative tolerance 1e-9 for f64 derivatives and std_dev; absolute 1e-45 only for exact zeros.",
+        "# function\tvalues\tstd_devs\tcorrelation (row-major or none)\tgradient\tstd_dev",
+    ]
+    for name in ["reaction_a", "reaction_b", "shear", "moment", "deflection", "slope"]:
+        for length, section, load in [(4, 1, 2), (4, 3, 2), (7, 2, 5), (7, 5, 2), (10, 3, 4)]:
+            raw = [length, load] if name.startswith("reaction") else [length, section, load]
+            if name in {"deflection", "slope"}:
+                raw += [21, 3]
+            values = list(map(mp.mpf, raw))
+            count = len(values)
+            deviations = [mp.mpf(j + 1) / 1000 for j in range(count)]
+            derivatives = []
+            for j in range(count):
+                def varied(x, j=j):
+                    args = values.copy()
+                    args[j] = x
+                    return influence(name, args)
+                derivatives.append(mp.diff(varied, values[j]))
+            for linked in [False, True]:
+                matrix = [[mp.mpf(1) if i == j else mp.mpf("0.25") if linked else mp.mpf(0) for j in range(count)] for i in range(count)]
+                variance = sum(derivatives[i] * derivatives[j] * deviations[i] * deviations[j] * matrix[i][j] for i in range(count) for j in range(count))
+                encode = lambda xs: ",".join(mp.nstr(x, 48) for x in xs)
+                lines.append("\t".join([
+                    "influence_" + name, encode(values), encode(deviations),
+                    encode([x for row in matrix for x in row]) if linked else "none",
+                    encode(derivatives), mp.nstr(mp.sqrt(variance), 48),
+                ]))
+    output = Path(__file__).resolve().parents[2] / "tests/data/uncertain_reference.tsv"
+    output.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    generate()

@@ -34,7 +34,10 @@ impl<T: Float> Measured<T> {
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         check_std_dev(std_dev)?;
         if !value.is_finite() {
-            return Err(UncertainError::InvalidInput { name: "value", reason: "must be finite" });
+            return Err(UncertainError::InvalidInput {
+                name: "value",
+                reason: "must be finite",
+            });
         }
         Ok(Self { value, std_dev })
     }
@@ -51,7 +54,10 @@ impl<T: Float> Measured<T> {
     /// [`Self::new`] for a measured input.
     #[must_use]
     pub fn exact(value: T) -> Self {
-        Self { value, std_dev: T::ZERO }
+        Self {
+            value,
+            std_dev: T::ZERO,
+        }
     }
 }
 
@@ -89,7 +95,9 @@ impl Display for UncertainError {
             Self::Nominal(error) => Display::fmt(error, f),
             Self::Correlation { reason } => write!(f, "invalid correlation: {reason}"),
             Self::Jump { input } => write!(f, "output unavailable: jump near {input}"),
-            Self::NonFinite => f.write_str("uncertain result or derivative is not finite in the type"),
+            Self::NonFinite => {
+                f.write_str("uncertain result or derivative is not finite in the type")
+            }
         }
     }
 }
@@ -97,7 +105,9 @@ impl Display for UncertainError {
 impl core::error::Error for UncertainError {}
 
 impl From<Error> for UncertainError {
-    fn from(error: Error) -> Self { Self::Nominal(error) }
+    fn from(error: Error) -> Self {
+        Self::Nominal(error)
+    }
 }
 
 /// All input names whose two-standard-deviation interval reaches a limit or corner.
@@ -154,14 +164,19 @@ pub struct Uncertain<T, const N: usize> {
 impl<T: Display, const N: usize> Display for Uncertain<T, N> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(warning) = self.warning { write!(f, " ({warning})")?; }
+        if let Some(warning) = self.warning {
+            write!(f, " ({warning})")?;
+        }
         Ok(())
     }
 }
 
 fn check_std_dev<T: Float>(std_dev: T) -> Result<(), UncertainError> {
     if !std_dev.is_finite() || std_dev < T::ZERO {
-        return Err(UncertainError::InvalidInput { name: "std_dev", reason: "must be finite and nonnegative" });
+        return Err(UncertainError::InvalidInput {
+            name: "std_dev",
+            reason: "must be finite and nonnegative",
+        });
     }
     Ok(())
 }
@@ -173,9 +188,17 @@ pub(crate) struct Jet<const N: usize> {
 }
 
 impl<const N: usize> Jet<N> {
-    pub(crate) fn constant(value: f64) -> Self { Self { value, gradient: [0.0; N] } }
+    pub(crate) fn constant(value: f64) -> Self {
+        Self {
+            value,
+            gradient: [0.0; N],
+        }
+    }
     fn variable(value: f64, index: usize) -> Self {
-        Self { value, gradient: core::array::from_fn(|j| if j == index { 1.0 } else { 0.0 }) }
+        Self {
+            value,
+            gradient: core::array::from_fn(|j| if j == index { 1.0 } else { 0.0 }),
+        }
     }
 }
 
@@ -183,43 +206,68 @@ impl<const N: usize> Add for Jet<N> {
     type Output = Self;
     fn add(self, other: Self) -> Self {
         let mut gradient = self.gradient;
-        for (d, b) in gradient.iter_mut().zip(other.gradient) { *d += b; }
-        Self { value: self.value + other.value, gradient }
+        for (d, b) in gradient.iter_mut().zip(other.gradient) {
+            *d += b;
+        }
+        Self {
+            value: self.value + other.value,
+            gradient,
+        }
     }
 }
 impl<const N: usize> Sub for Jet<N> {
     type Output = Self;
     fn sub(self, other: Self) -> Self {
         let mut gradient = self.gradient;
-        for (d, b) in gradient.iter_mut().zip(other.gradient) { *d -= b; }
-        Self { value: self.value - other.value, gradient }
+        for (d, b) in gradient.iter_mut().zip(other.gradient) {
+            *d -= b;
+        }
+        Self {
+            value: self.value - other.value,
+            gradient,
+        }
     }
 }
 impl<const N: usize> Neg for Jet<N> {
     type Output = Self;
-    fn neg(self) -> Self { Self { value: -self.value, gradient: self.gradient.map(|d| -d) } }
+    fn neg(self) -> Self {
+        Self {
+            value: -self.value,
+            gradient: self.gradient.map(|d| -d),
+        }
+    }
 }
 fn product_gradient<const N: usize>(a: Jet<N>, b: Jet<N>) -> [f64; N] {
     let mut gradient = a.gradient;
-    for (d, db) in gradient.iter_mut().zip(b.gradient) { *d = *d * b.value + a.value * db; }
+    for (d, db) in gradient.iter_mut().zip(b.gradient) {
+        *d = *d * b.value + a.value * db;
+    }
     gradient
 }
 impl<const N: usize> Mul for Jet<N> {
     type Output = Self;
     fn mul(self, other: Self) -> Self {
-        Self { value: self.value * other.value, gradient: product_gradient(self, other) }
+        Self {
+            value: self.value * other.value,
+            gradient: product_gradient(self, other),
+        }
     }
 }
 fn quotient_gradient<const N: usize>(a: Jet<N>, b: Jet<N>, ratio: f64) -> [f64; N] {
     let mut gradient = a.gradient;
-    for (d, db) in gradient.iter_mut().zip(b.gradient) { *d = (*d - ratio * db) / b.value; }
+    for (d, db) in gradient.iter_mut().zip(b.gradient) {
+        *d = (*d - ratio * db) / b.value;
+    }
     gradient
 }
 impl<const N: usize> Div for Jet<N> {
     type Output = Self;
     fn div(self, other: Self) -> Self {
         let value = self.value / other.value;
-        Self { value, gradient: quotient_gradient(self, other, value) }
+        Self {
+            value,
+            gradient: quotient_gradient(self, other, value),
+        }
     }
 }
 
@@ -233,12 +281,23 @@ pub(crate) struct Context<T, const N: usize> {
 }
 
 impl<T: Float, const N: usize> Context<T, N> {
-    pub(crate) fn new(values: [T; N], std_dev: [T; N], correlation: Option<[[T; N]; N]>) -> Result<Self, UncertainError> {
-        for u in std_dev { check_std_dev(u)?; }
+    pub(crate) fn new(
+        values: [T; N],
+        std_dev: [T; N],
+        correlation: Option<[[T; N]; N]>,
+    ) -> Result<Self, UncertainError> {
+        for u in std_dev {
+            check_std_dev(u)?;
+        }
         let factor = correlation_factor(correlation)?;
         Ok(Self {
-            jets: core::array::from_fn(|j| Jet::variable(values.get(j).copied().unwrap_or(T::ZERO).to_f64(), j)),
-            std_dev: std_dev.map(Float::to_f64), factor, warning: None, marker: core::marker::PhantomData,
+            jets: core::array::from_fn(|j| {
+                Jet::variable(values.get(j).copied().unwrap_or(T::ZERO).to_f64(), j)
+            }),
+            std_dev: std_dev.map(Float::to_f64),
+            factor,
+            warning: None,
+            marker: core::marker::PhantomData,
         })
     }
 
@@ -257,29 +316,51 @@ impl<T: Float, const N: usize> Context<T, N> {
             // Scaled Euclidean norm avoids squaring very large or very small uncertainties.
             let high = norm.max(component.abs());
             if high != 0.0 {
-                norm = high * libm::sqrt((norm / high) * (norm / high) + (component / high) * (component / high));
+                norm = high
+                    * libm::sqrt(
+                        (norm / high) * (norm / high) + (component / high) * (component / high),
+                    );
             }
         }
-        if norm.is_finite() { Ok(norm) } else { Err(UncertainError::NonFinite) }
+        if norm.is_finite() {
+            Ok(norm)
+        } else {
+            Err(UncertainError::NonFinite)
+        }
     }
 
     pub(crate) fn warn(&mut self, name: &'static str) {
         let warning = self.warning.get_or_insert(Warning { names: [None; 8] });
         if !warning.contains(name) {
-            if let Some(slot) = warning.names.iter_mut().find(|slot| slot.is_none()) { *slot = Some(name); }
+            if let Some(slot) = warning.names.iter_mut().find(|slot| slot.is_none()) {
+                *slot = Some(name);
+            }
         }
     }
 
-    pub(crate) fn positive(&mut self, name: &'static str, input: Jet<N>) -> Result<(), UncertainError> {
-        if self.sigma(input)? > 0.0 && input.value <= 2.0 * self.sigma(input)? { self.warn(name); }
+    pub(crate) fn positive(
+        &mut self,
+        name: &'static str,
+        input: Jet<N>,
+    ) -> Result<(), UncertainError> {
+        if self.sigma(input)? > 0.0 && input.value <= 2.0 * self.sigma(input)? {
+            self.warn(name);
+        }
         Ok(())
     }
 
-    pub(crate) fn position(&mut self, name: &'static str, input: Jet<N>, length: Jet<N>) -> Result<(), UncertainError> {
+    pub(crate) fn position(
+        &mut self,
+        name: &'static str,
+        input: Jet<N>,
+        length: Jet<N>,
+    ) -> Result<(), UncertainError> {
         let upper = length - input;
         let low_sigma = self.sigma(input)?;
         let high_sigma = self.sigma(upper)?;
-        if (low_sigma > 0.0 && input.value <= 2.0 * low_sigma) || (high_sigma > 0.0 && upper.value <= 2.0 * high_sigma) {
+        if (low_sigma > 0.0 && input.value <= 2.0 * low_sigma)
+            || (high_sigma > 0.0 && upper.value <= 2.0 * high_sigma)
+        {
             self.warn(name);
         }
         Ok(())
@@ -290,24 +371,47 @@ impl<T: Float, const N: usize> Context<T, N> {
         Ok(sigma > 0.0 && difference.value.abs() <= 2.0 * sigma)
     }
 
-    pub(crate) fn finish(&self, nominal: T, jet: Jet<N>) -> Result<Uncertain<T, N>, UncertainError> {
+    pub(crate) fn finish(
+        &self,
+        nominal: T,
+        jet: Jet<N>,
+    ) -> Result<Uncertain<T, N>, UncertainError> {
         let std_dev = T::from_f64(self.sigma(jet)?);
         let gradient = jet.gradient.map(T::from_f64);
-        if !std_dev.is_finite() || gradient.iter().any(|d| !d.is_finite()) { return Err(UncertainError::NonFinite); }
-        Ok(Uncertain { value: nominal, std_dev, warning: self.warning, gradient })
+        if !std_dev.is_finite() || gradient.iter().any(|d| !d.is_finite()) {
+            return Err(UncertainError::NonFinite);
+        }
+        Ok(Uncertain {
+            value: nominal,
+            std_dev,
+            warning: self.warning,
+            gradient,
+        })
     }
 }
 
-fn correlation_factor<T: Float, const N: usize>(matrix: Option<[[T; N]; N]>) -> Result<[[f64; N]; N], UncertainError> {
-    let Some(matrix) = matrix else { return Ok(core::array::from_fn(|i| core::array::from_fn(|j| if i == j { 1.0 } else { 0.0 }))); };
+fn correlation_factor<T: Float, const N: usize>(
+    matrix: Option<[[T; N]; N]>,
+) -> Result<[[f64; N]; N], UncertainError> {
+    let Some(matrix) = matrix else {
+        return Ok(core::array::from_fn(|i| {
+            core::array::from_fn(|j| if i == j { 1.0 } else { 0.0 })
+        }));
+    };
     let invalid = |reason| UncertainError::Correlation { reason };
     for (i, row) in matrix.iter().enumerate() {
         for (j, x) in row.iter().enumerate() {
-            let transpose = matrix.get(j).and_then(|r| r.get(i)).copied().unwrap_or(T::ZERO);
+            let transpose = matrix
+                .get(j)
+                .and_then(|r| r.get(i))
+                .copied()
+                .unwrap_or(T::ZERO);
             if !x.is_finite() || x.abs() > T::ONE || *x != transpose {
                 return Err(invalid("must be finite, symmetric, and between -1 and 1"));
             }
-            if i == j && *x != T::ONE { return Err(invalid("diagonal must equal 1")); }
+            if i == j && *x != T::ONE {
+                return Err(invalid("diagonal must equal 1"));
+            }
         }
     }
     let mut factor = [[0.0; N]; N];
@@ -320,16 +424,24 @@ fn correlation_factor<T: Float, const N: usize>(matrix: Option<[[T; N]; N]>) -> 
             let dot: f64 = ri.iter().zip(rj).take(j).map(|(a, b)| a * b).sum();
             let residual = x.to_f64() - dot;
             let entry = if i == j {
-                if residual < -tolerance { return Err(invalid("must be positive semidefinite")); }
+                if residual < -tolerance {
+                    return Err(invalid("must be positive semidefinite"));
+                }
                 libm::sqrt(residual.max(0.0))
             } else {
                 let diagonal = rj.get(j).copied().unwrap_or(0.0);
                 if diagonal == 0.0 {
-                    if residual.abs() > tolerance { return Err(invalid("must be positive semidefinite")); }
+                    if residual.abs() > tolerance {
+                        return Err(invalid("must be positive semidefinite"));
+                    }
                     0.0
-                } else { residual / diagonal }
+                } else {
+                    residual / diagonal
+                }
             };
-            if let Some(slot) = factor.get_mut(i).and_then(|r| r.get_mut(j)) { *slot = entry; }
+            if let Some(slot) = factor.get_mut(i).and_then(|r| r.get_mut(j)) {
+                *slot = entry;
+            }
         }
     }
     Ok(factor)

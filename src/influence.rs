@@ -219,10 +219,19 @@ fn ratios<T: Float>(l: T, x: T, a: T, e: T, i: T) -> Result<(T, T, T, T), Error>
 use crate::uncertain::{Context, Jet, Measured, Uncertain, UncertainError};
 
 #[derive(Clone, Copy)]
-enum InfluenceQuantity { ReactionA, ReactionB, Shear, Moment, Deflection, Slope }
+enum InfluenceQuantity {
+    ReactionA,
+    ReactionB,
+    Shear,
+    Moment,
+    Deflection,
+    Slope,
+}
 
 fn influence_jet<const N: usize>(
-    kind: InfluenceQuantity, inputs: [Jet<N>; 5], left: bool,
+    kind: InfluenceQuantity,
+    inputs: [Jet<N>; 5],
+    left: bool,
 ) -> Jet<N> {
     let [l, x, a, e, i] = inputs;
     let one = Jet::constant(1.0);
@@ -232,8 +241,20 @@ fn influence_jet<const N: usize>(
     match kind {
         InfluenceQuantity::ReactionA => (l - a) / l,
         InfluenceQuantity::ReactionB => a / l,
-        InfluenceQuantity::Shear => if left { -a / l } else { (l - a) / l },
-        InfluenceQuantity::Moment => if left { a * ((l - x) / l) } else { x * ((l - a) / l) },
+        InfluenceQuantity::Shear => {
+            if left {
+                -a / l
+            } else {
+                (l - a) / l
+            }
+        }
+        InfluenceQuantity::Moment => {
+            if left {
+                a * ((l - x) / l)
+            } else {
+                x * ((l - a) / l)
+            }
+        }
         InfluenceQuantity::Deflection | InfluenceQuantity::Slope => {
             let (alpha, beta, xi, distance) = if left {
                 (a / l, (l - a) / l, (l - x) / l, (x - a) / l)
@@ -252,7 +273,10 @@ fn influence_jet<const N: usize>(
 }
 
 fn uncertain_section<T: Float, const N: usize>(
-    nominal: T, mut context: Context<T, N>, inputs: [Jet<N>; 5], kind: InfluenceQuantity,
+    nominal: T,
+    mut context: Context<T, N>,
+    inputs: [Jet<N>; 5],
+    kind: InfluenceQuantity,
 ) -> Result<Uncertain<T, N>, UncertainError> {
     let [l, x, a, e, i] = inputs;
     context.positive("span", l)?;
@@ -262,18 +286,33 @@ fn uncertain_section<T: Float, const N: usize>(
     context.positive("i", i)?;
     let left = a.value <= x.value;
     let mut jet = influence_jet(kind, inputs, left);
-    if matches!(kind, InfluenceQuantity::Shear | InfluenceQuantity::Moment) && context.near(a - x)? {
+    if matches!(kind, InfluenceQuantity::Shear | InfluenceQuantity::Moment)
+        && context.near(a - x)?
+    {
         let alternate = influence_jet(kind, inputs, !left);
         let sigma = context.sigma(jet)?;
         let other_sigma = context.sigma(alternate)?;
         // Evaluate the step at the common seam, retaining a complete gradient of each side.
-        let seam_a = Jet { value: x.value, ..a };
+        let seam_a = Jet {
+            value: x.value,
+            ..a
+        };
         let seam_inputs = [l, x, seam_a, e, i];
-        let step = (influence_jet(kind, seam_inputs, true).value - influence_jet(kind, seam_inputs, false).value).abs();
+        let step = (influence_jet(kind, seam_inputs, true).value
+            - influence_jet(kind, seam_inputs, false).value)
+            .abs();
         let upper = sigma.max(other_sigma);
-        if step > 0.01 * upper { return Err(UncertainError::Jump { input: "load_x - section" }); }
-        if other_sigma > sigma { jet = alternate; }
-        if upper > 0.0 { jet.gradient = jet.gradient.map(|d| d * ((upper + step) / upper)); }
+        if step > 0.01 * upper {
+            return Err(UncertainError::Jump {
+                input: "load_x - section",
+            });
+        }
+        if other_sigma > sigma {
+            jet = alternate;
+        }
+        if upper > 0.0 {
+            jet.gradient = jet.gradient.map(|d| d * ((upper + step) / upper));
+        }
         context.warn("load_x - section");
     }
     context.finish(nominal, jet)
@@ -293,8 +332,15 @@ fn uncertain_section<T: Float, const N: usize>(
 /// ```
 /// # See also
 /// [`influence_reaction_a_propagate`] for correlated inputs and derivatives.
-pub fn influence_reaction_a_u<T: Float>(span: Measured<T>, load_x: Measured<T>) -> Result<Uncertain<T, 2>, UncertainError> {
-    influence_reaction_a_propagate([span.value, load_x.value], [span.std_dev, load_x.std_dev], None)
+pub fn influence_reaction_a_u<T: Float>(
+    span: Measured<T>,
+    load_x: Measured<T>,
+) -> Result<Uncertain<T, 2>, UncertainError> {
+    influence_reaction_a_propagate(
+        [span.value, load_x.value],
+        [span.std_dev, load_x.std_dev],
+        None,
+    )
 }
 
 /// Uncertainty and exact gradient for [`influence_reaction_a`].
@@ -314,7 +360,9 @@ pub fn influence_reaction_a_u<T: Float>(span: Measured<T>, load_x: Measured<T>) 
 /// # See also
 /// [`influence_reaction_a_u`] for measured arguments.
 pub fn influence_reaction_a_propagate<T: Float>(
-    values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>,
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
 ) -> Result<Uncertain<T, 2>, UncertainError> {
     let [span, load_x] = values;
     let nominal = influence_reaction_a(span, load_x)?;
@@ -324,7 +372,10 @@ pub fn influence_reaction_a_propagate<T: Float>(
     context.positive("span", l)?;
     context.position("load_x", a, l)?;
     let zero = Jet::constant(0.0);
-    context.finish(nominal, influence_jet(InfluenceQuantity::ReactionA, [l, zero, a, zero, zero], true))
+    context.finish(
+        nominal,
+        influence_jet(InfluenceQuantity::ReactionA, [l, zero, a, zero, zero], true),
+    )
 }
 
 /// First-order uncertainty for [`influence_reaction_b`], in the same argument order.
@@ -341,8 +392,15 @@ pub fn influence_reaction_a_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`influence_reaction_b_propagate`] for correlated inputs and derivatives.
-pub fn influence_reaction_b_u<T: Float>(span: Measured<T>, load_x: Measured<T>) -> Result<Uncertain<T, 2>, UncertainError> {
-    influence_reaction_b_propagate([span.value, load_x.value], [span.std_dev, load_x.std_dev], None)
+pub fn influence_reaction_b_u<T: Float>(
+    span: Measured<T>,
+    load_x: Measured<T>,
+) -> Result<Uncertain<T, 2>, UncertainError> {
+    influence_reaction_b_propagate(
+        [span.value, load_x.value],
+        [span.std_dev, load_x.std_dev],
+        None,
+    )
 }
 
 /// Uncertainty and exact gradient for [`influence_reaction_b`].
@@ -362,7 +420,9 @@ pub fn influence_reaction_b_u<T: Float>(span: Measured<T>, load_x: Measured<T>) 
 /// # See also
 /// [`influence_reaction_b_u`] for measured arguments.
 pub fn influence_reaction_b_propagate<T: Float>(
-    values: [T; 2], std_dev: [T; 2], correlation: Option<[[T; 2]; 2]>,
+    values: [T; 2],
+    std_dev: [T; 2],
+    correlation: Option<[[T; 2]; 2]>,
 ) -> Result<Uncertain<T, 2>, UncertainError> {
     let [span, load_x] = values;
     let nominal = influence_reaction_b(span, load_x)?;
@@ -372,7 +432,10 @@ pub fn influence_reaction_b_propagate<T: Float>(
     context.positive("span", l)?;
     context.position("load_x", a, l)?;
     let zero = Jet::constant(0.0);
-    context.finish(nominal, influence_jet(InfluenceQuantity::ReactionB, [l, zero, a, zero, zero], true))
+    context.finish(
+        nominal,
+        influence_jet(InfluenceQuantity::ReactionB, [l, zero, a, zero, zero], true),
+    )
 }
 
 /// First-order uncertainty for [`influence_shear`], in the same argument order.
@@ -389,8 +452,16 @@ pub fn influence_reaction_b_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`influence_shear_propagate`] for correlated inputs and derivatives.
-pub fn influence_shear_u<T: Float>(span: Measured<T>, section: Measured<T>, load_x: Measured<T>) -> Result<Uncertain<T, 3>, UncertainError> {
-    influence_shear_propagate([span.value, section.value, load_x.value], [span.std_dev, section.std_dev, load_x.std_dev], None)
+pub fn influence_shear_u<T: Float>(
+    span: Measured<T>,
+    section: Measured<T>,
+    load_x: Measured<T>,
+) -> Result<Uncertain<T, 3>, UncertainError> {
+    influence_shear_propagate(
+        [span.value, section.value, load_x.value],
+        [span.std_dev, section.std_dev, load_x.std_dev],
+        None,
+    )
 }
 
 /// Uncertainty and exact gradient for [`influence_shear`].
@@ -410,7 +481,9 @@ pub fn influence_shear_u<T: Float>(span: Measured<T>, section: Measured<T>, load
 /// # See also
 /// [`influence_shear_u`] for measured arguments.
 pub fn influence_shear_propagate<T: Float>(
-    values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>,
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
 ) -> Result<Uncertain<T, 3>, UncertainError> {
     let [span, section, load_x] = values;
     let nominal = influence_shear(span, section, load_x)?;
@@ -435,8 +508,16 @@ pub fn influence_shear_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`influence_moment_propagate`] for correlated inputs and derivatives.
-pub fn influence_moment_u<T: Float>(span: Measured<T>, section: Measured<T>, load_x: Measured<T>) -> Result<Uncertain<T, 3>, UncertainError> {
-    influence_moment_propagate([span.value, section.value, load_x.value], [span.std_dev, section.std_dev, load_x.std_dev], None)
+pub fn influence_moment_u<T: Float>(
+    span: Measured<T>,
+    section: Measured<T>,
+    load_x: Measured<T>,
+) -> Result<Uncertain<T, 3>, UncertainError> {
+    influence_moment_propagate(
+        [span.value, section.value, load_x.value],
+        [span.std_dev, section.std_dev, load_x.std_dev],
+        None,
+    )
 }
 
 /// Uncertainty and exact gradient for [`influence_moment`].
@@ -456,7 +537,9 @@ pub fn influence_moment_u<T: Float>(span: Measured<T>, section: Measured<T>, loa
 /// # See also
 /// [`influence_moment_u`] for measured arguments.
 pub fn influence_moment_propagate<T: Float>(
-    values: [T; 3], std_dev: [T; 3], correlation: Option<[[T; 3]; 3]>,
+    values: [T; 3],
+    std_dev: [T; 3],
+    correlation: Option<[[T; 3]; 3]>,
 ) -> Result<Uncertain<T, 3>, UncertainError> {
     let [span, section, load_x] = values;
     let nominal = influence_moment(span, section, load_x)?;
@@ -481,8 +564,24 @@ pub fn influence_moment_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`influence_deflection_propagate`] for correlated inputs and derivatives.
-pub fn influence_deflection_u<T: Float>(span: Measured<T>, section: Measured<T>, load_x: Measured<T>, e: Measured<T>, i: Measured<T>) -> Result<Uncertain<T, 5>, UncertainError> {
-    influence_deflection_propagate([span.value, section.value, load_x.value, e.value, i.value], [span.std_dev, section.std_dev, load_x.std_dev, e.std_dev, i.std_dev], None)
+pub fn influence_deflection_u<T: Float>(
+    span: Measured<T>,
+    section: Measured<T>,
+    load_x: Measured<T>,
+    e: Measured<T>,
+    i: Measured<T>,
+) -> Result<Uncertain<T, 5>, UncertainError> {
+    influence_deflection_propagate(
+        [span.value, section.value, load_x.value, e.value, i.value],
+        [
+            span.std_dev,
+            section.std_dev,
+            load_x.std_dev,
+            e.std_dev,
+            i.std_dev,
+        ],
+        None,
+    )
 }
 
 /// Uncertainty and exact gradient for [`influence_deflection`].
@@ -502,13 +601,20 @@ pub fn influence_deflection_u<T: Float>(span: Measured<T>, section: Measured<T>,
 /// # See also
 /// [`influence_deflection_u`] for measured arguments.
 pub fn influence_deflection_propagate<T: Float>(
-    values: [T; 5], std_dev: [T; 5], correlation: Option<[[T; 5]; 5]>,
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
 ) -> Result<Uncertain<T, 5>, UncertainError> {
     let [span, section, load_x, e, i] = values;
     let nominal = influence_deflection(span, section, load_x, e, i)?;
     let context = Context::new(values, std_dev, correlation)?;
     let [l, x, a, e, i] = context.jets;
-    uncertain_section(nominal, context, [l, x, a, e, i], InfluenceQuantity::Deflection)
+    uncertain_section(
+        nominal,
+        context,
+        [l, x, a, e, i],
+        InfluenceQuantity::Deflection,
+    )
 }
 
 /// First-order uncertainty for [`influence_slope`], in the same argument order.
@@ -525,8 +631,24 @@ pub fn influence_deflection_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`influence_slope_propagate`] for correlated inputs and derivatives.
-pub fn influence_slope_u<T: Float>(span: Measured<T>, section: Measured<T>, load_x: Measured<T>, e: Measured<T>, i: Measured<T>) -> Result<Uncertain<T, 5>, UncertainError> {
-    influence_slope_propagate([span.value, section.value, load_x.value, e.value, i.value], [span.std_dev, section.std_dev, load_x.std_dev, e.std_dev, i.std_dev], None)
+pub fn influence_slope_u<T: Float>(
+    span: Measured<T>,
+    section: Measured<T>,
+    load_x: Measured<T>,
+    e: Measured<T>,
+    i: Measured<T>,
+) -> Result<Uncertain<T, 5>, UncertainError> {
+    influence_slope_propagate(
+        [span.value, section.value, load_x.value, e.value, i.value],
+        [
+            span.std_dev,
+            section.std_dev,
+            load_x.std_dev,
+            e.std_dev,
+            i.std_dev,
+        ],
+        None,
+    )
 }
 
 /// Uncertainty and exact gradient for [`influence_slope`].
@@ -546,7 +668,9 @@ pub fn influence_slope_u<T: Float>(span: Measured<T>, section: Measured<T>, load
 /// # See also
 /// [`influence_slope_u`] for measured arguments.
 pub fn influence_slope_propagate<T: Float>(
-    values: [T; 5], std_dev: [T; 5], correlation: Option<[[T; 5]; 5]>,
+    values: [T; 5],
+    std_dev: [T; 5],
+    correlation: Option<[[T; 5]; 5]>,
 ) -> Result<Uncertain<T, 5>, UncertainError> {
     let [span, section, load_x, e, i] = values;
     let nominal = influence_slope(span, section, load_x, e, i)?;
