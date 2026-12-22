@@ -15,7 +15,12 @@ public final class BeamsException extends RuntimeException {
         /** No finite result. */ NO_VALUE,
         /** Null native argument. */ NULL_POINTER,
         /** Native panic. */ PANIC,
-        /** Unknown native error. */ UNKNOWN_ERROR
+        /** Unknown native error. */ UNKNOWN_ERROR;
+
+        static Kind fromCode(int code) {
+            int value = code & 255;
+            return value < values().length ? values()[value] : UNKNOWN_ERROR;
+        }
     }
 
     /** All fields of rm_beams_error_detail. Numeric fields are valid when their set bit is on.
@@ -48,8 +53,8 @@ public final class BeamsException extends RuntimeException {
 
     BeamsException(MemorySegment m) { this(read(m)); }
     private BeamsException(Detail d) {
-        super(Kind.values()[d.code() & 255] + ": " + d.field() + ": " + d.reason() + " " + d);
-        kind = Kind.values()[d.code() & 255];
+        super(Kind.fromCode(d.code()) + ": " + d.field() + ": " + d.reason() + " " + d);
+        kind = Kind.fromCode(d.code());
         detail = d;
     }
     private static Detail read(MemorySegment m) {

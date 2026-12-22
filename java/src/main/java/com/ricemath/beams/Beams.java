@@ -67,15 +67,10 @@ public final class Beams {
     private static MemorySegment nodes(Arena a, int[] values) { return a.allocateFrom(ValueLayout.JAVA_INT, values); }
 
     /** Beam values in caller units.
-     *
      * @param kind kind value (constructor order for a0 through a3)
-     *
      * @param a0 a0 value (constructor order for a0 through a3)
-     *
      * @param a1 a1 value (constructor order for a0 through a3)
-     *
      * @param a2 a2 value (constructor order for a0 through a3)
-     *
      * @param a3 a3 value (constructor order for a0 through a3)
      */
     public record Beam(int kind, double a0, double a1, double a2, double a3) {
@@ -91,15 +86,10 @@ public final class Beams {
     }
 
     /** Load values in caller units.
-     *
      * @param kind kind value (constructor order for a0 through a3)
-     *
      * @param a0 a0 value (constructor order for a0 through a3)
-     *
      * @param a1 a1 value (constructor order for a0 through a3)
-     *
      * @param a2 a2 value (constructor order for a0 through a3)
-     *
      * @param a3 a3 value (constructor order for a0 through a3)
      */
     public record Load(int kind, double a0, double a1, double a2, double a3) {
@@ -115,11 +105,8 @@ public final class Beams {
     }
 
     /** LoadedBeam values in caller units.
-     *
      * @param length length value (constructor order for a0 through a3)
-     *
      * @param supports supports value (constructor order for a0 through a3)
-     *
      * @param loads loads value (constructor order for a0 through a3)
      */
     public record LoadedBeam(double length, int supports, Load[] loads) {
@@ -139,13 +126,9 @@ public final class Beams {
     }
 
     /** SpanLoad values in caller units.
-     *
      * @param length length value (constructor order for a0 through a3)
-     *
      * @param w w value (constructor order for a0 through a3)
-     *
      * @param p p value (constructor order for a0 through a3)
-     *
      * @param a a value (constructor order for a0 through a3)
      */
     public record SpanLoad(double length, double w, double p, double a) {
@@ -160,13 +143,9 @@ public final class Beams {
     }
 
     /** StiffnessSpan values in caller units.
-     *
      * @param length length value (constructor order for a0 through a3)
-     *
      * @param e e value (constructor order for a0 through a3)
-     *
      * @param i i value (constructor order for a0 through a3)
-     *
      * @param loads loads value (constructor order for a0 through a3)
      */
     public record StiffnessSpan(double length, double e, double i, Load[] loads) {
@@ -187,84 +166,57 @@ public final class Beams {
     }
 
     /** Reactions values in caller units.
-     *
      * @param forceA forceA value (constructor order for a0 through a3)
-     *
      * @param forceB forceB value (constructor order for a0 through a3)
-     *
      * @param momentA momentA value (constructor order for a0 through a3)
-     *
      * @param momentB momentB value (constructor order for a0 through a3)
      */
     public record Reactions(double forceA, double forceB, double momentA, double momentB) {
     }
 
     /** Response values in caller units.
-     *
      * @param shear shear value (constructor order for a0 through a3)
-     *
      * @param moment moment value (constructor order for a0 through a3)
-     *
      * @param slope slope value (constructor order for a0 through a3)
-     *
      * @param deflection deflection value (constructor order for a0 through a3)
      */
     public record Response(double shear, double moment, double slope, double deflection) {
     }
 
     /** Extremes values in caller units.
-     *
      * @param momentValue momentValue value (constructor order for a0 through a3)
-     *
      * @param momentX momentX value (constructor order for a0 through a3)
-     *
      * @param deflectionValue deflectionValue value (constructor order for a0 through a3)
-     *
      * @param deflectionX deflectionX value (constructor order for a0 through a3)
      */
     public record Extremes(double momentValue, double momentX, double deflectionValue, double deflectionX) {
     }
 
     /** MovingMoment values in caller units.
-     *
      * @param value value value (constructor order for a0 through a3)
-     *
      * @param section section value (constructor order for a0 through a3)
-     *
      * @param front front value (constructor order for a0 through a3)
      */
     public record MovingMoment(double value, double section, double front) {
     }
 
     /** SpanEnds values in caller units.
-     *
      * @param momentLeft momentLeft value (constructor order for a0 through a3)
-     *
      * @param momentRight momentRight value (constructor order for a0 through a3)
-     *
      * @param shearLeft shearLeft value (constructor order for a0 through a3)
-     *
      * @param shearRight shearRight value (constructor order for a0 through a3)
      */
     public record SpanEnds(double momentLeft, double momentRight, double shearLeft, double shearRight) {
     }
 
     /** SpanSolution values in caller units.
-     *
      * @param forceA forceA value (constructor order for a0 through a3)
-     *
      * @param forceB forceB value (constructor order for a0 through a3)
-     *
      * @param momentA momentA value (constructor order for a0 through a3)
-     *
      * @param momentB momentB value (constructor order for a0 through a3)
-     *
      * @param deflectionA deflectionA value (constructor order for a0 through a3)
-     *
      * @param slopeA slopeA value (constructor order for a0 through a3)
-     *
      * @param deflectionB deflectionB value (constructor order for a0 through a3)
-     *
      * @param slopeB slopeB value (constructor order for a0 through a3)
      */
     public record SpanSolution(double forceA, double forceB, double momentA, double momentB, double deflectionA, double slopeA, double deflectionB, double slopeB) {
@@ -286,15 +238,10 @@ public final class Beams {
     }
 
     /** Beam values in caller units.
-     *
      * @param kind kind value (constructor order for a0 through a3)
-     *
      * @param a0 a0 value (constructor order for a0 through a3)
-     *
      * @param a1 a1 value (constructor order for a0 through a3)
-     *
      * @param a2 a2 value (constructor order for a0 through a3)
-     *
      * @param a3 a3 value (constructor order for a0 through a3)
      */
     public record BeamF32(int kind, float a0, float a1, float a2, float a3) {
@@ -310,15 +257,10 @@ public final class Beams {
     }
 
     /** Load values in caller units.
-     *
      * @param kind kind value (constructor order for a0 through a3)
-     *
      * @param a0 a0 value (constructor order for a0 through a3)
-     *
      * @param a1 a1 value (constructor order for a0 through a3)
-     *
      * @param a2 a2 value (constructor order for a0 through a3)
-     *
      * @param a3 a3 value (constructor order for a0 through a3)
      */
     public record LoadF32(int kind, float a0, float a1, float a2, float a3) {
@@ -334,11 +276,8 @@ public final class Beams {
     }
 
     /** LoadedBeam values in caller units.
-     *
      * @param length length value (constructor order for a0 through a3)
-     *
      * @param supports supports value (constructor order for a0 through a3)
-     *
      * @param loads loads value (constructor order for a0 through a3)
      */
     public record LoadedBeamF32(float length, int supports, LoadF32[] loads) {
@@ -358,13 +297,9 @@ public final class Beams {
     }
 
     /** SpanLoad values in caller units.
-     *
      * @param length length value (constructor order for a0 through a3)
-     *
      * @param w w value (constructor order for a0 through a3)
-     *
      * @param p p value (constructor order for a0 through a3)
-     *
      * @param a a value (constructor order for a0 through a3)
      */
     public record SpanLoadF32(float length, float w, float p, float a) {
@@ -379,13 +314,9 @@ public final class Beams {
     }
 
     /** StiffnessSpan values in caller units.
-     *
      * @param length length value (constructor order for a0 through a3)
-     *
      * @param e e value (constructor order for a0 through a3)
-     *
      * @param i i value (constructor order for a0 through a3)
-     *
      * @param loads loads value (constructor order for a0 through a3)
      */
     public record StiffnessSpanF32(float length, float e, float i, LoadF32[] loads) {
@@ -406,84 +337,57 @@ public final class Beams {
     }
 
     /** Reactions values in caller units.
-     *
      * @param forceA forceA value (constructor order for a0 through a3)
-     *
      * @param forceB forceB value (constructor order for a0 through a3)
-     *
      * @param momentA momentA value (constructor order for a0 through a3)
-     *
      * @param momentB momentB value (constructor order for a0 through a3)
      */
     public record ReactionsF32(float forceA, float forceB, float momentA, float momentB) {
     }
 
     /** Response values in caller units.
-     *
      * @param shear shear value (constructor order for a0 through a3)
-     *
      * @param moment moment value (constructor order for a0 through a3)
-     *
      * @param slope slope value (constructor order for a0 through a3)
-     *
      * @param deflection deflection value (constructor order for a0 through a3)
      */
     public record ResponseF32(float shear, float moment, float slope, float deflection) {
     }
 
     /** Extremes values in caller units.
-     *
      * @param momentValue momentValue value (constructor order for a0 through a3)
-     *
      * @param momentX momentX value (constructor order for a0 through a3)
-     *
      * @param deflectionValue deflectionValue value (constructor order for a0 through a3)
-     *
      * @param deflectionX deflectionX value (constructor order for a0 through a3)
      */
     public record ExtremesF32(float momentValue, float momentX, float deflectionValue, float deflectionX) {
     }
 
     /** MovingMoment values in caller units.
-     *
      * @param value value value (constructor order for a0 through a3)
-     *
      * @param section section value (constructor order for a0 through a3)
-     *
      * @param front front value (constructor order for a0 through a3)
      */
     public record MovingMomentF32(float value, float section, float front) {
     }
 
     /** SpanEnds values in caller units.
-     *
      * @param momentLeft momentLeft value (constructor order for a0 through a3)
-     *
      * @param momentRight momentRight value (constructor order for a0 through a3)
-     *
      * @param shearLeft shearLeft value (constructor order for a0 through a3)
-     *
      * @param shearRight shearRight value (constructor order for a0 through a3)
      */
     public record SpanEndsF32(float momentLeft, float momentRight, float shearLeft, float shearRight) {
     }
 
     /** SpanSolution values in caller units.
-     *
      * @param forceA forceA value (constructor order for a0 through a3)
-     *
      * @param forceB forceB value (constructor order for a0 through a3)
-     *
      * @param momentA momentA value (constructor order for a0 through a3)
-     *
      * @param momentB momentB value (constructor order for a0 through a3)
-     *
      * @param deflectionA deflectionA value (constructor order for a0 through a3)
-     *
      * @param slopeA slopeA value (constructor order for a0 through a3)
-     *
      * @param deflectionB deflectionB value (constructor order for a0 through a3)
-     *
      * @param slopeB slopeB value (constructor order for a0 through a3)
      */
     public record SpanSolutionF32(float forceA, float forceB, float momentA, float momentB, float deflectionA, float slopeA, float deflectionB, float slopeB) {
@@ -505,9 +409,7 @@ public final class Beams {
     }
 
     /** Calls reactions in caller units.
-     *
      * @param beam beam input; see the Java user page for units
-     *
      * @return computed Reactions
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -519,15 +421,10 @@ public final class Beams {
     }
 
     /** Calls at in caller units.
-     *
      * @param beam beam input; see the Java user page for units
-     *
      * @param x x input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @return computed Response
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -539,13 +436,9 @@ public final class Beams {
     }
 
     /** Calls extremes in caller units.
-     *
      * @param beam beam input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @return computed Extremes
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -557,15 +450,10 @@ public final class Beams {
     }
 
     /** Calls search_extremes in caller units.
-     *
      * @param beam beam input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @param couples couples input; see the Java user page for units
-     *
      * @return computed Extremes
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -577,9 +465,7 @@ public final class Beams {
     }
 
     /** Calls reactions in caller units.
-     *
      * @param beam beam input; see the Java user page for units
-     *
      * @return computed ReactionsF32
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -591,15 +477,10 @@ public final class Beams {
     }
 
     /** Calls at in caller units.
-     *
      * @param beam beam input; see the Java user page for units
-     *
      * @param x x input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @return computed ResponseF32
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -611,13 +492,9 @@ public final class Beams {
     }
 
     /** Calls extremes in caller units.
-     *
      * @param beam beam input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @return computed ExtremesF32
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -629,15 +506,10 @@ public final class Beams {
     }
 
     /** Calls search_extremes in caller units.
-     *
      * @param beam beam input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @param couples couples input; see the Java user page for units
-     *
      * @return computed ExtremesF32
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -649,9 +521,7 @@ public final class Beams {
     }
 
     /** Calls loaded_reactions in caller units.
-     *
      * @param beam beam input; see the Java user page for units
-     *
      * @return computed Reactions
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -663,15 +533,10 @@ public final class Beams {
     }
 
     /** Calls loaded_at in caller units.
-     *
      * @param beam beam input; see the Java user page for units
-     *
      * @param x x input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @return computed Response
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -683,13 +548,9 @@ public final class Beams {
     }
 
     /** Calls loaded_extremes in caller units.
-     *
      * @param beam beam input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @return computed Extremes
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -701,9 +562,7 @@ public final class Beams {
     }
 
     /** Calls loaded_reactions in caller units.
-     *
      * @param beam beam input; see the Java user page for units
-     *
      * @return computed ReactionsF32
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -715,15 +574,10 @@ public final class Beams {
     }
 
     /** Calls loaded_at in caller units.
-     *
      * @param beam beam input; see the Java user page for units
-     *
      * @param x x input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @return computed ResponseF32
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -735,13 +589,9 @@ public final class Beams {
     }
 
     /** Calls loaded_extremes in caller units.
-     *
      * @param beam beam input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @return computed ExtremesF32
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -753,11 +603,8 @@ public final class Beams {
     }
 
     /** Calls influence_reaction_a in caller units.
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param loadX loadX input; see the Java user page for units
-     *
      * @return computed double
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -769,11 +616,8 @@ public final class Beams {
     }
 
     /** Calls influence_reaction_b in caller units.
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param loadX loadX input; see the Java user page for units
-     *
      * @return computed double
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -785,13 +629,9 @@ public final class Beams {
     }
 
     /** Calls influence_shear in caller units.
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param section section input; see the Java user page for units
-     *
      * @param loadX loadX input; see the Java user page for units
-     *
      * @return computed double
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -803,13 +643,9 @@ public final class Beams {
     }
 
     /** Calls influence_moment in caller units.
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param section section input; see the Java user page for units
-     *
      * @param loadX loadX input; see the Java user page for units
-     *
      * @return computed double
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -821,11 +657,8 @@ public final class Beams {
     }
 
     /** Calls influence_reaction_a in caller units.
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param loadX loadX input; see the Java user page for units
-     *
      * @return computed float
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -837,11 +670,8 @@ public final class Beams {
     }
 
     /** Calls influence_reaction_b in caller units.
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param loadX loadX input; see the Java user page for units
-     *
      * @return computed float
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -853,13 +683,9 @@ public final class Beams {
     }
 
     /** Calls influence_shear in caller units.
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param section section input; see the Java user page for units
-     *
      * @param loadX loadX input; see the Java user page for units
-     *
      * @return computed float
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -871,13 +697,9 @@ public final class Beams {
     }
 
     /** Calls influence_moment in caller units.
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param section section input; see the Java user page for units
-     *
      * @param loadX loadX input; see the Java user page for units
-     *
      * @return computed float
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -889,11 +711,8 @@ public final class Beams {
     }
 
     /** Calls stiffness_solve in caller units.
-     *
      * @param spans spans input; see the Java user page for units
-     *
      * @param supports supports input; see the Java user page for units
-     *
      * @return computed SpanSolution[]
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -910,15 +729,10 @@ public final class Beams {
     }
 
     /** Calls stiffness_at in caller units.
-     *
      * @param spans spans input; see the Java user page for units
-     *
      * @param supports supports input; see the Java user page for units
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param x x input; see the Java user page for units
-     *
      * @return computed Response
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -930,11 +744,8 @@ public final class Beams {
     }
 
     /** Calls stiffness_solve in caller units.
-     *
      * @param spans spans input; see the Java user page for units
-     *
      * @param supports supports input; see the Java user page for units
-     *
      * @return computed SpanSolutionF32[]
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -951,15 +762,10 @@ public final class Beams {
     }
 
     /** Calls stiffness_at in caller units.
-     *
      * @param spans spans input; see the Java user page for units
-     *
      * @param supports supports input; see the Java user page for units
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param x x input; see the Java user page for units
-     *
      * @return computed ResponseF32
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -971,15 +777,10 @@ public final class Beams {
     }
 
     /** Calls moving_max_moment_at in caller units.
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param section section input; see the Java user page for units
-     *
      * @param axles axles input; see the Java user page for units
-     *
      * @param spacings spacings input; see the Java user page for units
-     *
      * @return computed MovingMoment
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -991,13 +792,9 @@ public final class Beams {
     }
 
     /** Calls moving_max_moment in caller units.
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param axles axles input; see the Java user page for units
-     *
      * @param spacings spacings input; see the Java user page for units
-     *
      * @return computed MovingMoment
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -1009,15 +806,10 @@ public final class Beams {
     }
 
     /** Calls moving_max_moment_at in caller units.
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param section section input; see the Java user page for units
-     *
      * @param axles axles input; see the Java user page for units
-     *
      * @param spacings spacings input; see the Java user page for units
-     *
      * @return computed MovingMomentF32
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -1029,13 +821,9 @@ public final class Beams {
     }
 
     /** Calls moving_max_moment in caller units.
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param axles axles input; see the Java user page for units
-     *
      * @param spacings spacings input; see the Java user page for units
-     *
      * @return computed MovingMomentF32
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -1047,9 +835,7 @@ public final class Beams {
     }
 
     /** Calls continuous_span_ends in caller units.
-     *
      * @param spans spans input; see the Java user page for units
-     *
      * @return computed SpanEnds[]
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -1066,17 +852,11 @@ public final class Beams {
     }
 
     /** Calls continuous_at in caller units.
-     *
      * @param spans spans input; see the Java user page for units
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param x x input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @return computed Response
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -1088,9 +868,7 @@ public final class Beams {
     }
 
     /** Calls continuous_span_ends in caller units.
-     *
      * @param spans spans input; see the Java user page for units
-     *
      * @return computed SpanEndsF32[]
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -1107,17 +885,11 @@ public final class Beams {
     }
 
     /** Calls continuous_at in caller units.
-     *
      * @param spans spans input; see the Java user page for units
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param x x input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @return computed ResponseF32
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -1129,17 +901,11 @@ public final class Beams {
     }
 
     /** Calls influence_deflection in caller units.
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param section section input; see the Java user page for units
-     *
      * @param loadX loadX input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @return computed double
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -1151,17 +917,11 @@ public final class Beams {
     }
 
     /** Calls influence_slope in caller units.
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param section section input; see the Java user page for units
-     *
      * @param loadX loadX input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @return computed double
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -1173,13 +933,9 @@ public final class Beams {
     }
 
     /** Calls continuous_extremes in caller units.
-     *
      * @param spans spans input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @return computed Extremes[]
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -1196,17 +952,11 @@ public final class Beams {
     }
 
     /** Calls influence_deflection in caller units.
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param section section input; see the Java user page for units
-     *
      * @param loadX loadX input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @return computed float
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -1218,17 +968,11 @@ public final class Beams {
     }
 
     /** Calls influence_slope in caller units.
-     *
      * @param span span input; see the Java user page for units
-     *
      * @param section section input; see the Java user page for units
-     *
      * @param loadX loadX input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @return computed float
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -1240,13 +984,9 @@ public final class Beams {
     }
 
     /** Calls continuous_extremes in caller units.
-     *
      * @param spans spans input; see the Java user page for units
-     *
      * @param e e input; see the Java user page for units
-     *
      * @param i i input; see the Java user page for units
-     *
      * @return computed ExtremesF32[]
      * @throws BeamsException if C rejects an input or cannot compute a finite result
      */
@@ -1266,7 +1006,7 @@ public final class Beams {
      * @param code C code
      * @return error kind */
     public static BeamsException.Kind errorKind(int code) {
-        return BeamsException.Kind.values()[(Integer) invoke("error_kind", ValueLayout.JAVA_INT, code)];
+        return BeamsException.Kind.fromCode((Integer) invoke("error_kind", ValueLayout.JAVA_INT, code));
     }
     /** Gets the name of a code's kind.
      * @param code C code

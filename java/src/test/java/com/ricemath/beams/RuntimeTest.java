@@ -57,6 +57,7 @@ public final class RuntimeTest {
         loads[0] = null;
         beam.loads()[0] = null;
         require(Beams.loadedReactions(beam).forceA() > 0, "Record owns its input array");
+        require(Beams.errorKind(-1) == BeamsException.Kind.UNKNOWN_ERROR, "Unknown kind decoding");
         require(Beams.errorKind(257) == BeamsException.Kind.INVALID_INPUT, "Kind decoding");
         require(Beams.errorKindName(257).equals("invalid_input"), "Error name");
         require(Beams.statusName(2).equals("length_mismatch"), "Status name");

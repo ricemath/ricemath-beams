@@ -4,6 +4,7 @@ set -euo pipefail
 for tool in javac java javadoc cc; do
   command -v "$tool" >/dev/null 2>&1 || { printf 'Java: required tool %s is not installed\n' "$tool" >&2; exit 1; }
 done
+if [ "${1:-}" = "--check-tools" ]; then exit 0; fi
 mkdir -p target/java target/java-example
 javac -J-XX:ActiveProcessorCount=2 --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/beams/*.java java/src/test/java/com/ricemath/beams/*.java
 javadoc -J-XX:ActiveProcessorCount=2 --release 22 -Xdoclint:all -Werror -quiet -d target/java-doc java/src/main/java/com/ricemath/beams/*.java
