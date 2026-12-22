@@ -23,7 +23,7 @@ fn best_ns(mut call: impl FnMut()) -> f64 {
     best
 }
 
-fn main() -> Result<(), Box<dyn std::error::Error>> {
+fn main() -> Result<(), Box<dyn core::error::Error>> {
     let mut out = std::io::stdout().lock();
     macro_rules! measure {
         ($t:ty) => {{

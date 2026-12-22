@@ -261,179 +261,300 @@ fn beam<T: Bits, B: Beam<T>>(
     Ok(())
 }
 
-fn results<T: Bits>(out: &mut BTreeSet<String>) -> Result<(), Error> {
-    for case in 0..3 {
-        let n = T::from_f64;
-        let k = f64::from(case);
-        let (l, a, p, w) = (n(10.0 + k), n(3.0 + k), n(7.25 + k), n(2.5 + k));
-        let (x, e, i) = (n(2.25 + 2.5 * k), n(2100.0 + k), n(3.25 + k));
-        macro_rules! pin {
-            ($ty:ident, $($arg:expr),+) => {{
-                let b = $ty::new($($arg),+)?;
-                beam(out, stringify!($ty), case, &b, x, e, i)?;
-            }};
-        }
-        macro_rules! closed {
-            ($ty:ident, $($arg:expr),+) => {{
-                let b = $ty::new($($arg),+)?;
-                beam(out, stringify!($ty), case, &b, x, e, i)?;
-                extremes(out, concat!(stringify!($ty), "::extremes"), case, b.extremes(e, i)?);
-            }};
-        }
-        closed!(SimplePoint, l, a, p);
-        closed!(SimpleUniform, l, w);
-        pin!(SimplePartialUniform, l, n(1.25), n(8.25), w);
-        closed!(SimpleTriangular, l, w);
-        pin!(SimpleCouple, l, a, p);
-        pin!(SimpleEndMoments, l, p, n(-4.5));
-        closed!(CantileverPoint, l, a, p);
-        closed!(CantileverUniform, l, w);
-        closed!(CantileverEndCouple, l, p);
-        closed!(CantileverPartialUniform, l, n(1.25), n(8.25), w);
-        closed!(CantileverTriangular, l, w);
-        closed!(FixedPoint, l, a, p);
-        closed!(FixedUniform, l, w);
-        pin!(FixedPartialUniform, l, n(1.25), n(8.25), w);
-        pin!(ProppedPoint, l, a, p);
-        closed!(ProppedUniform, l, w);
-        pin!(ProppedPartialUniform, l, n(1.25), n(8.25), w);
-        closed!(OverhangPoint, l, n(2.75), p);
-        pin!(OverhangUniform, l, n(2.75), w);
-        pin!(OverhangBothPoint, n(1.25), l, n(2.75), a, p);
-        pin!(OverhangBothUniform, n(1.25), l, n(2.75), w);
-        let loads = [
-            Load::Point { a, p },
-            Load::Couple {
-                a: n(6.25),
-                m: n(2.75),
-            },
-            Load::Distributed {
-                a1: n(1.25),
-                a2: n(8.25),
-                w1: w,
-                w2: n(1.75),
-            },
-        ];
-        beam(
-            out,
-            "LoadedBeam::simple",
-            case,
-            &LoadedBeam::simple(l, &loads)?,
-            x,
-            e,
-            i,
-        )?;
-        for (name, support) in [
-            ("simple", Supports::SimpleSimple),
-            ("cantilever", Supports::FixedFree),
-            ("fixed", Supports::FixedFixed),
-            ("propped", Supports::FixedSimple),
-        ] {
-            let b = LoadedBeam::new(l, support, &loads)?;
-            beam(out, &format!("LoadedBeam::new::{name}"), case, &b, x, e, i)?;
-        }
-        extremes(
-            out,
-            "search_extremes",
-            case,
-            search_extremes(&SimplePoint::new(l, a, p)?, e, i, &[])?,
-        );
-        values(
-            out,
-            "influence_reaction_a",
-            case,
-            &[influence_reaction_a(l, a)?],
-        );
-        values(
-            out,
-            "influence_reaction_b",
-            case,
-            &[influence_reaction_b(l, a)?],
-        );
-        values(out, "influence_shear", case, &[influence_shear(l, x, a)?]);
-        values(out, "influence_moment", case, &[influence_moment(l, x, a)?]);
-        for (name, r) in [
-            (
-                "moving_max_moment",
-                moving_max_moment(l, &[p, w], &[n(2.25)])?,
-            ),
-            (
-                "moving_max_moment_at",
-                moving_max_moment_at(l, x, &[p, w], &[n(2.25)])?,
-            ),
-        ] {
-            values(out, name, case, &[r.value, r.section, r.front]);
-        }
-        let spans = [
-            SpanLoad { length: l, w, p, a },
-            SpanLoad {
-                length: n(8.5),
-                w: n(1.25),
-                p: n(4.75),
-                a: n(2.75),
-            },
-        ];
-        for (j, r) in continuous_span_ends(&spans)?.into_iter().enumerate() {
-            values(
-                out,
-                &format!("continuous_span_ends::{j}"),
-                case,
-                &[r.moment_left, r.moment_right, r.shear_left, r.shear_right],
-            );
-        }
-        for (j, r) in continuous_extremes(&spans, e, i)?.into_iter().enumerate() {
-            extremes(out, &format!("continuous_extremes::{j}"), case, r);
-        }
-        for j in 0..2 {
-            response(
-                out,
-                &format!("continuous_at::{j}"),
-                case,
-                continuous_at(&spans, j, x, e, i)?,
-            );
-        }
-        let s = StiffnessSpan {
-            length: l,
-            e,
-            i,
-            loads: &loads,
-        };
-        let ss = [s, s];
-        let supports = [NodeSupport::Fixed, NodeSupport::Pinned, NodeSupport::Pinned];
-        for (j, r) in stiffness_solve(&ss, &supports)?.into_iter().enumerate() {
-            reactions(out, &format!("stiffness_solve::{j}::ends"), case, r.ends);
-            values(
-                out,
-                &format!("stiffness_solve::{j}::displacements"),
-                case,
-                &[r.deflection_a, r.slope_a, r.deflection_b, r.slope_b],
-            );
-            response(
-                out,
-                &format!("stiffness_at::{j}"),
-                case,
-                stiffness_at(&ss, &supports, j, x)?,
-            );
-        }
-        values(out, "Float::from_f64", case, &[n(1.25 + k)]);
-        values(out, "Float::abs", case, &[Float::abs(n(-1.25 - k))]);
-        values(out, "Float::sqrt", case, &[Float::sqrt(n(1.25 + k))]);
-        values(out, "Float::to_f64", case, &[Float::to_f64(n(1.25 + k))]);
-        out.insert(format!(
-            "flag Float::is_nan f{} case={case} {}",
-            T::MANTISSA_DIGITS,
-            Float::is_nan(n(k))
-        ));
-        out.insert(format!(
-            "flag Float::is_finite f{} case={case} {}",
-            T::MANTISSA_DIGITS,
-            Float::is_finite(n(k))
-        ));
+#[derive(Clone, Copy, Debug)]
+struct Case<T> {
+    case: u32,
+    l: T,
+    a: T,
+    p: T,
+    w: T,
+    x: T,
+    e: T,
+    i: T,
+}
+
+fn closed_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Result<(), Error> {
+    let Case {
+        case,
+        l,
+        a,
+        p,
+        w,
+        x,
+        e,
+        i,
+    } = input;
+    let n = T::from_f64;
+    macro_rules! pin {
+        ($ty:ident, $($arg:expr),+) => {{
+            let b = $ty::new($($arg),+)?;
+            beam(out, stringify!($ty), case, &b, x, e, i)?;
+        }};
+    }
+    macro_rules! closed {
+        ($ty:ident, $($arg:expr),+) => {{
+            let b = $ty::new($($arg),+)?;
+            beam(out, stringify!($ty), case, &b, x, e, i)?;
+            extremes(out, concat!(stringify!($ty), "::extremes"), case, b.extremes(e, i)?);
+        }};
+    }
+    closed!(SimplePoint, l, a, p);
+    closed!(SimpleUniform, l, w);
+    pin!(SimplePartialUniform, l, n(1.25), n(8.25), w);
+    closed!(SimpleTriangular, l, w);
+    pin!(SimpleCouple, l, a, p);
+    pin!(SimpleEndMoments, l, p, n(-4.5));
+    closed!(CantileverPoint, l, a, p);
+    closed!(CantileverUniform, l, w);
+    closed!(CantileverEndCouple, l, p);
+    closed!(CantileverPartialUniform, l, n(1.25), n(8.25), w);
+    closed!(CantileverTriangular, l, w);
+    closed!(FixedPoint, l, a, p);
+    closed!(FixedUniform, l, w);
+    pin!(FixedPartialUniform, l, n(1.25), n(8.25), w);
+    pin!(ProppedPoint, l, a, p);
+    closed!(ProppedUniform, l, w);
+    pin!(ProppedPartialUniform, l, n(1.25), n(8.25), w);
+    closed!(OverhangPoint, l, n(2.75), p);
+    pin!(OverhangUniform, l, n(2.75), w);
+    pin!(OverhangBothPoint, n(1.25), l, n(2.75), a, p);
+    pin!(OverhangBothUniform, n(1.25), l, n(2.75), w);
+    Ok(())
+}
+
+fn loaded_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Result<(), Error> {
+    let Case {
+        case,
+        l,
+        a,
+        p,
+        w,
+        x,
+        e,
+        i,
+    } = input;
+    let n = T::from_f64;
+    let loads = [
+        Load::Point { a, p },
+        Load::Couple {
+            a: n(6.25),
+            m: n(2.75),
+        },
+        Load::Distributed {
+            a1: n(1.25),
+            a2: n(8.25),
+            w1: w,
+            w2: n(1.75),
+        },
+    ];
+    beam(
+        out,
+        "LoadedBeam::simple",
+        case,
+        &LoadedBeam::simple(l, &loads)?,
+        x,
+        e,
+        i,
+    )?;
+    for (name, support) in [
+        ("simple", Supports::SimpleSimple),
+        ("cantilever", Supports::FixedFree),
+        ("fixed", Supports::FixedFixed),
+        ("propped", Supports::FixedSimple),
+    ] {
+        let b = LoadedBeam::new(l, support, &loads)?;
+        beam(out, &format!("LoadedBeam::new::{name}"), case, &b, x, e, i)?;
     }
     Ok(())
 }
 
-fn current(root: &Path) -> Result<BTreeSet<String>, Box<dyn std::error::Error>> {
+fn influence_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Result<(), Error> {
+    let Case {
+        case,
+        l,
+        a,
+        p,
+        w,
+        x,
+        e,
+        i,
+    } = input;
+    let n = T::from_f64;
+    extremes(
+        out,
+        "search_extremes",
+        case,
+        search_extremes(&SimplePoint::new(l, a, p)?, e, i, &[])?,
+    );
+    values(
+        out,
+        "influence_reaction_a",
+        case,
+        &[influence_reaction_a(l, a)?],
+    );
+    values(
+        out,
+        "influence_reaction_b",
+        case,
+        &[influence_reaction_b(l, a)?],
+    );
+    values(out, "influence_shear", case, &[influence_shear(l, x, a)?]);
+    values(out, "influence_moment", case, &[influence_moment(l, x, a)?]);
+    for (name, r) in [
+        (
+            "moving_max_moment",
+            moving_max_moment(l, &[p, w], &[n(2.25)])?,
+        ),
+        (
+            "moving_max_moment_at",
+            moving_max_moment_at(l, x, &[p, w], &[n(2.25)])?,
+        ),
+    ] {
+        values(out, name, case, &[r.value, r.section, r.front]);
+    }
+    Ok(())
+}
+
+fn continuous_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Result<(), Error> {
+    let Case {
+        case,
+        l,
+        a,
+        p,
+        w,
+        x,
+        e,
+        i,
+    } = input;
+    let n = T::from_f64;
+    let spans = [
+        SpanLoad { length: l, w, p, a },
+        SpanLoad {
+            length: n(8.5),
+            w: n(1.25),
+            p: n(4.75),
+            a: n(2.75),
+        },
+    ];
+    for (j, r) in continuous_span_ends(&spans)?.into_iter().enumerate() {
+        values(
+            out,
+            &format!("continuous_span_ends::{j}"),
+            case,
+            &[r.moment_left, r.moment_right, r.shear_left, r.shear_right],
+        );
+    }
+    for (j, r) in continuous_extremes(&spans, e, i)?.into_iter().enumerate() {
+        extremes(out, &format!("continuous_extremes::{j}"), case, r);
+    }
+    for j in 0..2 {
+        response(
+            out,
+            &format!("continuous_at::{j}"),
+            case,
+            continuous_at(&spans, j, x, e, i)?,
+        );
+    }
+    Ok(())
+}
+
+fn stiffness_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Result<(), Error> {
+    let Case {
+        case,
+        l,
+        a,
+        p,
+        w,
+        x,
+        e,
+        i,
+    } = input;
+    let n = T::from_f64;
+    let loads = [
+        Load::Point { a, p },
+        Load::Couple {
+            a: n(6.25),
+            m: n(2.75),
+        },
+        Load::Distributed {
+            a1: n(1.25),
+            a2: n(8.25),
+            w1: w,
+            w2: n(1.75),
+        },
+    ];
+    let s = StiffnessSpan {
+        length: l,
+        e,
+        i,
+        loads: &loads,
+    };
+    let ss = [s, s];
+    let supports = [NodeSupport::Fixed, NodeSupport::Pinned, NodeSupport::Pinned];
+    for (j, r) in stiffness_solve(&ss, &supports)?.into_iter().enumerate() {
+        reactions(out, &format!("stiffness_solve::{j}::ends"), case, r.ends);
+        values(
+            out,
+            &format!("stiffness_solve::{j}::displacements"),
+            case,
+            &[r.deflection_a, r.slope_a, r.deflection_b, r.slope_b],
+        );
+        response(
+            out,
+            &format!("stiffness_at::{j}"),
+            case,
+            stiffness_at(&ss, &supports, j, x)?,
+        );
+    }
+    Ok(())
+}
+
+fn float_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Result<(), Error> {
+    let case = input.case;
+    let k = f64::from(case);
+    let n = T::from_f64;
+    values(out, "Float::from_f64", case, &[n(1.25 + k)]);
+    values(out, "Float::abs", case, &[Float::abs(n(-1.25 - k))]);
+    values(out, "Float::sqrt", case, &[Float::sqrt(n(1.25 + k))]);
+    values(out, "Float::to_f64", case, &[Float::to_f64(n(1.25 + k))]);
+    out.insert(format!(
+        "flag Float::is_nan f{} case={case} {}",
+        T::MANTISSA_DIGITS,
+        Float::is_nan(n(k))
+    ));
+    out.insert(format!(
+        "flag Float::is_finite f{} case={case} {}",
+        T::MANTISSA_DIGITS,
+        Float::is_finite(n(k))
+    ));
+    Ok(())
+}
+
+fn results<T: Bits>(out: &mut BTreeSet<String>) -> Result<(), Error> {
+    for case in 0..3 {
+        let n = T::from_f64;
+        let k = f64::from(case);
+        let input = Case {
+            case,
+            l: n(10.0 + k),
+            a: n(3.0 + k),
+            p: n(7.25 + k),
+            w: n(2.5 + k),
+            x: n(2.25 + 2.5 * k),
+            e: n(2100.0 + k),
+            i: n(3.25 + k),
+        };
+        closed_results(out, input)?;
+        loaded_results(out, input)?;
+        influence_results(out, input)?;
+        continuous_results(out, input)?;
+        stiffness_results(out, input)?;
+        float_results(out, input)?;
+    }
+    Ok(())
+}
+
+fn current(root: &Path) -> Result<BTreeSet<String>, Box<dyn core::error::Error>> {
     let mut out = signatures(root)?;
     results::<f64>(&mut out)?;
     results::<f32>(&mut out)?;
@@ -456,7 +577,7 @@ fn compare(pinned: &str, actual: &BTreeSet<String>) -> Result<(), String> {
 }
 
 #[test]
-fn plain_api_unchanged() -> Result<(), Box<dyn std::error::Error>> {
+fn plain_api_unchanged() -> Result<(), Box<dyn core::error::Error>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let pinned = std::fs::read_to_string(root.join("tests/data/plain_api.txt"))?;
     assert!(!pinned.trim().is_empty(), "baseline must not be empty");
@@ -473,7 +594,7 @@ fn plain_api_unchanged() -> Result<(), Box<dyn std::error::Error>> {
 
 #[test]
 #[ignore = "explicit baseline generator; stdout only"]
-fn emit_baseline() -> Result<(), Box<dyn std::error::Error>> {
+fn emit_baseline() -> Result<(), Box<dyn core::error::Error>> {
     use std::io::Write;
     let mut text = String::from(
         "BEGIN PLAIN API\n# Generated by tests/plain_api_unchanged.rs; see its header for regeneration.\n# Result inputs are defined in results(): three normal cases, both float types.\n",
@@ -487,7 +608,7 @@ fn emit_baseline() -> Result<(), Box<dyn std::error::Error>> {
 }
 
 #[test]
-fn changed_argument_type_names_function() -> Result<(), Box<dyn std::error::Error>> {
+fn changed_argument_type_names_function() -> Result<(), Box<dyn core::error::Error>> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let source = std::fs::read_to_string(root.join("src/influence.rs"))?;
     let scratch = source.replacen("span: T", "span: f64", 1);
@@ -504,7 +625,7 @@ fn changed_argument_type_names_function() -> Result<(), Box<dyn std::error::Erro
 }
 
 #[test]
-fn changed_result_bit_names_function() -> Result<(), Box<dyn std::error::Error>> {
+fn changed_result_bit_names_function() -> Result<(), Box<dyn core::error::Error>> {
     let mut actual = BTreeSet::new();
     results::<f64>(&mut actual)?;
     let original = actual
@@ -525,7 +646,7 @@ fn changed_result_bit_names_function() -> Result<(), Box<dyn std::error::Error>>
 }
 
 #[test]
-fn missing_function_fails_and_new_function_is_allowed() -> Result<(), Box<dyn std::error::Error>> {
+fn missing_function_fails_and_new_function_is_allowed() -> Result<(), Box<dyn core::error::Error>> {
     let mut original = BTreeSet::new();
     rust_items(
         &tokens("pub fn existing(x: f64) -> f64 { x }"),
@@ -550,7 +671,7 @@ fn missing_function_fails_and_new_function_is_allowed() -> Result<(), Box<dyn st
 }
 
 #[test]
-fn changed_c_argument_names_function() -> Result<(), Box<dyn std::error::Error>> {
+fn changed_c_argument_names_function() -> Result<(), Box<dyn core::error::Error>> {
     let source = "int32_t rm_beams_probe(double x, double *out);";
     let scratch = source.replace("double x", "float x");
     let pinned = c_items(source).into_iter().collect::<Vec<_>>().join("\n");
