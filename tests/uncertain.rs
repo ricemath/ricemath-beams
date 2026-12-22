@@ -49,7 +49,7 @@ fn replay_independent_fifty_digit_reference() {
         let expected = numbers(4);
         let expected_std: f64 = columns[5].parse().unwrap();
         macro_rules! check {
-            ($f:ident, $n:literal) => {{
+            ($f:ident, $n:tt) => {{
                 let values: [f64; $n] = values.try_into().unwrap();
                 let deviations: [f64; $n] = deviations.try_into().unwrap();
                 let correlation = if columns[3] == "none" {
@@ -91,7 +91,7 @@ fn replay_independent_fifty_digit_reference() {
 #[test]
 fn all_influence_nominals_and_exact_inputs_preserve_bits() {
     macro_rules! check {
-        ($plain:ident, $propagate:ident, $values:expr, $n:literal) => {{
+        ($plain:ident, $propagate:ident, $values:expr, $n:tt) => {{
             let values = $values;
             let result = ricemath_beams::influence::$propagate(values, [0.0; $n], None).unwrap();
             let plain = ricemath_beams::influence::$plain;
@@ -121,38 +121,38 @@ fn all_influence_nominals_and_exact_inputs_preserve_bits() {
                 check!(
                     influence_reaction_a,
                     influence_reaction_a_propagate,
-                    [4.0 as $t, a],
+                    [<$t>::from(4.0_f32), a],
                     2
                 );
                 check!(
                     influence_reaction_b,
                     influence_reaction_b_propagate,
-                    [4.0 as $t, a],
+                    [<$t>::from(4.0_f32), a],
                     2
                 );
                 for x in [0.0, 1.0, 2.0, 3.0, 4.0] {
                     check!(
                         influence_shear,
                         influence_shear_propagate,
-                        [4.0 as $t, x, a],
+                        [<$t>::from(4.0_f32), x, a],
                         3
                     );
                     check!(
                         influence_moment,
                         influence_moment_propagate,
-                        [4.0 as $t, x, a],
+                        [<$t>::from(4.0_f32), x, a],
                         3
                     );
                     check!(
                         influence_deflection,
                         influence_deflection_propagate,
-                        [4.0 as $t, x, a, 2.0, 3.0],
+                        [<$t>::from(4.0_f32), x, a, 2.0, 3.0],
                         5
                     );
                     check!(
                         influence_slope,
                         influence_slope_propagate,
-                        [4.0 as $t, x, a, 2.0, 3.0],
+                        [<$t>::from(4.0_f32), x, a, 2.0, 3.0],
                         5
                     );
                 }
