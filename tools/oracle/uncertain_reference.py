@@ -57,93 +57,147 @@ def encode(values: Sequence[mp.mpf]) -> str:
     return ",".join(mp.nstr(x, 48) for x in values)
 
 
-def beam_values(name: str, operation: str, args: Sequence[mp.mpf]) -> list[mp.mpf]:
-    """Textbook dimensional forms of the seven smooth cases named by spec/*.yaml."""
-    l, w = args[:2]
-    zero = mp.mpf(0)
-    if operation == "react":
-        if name == "simple_uniform":
-            return [w * l / 2, w * l / 2, zero, zero]
-        if name == "simple_triangular":
-            return [w * l / 6, w * l / 3, zero, zero]
-        if name == "cantilever_uniform":
-            return [w * l, zero, -w * l * l / 2, zero]
-        if name == "cantilever_triangular":
-            return [w * l / 2, zero, -w * l * l / 6, zero]
-        if name == "cantilever_end_couple":
-            return [zero, zero, -w, zero]
-        if name == "fixed_uniform":
-            return [w * l / 2, w * l / 2, -w * l * l / 12, -w * l * l / 12]
-        return [5 * w * l / 8, 3 * w * l / 8, -w * l * l / 8, zero]
-    if operation == "ext":
-        e, i = args[2:]
-        if name == "simple_uniform":
-            return [w * l**2 / 8, l / 2, -5 * w * l**4 / (384 * e * i), l / 2]
-        if name == "cantilever_uniform":
-            return [-w * l**2 / 2, zero, -w * l**4 / (8 * e * i), l]
-        if name == "cantilever_triangular":
-            return [-w * l**2 / 6, zero, -w * l**4 / (30 * e * i), l]
-        if name == "cantilever_end_couple":
-            return [-w, zero, -w * l**2 / (2 * e * i), l]
-        if name == "fixed_uniform":
-            return [-w * l**2 / 12, zero, -w * l**4 / (384 * e * i), l / 2]
-        if name == "simple_triangular":
-            q = mp.sqrt(1 - mp.sqrt(mp.mpf(8) / 15))
-            moment, moment_x = w * l**2 / (9 * mp.sqrt(3)), l / mp.sqrt(3)
-        else:
-            q = (15 - mp.sqrt(33)) / 16
-            moment, moment_x = -w * l**2 / 8, zero
-        deflection = beam_values(name, "at", [l, w, l * q, e, i])[3]
-        return [moment, moment_x, deflection, l * q]
-    x, e, i = args[2:]
+def beam_reactions(name: str, args: Sequence[mp.mpf]) -> list[mp.mpf]:
+    """Independent support equilibrium for the smooth load cases."""
+    length, w = args[:2]
+    z = mp.mpf(0)
+    return {
+        "simple_uniform": [w * length / 2, w * length / 2, z, z],
+        "simple_triangular": [w * length / 6, w * length / 3, z, z],
+        "cantilever_uniform": [w * length, z, -w * length**2 / 2, z],
+        "cantilever_triangular": [w * length / 2, z, -w * length**2 / 6, z],
+        "cantilever_end_couple": [z, z, -w, z],
+        "fixed_uniform": [
+            w * length / 2,
+            w * length / 2,
+            -w * length**2 / 12,
+            -w * length**2 / 12,
+        ],
+        "propped_uniform": [
+            5 * w * length / 8,
+            3 * w * length / 8,
+            -w * length**2 / 8,
+            z,
+        ],
+    }[name]
+
+
+def beam_at(name: str, args: Sequence[mp.mpf]) -> list[mp.mpf]:
+    """Dimensional beam formulas, independent of the Rust derivative operations."""
+    length, w, x, e, i = args
     ei = e * i
-    if name == "simple_uniform":
-        return [
-            w * (l / 2 - x),
-            w * x * (l - x) / 2,
-            -w * (l**3 - 6 * l * x * x + 4 * x**3) / (24 * ei),
-            -w * x * (l**3 - 2 * l * x * x + x**3) / (24 * ei),
-        ]
-    if name == "simple_triangular":
-        return [
-            w * (l * l - 3 * x * x) / (6 * l),
-            w * x * (l * l - x * x) / (6 * l),
-            -w * (7 * l**4 - 30 * l * l * x * x + 15 * x**4) / (360 * l * ei),
-            -w * x * (l * l - x * x) * (7 * l * l - 3 * x * x) / (360 * l * ei),
-        ]
-    if name == "cantilever_uniform":
-        return [
-            w * (l - x),
-            -w * (l - x) ** 2 / 2,
-            -w * x * (3 * l * l - 3 * l * x + x * x) / (6 * ei),
-            -w * x * x * (6 * l * l - 4 * l * x + x * x) / (24 * ei),
-        ]
-    if name == "cantilever_triangular":
-        return [
-            w * (l - x) ** 2 / (2 * l),
-            -w * (l - x) ** 3 / (6 * l),
-            -w * (l**4 - (l - x) ** 4) / (24 * l * ei),
+    z = mp.mpf(0)
+    return {
+        "simple_uniform": [
+            w * (length / 2 - x),
+            w * x * (length - x) / 2,
+            -w * (length**3 - 6 * length * x * x + 4 * x**3) / (24 * ei),
+            -w * x * (length**3 - 2 * length * x * x + x**3) / (24 * ei),
+        ],
+        "simple_triangular": [
+            w * (length * length - 3 * x * x) / (6 * length),
+            w * x * (length * length - x * x) / (6 * length),
+            -w
+            * (7 * length**4 - 30 * length * length * x * x + 15 * x**4)
+            / (360 * length * ei),
+            -w
+            * x
+            * (length * length - x * x)
+            * (7 * length * length - 3 * x * x)
+            / (360 * length * ei),
+        ],
+        "cantilever_uniform": [
+            w * (length - x),
+            -w * (length - x) ** 2 / 2,
+            -w * x * (3 * length * length - 3 * length * x + x * x) / (6 * ei),
+            -w * x * x * (6 * length * length - 4 * length * x + x * x) / (24 * ei),
+        ],
+        "cantilever_triangular": [
+            w * (length - x) ** 2 / (2 * length),
+            -w * (length - x) ** 3 / (6 * length),
+            -w * (length**4 - (length - x) ** 4) / (24 * length * ei),
             -w
             * x
             * x
-            * (10 * l**3 - 10 * l * l * x + 5 * l * x * x - x**3)
-            / (120 * l * ei),
-        ]
-    if name == "cantilever_end_couple":
-        return [zero, -w, -w * x / ei, -w * x * x / (2 * ei)]
-    if name == "fixed_uniform":
-        return [
-            w * (l / 2 - x),
-            -w * (l * l - 6 * l * x + 6 * x * x) / 12,
-            -w * x * (l - x) * (l - 2 * x) / (12 * ei),
-            -w * x * x * (l - x) ** 2 / (24 * ei),
-        ]
-    return [
-        w * (5 * l / 8 - x),
-        w * (l - x) * (4 * x - l) / 8,
-        -w * x * (6 * l * l - 15 * l * x + 8 * x * x) / (48 * ei),
-        -w * x * x * (l - x) * (3 * l - 2 * x) / (48 * ei),
-    ]
+            * (10 * length**3 - 10 * length * length * x + 5 * length * x * x - x**3)
+            / (120 * length * ei),
+        ],
+        "cantilever_end_couple": [z, -w, -w * x / ei, -w * x * x / (2 * ei)],
+        "fixed_uniform": [
+            w * (length / 2 - x),
+            -w * (length * length - 6 * length * x + 6 * x * x) / 12,
+            -w * x * (length - x) * (length - 2 * x) / (12 * ei),
+            -w * x * x * (length - x) ** 2 / (24 * ei),
+        ],
+        "propped_uniform": [
+            w * (5 * length / 8 - x),
+            w * (length - x) * (4 * x - length) / 8,
+            -w * x * (6 * length * length - 15 * length * x + 8 * x * x) / (48 * ei),
+            -w * x * x * (length - x) * (3 * length - 2 * x) / (48 * ei),
+        ],
+    }[name]
+
+
+def beam_extremes(name: str, args: Sequence[mp.mpf]) -> list[mp.mpf]:
+    """Stationary points and extreme values from the checked spec forms."""
+    length, w, e, i = args
+    q_tri = mp.sqrt(1 - mp.sqrt(mp.mpf(8) / 15))
+    q_prop = (15 - mp.sqrt(33)) / 16
+    z = mp.mpf(0)
+    return {
+        "simple_uniform": [
+            w * length**2 / 8,
+            length / 2,
+            -5 * w * length**4 / (384 * e * i),
+            length / 2,
+        ],
+        "cantilever_uniform": [
+            -w * length**2 / 2,
+            z,
+            -w * length**4 / (8 * e * i),
+            length,
+        ],
+        "cantilever_triangular": [
+            -w * length**2 / 6,
+            z,
+            -w * length**4 / (30 * e * i),
+            length,
+        ],
+        "cantilever_end_couple": [-w, z, -w * length**2 / (2 * e * i), length],
+        "fixed_uniform": [
+            -w * length**2 / 12,
+            z,
+            -w * length**4 / (384 * e * i),
+            length / 2,
+        ],
+        "simple_triangular": [
+            w * length**2 / (9 * mp.sqrt(3)),
+            length / mp.sqrt(3),
+            beam_at(name, [length, w, length * q_tri, e, i])[3],
+            length * q_tri,
+        ],
+        "propped_uniform": [
+            -w * length**2 / 8,
+            z,
+            beam_at(name, [length, w, length * q_prop, e, i])[3],
+            length * q_prop,
+        ],
+    }[name]
+
+
+def beam_variation(
+    kind: tuple[str, str, int], values: list[mp.mpf], index: int
+) -> Callable[[mp.mpf], mp.mpf]:
+    """Bind the spec, component, and all other inputs for an independent derivative."""
+    name, operation, component = kind
+    function = {"react": beam_reactions, "at": beam_at, "ext": beam_extremes}[operation]
+
+    def varied(x: mp.mpf) -> mp.mpf:
+        args = values.copy()
+        args[index] = x
+        return function(name, args)[component]
+
+    return varied
 
 
 def beam_references() -> list[str]:
@@ -183,22 +237,13 @@ def beam_references() -> list[str]:
                 count = len(values)
                 deviations = [mp.mpf(j + 1) / 1000 for j in range(count)]
                 for component, field in enumerate(fields):
-                    derivatives = []
-                    for j in range(count):
-
-                        def varied(
-                            x: mp.mpf,
-                            j: int = j,
-                            values: list[mp.mpf] = values,
-                            name: str = name,
-                            suffix: str = suffix,
-                            component: int = component,
-                        ) -> mp.mpf:
-                            args = values.copy()
-                            args[j] = x
-                            return beam_values(name, suffix, args)[component]
-
-                        derivatives.append(mp.diff(varied, values[j]))
+                    derivatives = [
+                        mp.diff(
+                            beam_variation((name, suffix, component), values, j),
+                            values[j],
+                        )
+                        for j in range(count)
+                    ]
                     variance = sum(
                         (g * u) ** 2
                         for g, u in zip(derivatives, deviations, strict=True)

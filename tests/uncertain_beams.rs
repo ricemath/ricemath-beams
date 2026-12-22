@@ -50,3 +50,130 @@ beam_test!(cantilever_triangular, CantileverTriangular);
 beam_test!(cantilever_end_couple, CantileverEndCouple);
 beam_test!(fixed_uniform, FixedUniform);
 beam_test!(propped_uniform, ProppedUniform);
+
+fn reference_inputs<const N: usize>(columns: &[&str]) -> ([f64; N], [f64; N]) {
+    let parse = |j: usize| {
+        columns[j]
+            .split(',')
+            .map(|x| x.parse::<f64>().unwrap())
+            .collect::<Vec<_>>()
+            .try_into()
+            .unwrap()
+    };
+    (parse(1), parse(2))
+}
+
+fn assert_reference<const N: usize>(
+    actual: ricemath_beams::uncertain::Uncertain<f64, N>,
+    columns: &[&str],
+) {
+    for (actual, expected) in actual
+        .gradient
+        .iter()
+        .zip(columns[4].split(',').map(|x| x.parse::<f64>().unwrap()))
+    {
+        assert!(
+            (actual - expected).abs() <= 1e-9 * expected.abs() + 1e-45,
+            "{}: {actual} != {expected}",
+            columns[0]
+        );
+    }
+    let expected = columns[5].parse::<f64>().unwrap();
+    assert!(
+        (actual.std_dev - expected).abs() <= 1e-9 * expected.abs() + 1e-45,
+        "{} std_dev",
+        columns[0]
+    );
+}
+
+macro_rules! reference_beam {
+    ($helper:ident,$beam:ident) => {
+        fn $helper(columns: &[&str], operation: &str, field: &str) {
+            use ricemath_beams::$beam;
+            let value = match operation {
+                "reactions" => {
+                    let (values, deviations) = reference_inputs(columns);
+                    let r = $beam::reactions_propagate(values, deviations, None).unwrap();
+                    match field {
+                        "force_a" => r.force_a,
+                        "force_b" => r.force_b,
+                        "moment_a" => r.moment_a,
+                        _ => r.moment_b,
+                    }
+                    .unwrap()
+                    .gradient
+                    .to_vec()
+                }
+                "at" => {
+                    let (values, deviations) = reference_inputs(columns);
+                    let r = $beam::at_propagate(values, deviations, None).unwrap();
+                    let r = match field {
+                        "shear" => r.shear,
+                        "moment" => r.moment,
+                        "slope" => r.slope,
+                        _ => r.deflection,
+                    }
+                    .unwrap();
+                    assert_reference(r, columns);
+                    return;
+                }
+                _ => {
+                    let (values, deviations) = reference_inputs(columns);
+                    let r = $beam::extremes_propagate(values, deviations, None).unwrap();
+                    let r = match field {
+                        "moment" => r.moment.value,
+                        "moment_x" => r.moment.x,
+                        "deflection" => r.deflection.value,
+                        _ => r.deflection.x,
+                    }
+                    .unwrap();
+                    assert_reference(r, columns);
+                    return;
+                }
+            };
+            let (values, deviations) = reference_inputs(columns);
+            let r = $beam::reactions_propagate(values, deviations, None).unwrap();
+            let r = match field {
+                "force_a" => r.force_a,
+                "force_b" => r.force_b,
+                "moment_a" => r.moment_a,
+                _ => r.moment_b,
+            }
+            .unwrap();
+            assert_eq!(value, r.gradient.to_vec());
+            assert_reference(r, columns);
+        }
+    };
+}
+reference_beam!(reference_simple_uniform, SimpleUniform);
+reference_beam!(reference_simple_triangular, SimpleTriangular);
+reference_beam!(reference_cantilever_uniform, CantileverUniform);
+reference_beam!(reference_cantilever_triangular, CantileverTriangular);
+reference_beam!(reference_cantilever_end_couple, CantileverEndCouple);
+reference_beam!(reference_fixed_uniform, FixedUniform);
+reference_beam!(reference_propped_uniform, ProppedUniform);
+
+#[test]
+fn replay_beam_fifty_digit_reference() {
+    let mut count = 0;
+    for row in include_str!("data/uncertain_reference.tsv")
+        .lines()
+        .filter(|row| !row.starts_with('#') && !row.starts_with("influence_"))
+    {
+        let columns: Vec<_> = row.split('\t').collect();
+        let names: Vec<_> = columns[0].split(':').collect();
+        let helper = match names[0] {
+            "simple_uniform" => reference_simple_uniform,
+            "simple_triangular" => reference_simple_triangular,
+            "cantilever_uniform" => reference_cantilever_uniform,
+            "cantilever_triangular" => reference_cantilever_triangular,
+            "cantilever_end_couple" => reference_cantilever_end_couple,
+            "fixed_uniform" => reference_fixed_uniform,
+            "propped_uniform" => reference_propped_uniform,
+            other => panic!("unknown reference beam {other}"),
+        };
+        helper(&columns, names[1], names[2]);
+        count += 1;
+    }
+    assert_eq!(count, 252);
+}
