@@ -2,3 +2,4 @@ I will inspect the retained Perl loader implementation and reproduce the reporte
 I will keep changes within the Perl task scope and preserve the existing acceptance criteria.
 I will run focused Perl tests, then the declared project gate, and record concrete results.
 The retained loader already filters Alien names and its seven focused tests pass; the full gate is running to reproduce the retained failure.
+Focused lint exposed eight violations in the retained Alien test and a Makefile.PL formatting mismatch; corrected those without changing loader behavior.
