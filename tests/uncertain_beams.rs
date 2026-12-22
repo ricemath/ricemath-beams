@@ -239,3 +239,394 @@ fn point_beams_keep_continuous_outputs_at_load_seam() {
 
 reference_beam!(reference_simple_point, SimplePoint, 3, 6, 5);
 reference_beam!(reference_cantilever_point, CantileverPoint, 3, 6, 5);
+
+fn compare_components<T: ricemath_beams::Float, const N: usize>(
+    expected: [T; 4],
+    actual: [Result<ricemath_beams::uncertain::Uncertain<T, N>, ricemath_beams::uncertain::Unavailable>;
+        4],
+) {
+    for (expected, actual) in expected.into_iter().zip(actual) {
+        let actual = actual.unwrap();
+        assert_eq!(expected.to_f64().to_bits(), actual.value.to_f64().to_bits());
+        assert_eq!(actual.std_dev, T::ZERO);
+        assert!(actual.warning.is_none());
+    }
+}
+
+fn nominal_simple_uniform<T: ricemath_beams::Float>() {
+    use ricemath_beams::{Beam, ClosedFormExtremes, SimpleUniform};
+    let [l, a, p, e, i] = [4.0, 1.7, 8.0, 21.0, 3.0].map(T::from_f64);
+    let _ = a;
+    let b = SimpleUniform::new(l, p).unwrap();
+    let plain = b.reactions().unwrap();
+    let r = SimpleUniform::reactions_propagate([l, p], [T::ZERO; 2], None).unwrap();
+    compare_components(
+        [plain.force_a, plain.force_b, plain.moment_a, plain.moment_b],
+        [r.force_a, r.force_b, r.moment_a, r.moment_b],
+    );
+    for x in [0.0, 1.0, 1.7, 3.0, 4.0].map(T::from_f64) {
+        let plain = b.at(x, e, i).unwrap();
+        let r = SimpleUniform::at_propagate([l, p, x, e, i], [T::ZERO; 5], None).unwrap();
+        compare_components(
+            [plain.shear, plain.moment, plain.slope, plain.deflection],
+            [r.shear, r.moment, r.slope, r.deflection],
+        );
+    }
+    let plain = b.extremes(e, i).unwrap();
+    let r = SimpleUniform::extremes_propagate([l, p, e, i], [T::ZERO; 4], None).unwrap();
+    compare_components(
+        [
+            plain.moment.value,
+            plain.moment.x,
+            plain.deflection.value,
+            plain.deflection.x,
+        ],
+        [
+            r.moment.value,
+            r.moment.x,
+            r.deflection.value,
+            r.deflection.x,
+        ],
+    );
+}
+#[test]
+fn simple_uniform_nominal_bits_f32_and_f64() {
+    nominal_simple_uniform::<f32>();
+    nominal_simple_uniform::<f64>();
+}
+
+fn nominal_simple_triangular<T: ricemath_beams::Float>() {
+    use ricemath_beams::{Beam, ClosedFormExtremes, SimpleTriangular};
+    let [l, a, p, e, i] = [4.0, 1.7, 8.0, 21.0, 3.0].map(T::from_f64);
+    let _ = a;
+    let b = SimpleTriangular::new(l, p).unwrap();
+    let plain = b.reactions().unwrap();
+    let r = SimpleTriangular::reactions_propagate([l, p], [T::ZERO; 2], None).unwrap();
+    compare_components(
+        [plain.force_a, plain.force_b, plain.moment_a, plain.moment_b],
+        [r.force_a, r.force_b, r.moment_a, r.moment_b],
+    );
+    for x in [0.0, 1.0, 1.7, 3.0, 4.0].map(T::from_f64) {
+        let plain = b.at(x, e, i).unwrap();
+        let r = SimpleTriangular::at_propagate([l, p, x, e, i], [T::ZERO; 5], None).unwrap();
+        compare_components(
+            [plain.shear, plain.moment, plain.slope, plain.deflection],
+            [r.shear, r.moment, r.slope, r.deflection],
+        );
+    }
+    let plain = b.extremes(e, i).unwrap();
+    let r = SimpleTriangular::extremes_propagate([l, p, e, i], [T::ZERO; 4], None).unwrap();
+    compare_components(
+        [
+            plain.moment.value,
+            plain.moment.x,
+            plain.deflection.value,
+            plain.deflection.x,
+        ],
+        [
+            r.moment.value,
+            r.moment.x,
+            r.deflection.value,
+            r.deflection.x,
+        ],
+    );
+}
+#[test]
+fn simple_triangular_nominal_bits_f32_and_f64() {
+    nominal_simple_triangular::<f32>();
+    nominal_simple_triangular::<f64>();
+}
+
+fn nominal_cantilever_uniform<T: ricemath_beams::Float>() {
+    use ricemath_beams::{Beam, CantileverUniform, ClosedFormExtremes};
+    let [l, a, p, e, i] = [4.0, 1.7, 8.0, 21.0, 3.0].map(T::from_f64);
+    let _ = a;
+    let b = CantileverUniform::new(l, p).unwrap();
+    let plain = b.reactions().unwrap();
+    let r = CantileverUniform::reactions_propagate([l, p], [T::ZERO; 2], None).unwrap();
+    compare_components(
+        [plain.force_a, plain.force_b, plain.moment_a, plain.moment_b],
+        [r.force_a, r.force_b, r.moment_a, r.moment_b],
+    );
+    for x in [0.0, 1.0, 1.7, 3.0, 4.0].map(T::from_f64) {
+        let plain = b.at(x, e, i).unwrap();
+        let r = CantileverUniform::at_propagate([l, p, x, e, i], [T::ZERO; 5], None).unwrap();
+        compare_components(
+            [plain.shear, plain.moment, plain.slope, plain.deflection],
+            [r.shear, r.moment, r.slope, r.deflection],
+        );
+    }
+    let plain = b.extremes(e, i).unwrap();
+    let r = CantileverUniform::extremes_propagate([l, p, e, i], [T::ZERO; 4], None).unwrap();
+    compare_components(
+        [
+            plain.moment.value,
+            plain.moment.x,
+            plain.deflection.value,
+            plain.deflection.x,
+        ],
+        [
+            r.moment.value,
+            r.moment.x,
+            r.deflection.value,
+            r.deflection.x,
+        ],
+    );
+}
+#[test]
+fn cantilever_uniform_nominal_bits_f32_and_f64() {
+    nominal_cantilever_uniform::<f32>();
+    nominal_cantilever_uniform::<f64>();
+}
+
+fn nominal_cantilever_triangular<T: ricemath_beams::Float>() {
+    use ricemath_beams::{Beam, CantileverTriangular, ClosedFormExtremes};
+    let [l, a, p, e, i] = [4.0, 1.7, 8.0, 21.0, 3.0].map(T::from_f64);
+    let _ = a;
+    let b = CantileverTriangular::new(l, p).unwrap();
+    let plain = b.reactions().unwrap();
+    let r = CantileverTriangular::reactions_propagate([l, p], [T::ZERO; 2], None).unwrap();
+    compare_components(
+        [plain.force_a, plain.force_b, plain.moment_a, plain.moment_b],
+        [r.force_a, r.force_b, r.moment_a, r.moment_b],
+    );
+    for x in [0.0, 1.0, 1.7, 3.0, 4.0].map(T::from_f64) {
+        let plain = b.at(x, e, i).unwrap();
+        let r = CantileverTriangular::at_propagate([l, p, x, e, i], [T::ZERO; 5], None).unwrap();
+        compare_components(
+            [plain.shear, plain.moment, plain.slope, plain.deflection],
+            [r.shear, r.moment, r.slope, r.deflection],
+        );
+    }
+    let plain = b.extremes(e, i).unwrap();
+    let r = CantileverTriangular::extremes_propagate([l, p, e, i], [T::ZERO; 4], None).unwrap();
+    compare_components(
+        [
+            plain.moment.value,
+            plain.moment.x,
+            plain.deflection.value,
+            plain.deflection.x,
+        ],
+        [
+            r.moment.value,
+            r.moment.x,
+            r.deflection.value,
+            r.deflection.x,
+        ],
+    );
+}
+#[test]
+fn cantilever_triangular_nominal_bits_f32_and_f64() {
+    nominal_cantilever_triangular::<f32>();
+    nominal_cantilever_triangular::<f64>();
+}
+
+fn nominal_cantilever_end_couple<T: ricemath_beams::Float>() {
+    use ricemath_beams::{Beam, CantileverEndCouple, ClosedFormExtremes};
+    let [l, a, p, e, i] = [4.0, 1.7, 8.0, 21.0, 3.0].map(T::from_f64);
+    let _ = a;
+    let b = CantileverEndCouple::new(l, p).unwrap();
+    let plain = b.reactions().unwrap();
+    let r = CantileverEndCouple::reactions_propagate([l, p], [T::ZERO; 2], None).unwrap();
+    compare_components(
+        [plain.force_a, plain.force_b, plain.moment_a, plain.moment_b],
+        [r.force_a, r.force_b, r.moment_a, r.moment_b],
+    );
+    for x in [0.0, 1.0, 1.7, 3.0, 4.0].map(T::from_f64) {
+        let plain = b.at(x, e, i).unwrap();
+        let r = CantileverEndCouple::at_propagate([l, p, x, e, i], [T::ZERO; 5], None).unwrap();
+        compare_components(
+            [plain.shear, plain.moment, plain.slope, plain.deflection],
+            [r.shear, r.moment, r.slope, r.deflection],
+        );
+    }
+    let plain = b.extremes(e, i).unwrap();
+    let r = CantileverEndCouple::extremes_propagate([l, p, e, i], [T::ZERO; 4], None).unwrap();
+    compare_components(
+        [
+            plain.moment.value,
+            plain.moment.x,
+            plain.deflection.value,
+            plain.deflection.x,
+        ],
+        [
+            r.moment.value,
+            r.moment.x,
+            r.deflection.value,
+            r.deflection.x,
+        ],
+    );
+}
+#[test]
+fn cantilever_end_couple_nominal_bits_f32_and_f64() {
+    nominal_cantilever_end_couple::<f32>();
+    nominal_cantilever_end_couple::<f64>();
+}
+
+fn nominal_fixed_uniform<T: ricemath_beams::Float>() {
+    use ricemath_beams::{Beam, ClosedFormExtremes, FixedUniform};
+    let [l, a, p, e, i] = [4.0, 1.7, 8.0, 21.0, 3.0].map(T::from_f64);
+    let _ = a;
+    let b = FixedUniform::new(l, p).unwrap();
+    let plain = b.reactions().unwrap();
+    let r = FixedUniform::reactions_propagate([l, p], [T::ZERO; 2], None).unwrap();
+    compare_components(
+        [plain.force_a, plain.force_b, plain.moment_a, plain.moment_b],
+        [r.force_a, r.force_b, r.moment_a, r.moment_b],
+    );
+    for x in [0.0, 1.0, 1.7, 3.0, 4.0].map(T::from_f64) {
+        let plain = b.at(x, e, i).unwrap();
+        let r = FixedUniform::at_propagate([l, p, x, e, i], [T::ZERO; 5], None).unwrap();
+        compare_components(
+            [plain.shear, plain.moment, plain.slope, plain.deflection],
+            [r.shear, r.moment, r.slope, r.deflection],
+        );
+    }
+    let plain = b.extremes(e, i).unwrap();
+    let r = FixedUniform::extremes_propagate([l, p, e, i], [T::ZERO; 4], None).unwrap();
+    compare_components(
+        [
+            plain.moment.value,
+            plain.moment.x,
+            plain.deflection.value,
+            plain.deflection.x,
+        ],
+        [
+            r.moment.value,
+            r.moment.x,
+            r.deflection.value,
+            r.deflection.x,
+        ],
+    );
+}
+#[test]
+fn fixed_uniform_nominal_bits_f32_and_f64() {
+    nominal_fixed_uniform::<f32>();
+    nominal_fixed_uniform::<f64>();
+}
+
+fn nominal_propped_uniform<T: ricemath_beams::Float>() {
+    use ricemath_beams::{Beam, ClosedFormExtremes, ProppedUniform};
+    let [l, a, p, e, i] = [4.0, 1.7, 8.0, 21.0, 3.0].map(T::from_f64);
+    let _ = a;
+    let b = ProppedUniform::new(l, p).unwrap();
+    let plain = b.reactions().unwrap();
+    let r = ProppedUniform::reactions_propagate([l, p], [T::ZERO; 2], None).unwrap();
+    compare_components(
+        [plain.force_a, plain.force_b, plain.moment_a, plain.moment_b],
+        [r.force_a, r.force_b, r.moment_a, r.moment_b],
+    );
+    for x in [0.0, 1.0, 1.7, 3.0, 4.0].map(T::from_f64) {
+        let plain = b.at(x, e, i).unwrap();
+        let r = ProppedUniform::at_propagate([l, p, x, e, i], [T::ZERO; 5], None).unwrap();
+        compare_components(
+            [plain.shear, plain.moment, plain.slope, plain.deflection],
+            [r.shear, r.moment, r.slope, r.deflection],
+        );
+    }
+    let plain = b.extremes(e, i).unwrap();
+    let r = ProppedUniform::extremes_propagate([l, p, e, i], [T::ZERO; 4], None).unwrap();
+    compare_components(
+        [
+            plain.moment.value,
+            plain.moment.x,
+            plain.deflection.value,
+            plain.deflection.x,
+        ],
+        [
+            r.moment.value,
+            r.moment.x,
+            r.deflection.value,
+            r.deflection.x,
+        ],
+    );
+}
+#[test]
+fn propped_uniform_nominal_bits_f32_and_f64() {
+    nominal_propped_uniform::<f32>();
+    nominal_propped_uniform::<f64>();
+}
+
+fn nominal_simple_point<T: ricemath_beams::Float>() {
+    use ricemath_beams::{Beam, ClosedFormExtremes, SimplePoint};
+    let [l, a, p, e, i] = [4.0, 1.7, 8.0, 21.0, 3.0].map(T::from_f64);
+    let _ = a;
+    let b = SimplePoint::new(l, a, p).unwrap();
+    let plain = b.reactions().unwrap();
+    let r = SimplePoint::reactions_propagate([l, a, p], [T::ZERO; 3], None).unwrap();
+    compare_components(
+        [plain.force_a, plain.force_b, plain.moment_a, plain.moment_b],
+        [r.force_a, r.force_b, r.moment_a, r.moment_b],
+    );
+    for x in [0.0, 1.0, 1.7, 3.0, 4.0].map(T::from_f64) {
+        let plain = b.at(x, e, i).unwrap();
+        let r = SimplePoint::at_propagate([l, a, p, x, e, i], [T::ZERO; 6], None).unwrap();
+        compare_components(
+            [plain.shear, plain.moment, plain.slope, plain.deflection],
+            [r.shear, r.moment, r.slope, r.deflection],
+        );
+    }
+    let plain = b.extremes(e, i).unwrap();
+    let r = SimplePoint::extremes_propagate([l, a, p, e, i], [T::ZERO; 5], None).unwrap();
+    compare_components(
+        [
+            plain.moment.value,
+            plain.moment.x,
+            plain.deflection.value,
+            plain.deflection.x,
+        ],
+        [
+            r.moment.value,
+            r.moment.x,
+            r.deflection.value,
+            r.deflection.x,
+        ],
+    );
+}
+#[test]
+fn simple_point_nominal_bits_f32_and_f64() {
+    nominal_simple_point::<f32>();
+    nominal_simple_point::<f64>();
+}
+
+fn nominal_cantilever_point<T: ricemath_beams::Float>() {
+    use ricemath_beams::{Beam, CantileverPoint, ClosedFormExtremes};
+    let [l, a, p, e, i] = [4.0, 1.7, 8.0, 21.0, 3.0].map(T::from_f64);
+    let _ = a;
+    let b = CantileverPoint::new(l, a, p).unwrap();
+    let plain = b.reactions().unwrap();
+    let r = CantileverPoint::reactions_propagate([l, a, p], [T::ZERO; 3], None).unwrap();
+    compare_components(
+        [plain.force_a, plain.force_b, plain.moment_a, plain.moment_b],
+        [r.force_a, r.force_b, r.moment_a, r.moment_b],
+    );
+    for x in [0.0, 1.0, 1.7, 3.0, 4.0].map(T::from_f64) {
+        let plain = b.at(x, e, i).unwrap();
+        let r = CantileverPoint::at_propagate([l, a, p, x, e, i], [T::ZERO; 6], None).unwrap();
+        compare_components(
+            [plain.shear, plain.moment, plain.slope, plain.deflection],
+            [r.shear, r.moment, r.slope, r.deflection],
+        );
+    }
+    let plain = b.extremes(e, i).unwrap();
+    let r = CantileverPoint::extremes_propagate([l, a, p, e, i], [T::ZERO; 5], None).unwrap();
+    compare_components(
+        [
+            plain.moment.value,
+            plain.moment.x,
+            plain.deflection.value,
+            plain.deflection.x,
+        ],
+        [
+            r.moment.value,
+            r.moment.x,
+            r.deflection.value,
+            r.deflection.x,
+        ],
+    );
+}
+#[test]
+fn cantilever_point_nominal_bits_f32_and_f64() {
+    nominal_cantilever_point::<f32>();
+    nominal_cantilever_point::<f64>();
+}

@@ -19,14 +19,15 @@ citations:
     read: none
 validation:
   - route: O
-    what: "mpmath at 80 digits from the formula, tests/fixtures/beams.tsv and beams_f32.tsv, rows influence_shear; |y - o| <= k * eps * scale"
+    what: "Independent 50-digit mpmath gradients and covariance in tests/data/uncertain_reference.tsv; 1e-9 relative tolerance."
     test: tests/uncertain.rs
   - route: S
-    what: "generator check, not in the formula: exact piecewise integration with sympy rationals of the beam with a unit force at load_x"
+    what: "Nominal bits equal the plain calls, whose formulas have independent exact piecewise integration validation; this is not a second independent gradient oracle."
     test: tests/uncertain.rs
   - route: P
-    what: "equal to the shear of SimplePoint::new(span, load_x, 1) at the section, within the bounds of both; every err: row gives its error"
+    what: "Both float types preserve nominal bits and exact inputs; correlation validation; all influence limits; both-side corners and jumps; five fixed-seed Monte Carlo functions."
     test: tests/uncertain.rs
+
 types: [f32, f64]
 
 uncertainty: "Exact forward derivatives at f64 precision; covariance g^T D r D g; identity when absent. Nominal bits use the plain call. For nearby moment/shear seams compare full gradients and compute the step at the seam; reject a jump, or scale the selected full gradient by (u+s)/u. See tests/uncertain.rs and tests/data/uncertain_reference.tsv."
