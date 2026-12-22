@@ -633,3 +633,5 @@ fn finish_extremes<T: Float, const N: usize>(
 
 mod point;
 pub use point::{MeasuredCantileverPoint, MeasuredSimplePoint};
+mod end_moments;
+pub use end_moments::MeasuredSimpleEndMoments;
