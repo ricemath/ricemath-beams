@@ -15,3 +15,4 @@ The full gate stopped at Go staticcheck because its default cache is read-only i
 The full gate rerun is in progress with writable build caches. The source fixes and the successful focused Perl checks are unchanged.
 The environment-only gate rerun continues through its cached core checks. No further implementation changes are needed by the focused Perl results.
 The rerun reached Go lint using writable caches; awaiting the remaining language checks and final gate status.
+Writable-cache rerun passed Go lint (zero issues), race tests, and benchmarks; the earlier read-only-cache failure is resolved without a gate change.
