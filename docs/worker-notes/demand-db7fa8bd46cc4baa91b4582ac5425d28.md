@@ -6,3 +6,5 @@ Focused lint exposed eight violations in the retained Alien test and a Makefile.
 The direct Perl gate section passes syntax, POD, and lint; perltidy found one more retained formatting mismatch in FFI.pm, now corrected. Alien::RiceMath is absent here, so standalone tests exercise the required missing-Alien environment.
 Perl syntax, POD, and lint now pass for every distribution source. Corrected the guide dependency list to include Alien::RiceMath; the full gate has passed core Rust tests and is proceeding through platform checks.
 All retained Alien test cases pass after lint fixes. The direct Perl gate section has reached fixture replay generation; the full gate continues through SIMD tests without failures so far.
+The complete Perl gate section now passes: 199 checkout tests, 10,863 replay rows with zero differences, and both unpacked tarball make-test runs (116 tests each), including no Alien with RICEMATH_BEAMS_LIB set.
+Reviewed the final diff: changes remain in Perl sources/tests, docs/perl.md, and this required work note; no gate behavior or fixture values changed. Waiting for the full gate to finish its remaining platform checks.
