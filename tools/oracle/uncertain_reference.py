@@ -6,14 +6,17 @@ Run from the repository root with python3 tools/oracle/uncertain_reference.py.
 """
 
 import platform
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterable, Sequence
 from datetime import UTC, datetime
+from functools import partial
+from itertools import chain
 from pathlib import Path
 
 import mpmath as mp
+from mpmath.ctx_mp_python import mpf
 
 
-def influence(name: str, args: Sequence[mp.mpf]) -> mp.mpf:
+def influence(name: str, args: Sequence[mpf]) -> mpf:
     """Evaluate the influence formulas identified by the corresponding spec."""
     length, load = args[0], args[-1] if len(args) == 2 else args[2]
     if name == "reaction_a":
@@ -40,27 +43,31 @@ def influence(name: str, args: Sequence[mp.mpf]) -> mp.mpf:
 
 
 def variation(
-    name: str, values: list[mp.mpf], index: int
-) -> Callable[[mp.mpf], mp.mpf]:
-    """Bind one input while independently differentiating the scalar formula."""
+    function: Callable[[Sequence[mpf]], mpf | list[mpf]],
+    values: list[mpf],
+    index: int,
+    component: int = 0,
+) -> Callable[[mpf], mpf]:
+    """Bind other inputs and select a component for independent differentiation."""
 
-    def varied(x: mp.mpf) -> mp.mpf:
+    def varied(x: mpf) -> mpf:
         args = values.copy()
         args[index] = x
-        return influence(name, args)
+        result = function(args)
+        return result[component] if isinstance(result, list) else result
 
     return varied
 
 
-def encode(values: Sequence[mp.mpf]) -> str:
+def encode(values: Iterable[mpf]) -> str:
     """Encode high-precision reference values without conversion through float."""
-    return ",".join(mp.nstr(x, 48) for x in values)
+    return ",".join(str(mp.nstr(x, 48)) for x in values)
 
 
-def beam_reactions(name: str, args: Sequence[mp.mpf]) -> list[mp.mpf]:
+def beam_reactions(name: str, args: Sequence[mpf]) -> list[mpf]:
     """Independent support equilibrium for the smooth load cases."""
     length, w = args[:2]
-    z = mp.mpf(0)
+    z = mpf(0)
     return {
         "simple_uniform": [w * length / 2, w * length / 2, z, z],
         "simple_triangular": [w * length / 6, w * length / 3, z, z],
@@ -82,11 +89,11 @@ def beam_reactions(name: str, args: Sequence[mp.mpf]) -> list[mp.mpf]:
     }[name]
 
 
-def beam_at(name: str, args: Sequence[mp.mpf]) -> list[mp.mpf]:
+def beam_at(name: str, args: Sequence[mpf]) -> list[mpf]:
     """Dimensional beam formulas, independent of the Rust derivative operations."""
     length, w, x, e, i = args
     ei = e * i
-    z = mp.mpf(0)
+    z = mpf(0)
     return {
         "simple_uniform": [
             w * (length / 2 - x),
@@ -97,9 +104,7 @@ def beam_at(name: str, args: Sequence[mp.mpf]) -> list[mp.mpf]:
         "simple_triangular": [
             w * (length * length - 3 * x * x) / (6 * length),
             w * x * (length * length - x * x) / (6 * length),
-            -w
-            * (7 * length**4 - 30 * length * length * x * x + 15 * x**4)
-            / (360 * length * ei),
+            -w * (7 * length**4 - 30 * length * length * x * x + 15 * x**4) / (360 * length * ei),
             -w
             * x
             * (length * length - x * x)
@@ -138,12 +143,12 @@ def beam_at(name: str, args: Sequence[mp.mpf]) -> list[mp.mpf]:
     }[name]
 
 
-def beam_extremes(name: str, args: Sequence[mp.mpf]) -> list[mp.mpf]:
+def beam_extremes(name: str, args: Sequence[mpf]) -> list[mpf]:
     """Stationary points and extreme values from the checked spec forms."""
     length, w, e, i = args
-    q_tri = mp.sqrt(1 - mp.sqrt(mp.mpf(8) / 15))
+    q_tri = mp.sqrt(1 - mp.sqrt(mpf(8) / 15))
     q_prop = (15 - mp.sqrt(33)) / 16
-    z = mp.mpf(0)
+    z = mpf(0)
     return {
         "simple_uniform": [
             w * length**2 / 8,
@@ -185,25 +190,10 @@ def beam_extremes(name: str, args: Sequence[mp.mpf]) -> list[mp.mpf]:
     }[name]
 
 
-def beam_variation(
-    kind: tuple[str, str, int], values: list[mp.mpf], index: int
-) -> Callable[[mp.mpf], mp.mpf]:
-    """Bind the spec, component, and all other inputs for an independent derivative."""
-    name, operation, component = kind
-    function = {"react": beam_reactions, "at": beam_at, "ext": beam_extremes}[operation]
-
-    def varied(x: mp.mpf) -> mp.mpf:
-        args = values.copy()
-        args[index] = x
-        return function(name, args)[component]
-
-    return varied
-
-
-def point_values(name: str, operation: str, args: Sequence[mp.mpf]) -> list[mp.mpf]:
+def point_values(name: str, operation: str, args: Sequence[mpf]) -> list[mpf]:
     """Independent dimensional forms for simply supported and cantilever point loads."""
     length, a, p = args[:3]
-    z = mp.mpf(0)
+    z = mpf(0)
     if operation == "react":
         return (
             [p * (length - a) / length, p * a / length, z, z]
@@ -239,9 +229,7 @@ def point_values(name: str, operation: str, args: Sequence[mp.mpf]) -> list[mp.m
     moment = -p * (a - x) if left else z
     slope = -p * x * (2 * a - x) / (2 * e * i) if left else -p * a * a / (2 * e * i)
     deflection = (
-        -p * x * x * (3 * a - x) / (6 * e * i)
-        if left
-        else -p * a * a * (3 * x - a) / (6 * e * i)
+        -p * x * x * (3 * a - x) / (6 * e * i) if left else -p * a * a * (3 * x - a) / (6 * e * i)
     )
     return [shear, moment, slope, deflection]
 
@@ -249,15 +237,15 @@ def point_values(name: str, operation: str, args: Sequence[mp.mpf]) -> list[mp.m
 def point_references() -> list[str]:
     """Generate both smooth branches and extreme gradients away from switches."""
     rows = []
-    for name in ["simple_point", "cantilever_point"]:
-        for x in [mp.mpf(1), mp.mpf(3)]:
-            for operation, extra in [
+    for name in ("simple_point", "cantilever_point"):
+        for x in (mpf(1), mpf(3)):
+            for operation, extra in (
                 ("react", []),
                 ("at", [x, 21, 3]),
                 ("ext", [21, 3]),
-            ]:
-                values = list(map(mp.mpf, [4, mp.mpf("1.7"), 8, *extra]))
-                deviations = [mp.mpf(j + 1) / 1000 for j in range(len(values))]
+            ):
+                values = list(map(mpf, [4, mpf("1.7"), 8, *extra]))
+                deviations = [mpf(j + 1) / 1000 for j in range(len(values))]
                 fields = {
                     "react": ["force_a", "force_b", "moment_a", "moment_b"],
                     "at": ["shear", "moment", "slope", "deflection"],
@@ -266,13 +254,13 @@ def point_references() -> list[str]:
                 for component, field in enumerate(fields):
                     derivatives = [
                         mp.diff(
-                            point_variation((name, operation, component), values, j), v
+                            variation(partial(point_values, name, operation), values, j, component),
+                            v,
                         )
                         for j, v in enumerate(values)
                     ]
                     variance = sum(
-                        (g * u) ** 2
-                        for g, u in zip(derivatives, deviations, strict=True)
+                        (g * u) ** 2 for g, u in zip(derivatives, deviations, strict=True)
                     )
                     operation_name = {
                         "react": "reactions",
@@ -287,31 +275,17 @@ def point_references() -> list[str]:
                                 encode(deviations),
                                 "none",
                                 encode(derivatives),
-                                mp.nstr(mp.sqrt(variance), 48),
+                                encode([mp.sqrt(variance)]),
                             ]
                         )
                     )
     return rows
 
 
-def point_variation(
-    kind: tuple[str, str, int], values: list[mp.mpf], index: int
-) -> Callable[[mp.mpf], mp.mpf]:
-    """Bind the point-load formula without importing Rust or its derivatives."""
-    name, operation, component = kind
-
-    def varied(x: mp.mpf) -> mp.mpf:
-        args = values.copy()
-        args[index] = x
-        return point_values(name, operation, args)[component]
-
-    return varied
-
-
 def beam_references() -> list[str]:
     """Differentiate the checked spec forms independently of the Rust adapters."""
     rows = []
-    for name in [
+    for name in (
         "simple_uniform",
         "simple_triangular",
         "cantilever_uniform",
@@ -319,9 +293,9 @@ def beam_references() -> list[str]:
         "cantilever_end_couple",
         "fixed_uniform",
         "propped_uniform",
-    ]:
-        for length, load in [(4, 2), (7, -3), (2, 0)]:
-            for operation, suffix, extra, fields in [
+    ):
+        for length, load in ((4, 2), (7, -3), (2, 0)):
+            for operation, suffix, extra, fields in (
                 (
                     "reactions",
                     "react",
@@ -331,7 +305,7 @@ def beam_references() -> list[str]:
                 (
                     "at",
                     "at",
-                    [mp.mpf(length) / 3, 21, 3],
+                    [mpf(length) / 3, 21, 3],
                     ["shear", "moment", "slope", "deflection"],
                 ),
                 (
@@ -340,21 +314,21 @@ def beam_references() -> list[str]:
                     [21, 3],
                     ["moment", "moment_x", "deflection", "deflection_x"],
                 ),
-            ]:
-                values = list(map(mp.mpf, [length, load, *extra]))
+            ):
+                function = {"react": beam_reactions, "at": beam_at, "ext": beam_extremes}[suffix]
+                values = list(map(mpf, [length, load, *extra]))
                 count = len(values)
-                deviations = [mp.mpf(j + 1) / 1000 for j in range(count)]
+                deviations = [mpf(j + 1) / 1000 for j in range(count)]
                 for component, field in enumerate(fields):
                     derivatives = [
                         mp.diff(
-                            beam_variation((name, suffix, component), values, j),
+                            variation(partial(function, name), values, j, component),
                             values[j],
                         )
                         for j in range(count)
                     ]
                     variance = sum(
-                        (g * u) ** 2
-                        for g, u in zip(derivatives, deviations, strict=True)
+                        (g * u) ** 2 for g, u in zip(derivatives, deviations, strict=True)
                     )
                     rows.append(
                         "\t".join(
@@ -364,7 +338,7 @@ def beam_references() -> list[str]:
                                 encode(deviations),
                                 "none",
                                 encode(derivatives),
-                                mp.nstr(mp.sqrt(variance), 48),
+                                encode([mp.sqrt(variance)]),
                             ]
                         )
                     )
@@ -373,76 +347,71 @@ def beam_references() -> list[str]:
 
 def generate() -> None:
     """Write reproducible derivatives and propagated deviations, not hand values."""
-    mp.mp.dps = 50
-    lines = [
-        "# Generator: tools/oracle/uncertain_reference.py v1",
-        (
-            f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-            f"date {datetime.now(UTC).date()}; precision 50 digits"
-        ),
-        (
-            "# Relative tolerance 1e-9 for f64 derivatives and std_dev;"
-            " influence zeros: absolute 1e-45."
-            " Beam gradient roundoff floor: 64 eps times max gradient."
-        ),
-        "# function\tvalues\tstd_devs\tcorrelation (row-major or none)\tgradient\tstd_dev",
-    ]
-    for name in ["reaction_a", "reaction_b", "shear", "moment", "deflection", "slope"]:
-        for length, section, load in [
-            (4, 1, 2),
-            (4, 3, 2),
-            (7, 2, 5),
-            (7, 5, 2),
-            (10, 3, 4),
-        ]:
-            raw = (
-                [length, load]
-                if name.startswith("reaction")
-                else [length, section, load]
-            )
-            if name in {"deflection", "slope"}:
-                raw += [21, 3]
-            values = list(map(mp.mpf, raw))
-            count = len(values)
-            deviations = [mp.mpf(j + 1) / 1000 for j in range(count)]
-            derivatives = [
-                mp.diff(variation(name, values, j), values[j]) for j in range(count)
-            ]
-            for linked in [False, True]:
-                matrix = [
-                    [
-                        mp.mpf(1) if i == j else mp.mpf("0.25") if linked else mp.mpf(0)
-                        for j in range(count)
-                    ]
-                    for i in range(count)
-                ]
-                variance = sum(
-                    derivatives[i]
-                    * derivatives[j]
-                    * deviations[i]
-                    * deviations[j]
-                    * matrix[i][j]
-                    for i in range(count)
+    with mp.workdps(50):
+        lines = [
+            "# Generator: tools/oracle/uncertain_reference.py v1",
+            (
+                f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+                f"date {datetime.now(UTC).date()}; precision 50 digits"
+            ),
+            (
+                "# Relative tolerance 1e-9 for f64 derivatives and std_dev;"
+                " influence zeros: absolute 1e-45."
+                " Beam gradient roundoff floor: 64 eps times max gradient."
+            ),
+            "# function\tvalues\tstd_devs\tcorrelation (row-major or none)\tgradient\tstd_dev",
+        ]
+        for name in ("reaction_a", "reaction_b", "shear", "moment", "deflection", "slope"):
+            for length, section, load in (
+                (4, 1, 2),
+                (4, 3, 2),
+                (7, 2, 5),
+                (7, 5, 2),
+                (10, 3, 4),
+            ):
+                raw = [length, load] if name.startswith("reaction") else [length, section, load]
+                if name in {"deflection", "slope"}:
+                    raw += [21, 3]
+                values = list(map(mpf, raw))
+                count = len(values)
+                deviations = [mpf(j + 1) / 1000 for j in range(count)]
+                derivatives = [
+                    mp.diff(variation(partial(influence, name), values, j), values[j])
                     for j in range(count)
-                )
-                lines.append(
-                    "\t".join(
+                ]
+                for linked in (False, True):
+                    matrix = [
                         [
-                            "influence_" + name,
-                            encode(values),
-                            encode(deviations),
-                            encode([x for row in matrix for x in row])
-                            if linked
-                            else "none",
-                            encode(derivatives),
-                            mp.nstr(mp.sqrt(variance), 48),
+                            mpf(1) if i == j else mpf("0.25") if linked else mpf(0)
+                            for j in range(count)
                         ]
+                        for i in range(count)
+                    ]
+                    variance = sum(
+                        derivatives[i]
+                        * derivatives[j]
+                        * deviations[i]
+                        * deviations[j]
+                        * matrix[i][j]
+                        for i in range(count)
+                        for j in range(count)
                     )
-                )
-    lines.extend(beam_references())
-    lines.extend(point_references())
-    output = Path(__file__).resolve().parents[2] / "tests/data/uncertain_reference.tsv"
-    output.write_text("\n".join(lines) + "\n", encoding="utf-8")
+                    lines.append(
+                        "\t".join(
+                            [
+                                "influence_" + name,
+                                encode(values),
+                                encode(deviations),
+                                encode(chain.from_iterable(matrix)) if linked else "none",
+                                encode(derivatives),
+                                encode([mp.sqrt(variance)]),
+                            ]
+                        )
+                    )
+        lines.extend(beam_references())
+        lines.extend(point_references())
+        output = Path(__file__).resolve().parents[2] / "tests/data/uncertain_reference.tsv"
+        output.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 if __name__ == "__main__":
