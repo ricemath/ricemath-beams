@@ -62,14 +62,14 @@ test('Given broken platform contracts, when checked, then each regression is rej
   }
 });
 
-test('Given release CI, when read, then its only job calls the shared workflow with both triggers', () => {
+test('Given release CI, when read, then it holds its own jobs with both triggers', () => {
   const text = read('release-ci.yml');
   assert.match(text, /^on:\n  push:\n    tags: \['v\*'\]\n  workflow_dispatch:\n/m);
   assert.match(text, /^permissions:\n  contents: read\n/m);
-  assert.deepEqual([...text.matchAll(/^  ([\w-]+):$/gm)].map((m) => m[1]),
-    ['push', 'workflow_dispatch', 'platforms']);
-  assert.match(text, /uses: \.\/\.github\/workflows\/platform-tests\.yml/);
-  assert.doesNotMatch(text, /runs-on:|steps:|secrets:/);
+  const jobs = text.slice(text.indexOf('\njobs:'));
+  assert.deepEqual([...jobs.matchAll(/^  ([\w-]+):$/gm)].map((m) => m[1]), ['native', 'musl', 'emulated']);
+  assert.doesNotMatch(text, /^\s*(?:-\s*)?uses: ricemath\//m);
+  assert.doesNotMatch(text, /secrets:/);
 });
 
 test('Given platform documentation, when read, then another repository has a pinned call example', () => {
@@ -184,9 +184,9 @@ test('Given broken wheel contracts, when checked, then missing platforms, replay
   }
 });
 
-test('Given wheels.yml, when read, then it calls the shared workflow and the publish job is unchanged', () => {
+test('Given wheels.yml, when read, then it holds its own jobs and the publish job is unchanged', () => {
   const text = read('wheels.yml');
-  assert.match(text, /uses: \.\/\.github\/workflows\/platform-wheels\.yml/);
+  assert.doesNotMatch(text, /^\s*(?:-\s*)?uses: (?:\.\/|ricemath\/)/m);
   assert.match(text, /^on:\n  push:\n    tags: \["py-v\*"\]\n  workflow_dispatch:\n/m);
   const publish = text.slice(text.indexOf('  publish:'));
   assert.match(publish, /^  publish:\n    name: publish pyrmathbeams to PyPI\n    needs: \[wheels\]\n    if: startsWith\(github\.ref, 'refs\/tags\/py-v'\)\n/);
@@ -219,7 +219,7 @@ test('Given wheel replay jobs, when inspected, then every clean environment rece
     assert.match(job, /cd (?:wheel-run|\/run-clean)/);
     assert.match(job, /if-no-files-found: error/);
   }
-  assert.match(read('wheels.yml'), /replay-results-variable: RICEMATH_BEAMS_RESULTS/);
+  assert.match(read('wheels.yml'), /RICEMATH_BEAMS_RESULTS=/);
 });
 
 
