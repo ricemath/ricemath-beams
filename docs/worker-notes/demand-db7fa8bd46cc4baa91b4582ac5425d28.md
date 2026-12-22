@@ -10,3 +10,5 @@ The complete Perl gate section now passes: 199 checkout tests, 10,863 replay row
 Reviewed the final diff: changes remain in Perl sources/tests, docs/perl.md, and this required work note; no gate behavior or fixture values changed. Waiting for the full gate to finish its remaining platform checks.
 Full-gate progress: native Rust and SIMD scalar/AVX2 tests pass; ARM64 NEON checks are running. The independently executed Perl gate section remains fully green.
 ARM64 NEON batch tests pass in each mode, and the validation report matches. The full gate is now running the host no_std test suite.
+Full gate passed no_std, Java replay/loader/runtime checks, C smoke checks, and WebAssembly replay. The retained load_x failure has not reproduced; fixed lint and formatting failures were reproduced directly before correction.
+The full gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerunning the unmodified gate with XDG_CACHE_HOME, GOCACHE, and GOLANGCI_LINT_CACHE under target/gate-cache; this changes only process environment.
