@@ -446,3 +446,186 @@ fn correlation_factor<T: Float, const N: usize>(
     }
     Ok(factor)
 }
+
+// Only the smooth-beam adapter uses Jet as Float. Its only comparisons are the
+// nominal domain checks, which Context repeats with correlated limit warnings.
+impl<const N: usize> crate::float::private::Sealed for Jet<N> {}
+impl<const N: usize> PartialEq for Jet<N> {
+    fn eq(&self, other: &Self) -> bool {
+        self.value == other.value
+    }
+}
+impl<const N: usize> PartialOrd for Jet<N> {
+    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
+        self.value.partial_cmp(&other.value)
+    }
+}
+impl<const N: usize> Display for Jet<N> {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        Display::fmt(&self.value, f)
+    }
+}
+impl<const N: usize> Float for Jet<N> {
+    const ZERO: Self = Self {
+        value: 0.0,
+        gradient: [0.0; N],
+    };
+    const ONE: Self = Self {
+        value: 1.0,
+        gradient: [0.0; N],
+    };
+    const EPSILON: Self = Self {
+        value: f64::EPSILON,
+        gradient: [0.0; N],
+    };
+    const MAX: Self = Self {
+        value: f64::MAX,
+        gradient: [0.0; N],
+    };
+    const MANTISSA_DIGITS: u32 = f64::MANTISSA_DIGITS;
+    fn from_f64(value: f64) -> Self {
+        Self::constant(value)
+    }
+    fn to_f64(self) -> f64 {
+        self.value
+    }
+    fn abs(self) -> Self {
+        if self.value < 0.0 {
+            -self
+        } else if self.value > 0.0 {
+            self
+        } else {
+            Self {
+                value: 0.0,
+                gradient: self.gradient.map(|d| if d == 0.0 { 0.0 } else { f64::NAN }),
+            }
+        }
+    }
+    fn sqrt(self) -> Self {
+        let value = libm::sqrt(self.value);
+        Self {
+            value,
+            gradient: self
+                .gradient
+                .map(|d| if d == 0.0 { 0.0 } else { d / (2.0 * value) }),
+        }
+    }
+    fn is_nan(self) -> bool {
+        self.value.is_nan()
+    }
+    fn is_finite(self) -> bool {
+        self.value.is_finite()
+    }
+}
+
+/// Why one field of a multiple-output result is unavailable.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Unavailable {
+    /// The field crosses a discontinuity in the named branch quantity.
+    Jump {
+        /// Branch quantity that crosses the seam.
+        input: &'static str,
+    },
+}
+impl Display for Unavailable {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Jump { input } => write!(f, "jump near {input}"),
+        }
+    }
+}
+
+/// Reactions with availability reported independently for each component.
+#[must_use]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct UncertainReactions<T, const N: usize> {
+    /// Upward force at support A.
+    pub force_a: Result<Uncertain<T, N>, Unavailable>,
+    /// Upward force at support B.
+    pub force_b: Result<Uncertain<T, N>, Unavailable>,
+    /// Moment at support A.
+    pub moment_a: Result<Uncertain<T, N>, Unavailable>,
+    /// Moment at support B.
+    pub moment_b: Result<Uncertain<T, N>, Unavailable>,
+}
+
+/// Section response with availability reported independently for each component.
+#[must_use]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct UncertainResponse<T, const N: usize> {
+    /// Right-side shear.
+    pub shear: Result<Uncertain<T, N>, Unavailable>,
+    /// Sagging-positive moment.
+    pub moment: Result<Uncertain<T, N>, Unavailable>,
+    /// Counterclockwise slope.
+    pub slope: Result<Uncertain<T, N>, Unavailable>,
+    /// Upward deflection.
+    pub deflection: Result<Uncertain<T, N>, Unavailable>,
+}
+
+/// Extreme value and its position, each with its own availability.
+#[must_use]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct UncertainExtreme<T, const N: usize> {
+    /// Signed extreme value.
+    pub value: Result<Uncertain<T, N>, Unavailable>,
+    /// Position measured from the left end.
+    pub x: Result<Uncertain<T, N>, Unavailable>,
+}
+
+/// Largest signed moment and deflection, with their positions.
+#[must_use]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct UncertainExtremes<T, const N: usize> {
+    /// Largest absolute moment, retaining its sign.
+    pub moment: UncertainExtreme<T, N>,
+    /// Largest absolute deflection, retaining its sign.
+    pub deflection: UncertainExtreme<T, N>,
+}
+
+mod smooth;
+pub use smooth::{
+    MeasuredCantileverEndCouple, MeasuredCantileverTriangular, MeasuredCantileverUniform,
+    MeasuredFixedUniform, MeasuredProppedUniform, MeasuredSimpleTriangular, MeasuredSimpleUniform,
+};
+
+fn finish_reactions<T: Float, const N: usize>(
+    context: &Context<T, N>,
+    plain: crate::Reactions<T>,
+    jet: crate::Reactions<Jet<N>>,
+) -> Result<UncertainReactions<T, N>, UncertainError> {
+    Ok(UncertainReactions {
+        force_a: Ok(context.finish(plain.force_a, jet.force_a)?),
+        force_b: Ok(context.finish(plain.force_b, jet.force_b)?),
+        moment_a: Ok(context.finish(plain.moment_a, jet.moment_a)?),
+        moment_b: Ok(context.finish(plain.moment_b, jet.moment_b)?),
+    })
+}
+fn finish_response<T: Float, const N: usize>(
+    context: &Context<T, N>,
+    plain: crate::Response<T>,
+    jet: crate::Response<Jet<N>>,
+) -> Result<UncertainResponse<T, N>, UncertainError> {
+    Ok(UncertainResponse {
+        shear: Ok(context.finish(plain.shear, jet.shear)?),
+        moment: Ok(context.finish(plain.moment, jet.moment)?),
+        slope: Ok(context.finish(plain.slope, jet.slope)?),
+        deflection: Ok(context.finish(plain.deflection, jet.deflection)?),
+    })
+}
+fn finish_extremes<T: Float, const N: usize>(
+    context: &Context<T, N>,
+    plain: crate::Extremes<T>,
+    jet: crate::Extremes<Jet<N>>,
+) -> Result<UncertainExtremes<T, N>, UncertainError> {
+    let finish = |p: crate::Extreme<T>, j: crate::Extreme<Jet<N>>| -> Result<_, UncertainError> {
+        Ok(UncertainExtreme {
+            value: Ok(context.finish(p.value, j.value)?),
+            x: Ok(context.finish(p.x, j.x)?),
+        })
+    };
+    Ok(UncertainExtremes {
+        moment: finish(plain.moment, jet.moment)?,
+        deflection: finish(plain.deflection, jet.deflection)?,
+    })
+}
