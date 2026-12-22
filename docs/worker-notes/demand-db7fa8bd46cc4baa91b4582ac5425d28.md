@@ -8,3 +8,4 @@ Perl syntax, POD, and lint now pass for every distribution source. Corrected the
 All retained Alien test cases pass after lint fixes. The direct Perl gate section has reached fixture replay generation; the full gate continues through SIMD tests without failures so far.
 The complete Perl gate section now passes: 199 checkout tests, 10,863 replay rows with zero differences, and both unpacked tarball make-test runs (116 tests each), including no Alien with RICEMATH_BEAMS_LIB set.
 Reviewed the final diff: changes remain in Perl sources/tests, docs/perl.md, and this required work note; no gate behavior or fixture values changed. Waiting for the full gate to finish its remaining platform checks.
+Full-gate progress: native Rust and SIMD scalar/AVX2 tests pass; ARM64 NEON checks are running. The independently executed Perl gate section remains fully green.
