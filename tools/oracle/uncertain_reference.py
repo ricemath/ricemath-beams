@@ -382,7 +382,8 @@ def generate() -> None:
         ),
         (
             "# Relative tolerance 1e-9 for f64 derivatives and std_dev;"
-            " influence zeros: absolute 1e-45. Beam gradient roundoff floor: 64 eps times max gradient."
+            " influence zeros: absolute 1e-45."
+            " Beam gradient roundoff floor: 64 eps times max gradient."
         ),
         "# function\tvalues\tstd_devs\tcorrelation (row-major or none)\tgradient\tstd_dev",
     ]

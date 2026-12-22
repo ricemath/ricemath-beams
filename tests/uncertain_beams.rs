@@ -89,7 +89,7 @@ fn assert_reference<const N: usize>(
 }
 
 macro_rules! reference_beam {
-    ($helper:ident,$beam:ident) => {
+    ($helper:ident,$beam:ident,$rn:literal,$an:literal,$en:literal) => {
         fn $helper(columns: &[&str], operation: &str, field: &str) {
             use ricemath_beams::$beam;
             let value = match operation {
