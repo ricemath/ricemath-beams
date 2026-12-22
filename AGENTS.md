@@ -78,6 +78,8 @@ rules I1 to I7, rows).
 13. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 14. The Ada crate `ada/` (`ricemath_beams`, Ada 2022, Alire) ports the public API over `type Real is digits <>`; an error is a value, not an exception; Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`), add at most 6 new files, keep the Ada steps of `tools/gate.sh` green (the gate holds all Ada steps; Ada rows do not edit it), and write a lint exception only as `pragma Warnings (Off, "<text>", Reason => "<reason>");` or `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>");`.
 
+15. The Java package `java/` binds the C library with the Java 22 Foreign Function and Memory API, no JNI or third-party dependency. Java rows edit only `java/`, their gate steps, this file-set item and the user pages they name. Java tests are plain main programs, run with native access enabled; strict javac and javadoc checks are required. The binding row may add at most 30 files.
+
 ## 6. Where things are
 
 | Path | Content |

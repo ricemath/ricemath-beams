@@ -39,6 +39,7 @@ for package in @types/node typescript-eslint; do
 done
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
+bash java/run-tests.sh --check-tools
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs .github/workflows/platform-tests.test.mjs
@@ -274,6 +275,9 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-beams-capi
+
+step "Java: strict Java 22 compilation, documentation, header coverage, replay, errors, loader and four threads"
+bash java/run-tests.sh
 mkdir -p target/capi
 
 step "C library: C99 smoke test"
