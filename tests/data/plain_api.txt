@@ -204,9 +204,12 @@ bits Float::sqrt f32 case=2 3fe6c15a
 bits Float::sqrt f64 case=0 3ff1e3779b97f4a8
 bits Float::sqrt f64 case=1 3ff8000000000000
 bits Float::sqrt f64 case=2 3ffcd82b446159f3
-bits Float::to_f64 f64 case=0 3ff4000000000000
-bits Float::to_f64 f64 case=1 4002000000000000
-bits Float::to_f64 f64 case=2 400a000000000000
+bits Float<f32>::to_f64 f64 case=0 3ff4000000000000
+bits Float<f32>::to_f64 f64 case=1 4002000000000000
+bits Float<f32>::to_f64 f64 case=2 400a000000000000
+bits Float<f64>::to_f64 f64 case=0 3ff4000000000000
+bits Float<f64>::to_f64 f64 case=1 4002000000000000
+bits Float<f64>::to_f64 f64 case=2 400a000000000000
 bits LoadedBeam::new::cantilever::at f32 case=0 419d6db7 c22e2db7 bcb5fcce bce582df
 bits LoadedBeam::new::cantilever::at f32 case=1 40f50000 c174154a bcfd155a bdc3ac08
 bits LoadedBeam::new::cantilever::at f32 case=2 3ff92490 bf70c380 bd098e4a be37c221
@@ -786,10 +789,6 @@ rust cantilever_distributed.rs :: impl < T : Float > ClosedFormExtremes < T > fo
 rust cantilever_distributed.rs :: impl < T : Float > ClosedFormExtremes < T > for CantileverTriangular < T > :: fn extremes ( & self , e : T , i : T ) - > Result < Extremes < T > , Error >
 rust cantilever_distributed.rs :: pub struct CantileverPartialUniform < T >
 rust cantilever_distributed.rs :: pub struct CantileverTriangular < T >
-rust continuous.rs :: impl < T : Float > Beam < T > for SpanBeam < T >
-rust continuous.rs :: impl < T : Float > Beam < T > for SpanBeam < T > :: fn at ( & self , x : T , e : T , i : T ) - > Result < Response < T > , Error >
-rust continuous.rs :: impl < T : Float > Beam < T > for SpanBeam < T > :: fn length ( & self ) - > T
-rust continuous.rs :: impl < T : Float > Beam < T > for SpanBeam < T > :: fn reactions ( & self ) - > Result < Reactions < T > , Error >
 rust continuous.rs :: pub fn continuous_at < T : Float , const N : usize > ( spans : & [ SpanLoad < T > ; N ] , span : usize , x : T , e : T , i : T , ) - > Result < Response < T > , Error >
 rust continuous.rs :: pub fn continuous_extremes < T : Float , const N : usize > ( spans : & [ SpanLoad < T > ; N ] , e : T , i : T , ) - > Result < [ Extremes < T > ; N ] , Error >
 rust continuous.rs :: pub fn continuous_span_ends < T : Float , const N : usize > ( spans : & [ SpanLoad < T > ; N ] , ) - > Result < [ SpanEnds < T > ; N ] , Error >
@@ -857,24 +856,52 @@ rust lib.rs :: pub mod simple_distributed
 rust lib.rs :: pub mod simple_moments
 rust lib.rs :: pub mod stiffness
 rust lib.rs :: pub mod superposition
-rust lib.rs :: pub use batch : : { BatchError , batch_kernel , influence_moment_batch , influence_reaction_a_batch , influence_reaction_b_batch , influence_shear_batch , }
-rust lib.rs :: pub use cantilever : : { CantileverPoint , CantileverUniform }
+rust lib.rs :: pub use batch : : BatchError
+rust lib.rs :: pub use batch : : batch_kernel
+rust lib.rs :: pub use batch : : influence_moment_batch
+rust lib.rs :: pub use batch : : influence_reaction_a_batch
+rust lib.rs :: pub use batch : : influence_reaction_b_batch
+rust lib.rs :: pub use batch : : influence_shear_batch
+rust lib.rs :: pub use cantilever : : CantileverPoint
+rust lib.rs :: pub use cantilever : : CantileverUniform
 rust lib.rs :: pub use cantilever_couple : : CantileverEndCouple ;
-rust lib.rs :: pub use cantilever_distributed : : { CantileverPartialUniform , CantileverTriangular }
-rust lib.rs :: pub use continuous : : { continuous_at , continuous_span_ends }
-rust lib.rs :: pub use fixed : : { FixedPoint , FixedUniform }
+rust lib.rs :: pub use cantilever_distributed : : CantileverPartialUniform
+rust lib.rs :: pub use cantilever_distributed : : CantileverTriangular
+rust lib.rs :: pub use continuous : : continuous_at
+rust lib.rs :: pub use continuous : : continuous_span_ends
+rust lib.rs :: pub use fixed : : FixedPoint
+rust lib.rs :: pub use fixed : : FixedUniform
 rust lib.rs :: pub use float : : Float ;
-rust lib.rs :: pub use influence : : { influence_moment , influence_reaction_a , influence_reaction_b , influence_shear , }
+rust lib.rs :: pub use influence : : influence_moment
+rust lib.rs :: pub use influence : : influence_reaction_a
+rust lib.rs :: pub use influence : : influence_reaction_b
+rust lib.rs :: pub use influence : : influence_shear
 rust lib.rs :: pub use input : : Error ;
-rust lib.rs :: pub use moving : : { moving_max_moment , moving_max_moment_at }
-rust lib.rs :: pub use overhang : : { OverhangPoint , OverhangUniform }
-rust lib.rs :: pub use propped : : { ProppedPoint , ProppedUniform }
+rust lib.rs :: pub use moving : : moving_max_moment
+rust lib.rs :: pub use moving : : moving_max_moment_at
+rust lib.rs :: pub use overhang : : OverhangPoint
+rust lib.rs :: pub use overhang : : OverhangUniform
+rust lib.rs :: pub use propped : : ProppedPoint
+rust lib.rs :: pub use propped : : ProppedUniform
 rust lib.rs :: pub use search : : search_extremes ;
-rust lib.rs :: pub use simple : : { SimplePoint , SimpleUniform }
-rust lib.rs :: pub use simple_distributed : : { SimplePartialUniform , SimpleTriangular }
-rust lib.rs :: pub use simple_moments : : { SimpleCouple , SimpleEndMoments }
+rust lib.rs :: pub use simple : : SimplePoint
+rust lib.rs :: pub use simple : : SimpleUniform
+rust lib.rs :: pub use simple_distributed : : SimplePartialUniform
+rust lib.rs :: pub use simple_distributed : : SimpleTriangular
+rust lib.rs :: pub use simple_moments : : SimpleCouple
+rust lib.rs :: pub use simple_moments : : SimpleEndMoments
 rust lib.rs :: pub use superposition : : LoadedBeam ;
-rust lib.rs :: pub use types : : { Beam , ClosedFormExtremes , Extreme , Extremes , Load , MovingMoment , Reactions , Response , SpanEnds , SpanLoad , Supports , }
+rust lib.rs :: pub use types : : Beam
+rust lib.rs :: pub use types : : ClosedFormExtremes
+rust lib.rs :: pub use types : : Extreme
+rust lib.rs :: pub use types : : Extremes
+rust lib.rs :: pub use types : : Load
+rust lib.rs :: pub use types : : MovingMoment
+rust lib.rs :: pub use types : : Reactions
+rust lib.rs :: pub use types : : Response
+rust lib.rs :: pub use types : : SpanEnds
+rust lib.rs :: pub use types : : SpanLoad
+rust lib.rs :: pub use types : : Supports
 rust moving.rs :: pub fn moving_max_moment < T : Float > ( span : T , axles : & [ T ] , spacings : & [ T ] , ) - > Result < MovingMoment < T > , Error >
 rust moving.rs :: pub fn moving_max_moment_at < T : Float > ( span : T , section : T , axles : & [ T ] , spacings : & [ T ] , ) - > Result < MovingMoment < T > , Error >
 rust overhang.rs :: impl < T : Float > Beam < T > for OverhangBothPoint < T >
@@ -930,7 +957,6 @@ rust propped.rs :: impl < T : Float > ProppedUniform < T > :: pub fn new ( span 
 rust propped.rs :: pub struct ProppedPartialUniform < T >
 rust propped.rs :: pub struct ProppedPoint < T >
 rust propped.rs :: pub struct ProppedUniform < T >
-rust search.rs :: impl < T : Float > Best < T >
 rust search.rs :: pub fn search_extremes < T : Float , B : Beam < T > > ( beam : & B , e : T , i : T , couples : & [ T ] , ) - > Result < Extremes < T > , Error >
 rust simple.rs :: impl < T : Float > Beam < T > for SimplePoint < T >
 rust simple.rs :: impl < T : Float > Beam < T > for SimplePoint < T > :: fn at ( & self , x : T , e : T , i : T ) - > Result < Response < T > , Error >
@@ -1003,7 +1029,6 @@ rust superposition.rs :: impl < T : Float > Beam < T > for LoadedBeam < ' _ , T 
 rust superposition.rs :: impl < T : Float > Beam < T > for LoadedBeam < ' _ , T > :: fn reactions ( & self ) - > Result < Reactions < T > , Error >
 rust superposition.rs :: pub struct LoadedBeam < ' a , T >
 rust types.rs :: impl < T : Float > Extremes < T >
-rust types.rs :: impl < T : Float > Factors < T >
 rust types.rs :: impl < T : Float > Reactions < T >
 rust types.rs :: impl < T : Float > Response < T >
 rust types.rs :: pub enum Load < T > { Point { a : T , p : T , } , Couple { a : T , m : T , } , Distributed { a1 : T , a2 : T , w1 : T , w2 : T , } , }
