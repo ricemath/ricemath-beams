@@ -7,6 +7,7 @@
 use core::fmt::Write as _;
 use ricemath_beams::continuous::continuous_extremes;
 use ricemath_beams::fixed::FixedPartialUniform;
+use ricemath_beams::influence::{influence_deflection, influence_slope};
 use ricemath_beams::overhang::{OverhangBothPoint, OverhangBothUniform};
 use ricemath_beams::propped::ProppedPartialUniform;
 use ricemath_beams::stiffness::{NodeSupport, StiffnessSpan, stiffness_at, stiffness_solve};
@@ -431,6 +432,18 @@ fn influence_results<T: Bits>(out: &mut BTreeSet<String>, input: Inputs<T>) -> R
     );
     values(out, "influence_shear", case, &[influence_shear(l, x, a)?]);
     values(out, "influence_moment", case, &[influence_moment(l, x, a)?]);
+    values(
+        out,
+        "influence_deflection",
+        case,
+        &[influence_deflection(l, x, a, e, i)?],
+    );
+    values(
+        out,
+        "influence_slope",
+        case,
+        &[influence_slope(l, x, a, e, i)?],
+    );
     for (name, r) in [
         (
             "moving_max_moment",
