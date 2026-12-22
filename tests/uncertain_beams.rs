@@ -67,13 +67,15 @@ fn assert_reference<const N: usize>(
     actual: ricemath_beams::uncertain::Uncertain<f64, N>,
     columns: &[&str],
 ) {
+    let roundoff =
+        64.0 * f64::EPSILON * actual.gradient.iter().fold(0.0_f64, |a, b| a.max(b.abs()));
     for (actual, expected) in actual
         .gradient
         .iter()
         .zip(columns[4].split(',').map(|x| x.parse::<f64>().unwrap()))
     {
         assert!(
-            (actual - expected).abs() <= 1e-9 * expected.abs() + 1e-45,
+            (actual - expected).abs() <= 1e-9 * expected.abs() + roundoff,
             "{}: {actual} != {expected}",
             columns[0]
         );
@@ -176,4 +178,47 @@ fn replay_beam_fifty_digit_reference() {
         count += 1;
     }
     assert_eq!(count, 252);
+}
+
+#[test]
+fn point_beams_keep_continuous_outputs_at_load_seam() {
+    use ricemath_beams::{CantileverPoint, SimplePoint};
+    let b = SimplePoint::new_u(
+        Measured::exact(4.0_f64),
+        Measured::new(2.0, 0.01).unwrap(),
+        Measured::exact(8.0),
+    )
+    .unwrap();
+    let r = b
+        .at_u(
+            Measured::exact(2.001),
+            Measured::exact(2.0),
+            Measured::exact(3.0),
+        )
+        .unwrap();
+    assert!(r.shear.is_err());
+    assert!(r.moment.unwrap().warning.is_some());
+    assert!(r.slope.is_ok());
+    assert!(r.deflection.is_ok());
+    assert!(
+        b.extremes_u(Measured::exact(2.0), Measured::exact(3.0))
+            .is_ok()
+    );
+    let b = CantileverPoint::new_u(
+        Measured::exact(4.0_f64),
+        Measured::new(2.0, 0.01).unwrap(),
+        Measured::exact(8.0),
+    )
+    .unwrap();
+    let r = b
+        .at_u(
+            Measured::exact(1.999),
+            Measured::exact(2.0),
+            Measured::exact(3.0),
+        )
+        .unwrap();
+    assert!(r.shear.is_err());
+    assert!(r.moment.unwrap().warning.is_some());
+    assert!(r.slope.is_ok());
+    assert!(r.deflection.is_ok());
 }

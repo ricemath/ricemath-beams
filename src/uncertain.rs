@@ -271,6 +271,7 @@ impl<const N: usize> Div for Jet<N> {
     }
 }
 
+#[derive(Clone, Copy)]
 pub(crate) struct Context<T, const N: usize> {
     pub(crate) jets: [Jet<N>; N],
     std_dev: [f64; N],
@@ -629,3 +630,6 @@ fn finish_extremes<T: Float, const N: usize>(
         deflection: finish(plain.deflection, jet.deflection)?,
     })
 }
+
+mod point;
+pub use point::{MeasuredCantileverPoint, MeasuredSimplePoint};

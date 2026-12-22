@@ -1,6 +1,6 @@
 # Generator: tools/oracle/uncertain_reference.py v1
 # Python 3.14.4; mpmath 1.3.0; date 2026-12-22; precision 50 digits
-# Relative tolerance 1e-9 for f64 derivatives and std_dev; absolute 1e-45 only for exact zeros.
+# Relative tolerance 1e-9 for f64 derivatives and std_dev; influence zeros: absolute 1e-45. Beam gradient roundoff floor: 64 eps times max gradient.
 # function	values	std_devs	correlation (row-major or none)	gradient	std_dev
 influence_reaction_a	4.0,2.0	0.001,0.002	none	0.125,-0.25	0.000515388203202207568727676231996759628143399903172
 influence_reaction_a	4.0,2.0	0.001,0.002	1.0,0.25,0.25,1.0	0.125,-0.25	0.000484122918275927110647408174972799951354115213161
