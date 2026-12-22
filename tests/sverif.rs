@@ -532,7 +532,11 @@ fn d1_d7_text_scans_specs() {
     // D1.17: every spec has status implemented.
     let mut specs = Vec::new();
     walk(&root.join("spec"), &[".yaml"], &mut specs);
-    assert_eq!(specs.len(), 35, "spec count");
+    assert_eq!(
+        specs.len(),
+        47,
+        "spec count includes the twelve uncertain influence entry points"
+    );
     for (p, t) in &specs {
         assert!(
             t.lines().any(|l| l.trim() == "status: implemented"),
