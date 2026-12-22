@@ -1,0 +1,31 @@
+name: influence_slope_propagate
+module: influence
+status: implemented
+row: BEAMS-INFLUENCE-DEFLECTION-AND-SLOPE
+item: "pub fn influence_slope_propagate<"
+signature: "See src/influence.rs; arrays use plain argument order, Measured arguments use plain order."
+summary: "Influence value of counterclockwise slope (S7) at a simple-span section for a unit downward force."
+case: "unit point force at load_x"
+args: "span, section, load_x, e, i"
+fixture: simple_point
+formula: "SimplePoint product form with p = 1, a = load_x, x = section; slope factor (span / e) * (span / i), deflection factor slope * span"
+rules: "I2 span, I3 section and load_x, I4 e and i, in argument order; I7 NoValue"
+extremes: "none"
+k_min: 16
+citations:
+  - source: "Euler-Bernoulli beam theory and Maxwell-Betti reciprocity; no textbook was read."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 80 digits; tests/data/influence_deflection.tsv and influence_deflection_f32.tsv; k eps scale"
+    test: tests/uncertain.rs
+  - route: S
+    what: "Generator compares O with exact.solve piecewise rational integration."
+    test: tests/uncertain.rs
+  - route: P
+    what: "SimplePoint equality for both types, support deflection zero, Maxwell deflection reciprocity within both bounds, unit-force at rows of beams.tsv."
+    test: tests/uncertain.rs
+types: [f32, f64]
+
+uncertainty: "Exact forward derivatives at f64 precision; covariance g^T D r D g; identity when absent. Nominal bits use the plain call. For nearby moment/shear seams compare full gradients and compute the step at the seam; reject a jump, or scale the selected full gradient by (u+s)/u. See tests/uncertain.rs and tests/data/uncertain_reference.tsv."

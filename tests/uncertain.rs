@@ -1,3 +1,4 @@
+//! Exact uncertainty propagation, validation, and seam regression tests.
 use ricemath_beams::uncertain::{Measured, UncertainError};
 use ricemath_beams::influence::{influence_reaction_a_u, influence_reaction_a_propagate};
 
