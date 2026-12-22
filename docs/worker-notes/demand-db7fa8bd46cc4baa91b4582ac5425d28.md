@@ -18,3 +18,4 @@ The rerun reached Go lint using writable caches; awaiting the remaining language
 Writable-cache rerun passed Go lint (zero issues), race tests, and benchmarks; the earlier read-only-cache failure is resolved without a gate change.
 Go cross-build/standalone, Ada, Fortran, and 770 Python tests pass. The reported load_x text is emitted by the Fortran example, and the gate continues successfully beyond it; Python extension builds are running now.
 The full gate rerun passed Python extension/wheel checks and the complete Perl checks, including both standalone tarball runs. Remaining integration checks are running.
+Finished: the unmodified tools/gate.sh exited 0 with final line GATE GREEN using writable caches under target/gate-cache. All acceptance checks pass; no fixture, gate, or protected-path changes were needed.
