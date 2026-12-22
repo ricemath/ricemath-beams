@@ -11,12 +11,16 @@ from datetime import UTC, datetime
 from functools import partial
 from itertools import chain
 from pathlib import Path
+from typing import Any, TypeAlias
 
 import mpmath as mp
-from mpmath.ctx_mp_python import mpf
+from mpmath import mpf
+
+# mpmath creates its public mpf class and arithmetic dynamically.
+MPFloat: TypeAlias = Any
 
 
-def influence(name: str, args: Sequence[mpf]) -> mpf:
+def influence(name: str, args: Sequence[MPFloat]) -> MPFloat:
     """Evaluate the influence formulas identified by the corresponding spec."""
     length, load = args[0], args[-1] if len(args) == 2 else args[2]
     if name == "reaction_a":
@@ -43,14 +47,14 @@ def influence(name: str, args: Sequence[mpf]) -> mpf:
 
 
 def variation(
-    function: Callable[[Sequence[mpf]], mpf | list[mpf]],
-    values: list[mpf],
+    function: Callable[[Sequence[MPFloat]], mpf | list[MPFloat]],
+    values: list[MPFloat],
     index: int,
     component: int = 0,
-) -> Callable[[mpf], mpf]:
+) -> Callable[[MPFloat], MPFloat]:
     """Bind other inputs and select a component for independent differentiation."""
 
-    def varied(x: mpf) -> mpf:
+    def varied(x: MPFloat) -> MPFloat:
         args = values.copy()
         args[index] = x
         result = function(args)
@@ -59,12 +63,12 @@ def variation(
     return varied
 
 
-def encode(values: Iterable[mpf]) -> str:
+def encode(values: Iterable[MPFloat]) -> str:
     """Encode high-precision reference values without conversion through float."""
     return ",".join(str(mp.nstr(x, 48)) for x in values)
 
 
-def beam_reactions(name: str, args: Sequence[mpf]) -> list[mpf]:
+def beam_reactions(name: str, args: Sequence[MPFloat]) -> list[MPFloat]:
     """Independent support equilibrium for the smooth load cases."""
     length, w = args[:2]
     z = mpf(0)
@@ -89,7 +93,7 @@ def beam_reactions(name: str, args: Sequence[mpf]) -> list[mpf]:
     }[name]
 
 
-def beam_at(name: str, args: Sequence[mpf]) -> list[mpf]:
+def beam_at(name: str, args: Sequence[MPFloat]) -> list[MPFloat]:
     """Dimensional beam formulas, independent of the Rust derivative operations."""
     length, w, x, e, i = args
     ei = e * i
@@ -143,7 +147,7 @@ def beam_at(name: str, args: Sequence[mpf]) -> list[mpf]:
     }[name]
 
 
-def beam_extremes(name: str, args: Sequence[mpf]) -> list[mpf]:
+def beam_extremes(name: str, args: Sequence[MPFloat]) -> list[MPFloat]:
     """Stationary points and extreme values from the checked spec forms."""
     length, w, e, i = args
     q_tri = mp.sqrt(1 - mp.sqrt(mpf(8) / 15))
@@ -190,7 +194,7 @@ def beam_extremes(name: str, args: Sequence[mpf]) -> list[mpf]:
     }[name]
 
 
-def point_values(name: str, operation: str, args: Sequence[mpf]) -> list[mpf]:
+def point_values(name: str, operation: str, args: Sequence[MPFloat]) -> list[MPFloat]:
     """Independent dimensional forms for simply supported and cantilever point loads."""
     length, a, p = args[:3]
     z = mpf(0)
