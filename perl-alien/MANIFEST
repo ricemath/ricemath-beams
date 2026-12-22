@@ -9,3 +9,4 @@ MANIFEST
 README.md
 share/manifest.tsv
 t/01-install.t
+sources/ricemath-aero-basic-c-v0.1.2-SHA256SUMS.txt
