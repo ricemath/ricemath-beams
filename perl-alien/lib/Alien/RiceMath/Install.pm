@@ -6,7 +6,7 @@ use warnings;
 
 use Archive::Tar           ();
 use Carp                   qw(croak);
-use Config                 ();
+use POSIX                  ();
 use Digest::SHA            ();
 use File::Basename         qw(dirname);
 use File::Path             qw(make_path);
@@ -22,9 +22,9 @@ my $ENV_NAME = 'ALIEN_RICEMATH_ARCHIVES';
 sub platform {
     my ( $class, $os, $arch ) = @_;
     $os   //= $^O;
-    $arch //= ( split /-/xms, $Config::Config{archname} )[0];
+    $arch //= ( POSIX::uname() )[4];
     $arch = 'aarch64' if $arch eq 'arm64';
-    $arch = 'x86_64'  if $arch eq 'amd64' || $arch =~ /\AMSWin32-x64/xms;
+    $arch = 'x86_64'  if lc $arch eq q{amd64};
     my %target = (
         'linux/x86_64'   => 'x86_64-unknown-linux-gnu',
         'linux/aarch64'  => 'aarch64-unknown-linux-gnu',
@@ -135,10 +135,11 @@ sub _tar_members {
         or croak "Bad archive $archive: $GunzipError";
     open my $fh, '<', \$raw or croak "Cannot open archive $archive: $!";
     my $tar = Archive::Tar->new;
-    my $ok = $tar->read($fh);
+    my $ok  = $tar->read($fh);
     close $fh or croak "Cannot close archive $archive: $!";
     croak "Bad archive $archive: " . $tar->error if !$ok;
     my @members;
+
     for my $f ( $tar->get_files ) {
         if ( $f->is_symlink || $f->is_hardlink ) {
             croak "Archive $archive refused: link member " . $f->full_path;

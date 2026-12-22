@@ -1,0 +1,11 @@
+Changes
+lib/Alien/RiceMath.pm
+lib/Alien/RiceMath/Install.pm
+LICENSE
+Makefile.PL
+MANIFEST
+.perlcriticrc
+.perltidyrc
+README.md
+share/manifest.tsv
+t/01-install.t
