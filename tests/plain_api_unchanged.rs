@@ -97,7 +97,30 @@ fn joined(ts: &[String], start: usize, end: usize) -> String {
 }
 
 // Recognize source items rather than matching lines: formatting and doc edits are harmless.
+fn use_items(ts: &[String], context: &str, out: &mut BTreeSet<String>) {
+    if let Some(open) = ts.iter().position(|s| s == "{") {
+        let end = group_end(ts, open, "{", "}");
+        let prefix = joined(ts, 0, open);
+        if let Some(inner) = ts.get(open + 1..end.saturating_sub(1)) {
+            for item in inner.split(|s| s == ",").filter(|s| !s.is_empty()) {
+                out.insert(format!("rust {context} :: {prefix} {}", item.join(" ")));
+            }
+        }
+    } else {
+        out.insert(format!("rust {context} :: {}", ts.join(" ")));
+    }
+}
+
 fn rust_items(ts: &[String], context: &str, trait_methods: bool, out: &mut BTreeSet<String>) {
+    let public_types: BTreeSet<_> = ts
+        .windows(3)
+        .filter(|w| {
+            w.first().is_some_and(|s| s == "pub")
+                && w.get(1)
+                    .is_some_and(|s| matches!(s.as_str(), "struct" | "enum" | "trait"))
+        })
+        .filter_map(|w| w.get(2))
+        .collect();
     let mut i = 0;
     while let Some(t) = ts.get(i) {
         if t == "#" && ts.get(i + 1).is_some_and(|s| s == "[") {
@@ -128,7 +151,13 @@ fn rust_items(ts: &[String], context: &str, trait_methods: bool, out: &mut BTree
         } else {
             (j + 1).min(ts.len())
         };
-        if kind == "impl" || (public && kind == "trait") {
+        let visible_impl = kind == "impl"
+            && ts
+                .get(start..j)
+                .unwrap_or_default()
+                .iter()
+                .any(|s| public_types.contains(s));
+        if visible_impl || (public && kind == "trait") {
             if kind == "impl" || record {
                 out.insert(format!("rust {context} :: {header}"));
             }
@@ -141,7 +170,9 @@ fn rust_items(ts: &[String], context: &str, trait_methods: bool, out: &mut BTree
                 );
             }
         } else if record {
-            if matches!(kind, "enum" | "use") {
+            if kind == "use" {
+                use_items(ts.get(start..end).unwrap_or_default(), context, out);
+            } else if kind == "enum" {
                 out.insert(format!("rust {context} :: {}", joined(ts, start, end)));
             } else {
                 out.insert(format!("rust {context} :: {header}"));
@@ -262,7 +293,7 @@ fn beam<T: Bits, B: Beam<T>>(
 }
 
 #[derive(Clone, Copy, Debug)]
-struct Case<T> {
+struct Inputs<T> {
     case: u32,
     l: T,
     a: T,
@@ -273,8 +304,8 @@ struct Case<T> {
     i: T,
 }
 
-fn closed_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Result<(), Error> {
-    let Case {
+fn closed_results<T: Bits>(out: &mut BTreeSet<String>, input: Inputs<T>) -> Result<(), Error> {
+    let Inputs {
         case,
         l,
         a,
@@ -322,8 +353,8 @@ fn closed_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Result
     Ok(())
 }
 
-fn loaded_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Result<(), Error> {
-    let Case {
+fn loaded_results<T: Bits>(out: &mut BTreeSet<String>, input: Inputs<T>) -> Result<(), Error> {
+    let Inputs {
         case,
         l,
         a,
@@ -368,8 +399,8 @@ fn loaded_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Result
     Ok(())
 }
 
-fn influence_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Result<(), Error> {
-    let Case {
+fn influence_results<T: Bits>(out: &mut BTreeSet<String>, input: Inputs<T>) -> Result<(), Error> {
+    let Inputs {
         case,
         l,
         a,
@@ -415,8 +446,8 @@ fn influence_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Res
     Ok(())
 }
 
-fn continuous_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Result<(), Error> {
-    let Case {
+fn continuous_results<T: Bits>(out: &mut BTreeSet<String>, input: Inputs<T>) -> Result<(), Error> {
+    let Inputs {
         case,
         l,
         a,
@@ -458,8 +489,8 @@ fn continuous_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Re
     Ok(())
 }
 
-fn stiffness_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Result<(), Error> {
-    let Case {
+fn stiffness_results<T: Bits>(out: &mut BTreeSet<String>, input: Inputs<T>) -> Result<(), Error> {
+    let Inputs {
         case,
         l,
         a,
@@ -509,14 +540,22 @@ fn stiffness_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Res
     Ok(())
 }
 
-fn float_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Result<(), Error> {
+fn float_results<T: Bits>(out: &mut BTreeSet<String>, input: Inputs<T>) {
     let case = input.case;
     let k = f64::from(case);
     let n = T::from_f64;
     values(out, "Float::from_f64", case, &[n(1.25 + k)]);
     values(out, "Float::abs", case, &[Float::abs(n(-1.25 - k))]);
     values(out, "Float::sqrt", case, &[Float::sqrt(n(1.25 + k))]);
-    values(out, "Float::to_f64", case, &[Float::to_f64(n(1.25 + k))]);
+    values(
+        out,
+        &format!(
+            "Float<f{}>::to_f64",
+            T::MANTISSA_DIGITS + if T::MANTISSA_DIGITS == 24 { 8 } else { 11 }
+        ),
+        case,
+        &[Float::to_f64(n(1.25 + k))],
+    );
     out.insert(format!(
         "flag Float::is_nan f{} case={case} {}",
         T::MANTISSA_DIGITS,
@@ -527,14 +566,13 @@ fn float_results<T: Bits>(out: &mut BTreeSet<String>, input: Case<T>) -> Result<
         T::MANTISSA_DIGITS,
         Float::is_finite(n(k))
     ));
-    Ok(())
 }
 
 fn results<T: Bits>(out: &mut BTreeSet<String>) -> Result<(), Error> {
     for case in 0..3 {
         let n = T::from_f64;
         let k = f64::from(case);
-        let input = Case {
+        let input = Inputs {
             case,
             l: n(10.0 + k),
             a: n(3.0 + k),
@@ -549,7 +587,7 @@ fn results<T: Bits>(out: &mut BTreeSet<String>) -> Result<(), Error> {
         influence_results(out, input)?;
         continuous_results(out, input)?;
         stiffness_results(out, input)?;
-        float_results(out, input)?;
+        float_results(out, input);
     }
     Ok(())
 }
@@ -680,4 +718,30 @@ fn changed_c_argument_names_function() -> Result<(), Box<dyn core::error::Error>
         .ok_or("changed C argument was accepted")?;
     assert!(error.contains("rm_beams_probe"), "{error}");
     Ok(())
+}
+
+#[test]
+fn new_reexport_is_allowed_and_multiline_signatures_are_pinned() -> Result<(), String> {
+    let before = "pub use module::{existing}; pub trait Beam<T> { fn at(&self, x: T) -> T; } pub fn many<T, const N: usize>(x: &[T; N]) -> T { body() }";
+    let after = before
+        .replace("{existing}", "{existing, added}")
+        .replace("body()", "different_body()");
+    let mut original = BTreeSet::new();
+    let mut extended = BTreeSet::new();
+    rust_items(&tokens(before), "scratch", false, &mut original);
+    rust_items(&tokens(&after), "scratch", false, &mut extended);
+    assert!(
+        original
+            .iter()
+            .any(|s| s.contains("fn many") && s.contains("const N : usize"))
+    );
+    assert!(
+        original
+            .iter()
+            .any(|s| s.contains("fn at") && s.contains("x : T"))
+    );
+    compare(
+        &original.into_iter().collect::<Vec<_>>().join("\n"),
+        &extended,
+    )
 }
