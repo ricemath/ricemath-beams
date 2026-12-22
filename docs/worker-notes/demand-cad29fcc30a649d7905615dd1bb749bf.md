@@ -13,3 +13,4 @@
 - 2026-12-22T18:37:22Z launcher: no commit for 60 s; 848 s elapsed. Files changed so far: docs/worker-notes/demand-cad29fcc30a649d7905615dd1bb749bf.md, python/wheel_tests/test_pyo3_wheel.py, tools/check_wheels_publish.py.
 - 2026-12-22T18:38:23Z launcher: no commit for 60 s; 908 s elapsed. Files changed so far: docs/worker-notes/demand-cad29fcc30a649d7905615dd1bb749bf.md, python/wheel_tests/test_pyo3_wheel.py, tools/check_wheels_publish.py.
 - 2026-12-22T18:39:23Z launcher: no commit for 60 s; 969 s elapsed. Files changed so far: docs/worker-notes/demand-cad29fcc30a649d7905615dd1bb749bf.md, python/wheel_tests/test_pyo3_wheel.py, tools/check_wheels_publish.py.
+gate green: retargeted id-token self-test mutation in tools/check_wheels_publish.py; updated python/wheel_tests/test_pyo3_wheel.py to the inline wheels job
