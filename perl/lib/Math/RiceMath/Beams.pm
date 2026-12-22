@@ -219,7 +219,8 @@ path of the library.
 
 =head1 INSTALLATION
 
-Download the prebuilt C<ricemath-beams-capi> shared library from
+C<cpanm> installs the C library through L<Alien::RiceMath>. To use another copy, download the prebuilt
+C<ricemath-beams-capi> shared library from
 L<https://github.com/ricemath/ricemath-beams/releases>. Set C<RICEMATH_BEAMS_LIB> to its full path, or install
 the library where the system loader finds it. Then run:
 

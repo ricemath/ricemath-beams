@@ -44,6 +44,25 @@ sub _first_in {
     return;
 }
 
+sub _alien_library {
+    my ($names) = @_;
+    my %want = map { $_ => 1 } @{$names};
+    my $fits = sub {
+        my ($file) = @_;
+        return defined $file && -f $file && $want{ ( File::Spec->splitpath($file) )[2] };
+    };
+    my $found = eval {
+        require Alien::RiceMath;
+        my $one;
+        if ( Alien::RiceMath->can('library_for') ) {
+            $one = Alien::RiceMath->library_for('ricemath_beams_capi');
+            return $one if $fits->($one);
+        }
+        ( grep { $fits->($_) } Alien::RiceMath->dynamic_libs )[0];
+    };
+    return $found;
+}
+
 sub find_library {
     my ($os) = @_;
     $os //= $^O;
@@ -58,10 +77,7 @@ sub find_library {
             }
         );
     }
-    my $path = eval {
-        require Alien::RiceMath;
-        ( grep {-f} Alien::RiceMath->dynamic_libs )[0];
-    };
+    my $path = _alien_library( \@names );
     return $path if $path;
     $path = _first_in( \@names,
         map { File::Spec->catdir( $_, 'auto', 'share', 'dist', 'Math-RiceMath-Beams' ) } @INC );
