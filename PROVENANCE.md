@@ -21,3 +21,4 @@ may not be read or copied.
 
 Statement: the authors did not read, translate or run the source or tests of any other beam library, of any
 LGPL, GPL or AGPL library, of Numerical Recipes or of Boost while writing this repository.
+| https://github.com/ricemath/ricemath-aero-basic/releases/download/c-v0.1.2/SHA256SUMS.txt | 2026-12-22 | 5d00c1a8ecca705c3aec6315bf039d6f4ac3eba4278196a7d2c95a0482b7edb2 | docs/sources/ricemath-aero-basic-c-v0.1.2-SHA256SUMS.txt |
