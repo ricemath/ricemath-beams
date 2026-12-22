@@ -1,0 +1,16 @@
+# library	stem	tag	status	target	archive	sha256
+# status: released | not released | pending input (SHA256SUMS.txt not read yet)
+ricemath-aero-basic	ricemath_aero_basic_capi	c-v0.1.2	released	aarch64-apple-darwin	ricemath-aero-basic-capi-0.1.2-aarch64-apple-darwin.tar.gz	6776a8e37df899405ffe895580d5eb833592c0c28d2b6ccbcaec118bcac0f8c4
+ricemath-aero-basic	ricemath_aero_basic_capi	c-v0.1.2	released	aarch64-unknown-linux-gnu	ricemath-aero-basic-capi-0.1.2-aarch64-unknown-linux-gnu.tar.gz	910681a307147dc3dcab67498af3dcc91679a4fe2bc4fbff4ddfef4a4b5036b6
+ricemath-aero-basic	ricemath_aero_basic_capi	c-v0.1.2	released	x86_64-apple-darwin	ricemath-aero-basic-capi-0.1.2-x86_64-apple-darwin.tar.gz	b114cee58c382d8f7d4fb3c599a98afc377c7c6551469c4f88831662c3e37e47
+ricemath-aero-basic	ricemath_aero_basic_capi	c-v0.1.2	released	x86_64-pc-windows-msvc	ricemath-aero-basic-capi-0.1.2-x86_64-pc-windows-msvc.zip	cf62b1ed70a40b29838940cde5a7c5af66a5e66a6267d1b43293e9397cecc1af
+ricemath-aero-basic	ricemath_aero_basic_capi	c-v0.1.2	released	x86_64-unknown-linux-gnu	ricemath-aero-basic-capi-0.1.2-x86_64-unknown-linux-gnu.tar.gz	a097388c9f6b744d45fe75754cce346a577e56c2cf4d7a2bdbff9b4c7baee2fc
+ricemath-beams	ricemath_beams_capi	c-v0.1.2	not released
+ricemath-cheb	ricemath_cheb_capi	c-v0.1.2	pending input
+ricemath-fluid-compressible	ricemath_fluid_compressible_capi	c-v0.1.2	pending input
+ricemath-diamond	ricemath_diamond_capi	c-v0.1.2	pending input
+ricemath-lindblad	ricemath_lindblad_capi	c-v0.1.2	pending input
+ricemath-nbody	ricemath_nbody_capi	c-v0.1.2	pending input
+ricemath-pauli	ricemath_pauli_capi	c-v0.1.2	pending input
+ricemath-qinfo	ricemath_qinfo_capi	c-v0.1.2	pending input
+ricemath-viewfactor	ricemath_viewfactor_capi	c-v0.1.2	pending input

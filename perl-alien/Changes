@@ -1,0 +1,2 @@
+v0.1.2
+    - First version. Installs the prebuilt C libraries of the ricemath modules, with sha256 checks.
