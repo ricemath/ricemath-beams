@@ -135,7 +135,7 @@ subtest 'wrong sha256 stops the install and installs nothing' => sub {
                 archives => $arch
             );
         },
-        qr/sha256 mismatch for archive b[.]tar[.]gz/xms,
+        qr/sha256\smismatch\sfor\sarchive\sb[.]tar[.]gz/xms,
         'dies and names the archive'
     );
     opendir my $dh, $share or die "Cannot open $share: $!";
@@ -160,7 +160,7 @@ subtest 'member path that leaves the target folder is refused' => sub {
                     archives => $arch
                 );
             },
-            qr/bad[.]tar[.]gz refused: member path .* leaves the target folder/xms,
+            qr/bad[.]tar[.]gz\srefused:\smember\spath\s.*\sleaves\sthe\starget\sfolder/xms,
             "refuses $name"
         );
         ok( !-e "$share/libgood_capi.so", 'nothing of the other archive is installed' );
