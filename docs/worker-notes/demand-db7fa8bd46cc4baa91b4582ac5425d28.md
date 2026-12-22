@@ -17,3 +17,4 @@ The environment-only gate rerun continues through its cached core checks. No fur
 The rerun reached Go lint using writable caches; awaiting the remaining language checks and final gate status.
 Writable-cache rerun passed Go lint (zero issues), race tests, and benchmarks; the earlier read-only-cache failure is resolved without a gate change.
 Go cross-build/standalone, Ada, Fortran, and 770 Python tests pass. The reported load_x text is emitted by the Fortran example, and the gate continues successfully beyond it; Python extension builds are running now.
+The full gate rerun passed Python extension/wheel checks and the complete Perl checks, including both standalone tarball runs. Remaining integration checks are running.
