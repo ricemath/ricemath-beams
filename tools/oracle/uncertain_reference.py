@@ -62,9 +62,10 @@ def generate() -> None:
     mp.mp.dps = 50
     lines = [
         "# Generator: tools/oracle/uncertain_reference.py v1",
-        f"# Python {platform.python_version()}; mpmath {mp.__version__}; date {datetime.now(UTC).date()}; precision 50 digits",
-        "# Relative tolerance 1e-9 for f64 derivatives and std_dev;"
-        " absolute 1e-45 only for exact zeros.",
+        (f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+         f"date {datetime.now(UTC).date()}; precision 50 digits"),
+        ("# Relative tolerance 1e-9 for f64 derivatives and std_dev;"
+         " absolute 1e-45 only for exact zeros."),
         "# function\tvalues\tstd_devs\tcorrelation (row-major or none)\tgradient\tstd_dev",
     ]
     for name in ["reaction_a", "reaction_b", "shear", "moment", "deflection", "slope"]:
@@ -85,9 +86,7 @@ def generate() -> None:
             values = list(map(mp.mpf, raw))
             count = len(values)
             deviations = [mp.mpf(j + 1) / 1000 for j in range(count)]
-            derivatives = []
-            for j in range(count):
-                derivatives.append(mp.diff(variation(name, values, j), values[j]))
+            derivatives = [mp.diff(variation(name, values, j), values[j]) for j in range(count)]
             for linked in [False, True]:
                 matrix = [
                     [

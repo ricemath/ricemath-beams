@@ -282,3 +282,106 @@ fn seam_uses_uncertainty_of_difference_and_complete_side_gradients() {
         assert!((result.std_dev - libm::sqrt(variance)).abs() < 1e-15);
     }
 }
+
+fn normal(state: &mut u64) -> f64 {
+    let mut uniform = || {
+        *state ^= *state << 13;
+        *state ^= *state >> 7;
+        *state ^= *state << 17;
+        (f64::from(u32::try_from(*state >> 32).unwrap()) + 0.5) / 4_294_967_296.0
+    };
+    libm::sqrt(-2.0 * libm::log(uniform())) * libm::cos(2.0 * core::f64::consts::PI * uniform())
+}
+
+fn monte_carlo_std(mut sample: impl FnMut(&mut u64) -> f64) -> f64 {
+    let mut state = 0x4d59_5df4_d0f3_3173_u64;
+    let mut mean = 0.0;
+    let mut sum = 0.0;
+    for n in 1..=20_000 {
+        let value = sample(&mut state);
+        let delta = value - mean;
+        mean += delta / f64::from(n);
+        sum += delta * (value - mean);
+    }
+    libm::sqrt(sum / 19_999.0)
+}
+
+#[test]
+fn fixed_seed_monte_carlo_five_functions_including_correlated_inputs() {
+    use ricemath_beams::influence::*;
+    let reaction =
+        influence_reaction_a_propagate([4.0, 1.0], [0.001, 0.002], Some([[1.0, 0.5], [0.5, 1.0]]))
+            .unwrap();
+    let observed = monte_carlo_std(|state| {
+        let a = normal(state);
+        let b = normal(state);
+        influence_reaction_a(
+            4.0 + 0.001 * a,
+            1.0 + 0.002 * (0.5 * a + libm::sqrt(0.75) * b),
+        )
+        .unwrap()
+    });
+    assert!((reaction.std_dev / observed - 1.0).abs() < 0.03);
+    for kind in [0, 1, 2, 3] {
+        let predicted = match kind {
+            0 => {
+                influence_shear_propagate([4.0, 1.0, 2.0], [0.001; 3], None)
+                    .unwrap()
+                    .std_dev
+            }
+            1 => {
+                influence_moment_propagate([4.0, 1.0, 2.0], [0.001; 3], None)
+                    .unwrap()
+                    .std_dev
+            }
+            2 => {
+                influence_deflection_propagate([4.0, 1.0, 2.0, 2.0, 3.0], [0.001; 5], None)
+                    .unwrap()
+                    .std_dev
+            }
+            _ => {
+                influence_slope_propagate([4.0, 1.0, 2.0, 2.0, 3.0], [0.001; 5], None)
+                    .unwrap()
+                    .std_dev
+            }
+        };
+        let observed = monte_carlo_std(|state| {
+            let [l, x, a, e, i] = [4.0, 1.0, 2.0, 2.0, 3.0].map(|v| v + 0.001 * normal(state));
+            match kind {
+                0 => influence_shear(l, x, a).unwrap(),
+                1 => influence_moment(l, x, a).unwrap(),
+                2 => influence_deflection(l, x, a, e, i).unwrap(),
+                _ => influence_slope(l, x, a, e, i).unwrap(),
+            }
+        });
+        assert!((predicted / observed - 1.0).abs() < 0.03);
+    }
+}
+
+#[test]
+fn moment_corner_is_conservative_against_monte_carlo_from_both_sides() {
+    use ricemath_beams::influence::{influence_moment, influence_moment_propagate};
+    for a in [1.999, 2.001] {
+        for deviations in [[0.0, 0.0, 0.01], [0.001, 0.002, 0.01]] {
+            let predicted = influence_moment_propagate([4.0, 2.0, a], deviations, None).unwrap();
+            let observed = monte_carlo_std(|state| {
+                let l = 4.0 + deviations[0] * normal(state);
+                let x = 2.0 + deviations[1] * normal(state);
+                let a = a + deviations[2] * normal(state);
+                influence_moment(l, x, a).unwrap()
+            });
+            assert!(predicted.std_dev >= 0.99 * observed);
+        }
+        let matrix = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.8], [0.0, 0.8, 1.0]];
+        let predicted =
+            influence_moment_propagate([4.0, 2.0, a], [0.001, 0.002, 0.01], Some(matrix)).unwrap();
+        let observed = monte_carlo_std(|state| {
+            let l = 4.0 + 0.001 * normal(state);
+            let z = normal(state);
+            let x = 2.0 + 0.002 * z;
+            let a = a + 0.01 * (0.8 * z + 0.6 * normal(state));
+            influence_moment(l, x, a).unwrap()
+        });
+        assert!(predicted.std_dev >= 0.99 * observed);
+    }
+}
