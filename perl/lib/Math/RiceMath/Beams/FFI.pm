@@ -46,8 +46,8 @@ sub _first_in {
 
 sub _alien_library {
     my ($names) = @_;
-    my %want = map { $_ => 1 } @{$names};
-    my $fits = sub {
+    my %want    = map { $_ => 1 } @{$names};
+    my $fits    = sub {
         my ($file) = @_;
         return defined $file && -f $file && $want{ ( File::Spec->splitpath($file) )[2] };
     };

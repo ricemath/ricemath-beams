@@ -3,3 +3,4 @@ I will keep changes within the Perl task scope and preserve the existing accepta
 I will run focused Perl tests, then the declared project gate, and record concrete results.
 The retained loader already filters Alien names and its seven focused tests pass; the full gate is running to reproduce the retained failure.
 Focused lint exposed eight violations in the retained Alien test and a Makefile.PL formatting mismatch; corrected those without changing loader behavior.
+The direct Perl gate section passes syntax, POD, and lint; perltidy found one more retained formatting mismatch in FFI.pm, now corrected. Alien::RiceMath is absent here, so standalone tests exercise the required missing-Alien environment.
