@@ -94,7 +94,7 @@ macro_rules! reference_beam {
             use ricemath_beams::$beam;
             let value = match operation {
                 "reactions" => {
-                    let (values, deviations) = reference_inputs(columns);
+                    let (values, deviations) = reference_inputs::<$rn>(columns);
                     let r = $beam::reactions_propagate(values, deviations, None).unwrap();
                     match field {
                         "force_a" => r.force_a,
@@ -107,7 +107,7 @@ macro_rules! reference_beam {
                     .to_vec()
                 }
                 "at" => {
-                    let (values, deviations) = reference_inputs(columns);
+                    let (values, deviations) = reference_inputs::<$an>(columns);
                     let r = $beam::at_propagate(values, deviations, None).unwrap();
                     let r = match field {
                         "shear" => r.shear,
@@ -120,7 +120,7 @@ macro_rules! reference_beam {
                     return;
                 }
                 _ => {
-                    let (values, deviations) = reference_inputs(columns);
+                    let (values, deviations) = reference_inputs::<$en>(columns);
                     let r = $beam::extremes_propagate(values, deviations, None).unwrap();
                     let r = match field {
                         "moment" => r.moment.value,
@@ -147,13 +147,25 @@ macro_rules! reference_beam {
         }
     };
 }
-reference_beam!(reference_simple_uniform, SimpleUniform);
-reference_beam!(reference_simple_triangular, SimpleTriangular);
-reference_beam!(reference_cantilever_uniform, CantileverUniform);
-reference_beam!(reference_cantilever_triangular, CantileverTriangular);
-reference_beam!(reference_cantilever_end_couple, CantileverEndCouple);
-reference_beam!(reference_fixed_uniform, FixedUniform);
-reference_beam!(reference_propped_uniform, ProppedUniform);
+reference_beam!(reference_simple_uniform, SimpleUniform, 2, 5, 4);
+reference_beam!(reference_simple_triangular, SimpleTriangular, 2, 5, 4);
+reference_beam!(reference_cantilever_uniform, CantileverUniform, 2, 5, 4);
+reference_beam!(
+    reference_cantilever_triangular,
+    CantileverTriangular,
+    2,
+    5,
+    4
+);
+reference_beam!(
+    reference_cantilever_end_couple,
+    CantileverEndCouple,
+    2,
+    5,
+    4
+);
+reference_beam!(reference_fixed_uniform, FixedUniform, 2, 5, 4);
+reference_beam!(reference_propped_uniform, ProppedUniform, 2, 5, 4);
 
 #[test]
 fn replay_beam_fifty_digit_reference() {
@@ -165,6 +177,8 @@ fn replay_beam_fifty_digit_reference() {
         let columns: Vec<_> = row.split('\t').collect();
         let names: Vec<_> = columns[0].split(':').collect();
         let helper = match names[0] {
+            "simple_point" => reference_simple_point,
+            "cantilever_point" => reference_cantilever_point,
             "simple_uniform" => reference_simple_uniform,
             "simple_triangular" => reference_simple_triangular,
             "cantilever_uniform" => reference_cantilever_uniform,
@@ -177,7 +191,7 @@ fn replay_beam_fifty_digit_reference() {
         helper(&columns, names[1], names[2]);
         count += 1;
     }
-    assert_eq!(count, 252);
+    assert_eq!(count, 300);
 }
 
 #[test]
@@ -222,3 +236,6 @@ fn point_beams_keep_continuous_outputs_at_load_seam() {
     assert!(r.slope.is_ok());
     assert!(r.deflection.is_ok());
 }
+
+reference_beam!(reference_simple_point, SimplePoint, 3, 6, 5);
+reference_beam!(reference_cantilever_point, CantileverPoint, 3, 6, 5);

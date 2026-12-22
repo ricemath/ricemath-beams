@@ -200,6 +200,114 @@ def beam_variation(
     return varied
 
 
+def point_values(name: str, operation: str, args: Sequence[mp.mpf]) -> list[mp.mpf]:
+    """Independent dimensional forms for simply supported and cantilever point loads."""
+    length, a, p = args[:3]
+    z = mp.mpf(0)
+    if operation == "react":
+        return (
+            [p * (length - a) / length, p * a / length, z, z]
+            if name == "simple_point"
+            else [p, z, -p * a, z]
+        )
+    if operation == "ext":
+        e, i = args[3:]
+        if name == "cantilever_point":
+            return [-p * a, z, -p * a * a * (3 * length - a) / (6 * e * i), length]
+        alpha = a / length
+        beta = 1 - alpha
+        q = (
+            mp.sqrt(alpha * (1 + beta) / 3)
+            if alpha >= beta
+            else 1 - mp.sqrt(beta * (1 + alpha) / 3)
+        )
+        deflection = point_values(name, "at", [length, a, p, length * q, e, i])[3]
+        return [p * a * (length - a) / length, a, deflection, length * q]
+    x, e, i = args[3:]
+    if name == "simple_point":
+        common = [length, x, a]
+        shear = p * influence("shear", common)
+        moment = p * influence("moment", common)
+        return [
+            shear,
+            moment,
+            p * influence("slope", [*common, e, i]),
+            p * influence("deflection", [*common, e, i]),
+        ]
+    left = x < a
+    shear = p if left else z
+    moment = -p * (a - x) if left else z
+    slope = -p * x * (2 * a - x) / (2 * e * i) if left else -p * a * a / (2 * e * i)
+    deflection = (
+        -p * x * x * (3 * a - x) / (6 * e * i)
+        if left
+        else -p * a * a * (3 * x - a) / (6 * e * i)
+    )
+    return [shear, moment, slope, deflection]
+
+
+def point_references() -> list[str]:
+    """Generate both smooth branches and extreme gradients away from switches."""
+    rows = []
+    for name in ["simple_point", "cantilever_point"]:
+        for x in [mp.mpf(1), mp.mpf(3)]:
+            for operation, extra in [
+                ("react", []),
+                ("at", [x, 21, 3]),
+                ("ext", [21, 3]),
+            ]:
+                values = list(map(mp.mpf, [4, mp.mpf("1.7"), 8, *extra]))
+                deviations = [mp.mpf(j + 1) / 1000 for j in range(len(values))]
+                fields = {
+                    "react": ["force_a", "force_b", "moment_a", "moment_b"],
+                    "at": ["shear", "moment", "slope", "deflection"],
+                    "ext": ["moment", "moment_x", "deflection", "deflection_x"],
+                }[operation]
+                for component, field in enumerate(fields):
+                    derivatives = [
+                        mp.diff(
+                            point_variation((name, operation, component), values, j), v
+                        )
+                        for j, v in enumerate(values)
+                    ]
+                    variance = sum(
+                        (g * u) ** 2
+                        for g, u in zip(derivatives, deviations, strict=True)
+                    )
+                    operation_name = {
+                        "react": "reactions",
+                        "at": "at",
+                        "ext": "extremes",
+                    }[operation]
+                    rows.append(
+                        "\t".join(
+                            [
+                                name + ":" + operation_name + ":" + field,
+                                encode(values),
+                                encode(deviations),
+                                "none",
+                                encode(derivatives),
+                                mp.nstr(mp.sqrt(variance), 48),
+                            ]
+                        )
+                    )
+    return rows
+
+
+def point_variation(
+    kind: tuple[str, str, int], values: list[mp.mpf], index: int
+) -> Callable[[mp.mpf], mp.mpf]:
+    """Bind the point-load formula without importing Rust or its derivatives."""
+    name, operation, component = kind
+
+    def varied(x: mp.mpf) -> mp.mpf:
+        args = values.copy()
+        args[index] = x
+        return point_values(name, operation, args)[component]
+
+    return varied
+
+
 def beam_references() -> list[str]:
     """Differentiate the checked spec forms independently of the Rust adapters."""
     rows = []
@@ -331,6 +439,7 @@ def generate() -> None:
                     )
                 )
     lines.extend(beam_references())
+    lines.extend(point_references())
     output = Path(__file__).resolve().parents[2] / "tests/data/uncertain_reference.tsv"
     output.write_text("\n".join(lines) + "\n", encoding="utf-8")
 

@@ -448,8 +448,8 @@ fn correlation_factor<T: Float, const N: usize>(
     Ok(factor)
 }
 
-// Only the smooth-beam adapter uses Jet as Float. Its only comparisons are the
-// nominal domain checks, which Context repeats with correlated limit warnings.
+// Jet is internal. Smooth adapters compare only in nominal domain checks; the
+// point adapter explicitly enumerates its section and extrema branch formulas.
 impl<const N: usize> crate::float::private::Sealed for Jet<N> {}
 impl<const N: usize> PartialEq for Jet<N> {
     fn eq(&self, other: &Self) -> bool {

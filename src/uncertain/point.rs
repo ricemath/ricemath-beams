@@ -7,10 +7,10 @@ use crate::{Beam, ClosedFormExtremes, Float, Response};
 
 fn at_side(
     simple: bool,
-    inputs: [Jet<6>; 6],
+    inputs: &[Jet<6>; 6],
     left: bool,
 ) -> Result<Response<Jet<6>>, UncertainError> {
-    let [l, a, p, x, e, i] = inputs;
+    let [l, a, p, x, e, i] = *inputs;
     let c = Jet::constant;
     if !simple {
         let (shear, moment, slope, deflection) = if left {
@@ -85,24 +85,24 @@ fn seam_output<T: Float, const N: usize>(
 
 fn response<T: Float>(
     plain: Response<T>,
-    context: Context<T, 6>,
+    context: &Context<T, 6>,
     simple: bool,
 ) -> Result<UncertainResponse<T, 6>, UncertainError> {
     let [l, a, p, x, e, i] = context.jets;
     let left = x.value < a.value;
-    let jet = at_side(simple, context.jets, left)?;
-    let mut result = finish_response(&context, plain, jet)?;
+    let jet = at_side(simple, &context.jets, left)?;
+    let mut result = finish_response(context, plain, jet)?;
     if context.near(x - a)? {
-        let alternate = at_side(simple, context.jets, !left)?;
+        let alternate = at_side(simple, &context.jets, !left)?;
         let seam_x = Jet {
             value: a.value,
             ..x
         };
         let inputs = [l, a, p, seam_x, e, i];
-        let before = at_side(simple, inputs, true)?;
-        let after = at_side(simple, inputs, false)?;
+        let before = at_side(simple, &inputs, true)?;
+        let after = at_side(simple, &inputs, false)?;
         result.shear = seam_output(
-            &context,
+            context,
             plain.shear,
             jet.shear,
             alternate.shear,
@@ -110,7 +110,7 @@ fn response<T: Float>(
             "x - a",
         )?;
         result.moment = seam_output(
-            &context,
+            context,
             plain.moment,
             jet.moment,
             alternate.moment,
@@ -229,7 +229,7 @@ macro_rules! measured_point {
                 context.position("x", x, l)?;
                 context.positive("e", e)?;
                 context.positive("i", i)?;
-                response(plain, context, $simple)
+                response(plain, &context, $simple)
             }
             /// Propagates extrema; arrays are length, a, p, e, i.
             /// # Usage
@@ -263,12 +263,20 @@ macro_rules! measured_point {
                 if $simple && context.near(l - Jet::constant(2.0) * a)? {
                     let before = simple_extreme_side(context.jets, true);
                     let after = simple_extreme_side(context.jets, false);
+                    let seam_a = Jet {
+                        value: l.value / 2.0,
+                        ..a
+                    };
+                    let seam_inputs = [l, seam_a, p, e, i];
+                    let seam_before = simple_extreme_side(seam_inputs, true);
+                    let seam_after = simple_extreme_side(seam_inputs, false);
+
                     result.deflection.value = seam_output(
                         &context,
                         plain.deflection.value,
                         before.value,
                         after.value,
-                        0.0,
+                        (seam_before.value.value - seam_after.value.value).abs(),
                         "span - 2 a",
                     )?;
                     result.deflection.x = seam_output(
@@ -276,7 +284,7 @@ macro_rules! measured_point {
                         plain.deflection.x,
                         before.x,
                         after.x,
-                        0.0,
+                        (seam_before.x.value - seam_after.x.value).abs(),
                         "span - 2 a",
                     )?;
                 }
