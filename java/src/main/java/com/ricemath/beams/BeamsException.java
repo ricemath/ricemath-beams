@@ -19,20 +19,31 @@ public final class BeamsException extends RuntimeException {
     }
 
     /** All fields of rm_beams_error_detail. Numeric fields are valid when their set bit is on.
+     *
      * @param code encoded kind and argument position
+     *
      * @param set valid field bits: expected=1, found=2, index=4, expectedValue=8, foundValue=16
+     *
      * @param expected required count
+     *
      * @param found actual count
+     *
      * @param index failing element
+     *
      * @param expectedValue required numeric value
+     *
      * @param foundValue actual numeric value
+     *
      * @param field core field name
+     *
      * @param reason explanation
      */
     public record Detail(int code, int set, long expected, long found, long index,
                          double expectedValue, double foundValue, String field, String reason) implements java.io.Serializable {}
 
+    /** Native kind retained for serialization. */
     private final Kind kind;
+    /** Native detail retained for serialization. */
     private final Detail detail;
 
     BeamsException(MemorySegment m) { this(read(m)); }
@@ -47,8 +58,10 @@ public final class BeamsException extends RuntimeException {
             m.get(ValueLayout.JAVA_DOUBLE, 32), m.get(ValueLayout.JAVA_DOUBLE, 40),
             m.asSlice(48, 32).getString(0), m.asSlice(80, 128).getString(0));
     }
-    /** Returns the native error kind. @return kind */
+    /** Returns the native error kind.
+     * @return kind */
     public Kind kind() { return kind; }
-    /** Returns all native detail fields. @return immutable detail */
+    /** Returns all native detail fields.
+     * @return immutable detail */
     public Detail detail() { return detail; }
 }
