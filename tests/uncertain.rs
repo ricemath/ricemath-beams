@@ -31,6 +31,50 @@ fn reaction_gradient_and_bits() {
     assert_eq!(exact.std_dev, 0.0);
 }
 
+fn reference_inputs<const N: usize>(
+    columns: &[&str],
+) -> ([f64; N], [f64; N], Option<[[f64; N]; N]>) {
+    let numbers = |column: usize| {
+        columns[column]
+            .split(',')
+            .map(|x| x.parse::<f64>().unwrap())
+            .collect::<Vec<_>>()
+    };
+    let correlation = if columns[3] == "none" {
+        None
+    } else {
+        let flat = numbers(3);
+        Some(core::array::from_fn(|i| {
+            core::array::from_fn(|j| flat[i * N + j])
+        }))
+    };
+    (
+        numbers(1).try_into().unwrap(),
+        numbers(2).try_into().unwrap(),
+        correlation,
+    )
+}
+
+fn assert_reference<const N: usize>(
+    result: ricemath_beams::uncertain::Uncertain<f64, N>,
+    columns: &[&str],
+) {
+    let expected = columns[4].split(',').map(|x| x.parse::<f64>().unwrap());
+    for (actual, expected) in result.gradient.iter().zip(expected) {
+        assert!(
+            (actual - expected).abs() <= 1e-9 * expected.abs() + 1e-45,
+            "{}: {actual} != {expected}",
+            columns[0]
+        );
+    }
+    let expected_std: f64 = columns[5].parse().unwrap();
+    assert!(
+        (result.std_dev - expected_std).abs() <= 1e-9 * expected_std.abs() + 1e-45,
+        "{} std_dev",
+        columns[0]
+    );
+}
+
 #[test]
 fn replay_independent_fifty_digit_reference() {
     for row in include_str!("data/uncertain_reference.tsv")
@@ -38,129 +82,74 @@ fn replay_independent_fifty_digit_reference() {
         .filter(|row| !row.starts_with('#'))
     {
         let columns: Vec<_> = row.split('\t').collect();
-        let numbers = |column: usize| {
-            columns[column]
-                .split(',')
-                .map(|x| x.parse::<f64>().unwrap())
-                .collect::<Vec<_>>()
-        };
-        let values = numbers(1);
-        let deviations = numbers(2);
-        let expected = numbers(4);
-        let expected_std: f64 = columns[5].parse().unwrap();
         macro_rules! check {
-            ($f:ident, $n:tt) => {{
-                let values: [f64; $n] = values.try_into().unwrap();
-                let deviations: [f64; $n] = deviations.try_into().unwrap();
-                let correlation = if columns[3] == "none" {
-                    None
-                } else {
-                    let flat = numbers(3);
-                    Some(core::array::from_fn(|i| {
-                        core::array::from_fn(|j| flat[i * $n + j])
-                    }))
-                };
+            ($f:ident) => {{
+                let (values, deviations, correlation) = reference_inputs(&columns);
                 let result =
                     ricemath_beams::influence::$f(values, deviations, correlation).unwrap();
-                for (actual, expected) in result.gradient.iter().zip(expected) {
-                    assert!(
-                        (actual - expected).abs() <= 1e-9 * expected.abs() + 1e-45,
-                        "{}: {actual} != {expected}",
-                        columns[0]
-                    );
-                }
-                assert!(
-                    (result.std_dev - expected_std).abs() <= 1e-9 * expected_std.abs() + 1e-45,
-                    "{} std_dev",
-                    columns[0]
-                );
+                assert_reference(result, &columns);
             }};
         }
         match columns[0] {
-            "influence_reaction_a" => check!(influence_reaction_a_propagate, 2),
-            "influence_reaction_b" => check!(influence_reaction_b_propagate, 2),
-            "influence_shear" => check!(influence_shear_propagate, 3),
-            "influence_moment" => check!(influence_moment_propagate, 3),
-            "influence_deflection" => check!(influence_deflection_propagate, 5),
-            "influence_slope" => check!(influence_slope_propagate, 5),
+            "influence_reaction_a" => check!(influence_reaction_a_propagate),
+            "influence_reaction_b" => check!(influence_reaction_b_propagate),
+            "influence_shear" => check!(influence_shear_propagate),
+            "influence_moment" => check!(influence_moment_propagate),
+            "influence_deflection" => check!(influence_deflection_propagate),
+            "influence_slope" => check!(influence_slope_propagate),
             other => panic!("unknown reference function {other}"),
+        }
+    }
+}
+
+fn assert_nominal<T: ricemath_beams::Float, const N: usize>(
+    plain: T,
+    uncertain: ricemath_beams::uncertain::Uncertain<T, N>,
+) {
+    assert_eq!(uncertain.value.to_f64().to_bits(), plain.to_f64().to_bits());
+    assert_eq!(uncertain.std_dev, T::ZERO);
+    assert!(uncertain.warning.is_none());
+}
+
+fn influence_nominals<T: ricemath_beams::Float>() {
+    use ricemath_beams::influence::*;
+    let l = T::from_f64(4.0);
+    let e = T::from_f64(2.0);
+    let i = T::from_f64(3.0);
+    for a in [0.0, 0.1, 2.0, 3.9, 4.0].map(T::from_f64) {
+        assert_nominal(
+            influence_reaction_a(l, a).unwrap(),
+            influence_reaction_a_propagate([l, a], [T::ZERO; 2], None).unwrap(),
+        );
+        assert_nominal(
+            influence_reaction_b(l, a).unwrap(),
+            influence_reaction_b_propagate([l, a], [T::ZERO; 2], None).unwrap(),
+        );
+        for x in [0.0, 1.0, 2.0, 3.0, 4.0].map(T::from_f64) {
+            assert_nominal(
+                influence_shear(l, x, a).unwrap(),
+                influence_shear_propagate([l, x, a], [T::ZERO; 3], None).unwrap(),
+            );
+            assert_nominal(
+                influence_moment(l, x, a).unwrap(),
+                influence_moment_propagate([l, x, a], [T::ZERO; 3], None).unwrap(),
+            );
+            assert_nominal(
+                influence_deflection(l, x, a, e, i).unwrap(),
+                influence_deflection_propagate([l, x, a, e, i], [T::ZERO; 5], None).unwrap(),
+            );
+            assert_nominal(
+                influence_slope(l, x, a, e, i).unwrap(),
+                influence_slope_propagate([l, x, a, e, i], [T::ZERO; 5], None).unwrap(),
+            );
         }
     }
 }
 
 #[test]
 fn all_influence_nominals_and_exact_inputs_preserve_bits() {
-    macro_rules! check {
-        ($plain:ident, $propagate:ident, $values:expr, $n:tt) => {{
-            let values = $values;
-            let result = ricemath_beams::influence::$propagate(values, [0.0; $n], None).unwrap();
-            let plain = ricemath_beams::influence::$plain;
-            let expected = call_plain!(plain, values, $n);
-            assert_eq!(result.value.to_bits(), expected.to_bits());
-            assert_eq!(result.std_dev, 0.0);
-            assert!(result.warning.is_none());
-        }};
-    }
-    macro_rules! call_plain {
-        ($f:ident, $v:ident, 2) => {{
-            let [l, a] = $v;
-            $f(l, a).unwrap()
-        }};
-        ($f:ident, $v:ident, 3) => {{
-            let [l, x, a] = $v;
-            $f(l, x, a).unwrap()
-        }};
-        ($f:ident, $v:ident, 5) => {{
-            let [l, x, a, e, i] = $v;
-            $f(l, x, a, e, i).unwrap()
-        }};
-    }
-    macro_rules! all {
-        ($t:ty) => {{
-            for a in [0.0, 0.1, 2.0, 3.9, 4.0] {
-                check!(
-                    influence_reaction_a,
-                    influence_reaction_a_propagate,
-                    [<$t>::from(4.0_f32), a],
-                    2
-                );
-                check!(
-                    influence_reaction_b,
-                    influence_reaction_b_propagate,
-                    [<$t>::from(4.0_f32), a],
-                    2
-                );
-                for x in [0.0, 1.0, 2.0, 3.0, 4.0] {
-                    check!(
-                        influence_shear,
-                        influence_shear_propagate,
-                        [<$t>::from(4.0_f32), x, a],
-                        3
-                    );
-                    check!(
-                        influence_moment,
-                        influence_moment_propagate,
-                        [<$t>::from(4.0_f32), x, a],
-                        3
-                    );
-                    check!(
-                        influence_deflection,
-                        influence_deflection_propagate,
-                        [<$t>::from(4.0_f32), x, a, 2.0, 3.0],
-                        5
-                    );
-                    check!(
-                        influence_slope,
-                        influence_slope_propagate,
-                        [<$t>::from(4.0_f32), x, a, 2.0, 3.0],
-                        5
-                    );
-                }
-            }
-        }};
-    }
-    all!(f64);
-    all!(f32);
+    influence_nominals::<f32>();
+    influence_nominals::<f64>();
 }
 
 #[test]
