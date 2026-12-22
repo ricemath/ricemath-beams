@@ -10,7 +10,6 @@ from collections.abc import Callable, Sequence
 from datetime import UTC, datetime
 from pathlib import Path
 
-import formulas
 import mpmath as mp
 
 
@@ -58,6 +57,95 @@ def encode(values: Sequence[mp.mpf]) -> str:
     return ",".join(mp.nstr(x, 48) for x in values)
 
 
+def beam_values(name: str, operation: str, args: Sequence[mp.mpf]) -> list[mp.mpf]:
+    """Textbook dimensional forms of the seven smooth cases named by spec/*.yaml."""
+    l, w = args[:2]
+    zero = mp.mpf(0)
+    if operation == "react":
+        if name == "simple_uniform":
+            return [w * l / 2, w * l / 2, zero, zero]
+        if name == "simple_triangular":
+            return [w * l / 6, w * l / 3, zero, zero]
+        if name == "cantilever_uniform":
+            return [w * l, zero, -w * l * l / 2, zero]
+        if name == "cantilever_triangular":
+            return [w * l / 2, zero, -w * l * l / 6, zero]
+        if name == "cantilever_end_couple":
+            return [zero, zero, -w, zero]
+        if name == "fixed_uniform":
+            return [w * l / 2, w * l / 2, -w * l * l / 12, -w * l * l / 12]
+        return [5 * w * l / 8, 3 * w * l / 8, -w * l * l / 8, zero]
+    if operation == "ext":
+        e, i = args[2:]
+        if name == "simple_uniform":
+            return [w * l**2 / 8, l / 2, -5 * w * l**4 / (384 * e * i), l / 2]
+        if name == "cantilever_uniform":
+            return [-w * l**2 / 2, zero, -w * l**4 / (8 * e * i), l]
+        if name == "cantilever_triangular":
+            return [-w * l**2 / 6, zero, -w * l**4 / (30 * e * i), l]
+        if name == "cantilever_end_couple":
+            return [-w, zero, -w * l**2 / (2 * e * i), l]
+        if name == "fixed_uniform":
+            return [-w * l**2 / 12, zero, -w * l**4 / (384 * e * i), l / 2]
+        if name == "simple_triangular":
+            q = mp.sqrt(1 - mp.sqrt(mp.mpf(8) / 15))
+            moment, moment_x = w * l**2 / (9 * mp.sqrt(3)), l / mp.sqrt(3)
+        else:
+            q = (15 - mp.sqrt(33)) / 16
+            moment, moment_x = -w * l**2 / 8, zero
+        deflection = beam_values(name, "at", [l, w, l * q, e, i])[3]
+        return [moment, moment_x, deflection, l * q]
+    x, e, i = args[2:]
+    ei = e * i
+    if name == "simple_uniform":
+        return [
+            w * (l / 2 - x),
+            w * x * (l - x) / 2,
+            -w * (l**3 - 6 * l * x * x + 4 * x**3) / (24 * ei),
+            -w * x * (l**3 - 2 * l * x * x + x**3) / (24 * ei),
+        ]
+    if name == "simple_triangular":
+        return [
+            w * (l * l - 3 * x * x) / (6 * l),
+            w * x * (l * l - x * x) / (6 * l),
+            -w * (7 * l**4 - 30 * l * l * x * x + 15 * x**4) / (360 * l * ei),
+            -w * x * (l * l - x * x) * (7 * l * l - 3 * x * x) / (360 * l * ei),
+        ]
+    if name == "cantilever_uniform":
+        return [
+            w * (l - x),
+            -w * (l - x) ** 2 / 2,
+            -w * x * (3 * l * l - 3 * l * x + x * x) / (6 * ei),
+            -w * x * x * (6 * l * l - 4 * l * x + x * x) / (24 * ei),
+        ]
+    if name == "cantilever_triangular":
+        return [
+            w * (l - x) ** 2 / (2 * l),
+            -w * (l - x) ** 3 / (6 * l),
+            -w * (l**4 - (l - x) ** 4) / (24 * l * ei),
+            -w
+            * x
+            * x
+            * (10 * l**3 - 10 * l * l * x + 5 * l * x * x - x**3)
+            / (120 * l * ei),
+        ]
+    if name == "cantilever_end_couple":
+        return [zero, -w, -w * x / ei, -w * x * x / (2 * ei)]
+    if name == "fixed_uniform":
+        return [
+            w * (l / 2 - x),
+            -w * (l * l - 6 * l * x + 6 * x * x) / 12,
+            -w * x * (l - x) * (l - 2 * x) / (12 * ei),
+            -w * x * x * (l - x) ** 2 / (24 * ei),
+        ]
+    return [
+        w * (5 * l / 8 - x),
+        w * (l - x) * (4 * x - l) / 8,
+        -w * x * (6 * l * l - 15 * l * x + 8 * x * x) / (48 * ei),
+        -w * x * x * (l - x) * (3 * l - 2 * x) / (48 * ei),
+    ]
+
+
 def beam_references() -> list[str]:
     """Differentiate the checked spec forms independently of the Rust adapters."""
     rows = []
@@ -91,7 +179,6 @@ def beam_references() -> list[str]:
                     ["moment", "moment_x", "deflection", "deflection_x"],
                 ),
             ]:
-                function = getattr(formulas, name + "_" + suffix)
                 values = list(map(mp.mpf, [length, load, *extra]))
                 count = len(values)
                 deviations = [mp.mpf(j + 1) / 1000 for j in range(count)]
@@ -103,12 +190,13 @@ def beam_references() -> list[str]:
                             x: mp.mpf,
                             j: int = j,
                             values: list[mp.mpf] = values,
-                            function: Callable = function,
+                            name: str = name,
+                            suffix: str = suffix,
                             component: int = component,
                         ) -> mp.mpf:
                             args = values.copy()
                             args[j] = x
-                            return function(formulas.MP, args)[component]
+                            return beam_values(name, suffix, args)[component]
 
                         derivatives.append(mp.diff(varied, values[j]))
                     variance = sum(
