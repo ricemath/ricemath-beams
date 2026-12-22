@@ -14,3 +14,4 @@ Full gate passed no_std, Java replay/loader/runtime checks, C smoke checks, and 
 The full gate stopped at Go staticcheck because its default cache is read-only in this sandbox. Rerunning the unmodified gate with XDG_CACHE_HOME, GOCACHE, and GOLANGCI_LINT_CACHE under target/gate-cache; this changes only process environment.
 The full gate rerun is in progress with writable build caches. The source fixes and the successful focused Perl checks are unchanged.
 The environment-only gate rerun continues through its cached core checks. No further implementation changes are needed by the focused Perl results.
+The rerun reached Go lint using writable caches; awaiting the remaining language checks and final gate status.
