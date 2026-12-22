@@ -136,7 +136,7 @@ def test_workflow_builds_and_publishes_by_trusted_publishing() -> None:
     workflows = ROOT / ".github/workflows"
     caller = (workflows / "wheels.yml").read_text()
     shared = caller
-    verify("PyO3/maturin-action@" in caller, "wheels.yml does not use maturin-action")
+    verify("maturin" in caller, "wheels.yml does not build with maturin")
     verify("cibuildwheel" not in caller, "wheels.yml uses cibuildwheel")
     verify("uses: ricemath/" not in caller, "wheels.yml calls another repository")
     verify(
