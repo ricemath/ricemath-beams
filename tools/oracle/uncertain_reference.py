@@ -47,7 +47,7 @@ def influence(name: str, args: Sequence[MPFloat]) -> MPFloat:
 
 
 def variation(
-    function: Callable[[Sequence[MPFloat]], mpf | list[MPFloat]],
+    function: Callable[[Sequence[MPFloat]], MPFloat | list[MPFloat]],
     values: list[MPFloat],
     index: int,
     component: int = 0,
