@@ -18,6 +18,8 @@ covariance.uncertain <- function(a, b) {
   sum(a$terms[keys] * b$terms[keys])
 }
 
+registerS3method("Ops", "uncertain", Ops.uncertain)
+
 test_that("shared input across calls retains covariance", {
   x <- measured(2, .01)
   a <- influence_reaction_a(4, x)
