@@ -11,6 +11,9 @@ our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 #<<< API rows: name, C symbol, argument names, result record.
 my @table = (
+    ['reactions', 'rm_beams_reactions', 'beam', 'Reactions'],
+    ['at', 'rm_beams_at', 'beam x e i', 'Response'],
+    ['extremes', 'rm_beams_extremes', 'beam e i', 'Extremes'],
     ['influence_reaction_a', 'rm_beams_influence_reaction_a', 'span load_x', 'Scalar'],
     ['influence_reaction_b', 'rm_beams_influence_reaction_b', 'span load_x', 'Scalar'],
     ['influence_shear', 'rm_beams_influence_shear', 'span section load_x', 'Scalar'],
@@ -39,7 +42,25 @@ sub _uncertain {
     my ( $row,  $precision, @inputs )    = @_;
     my ( $name, $cname,     $arguments ) = @{$row};
     my @names = split /[ ]/xms, $arguments;
-    croak "$name has no uncertain form" if $name !~ /\Ainfluence_/xms;
+    my $kind;
+    if ( $name eq 'reactions' || $name eq 'at' || $name eq 'extremes' ) {
+        my $beam = shift @inputs;
+        $kind = $beam->{kind};
+        my @constructor = @{ $beam->{args} };
+        my @counts      = ( 3, 2, 4, 2, 3, 3, 3, 2, 2, 4, 2, 3, 2, 3, 2, 3, 3 );
+        croak 'kind has no uncertain form' if !defined $kind || $kind < 0 || $kind > 16;
+        splice @constructor, $counts[$kind] if @constructor > $counts[$kind];
+        unshift @inputs, @constructor;
+        my $first = $kind >= 6 && $kind <= 10 ? 'length' : 'span';
+        @names = (
+            $first,
+            (     $kind == 0 || $kind == 6 ? ( 'a',  'p' )
+                : $kind == 5               ? ( 'ma', 'mb' )
+                : ( $kind == 8 ? 'm' : 'w' )
+            ),
+            @names[ 1 .. $#names ]
+        );
+    }
     my ( @values, @deviations );
     for my $input (@inputs) {
         croak 'Uncertain correlations would be lost; use independent measured records'
@@ -55,39 +76,64 @@ sub _uncertain {
     my $ffi     = Math::RiceMath::Beams::FFI->instance;
     my $format  = _format($precision);
     my $n       = @values;
+    my $count   = defined $kind ? 4 : 1;
     my @buffers = (
         pack( "$format*", @values ),
         pack( "$format*", @deviations ),
-        "\0" x $ffi->sizeof($precision),
-        "\0" x $ffi->sizeof($precision),
-        "\0" x 4, "\0" x ( $n * $ffi->sizeof($precision) )
+        "\0" x ( $count * $ffi->sizeof($precision) ),
+        "\0" x ( $count * $ffi->sizeof($precision) ),
+        "\0" x ( 4 * $count ),
+        "\0" x ( $count * $n * $ffi->sizeof($precision) )
     );
     my @pointers = map { ( scalar_to_buffer($_) )[0] } @buffers;
     my $detail   = Math::RiceMath::Beams::FFI::Detail->new;
     my $function = $ffi->function( $cname . ( $precision eq 'float' ? '_f32' : q{} ) . '_propagate',
-        [ ( ('opaque') x 7 ), 'Detail' ], 'sint32' );
-    my $status = $function->call( @pointers[ 0, 1 ], undef, @pointers[ 2 .. 5 ], $detail );
+        [ ( defined $kind ? ('uint32') : () ), ( ('opaque') x 7 ), 'Detail' ], 'sint32' );
+    my $status = $function->call( (defined $kind ? ($kind) : ()), @pointers[ 0, 1 ], undef, @pointers[ 2 .. 5 ], $detail );
     croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
-    my $note = unpack 'l', $buffers[4];
-    my @warnings;
+    my @v     = unpack "$format*", $buffers[2];
+    my @s     = unpack "$format*", $buffers[3];
+    my @notes = unpack 'l*',       $buffers[4];
+    my @g     = unpack "$format*", $buffers[5];
+    my ( @warnings, %unavailable, %out );
+    my $fields = defined $kind ? Math::RiceMath::Beams::FFI->fields( $row->[3] ) : ['value'];
 
-    if ( ( $note & 255 ) == 1 ) {
-        my $message = 'near_limit: ' . ( $names[ ( $note >> 8 ) - 1 ] // 'input' );
-        push @warnings, $message;
-        carp $message;
+    for my $k ( 0 .. $count - 1 ) {
+        my $field = $fields->[$k];
+        my $note  = $notes[$k];
+        my $input = $names[ ( $note >> 8 ) - 1 ] // 'input';
+        if ( ( $note & 255 ) == 2 ) {
+            $unavailable{$field} = "jump near $input";
+            $out{$field}         = undef;
+            next;
+        }
+        if ( ( $note & 255 ) == 1 ) {
+            my $message = "near_limit: $input";
+            if ( !grep { $_ eq $message } @warnings ) {
+                push @warnings, $message;
+                carp $message;
+            }
+        }
+        $out{$field} = {
+            value    => $v[$k],
+            std_dev  => $s[$k],
+            gradient => [ @g[ $k * $n .. ( $k + 1 ) * $n - 1 ] ]
+        };
     }
-    return {
-        value       => unpack( $format, $buffers[2] ),
-        std_dev     => unpack( $format, $buffers[3] ),
-        gradient    => [ unpack "$format*", $buffers[5] ],
-        warnings    => \@warnings,
-        unavailable => {}
-    };
+    my $out = defined $kind ? \%out : $out{value};
+    $out->{warnings}    = \@warnings;
+    $out->{unavailable} = \%unavailable;
+    return $out;
 }
 
 sub _has_measured {
     my ( $name, $values ) = @_;
-    return $name =~ /\Ainfluence_/xms && grep { ref $_ } @{$values};
+    return scalar grep { ref $_ } @{$values} if $name =~ /\Ainfluence_/xms;
+    if ( $name eq 'reactions' || $name eq 'at' || $name eq 'extremes' ) {
+        my ( $beam, @rest ) = @{$values};
+        return scalar grep { ref $_ } ( @{ $beam->{args} }, @rest );
+    }
+    return 0;
 }
 
 sub _call {

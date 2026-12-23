@@ -20,7 +20,7 @@ function [r, err] = ricemath_beams_uncertain(name, varargin)
         deviations(end + 1) = double(deviation);
     end
     [r, err] = ricemath_beams_mex('__uncertain', name, double(kind), ...
-                                 values, deviations, double(use_single));
+                                  values, deviations, double(use_single));
     if isempty(err)
         % Decode the C notes, preserving corner and input limit warnings.
         names = {'span', 'section', 'load_x', 'e', 'i'};
