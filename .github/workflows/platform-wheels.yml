@@ -237,6 +237,77 @@ jobs:
           path: wheelhouse/*.whl
           if-no-files-found: error
 
+  # The source package: build it, install it from the file alone (offline) and run the replay.
+  sdist:
+    if: ${{ inputs.package-kind != 'ctypes' }}
+    name: sdist
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build the source package, install it and run the replay
+        shell: bash
+        run: |
+          cp LICENSE-MIT LICENSE-APACHE python/
+          cargo run --release --locked -j 2 -p "$REPLAY_PACKAGE" --example "$REPLAY_EXAMPLE" > fixture_results.tsv
+          cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
+          mkdir -p "python/$PYTHON_PACKAGE/_lib"
+          cp "target/release/lib${LIBRARY_STEM}.so" "python/$PYTHON_PACKAGE/_lib/"
+          python -m pip install "maturin>=1.9,<2" pytest
+          (cd python && python -m maturin sdist --out ../sdist-out)
+          python -m venv sdist-venv
+          sdist-venv/bin/python -m pip install pytest "maturin>=1.9,<2"
+          sdist-venv/bin/python -m pip install --no-deps --no-build-isolation sdist-out/*.tar.gz
+          mkdir -p sdist-run && cd sdist-run
+          ../sdist-venv/bin/python -c "import $PYTHON_PACKAGE; assert $PYTHON_PACKAGE._BACKEND == 'pyo3'"
+          env "$REPLAY_RESULTS_VARIABLE=$GITHUB_WORKSPACE/fixture_results.tsv" ../sdist-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extra-sdist
+          path: sdist-out/*.tar.gz
+          if-no-files-found: error
+
+  # Free-threaded Python (cp313t, cp314t): no abi3, so the build drops the abi3 feature.
+  freethreaded:
+    if: ${{ inputs.package-kind != 'ctypes' }}
+    name: free-threaded ${{ matrix.python }} ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.13t", "3.14t"]
+        include:
+          - {platform: linux-x86_64, os: ubuntu-24.04, prefix: lib, suffix: .so}
+          - {platform: macos-arm64, os: macos-15, prefix: lib, suffix: .dylib}
+          - {platform: windows-x86_64, os: windows-2022, prefix: "", suffix: .dll}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build the wheel, install it and run the replay and the 4-thread test
+        shell: bash
+        run: |
+          cp LICENSE-MIT LICENSE-APACHE python/
+          cargo run --release --locked -j 2 -p "$REPLAY_PACKAGE" --example "$REPLAY_EXAMPLE" > fixture_results.tsv
+          cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
+          mkdir -p "python/$PYTHON_PACKAGE/_lib"
+          cp "target/release/${{ matrix.prefix }}${LIBRARY_STEM}${{ matrix.suffix }}" "python/$PYTHON_PACKAGE/_lib/"
+          python -m pip install "maturin>=1.9,<2" pytest
+          (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
+          python -m pip install --no-deps --no-index wheelhouse/*.whl
+          mkdir -p wheel-run && cd wheel-run
+          python -c "import sys, $PYTHON_PACKAGE; assert not sys._is_gil_enabled()"
+          export PYTHONPATH="$GITHUB_WORKSPACE/python/tests"
+          env "$REPLAY_RESULTS_VARIABLE=$GITHUB_WORKSPACE/fixture_results.tsv" python -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py ../python/tests/test_threads_four.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extra-freethreaded-${{ matrix.python }}-${{ matrix.platform }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
   # Kind ctypes: a pure Python package (own build backend in python/pyproject.toml) that loads the
   # C library with ctypes. No maturin. The C library is built first, then the wheel, then the
   # wheel is installed in a clean environment and the tests run against the installed copy.
