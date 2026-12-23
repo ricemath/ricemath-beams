@@ -102,10 +102,10 @@ function [names, seam] = warning_names(name, kind, values, deviations)
     if any(kind == [0 6])
         names = [names(1), {'a', 'p'}];
         if strcmp(name, 'at') && ...
-                abs(values(4) - values(2)) <= 2 * hypot(deviations(4), deviations(2))
+                near_seam(values(4) - values(2), hypot(deviations(4), deviations(2)))
             seam = 'x - a';
         elseif kind == 0 && strcmp(name, 'extremes') && ...
-                abs(values(1) - 2 * values(2)) <= 2 * hypot(deviations(1), 2 * deviations(2))
+                near_seam(values(1) - 2 * values(2), hypot(deviations(1), 2 * deviations(2)))
             seam = 'span - 2 a';
         end
     end
@@ -127,7 +127,12 @@ function [names, seam] = influence_names(values, deviations)
     seam = '';
     if numel(values) == 2
         names = {'span', 'load_x'};
-    elseif abs(values(3) - values(2)) <= 2 * hypot(deviations(2), deviations(3))
+    elseif near_seam(values(3) - values(2), hypot(deviations(2), deviations(3)))
         seam = 'load_x - section';
     end
+end
+
+function result = near_seam(gap, sigma)
+    % An exact branch quantity cannot cross a seam due to uncertainty.
+    result = sigma > 0 && abs(gap) <= 2 * sigma;
 end

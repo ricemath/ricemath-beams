@@ -104,3 +104,11 @@ end
 %! [message, identifier] = lastwarn();
 %! assert(identifier, 'ricemath:beams:near_limit');
 %! assert(~isempty(strfind(message, 'load_x')));
+
+%!test
+%! % Given an exact branch quantity, when only span is near its limit, then span is named.
+%! lastwarn('');
+%! r = ricemath.beams.influence_moment(struct('value', 0.1, 'std_dev', 0.1), 0.05, 0.05);
+%! [message, identifier] = lastwarn();
+%! assert(identifier, 'ricemath:beams:near_limit');
+%! assert(~isempty(strfind(message, 'span')));
