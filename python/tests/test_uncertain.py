@@ -224,7 +224,17 @@ def test_scalar_overload_types() -> None:
         )
 
 
-def test_end_moment_search_warning_names_stiffness_input() -> None:
-    """Given uncertain stiffness in an end-moment search, the warning names e."""
-    with pytest.warns(beams.NearLimitWarning, match="near_limit: e$"):
-        beams.search_extremes((5, [4, 2, 8]), Measured(0.01, 0.01), 3, [])
+@pytest.mark.parametrize(
+    ("name", "arguments"),
+    [
+        ("continuous_span_ends", ([beams.SpanLoad(Measured(4), 1, 2, 1)],)),
+        (
+            "stiffness_solve",
+            ([beams.StiffnessSpan(Measured(4), 2, 3, [])], [1, 1]),
+        ),
+    ],
+)
+def test_uncertain_array_records_have_clear_error(name: str, arguments: tuple) -> None:
+    """Given measured fields in batch records, reject them with the scalar-only explanation."""
+    with pytest.raises(TypeError, match="arrays require plain numbers"):
+        getattr(beams, name)(*arguments)
