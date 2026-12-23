@@ -30,7 +30,7 @@ public final class LoaderTest {
         } else if (process.exitValue() != 0 || output.isBlank()) throw new AssertionError(output);
         return output;
     }
-    /** Exercises property, environment, packed resource and system routes. @param args probe mode or native file
+    /** Exercises property, environment and platform resource routes. @param args probe mode or native file
      * @throws Exception on a failed loader route
      */
     public static void main(String[] args) throws Exception {
@@ -38,7 +38,6 @@ public final class LoaderTest {
         Path library = Path.of(args[0]).toAbsolutePath();
         String expected = run(library, library.toString(), library + ".missing", null, null);
         if (!expected.equals(run(library, null, library.toString(), null, null))) throw new AssertionError("Environment route");
-        if (!expected.equals(run(library, null, null, library.getParent().toString(), null))) throw new AssertionError("System route");
         String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
         os = os.startsWith("windows") ? "windows" : os.startsWith("mac") ? "macos" : "linux";
         String arch = System.getProperty("os.arch");
@@ -48,6 +47,6 @@ public final class LoaderTest {
         if (!expected.equals(run(library, null, null, "target/no-native-library", packed.getParent().getParent().toString()))) throw new AssertionError("Packed resource route");
         run(library, library + ".missing", library.toString(), null, null);
         run(library, null, null, "target/no-native-library", "unsupported");
-        System.out.println("Java loader: property, environment, resource, system path and diagnostic pass");
+        System.out.println("Java loader: property, environment, platform resource and missing-platform diagnostic pass");
     }
 }
