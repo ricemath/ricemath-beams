@@ -2,3 +2,4 @@
 - Plan: run tools/gate.sh and report the result. No Rust change.
 - 2026-12-23T01:05:44Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: capi/tests/uncertain.c, capi/tests/uncertain_replay.rs, docs/worker-notes/demand-a809c6bffa1d4b6f807bf2eb62fbfe4c.md, tools/uncertain_patch.py.
 - 2026-12-23T01:06:45Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: capi/tests/uncertain.c, capi/tests/uncertain_replay.rs, docs/worker-notes/demand-a809c6bffa1d4b6f807bf2eb62fbfe4c.md, tools/uncertain_patch.py.
+- 2026-12-23T01:08:16Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: capi/tests/uncertain.c, capi/tests/uncertain_replay.rs, docs/worker-notes/demand-a809c6bffa1d4b6f807bf2eb62fbfe4c.md, tools/uncertain_patch.py.
