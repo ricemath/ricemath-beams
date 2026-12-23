@@ -730,7 +730,7 @@ that names `std_dev`. The methods `reactionsPropagate`, `atPropagate`, `extremes
 `influencePropagate` take arrays and a row-major correlation matrix (`null` for none).
 The uncertain overloads use `double`; the `float` overloads stay plain.
 
-See [Numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
 `near_limit` warnings, unavailable outputs and correlated inputs.
 
 ## Release notes

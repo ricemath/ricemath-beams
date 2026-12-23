@@ -37,5 +37,5 @@ and adds its reason to `result$unavailable`, shown by printing the result. Other
 keep their values. A scalar jump, or no remaining output, is an error. Zero standard
 deviation is exact; the standard deviation has the unit of its input.
 
-See [Numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
 `near_limit` warnings, unavailable outputs and correlated inputs.
