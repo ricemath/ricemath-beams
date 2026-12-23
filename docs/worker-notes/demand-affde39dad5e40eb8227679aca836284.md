@@ -12,3 +12,4 @@ The gate retry is still running C lint; all task-specific validation remains gre
 The retry passed language lint and SIMD checks and is progressing through Rust tests. The existing plain signatures stay first; uncertainty-only overloads and the generic uncertain-beam alias now preserve useful inferred types.
 The complete gate continues through the aarch64 checks. No task-specific regressions have appeared; waiting for the Go, Python, R, and remaining bindings to complete.
 Full gate still being monitored; focused Python runtime and lint checks remain green, with no additional source edits.
+Full gate still being monitored; focused Python runtime and lint checks remain green, with no additional source edits.
