@@ -411,14 +411,14 @@ copy "rm-uncertain.cpy".
 01 result-std pic 9.999.
 procedure division.
     *> Plain: reactions and at of a simple point load.
-    move 0 to rm-kind
-    move 4 to rm-arg(1)
-    move 2 to rm-arg(2)
-    move 8 to rm-arg(3)
-    call static "rm_beams_reactions" using by reference rm-beam
-        rm-reactions rm-beams-error-detail returning rm-status-u end-call
+    move 0 to beam-kind
+    move 4 to beam-arg(1)
+    move 2 to beam-arg(2)
+    move 8 to beam-arg(3)
+    call static "rm_beams_reactions" using by reference rm-beams-beam
+        rm-beams-reactions rm-beams-error-detail returning rm-status-u end-call
     if rm-status-u not = 0 move 1 to return-code stop run end-if
-    move rm-force-a to result-value
+    move react-force-a to result-value
     display "plain reaction " result-value
     *> Uncertain: constructor values followed by x, e, i.
     initialize rm-inputs-u rm-deviations-u
@@ -499,7 +499,7 @@ independent inputs.
 Rust has `*_propagate`; C has `_propagate`; Go has `Propagate` functions.
 Java has `influencePropagate`, `reactionsPropagate`, `atPropagate` and
 `extremesPropagate`. Ada influence overloads and Fortran measured calls accept a
-correlation matrix. COBOL uses `rm-corr-u` and its correlation flag.
+correlation matrix. COBOL uses `rm-corr-u` and `rm-corr-pointer-u`.
 Python and R keep the caller's arithmetic and covariance across calls.
 For example, subtracting two results made from the same measured position must
 keep that shared source; treating them as independent gives the wrong spread.

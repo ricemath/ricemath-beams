@@ -68,6 +68,9 @@ step "user pages: plain words, Languages line, footer"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "uncertainty documentation: plain-first criteria and complete function coverage"
+node --test tests/uncertainty_docs.mjs
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PY_RELEASE'
 import json
@@ -621,6 +624,9 @@ mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_beams_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_beams_mex.mex
 cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example fixture_results > target/matlab/fixture_results.tsv
 RICEMATH_BEAMS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
+
+step "uncertainty guide: every displayed program and output"
+R_LIBS="$r_lib" python3 -I tools/run_uncertainty_docs.py
 
 step "Excel: functions.json matches the JSDoc"
 if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"

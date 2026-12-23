@@ -449,7 +449,7 @@ The names below are the Rust names of the crate root. The other language pages u
 **Method:** Uses the statics of a simple span: the moment is the moment of the forces on one side of the section.
 
 
-**Uncertainty:** `influence_moment_u` (independent) or `influence_moment_propagate` (correlated); `near_limit` warns at span and position bounds; `load_x = section` is a corner warning with the larger standard deviation; no value jump there, so the output remains available.
+**Uncertainty:** `influence_moment_u` (independent) or `influence_moment_propagate` (correlated); `near_limit` warns at span and position bounds; `load_x = section` is a corner warning with the larger standard deviation; no value jump there makes the output unavailable.
 
 ## Batch functions (Rust library only)
 
