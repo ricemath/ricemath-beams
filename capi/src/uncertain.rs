@@ -373,7 +373,7 @@ fn propagate<T: Float>(
         };
         eval(v, s, c).map(|items| (items, s.to_vec()))
     };
-    let (items, s) = catch_unwind(AssertUnwindSafe(run))
+    let (items, _s) = catch_unwind(AssertUnwindSafe(run))
         .map_err(|_| panic_fault())?
         .map_err(|e| fault_u(&e, args))?;
     for (k, it) in items.iter().enumerate() {
