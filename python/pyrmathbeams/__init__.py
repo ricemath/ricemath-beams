@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Checked beam calculations: the compiled pyo3 module when present, else ctypes (Python 3.11+)."""
 
+import ctypes
 from collections.abc import Callable
 from functools import wraps
 from importlib import import_module
@@ -20,6 +21,7 @@ from ._errors import (
 from ._functions import RESULTS, BeamKind, LoadKind, NodeSupport, StiffnessSpan
 from ._functions import pair as _ctypes_pair
 from ._native import LIB, LibraryNotFoundError
+from ._uncertain import NearLimitWarning, fallback
 
 _pyo3: ModuleType | None
 try:
@@ -49,6 +51,11 @@ def _compiled(function: Callable[..., Any]) -> Callable[..., Any]:
     def call(*args: object, **kwargs: object) -> object:
         try:
             return function(*args, **kwargs)
+        except TypeError as error:
+            from inspect import signature
+
+            arguments = signature(_ctypes_pair(function.__name__.removesuffix("_f32"))[0]).bind(*args, **kwargs).arguments
+            return fallback(function.__name__.removesuffix("_f32"), arguments, "_f32" if function.__name__.endswith("_f32") else "", error)
         except compiled_error as error:
             raise _same_error(error) from None
 
@@ -90,6 +97,7 @@ __all__ = [
     "LibraryNotFoundError",
     "LoadKind",
     "MovingMoment",
+    "NearLimitWarning",
     "NoValueError",
     "NodeSupport",
     "NullPointerError",

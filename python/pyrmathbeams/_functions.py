@@ -90,7 +90,7 @@ def factory(name: str, suffix: str = "") -> Callable[..., Any]:
     output_name = OUTPUTS.get(name, "MovingMoment")
     function = getattr(LIB, "rm_beams_" + name + suffix)
 
-    def call(*args: object, **kwargs: object) -> object:
+    def numeric(*args: object, **kwargs: object) -> object:
         native: list[Any] = []
         for parameter, value in signature.bind(*args, **kwargs).arguments.items():
             if parameter == "beam":
@@ -115,6 +115,14 @@ def factory(name: str, suffix: str = "") -> Callable[..., Any]:
             for r in (output if many else [output])
         ]
         return tuple(made) if many else made[0]
+
+    def call(*args: object, **kwargs: object) -> object:
+        try:
+            return numeric(*args, **kwargs)
+        except (TypeError, c.ArgumentError) as error:
+            from ._uncertain import fallback
+
+            return fallback(name, signature.bind(*args, **kwargs).arguments, suffix, error)
 
     for key, value in (
         ("__name__", name + suffix),
