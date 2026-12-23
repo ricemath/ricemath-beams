@@ -4,7 +4,7 @@ using System.Runtime.InteropServices;
 namespace RiceMath.Beams;
 
 /// <summary>The functions of the library. Each function with a float form has an overload with the F32 types.</summary>
-public static unsafe class BeamMath
+public static unsafe partial class BeamMath
 {
     private static void Check(int status, NDetail detail)
     {
