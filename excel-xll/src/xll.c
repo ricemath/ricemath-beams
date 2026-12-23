@@ -111,7 +111,7 @@ static int32_t spans_input(XLOPER12 *input, rm_beams_span_load *spans, size_t *n
 static void string_value(XLOPER12 *out, XCHAR *buffer, const char *text);
 /* Keep text and cells in thread-local storage until the next call on this thread. */
 static XLOPER12 *uncertain_result(int32_t code, rm_measured_out out, const rm_beams_error_detail *detail,
-                                const char *const *names, size_t n) {
+                                const char *const *names, const rm_measured *inputs, size_t n) {
     static _Thread_local XLOPER12 cells[3];
     static _Thread_local XCHAR text[256];
     char note[256] = "";
@@ -123,10 +123,28 @@ static XLOPER12 *uncertain_result(int32_t code, rm_measured_out out, const rm_be
     if (code != 0) {
         cells[0].val.err = xlerrNum; cells[1].val.err = xlerrNum;
         (void)snprintf(note, sizeof note, "%s: %s", detail->field, detail->reason);
-    } else if (out.note != 0) {
-        const size_t index = (size_t)((uint32_t)out.note >> 8);
-        const char *input = index > 0 && index <= n ? names[index - 1] : "input";
-        (void)snprintf(note, sizeof note, "%s: %s", rm_beams_note_text(out.note), input);
+    } else {
+        size_t used = 0;
+        for (size_t j = 0; j < n; ++j) {
+            const double v = inputs[j].value; const double u = inputs[j].std_dev;
+            const int positive = j == 0 || j >= 3;
+            const int near = positive ? u > 0 && v <= 2 * u :
+                (u > 0 && v <= 2 * u) || (hypot(inputs[0].std_dev, u) > 0 &&
+                inputs[0].value - v <= 2 * hypot(inputs[0].std_dev, u));
+            if (near && used < sizeof note) {
+                const int written = snprintf(note + used, sizeof note - used, "%s%s", used == 0 ? "near_limit: " : ", ", names[j]);
+                if (written > 0) { used += (size_t)written; }
+            }
+        }
+        if (out.note != 0 && used < sizeof note) {
+            const size_t index = (size_t)((uint32_t)out.note >> 8);
+            const char *input = index > 0 && index <= n ? names[index - 1] : "input";
+            if (n >= 3 && hypot(inputs[1].std_dev, inputs[2].std_dev) > 0 &&
+                fabs(inputs[2].value - inputs[1].value) <= 2 * hypot(inputs[1].std_dev, inputs[2].std_dev)) {
+                input = "load_x - section";
+            }
+            (void)snprintf(note + used, sizeof note - used, "%s%s", used == 0 ? "near_limit: " : ", ", input);
+        }
     }
     string_value(&cells[2], text, note);
     result.xltype = xltypeMulti; result.val.array.lparray = cells;
@@ -161,7 +179,8 @@ static int deviation(XLOPER12 *cell, double *value) {
     if (code == 0 && !deviation(std_load_x, &u_load_x)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.field, sizeof detail.field, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
     if (code == 0) { code = rm_beams_##name((rm_measured){span, u_span}, (rm_measured){load_x, u_load_x}, &out, &detail); } \
     static const char *const names[] = {"span", "load_x"}; \
-    return uncertain_result(code, out, &detail, names, 2); }
+    const rm_measured inputs[] = {{span, u_span}, {load_x, u_load_x}}; \
+    return uncertain_result(code, out, &detail, names, inputs, 2); }
 #define U_THREE(name) \
     __declspec(dllexport) XLOPER12 *xll_##name(double span, double section, double load_x, XLOPER12 *std_span, XLOPER12 *std_section, XLOPER12 *std_load_x); \
     XLOPER12 *xll_##name(double span, double section, double load_x, XLOPER12 *std_span, XLOPER12 *std_section, XLOPER12 *std_load_x) { \
@@ -175,7 +194,8 @@ static int deviation(XLOPER12 *cell, double *value) {
     if (code == 0 && !deviation(std_load_x, &u_load_x)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.field, sizeof detail.field, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
     if (code == 0) { code = rm_beams_##name((rm_measured){span, u_span}, (rm_measured){section, u_section}, (rm_measured){load_x, u_load_x}, &out, &detail); } \
     static const char *const names[] = {"span", "section", "load_x"}; \
-    return uncertain_result(code, out, &detail, names, 3); }
+    const rm_measured inputs[] = {{span, u_span}, {section, u_section}, {load_x, u_load_x}}; \
+    return uncertain_result(code, out, &detail, names, inputs, 3); }
 #define U_FIVE(name) \
     __declspec(dllexport) XLOPER12 *xll_##name(double span, double section, double load_x, double e, double i, XLOPER12 *std_span, XLOPER12 *std_section, XLOPER12 *std_load_x, XLOPER12 *std_e, XLOPER12 *std_i); \
     XLOPER12 *xll_##name(double span, double section, double load_x, double e, double i, XLOPER12 *std_span, XLOPER12 *std_section, XLOPER12 *std_load_x, XLOPER12 *std_e, XLOPER12 *std_i) { \
@@ -193,7 +213,8 @@ static int deviation(XLOPER12 *cell, double *value) {
     if (code == 0 && !deviation(std_i, &u_i)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.field, sizeof detail.field, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
     if (code == 0) { code = rm_beams_##name((rm_measured){span, u_span}, (rm_measured){section, u_section}, (rm_measured){load_x, u_load_x}, (rm_measured){e, u_e}, (rm_measured){i, u_i}, &out, &detail); } \
     static const char *const names[] = {"span", "section", "load_x", "e", "i"}; \
-    return uncertain_result(code, out, &detail, names, 5); }
+    const rm_measured inputs[] = {{span, u_span}, {section, u_section}, {load_x, u_load_x}, {e, u_e}, {i, u_i}}; \
+    return uncertain_result(code, out, &detail, names, inputs, 5); }
 #define UDF(name, id, shape, help) shape(name)
 #include "udf_list.h"
 #undef UDF

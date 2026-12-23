@@ -61,7 +61,7 @@ static void test_uncertain_edges(HMODULE dll) {
     if (cells != NULL) { check(cells[0].xltype == xltypeErr && uncertain_contains(&cells[2], "span")); }
     a[0] = 4; a[1] = 2; u[2].xltype = xltypeNum; u[2].val.num = 0.01;
     cells = uncertain_cells(invoke_uncertain(dll, "influence_moment", a, u, 3));
-    if (cells != NULL) { check(cells[0].xltype == xltypeNum && uncertain_contains(&cells[2], "near_limit")); }
+    if (cells != NULL) { check(cells[0].xltype == xltypeNum && uncertain_contains(&cells[2], "near_limit") && uncertain_contains(&cells[2], "load_x - section")); }
     cells = uncertain_cells(invoke_uncertain(dll, "influence_shear", a, u, 3));
     if (cells != NULL) { check(cells[0].xltype == xltypeErr && uncertain_contains(&cells[2], "jump")); }
 }
