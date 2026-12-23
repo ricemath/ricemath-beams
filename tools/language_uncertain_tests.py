@@ -132,6 +132,9 @@ def generate():
     (ROOT/'fortran/test/uncertain_reference.f90').write_text('\n'.join(f)+'\n')
     (ROOT/'ada/tests/uncertain_reference.adb').write_text('\n'.join(ada)+'\n')
     cobtext='\n'.join(cob)+'\n'
+    cobtext=re.sub(r'(?m)^(\s*display .*?)(\.)?$', r'\1 end-display\2', cobtext)
+    cobtext=re.sub(r'(?m)^(\s*compute .*?)(?=\n(?!       \+))', r'\1 end-compute', cobtext)
+    cobtext=cobtext.replace(' * largest-gradient\n', ' * largest-gradient end-compute\n')
     cobtext=re.sub(r'(?m)^move (-?[0-9.]+(?:[eE][-+]?[0-9]+)?) to ', lambda m: 'move '+(format(Decimal(m[1]), '.25E') if len(m[1]) > 30 else m[1])+' to ', cobtext)
     (ROOT/'cobol/tests/uncertain_reference.cob').write_text(cobtext)
 if __name__=='__main__': generate()

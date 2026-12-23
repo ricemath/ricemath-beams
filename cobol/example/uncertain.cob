@@ -7,7 +7,6 @@ copy "rm-types.cpy".
 copy "rm-uncertain.cpy".
 01 plain-result usage comp-2.
 01 note-text based pic x(256).
-01 result-text pic -(9)9.99999.
 procedure division.
     *> Plain calls keep their signature and result.
     move 4 to rm-value-u(1)
@@ -38,9 +37,8 @@ procedure division.
     if function integer(rm-note-u(1) / 256) not = 2
         move 1 to return-code stop run
     end-if
-    display "near_limit: load_x"
-    move rm-out-value-u(1) to result-text
-    display "value " function trim(result-text)
+    display "near_limit: load_x" end-display
+    display "value " rm-out-value-u(1) end-display
     move -1 to rm-std-dev-u(1)
     perform rm-beams-influence-reaction-a-u
     if function mod(rm-status-u, 256) not = 1 or rm-field(1:7) not = "std_dev"
@@ -52,6 +50,6 @@ procedure division.
     if rm-status-u = 0 or rm-field(1:4) not = "span"
         move 1 to return-code stop run
     end-if
-    display "COBOL uncertainty example passed"
+    display "COBOL uncertainty example passed" end-display
     goback.
 copy "rm-uncertain-calls.cpy".

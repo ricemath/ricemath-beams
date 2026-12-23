@@ -10603,27 +10603,27 @@ end-call
 perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
-display "COBOL uncertainty reference: 360 rows passed"
+display "COBOL uncertainty reference: 360 rows passed" end-display
 goback.
 check-reference.
   if rm-status-u not = 0 perform failed end-if
   if rm-out-value-u(field-index) not = plain-value(field-index) perform failed end-if
-  compute largest-gradient = 0
+  compute largest-gradient = 0 end-compute
   perform varying test-j from 1 by 1 until test-j > input-count
-    compute largest-gradient = function max(largest-gradient, function abs(eg(test-j)))
+    compute largest-gradient = function max(largest-gradient, function abs(eg(test-j))) end-compute
   end-perform
   perform varying test-j from 1 by 1 until test-j > input-count
-    compute grad-index = (field-index - 1) * input-count + test-j
-    compute delta-value = function abs(rm-gradient-u(grad-index) - eg(test-j))
+    compute grad-index = (field-index - 1) * input-count + test-j end-compute
+    compute delta-value = function abs(rm-gradient-u(grad-index) - eg(test-j)) end-compute
     compute tolerance-value = 0.000000001 * function abs(eg(test-j))
-       + 64 * 0.0000000000000002220446049250313 * largest-gradient
+       + 64 * 0.0000000000000002220446049250313 * largest-gradient end-compute
     if delta-value > tolerance-value perform failed end-if
   end-perform
-  compute delta-value = function abs(rm-out-std-dev-u(field-index) - expected-std)
-  compute tolerance-value = 0.000000001 * function abs(expected-std) + 1.0E-45
+  compute delta-value = function abs(rm-out-std-dev-u(field-index) - expected-std) end-compute
+  compute tolerance-value = 0.000000001 * function abs(expected-std) + 1.0E-45 end-compute
   if delta-value > tolerance-value perform failed end-if.
 failed.
-  display "reference failed: " test-row
+  display "reference failed: " test-row end-display
   move 1 to return-code
   stop run.
 copy "rm-uncertain-calls.cpy".
