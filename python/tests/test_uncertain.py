@@ -227,10 +227,10 @@ def test_scalar_overload_types() -> None:
 @pytest.mark.parametrize(
     ("name", "arguments"),
     [
-        ("continuous_span_ends", ([beams.SpanLoad(Measured(4), 1, 2, 1)],)),
+        ("continuous_span_ends", ([beams.SpanLoad(cast("float", Measured(4)), 1, 2, 1)],)),
         (
             "stiffness_solve",
-            ([beams.StiffnessSpan(Measured(4), 2, 3, [])], [1, 1]),
+            ([beams.StiffnessSpan(cast("float", Measured(4)), 2, 3, [])], [1, 1]),
         ),
     ],
 )
