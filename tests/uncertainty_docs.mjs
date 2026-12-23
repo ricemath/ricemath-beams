@@ -44,7 +44,7 @@ test('every guide program has an output checked by the gate', () => {
   const programs = [...page.matchAll(/<!-- run: ([\w-]+) -->\n```(\w+)\n([\s\S]*?)\n```\n\n```text\n([\s\S]*?)\n```/g)];
   assert.ok(programs.length >= 10);
   assert.equal([...page.matchAll(/^```(?!text)[\w]+/gm)].length, programs.length);
-  for (const language of ['rust', 'c', 'go', 'javascript', 'python', 'r', 'perl', 'matlab', 'java', 'ada', 'fortran', 'cobol']) {
+  for (const language of ['rust', 'c', 'go', 'javascript', 'python', 'r', 'perl', 'matlab', 'java', 'csharp', 'ada', 'fortran', 'cobol']) {
     assert.ok(programs.some(p => p[1] === language), language);
   }
   assert.ok(read('tools/gate.sh').includes('tools/run_uncertainty_docs.mjs'));

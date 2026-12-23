@@ -59,6 +59,8 @@ public enum ErrorKind
     NullPointer = 4,
     Panic = 5,
     UnknownError = 6,
+    Unavailable = 7,
+    NonFinite = 8,
 }
 
 /// <summary>A beam of one kind with up to four numbers.</summary>

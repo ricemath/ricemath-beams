@@ -51,6 +51,9 @@ public sealed class BeamsException : Exception
     /// <summary>Gets the reason of the error.</summary>
     public string Reason { get; }
 
+    internal static BeamsException Local(ErrorKind kind, string field, string reason) =>
+        new(kind, -1, 0, 0, 0, 0, 0.0, 0.0, field, reason);
+
     internal static BeamsException From(int status, NDetail detail)
     {
         int code = detail.Code != 0 ? detail.Code : status;

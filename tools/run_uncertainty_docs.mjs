@@ -27,7 +27,7 @@ function run(args, cwd = root) {
 
 function execute(name, language, source) {
   const suffix = {rust:'rs', c:'c', go:'go', js:'mjs', python:'py', r:'R',
-    perl:'pl', matlab:'m', java:'java', ada:'adb', fortran:'f90', cobol:'cob'}[language];
+    perl:'pl', matlab:'m', java:'java', csharp:'cs', ada:'adb', fortran:'f90', cobol:'cob'}[language];
   assert.ok(suffix, `unknown language ${language}`);
   const stem = language === 'java' ? 'GuideExample' : language === 'ada' ? 'guide_example' : name;
   const path = resolve(out, `${stem}.${suffix}`);
@@ -63,6 +63,10 @@ function execute(name, language, source) {
       return run(['java', '-XX:ActiveProcessorCount=2', '--enable-native-access=ALL-UNNAMED',
         `-Dricemath.beams.lib=${env.RICEMATH_BEAMS_LIB}`, '-cp',
         `${root}/target/java-main:${out}`, 'GuideExample']);
+    case 'csharp':
+      run(['dotnet', 'build', resolve(root, 'csharp/guide/GuideExample.csproj'), '-c', 'Release',
+        '--nologo', '-v', 'q', '-warnaserror', `-p:GuideSource=${path}`]);
+      return run(['dotnet', resolve(root, 'target/csharp/bin/GuideExample/Release/GuideExample.dll')]);
     case 'ada':
       run(['gnatmake', '-q', '-gnat2022', '-j2', '-D', out, `-I${root}/ada/src`, path,
         '-o', binary, '-largs', '-Wl,--no-as-needed', `-L${release}`, '-lricemath_beams_capi']);

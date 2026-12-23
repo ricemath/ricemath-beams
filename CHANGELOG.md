@@ -1,5 +1,8 @@
 # Changelog
 
+- C#: measured overloads (`Measured`, `MeasuredBeam`, `Uncertain`) for beam reactions, response, extremes and the six
+  influence lines, and `Propagate` methods with a correlation matrix. Plain calls do not change.
+
 - Add optional measured influence overloads in Ada and measured influence and beam
   overloads in Fortran, with COBOL `-U` propagate calls, notes and oracle replay tests.
 - Python: a source package, and wheels for free-threaded Python 3.13t and 3.14t. A Pyodide wheel is

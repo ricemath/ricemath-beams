@@ -252,6 +252,29 @@ plain 4.000 4.000
 uncertain 4.000 +/- 0.200; 4.000 +/- 0.200
 ```
 
+### C#
+
+<!-- run: csharp -->
+```csharp
+using RiceMath.Beams;
+
+// Plain.
+var beam = new Beam(BeamKind.SimplePoint, 4, 2, 8, 0);
+var r = BeamMath.Reactions(beam);
+var a = BeamMath.At(beam, 1, 2, 3);
+Console.WriteLine(FormattableString.Invariant($"plain {r.ForceA:F3} {a.Moment:F3}"));
+// Uncertain.
+var measured = new MeasuredBeam(BeamKind.SimplePoint, Measured.Exact(4), Measured.Exact(2), new Measured(8, 0.4));
+var ur = BeamMath.Reactions(measured).ForceA;
+var ua = BeamMath.At(measured, Measured.Exact(1), Measured.Exact(2), Measured.Exact(3)).Moment;
+Console.WriteLine(FormattableString.Invariant($"uncertain {ur.Value:F3} +/- {ur.StdDev:F3}; {ua.Value:F3} +/- {ua.StdDev:F3}"));
+```
+
+```text
+plain 4.000 4.000
+uncertain 4.000 +/- 0.200; 4.000 +/- 0.200
+```
+
 ### Python
 
 Python currently exposes four measured influence calls and measured `search_extremes`.
@@ -500,6 +523,7 @@ standard deviation 0.01 on a 4 m beam warns about `load_x`.
 | Perl | `carp` prints `near_limit` with the input name | `undef` and an `unavailable` reason hash |
 | MATLAB / Octave | Warning id `ricemath:beams:near_limit`, with the input name | NaN and an `unavailable` reason struct |
 | Java | `warnings()` and a `System.Logger` WARNING name the input | `isAvailable()` is false; reading the value throws with its reason |
+| C# | `Warnings` and `ToString()` name the input | `IsAvailable` is false; reading `Value` throws `BeamsException` with its reason |
 | Ada | Check `Success`, then display `Image(Result)`; `Note_Input` names the input | Failed scalar result; check `Fault` before `Value` |
 | Fortran | Check status, then `note` and `input_name` on every field | Note kind 2; do not use that field's value |
 | COBOL | Check status, then each `rm-note-u`; `rm-beams-note-text-u` gives the text | Note kind 2; do not use that output slot |
@@ -532,7 +556,8 @@ independent inputs.
 
 Rust has `*_propagate`; C has `_propagate`; Go has `Propagate` functions.
 Java has `influencePropagate`, `reactionsPropagate`, `atPropagate` and
-`extremesPropagate`. Ada influence overloads and Fortran measured calls accept a
+`extremesPropagate`. C# has `ReactionsPropagate`, `AtPropagate`, `ExtremesPropagate` and
+one `Propagate` method for each influence function. Ada influence overloads and Fortran measured calls accept a
 correlation matrix. COBOL uses `rm-corr-u` and `rm-corr-pointer-u`.
 Python and R keep the caller's arithmetic and covariance across calls.
 For example, subtracting two results made from the same measured position must
@@ -551,7 +576,7 @@ availability for all 17 single-load beam kinds and all six influence functions.
 Ten beam kinds currently have measured reactions and `at`; nine have measured
 extremes. Ada currently has the six measured influence calls only. Python currently has
 four measured influence calls and measured search, but no beam response calls. Java includes
-measured overloads for double precision; float calls take plain numbers.
+measured overloads for double precision; float calls take plain numbers. C# is the same as Java.
 Superposition, continuous beams, moving loads, stiffness and batch calls take
 plain numbers only. Excel's six influence functions have `_U` forms with value
 and standard deviation cells; see the [Excel page](../excel.md).

@@ -591,6 +591,38 @@ Give span, section, load position, E and I in that order. Span, E and I must be 
 
 Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
 
+## Numbers with an uncertainty
+
+Plain calls do not change: the same signatures, the same results to the last bit, no new argument and no new dependency. A method of the same name also accepts a `Measured` (a value and its standard deviation) for each input, in the order of the plain method. `Measured.Exact(x)` is an exact input. The value of an uncertain result has the same bits as the plain result.
+
+For single precision, use `MeasuredF32`, `MeasuredBeamF32` and the `UncertainF32` result in the same way. The lower-level `Propagate` methods also take `ReadOnlySpan<float>`.
+
+```csharp
+// plain call
+var plain = BeamMath.Reactions(new Beam(BeamKind.SimpleUniform, 6.0, 3.0, 0.0, 0.0));
+// uncertain call: span 6.0 +/- 0.02, w 3.0 +/- 0.1
+var measured = BeamMath.Reactions(new MeasuredBeam(BeamKind.SimpleUniform, new Measured(6.0, 0.02), new Measured(3.0, 0.1)));
+Console.WriteLine(measured.ForceA);
+```
+
+The output is:
+
+```text
+9 +/- 0.3014962686336267
+```
+
+A result is an `Uncertain` with `Value`, `StdDev`, `Gradient` (the partial derivatives, in the order of the inputs), `Warnings` and `IsAvailable`. An output with a jump near the nominal point is not available: `IsAvailable` is false, `Reason` says why, and `Value` and `StdDev` throw `BeamsException` of the kind `Unavailable`. A standard deviation that is negative, infinite or NaN throws `BeamsException` with `Field` equal to `std_dev`.
+
+A warning near_limit means that the nominal value plus or minus 2 standard deviations of an input leaves its range. The result is complete and `Warnings` names the input; `ToString` shows it:
+
+```text
+0.09999999999999964 +/- 0.14054581103682884 (near_limit: a)
+```
+
+This output comes from a point load at 3.95 +/- 0.05 on a span of 4.0 +/- 0.05.
+
+The lower-level methods with the ending `Propagate` (for example `BeamMath.ReactionsPropagate`) take spans of values and standard deviations, and an optional row-major correlation matrix; an empty matrix is the identity. They call the `_propagate` functions of the C library.
+
 ## Release notes
 
 Version 0.1.2: C# and .NET bindings for every function of the C library, with both precisions, general stiffness, continuous beams, moving loads and influence lines.
