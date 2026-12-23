@@ -42,7 +42,12 @@ fn both_workflows_have_sdist_and_free_threaded_jobs() {
         assert!(s.contains("maturin sdist"), "{file}");
         assert!(s.contains("pytest"), "{file} replay");
         let f = job(&t, "freethreaded");
-        for needle in ["3.13t", "3.14t", "--features free-threaded", "test_threads_four"] {
+        for needle in [
+            "3.13t",
+            "3.14t",
+            "--features free-threaded",
+            "test_threads_four",
+        ] {
             assert!(f.contains(needle), "{file}: {needle}");
         }
         for os in ["ubuntu-", "macos-", "windows-"] {
@@ -51,7 +56,10 @@ fn both_workflows_have_sdist_and_free_threaded_jobs() {
     }
     let w = read(".github/workflows/wheels.yml");
     let f = job(&w, "freethreaded");
-    assert!(f.contains("workflow_dispatch") && f.contains(".0.0"), "full matrix only on demand");
+    assert!(
+        f.contains("workflow_dispatch") && f.contains(".0.0"),
+        "full matrix only on demand"
+    );
 }
 
 #[test]
