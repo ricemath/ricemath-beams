@@ -85,10 +85,11 @@ export interface SpanEnds {
 }
 
 export interface Measured { value: number; stdDev: number }
-export interface UncertainResult extends Measured { gradient: number[]; warnings: string[]; unavailable: Record<string, string> }
-export interface UncertainReactions { forceA: UncertainResult | null; forceB: UncertainResult | null; momentA: UncertainResult | null; momentB: UncertainResult | null; warnings: string[]; unavailable: Record<string, string> }
-export interface UncertainResponse { shear: UncertainResult | null; moment: UncertainResult | null; slope: UncertainResult | null; deflection: UncertainResult | null; warnings: string[]; unavailable: Record<string, string> }
-export interface UncertainExtremes { moment: {value: UncertainResult | null; x: UncertainResult | null}; deflection: {value: UncertainResult | null; x: UncertainResult | null}; warnings: string[]; unavailable: Record<string, string> }
+export interface UncertainValue extends Measured { gradient: number[] }
+export interface UncertainResult extends UncertainValue { warnings: string[]; unavailable: Record<string, string> }
+export interface UncertainReactions { forceA: UncertainValue | null; forceB: UncertainValue | null; momentA: UncertainValue | null; momentB: UncertainValue | null; warnings: string[]; unavailable: Record<string, string> }
+export interface UncertainResponse { shear: UncertainValue | null; moment: UncertainValue | null; slope: UncertainValue | null; deflection: UncertainValue | null; warnings: string[]; unavailable: Record<string, string> }
+export interface UncertainExtremes { moment: {value: UncertainValue | null; x: UncertainValue | null}; deflection: {value: UncertainValue | null; x: UncertainValue | null}; warnings: string[]; unavailable: Record<string, string> }
 export interface Functions {
   call(name: string, what: What, args: ArrayLike<number>): Float64Array;
   reactions(kind: string, args: ArrayLike<number>): Reactions;

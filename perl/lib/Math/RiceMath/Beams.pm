@@ -49,7 +49,7 @@ sub _uncertain_inputs {
         my @constructor = @{ $beam->{args} };
         my @counts      = ( 3, 2, 4, 2, 3, 3, 3, 2, 2, 4, 2, 3, 2, 3, 2, 3, 3 );
         croak 'kind has no uncertain form' if !defined $kind || $kind < 0 || $kind > 16;
-        croak 'wrong beam argument count' if @constructor < $counts[$kind];
+        croak 'wrong beam argument count'  if @constructor < $counts[$kind];
         splice @constructor, $counts[$kind] if @constructor > $counts[$kind];
         unshift @inputs, @constructor;
         my $first = $kind >= 6 && $kind <= 10 ? 'length' : 'span';
@@ -74,6 +74,7 @@ sub _uncertain {
     @names  = @{$input_names};
     @inputs = @{$flat_inputs};
     my ( @values, @deviations );
+
     for my $input (@inputs) {
         croak 'Uncertain correlations would be lost; use independent measured records'
             if blessed($input);
@@ -107,11 +108,32 @@ sub _uncertain {
         undef, @pointers[ 2 .. 5 ], $detail
     );
     croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
-    return _uncertain_output( $format, \@buffers, $kind, $row, \@names, $n );
+    my $seam = _seam_name( $name, $kind, \@values, \@deviations );
+    $names[0] = $seam if length $seam;
+    return _uncertain_output( $format, \@buffers, $kind, $row, \@names );
+}
+
+sub _seam_name {
+    my ( $name, $kind, $v, $u ) = @_;
+    my ( $gap, $sigma, $label );
+    if ( $name =~ /\Ainfluence_/xms && @{$v} >= 3 ) {
+        ( $gap, $sigma, $label )
+            = ( $v->[2] - $v->[1], sqrt( $u->[2]**2 + $u->[1]**2 ), 'load_x - section' );
+    }
+    elsif ( defined $kind && ( $kind == 0 || $kind == 6 ) && $name eq 'at' ) {
+        ( $gap, $sigma, $label ) = ( $v->[3] - $v->[1], sqrt( $u->[3]**2 + $u->[1]**2 ), 'x - a' );
+    }
+    elsif ( defined $kind && $kind == 0 && $name eq 'extremes' ) {
+        ( $gap, $sigma, $label )
+            = ( $v->[0] - 2 * $v->[1], sqrt( $u->[0]**2 + 4 * $u->[1]**2 ), 'span - 2 a' );
+    }
+    else { return q{}; }
+    return $sigma > 0 && abs($gap) <= 2 * $sigma ? $label : q{};
 }
 
 sub _uncertain_output {
-    my ( $format, $buffers, $kind, $row, $names, $n ) = @_;
+    my ( $format, $buffers, $kind, $row, $names ) = @_;
+    my $n       = length( $buffers->[0] ) / ( $format eq 'f' ? 4 : 8 );
     my @buffers = @{$buffers};
     my @names   = @{$names};
     my $count   = defined $kind ? 4 : 1;
@@ -165,7 +187,6 @@ sub _call {
     my ( $name, $cname, $arguments, $result ) = @{$row};
     my @names = split /[ ]/xms, $arguments;
     croak "$name expects " . scalar @names . ' arguments' if @values != @names;
-    return _uncertain( $row, $precision, @values )        if _has_measured( $name, \@values );
     my $ffi = Math::RiceMath::Beams::FFI->instance;
     my ( @types, @args, @keep );
     my $count = 1;
@@ -379,6 +400,20 @@ Invalid domains throw C<Math::RiceMath::Beams::Error::InvalidInput>.
 Non-finite results throw C<Math::RiceMath::Beams::Error::NoValue>.
 Other error classes and loading faults are in L</ERRORS>.
 The following examples assume that the named function has been imported (see L</EXPORTS>).
+
+=head2 reactions
+
+C<reactions($beam)> returns the four support reactions. The beam hash has C<kind> and
+C<args>, using the C beam-kind codes and constructor argument order.
+
+=head2 at
+
+C<at($beam, $x, $e, $i)> returns shear, moment, slope and deflection.
+
+=head2 extremes
+
+C<extremes($beam, $e, $i)> returns moment_value, moment_x, deflection_value and deflection_x.
+The C library validates the beam, positions and stiffness. The C<_f32> variants use float.
 
 =head2 influence_reaction_a
 

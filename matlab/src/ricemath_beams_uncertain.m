@@ -91,11 +91,7 @@ function [names, seam] = warning_names(name, kind, values, deviations)
     seam = '';
     if strncmp(name, 'influence_', 10)
         names = {'span', 'section', 'load_x', 'e', 'i'};
-        if numel(values) == 2
-            names = {'span', 'load_x'};
-        elseif abs(values(3) - values(2)) <= 2 * hypot(deviations(2), deviations(3))
-            seam = 'load_x - section';
-        end
+        [names, seam] = influence_names(values, deviations);
         return
     end
     names = {'span', 'w'};
@@ -121,5 +117,16 @@ function [names, seam] = warning_names(name, kind, values, deviations)
         names = [names, {'x', 'e', 'i'}];
     elseif strcmp(name, 'extremes')
         names = [names, {'e', 'i'}];
+    end
+end
+
+function [names, seam] = influence_names(values, deviations)
+    % The branch of an influence line is selected by load_x minus section.
+    names = {'span', 'section', 'load_x', 'e', 'i'};
+    seam = '';
+    if numel(values) == 2
+        names = {'span', 'load_x'};
+    elseif abs(values(3) - values(2)) <= 2 * hypot(deviations(2), deviations(3))
+        seam = 'load_x - section';
     end
 end

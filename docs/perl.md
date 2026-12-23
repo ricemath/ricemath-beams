@@ -647,6 +647,14 @@ my $measured = influence_reaction_a(4, { value => 2, std_dev => 0.01 });
 # $measured->{value}, $measured->{std_dev}, $measured->{gradient}
 ```
 
+Beam functions `reactions(beam)`, `at(beam, x, e, i)` and `extremes(beam, e, i)`
+use a beam hash `{ kind => 0, args => [4, 2, 3] }`, with C beam-kind codes.
+Replace constructor arguments or method inputs with measured hashes in the same order.
+For example, `at({kind => 0, args => [4, {value => 2, std_dev => 0.01}, 3]}, 2, 21, 3)`.
+Each output is a measured hash. A jump makes the field `undef`; `unavailable` maps its
+name to the reason. Other fields remain available. Supported beam kinds are 0, 1, 3, 5,
+6, 7, 8, 10, 12 and 14; kind 5 has no uncertain extremes. Slice calls have no uncertain form.
+
 For linked inputs, use the full gradient in plain input order with the covariance matrix:
 `variance = sum(g[i] * g[j] * covariance[i][j])`. A RiceMath `Uncertain` object is rejected
 because its correlations would be lost. Zero standard deviation means exact; negative,

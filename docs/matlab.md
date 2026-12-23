@@ -1058,6 +1058,12 @@ Unavailable beam outputs are NaN and `unavailable` maps their names to jump reas
 a scalar jump is an error. Beam `at` and `extremes` accept measured scalar method inputs.
 
 
+A measured beam vector is one scalar struct, for example
+`beam = struct('value', [0 4 2 3 0], 'std_dev', [0 0 0.01 0 0]);`
+then `ricemath.beams.at(beam, 2, 21, 3)`. The first value is the exact C beam-kind code;
+the next four slots keep the plain vector order. Kinds 0, 1, 3, 5, 6, 7, 8, 10, 12 and 14
+support uncertainty; kind 5 has no uncertain extremes. Slice calls have no uncertain form.
+
 ## Technical notes
 
 `build_pkg` stages sources, the generated namespace, MEX, DESCRIPTION, INDEX and both licences.
