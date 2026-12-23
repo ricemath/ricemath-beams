@@ -406,7 +406,8 @@ end Guide_Example;
 ```
 
 ```text
-PENDING
+plain 0.500
+uncertain 0.5000 +/- 0.0025
 ```
 
 ### COBOL

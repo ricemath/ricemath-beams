@@ -63,7 +63,7 @@ function execute(name, language, source) {
         `${root}/target/java-main:${out}`, 'GuideExample']);
     case 'ada':
       run(['gnatmake', '-q', '-gnat2022', '-j2', '-D', out, `-I${root}/ada/src`, path,
-        '-o', binary, '-largs', `-L${release}`, '-lricemath_beams_capi']);
+        '-o', binary, '-largs', '-Wl,--no-as-needed', `-L${release}`, '-lricemath_beams_capi']);
       break;
     case 'fortran':
       run(['gfortran', '-std=f2018', '-Wall', '-Wextra', '-Werror', '-I', `${root}/fortran/src`,
