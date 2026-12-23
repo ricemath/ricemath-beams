@@ -53,7 +53,6 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Method:** Uses the standard textbook equations for a simply supported beam with one point force.
 
-
 **Uncertainty:** `SimplePoint::new_u`, then `reactions_u`, `at_u` and `extremes_u`; `near_limit` names lengths, positions, E or I within two standard deviations of a bound; `x = a` is a moment corner warning and a shear jump (shear unavailable); extreme-position branch changes can also make an output unavailable.
 
 ### SimpleUniform
@@ -70,7 +69,6 @@ The names below are the Rust names of the crate root. The other language pages u
 **It fails when:** It gives an error when an input is not a finite number, or `span` is 0 or less. The error names the input. Inputs are checked in the order of the argument list.
 
 **Method:** Uses the standard textbook equations for a simply supported beam with an even load.
-
 
 **Uncertainty:** `SimpleUniform::new_u`, then `reactions_u`, `at_u` and `extremes_u`; `near_limit` names lengths, positions, E or I within two standard deviations of a bound; continuous formula corners give a warning and the larger standard deviation; a branch step above 0.01 times that deviation makes the affected output unavailable (none in the smooth interior).
 
@@ -90,7 +88,6 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Method:** Uses the standard textbook equations for a simply supported beam with an even load on a part of the span.
 
-
 **Uncertainty:** Takes plain numbers only in this version; no uncertain reactions, `at` or extremes form is available.
 
 ### SimpleTriangular
@@ -107,7 +104,6 @@ The names below are the Rust names of the crate root. The other language pages u
 **It fails when:** It gives an error when an input is not a finite number, or `span` is 0 or less. The error names the input. Inputs are checked in the order of the argument list.
 
 **Method:** Uses the standard textbook equations for a simply supported beam with a triangular load.
-
 
 **Uncertainty:** `SimpleTriangular::new_u`, then `reactions_u`, `at_u` and `extremes_u`; `near_limit` names lengths, positions, E or I within two standard deviations of a bound; continuous formula corners give a warning and the larger standard deviation; a branch step above 0.01 times that deviation makes the affected output unavailable (none in the smooth interior).
 
@@ -127,7 +123,6 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Method:** Uses the standard textbook equations for a simply supported beam with one couple.
 
-
 **Uncertainty:** Takes plain numbers only in this version; no uncertain reactions, `at` or extremes form is available.
 
 ### SimpleEndMoments
@@ -145,8 +140,7 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Method:** Uses the standard textbook equations for a simply supported beam with end moments.
 
-
-**Uncertainty:** `SimpleEndMoments::new_u`, then `reactions_u`, `at_u`; extremes take plain numbers only; `near_limit` names lengths, positions, E or I within two standard deviations of a bound; near `x = span`, end-moment changes can make moment unavailable; continuous corners give the larger standard deviation and a warning.
+**Uncertainty:** `SimpleEndMoments::new_u`, then `reactions_u`, `at_u`; extremes take plain numbers only; `near_limit` names lengths, positions, E or I within two standard deviations of a bound; there is no interior corner or jump, so no output is unavailable; end positions can still give a range warning.
 
 ## Cantilevers (fixed at one end, free at the other)
 
@@ -166,7 +160,6 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Method:** Uses the standard textbook equations for a cantilever with one point force.
 
-
 **Uncertainty:** `CantileverPoint::new_u`, then `reactions_u`, `at_u` and `extremes_u`; `near_limit` names lengths, positions, E or I within two standard deviations of a bound; `x = a` is a moment corner warning and a shear jump (shear unavailable); extreme-position branch changes can also make an output unavailable.
 
 ### CantileverUniform
@@ -184,7 +177,6 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Method:** Uses the standard textbook equations for a cantilever with an even load.
 
-
 **Uncertainty:** `CantileverUniform::new_u`, then `reactions_u`, `at_u` and `extremes_u`; `near_limit` names lengths, positions, E or I within two standard deviations of a bound; continuous formula corners give a warning and the larger standard deviation; a branch step above 0.01 times that deviation makes the affected output unavailable (none in the smooth interior).
 
 ### CantileverEndCouple
@@ -201,7 +193,6 @@ The names below are the Rust names of the crate root. The other language pages u
 **It fails when:** It gives an error when an input is not a finite number, or `length` is 0 or less. The error names the input. Inputs are checked in the order of the argument list.
 
 **Method:** Uses the standard textbook equations for a cantilever with an end couple.
-
 
 **Uncertainty:** `CantileverEndCouple::new_u`, then `reactions_u`, `at_u` and `extremes_u`; `near_limit` names lengths, positions, E or I within two standard deviations of a bound; continuous formula corners give a warning and the larger standard deviation; a branch step above 0.01 times that deviation makes the affected output unavailable (none in the smooth interior).
 
@@ -221,7 +212,6 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Method:** Uses the standard textbook equations for a cantilever with an even load on a part of it.
 
-
 **Uncertainty:** Takes plain numbers only in this version; no uncertain reactions, `at` or extremes form is available.
 
 ### CantileverTriangular
@@ -238,7 +228,6 @@ The names below are the Rust names of the crate root. The other language pages u
 **It fails when:** It gives an error when an input is not a finite number, or `length` is 0 or less. The error names the input. Inputs are checked in the order of the argument list.
 
 **Method:** Uses the standard textbook equations for a cantilever with a triangular load.
-
 
 **Uncertainty:** `CantileverTriangular::new_u`, then `reactions_u`, `at_u` and `extremes_u`; `near_limit` names lengths, positions, E or I within two standard deviations of a bound; continuous formula corners give a warning and the larger standard deviation; a branch step above 0.01 times that deviation makes the affected output unavailable (none in the smooth interior).
 
@@ -260,7 +249,6 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Method:** Uses the standard textbook equations for a beam fixed at both ends with one point force.
 
-
 **Uncertainty:** Takes plain numbers only in this version; no uncertain reactions, `at` or extremes form is available.
 
 ### FixedUniform
@@ -277,7 +265,6 @@ The names below are the Rust names of the crate root. The other language pages u
 **It fails when:** It gives an error when an input is not a finite number, or `span` is 0 or less. The error names the input. Inputs are checked in the order of the argument list.
 
 **Method:** Uses the standard textbook equations for a beam fixed at both ends with an even load.
-
 
 **Uncertainty:** `FixedUniform::new_u`, then `reactions_u`, `at_u` and `extremes_u`; `near_limit` names lengths, positions, E or I within two standard deviations of a bound; continuous formula corners give a warning and the larger standard deviation; a branch step above 0.01 times that deviation makes the affected output unavailable (none in the smooth interior).
 
@@ -297,7 +284,6 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Method:** Uses the standard textbook equations for a propped cantilever with one point force.
 
-
 **Uncertainty:** Takes plain numbers only in this version; no uncertain reactions, `at` or extremes form is available.
 
 ### ProppedUniform
@@ -314,7 +300,6 @@ The names below are the Rust names of the crate root. The other language pages u
 **It fails when:** It gives an error when an input is not a finite number, or `span` is 0 or less. The error names the input. Inputs are checked in the order of the argument list.
 
 **Method:** Uses the standard textbook equations for a propped cantilever with an even load.
-
 
 **Uncertainty:** `ProppedUniform::new_u`, then `reactions_u`, `at_u` and `extremes_u`; `near_limit` names lengths, positions, E or I within two standard deviations of a bound; continuous formula corners give a warning and the larger standard deviation; a branch step above 0.01 times that deviation makes the affected output unavailable (none in the smooth interior).
 
@@ -336,7 +321,6 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Method:** Uses the standard textbook equations for a beam with one overhang and a force at its tip.
 
-
 **Uncertainty:** Takes plain numbers only in this version; no uncertain reactions, `at` or extremes form is available.
 
 ### OverhangUniform
@@ -354,7 +338,6 @@ The names below are the Rust names of the crate root. The other language pages u
 **It fails when:** It gives an error when an input is not a finite number, `span` or `overhang` is 0 or less. The error names the input. Inputs are checked in the order of the argument list.
 
 **Method:** Uses the standard textbook equations for a beam with one overhang and an even load. This type has no exact extremes, so use `search_extremes`.
-
 
 **Uncertainty:** Takes plain numbers only in this version; no uncertain reactions, `at` or extremes form is available.
 
@@ -376,7 +359,6 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Method:** Adds the effect of each load with the superposition rule: the effects of single loads add up.
 
-
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
 
 ## Influence lines (one unit force that moves along the beam)
@@ -395,7 +377,6 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Method:** Uses the statics of a simple span: the two supports share the force by the distance to the force.
 
-
 **Uncertainty:** `influence_reaction_a_u` (independent) or `influence_reaction_a_propagate` (correlated); `near_limit` warns at span and position bounds; no interior corner or jump makes an output unavailable.
 
 ### influence_reaction_b
@@ -411,7 +392,6 @@ The names below are the Rust names of the crate root. The other language pages u
 **It fails when:** It gives an error when `span` is 0 or less or not finite; `load_x` is outside the span or not finite.
 
 **Method:** Uses the statics of a simple span: the two supports share the force by the distance to the force.
-
 
 **Uncertainty:** `influence_reaction_b_u` (independent) or `influence_reaction_b_propagate` (correlated); `near_limit` warns at span and position bounds; no interior corner or jump makes an output unavailable.
 
@@ -430,7 +410,6 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Method:** Uses the statics of a simple span: the shear is the left support force, less the unit force when it is left of the section.
 
-
 **Uncertainty:** `influence_shear_u` (independent) or `influence_shear_propagate` (correlated); `near_limit` warns at span and position bounds; `load_x = section` is a jump, so the scalar output is unavailable (an error).
 
 ### influence_moment
@@ -448,12 +427,53 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Method:** Uses the statics of a simple span: the moment is the moment of the forces on one side of the section.
 
-
 **Uncertainty:** `influence_moment_u` (independent) or `influence_moment_propagate` (correlated); `near_limit` warns at span and position bounds; `load_x = section` is a corner warning with the larger standard deviation; no value jump there makes the output unavailable.
 
 ## Batch functions (Rust library only)
 
 The batch functions are in the Rust library only. They give many results in one call, with the same bits as the scalar function.
+
+### influence_deflection
+
+**In plain words:** Gives the deflection at a section for one unit force on a simple span.
+
+**Inputs:** `span`, `section`, `load_x`, `e`, `i`, in that order. All are finite; span, E and I are positive; positions are inside the span.
+
+**Result:** The deflection influence ordinate, in length / force.
+
+**It fails when:** An input is outside its range or a result is not finite.
+
+**Method:** Uses the point-load beam equations.
+
+**Uncertainty:** `influence_deflection_u` or `influence_deflection_propagate`; `near_limit` names span, position, E and I bounds within two standard deviations. No interior corner or jump makes this output unavailable.
+
+### influence_deflection
+
+**In plain words:** Gives the deflection at a section for one unit force on a simple span.
+
+**Inputs:** `span`, `section`, `load_x`, `e`, `i`, in that order. All are finite; span, E and I are positive; positions are inside the span.
+
+**Result:** The deflection influence ordinate, in length / force.
+
+**It fails when:** An input is outside its range or a result is not finite.
+
+**Method:** Uses the point-load beam equations.
+
+**Uncertainty:** `influence_deflection_u` or `influence_deflection_propagate`; `near_limit` names span, position, E and I bounds within two standard deviations. No interior corner or jump makes this output unavailable.
+
+### influence_slope
+
+**In plain words:** Gives the slope at a section for one unit force on a simple span.
+
+**Inputs:** `span`, `section`, `load_x`, `e`, `i`, in that order. All are finite; span, E and I are positive; positions are inside the span.
+
+**Result:** The slope influence ordinate, in radians / force.
+
+**It fails when:** An input is outside its range or a result is not finite.
+
+**Method:** Uses the point-load beam equations.
+
+**Uncertainty:** `influence_slope_u` or `influence_slope_propagate`; `near_limit` names span, position, E and I bounds within two standard deviations. No interior corner or jump makes this output unavailable.
 
 ### influence_reaction_a_batch
 
@@ -469,7 +489,6 @@ The batch functions are in the Rust library only. They give many results in one 
 **It fails when:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
 
 **Method:** Calls the scalar function for each lane, in chunks of 64.
-
 
 **Uncertainty:** `influence_reaction_a_batch_u` (independent) or `influence_reaction_a_batch_propagate` (correlated); `near_limit` warns at span and position bounds; no interior corner or jump makes an output unavailable.
 
@@ -488,7 +507,6 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Method:** Calls the scalar function for each lane, in chunks of 64.
 
-
 **Uncertainty:** `influence_reaction_b_batch_u` (independent) or `influence_reaction_b_batch_propagate` (correlated); `near_limit` warns at span and position bounds; no interior corner or jump makes an output unavailable.
 
 ### influence_shear_batch
@@ -504,7 +522,6 @@ The batch functions are in the Rust library only. They give many results in one 
 **It fails when:** A slice has the wrong length. A lane with a bad input holds the error of the scalar function.
 
 **Method:** Calls the scalar function for each lane, in chunks of 64.
-
 
 **Uncertainty:** `influence_shear_batch_u` (independent) or `influence_shear_batch_propagate` (correlated); `near_limit` warns at span and position bounds; no interior corner or jump makes an output unavailable.
 
@@ -522,7 +539,6 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Method:** Calls the scalar function for each lane, in chunks of 64.
 
-
 **Uncertainty:** `influence_moment_batch_u` (independent) or `influence_moment_batch_propagate` (correlated); `near_limit` warns at span and position bounds; no interior corner or jump makes an output unavailable.
 
 ### BatchError
@@ -537,7 +553,6 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Method:** Compares the length of each slice with the length of `span`.
 
-
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
 
 ### batch_kernel
@@ -551,7 +566,6 @@ The batch functions are in the Rust library only. They give many results in one 
 **It fails when:** Never.
 
 **Method:** Returns a fixed text.
-
 
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
 
@@ -573,7 +587,6 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Method:** Tries the train at the places where an axle is at the section or at a support, and keeps the largest moment.
 
-
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
 
 ### moving_max_moment
@@ -591,7 +604,6 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Method:** Searches the places of the train that can give the largest moment and keeps the largest one.
 
-
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
 
 ### continuous_span_ends
@@ -607,7 +619,6 @@ The batch functions are in the Rust library only. They give many results in one 
 **It fails when:** It gives an error when the list is empty; a length is 0 or less; a number is not finite; `a` is outside its span; or a result is not finite.
 
 **Method:** Uses the three-moment equation: a set of equations that links the moments at neighbouring supports.
-
 
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
 
@@ -627,7 +638,6 @@ The batch functions are in the Rust library only. They give many results in one 
 **It fails when:** It gives an error when the spans are not valid (as for `continuous_span_ends`); `span` is not below the number of spans; `x` is outside the span; or `e` or `i` is not above 0 or not finite.
 
 **Method:** Solves the three-moment equation for all spans, then adds the effect of the loads on the chosen span.
-
 
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
 
@@ -649,7 +659,6 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Method:** Looks at many points of the beam and refines the best ones. It can miss two peaks very close together.
 
-
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
 
 ## Reading the results of a beam
@@ -667,7 +676,6 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Method:** Returns the length that you gave when you made the beam.
 
-
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
 
 ### reactions
@@ -683,8 +691,7 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Method:** Uses the statics of the beam and the textbook equations of its type.
 
-
-**Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
+**Uncertainty:** `reactions_u` on a supported measured beam; see its kind above for limits, corner warnings and unavailable outputs.
 
 ### at
 
@@ -701,8 +708,7 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Method:** Evaluates the textbook equations of the beam type at `x`.
 
-
-**Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
+**Uncertainty:** `at_u` on a supported measured beam; see its kind above for limits, corner warnings and unavailable outputs.
 
 ### extremes
 
@@ -718,8 +724,7 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Method:** Uses the exact textbook equations for the peak of that beam type. Types without this method use `search_extremes`.
 
-
-**Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
+**Uncertainty:** `extremes_u` on a supported measured beam; see its kind above for limits, corner warnings and unavailable outputs.
 
 ## Uncertainty in Rust
 
