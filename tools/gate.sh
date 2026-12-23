@@ -370,6 +370,7 @@ else
   if GPR_PROJECT_PATH="$ADA_GPR_PATH" gprbuild -p -q -P ada/tests/tests.gpr; then
     "$RICEMATH_ADA_OBJ/tests/uncertain_reference"
     "$RICEMATH_ADA_OBJ/tests/uncertain_edges"
+    "$RICEMATH_ADA_OBJ/tests/plain_literals"
     "$RICEMATH_ADA_OBJ/tests/beam_example"
     "$RICEMATH_ADA_OBJ/tests/test_main" | tee target/ada/test.log
     ! grep -q "^FAIL\|^ERROR" target/ada/test.log || fail "Ada tests failed"
