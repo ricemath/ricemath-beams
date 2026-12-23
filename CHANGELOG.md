@@ -7,6 +7,9 @@
 
 ## Unreleased
 
+- C ABI `_propagate` writes the full partial derivative to `out_grad` also for an input with std_dev 0;
+  values and std_dev are unchanged. Tests compare with the gradient column of the reference table.
+
 - Python and R scalar calls accept caller-owned measured numbers through the C propagation
   ABI, preserving shared sources, named limit warnings and per-field unavailable reasons.
   Plain calls keep their existing signatures and numeric paths; no dependency is added.

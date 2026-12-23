@@ -71,7 +71,7 @@ static void test_propagate(const rm_beams_reactions_u_t *r) {
     int32_t on[4];
     CHECK(rm_beams_reactions_propagate(0, v, s, NULL, ov, os, on, g, NULL) == 0);
     CHECK(ov[0] == r->force_a.value && os[0] == r->force_a.std_dev);
-    CHECK(g[1] == 0.0); /* exact input */
+    CHECK(g[1] != 0.0 && g[1] == g[1]); /* exact input: full partial derivative */
     CHECK(rm_beams_reactions_propagate(0, NULL, s, NULL, ov, os, on, g, NULL) == 4 + 256 * 2);
 }
 

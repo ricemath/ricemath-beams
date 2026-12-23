@@ -35,6 +35,7 @@ for (const line of readFileSync('tests/data/uncertain_reference.tsv', 'utf8').sp
 assert.ok(count >= 30);
 for (const api of [beams.f64, beams.f32]) {
   assert.equal(api.influenceReactionA(4, {value: 2, stdDev: 0}).stdDev, 0);
+  { const mixed = api.influenceReactionA(4, {value: 2, stdDev: 0.01}); const both = api.influenceReactionA({value: 4, stdDev: 0}, {value: 2, stdDev: 0.01}); assert.ok(mixed.gradient[0] !== 0 && Math.abs(mixed.gradient[0] - both.gradient[0]) <= 1e-12); }
   for (const stdDev of [-1, Infinity, NaN]) assert.throws(() => api.influenceReactionA(4, {value: 2, stdDev}), /std_dev/);
   class Uncertain { constructor() { this.value = 2; this.stdDev = 0.1; } }
   assert.throws(() => api.influenceReactionA(4, new Uncertain()), /correlation/);
