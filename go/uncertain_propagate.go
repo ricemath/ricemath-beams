@@ -98,9 +98,10 @@ func propagateBeam[T Float](kind, operation string, count, n int, values, stdDev
 	beamLimits(c, kind, operation, n)
 	left := true
 	if n == 3 && kind != "SimpleEndMoments" {
-		if operation == "at" {
+		switch operation {
+		case "at":
 			left = c.jets[n].v < c.jets[1].v
-		} else if operation == "extremes" {
+		case "extremes":
 			left = c.jets[1].v >= c.jets[0].v/2
 		}
 	}
@@ -110,6 +111,15 @@ func propagateBeam[T Float](kind, operation string, count, n int, values, stdDev
 		if err != nil {
 			return result, err
 		}
+	}
+	return beamSeams(c, kind, operation, plain, jets, result, formula)
+}
+
+func beamSeams[T Float](c *uncertaintyContext, kind, operation string, plain [4]T, jets [4]jet, result [4]Uncertain[T], formula beamJets) ([4]Uncertain[T], error) {
+	var err error
+	left := true
+	if operation == "at" {
+		left = c.jets[3].v < c.jets[1].v
 	}
 	if (kind == "SimplePoint" || kind == "CantileverPoint") && operation == "at" && c.near(c.jets[3].sub(c.jets[1])) {
 		alternate := formula(operation, c.jets, !left)

@@ -106,6 +106,7 @@ func (a jet) add(b jet) jet {
 	}
 	return r
 }
+
 func (a jet) sub(b jet) jet {
 	r := jc(a.v - b.v)
 	for k := range r.g {
@@ -113,6 +114,7 @@ func (a jet) sub(b jet) jet {
 	}
 	return r
 }
+
 func (a jet) neg() jet {
 	r := jc(-a.v)
 	for k := range r.g {
@@ -120,6 +122,7 @@ func (a jet) neg() jet {
 	}
 	return r
 }
+
 func (a jet) mul(b jet) jet {
 	r := jc(a.v * b.v)
 	for k := range r.g {
@@ -127,6 +130,7 @@ func (a jet) mul(b jet) jet {
 	}
 	return r
 }
+
 func (a jet) div(b jet) jet {
 	r := jc(a.v / b.v)
 	for k := range r.g {
@@ -134,6 +138,7 @@ func (a jet) div(b jet) jet {
 	}
 	return r
 }
+
 func (a jet) root() jet {
 	r := jc(math.Sqrt(a.v))
 	for k := range r.g {
@@ -173,6 +178,111 @@ func newUncertaintyContext[T Float](values, deviations []T, correlation [][]T) (
 		}
 		return c, nil
 	}
+	return factorCorrelation(c, correlation)
+}
+
+func (c *uncertaintyContext) sigma(a jet) float64 {
+	norm := 0.0
+	for j := range c.jets {
+		component := 0.0
+		for k, u := range c.deviations {
+			w := 0.0
+			if u != 0 {
+				w = a.g[k] * u
+			}
+			component += float64(c.factor[k][j] * w)
+		}
+		high := math.Max(norm, math.Abs(component))
+		if high != 0 {
+			norm = high * math.Sqrt(float64((norm/high)*(norm/high))+float64((component/high)*(component/high)))
+		}
+	}
+	if !isFinite(norm) {
+		c.err = &NonFiniteUncertaintyError{}
+	}
+	return norm
+}
+
+func (c *uncertaintyContext) warn(name string) {
+	for _, n := range c.names {
+		if n == name {
+			return
+		}
+	}
+	c.names = append(c.names, name)
+}
+
+func (c *uncertaintyContext) positive(name string, a jet) {
+	s := c.sigma(a)
+	if s > 0 && a.v <= 2*s {
+		c.warn(name)
+	}
+}
+
+func (c *uncertaintyContext) position(name string, a, l jet) {
+	upper := l.sub(a)
+	lo, hi := c.sigma(a), c.sigma(upper)
+	if (lo > 0 && a.v <= 2*lo) || (hi > 0 && upper.v <= 2*hi) {
+		c.warn(name)
+	}
+}
+
+func (c *uncertaintyContext) near(a jet) bool { s := c.sigma(a); return s > 0 && math.Abs(a.v) <= 2*s }
+
+func finishUncertain[T Float](c *uncertaintyContext, nominal T, a jet) (Uncertain[T], error) {
+	r := Uncertain[T]{Value: nominal, StdDev: T(c.sigma(a)), Gradient: make([]T, len(c.jets))}
+	for k := range r.Gradient {
+		r.Gradient[k] = T(a.g[k])
+		if !isFinite(r.Gradient[k]) {
+			c.err = &NonFiniteUncertaintyError{}
+		}
+	}
+	if !isFinite(r.StdDev) {
+		c.err = &NonFiniteUncertaintyError{}
+	}
+	if c.err != nil {
+		return Uncertain[T]{}, c.err
+	}
+	if len(c.names) > 0 {
+		r.Warning = &Warning{Names: append([]string(nil), c.names...)}
+	}
+	return r, nil
+}
+
+func seamUncertain[T Float](c *uncertaintyContext, nominal T, a, b jet, step float64, input string) (Uncertain[T], error) {
+	u, v := c.sigma(a), c.sigma(b)
+	upper := math.Max(u, v)
+	if c.err != nil {
+		return Uncertain[T]{}, c.err
+	}
+	if step > 0.01*upper {
+		return Uncertain[T]{Value: T(math.NaN()), StdDev: T(math.NaN()), Err: &JumpError{input}}, nil
+	}
+	if v > u {
+		a = b
+	}
+	if upper > 0 {
+		scale := (upper + step) / upper
+		for k := range a.g {
+			a.g[k] *= scale
+		}
+	}
+	copyContext := *c
+	copyContext.names = append([]string(nil), c.names...)
+	copyContext.warn(input)
+	return finishUncertain(&copyContext, nominal, a)
+}
+
+func measuredSlices[T Float](inputs ...Measured[T]) ([]T, []T) {
+	v, u := make([]T, len(inputs)), make([]T, len(inputs))
+	for k, m := range inputs {
+		v[k], u[k] = m.Value, m.StdDev
+	}
+	return v, u
+}
+
+func factorCorrelation[T Float](c *uncertaintyContext, correlation [][]T) (*uncertaintyContext, error) {
+	n := len(c.jets)
 	bad := func(reason string) (*uncertaintyContext, error) { return nil, &CorrelationError{reason} }
 	if len(correlation) != n {
 		return bad("matrix dimensions must match inputs")
@@ -200,111 +310,20 @@ func newUncertaintyContext[T Float](values, deviations []T, correlation [][]T) (
 				dot += float64(c.factor[k][h] * c.factor[j][h])
 			}
 			residual := float64(row[j]) - dot
-			if k == j {
+			switch {
+			case k == j:
 				if residual < -tolerance {
 					return bad("must be positive semidefinite")
 				}
 				c.factor[k][j] = math.Sqrt(math.Max(residual, 0))
-			} else if c.factor[j][j] == 0 {
+			case c.factor[j][j] == 0:
 				if math.Abs(residual) > tolerance {
 					return bad("must be positive semidefinite")
 				}
-			} else {
+			default:
 				c.factor[k][j] = residual / c.factor[j][j]
 			}
 		}
 	}
 	return c, nil
-}
-func (c *uncertaintyContext) sigma(a jet) float64 {
-	norm := 0.0
-	for j := range c.jets {
-		component := 0.0
-		for k, u := range c.deviations {
-			w := 0.0
-			if u != 0 {
-				w = a.g[k] * u
-			}
-			component += float64(c.factor[k][j] * w)
-		}
-		high := math.Max(norm, math.Abs(component))
-		if high != 0 {
-			norm = high * math.Sqrt(float64((norm/high)*(norm/high))+float64((component/high)*(component/high)))
-		}
-	}
-	if !isFinite(norm) {
-		c.err = &NonFiniteUncertaintyError{}
-	}
-	return norm
-}
-func (c *uncertaintyContext) warn(name string) {
-	for _, n := range c.names {
-		if n == name {
-			return
-		}
-	}
-	c.names = append(c.names, name)
-}
-func (c *uncertaintyContext) positive(name string, a jet) {
-	s := c.sigma(a)
-	if s > 0 && a.v <= 2*s {
-		c.warn(name)
-	}
-}
-func (c *uncertaintyContext) position(name string, a, l jet) {
-	upper := l.sub(a)
-	lo, hi := c.sigma(a), c.sigma(upper)
-	if (lo > 0 && a.v <= 2*lo) || (hi > 0 && upper.v <= 2*hi) {
-		c.warn(name)
-	}
-}
-func (c *uncertaintyContext) near(a jet) bool { s := c.sigma(a); return s > 0 && math.Abs(a.v) <= 2*s }
-func finishUncertain[T Float](c *uncertaintyContext, nominal T, a jet) (Uncertain[T], error) {
-	r := Uncertain[T]{Value: nominal, StdDev: T(c.sigma(a)), Gradient: make([]T, len(c.jets))}
-	for k := range r.Gradient {
-		r.Gradient[k] = T(a.g[k])
-		if !isFinite(r.Gradient[k]) {
-			c.err = &NonFiniteUncertaintyError{}
-		}
-	}
-	if !isFinite(r.StdDev) {
-		c.err = &NonFiniteUncertaintyError{}
-	}
-	if c.err != nil {
-		return Uncertain[T]{}, c.err
-	}
-	if len(c.names) > 0 {
-		r.Warning = &Warning{Names: append([]string(nil), c.names...)}
-	}
-	return r, nil
-}
-func seamUncertain[T Float](c *uncertaintyContext, nominal T, a, b jet, step float64, input string) (Uncertain[T], error) {
-	u, v := c.sigma(a), c.sigma(b)
-	upper := math.Max(u, v)
-	if c.err != nil {
-		return Uncertain[T]{}, c.err
-	}
-	if step > 0.01*upper {
-		return Uncertain[T]{Value: T(math.NaN()), StdDev: T(math.NaN()), Err: &JumpError{input}}, nil
-	}
-	if v > u {
-		a = b
-	}
-	if upper > 0 {
-		scale := (upper + step) / upper
-		for k := range a.g {
-			a.g[k] *= scale
-		}
-	}
-	copyContext := *c
-	copyContext.names = append([]string(nil), c.names...)
-	copyContext.warn(input)
-	return finishUncertain(&copyContext, nominal, a)
-}
-func measuredSlices[T Float](inputs ...Measured[T]) ([]T, []T) {
-	v, u := make([]T, len(inputs)), make([]T, len(inputs))
-	for k, m := range inputs {
-		v[k], u[k] = m.Value, m.StdDev
-	}
-	return v, u
 }
