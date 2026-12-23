@@ -6,6 +6,7 @@
     real(c_double) :: value = 0, std_dev = 0
     real(c_double) :: gradient(7) = 0
     integer(c_int32_t) :: note = 0
+    character(len=16) :: input_name = ''
   end type
   type :: measured_beam
     integer(c_int32_t) :: kind
@@ -183,6 +184,7 @@
     real(c_float) :: value = 0, std_dev = 0
     real(c_float) :: gradient(7) = 0
     integer(c_int32_t) :: note = 0
+    character(len=16) :: input_name = ''
   end type
   type :: measured_beam_f32
     integer(c_int32_t) :: kind
@@ -359,4 +361,7 @@
       integer(c_int32_t), value :: note
       type(c_ptr) :: ptr
     end function
+  end interface
+  interface note_text
+    module procedure note_code_text, note_value_text, note_value_text_f32
   end interface

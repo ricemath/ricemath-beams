@@ -10,7 +10,11 @@
     integer(c_int32_t) :: note(4)
     integer :: n
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
     n = 2
+    names = ''
+    names(1) = 'span'
+    names(2) = 'load_x'
     v(1) = span%value
     u(1) = span%std_dev
     v(2) = load_x%value
@@ -43,6 +47,7 @@
     out%value = ov(1)
     out%std_dev = ou(1)
     out%note = note(1)
+    out%input_name = names(max(1,int(note(1)/256)))
     out%gradient = 0
     out%gradient(1:n) = grad(1:n,1)
   end function rm_beams_influence_reaction_a_measured
@@ -57,7 +62,11 @@
     integer(c_int32_t) :: note(4)
     integer :: n
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
     n = 2
+    names = ''
+    names(1) = 'span'
+    names(2) = 'load_x'
     v(1) = span%value
     u(1) = span%std_dev
     v(2) = load_x%value
@@ -90,6 +99,7 @@
     out%value = ov(1)
     out%std_dev = ou(1)
     out%note = note(1)
+    out%input_name = names(max(1,int(note(1)/256)))
     out%gradient = 0
     out%gradient(1:n) = grad(1:n,1)
   end function rm_beams_influence_reaction_b_measured
@@ -104,7 +114,12 @@
     integer(c_int32_t) :: note(4)
     integer :: n
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
     n = 3
+    names = ''
+    names(1) = 'span'
+    names(2) = 'section'
+    names(3) = 'load_x'
     v(1) = span%value
     u(1) = span%std_dev
     v(2) = section%value
@@ -139,6 +154,7 @@
     out%value = ov(1)
     out%std_dev = ou(1)
     out%note = note(1)
+    out%input_name = names(max(1,int(note(1)/256)))
     out%gradient = 0
     out%gradient(1:n) = grad(1:n,1)
   end function rm_beams_influence_shear_measured
@@ -153,7 +169,12 @@
     integer(c_int32_t) :: note(4)
     integer :: n
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
     n = 3
+    names = ''
+    names(1) = 'span'
+    names(2) = 'section'
+    names(3) = 'load_x'
     v(1) = span%value
     u(1) = span%std_dev
     v(2) = section%value
@@ -188,6 +209,7 @@
     out%value = ov(1)
     out%std_dev = ou(1)
     out%note = note(1)
+    out%input_name = names(max(1,int(note(1)/256)))
     out%gradient = 0
     out%gradient(1:n) = grad(1:n,1)
   end function rm_beams_influence_moment_measured
@@ -202,7 +224,14 @@
     integer(c_int32_t) :: note(4)
     integer :: n
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
     n = 5
+    names = ''
+    names(1) = 'span'
+    names(2) = 'section'
+    names(3) = 'load_x'
+    names(4) = 'e'
+    names(5) = 'i'
     v(1) = span%value
     u(1) = span%std_dev
     v(2) = section%value
@@ -241,6 +270,7 @@
     out%value = ov(1)
     out%std_dev = ou(1)
     out%note = note(1)
+    out%input_name = names(max(1,int(note(1)/256)))
     out%gradient = 0
     out%gradient(1:n) = grad(1:n,1)
   end function rm_beams_influence_deflection_measured
@@ -255,7 +285,14 @@
     integer(c_int32_t) :: note(4)
     integer :: n
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
     n = 5
+    names = ''
+    names(1) = 'span'
+    names(2) = 'section'
+    names(3) = 'load_x'
+    names(4) = 'e'
+    names(5) = 'i'
     v(1) = span%value
     u(1) = span%std_dev
     v(2) = section%value
@@ -294,6 +331,7 @@
     out%value = ov(1)
     out%std_dev = ou(1)
     out%note = note(1)
+    out%input_name = names(max(1,int(note(1)/256)))
     out%gradient = 0
     out%gradient(1:n) = grad(1:n,1)
   end function rm_beams_influence_slope_measured
@@ -308,6 +346,12 @@
     integer(c_int32_t) :: note(4)
     integer :: n, j
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
+    names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
+    if (beam%kind == 6 .or. beam%kind == 7 .or. beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
+    if (beam%kind == 0 .or. beam%kind == 6) names(2:3) = [character(len=16) :: 'a','p']
+    if (beam%kind == 5) names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    if (beam%kind == 8) names(2) = 'm'
     select case (beam%kind)
     case (0,5,6)
       n = 3
@@ -350,21 +394,25 @@
       out%force_a%value = ov(1)
       out%force_a%std_dev = ou(1)
       out%force_a%note = note(1)
+      out%force_a%input_name = names(max(1,int(note(1)/256)))
       out%force_a%gradient = 0
       out%force_a%gradient(1:n) = flat(0*n+1:1*n)
       out%force_b%value = ov(2)
       out%force_b%std_dev = ou(2)
       out%force_b%note = note(2)
+      out%force_b%input_name = names(max(1,int(note(2)/256)))
       out%force_b%gradient = 0
       out%force_b%gradient(1:n) = flat(1*n+1:2*n)
       out%moment_a%value = ov(3)
       out%moment_a%std_dev = ou(3)
       out%moment_a%note = note(3)
+      out%moment_a%input_name = names(max(1,int(note(3)/256)))
       out%moment_a%gradient = 0
       out%moment_a%gradient(1:n) = flat(2*n+1:3*n)
       out%moment_b%value = ov(4)
       out%moment_b%std_dev = ou(4)
       out%moment_b%note = note(4)
+      out%moment_b%input_name = names(max(1,int(note(4)/256)))
       out%moment_b%gradient = 0
       out%moment_b%gradient(1:n) = flat(3*n+1:4*n)
     end block
@@ -381,6 +429,12 @@
     integer(c_int32_t) :: note(4)
     integer :: n, j
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
+    names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
+    if (beam%kind == 6 .or. beam%kind == 7 .or. beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
+    if (beam%kind == 0 .or. beam%kind == 6) names(2:3) = [character(len=16) :: 'a','p']
+    if (beam%kind == 5) names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    if (beam%kind == 8) names(2) = 'm'
     select case (beam%kind)
     case (0,5,6)
       n = 3
@@ -391,10 +445,13 @@
       v(j) = beam%args(j)%value
       u(j) = beam%args(j)%std_dev
     end do
+    names(n+1) = 'x'
     v(n+1) = x%value
     u(n+1) = x%std_dev
+    names(n+2) = 'e'
     v(n+2) = e%value
     u(n+2) = e%std_dev
+    names(n+3) = 'i'
     v(n+3) = i%value
     u(n+3) = i%std_dev
     n = n + 3
@@ -429,21 +486,25 @@
       out%shear%value = ov(1)
       out%shear%std_dev = ou(1)
       out%shear%note = note(1)
+      out%shear%input_name = names(max(1,int(note(1)/256)))
       out%shear%gradient = 0
       out%shear%gradient(1:n) = flat(0*n+1:1*n)
       out%moment%value = ov(2)
       out%moment%std_dev = ou(2)
       out%moment%note = note(2)
+      out%moment%input_name = names(max(1,int(note(2)/256)))
       out%moment%gradient = 0
       out%moment%gradient(1:n) = flat(1*n+1:2*n)
       out%slope%value = ov(3)
       out%slope%std_dev = ou(3)
       out%slope%note = note(3)
+      out%slope%input_name = names(max(1,int(note(3)/256)))
       out%slope%gradient = 0
       out%slope%gradient(1:n) = flat(2*n+1:3*n)
       out%deflection%value = ov(4)
       out%deflection%std_dev = ou(4)
       out%deflection%note = note(4)
+      out%deflection%input_name = names(max(1,int(note(4)/256)))
       out%deflection%gradient = 0
       out%deflection%gradient(1:n) = flat(3*n+1:4*n)
     end block
@@ -460,6 +521,12 @@
     integer(c_int32_t) :: note(4)
     integer :: n, j
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
+    names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
+    if (beam%kind == 6 .or. beam%kind == 7 .or. beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
+    if (beam%kind == 0 .or. beam%kind == 6) names(2:3) = [character(len=16) :: 'a','p']
+    if (beam%kind == 5) names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    if (beam%kind == 8) names(2) = 'm'
     select case (beam%kind)
     case (0,5,6)
       n = 3
@@ -470,8 +537,10 @@
       v(j) = beam%args(j)%value
       u(j) = beam%args(j)%std_dev
     end do
+    names(n+1) = 'e'
     v(n+1) = e%value
     u(n+1) = e%std_dev
+    names(n+2) = 'i'
     v(n+2) = i%value
     u(n+2) = i%std_dev
     n = n + 2
@@ -506,21 +575,25 @@
       out%moment_value%value = ov(1)
       out%moment_value%std_dev = ou(1)
       out%moment_value%note = note(1)
+      out%moment_value%input_name = names(max(1,int(note(1)/256)))
       out%moment_value%gradient = 0
       out%moment_value%gradient(1:n) = flat(0*n+1:1*n)
       out%moment_x%value = ov(2)
       out%moment_x%std_dev = ou(2)
       out%moment_x%note = note(2)
+      out%moment_x%input_name = names(max(1,int(note(2)/256)))
       out%moment_x%gradient = 0
       out%moment_x%gradient(1:n) = flat(1*n+1:2*n)
       out%deflection_value%value = ov(3)
       out%deflection_value%std_dev = ou(3)
       out%deflection_value%note = note(3)
+      out%deflection_value%input_name = names(max(1,int(note(3)/256)))
       out%deflection_value%gradient = 0
       out%deflection_value%gradient(1:n) = flat(2*n+1:3*n)
       out%deflection_x%value = ov(4)
       out%deflection_x%std_dev = ou(4)
       out%deflection_x%note = note(4)
+      out%deflection_x%input_name = names(max(1,int(note(4)/256)))
       out%deflection_x%gradient = 0
       out%deflection_x%gradient(1:n) = flat(3*n+1:4*n)
     end block
@@ -536,7 +609,11 @@
     integer(c_int32_t) :: note(4)
     integer :: n
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
     n = 2
+    names = ''
+    names(1) = 'span'
+    names(2) = 'load_x'
     v(1) = span%value
     u(1) = span%std_dev
     v(2) = load_x%value
@@ -569,6 +646,7 @@
     out%value = ov(1)
     out%std_dev = ou(1)
     out%note = note(1)
+    out%input_name = names(max(1,int(note(1)/256)))
     out%gradient = 0
     out%gradient(1:n) = grad(1:n,1)
   end function rm_beams_influence_reaction_a_f32_measured
@@ -583,7 +661,11 @@
     integer(c_int32_t) :: note(4)
     integer :: n
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
     n = 2
+    names = ''
+    names(1) = 'span'
+    names(2) = 'load_x'
     v(1) = span%value
     u(1) = span%std_dev
     v(2) = load_x%value
@@ -616,6 +698,7 @@
     out%value = ov(1)
     out%std_dev = ou(1)
     out%note = note(1)
+    out%input_name = names(max(1,int(note(1)/256)))
     out%gradient = 0
     out%gradient(1:n) = grad(1:n,1)
   end function rm_beams_influence_reaction_b_f32_measured
@@ -630,7 +713,12 @@
     integer(c_int32_t) :: note(4)
     integer :: n
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
     n = 3
+    names = ''
+    names(1) = 'span'
+    names(2) = 'section'
+    names(3) = 'load_x'
     v(1) = span%value
     u(1) = span%std_dev
     v(2) = section%value
@@ -665,6 +753,7 @@
     out%value = ov(1)
     out%std_dev = ou(1)
     out%note = note(1)
+    out%input_name = names(max(1,int(note(1)/256)))
     out%gradient = 0
     out%gradient(1:n) = grad(1:n,1)
   end function rm_beams_influence_shear_f32_measured
@@ -679,7 +768,12 @@
     integer(c_int32_t) :: note(4)
     integer :: n
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
     n = 3
+    names = ''
+    names(1) = 'span'
+    names(2) = 'section'
+    names(3) = 'load_x'
     v(1) = span%value
     u(1) = span%std_dev
     v(2) = section%value
@@ -714,6 +808,7 @@
     out%value = ov(1)
     out%std_dev = ou(1)
     out%note = note(1)
+    out%input_name = names(max(1,int(note(1)/256)))
     out%gradient = 0
     out%gradient(1:n) = grad(1:n,1)
   end function rm_beams_influence_moment_f32_measured
@@ -728,7 +823,14 @@
     integer(c_int32_t) :: note(4)
     integer :: n
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
     n = 5
+    names = ''
+    names(1) = 'span'
+    names(2) = 'section'
+    names(3) = 'load_x'
+    names(4) = 'e'
+    names(5) = 'i'
     v(1) = span%value
     u(1) = span%std_dev
     v(2) = section%value
@@ -767,6 +869,7 @@
     out%value = ov(1)
     out%std_dev = ou(1)
     out%note = note(1)
+    out%input_name = names(max(1,int(note(1)/256)))
     out%gradient = 0
     out%gradient(1:n) = grad(1:n,1)
   end function rm_beams_influence_deflection_f32_measured
@@ -781,7 +884,14 @@
     integer(c_int32_t) :: note(4)
     integer :: n
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
     n = 5
+    names = ''
+    names(1) = 'span'
+    names(2) = 'section'
+    names(3) = 'load_x'
+    names(4) = 'e'
+    names(5) = 'i'
     v(1) = span%value
     u(1) = span%std_dev
     v(2) = section%value
@@ -820,6 +930,7 @@
     out%value = ov(1)
     out%std_dev = ou(1)
     out%note = note(1)
+    out%input_name = names(max(1,int(note(1)/256)))
     out%gradient = 0
     out%gradient(1:n) = grad(1:n,1)
   end function rm_beams_influence_slope_f32_measured
@@ -834,6 +945,12 @@
     integer(c_int32_t) :: note(4)
     integer :: n, j
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
+    names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
+    if (beam%kind == 6 .or. beam%kind == 7 .or. beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
+    if (beam%kind == 0 .or. beam%kind == 6) names(2:3) = [character(len=16) :: 'a','p']
+    if (beam%kind == 5) names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    if (beam%kind == 8) names(2) = 'm'
     select case (beam%kind)
     case (0,5,6)
       n = 3
@@ -876,21 +993,25 @@
       out%force_a%value = ov(1)
       out%force_a%std_dev = ou(1)
       out%force_a%note = note(1)
+      out%force_a%input_name = names(max(1,int(note(1)/256)))
       out%force_a%gradient = 0
       out%force_a%gradient(1:n) = flat(0*n+1:1*n)
       out%force_b%value = ov(2)
       out%force_b%std_dev = ou(2)
       out%force_b%note = note(2)
+      out%force_b%input_name = names(max(1,int(note(2)/256)))
       out%force_b%gradient = 0
       out%force_b%gradient(1:n) = flat(1*n+1:2*n)
       out%moment_a%value = ov(3)
       out%moment_a%std_dev = ou(3)
       out%moment_a%note = note(3)
+      out%moment_a%input_name = names(max(1,int(note(3)/256)))
       out%moment_a%gradient = 0
       out%moment_a%gradient(1:n) = flat(2*n+1:3*n)
       out%moment_b%value = ov(4)
       out%moment_b%std_dev = ou(4)
       out%moment_b%note = note(4)
+      out%moment_b%input_name = names(max(1,int(note(4)/256)))
       out%moment_b%gradient = 0
       out%moment_b%gradient(1:n) = flat(3*n+1:4*n)
     end block
@@ -907,6 +1028,12 @@
     integer(c_int32_t) :: note(4)
     integer :: n, j
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
+    names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
+    if (beam%kind == 6 .or. beam%kind == 7 .or. beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
+    if (beam%kind == 0 .or. beam%kind == 6) names(2:3) = [character(len=16) :: 'a','p']
+    if (beam%kind == 5) names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    if (beam%kind == 8) names(2) = 'm'
     select case (beam%kind)
     case (0,5,6)
       n = 3
@@ -917,10 +1044,13 @@
       v(j) = beam%args(j)%value
       u(j) = beam%args(j)%std_dev
     end do
+    names(n+1) = 'x'
     v(n+1) = x%value
     u(n+1) = x%std_dev
+    names(n+2) = 'e'
     v(n+2) = e%value
     u(n+2) = e%std_dev
+    names(n+3) = 'i'
     v(n+3) = i%value
     u(n+3) = i%std_dev
     n = n + 3
@@ -955,21 +1085,25 @@
       out%shear%value = ov(1)
       out%shear%std_dev = ou(1)
       out%shear%note = note(1)
+      out%shear%input_name = names(max(1,int(note(1)/256)))
       out%shear%gradient = 0
       out%shear%gradient(1:n) = flat(0*n+1:1*n)
       out%moment%value = ov(2)
       out%moment%std_dev = ou(2)
       out%moment%note = note(2)
+      out%moment%input_name = names(max(1,int(note(2)/256)))
       out%moment%gradient = 0
       out%moment%gradient(1:n) = flat(1*n+1:2*n)
       out%slope%value = ov(3)
       out%slope%std_dev = ou(3)
       out%slope%note = note(3)
+      out%slope%input_name = names(max(1,int(note(3)/256)))
       out%slope%gradient = 0
       out%slope%gradient(1:n) = flat(2*n+1:3*n)
       out%deflection%value = ov(4)
       out%deflection%std_dev = ou(4)
       out%deflection%note = note(4)
+      out%deflection%input_name = names(max(1,int(note(4)/256)))
       out%deflection%gradient = 0
       out%deflection%gradient(1:n) = flat(3*n+1:4*n)
     end block
@@ -986,6 +1120,12 @@
     integer(c_int32_t) :: note(4)
     integer :: n, j
     type(c_ptr) :: corr
+    character(len=16) :: names(7)
+    names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
+    if (beam%kind == 6 .or. beam%kind == 7 .or. beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
+    if (beam%kind == 0 .or. beam%kind == 6) names(2:3) = [character(len=16) :: 'a','p']
+    if (beam%kind == 5) names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    if (beam%kind == 8) names(2) = 'm'
     select case (beam%kind)
     case (0,5,6)
       n = 3
@@ -996,8 +1136,10 @@
       v(j) = beam%args(j)%value
       u(j) = beam%args(j)%std_dev
     end do
+    names(n+1) = 'e'
     v(n+1) = e%value
     u(n+1) = e%std_dev
+    names(n+2) = 'i'
     v(n+2) = i%value
     u(n+2) = i%std_dev
     n = n + 2
@@ -1032,27 +1174,43 @@
       out%moment_value%value = ov(1)
       out%moment_value%std_dev = ou(1)
       out%moment_value%note = note(1)
+      out%moment_value%input_name = names(max(1,int(note(1)/256)))
       out%moment_value%gradient = 0
       out%moment_value%gradient(1:n) = flat(0*n+1:1*n)
       out%moment_x%value = ov(2)
       out%moment_x%std_dev = ou(2)
       out%moment_x%note = note(2)
+      out%moment_x%input_name = names(max(1,int(note(2)/256)))
       out%moment_x%gradient = 0
       out%moment_x%gradient(1:n) = flat(1*n+1:2*n)
       out%deflection_value%value = ov(3)
       out%deflection_value%std_dev = ou(3)
       out%deflection_value%note = note(3)
+      out%deflection_value%input_name = names(max(1,int(note(3)/256)))
       out%deflection_value%gradient = 0
       out%deflection_value%gradient(1:n) = flat(2*n+1:3*n)
       out%deflection_x%value = ov(4)
       out%deflection_x%std_dev = ou(4)
       out%deflection_x%note = note(4)
+      out%deflection_x%input_name = names(max(1,int(note(4)/256)))
       out%deflection_x%gradient = 0
       out%deflection_x%gradient(1:n) = flat(3*n+1:4*n)
     end block
   end function rm_beams_extremes_f32_measured
-  function note_text(note) result(text)
+  function note_code_text(note) result(text)
     integer(c_int32_t), intent(in) :: note
     character(len=:), allocatable :: text
     text = rm_beams_text(rm_beams_note_text(note))
+  end function
+  function note_value_text(item) result(text)
+    type(uncertain_value), intent(in) :: item
+    character(len=:), allocatable :: text
+    text = note_code_text(item%note)
+    if (item%note /= 0) text = text // ': ' // trim(item%input_name)
+  end function
+  function note_value_text_f32(item) result(text)
+    type(uncertain_value_f32), intent(in) :: item
+    character(len=:), allocatable :: text
+    text = note_code_text(item%note)
+    if (item%note /= 0) text = text // ': ' // trim(item%input_name)
   end function
