@@ -15,3 +15,4 @@ Strict TS, ESLint, Prettier and cppcheck pass. C lint needed one nested conditio
 First full gate stopped at Go staticcheck because its default cache is read-only. Restarted the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp; no source workaround or skipped check.
 Final add-in suite rerun and fixture manifest verification completed; the full gate restart is progressing with writable tool caches.
 Repository page checker requires Technical notes to be the last section. Moved the uncertainty section before Technical notes, preserving the plain-first ordering and exact footer, then passed the page checker.
+Final C lints pass with no repository warnings. Rebuilt XLL after helper refactoring and expanded exact-input tests; waiting for the full gate with writable caches.
