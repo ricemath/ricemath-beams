@@ -210,3 +210,15 @@ def test_scalar_overload_types() -> None:
     assert_type(beams.influence_moment_f32(span, section, load_x), Measured)
     assert_type(beams.influence_moment_f32(4, section, 2), Measured)
     assert_type(beams.influence_moment_f32(4, 1, load_x), Measured)
+    assert_type(beams.search_extremes((0, [4.0, 2.0, 8.0]), 2, 3, []), beams.Extremes)
+    if TYPE_CHECKING:
+        assert_type(
+            beams.search_extremes((0, [span, section, load_x]), 2, 3, []),
+            beams.Extremes | beams.UncertainExtremes[Measured],
+        )
+    assert_type(beams.search_extremes_f32((0, [4.0, 2.0, 8.0]), 2, 3, []), beams.Extremes)
+    if TYPE_CHECKING:
+        assert_type(
+            beams.search_extremes_f32((0, [span, section, load_x]), 2, 3, []),
+            beams.Extremes | beams.UncertainExtremes[Measured],
+        )
