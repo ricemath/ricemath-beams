@@ -606,8 +606,10 @@ A result is an `Uncertain` with `Value`, `StdDev`, `Gradient` (the partial deriv
 A warning near_limit means that the nominal value plus or minus 2 standard deviations of an input leaves its range. The result is complete and `Warnings` names the input; `ToString` shows it:
 
 ```text
-NEAR_OUTPUT
+0.09999999999999964 +/- 0.14054581103682884 (near_limit: a)
 ```
+
+This output comes from a point load at 3.95 +/- 0.05 on a span of 4.0 +/- 0.05.
 
 The lower-level methods with the ending `Propagate` (for example `BeamMath.ReactionsPropagate`) take spans of values and standard deviations, and an optional row-major correlation matrix; an empty matrix is the identity. They call the `_propagate` functions of the C library.
 
