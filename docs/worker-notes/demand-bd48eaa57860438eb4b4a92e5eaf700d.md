@@ -12,3 +12,5 @@ Reference and edge-case checks are written for both add-ins; the full gate conti
 All 24 add-in tests pass. XLL harness passes 30 reference cases, edge cases and 395 legacy f64 replay rows with zero differences. Split note formatting and reference replay helpers to satisfy existing C complexity limits.
 Both reference suites and legacy replay pass; strict TypeScript, metadata and formatting checks are running. Full gate has reached Java bindings after Rust, cross-target and core C checks.
 Strict TS, ESLint, Prettier and cppcheck pass. C lint needed one nested conditional rewritten; added exact-input zero-deviation checks for every influence reference row in both bindings.
+First full gate stopped at Go staticcheck because its default cache is read-only. Restarted the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE under /tmp; no source workaround or skipped check.
+Final add-in suite rerun and fixture manifest verification completed; the full gate restart is progressing with writable tool caches.
