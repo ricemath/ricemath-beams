@@ -1,7 +1,20 @@
 //! Uncertainty protocol over the shared C propagation boundary.
 use crate::{Fault, RmBeamsError, blank_error, copy_text};
 use ricemath_beams::Float;
-use ricemath_beams_capi::{RmBeamsErrorDetail, uncertain::*};
+use ricemath_beams_capi::{
+    RmBeamsErrorDetail,
+    uncertain::{
+        rm_beams_at_f32_propagate, rm_beams_at_propagate, rm_beams_extremes_f32_propagate,
+        rm_beams_extremes_propagate, rm_beams_influence_deflection_f32_propagate,
+        rm_beams_influence_deflection_propagate, rm_beams_influence_moment_f32_propagate,
+        rm_beams_influence_moment_propagate, rm_beams_influence_reaction_a_f32_propagate,
+        rm_beams_influence_reaction_a_propagate, rm_beams_influence_reaction_b_f32_propagate,
+        rm_beams_influence_reaction_b_propagate, rm_beams_influence_shear_f32_propagate,
+        rm_beams_influence_shear_propagate, rm_beams_influence_slope_f32_propagate,
+        rm_beams_influence_slope_propagate, rm_beams_reactions_f32_propagate,
+        rm_beams_reactions_propagate,
+    },
+};
 
 macro_rules! dispatch {
     ($name:ident, $t:ty, $rp:ident, $at:ident, $ex:ident, $($id:literal => $f:ident),*) => {
@@ -13,8 +26,8 @@ macro_rules! dispatch {
                 _ => return Err(Fault::BadCall("kind has no uncertain form")),
             } + if function < 17 { match what { 1 => 0, 2 => 3, 3 => 2, _ => return Err(Fault::BadCall("unsupported operation")) } } else { 0 };
             if n != expected || args.len() != 2 * n { return Err(Fault::BadCall("wrong argument count")); }
-            let v: Vec<$t> = args[..n].iter().map(|x| <$t>::from_f64(*x)).collect();
-            let u: Vec<$t> = args[n..].iter().map(|x| <$t>::from_f64(*x)).collect();
+            let v: Vec<$t> = args.iter().take(n).map(|x| <$t>::from_f64(*x)).collect();
+            let u: Vec<$t> = args.iter().skip(n).map(|x| <$t>::from_f64(*x)).collect();
             let mut values = [<$t>::ZERO; 4];
             let mut stds = [<$t>::ZERO; 4];
             let mut notes = [0_i32; 4];
@@ -30,11 +43,11 @@ macro_rules! dispatch {
                 }
             };
             if rc != 0 {
-                return Err(Fault::Uncertain(detail_record(rc, &detail)));
+                return Err(Fault::Uncertain(Box::new(detail_record(rc, &detail))));
             }
-            for k in 0..if function < 17 {4} else {1} {
-                out.extend([f64::from(values[k]), f64::from(stds[k]), f64::from(notes[k])]);
-                out.extend(grad[k*n..(k+1)*n].iter().map(|x| f64::from(*x)));
+            for (((value, std), note), gradient) in values.iter().zip(&stds).zip(&notes).zip(grad.chunks_exact(n)).take(if function < 17 {4} else {1}) {
+                out.extend([value.to_f64(), std.to_f64(), f64::from(*note)]);
+                out.extend(gradient.iter().map(|x| x.to_f64()));
             }
             Ok(())
         }

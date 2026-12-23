@@ -118,7 +118,7 @@ pub enum Fault {
     /// Unsupported function, operation or argument count.
     BadCall(&'static str),
     /// Error from uncertainty propagation.
-    Uncertain(RmBeamsError),
+    Uncertain(Box<RmBeamsError>),
     /// Checked core error.
     Core(Error),
 }
@@ -501,7 +501,7 @@ fn run<T: Float>(function: u32, what: u32) -> i32 {
             Ok(()) => blank_error(0),
             Err(Fault::Uncertain(record)) => {
                 out.clear();
-                record
+                *record
             }
             Err(Fault::Core(e)) => {
                 out.clear();
