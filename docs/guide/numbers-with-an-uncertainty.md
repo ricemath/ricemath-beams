@@ -169,7 +169,8 @@ console.log(`uncertain ${ur.value.toFixed(3)} +/- ${ur.stdDev.toFixed(3)}; ${ua.
 ```
 
 ```text
-PENDING
+plain 4.000 4.000
+uncertain 4.000 +/- 0.200; 4.000 +/- 0.200
 ```
 
 ### Perl
@@ -195,7 +196,8 @@ printf "uncertain %.3f +/- %.3f; %.3f +/- %.3f\n",
 ```
 
 ```text
-PENDING
+plain 4.000 4.000
+uncertain 4.000 +/- 0.200; 4.000 +/- 0.200
 ```
 
 ### Matlab

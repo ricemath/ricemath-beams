@@ -17,10 +17,10 @@ PAGE = ROOT / "docs/guide/numbers-with-an-uncertainty.md"
 BLOCK = re.compile(r"<!-- run: ([\w-]+) -->\n```(\w+)\n([\s\S]*?)\n```\n\n```text\n([\s\S]*?)\n```")
 
 
-def run(args, *, cwd=ROOT, env=None):
+def run(args: list[str | Path], *, cwd: Path = ROOT, env: dict | None = None) -> str:
     """Fail promptly on a build, runtime error or hung example."""
     result = subprocess.run(
-        [str(a) for a in args],
+        ["/usr/bin/nice", "-n", "10", *[str(a) for a in args]],
         cwd=cwd,
         env=env,
         text=True,
@@ -29,11 +29,12 @@ def run(args, *, cwd=ROOT, env=None):
         check=False,
     )
     if result.returncode:
-        raise RuntimeError(f"{args[0]} exited {result.returncode}\n{result.stdout}{result.stderr}")
+        message = f"{args[0]} exited {result.returncode}\n{result.stdout}{result.stderr}"
+        raise RuntimeError(message)
     return result.stdout
 
 
-def execute(name, language, source):
+def execute(name: str, language: str, source: str) -> str:
     """Compile or interpret exactly the source displayed on the page."""
     suffix = {
         "rust": "rs",
@@ -57,6 +58,36 @@ def execute(name, language, source):
     env["LC_ALL"] = "C"
     env["LD_LIBRARY_PATH"] = str(ROOT / "target/release")
     env["RICEMATH_BEAMS_LIB"] = str(ROOT / "target/release/libricemath_beams_capi.so")
+    if language == "go":
+        return run(["go", "run", "-p", "2", path], cwd=ROOT / "go", env=env)
+    if language == "js":
+        return run(["node", path], env=env)
+    if language == "python":
+        env["PYTHONPATH"] = str(ROOT / "python")
+        env["PYTHONDONTWRITEBYTECODE"] = "1"
+        return run(["python3", path], env=env)
+    if language == "r":
+        return run(["Rscript", path], env=env)
+    if language == "perl":
+        return run(["perl", "-I", ROOT / "perl/lib", path], env=env)
+    if language == "matlab":
+        return run(
+            [
+                "octave",
+                "--no-gui",
+                "--no-window-system",
+                "--norc",
+                "--quiet",
+                "--eval",
+                f"addpath('matlab/src', 'matlab/generated', 'target/matlab'); run('{path}');",
+            ],
+            env=env,
+        )
+    return compiled(language, path, binary, env)
+
+
+def compiled(language: str, path: Path, binary: Path, env: dict) -> str:
+    """Build and run one compiled guide program."""
     if language == "rust":
         dependencies = [ROOT / "target/release/deps"]
         dependencies.extend(p.parent for p in (ROOT / "target/release/build").glob("**/out/*.rlib"))
@@ -92,31 +123,6 @@ def execute(name, language, source):
                 "-o",
                 binary,
             ]
-        )
-    elif language == "go":
-        return run(["go", "run", "-p", "2", path], cwd=ROOT / "go", env=env)
-    elif language == "js":
-        return run(["node", path], env=env)
-    elif language == "python":
-        env["PYTHONPATH"] = str(ROOT / "python")
-        env["PYTHONDONTWRITEBYTECODE"] = "1"
-        return run(["python3", path], env=env)
-    elif language == "r":
-        return run(["Rscript", path], env=env)
-    elif language == "perl":
-        return run(["perl", "-I", ROOT / "perl/lib", path], env=env)
-    elif language == "matlab":
-        return run(
-            [
-                "octave",
-                "--no-gui",
-                "--no-window-system",
-                "--norc",
-                "--quiet",
-                "--eval",
-                f"addpath('matlab/src', 'matlab/generated', 'target/matlab'); run('{path}');",
-            ],
-            env=env,
         )
     elif language == "java":
         run(
@@ -211,10 +217,11 @@ def execute(name, language, source):
     return run([binary], env=env)
 
 
-def main():
+def main() -> None:
     """All new guide fences are executable programs or checked text output."""
     if sys.argv[1:] not in ([], ["--write"]):
-        raise SystemExit("usage: run_uncertainty_docs.py [--write]")
+        message = "usage: run_uncertainty_docs.py [--write]"
+        raise SystemExit(message)
     text = PAGE.read_text()
     blocks = list(BLOCK.finditer(text))
     assert len(blocks) == len(re.findall(r"^```(?!text)\w+", text, re.MULTILINE)), (
@@ -233,7 +240,8 @@ def main():
             PAGE.write_text(text)
         elif actual != expected:
             difference = "\n".join(difflib.unified_diff(expected.splitlines(), actual.splitlines()))
-            raise AssertionError(f"{name}: guide output differs\n{difference}")
+            message = f"{name}: guide output differs\n{difference}"
+            raise AssertionError(message)
         print(f"uncertainty guide: {name} output agrees")
     print(f"uncertainty guide: {len(blocks)} programs passed")
 
