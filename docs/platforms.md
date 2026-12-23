@@ -121,6 +121,37 @@ PyPI does not take a platform. Then the platform moves to the list below with th
 | Free-threaded Python (`cp313t`) | Needs a second wheel built without abi3, because abi3 does not exist for free-threaded builds. Not built in this row. |
 | Pyodide (WebAssembly) | Needs the `wasm32-unknown-emscripten` target, a pinned Emscripten version and a build with `pyodide build`. The C library is not used there. Not built in this row. |
 
+### Package kinds
+
+The input `package-kind` selects the kind. The default is `maturin`: a PyO3 module built with
+maturin and a replay test, as above. A caller that sets no new input needs no change.
+
+The kind `ctypes` is for a pure Python package in `python/` that loads the C library with ctypes,
+has its own build backend in `python/pyproject.toml` and has unittest tests. It runs the job
+`ctypes` on the six native platforms of the table above, with the same pinned actions, and it
+does not run maturin. Each job builds the C library with cargo (in a manylinux_2_28 container on
+Linux), copies it to `python/<package>/_lib/`, builds the wheel with `python -m build`, sets the
+platform tag with `python -m wheel tags`, installs the wheel in a clean virtual environment and
+runs `test-command`. Inputs for this kind:
+
+- `c-library-dir`: folder of the C library crate (default: the repository root).
+- `test-command`: default `python -m unittest discover -s python/tests -v`. It runs from the
+  repository root with the clean environment first on `PATH`.
+- `replay-package` and `replay-results-variable` are still required inputs but this kind does not use them.
+
+```yaml
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@<FULL_COMMIT_SHA>
+    with:
+      package-kind: ctypes
+      python-package: czt
+      c-library-package: czt-capi
+      c-library-dir: capi
+      library-stem: czt_capi
+      replay-package: czt
+      replay-results-variable: UNUSED
+      test-command: python -m unittest discover -s python/tests
+```
+
 ### Call from another repository
 
 Use the reviewed **40-character** commit id of this workflow in place of `<FULL_COMMIT_SHA>`.

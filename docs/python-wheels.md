@@ -54,3 +54,10 @@ It checks that `pyrmathbeams._BACKEND` is `pyo3`.
 It runs `python/tests/test_replay.py` against the installed wheel.
 The workflow keeps the wheels as workflow artifacts.
 It has no upload step and uses no secret.
+
+## Shared workflow kinds
+
+The shared workflow `platform-wheels.yml` has two kinds of package, set by `package-kind`:
+`maturin` (default, as this page describes) and `ctypes` (a pure Python package with its own
+build backend, built with `python -m build` and tested with unittest). See the section
+"Package kinds" of [platforms.md](platforms.md) for the inputs and an example call.
