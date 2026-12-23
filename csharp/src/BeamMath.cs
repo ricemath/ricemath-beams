@@ -269,9 +269,14 @@ public static unsafe class BeamMath
     {
         var result = new SpanEnds[spans.Length];
         NDetail d = default;
-        fixed (SpanLoad* p = spans)
-        fixed (SpanEnds* o = result)
+        SpanLoad emptyIn = default;
+        SpanEnds emptyOut = default;
+        fixed (SpanLoad* p0 = spans)
+        fixed (SpanEnds* o0 = result)
         {
+            // An empty slice has a null address; give the library a valid one so it reports its own error.
+            SpanLoad* p = spans.Length == 0 ? &emptyIn : p0;
+            SpanEnds* o = spans.Length == 0 ? &emptyOut : o0;
             Check(Native.rm_beams_continuous_span_ends(p, (nuint)spans.Length, o, &d), d);
         }
 
@@ -555,9 +560,14 @@ public static unsafe class BeamMath
     {
         var result = new SpanEndsF32[spans.Length];
         NDetail d = default;
-        fixed (SpanLoadF32* p = spans)
-        fixed (SpanEndsF32* o = result)
+        SpanLoadF32 emptyIn = default;
+        SpanEndsF32 emptyOut = default;
+        fixed (SpanLoadF32* p0 = spans)
+        fixed (SpanEndsF32* o0 = result)
         {
+            // An empty slice has a null address; give the library a valid one so it reports its own error.
+            SpanLoadF32* p = spans.Length == 0 ? &emptyIn : p0;
+            SpanEndsF32* o = spans.Length == 0 ? &emptyOut : o0;
             Check(Native.rm_beams_continuous_span_ends_f32(p, (nuint)spans.Length, o, &d), d);
         }
 
