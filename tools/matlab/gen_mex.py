@@ -388,7 +388,7 @@ def uncertainty_table() -> str:
         )
     ]
     for name, beam, count, _ in rows:
-        for scalar, suffix in [("double", ""), ("float", "_f32")]:
+        for scalar, suffix in (("double", ""), ("float", "_f32")):
             text.append(
                 f"static int32_t uncertain_{name}{suffix}(uint32_t kind, size_t n, "
                 "const double *v, const double *u, double *ov, double *os, "
@@ -396,22 +396,24 @@ def uncertainty_table() -> str:
             )
             if not beam:
                 text.append("    (void)kind;\n")
-            text.append(f"    {scalar} a[6] = {{0}}, b[6] = {{0}}, x[4] = {{0}}, "
-                "y[4] = {0}, g[24] = {0};\n")
-            text.append(
-                f"    for (size_t k = 0; k < n; k++) {{ "
-                f"a[k] = ({scalar})v[k]; b[k] = ({scalar})u[k]; }}\n"
+            text.extend(
+                (
+                    f"    {scalar} a[6] = {{0}}, b[6] = {{0}}, x[4] = {{0}}, "
+                    "y[4] = {0}, g[24] = {0};\n",
+                    f"    for (size_t k = 0; k < n; k++) {{ "
+                    f"a[k] = ({scalar})v[k]; b[k] = ({scalar})u[k]; }}\n",
+                )
             )
             lead = "kind, " if beam else ""
-            text.append(
-                f"    int32_t rc = rm_beams_{name}{suffix}_propagate("
-                f"{lead}a, b, NULL, x, y, on, g, d);\n"
-            )
-            text.append(
-                f"    if (rc == 0) {{ for (size_t k = 0; k < {count}; k++) {{ "
-                "ov[k] = x[k]; os[k] = y[k]; } "
-                f"for (size_t k = 0; k < {count} * n; k++) {{ og[k] = g[k]; }} }}\n"
-                "    return rc;\n}\n"
+            text.extend(
+                (
+                    f"    int32_t rc = rm_beams_{name}{suffix}_propagate("
+                    f"{lead}a, b, NULL, x, y, on, g, d);\n",
+                    f"    if (rc == 0) {{ for (size_t k = 0; k < {count}; k++) {{ "
+                    "ov[k] = x[k]; os[k] = y[k]; } "
+                    f"for (size_t k = 0; k < {count} * n; k++) {{ og[k] = g[k]; }} }}\n"
+                    "    return rc;\n}\n",
+                )
             )
     text.append("static const rm_uncertain_entry rm_uncertain_table[] = {\n")
     for name, beam, count, fields in rows:
