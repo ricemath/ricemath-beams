@@ -80,19 +80,7 @@
     type(uncertain_value) :: results(4)
     integer :: n
     character(len=16) :: names(7)
-    names = [character(len=16) :: 'span','w','','','','','']
-    n = 2
-    select case(beam%kind)
-    case(0,6)
-      n = 3
-      names(2:3) = [character(len=16) :: 'a','p']
-    case(5)
-      n = 3
-      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
-    case(8)
-      names(2) = 'm'
-    end select
-    if (beam%kind >= 6 .and. beam%kind <= 10) names(1) = 'length'
+    call beam_inputs(beam%kind, n, names)
     status = propagate(0, beam%kind, [beam%args(1:n)], &
       names(1:n+0), results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
@@ -111,19 +99,7 @@
     type(uncertain_value) :: results(4)
     integer :: n
     character(len=16) :: names(7)
-    names = [character(len=16) :: 'span','w','','','','','']
-    n = 2
-    select case(beam%kind)
-    case(0,6)
-      n = 3
-      names(2:3) = [character(len=16) :: 'a','p']
-    case(5)
-      n = 3
-      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
-    case(8)
-      names(2) = 'm'
-    end select
-    if (beam%kind >= 6 .and. beam%kind <= 10) names(1) = 'length'
+    call beam_inputs(beam%kind, n, names)
     names(n+1) = 'x'
     names(n+2) = 'e'
     names(n+3) = 'i'
@@ -145,19 +121,7 @@
     type(uncertain_value) :: results(4)
     integer :: n
     character(len=16) :: names(7)
-    names = [character(len=16) :: 'span','w','','','','','']
-    n = 2
-    select case(beam%kind)
-    case(0,6)
-      n = 3
-      names(2:3) = [character(len=16) :: 'a','p']
-    case(5)
-      n = 3
-      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
-    case(8)
-      names(2) = 'm'
-    end select
-    if (beam%kind >= 6 .and. beam%kind <= 10) names(1) = 'length'
+    call beam_inputs(beam%kind, n, names)
     names(n+1) = 'e'
     names(n+2) = 'i'
     status = propagate(2, beam%kind, [beam%args(1:n), e, i], &
@@ -323,19 +287,7 @@
     type(uncertain_value_f32) :: results(4)
     integer :: n
     character(len=16) :: names(7)
-    names = [character(len=16) :: 'span','w','','','','','']
-    n = 2
-    select case(beam%kind)
-    case(0,6)
-      n = 3
-      names(2:3) = [character(len=16) :: 'a','p']
-    case(5)
-      n = 3
-      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
-    case(8)
-      names(2) = 'm'
-    end select
-    if (beam%kind >= 6 .and. beam%kind <= 10) names(1) = 'length'
+    call beam_inputs(beam%kind, n, names)
     status = propagate_f32(0, beam%kind, [beam%args(1:n)], &
       names(1:n+0), results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
@@ -354,19 +306,7 @@
     type(uncertain_value_f32) :: results(4)
     integer :: n
     character(len=16) :: names(7)
-    names = [character(len=16) :: 'span','w','','','','','']
-    n = 2
-    select case(beam%kind)
-    case(0,6)
-      n = 3
-      names(2:3) = [character(len=16) :: 'a','p']
-    case(5)
-      n = 3
-      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
-    case(8)
-      names(2) = 'm'
-    end select
-    if (beam%kind >= 6 .and. beam%kind <= 10) names(1) = 'length'
+    call beam_inputs(beam%kind, n, names)
     names(n+1) = 'x'
     names(n+2) = 'e'
     names(n+3) = 'i'
@@ -388,19 +328,7 @@
     type(uncertain_value_f32) :: results(4)
     integer :: n
     character(len=16) :: names(7)
-    names = [character(len=16) :: 'span','w','','','','','']
-    n = 2
-    select case(beam%kind)
-    case(0,6)
-      n = 3
-      names(2:3) = [character(len=16) :: 'a','p']
-    case(5)
-      n = 3
-      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
-    case(8)
-      names(2) = 'm'
-    end select
-    if (beam%kind >= 6 .and. beam%kind <= 10) names(1) = 'length'
+    call beam_inputs(beam%kind, n, names)
     names(n+1) = 'e'
     names(n+2) = 'i'
     status = propagate_f32(2, beam%kind, [beam%args(1:n), e, i], &
@@ -485,6 +413,24 @@
       out(j)%gradient(1:n) = grad(:,j)
     end do
   end function
+  subroutine beam_inputs(kind, n, names)
+    integer(c_int32_t), intent(in) :: kind
+    integer, intent(out) :: n
+    character(len=16), intent(out) :: names(7)
+    names = [character(len=16) :: 'span','w','','','','','']
+    n = 2
+    select case(kind)
+    case(0,6)
+      n = 3
+      names(2:3) = [character(len=16) :: 'a','p']
+    case(5)
+      n = 3
+      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    case(8)
+      names(2) = 'm'
+    end select
+    if (kind >= 6 .and. kind <= 10) names(1) = 'length'
+  end subroutine
   function note_code_text(note) result(text)
     integer(c_int32_t), intent(in) :: note
     character(len=:), allocatable :: text

@@ -69,6 +69,8 @@ def generate() -> None:
                 Corr : aliased Values_{suf} (1 .. Count * Count);
                 Ov, Ou : aliased Values_{suf} (1 .. 1);
                 Grad : aliased Values_{suf} (1 .. Count);
+                Calls : constant array (Kind) of C_Function :=
+                  [{", ".join("C_" + name + "_" + suf + "'Access" for name in ARGS)}];
              begin
                 for J in 1 .. Count loop
                    V (J) := Interfaces.C.{ctype} (Inputs (J).Value);
@@ -83,16 +85,12 @@ def generate() -> None:
                                          Correlation'First (2) + K - 1)));
                    end loop;
                 end loop;
-                case Op is
     """
-        for name in ARGS:
-            text += f"""               when {name} =>
-                      Status := C_{name}_{suf}
-                        (V'Address, U'Address, Corr'Address, Ov'Address,
-                         Ou'Address, Note'Address, Grad'Address, Fault'Address);
-    """
-        text += """            end case;
-                if Status = 0 then
+        text += """               Status := Calls (Op)
+                 (V'Address, U'Address, Corr'Address, Ov'Address,
+                  Ou'Address, Note'Address, Grad'Address, Fault'Address);
+"""
+        text += """                if Status = 0 then
                    Deviation := Real (Ou (1));
                    for J in 1 .. Count loop
                       Gradient (J) := Real (Grad (J));

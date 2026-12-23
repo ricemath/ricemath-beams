@@ -63,29 +63,29 @@ package Ricemath_Beams.Influence is
    --  BEGIN GENERATED ADA_BINDING_0
    function Influence_Reaction_A
      (Span, Load_X : Measured;
-          Correlation : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
-          return Uncertain_Result;
-       function Influence_Reaction_B
+      Correlation  : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
+      return Uncertain_Result;
+   function Influence_Reaction_B
      (Span, Load_X : Measured;
-          Correlation : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
-          return Uncertain_Result;
-       function Influence_Shear
+      Correlation  : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
+      return Uncertain_Result;
+   function Influence_Shear
      (Span, Section, Load_X : Measured;
-          Correlation : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
-          return Uncertain_Result;
-       function Influence_Moment
+      Correlation           : Correlation_Matrix :=
+        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result;
+   function Influence_Moment
      (Span, Section, Load_X : Measured;
-          Correlation : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
-          return Uncertain_Result;
-       function Influence_Deflection
+      Correlation           : Correlation_Matrix :=
+        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result;
+   function Influence_Deflection
      (Span, Section, Load_X, E, I : Measured;
-          Correlation : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
-          return Uncertain_Result;
-       function Influence_Slope
+      Correlation                 : Correlation_Matrix :=
+        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result;
+   function Influence_Slope
      (Span, Section, Load_X, E, I : Measured;
-          Correlation : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
-          return Uncertain_Result;
-       --  END GENERATED ADA_BINDING_0
+      Correlation                 : Correlation_Matrix :=
+        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result;
+   --  END GENERATED ADA_BINDING_0
 private
    type Nominal_Value is record
       Number    : Real;
