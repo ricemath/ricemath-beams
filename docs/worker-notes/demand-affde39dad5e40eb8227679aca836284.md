@@ -7,3 +7,4 @@ Focused Python tests now pass including the full oracle influence matrix. R nume
 Python and R focused suites pass. Added optional-protocol stubs and user examples; kept the ctypes numeric body on its existing path with exception-only dispatch.
 The numerical-search nominal values now stay separate from closed-form gradients, so uncertainty does not change plain search result bits. User examples and existing documentation checks pass.
 Added bit checks for exact measured inputs and numerical-search outputs in both precisions, plus invalid-deviation checks and R oracle correlation replay.
+R oracle replay and exact-search nominal tests pass (142 assertions total with existing tests). Python now covers f32/f64 exact measured bits and invalid standard deviations.

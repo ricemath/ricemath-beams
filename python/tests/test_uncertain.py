@@ -2,6 +2,7 @@
 """Given measured inputs, preserve correlations through ordinary public calls."""
 
 import math
+import struct
 import sys
 from pathlib import Path
 
@@ -114,8 +115,6 @@ def test_reference() -> None:
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_exact_and_search_bits(suffix: str) -> None:
     """Given exact measured inputs, scalar and record nominal bits match plain calls."""
-    import struct
-
     for name, args in [
         ("influence_reaction_a", [4.1, 1.3]),
         ("influence_reaction_b", [4.1, 1.3]),
