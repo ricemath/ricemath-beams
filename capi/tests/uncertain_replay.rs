@@ -1,7 +1,7 @@
 //! Replay `tests/data/uncertain_reference.tsv` through the uncertain C exports, and test the edge cases.
 #[cfg(test)]
 mod t {
-    use core::{mem::offset_of, mem::size_of, mem::MaybeUninit, ptr::null, ptr::null_mut};
+    use core::{mem::MaybeUninit, mem::offset_of, mem::size_of, ptr::null, ptr::null_mut};
     use ricemath_beams_capi::uncertain::*;
     use ricemath_beams_capi::*;
 
