@@ -219,7 +219,10 @@ export async function load(source) {
      * @param {string[]} fields
      */
     const uncertain = (name, operation, inputs, fields) => {
-      const values = [], deviations = [];
+      /** @type {number[]} */
+      const values = [];
+      /** @type {number[]} */
+      const deviations = [];
       for (const input of Array.from(inputs)) {
         if (typeof input === "number") { values.push(input); deviations.push(0); continue; }
         if (input?.constructor?.name === "Uncertain") throw badCall("Uncertain correlations would be lost; use independent measured records");
@@ -279,7 +282,7 @@ export async function load(source) {
      * @param {(args: unknown[]) => boolean} numeric
      * @returns {F}
      */
-    const overload = (plain, measured, numeric) => /** @type {F} */ (/** @type {unknown} */ ((...args) => numeric(args) ? /** @type {(...a: unknown[]) => unknown} */ (/** @type {unknown} */ (plain))(...args) : measured(args)));
+    const overload = (plain, measured, numeric) => /** @type {F} */ (/** @type {unknown} */ ((/** @type {unknown[]} */ ...args) => numeric(args) ? /** @type {(...a: unknown[]) => unknown} */ (/** @type {unknown} */ (plain))(...args) : measured(args)));
     /** @type {import("./beams.js").Functions["call"]} */
     const kindCall = (kind, what, args) => {
       codeOf(kinds, kind, "beam kind");

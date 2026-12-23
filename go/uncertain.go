@@ -281,12 +281,12 @@ func seamUncertain[T Float](c *uncertaintyContext, nominal T, a, b jet, step flo
 	return finishUncertain(&copyContext, nominal, a)
 }
 
-func measuredSlices[T Float](inputs ...Measured[T]) ([]T, []T) {
-	v, u := make([]T, len(inputs)), make([]T, len(inputs))
+func measuredSlices[T Float](inputs ...Measured[T]) (values, deviations []T) {
+	values, deviations = make([]T, len(inputs)), make([]T, len(inputs))
 	for k, m := range inputs {
-		v[k], u[k] = m.Value, m.StdDev
+		values[k], deviations[k] = m.Value, m.StdDev
 	}
-	return v, u
+	return values, deviations
 }
 
 func factorCorrelation[T Float](c *uncertaintyContext, correlation [][]T) (*uncertaintyContext, error) {

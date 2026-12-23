@@ -15,7 +15,10 @@ func TestUncertainReaction(t *testing.T) {
 	if r.Gradient[0] != 0.0625 || r.Gradient[1] != -0.25 {
 		t.Fatal(r)
 	}
-	p, _ := InfluenceReactionA(4.0, 1.0)
+	p, perr := InfluenceReactionA(4.0, 1.0)
+	if perr != nil {
+		t.Fatal(perr)
+	}
 	if math.Float64bits(r.Value) != math.Float64bits(p) {
 		t.Fatal(r)
 	}
