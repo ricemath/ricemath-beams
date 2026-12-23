@@ -38,10 +38,10 @@ sub _spans_buffer {
 sub _format { my ($precision) = @_; return $precision eq 'float' ? 'f' : 'd'; }
 
 # Independent measured inputs use the C propagation entry points and return the full gradient.
-sub _uncertain {
-    my ( $row,  $precision, @inputs )    = @_;
-    my ( $name, $cname,     $arguments ) = @{$row};
-    my @names = split /[ ]/xms, $arguments;
+sub _uncertain_inputs {
+    my ( $name, $names, $inputs ) = @_;
+    my @names  = @{$names};
+    my @inputs = @{$inputs};
     my $kind;
     if ( $name eq 'reactions' || $name eq 'at' || $name eq 'extremes' ) {
         my $beam = shift @inputs;
@@ -61,6 +61,16 @@ sub _uncertain {
             @names[ 1 .. $#names ]
         );
     }
+    return ( $kind, \@names, \@inputs );
+}
+
+sub _uncertain {
+    my ( $row,  $precision, @inputs )    = @_;
+    my ( $name, $cname,     $arguments ) = @{$row};
+    my @names = split /[ ]/xms, $arguments;
+    my ( $kind, $input_names, $flat_inputs ) = _uncertain_inputs( $name, \@names, \@inputs );
+    @names  = @{$input_names};
+    @inputs = @{$flat_inputs};
     my ( @values, @deviations );
     for my $input (@inputs) {
         croak 'Uncertain correlations would be lost; use independent measured records'
@@ -95,10 +105,18 @@ sub _uncertain {
         undef, @pointers[ 2 .. 5 ], $detail
     );
     croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
-    my @v     = unpack "$format*", $buffers[2];
-    my @s     = unpack "$format*", $buffers[3];
-    my @notes = unpack 'l*',       $buffers[4];
-    my @g     = unpack "$format*", $buffers[5];
+    return _uncertain_output( $format, \@buffers, $kind, $row, \@names, $n );
+}
+
+sub _uncertain_output {
+    my ( $format, $buffers, $kind, $row, $names, $n ) = @_;
+    my @buffers = @{$buffers};
+    my @names   = @{$names};
+    my $count   = defined $kind ? 4 : 1;
+    my @v       = unpack "$format*", $buffers[2];
+    my @s       = unpack "$format*", $buffers[3];
+    my @notes   = unpack 'l*',       $buffers[4];
+    my @g       = unpack "$format*", $buffers[5];
     my ( @warnings, %unavailable, %out );
     my $fields = defined $kind ? Math::RiceMath::Beams::FFI->fields( $row->[3] ) : ['value'];
 
@@ -287,7 +305,10 @@ for my $row (@table) {
         push @EXPORT_OK, $name;
         ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Public functions are installed from the API table.
         no strict 'refs';
-        *{$name} = sub { return _call( $row, $precision, @_ ); };
+        *{$name} = sub {
+            return _uncertain( $row, $precision, @_ ) if _has_measured( $row->[0], \@_ );
+            return _call( $row, $precision, @_ );
+        };
     }
 }
 1;
