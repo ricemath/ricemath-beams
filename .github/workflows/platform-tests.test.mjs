@@ -120,6 +120,10 @@ const wheelPlatforms = ['manylinux-x86_64', 'manylinux-aarch64', 'macos-x86_64',
   'windows-x86_64', 'windows-arm64', 'musllinux-x86_64', 'musllinux-aarch64', 'manylinux-i686',
   'manylinux-armv7', 'manylinux-s390x', 'manylinux-riscv64', 'manylinux-ppc64le'];
 
+function maturinOnly(text) {
+  return text.split(/^  ctypes:$/m)[0];
+}
+
 function checkWheelWorkflow(text) {
   assert.match(text, /^on:\n  workflow_call:\n/m);
   assert.match(text, /^permissions:\n  contents: read\n/m);
@@ -128,7 +132,7 @@ function checkWheelWorkflow(text) {
   for (const input of ['python-package', 'c-library-package', 'replay-package', 'library-stem', 'replay-results-variable']) {
     assert.match(text, new RegExp(`^      ${input}:$`, 'm'));
   }
-  const jobs = text.split(/^  (?:native|musl|emulated):$/m).slice(1);
+  const jobs = maturinOnly(text).split(/^  (?:native|musl|emulated):$/m).slice(1);
   assert.equal(jobs.length, 3);
   for (const job of jobs) {
     assert.match(job, /fail-fast: false/);
@@ -136,7 +140,15 @@ function checkWheelWorkflow(text) {
     assert.match(job, /test_replay\.py/);
     assert.match(job, /name: wheels-\$\{\{ matrix\.platform \}\}/);
   }
-  for (const platform of wheelPlatforms) assert.ok(text.includes(`platform: ${platform},`), platform);
+  // The maturin jobs come first; the ctypes job after them has the same native matrix.
+  const [maturinPart, ctypesPart] = text.split(/^  ctypes:$/m);
+  assert.ok(ctypesPart, 'ctypes job');
+  assert.doesNotMatch(ctypesPart, /maturin/);
+  assert.match(ctypesPart, /inputs\.package-kind == 'ctypes'/);
+  assert.match(ctypesPart, /python -m build/);
+  assert.match(ctypesPart, /--no-deps --no-index wheelhouse/);
+  for (const platform of wheelPlatforms) assert.ok(maturinPart.includes(`platform: ${platform},`), platform);
+  for (const platform of wheelPlatforms.slice(0, 6)) assert.ok(ctypesPart.includes(`platform: ${platform},`), platform);
   assert.ok(text.includes('windows-11-arm'));
   assert.match(jobs[1], /musllinux_1_2/);
   assert.match(jobs[2], /binfmt/);
