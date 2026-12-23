@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Python and R scalar calls accept caller-owned measured numbers through the C propagation
+  ABI, preserving shared sources, named limit warnings and per-field unavailable reasons.
+  Plain calls keep their existing signatures and numeric paths; no dependency is added.
+
 - Add native Go `U` and `Propagate` uncertainty forms for six influence functions and ten
   beam types, with gradients, correlations, limit warnings and per-output seam errors.
   Plain Go calls and cgo stay unchanged.

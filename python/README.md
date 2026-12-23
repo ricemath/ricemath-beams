@@ -499,25 +499,6 @@ Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, in
 
 The batch functions are in the Rust library only.
 
-## Release notes
-
-- Python `pyrmathbeams` 0.1.1 (2026-12-09): the first release on PyPI. It has a thread test, a checked example and the guide `docs/python.md`.
-- Rust `ricemath-beams` 0.1.1 (2026-12-08): a new README for users of the crate. No change to the functions or their results.
-- Rust `ricemath-beams` 0.1.0 (2026-12-07): the first release on crates.io. The Python package gives the same numbers as this core.
-
-The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-beams/blob/main/CHANGELOG.md).
-
-## Help
-
-Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Numbers with uncertainty
 
 Plain calls do not change. To carry a measurement through a scalar call, replace a number
@@ -526,6 +507,7 @@ The package does not import or require `pyrmathuncertain`. If you use that packa
 calls are side by side below:
 
 ```python
+# not run: requires the optional measurement package
 import pyrmathbeams as beams
 from pyrmathuncertain import Uncertain
 
@@ -545,3 +527,22 @@ Influence calls and `search_extremes` use the uncertainty forms of the C library
 The beam kinds available there are simple point, uniform and triangular; cantilever
 point, uniform, triangular and end couple; fixed uniform; and propped uniform.
 Array inputs require plain numbers. A measured number in a batch array raises `TypeError`.
+
+## Release notes
+
+- Python `pyrmathbeams` 0.1.1 (2026-12-09): the first release on PyPI. It has a thread test, a checked example and the guide `docs/python.md`.
+- Rust `ricemath-beams` 0.1.1 (2026-12-08): a new README for users of the crate. No change to the functions or their results.
+- Rust `ricemath-beams` 0.1.0 (2026-12-07): the first release on crates.io. The Python package gives the same numbers as this core.
+
+The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-beams/blob/main/CHANGELOG.md).
+
+## Help
+
+Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

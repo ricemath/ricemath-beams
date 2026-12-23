@@ -7,7 +7,7 @@ import warnings
 from dataclasses import field, make_dataclass
 
 from ._errors import check
-from ._functions import RESULTS
+from ._functions import RESULTS, pair
 from ._native import FIELDS, LIB, Detail
 
 
@@ -54,7 +54,12 @@ def covariance(a: object, b: object) -> float:
 
 
 def propagate(
-    name: str, inputs: list, names: list[str], suffix: str = "", kind: int | None = None
+    name: str,
+    inputs: list,
+    names: list[str],
+    suffix: str = "",
+    kind: int | None = None,
+    nominal_output: object = None,
 ) -> object:
     """Call C for the full gradient, then retain the input sources with affine arithmetic."""
     scalar = c.c_float if suffix else c.c_double
@@ -113,7 +118,7 @@ def propagate(
         if note and input_name not in warned:
             warnings.warn(f"near_limit: {input_name}", NearLimitWarning, stacklevel=3)
             warned.add(input_name)
-        value = out[row]
+        value = out[row] if nominal_output is None else getattr(nominal_output, fields[row])
         for j, x in enumerate(inputs):
             if measured(x):
                 value = value + gradient[row * n + j] * (x - x.nominal)
@@ -129,13 +134,22 @@ def fallback(name: str, arguments: dict, suffix: str, error: Exception) -> objec
         return propagate(name, list(arguments.values()), list(arguments), suffix)
     if name == "search_extremes":
         kind, values = arguments["beam"]
-        inputs = [*values, arguments["e"], arguments["i"]]
+        count = 3 if kind in (0, 5, 6) else 2
+        inputs = [*values[:count], arguments["e"], arguments["i"]]
         if any(measured(x) for x in inputs):
             if arguments["couples"]:
                 message = "uncertain search_extremes requires no couples"
                 raise TypeError(message) from error
+            if len(values) < count:
+                raise error
             names = ["span", "a", "p"] if kind in (0, 6) else ["span", "w"]
-            return propagate("extremes", inputs, [*names, "e", "i"], suffix, kind)
+            if kind in (6, 7, 8, 10):
+                names[0] = "length"
+            nominal = [x.nominal if measured(x) else x for x in inputs]
+            # Validate uncertainty first, then retain the bits of the ordinary search.
+            propagate("extremes", inputs, [*names, "e", "i"], suffix, kind)
+            plain = pair(name)[bool(suffix)]((kind, nominal[:count]), *nominal[count:], [])
+            return propagate("extremes", inputs, [*names, "e", "i"], suffix, kind, plain)
 
     def contains(value: object) -> bool:
         if measured(value):
