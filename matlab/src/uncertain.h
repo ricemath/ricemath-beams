@@ -62,6 +62,10 @@ static void run_uncertain(int nrhs, const mxArray *prhs[], mxArray *plhs[])
             }
             if (e->nout > 1) { (void)mxAddField(plhs[0], e->fields[k]); mxSetField(plhs[0], 0, e->fields[k], r); }
         }
+        (void)mxAddField(plhs[0], "notes");
+        mxArray *note_values = mxCreateDoubleMatrix(1, (mwSize)e->nout, mxREAL);
+        for (size_t k = 0; k < e->nout; k++) { mxGetPr(note_values)[k] = (double)notes[k]; }
+        mxSetField(plhs[0], 0, "notes", note_values);
         (void)mxAddField(plhs[0], "unavailable");
         mxSetField(plhs[0], 0, "unavailable", unavailable);
         return;

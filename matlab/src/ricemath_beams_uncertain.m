@@ -33,20 +33,22 @@ function [r, err] = ricemath_beams_uncertain(name, varargin)
             error('ricemath:beams:argument', 'std_dev must be finite and nonnegative');
         end
         use_single = use_single || isa(value, 'single') || isa(deviation, 'single');
-        values(end + 1) = double(value); %#ok<AGROW>
-        deviations(end + 1) = double(deviation); %#ok<AGROW>
+        values(end + 1) = double(value);
+        deviations(end + 1) = double(deviation);
     end
     [r, err] = ricemath_beams_mex('__uncertain', name, double(kind), values, deviations, double(use_single));
     if isempty(err)
-        % Recheck the input intervals so each warning names the original input.
+        % Decode the C notes, preserving corner and input limit warnings.
         names = {'span', 'section', 'load_x', 'e', 'i'};
         if numel(values) == 2
             names = {'span', 'load_x'};
         end
-        for k = 1:numel(values)
-            if deviations(k) > 0 && (values(k) <= 2 * deviations(k))
-                warning('ricemath:beams:near_limit', 'near_limit: %s', names{min(k, numel(names))});
+        for note = r.notes
+            if mod(note, 256) == 1
+                index = min(max(1, floor(note / 256)), numel(names));
+                warning('ricemath:beams:near_limit', 'near_limit: %s', names{index});
             end
         end
+        r = rmfield(r, 'notes');
     end
 end
