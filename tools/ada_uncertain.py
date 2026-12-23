@@ -73,12 +73,12 @@ BODY = """   type Jet is record
       G : Gradient_Vector;
    end record;
 """
-for op, value, derivative in [
+for op, value, derivative in (
     ("+", "A.V + B.V", "A.G (J) + B.G (J)"),
     ("-", "A.V - B.V", "A.G (J) - B.G (J)"),
     ("*", "A.V * B.V", "A.G (J) * B.V + A.V * B.G (J)"),
     ("/", "A.V / B.V", "(A.G (J) - R.V * B.G (J)) / B.V"),
-]:
+):
     BODY += f"""   function "{op}" (A, B : Jet) return Jet is
       R : Jet := ({value}, [others => 0.0]);
    begin
@@ -150,7 +150,7 @@ BODY += """   function Native_Gradient (Op : Kind; Args : Gradient_Vector)
    type Notes is array (Positive range 1 .. 1) of Interfaces.C.int
      with Convention => C;
 """
-for suf, ctype in [("D", "double"), ("S", "C_float")]:
+for suf, ctype in (("D", "double"), ("S", "C_float")):
     BODY += f"""   type Values_{suf} is array (Positive range <>) of Interfaces.C.{ctype}
      with Convention => C;
 """
@@ -239,7 +239,7 @@ BODY = BODY.replace(
     "",
     "",
 )
-for suf, ctype in [("D", "double"), ("S", "C_float")]:
+for suf, ctype in (("D", "double"), ("S", "C_float")):
     BODY += "      if Real'Size > 32 then\n" if suf == "D" else "      else\n"
     BODY += f"""         declare
             V, U : aliased Values_{suf} (1 .. Count);

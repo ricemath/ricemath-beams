@@ -202,7 +202,7 @@ def _beam(context: Context) -> None:
     kind = KIND[context.chunks[0]]
     op = context.chunks[1]
     field = context.chunks[2]
-    k = 3 if kind in [0, 5, 6] else 2
+    k = 3 if kind in (0, 5, 6) else 2
     context.f += [
         f"  beam%kind = {kind}",
         "  beam%args = m(1:4)",
@@ -220,7 +220,7 @@ def _beam(context: Context) -> None:
         + f"{obj}, correlation=corr(1:{context.n},1:{context.n}))",
         f"  if (status /= 0) error stop 'reference {context.rownum}'",
     ]
-    member = field + "_value" if op == "extremes" and field in ["moment", "deflection"] else field
+    member = field + "_value" if op == "extremes" and field in ("moment", "deflection") else field
     context.f += [
         f"  result = {obj}%{member}",
         f"  status = {context.cname}(pb, " + (pextra + ", " if pextra else "") + f"{pobj})",
@@ -312,7 +312,7 @@ def generate() -> None:
         kind = KIND.get(chunks[0], 0)
         op = chunks[1] if not influence else ""
         field = chunks[2] if not influence else ""
-        k = 3 if kind in [0, 5, 6] else 2
+        k = 3 if kind in (0, 5, 6) else 2
         _fortran_inputs(
             Context(
                 corr=corr, deviations=deviations, f=f, n=n, name=name, rownum=rownum, values=values
