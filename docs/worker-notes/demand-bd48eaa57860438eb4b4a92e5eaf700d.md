@@ -11,3 +11,4 @@ Added executable examples for all six new functions and restored the shared foot
 Reference and edge-case checks are written for both add-ins; the full gate continues through Rust modes and language bindings while focused XLL checks run.
 All 24 add-in tests pass. XLL harness passes 30 reference cases, edge cases and 395 legacy f64 replay rows with zero differences. Split note formatting and reference replay helpers to satisfy existing C complexity limits.
 Both reference suites and legacy replay pass; strict TypeScript, metadata and formatting checks are running. Full gate has reached Java bindings after Rust, cross-target and core C checks.
+Strict TS, ESLint, Prettier and cppcheck pass. C lint needed one nested conditional rewritten; added exact-input zero-deviation checks for every influence reference row in both bindings.

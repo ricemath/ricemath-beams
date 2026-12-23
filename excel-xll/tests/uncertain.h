@@ -71,7 +71,10 @@ static unsigned uncertain_reference_row(HMODULE dll, char **fields) {
     check(uncertain_numbers(fields[2], deviations) == n);
     XLOPER12 u[5] = {0};
     for (size_t j = 0; j < n; ++j) { u[j].xltype = xltypeNum; u[j].val.num = deviations[j]; }
-    const XLOPER12 *plain = invoke(dll, fields[0], n == 2 ? TWO : n == 3 ? THREE : FIVE, a, n);
+    enum Shape shape = FIVE;
+    if (n == 2) { shape = TWO; }
+    if (n == 3) { shape = THREE; }
+    const XLOPER12 *plain = invoke(dll, fields[0], shape, a, n);
     if (plain == NULL) { check(0); return 0; }
     const double nominal = plain->val.num;
     const XLOPER12 *cells = uncertain_cells(invoke_uncertain(dll, fields[0], a, u, n));
@@ -79,8 +82,12 @@ static unsigned uncertain_reference_row(HMODULE dll, char **fields) {
     const double expected = strtod(fields[5], NULL);
     check(cells[0].xltype == xltypeNum && same_bits(cells[0].val.num, nominal));
     check(cells[1].xltype == xltypeNum && fabs(cells[1].val.num - expected) <= 1e-9 * expected);
-    check(equal(&cells[2], "")); return 1;
-
+    check(equal(&cells[2], ""));
+    for (size_t j = 0; j < n; ++j) { u[j].val.num = 0; }
+    cells = uncertain_cells(invoke_uncertain(dll, fields[0], a, u, n));
+    if (cells == NULL) { return 0; }
+    check(same_bits(cells[0].val.num, nominal) && cells[1].val.num == 0 && equal(&cells[2], ""));
+    return 1;
 }
 static int uncertain_fields(char *line, char **fields) {
     fields[0] = line;
