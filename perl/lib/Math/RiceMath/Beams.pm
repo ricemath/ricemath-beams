@@ -6,7 +6,7 @@ use Exporter              qw(import);
 use Carp                  qw(croak carp);
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Beams::FFI;
-use Scalar::Util qw(blessed);
+use Scalar::Util qw(blessed looks_like_number);
 our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 #<<< API rows: name, C symbol, argument names, result record.
@@ -81,6 +81,10 @@ sub _uncertain {
         if ( ref $input ) {
             croak 'expected measured record with value and std_dev'
                 if ref $input ne 'HASH' || !exists $input->{value} || !exists $input->{std_dev};
+            croak 'value must be a number'
+                if ref $input->{value} || !looks_like_number( $input->{value} );
+            croak 'std_dev must be a number'
+                if ref $input->{std_dev} || !looks_like_number( $input->{std_dev} );
             push @values,     $input->{value};
             push @deviations, $input->{std_dev};
         }

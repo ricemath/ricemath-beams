@@ -87,6 +87,10 @@ for my $suffix ( '', '_f32' ) {
         qr/arguments/xms, 'short call is checked' );
     like( dies { $call->( -1, { value => 2, std_dev => 0.1 } ) },
         qr/span/xms, 'nominal range error' );
+    like( dies { $call->( 4, { value => 2, std_dev => [] } ) },
+        qr/std_dev/xms, 'std_dev must be numeric' );
+    like( dies { $call->( 4, { value => [], std_dev => 0.1 } ) },
+        qr/value/xms, 'value must be numeric' );
     my @warnings;
     local $SIG{__WARN__} = sub { push @warnings, @_ };
     my $r = $call->( 4, { value => 0.1, std_dev => 0.1 } );
