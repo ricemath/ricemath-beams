@@ -19,14 +19,20 @@ function [r, err] = ricemath_beams_uncertain(name, varargin)
                                   values, deviations, double(use_single));
     if isempty(err)
         % Decode the C notes, preserving corner and input limit warnings.
-        names = {'span', 'section', 'load_x', 'e', 'i'};
-        if numel(values) == 2
-            names = {'span', 'load_x'};
-        end
+        [names, seam] = warning_names(name, kind, values, deviations);
         for note = r.notes
             if mod(note, 256) == 1
                 index = min(max(1, floor(note / 256)), numel(names));
-                warning('ricemath:beams:near_limit', 'near_limit: %s', names{index});
+                input = names{index};
+                if ~isempty(seam)
+                    input = seam;
+                end
+                warning('ricemath:beams:near_limit', 'near_limit: %s', input);
+            end
+        end
+        if ~isempty(seam)
+            for field = fieldnames(r.unavailable).'
+                r.unavailable.(field{1}) = ['jump near ' seam];
             end
         end
         r = rmfield(r, 'notes');
@@ -78,4 +84,42 @@ function [kind, constructor] = beam_parts(beam)
     indices = 2:counts(kind + 1) + 1;
     constructor = arrayfun(@(v, u) struct('value', v, 'std_dev', u), ...
                            value(indices), deviations(indices), 'UniformOutput', false);
+end
+
+function [names, seam] = warning_names(name, kind, values, deviations)
+    % Name the branch quantity when the C note marks a seam.
+    seam = '';
+    if strncmp(name, 'influence_', 10)
+        names = {'span', 'section', 'load_x', 'e', 'i'};
+        if numel(values) == 2
+            names = {'span', 'load_x'};
+        elseif abs(values(3) - values(2)) <= 2 * hypot(deviations(2), deviations(3))
+            seam = 'load_x - section';
+        end
+        return
+    end
+    names = {'span', 'w'};
+    if kind >= 6 && kind <= 10
+        names{1} = 'length';
+    end
+    if any(kind == [0 6])
+        names = [names(1), {'a', 'p'}];
+        if strcmp(name, 'at') && ...
+                abs(values(4) - values(2)) <= 2 * hypot(deviations(4), deviations(2))
+            seam = 'x - a';
+        elseif kind == 0 && strcmp(name, 'extremes') && ...
+                abs(values(1) - 2 * values(2)) <= 2 * hypot(deviations(1), 2 * deviations(2))
+            seam = 'span - 2 a';
+        end
+    end
+    if kind == 5
+        names = {'span', 'ma', 'mb'};
+    elseif kind == 8
+        names{2} = 'm';
+    end
+    if strcmp(name, 'at')
+        names = [names, {'x', 'e', 'i'}];
+    elseif strcmp(name, 'extremes')
+        names = [names, {'e', 'i'}];
+    end
 end

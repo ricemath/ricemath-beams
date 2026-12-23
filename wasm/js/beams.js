@@ -235,6 +235,16 @@ export async function load(source) {
       const data = new Float64Array(wasm.memory.buffer, wasm.rm_beams_wasm_result_ptr() >>> 0, wasm.rm_beams_wasm_result_len()).slice();
       const inputNames = name.startsWith("influence_") ? (n === 2 ? ["span", "load_x"] : ["span", "section", "load_x", "e", "i"]) :
         [name.startsWith("cantilever") ? "length" : "span", ...(name.endsWith("point") ? ["a", "p"] : name === "simple_end_moments" ? ["ma", "mb"] : [name.endsWith("couple") ? "m" : "w"]), ...(operation === 2 ? ["x", "e", "i"] : operation === 3 ? ["e", "i"] : [])];
+      let seam = "";
+      const near = (/** @type {number} */ gap, /** @type {number} */ sigma) => sigma > 0 && Math.abs(gap) <= 2 * sigma;
+      if (name.startsWith("influence_") && n >= 3 && near(values[2] - values[1], Math.hypot(deviations[1], deviations[2]))) seam = "load_x - section";
+      if (name.endsWith("point") && operation === 2 && near(values[3] - values[1], Math.hypot(deviations[3], deviations[1]))) seam = "x - a";
+      if (name === "simple_point" && operation === 3 && near(values[0] - 2 * values[1], Math.hypot(deviations[0], 2 * deviations[1]))) seam = "span - 2 a";
+      const limitNames = inputNames.filter((input, k) => {
+        if (["span", "length", "e", "i"].includes(input)) return deviations[k] > 0 && values[k] <= 2 * deviations[k];
+        if (["a", "x", "section", "load_x"].includes(input)) return (deviations[k] > 0 && values[k] <= 2 * deviations[k]) || (Math.hypot(deviations[0], deviations[k]) > 0 && values[0] - values[k] <= 2 * Math.hypot(deviations[0], deviations[k]));
+        return false;
+      });
       /** @type {Record<string, unknown>} */
       const result = {};
       /** @type {string[]} */
@@ -243,7 +253,7 @@ export async function load(source) {
       const unavailable = {};
       fields.forEach((field, k) => {
         const offset = k * (n + 3), note = data[offset + 2];
-        const input = inputNames[(note >>> 8) - 1] ?? "input";
+        const input = seam || inputNames[(note >>> 8) - 1] || "input";
         if ((note & 255) === 2) { result[field] = null; unavailable[field] = `jump near ${input}`; return; }
         if ((note & 255) === 1) {
           const message = `near_limit: ${input}`;
@@ -251,6 +261,10 @@ export async function load(source) {
         }
         result[field] = {value: data[offset], stdDev: data[offset + 1], gradient: Array.from(data.subarray(offset + 3, offset + 3 + n))};
       });
+      for (const input of limitNames) {
+        const message = `near_limit: ${input}`;
+        if (!warnings.includes(message)) { warnings.push(message); console.warn(message); }
+      }
       if (fields.length === 1) return {.../** @type {object} */ (result.value), warnings, unavailable};
       if (operation === 3) return {moment: {value: result.momentValue, x: result.momentX}, deflection: {value: result.deflectionValue, x: result.deflectionX}, warnings, unavailable};
       return {...result, warnings, unavailable};

@@ -10,6 +10,12 @@ typedef struct rm_uncertain_entry {
     rm_uncertain_fn call32;
 } rm_uncertain_entry;
 #include "ricemath_beams_uncertain_table.h"
+static mxArray *uncertain_scalar(double v, int single)
+{
+    mxArray *r = mxCreateNumericMatrix(1, 1, single ? mxSINGLE_CLASS : mxDOUBLE_CLASS, mxREAL);
+    store(r, 0, v, single);
+    return r;
+}
 static void run_uncertain(int nrhs, const mxArray *prhs[], mxArray *plhs[])
 {
     char name[80];
@@ -33,7 +39,8 @@ static void run_uncertain(int nrhs, const mxArray *prhs[], mxArray *plhs[])
         double v[4], u[4], g[24];
         int32_t notes[4];
         rm_beams_error_detail d;
-        const rm_uncertain_fn call = scalar_value(prhs[5]) != 0 ? e->call32 : e->call64;
+        const int single = scalar_value(prhs[5]) != 0;
+        const rm_uncertain_fn call = single ? e->call32 : e->call64;
         const int32_t rc = call(kind, n, mxGetPr(prhs[3]), mxGetPr(prhs[4]), v, u, notes, g, &d);
         if (rc != 0) {
             plhs[0] = mxCreateDoubleMatrix(0, 0, mxREAL);
@@ -54,8 +61,8 @@ static void run_uncertain(int nrhs, const mxArray *prhs[], mxArray *plhs[])
                 r = mxCreateDoubleScalar(mxGetNaN());
             } else {
                 if (e->nout == 1) { for (size_t f = 0; f < 3; f++) { (void)mxAddField(r, fields[f]); } }
-                mxSetField(r, 0, "value", mxCreateDoubleScalar(v[k]));
-                mxSetField(r, 0, "std_dev", mxCreateDoubleScalar(u[k]));
+                mxSetField(r, 0, "value", uncertain_scalar(v[k], single));
+                mxSetField(r, 0, "std_dev", uncertain_scalar(u[k], single));
                 mxArray *gradient = mxCreateDoubleMatrix(1, (mwSize)n, mxREAL);
                 memcpy(mxGetPr(gradient), g + k*n, n * sizeof(double));
                 mxSetField(r, 0, "gradient", gradient);
