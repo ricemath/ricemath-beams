@@ -435,7 +435,7 @@ The batch functions are in the Rust library only. They give many results in one 
 
 ### influence_deflection
 
-**In plain words:** Gives the deflection at a section for one unit force on a simple span.
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Inputs:** `span`, `section`, `load_x`, `e`, `i`, in that order. All are finite; span, E and I are positive; positions are inside the span.
 
@@ -449,7 +449,7 @@ The batch functions are in the Rust library only. They give many results in one 
 
 ### influence_deflection
 
-**In plain words:** Gives the deflection at a section for one unit force on a simple span.
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Inputs:** `span`, `section`, `load_x`, `e`, `i`, in that order. All are finite; span, E and I are positive; positions are inside the span.
 
@@ -463,7 +463,7 @@ The batch functions are in the Rust library only. They give many results in one 
 
 ### influence_slope
 
-**In plain words:** Gives the slope at a section for one unit force on a simple span.
+**In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Inputs:** `span`, `section`, `load_x`, `e`, `i`, in that order. All are finite; span, E and I are positive; positions are inside the span.
 

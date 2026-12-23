@@ -1077,7 +1077,7 @@ printf("%d %.15g\n", (int)s, v);
 
 ### `influence_deflection`
 
-- **In plain words:** Answers: how much does the beam bend at one chosen section when a unit force stands at one place?
+- **In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 - **Call:**
 
@@ -1118,7 +1118,7 @@ printf("%d %.15g\n", (int)s, v);
 
 ### `influence_slope`
 
-- **In plain words:** Answers: how much does the beam turn at one chosen section when a unit force stands at one place?
+- **In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 - **Call:**
 

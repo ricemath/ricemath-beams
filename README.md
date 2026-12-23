@@ -1637,6 +1637,18 @@ See the [validation report](https://github.com/ricemath/ricemath-beams/blob/main
 
 The batch functions are in the Rust library only.
 
+### influence_deflection
+
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
+
+Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
+
+### influence_slope
+
+**In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
+
+Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
+
 ## Numbers with an uncertainty
 
 Plain calls keep the same signature, type, result bits and speed; there is no new argument or required dependency.

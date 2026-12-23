@@ -694,6 +694,18 @@ Not in this language: BatchError, batch_kernel, influence_moment_batch, influenc
 These Rust-only items have no function in the C header. For batch work, call
 an influence method for each item. The total beam length is supplied by the caller.
 
+### influenceDeflection
+
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
+
+Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
+
+### influenceSlope
+
+**In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
+
+Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
+
 ## Numbers with an uncertainty
 
 Plain calls do not change: same signatures, same results, same error messages.

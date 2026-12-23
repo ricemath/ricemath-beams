@@ -98,7 +98,7 @@ An Error is a value; it does not raise an exception.
 
 ### Influence_Deflection
 
-**In plain words:** Gives the deflection at a section for one unit force on a simple span.
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Call:** `IL.Influence_Deflection (Span, Section, Load_X, E, I : Real) return IL.Result`. **Units:** length / force.
 **Result and limits:** Value is a Real coefficient. All inputs must be finite. Span, E and I must be above zero. Positions must be inside the span.
@@ -107,7 +107,7 @@ An Error is a value; it does not raise an exception.
 
 ### Influence_Slope
 
-**In plain words:** Gives the slope at a section for one unit force on a simple span.
+**In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Call:** `IL.Influence_Slope (Span, Section, Load_X, E, I : Real) return IL.Result`. **Units:** radians / force.
 **Result and limits:** Value is a Real coefficient. All inputs must be finite. Span, E and I must be above zero. Positions must be inside the span.

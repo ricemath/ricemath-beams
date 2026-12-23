@@ -245,7 +245,7 @@ value f32 1.000000
 
 ### `influence_deflection`
 
-**In plain words:** Answers: how much does the beam bend at one chosen section when a unit force stands at one place?
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 - **Call:** `influence_deflection($span, $section, $load_x, $e, $i)`, from the module `Math::RiceMath::Beams`. Import it first: `use Math::RiceMath::Beams qw(influence_deflection);`.
 - **Inputs:** the arguments are positional, in this order.
@@ -278,7 +278,7 @@ value -0.000228
 
 ### `influence_slope`
 
-**In plain words:** Answers: how much does the beam turn at one chosen section when a unit force stands at one place?
+**In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 - **Call:** `influence_slope($span, $section, $load_x, $e, $i)`, from the module `Math::RiceMath::Beams`. Import it first: `use Math::RiceMath::Beams qw(influence_slope);`.
 - **Inputs:** the arguments are positional, in this order.

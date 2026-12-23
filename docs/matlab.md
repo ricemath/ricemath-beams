@@ -544,7 +544,7 @@ fprintf('%.12g\n', r);
 
 ### `influence_deflection`
 
-**In plain words:** Answers: how far does a moving unit weight bend the beam at one chosen section? Multiply the result by the weight.
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Call:** `r = ricemath.beams.influence_deflection(span, section, load_x, e, i)`
 
@@ -579,7 +579,7 @@ fprintf('%.12g\n', r);
 
 ### `influence_slope`
 
-**In plain words:** Answers: how much does a moving unit weight tilt the beam at one chosen section? Multiply the result by the weight.
+**In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Call:** `r = ricemath.beams.influence_slope(span, section, load_x, e, i)`
 
