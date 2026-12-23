@@ -10,3 +10,4 @@ The first full gate stopped at Go staticcheck because its home cache is read-onl
 The gate retry is underway with writable tool caches; no repository gate settings were changed. The task changes are limited to Python type interfaces, existing marshalling annotations, tests, and this required work record.
 The gate retry is still running C lint; all task-specific validation remains green. No further source changes are needed while the complete cross-language gate runs.
 The retry passed language lint and SIMD checks and is progressing through Rust tests. The existing plain signatures stay first; uncertainty-only overloads and the generic uncertain-beam alias now preserve useful inferred types.
+The complete gate continues through the aarch64 checks. No task-specific regressions have appeared; waiting for the Go, Python, R, and remaining bindings to complete.
