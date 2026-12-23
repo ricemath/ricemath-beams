@@ -1,4 +1,4 @@
-
+with System;
 
 with Interfaces.C.Strings;
 with Ricemath_Beams.Uncertain_C;
@@ -198,6 +198,7 @@ package body Ricemath_Beams.Influence is
       Correlation : Correlation_Matrix) return Uncertain_Result
    is
       use type Interfaces.C.int;
+      use type System.Address;
       Count     : constant Positive := Inputs'Length;
       Fault     : aliased Detail;
       Note      : aliased Notes;
@@ -223,6 +224,13 @@ package body Ricemath_Beams.Influence is
             return (False, Invalid (Std_Text'Access, Bad_Uncertainty'Access));
          end if;
       end loop;
+      if (if Real'Size > 32
+          then C_Reaction_A_D'Address
+          else C_Reaction_A_S'Address)
+        = System.Null_Address
+      then
+         return (False, No_Value_Error (C_Required_Text'Access));
+      end if;
       if not Nominal.Success then
          return (False, Nominal.Fault);
       end if;

@@ -50,6 +50,26 @@ procedure division.
     if rm-status-u = 0 or rm-field(1:4) not = "span"
         move 1 to return-code stop run
     end-if
+    *> At a point load, shear is unavailable while moment remains available.
+    initialize rm-inputs-u rm-deviations-u
+    move 0 to rm-kind-u
+    move 4 to rm-value-u(1)
+    move 2 to rm-value-u(2) rm-value-u(4) rm-value-u(5)
+    move 8 to rm-value-u(3)
+    move 3 to rm-value-u(6)
+    move 0.01 to rm-std-dev-u(2)
+    perform rm-beams-at-u
+    if rm-status-u not = 0 or function mod(rm-note-u(1), 256) not = 2
+        move 1 to return-code stop run
+    end-if
+    if function mod(rm-note-u(2), 256) not = 1
+        move 1 to return-code stop run
+    end-if
+    perform rm-beams-note-text-u
+    set address of note-text to rm-note-pointer-u
+    if note-text(1:11) not = "unavailable"
+        move 1 to return-code stop run
+    end-if
     display "COBOL uncertainty example passed" end-display
     goback.
 copy "rm-uncertain-calls.cpy".

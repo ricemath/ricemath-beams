@@ -188,6 +188,7 @@ BODY += """   function C_Note_Text (Note : Interfaces.C.int)
       Correlation : Correlation_Matrix) return Uncertain_Result
    is
       use type Interfaces.C.int;
+      use type System.Address;
       Count : constant Positive := Inputs'Length;
       Fault : aliased Detail;
       Note : aliased Notes;
@@ -210,6 +211,11 @@ BODY += """   function C_Note_Text (Note : Interfaces.C.int)
             return (False, Invalid (Std_Text'Access, Bad_Uncertainty'Access));
          end if;
       end loop;
+      if (if Real'Size > 32 then C_Reaction_A_D'Address else C_Reaction_A_S'Address)
+        = System.Null_Address
+      then
+         return (False, No_Value_Error (C_Required_Text'Access));
+      end if;
       if not Nominal.Success then
          return (False, Nominal.Fault);
       end if;
@@ -301,7 +307,8 @@ if marker in s:
     s = s[: s.index(marker)] + "end Ricemath_Beams.Influence;\n"
 if not s.startswith("with Interfaces;"):
     s = "with Interfaces;\nwith Interfaces.C.Strings;\nwith System;\n\n" + s
-static = """   Std_Text : aliased constant String := "std_dev";
+static = """   C_Required_Text : aliased constant String := "measured calls require the C library";
+   Std_Text : aliased constant String := "std_dev";
    Corr_Text : aliased constant String := "corr";
    Bad_Uncertainty : aliased constant String := "invalid uncertainty";
    Unavailable_Text : aliased constant String := "uncertain output unavailable";
@@ -329,4 +336,5 @@ s = s.replace(
     "end Ricemath_Beams.Influence;",
     marker + "\n   use Ricemath_Beams.Uncertain_C;\n" + BODY + "end Ricemath_Beams.Influence;",
 )
+s = "with System;\n" + s
 p.write_text(s)
