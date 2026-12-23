@@ -6,14 +6,18 @@ this generator neither creates nor modifies reference fixtures.
 """
 
 import ast
+import re
+import shutil
 import subprocess
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def expression(source):
-    def emit(node):
+def expression(source: str) -> str:
+    """Translate one analytic expression to Go jet operations."""
+
+    def emit(node: ast.AST) -> str:
         if isinstance(node, ast.Name):
             return node.id
         if isinstance(node, ast.Constant):
@@ -21,9 +25,7 @@ def expression(source):
         if isinstance(node, ast.UnaryOp):
             return f"{emit(node.operand)}.neg()"
         if isinstance(node, ast.BinOp):
-            op = {ast.Add: "add", ast.Sub: "sub", ast.Mult: "mul", ast.Div: "div"}[
-                type(node.op)
-            ]
+            op = {ast.Add: "add", ast.Sub: "sub", ast.Mult: "mul", ast.Div: "div"}[type(node.op)]
             return f"{emit(node.left)}.{op}({emit(node.right)})"
         if isinstance(node, ast.Call) and node.func.id == "sqrt":
             return f"{emit(node.args[0])}.root()"
@@ -32,7 +34,8 @@ def expression(source):
     return emit(ast.parse(source, mode="eval").body)
 
 
-def assignments(source):
+def assignments(source: str) -> str:
+    """Emit declarations for semicolon-separated analytic expressions."""
     result = []
     for line in source.split(";"):
         if not line.strip():
@@ -42,7 +45,8 @@ def assignments(source):
     return "\n".join(result)
 
 
-def outputs(items):
+def outputs(items: str) -> str:
+    """Emit the four component jets of one operation."""
     return "return [4]jet{" + ",".join(expression(x) for x in items.split(";")) + "}"
 
 
@@ -180,14 +184,10 @@ for name, (args, reactions, response, extreme, extra) in BEAMS.items():
                 assignments("al=a/l;be=(l-a)/l;z=x/l;r=(l-x)/l;ab2=2*al*be"),
                 "if left {",
                 assignments("dl=(a-x)/l"),
-                outputs(
-                    "F*be;M*be*z;S*(-be*(al*(1+be)-3*z*z)/6);D*(-be*z*(dl*(al+z)+ab2)/6)"
-                ),
+                outputs("F*be;M*be*z;S*(-be*(al*(1+be)-3*z*z)/6);D*(-be*z*(dl*(al+z)+ab2)/6)"),
                 "}",
                 assignments("dr=(x-a)/l"),
-                outputs(
-                    "F*(-al);M*al*r;S*(al*(be*(1+al)-3*r*r)/6);D*(-al*r*(dr*(be+r)+ab2)/6)"
-                ),
+                outputs("F*(-al);M*al*r;S*(al*(be*(1+al)-3*r*r)/6);D*(-al*r*(dr*(be+r)+ab2)/6)"),
                 "}",
             ]
     else:
@@ -197,7 +197,7 @@ for name, (args, reactions, response, extreme, extra) in BEAMS.items():
         shapes = response.split(";")
         formula += [
             outputs(
-                ";".join(f"{f}*({s})" for f, s in zip(["F", "M", "S", "D"], shapes))
+                ";".join(f"{f}*({s})" for f, s in zip(["F", "M", "S", "D"], shapes, strict=True))
             ),
             "}",
         ]
@@ -223,11 +223,9 @@ formula += [
     "e,i:=inputs[3],inputs[4]",
     "var al,be,z,d jet",
     "if left {",
-    "al,be,z,d="
-    + ",".join(expression(s) for s in ["a/l", "(l-a)/l", "(l-x)/l", "(x-a)/l"]),
+    "al,be,z,d=" + ",".join(expression(s) for s in ["a/l", "(l-a)/l", "(l-x)/l", "(x-a)/l"]),
     "} else {",
-    "al,be,z,d="
-    + ",".join(expression(s) for s in ["(l-a)/l", "a/l", "x/l", "(a-x)/l"]),
+    "al,be,z,d=" + ",".join(expression(s) for s in ["(l-a)/l", "a/l", "x/l", "(a-x)/l"]),
     "}",
     'if kind=="Deflection" { return '
     + expression("((l/e)*(l/i))*l*(-al*z*(d*(be+z)+2*al*be)/6)")
@@ -254,11 +252,15 @@ for kind, args in [
         f"v,u:=measuredSlices({args}); return {name}Propagate(v,u,nil)",
         "}",
         f"// {name}Propagate accepts values, deviations, and an optional correlation matrix.",
-        f"func {name}Propagate[T Float](values,stdDev []T,correlation [][]T)(Uncertain[T],error) {{",
-        f'if err:=checkLen("values",values,{len(arglist)}); err!=nil {{ return Uncertain[T]{{}},err }}',
-        f"nominal,err:={name}("
-        + ",".join(f"values[{k}]" for k in range(len(arglist)))
-        + ")",
+        (
+            f"func {name}Propagate[T Float](values,stdDev []T,correlation "
+            f"[][]T)(Uncertain[T],error) {{"
+        ),
+        (
+            f'if err:=checkLen("values",values,{len(arglist)}); '
+            f"err!=nil {{ return Uncertain[T]{{}},err }}"
+        ),
+        f"nominal,err:={name}(" + ",".join(f"values[{k}]" for k in range(len(arglist))) + ")",
         "if err!=nil { return Uncertain[T]{},err }",
         f'return propagateInfluence("{kind}",nominal,values,stdDev,correlation)',
         "}",
@@ -299,7 +301,10 @@ for name, (args, *_) in BEAMS.items():
             f"v,u:=measuredSlices(inputs...); return {name}{op}Propagate(v,u,nil)",
             "}",
             f"// {name}{op}Propagate uses constructor inputs followed by the plain method inputs.",
-            f"func {name}{op}Propagate[T Float](values,stdDev []T,correlation [][]T)({result}[T],error) {{",
+            (
+                f"func {name}{op}Propagate[T Float](values,stdDev "
+                f"[]T,correlation [][]T)({result}[T],error) {{"
+            ),
             f'r,err:=propagateBeam("{name}","{op.lower()}",{count},{n},values,stdDev,correlation,func(v []T)(Beam[T],error) {{ return New{name}('
             + ",".join(f"v[{k}]" for k in range(n))
             + f") }},jet{name})",
@@ -314,12 +319,16 @@ for name, (args, *_) in BEAMS.items():
 for filename, lines in [("uncertain_formulas.go", formula), ("uncertain_api.go", api)]:
     path = ROOT / "go" / filename
     path.write_text("\n".join(lines) + "\n")
-    subprocess.run(["gofumpt", "-w", str(path)], check=True)
+    subprocess.run(["/usr/bin/env", "gofumpt", "-w", str(path)], check=True)
 
 # Dispatch only: all expected numbers remain in the independent reference table.
 tests = [
     '// Code generated by tools/go_uncertain.py; DO NOT EDIT.\npackage beams\nimport "strings"\n',
-    "func referenceUncertain(name string,v,u []float64,c [][]float64)(Uncertain[float64],float64,error) {",
+    (
+        "func referenceUncertain(name string,v,u []float64,c "
+        "[][]float64)(Uncertain[float64],float64,error) "
+        "{"
+    ),
     "switch name {",
 ]
 for kind, args in [
@@ -330,9 +339,7 @@ for kind, args in [
     ("Deflection", 5),
     ("Slope", 5),
 ]:
-    snake = {"ReactionA": "reaction_a", "ReactionB": "reaction_b"}.get(
-        kind, kind.lower()
-    )
+    snake = {"ReactionA": "reaction_a", "ReactionB": "reaction_b"}.get(kind, kind.lower())
     tests += [
         f'case "influence_{snake}":',
         f"r,err:=Influence{kind}Propagate(v,u,c); p,_:=Influence{kind}("
@@ -345,7 +352,6 @@ tests += [
     'var jets beamJets; var factory func([]float64)(Beam[float64],error); n:=2; kind:=""',
     "switch parts[0] {",
 ]
-import re
 
 for name, (args, *_) in BEAMS.items():
     snake = re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
@@ -359,7 +365,10 @@ tests += [
     "}",
     'if factory==nil { return Uncertain[float64]{},0,invalid("reference","unknown function") }',
     "r,err:=propagateBeam(kind,operation,len(v),n,v,u,c,factory,jets)",
-    "p,plainErr:=nominalBeam(operation,n,v,factory); if plainErr!=nil { return Uncertain[float64]{},0,plainErr }",
+    (
+        "p,plainErr:=nominalBeam(operation,n,v,factory); "
+        "if plainErr!=nil { return Uncertain[float64]{},0,plainErr }"
+    ),
     "index:=0",
     'switch operation { case "at": switch field { case "moment": index=1; case "slope": index=2; case "deflection": index=3 }; case "reactions": switch field { case "force_b":index=1; case "moment_a":index=2; case "moment_b":index=3 }; default: switch field { case "moment_x":index=1; case "deflection":index=2; case "deflection_x":index=3 } }',
     "return r[index],p[index],err",
@@ -367,8 +376,7 @@ tests += [
 ]
 path = ROOT / "go" / "uncertain_dispatch_test.go"
 path.write_text("\n".join(tests) + "\n")
-subprocess.run(["gofumpt", "-w", str(path)], check=True)
-import shutil
+subprocess.run(["/usr/bin/env", "gofumpt", "-w", str(path)], check=True)
 
 shutil.copyfile(
     ROOT / "tests/data/uncertain_reference.tsv",
@@ -381,32 +389,39 @@ nominals = [
     "func uncertainNominals[T Float](t *testing.T) {",
     "l,a,p,e,i:=T(4),T(1.7),T(8),T(21),T(3)",
 ]
-for name, (args, *_) in BEAMS.items():
-    arg_values = (
-        "l,a,p"
-        if "Point" in name
-        else ("l,a,p" if name == "SimpleEndMoments" else "l,p")
-    )
+for name in BEAMS:
+    arg_values = "l,a,p" if "Point" in name else ("l,a,p" if name == "SimpleEndMoments" else "l,p")
     nominals += [
         "{",
         f"plain,err:=New{name}({arg_values}); if err!=nil {{ t.Fatal(err) }}",
         f"measured,err:=New{name}U("
         + ",".join(f"Exact({a})" for a in arg_values.split(","))
         + "); if err!=nil { t.Fatal(err) }",
-        "pr,err:=plain.Reactions(); if err!=nil { t.Fatal(err) }; ur,err:=measured.ReactionsU(); if err!=nil { t.Fatal(err) }",
+        (
+            "pr,err:=plain.Reactions(); if err!=nil { t.Fatal(err) }; "
+            "ur,err:=measured.ReactionsU(); if err!=nil { t.Fatal(err) }"
+        ),
         "compareUncertainNominal(t,[]T{pr.ForceA,pr.ForceB,pr.MomentA,pr.MomentB},[]Uncertain[T]{ur.ForceA,ur.ForceB,ur.MomentA,ur.MomentB})",
         "for _,x:=range []T{0,1,a,3,4} {",
-        "pr,err:=plain.At(x,e,i); if err!=nil { t.Fatal(err) }; ur,err:=measured.AtU(Exact(x),Exact(e),Exact(i)); if err!=nil { t.Fatal(err) }",
+        (
+            "pr,err:=plain.At(x,e,i); if err!=nil { t.Fatal(err) }; "
+            "ur,err:=measured.AtU(Exact(x),Exact(e),Exact(i)); "
+            "if err!=nil { t.Fatal(err) }"
+        ),
         "compareUncertainNominal(t,[]T{pr.Shear,pr.Moment,pr.Slope,pr.Deflection},[]Uncertain[T]{ur.Shear,ur.Moment,ur.Slope,ur.Deflection})",
         "}",
     ]
     if name != "SimpleEndMoments":
         nominals += [
-            "pe,err:=plain.Extremes(e,i); if err!=nil { t.Fatal(err) }; ue,err:=measured.ExtremesU(Exact(e),Exact(i)); if err!=nil { t.Fatal(err) }",
+            (
+                "pe,err:=plain.Extremes(e,i); if err!=nil { t.Fatal(err) }; "
+                "ue,err:=measured.ExtremesU(Exact(e),Exact(i)); "
+                "if err!=nil { t.Fatal(err) }"
+            ),
             "compareUncertainNominal(t,[]T{pe.Moment.Value,pe.Moment.X,pe.Deflection.Value,pe.Deflection.X},[]Uncertain[T]{ue.Moment.Value,ue.Moment.X,ue.Deflection.Value,ue.Deflection.X})",
         ]
     nominals += ["}"]
 nominals += ["}"]
 path = ROOT / "go" / "uncertain_nominal_test.go"
 path.write_text("\n".join(nominals) + "\n")
-subprocess.run(["gofumpt", "-w", str(path)], check=True)
+subprocess.run(["/usr/bin/env", "gofumpt", "-w", str(path)], check=True)
