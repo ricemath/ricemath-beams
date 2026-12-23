@@ -19,3 +19,4 @@ Go static analysis and race tests passed with the writable cache. Full gate is c
 The full gate passed 781 Python ctypes tests, plus Go cross builds, Ada, and Fortran. It is building the compiled Python extension next.
 Compiled Python module checks passed. The gate is building and installing the wheel to replay ordinary and uncertain calls with the compiled backend.
 Installed-wheel replay and uncertainty tests passed (20 tests), confirming the compiled backend dispatch. The gate is continuing through Perl and R packaging checks.
+The full gate passed installed-wheel tests and all 442 R assertions, then MATLAB/Octave checks. Excel checks are the remaining stage.
