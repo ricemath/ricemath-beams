@@ -16,3 +16,4 @@ First full gate stopped at Go staticcheck because its default cache is read-only
 Final add-in suite rerun and fixture manifest verification completed; the full gate restart is progressing with writable tool caches.
 Repository page checker requires Technical notes to be the last section. Moved the uncertainty section before Technical notes, preserving the plain-first ordering and exact footer, then passed the page checker.
 Final C lints pass with no repository warnings. Rebuilt XLL after helper refactoring and expanded exact-input tests; waiting for the full gate with writable caches.
+Rebuilt XLL passes all 18 registrations, 30 uncertain reference rows, exact-input checks and 395 legacy replay rows with zero failures. Full gate remains in progress.
