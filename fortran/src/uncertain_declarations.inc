@@ -12,6 +12,31 @@
     integer(c_int32_t) :: kind
     type(measured) :: args(4)
   end type
+  abstract interface
+    function scalar_c_double(value, std_dev, corr, ov, ou, note, grad, detail) &
+      bind(c) result(status)
+      import
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: ov(*), ou(*), grad(*)
+      integer(c_int32_t), intent(inout) :: note(*)
+      type(rm_beams_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function
+  end interface
+  abstract interface
+    function beam_c_double(kind, value, std_dev, corr, ov, ou, note, grad, detail) &
+      bind(c) result(status)
+      import
+      integer(c_int32_t), value :: kind
+      real(c_double), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_double), intent(inout) :: ov(*), ou(*), grad(*)
+      integer(c_int32_t), intent(inout) :: note(*)
+      type(rm_beams_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function
+  end interface
   type :: uncertain_reactions
     type(uncertain_value) :: force_a, force_b, moment_a, moment_b
   end type
@@ -25,158 +50,56 @@
     procedure :: rm_beams_influence_reaction_a_plain
     module procedure rm_beams_influence_reaction_a_measured
   end interface
-  interface
-    function rm_beams_influence_reaction_a_propagate( &
-      value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_influence_reaction_a_propagate") result(status)
-      import
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(scalar_c_double), &
+    bind(c, name="rm_beams_influence_reaction_a_propagate") :: rm_beams_influence_reaction_a_propagate
   interface rm_beams_influence_reaction_b
     procedure :: rm_beams_influence_reaction_b_plain
     module procedure rm_beams_influence_reaction_b_measured
   end interface
-  interface
-    function rm_beams_influence_reaction_b_propagate( &
-      value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_influence_reaction_b_propagate") result(status)
-      import
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(scalar_c_double), &
+    bind(c, name="rm_beams_influence_reaction_b_propagate") :: rm_beams_influence_reaction_b_propagate
   interface rm_beams_influence_shear
     procedure :: rm_beams_influence_shear_plain
     module procedure rm_beams_influence_shear_measured
   end interface
-  interface
-    function rm_beams_influence_shear_propagate( &
-      value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_influence_shear_propagate") result(status)
-      import
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(scalar_c_double), &
+    bind(c, name="rm_beams_influence_shear_propagate") :: rm_beams_influence_shear_propagate
   interface rm_beams_influence_moment
     procedure :: rm_beams_influence_moment_plain
     module procedure rm_beams_influence_moment_measured
   end interface
-  interface
-    function rm_beams_influence_moment_propagate( &
-      value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_influence_moment_propagate") result(status)
-      import
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(scalar_c_double), &
+    bind(c, name="rm_beams_influence_moment_propagate") :: rm_beams_influence_moment_propagate
   interface rm_beams_influence_deflection
     procedure :: rm_beams_influence_deflection_plain
     module procedure rm_beams_influence_deflection_measured
   end interface
-  interface
-    function rm_beams_influence_deflection_propagate( &
-      value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_influence_deflection_propagate") result(status)
-      import
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(scalar_c_double), &
+    bind(c, name="rm_beams_influence_deflection_propagate") :: rm_beams_influence_deflection_propagate
   interface rm_beams_influence_slope
     procedure :: rm_beams_influence_slope_plain
     module procedure rm_beams_influence_slope_measured
   end interface
-  interface
-    function rm_beams_influence_slope_propagate( &
-      value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_influence_slope_propagate") result(status)
-      import
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(scalar_c_double), &
+    bind(c, name="rm_beams_influence_slope_propagate") :: rm_beams_influence_slope_propagate
   interface rm_beams_reactions
     procedure :: rm_beams_reactions_plain
     module procedure rm_beams_reactions_measured
   end interface
-  interface
-    function rm_beams_reactions_propagate( &
-      kind, value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_reactions_propagate") result(status)
-      import
-      integer(c_int32_t), value :: kind
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(beam_c_double), &
+    bind(c, name="rm_beams_reactions_propagate") :: rm_beams_reactions_propagate
   interface rm_beams_at
     procedure :: rm_beams_at_plain
     module procedure rm_beams_at_measured
   end interface
-  interface
-    function rm_beams_at_propagate( &
-      kind, value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_at_propagate") result(status)
-      import
-      integer(c_int32_t), value :: kind
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(beam_c_double), &
+    bind(c, name="rm_beams_at_propagate") :: rm_beams_at_propagate
   interface rm_beams_extremes
     procedure :: rm_beams_extremes_plain
     module procedure rm_beams_extremes_measured
   end interface
-  interface
-    function rm_beams_extremes_propagate( &
-      kind, value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_extremes_propagate") result(status)
-      import
-      integer(c_int32_t), value :: kind
-      real(c_double), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_double), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(beam_c_double), &
+    bind(c, name="rm_beams_extremes_propagate") :: rm_beams_extremes_propagate
   type :: measured_f32
     real(c_float) :: value = 0, std_dev = 0
   end type
@@ -190,6 +113,31 @@
     integer(c_int32_t) :: kind
     type(measured_f32) :: args(4)
   end type
+  abstract interface
+    function scalar_c_float(value, std_dev, corr, ov, ou, note, grad, detail) &
+      bind(c) result(status)
+      import
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(inout) :: ov(*), ou(*), grad(*)
+      integer(c_int32_t), intent(inout) :: note(*)
+      type(rm_beams_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function
+  end interface
+  abstract interface
+    function beam_c_float(kind, value, std_dev, corr, ov, ou, note, grad, detail) &
+      bind(c) result(status)
+      import
+      integer(c_int32_t), value :: kind
+      real(c_float), intent(in) :: value(*), std_dev(*)
+      type(c_ptr), value :: corr
+      real(c_float), intent(inout) :: ov(*), ou(*), grad(*)
+      integer(c_int32_t), intent(inout) :: note(*)
+      type(rm_beams_error_detail), intent(inout) :: detail
+      integer(c_int32_t) :: status
+    end function
+  end interface
   type :: uncertain_reactions_f32
     type(uncertain_value_f32) :: force_a, force_b, moment_a, moment_b
   end type
@@ -203,158 +151,56 @@
     procedure :: rm_beams_influence_reaction_a_f32_plain
     module procedure rm_beams_influence_reaction_a_f32_measured
   end interface
-  interface
-    function rm_beams_influence_reaction_a_f32_propagate( &
-      value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_influence_reaction_a_f32_propagate") result(status)
-      import
-      real(c_float), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(scalar_c_float), &
+    bind(c, name="rm_beams_influence_reaction_a_f32_propagate") :: rm_beams_influence_reaction_a_f32_propagate
   interface rm_beams_influence_reaction_b_f32
     procedure :: rm_beams_influence_reaction_b_f32_plain
     module procedure rm_beams_influence_reaction_b_f32_measured
   end interface
-  interface
-    function rm_beams_influence_reaction_b_f32_propagate( &
-      value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_influence_reaction_b_f32_propagate") result(status)
-      import
-      real(c_float), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(scalar_c_float), &
+    bind(c, name="rm_beams_influence_reaction_b_f32_propagate") :: rm_beams_influence_reaction_b_f32_propagate
   interface rm_beams_influence_shear_f32
     procedure :: rm_beams_influence_shear_f32_plain
     module procedure rm_beams_influence_shear_f32_measured
   end interface
-  interface
-    function rm_beams_influence_shear_f32_propagate( &
-      value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_influence_shear_f32_propagate") result(status)
-      import
-      real(c_float), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(scalar_c_float), &
+    bind(c, name="rm_beams_influence_shear_f32_propagate") :: rm_beams_influence_shear_f32_propagate
   interface rm_beams_influence_moment_f32
     procedure :: rm_beams_influence_moment_f32_plain
     module procedure rm_beams_influence_moment_f32_measured
   end interface
-  interface
-    function rm_beams_influence_moment_f32_propagate( &
-      value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_influence_moment_f32_propagate") result(status)
-      import
-      real(c_float), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(scalar_c_float), &
+    bind(c, name="rm_beams_influence_moment_f32_propagate") :: rm_beams_influence_moment_f32_propagate
   interface rm_beams_influence_deflection_f32
     procedure :: rm_beams_influence_deflection_f32_plain
     module procedure rm_beams_influence_deflection_f32_measured
   end interface
-  interface
-    function rm_beams_influence_deflection_f32_propagate( &
-      value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_influence_deflection_f32_propagate") result(status)
-      import
-      real(c_float), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(scalar_c_float), &
+    bind(c, name="rm_beams_influence_deflection_f32_propagate") :: rm_beams_influence_deflection_f32_propagate
   interface rm_beams_influence_slope_f32
     procedure :: rm_beams_influence_slope_f32_plain
     module procedure rm_beams_influence_slope_f32_measured
   end interface
-  interface
-    function rm_beams_influence_slope_f32_propagate( &
-      value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_influence_slope_f32_propagate") result(status)
-      import
-      real(c_float), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(scalar_c_float), &
+    bind(c, name="rm_beams_influence_slope_f32_propagate") :: rm_beams_influence_slope_f32_propagate
   interface rm_beams_reactions_f32
     procedure :: rm_beams_reactions_f32_plain
     module procedure rm_beams_reactions_f32_measured
   end interface
-  interface
-    function rm_beams_reactions_f32_propagate( &
-      kind, value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_reactions_f32_propagate") result(status)
-      import
-      integer(c_int32_t), value :: kind
-      real(c_float), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(beam_c_float), &
+    bind(c, name="rm_beams_reactions_f32_propagate") :: rm_beams_reactions_f32_propagate
   interface rm_beams_at_f32
     procedure :: rm_beams_at_f32_plain
     module procedure rm_beams_at_f32_measured
   end interface
-  interface
-    function rm_beams_at_f32_propagate( &
-      kind, value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_at_f32_propagate") result(status)
-      import
-      integer(c_int32_t), value :: kind
-      real(c_float), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(beam_c_float), &
+    bind(c, name="rm_beams_at_f32_propagate") :: rm_beams_at_f32_propagate
   interface rm_beams_extremes_f32
     procedure :: rm_beams_extremes_f32_plain
     module procedure rm_beams_extremes_f32_measured
   end interface
-  interface
-    function rm_beams_extremes_f32_propagate( &
-      kind, value, std_dev, corr, ov, ou, note, grad, detail) &
-      bind(c, name="rm_beams_extremes_f32_propagate") result(status)
-      import
-      integer(c_int32_t), value :: kind
-      real(c_float), intent(in) :: value(*), std_dev(*)
-      type(c_ptr), value :: corr
-      real(c_float), intent(inout) :: ov(*), ou(*), grad(*)
-      integer(c_int32_t), intent(inout) :: note(*)
-      type(rm_beams_error_detail), intent(inout) :: detail
-      integer(c_int32_t) :: status
-    end function
-  end interface
+  procedure(beam_c_float), &
+    bind(c, name="rm_beams_extremes_f32_propagate") :: rm_beams_extremes_f32_propagate
   interface
     function rm_beams_note_text(note) bind(c) result(ptr)
       import

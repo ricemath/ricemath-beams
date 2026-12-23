@@ -168,7 +168,8 @@
     out%deflection_value = results(3)
     out%deflection_x = results(4)
   end function rm_beams_extremes_measured
-  function propagate(op, kind, inputs, names, out, detail, correlation) result(status)
+  function propagate(op, kind, inputs, names, out, detail, &
+      correlation) result(status)
     integer, intent(in) :: op
     integer(c_int32_t), intent(in) :: kind
     type(measured), intent(in) :: inputs(:)
@@ -410,7 +411,8 @@
     out%deflection_value = results(3)
     out%deflection_x = results(4)
   end function rm_beams_extremes_f32_measured
-  function propagate_f32(op, kind, inputs, names, out, detail, correlation) result(status)
+  function propagate_f32(op, kind, inputs, names, out, detail, &
+      correlation) result(status)
     integer, intent(in) :: op
     integer(c_int32_t), intent(in) :: kind
     type(measured_f32), intent(in) :: inputs(:)

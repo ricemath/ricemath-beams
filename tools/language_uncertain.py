@@ -42,22 +42,23 @@ def _interface(context: Context) -> None:
         f"    procedure :: {context.base}_plain",
         f"    module procedure {context.proc}",
         "  end interface",
-        "  interface",
-        f"    function {context.base}_propagate( &",
+        f'  procedure({"scalar" if context.scalar else "beam"}_{context.real}), &',
+        f'    bind(c, name="{context.base}_propagate") :: {context.base}_propagate',
     ]
-    context.declarations += [
-        "      value, std_dev, corr, ov, ou, note, grad, detail) &"
-        if context.scalar
-        else "      kind, value, std_dev, corr, ov, ou, note, grad, detail) &",
-        f'      bind(c, name="{context.base}_propagate") result(status)',
+
+
+def _prototype(real: str, scalar: bool) -> list[str]:
+    kind = "" if scalar else "kind, "
+    name = ("scalar" if scalar else "beam") + "_" + real
+    return [
+        "  abstract interface",
+        f"    function {name}({kind}value, std_dev, corr, ov, ou, note, grad, detail) &",
+        "      bind(c) result(status)",
         "      import",
-    ]
-    if not context.scalar:
-        context.declarations += ["      integer(c_int32_t), value :: kind"]
-    context.declarations += [
-        f"      real({context.real}), intent(in) :: value(*), std_dev(*)",
+        *([] if scalar else ["      integer(c_int32_t), value :: kind"]),
+        f"      real({real}), intent(in) :: value(*), std_dev(*)",
         "      type(c_ptr), value :: corr",
-        f"      real({context.real}), intent(inout) :: ov(*), ou(*), grad(*)",
+        f"      real({real}), intent(inout) :: ov(*), ou(*), grad(*)",
         "      integer(c_int32_t), intent(inout) :: note(*)",
         "      type(rm_beams_error_detail), intent(inout) :: detail",
         "      integer(c_int32_t) :: status",
@@ -68,7 +69,8 @@ def _interface(context: Context) -> None:
 
 def _helper(suffix: str, real: str, measured: str) -> list[str]:
     """Share array marshalling, correlation validation and output conversion."""
-    lines = f"""  function propagate{suffix}(op, kind, inputs, names, out, detail, correlation) result(status)
+    lines = f"""  function propagate{suffix}(op, kind, inputs, names, out, detail, &
+      correlation) result(status)
     integer, intent(in) :: op
     integer(c_int32_t), intent(in) :: kind
     type({measured}), intent(in) :: inputs(:)
@@ -149,6 +151,7 @@ def generate_fortran() -> None:
             f"    type({measured}) :: args(4)",
             "  end type",
         ]
+        declarations += _prototype(real, True) + _prototype(real, False)
         for op, fields in FIELDS.items():
             declarations += [
                 f"  type :: uncertain_{op}{suffix}",

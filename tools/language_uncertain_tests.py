@@ -295,6 +295,10 @@ copy "rm-uncertain.cpy".
 01 expected-gradient.
   02 eg usage comp-2 occurs 7.
 01 expected-std usage comp-2.
+01 input-number pic x(4096).
+01 mantissa-text pic x(4096).
+01 exponent-text pic x(32).
+01 parsed-number usage comp-2.
 01 plain-output.
   02 plain-value usage comp-2 occurs 4.
 01 beam-name pic x(80).
@@ -336,29 +340,39 @@ reference-row.
     perform varying test-j from 1 by 1 until test-j > 7
         if token(test-j) not = spaces
             add 1 to input-count end-add
-            compute rm-value-u(test-j) = function numval(token(test-j)) end-compute
+            move token(test-j) to input-number
+        perform parse-number
+        move parsed-number to rm-value-u(test-j)
         end-if
     end-perform
     initialize reference-numbers
     unstring column-text(3) delimited by "," into
         token(1) token(2) token(3) token(4) token(5) token(6) token(7) end-unstring
     perform varying test-j from 1 by 1 until test-j > input-count
-        compute rm-std-dev-u(test-j) = function numval(token(test-j)) end-compute
+        move token(test-j) to input-number
+        perform parse-number
+        move parsed-number to rm-std-dev-u(test-j)
     end-perform
     initialize reference-numbers
     unstring column-text(5) delimited by "," into
         token(1) token(2) token(3) token(4) token(5) token(6) token(7) end-unstring
     perform varying test-j from 1 by 1 until test-j > input-count
-        compute eg(test-j) = function numval(token(test-j)) end-compute
+        move token(test-j) to input-number
+        perform parse-number
+        move parsed-number to eg(test-j)
     end-perform
-    compute expected-std = function numval(column-text(6)) end-compute
+    move column-text(6) to input-number
+        perform parse-number
+        move parsed-number to expected-std
     set rm-corr-pointer-u to null
     if column-text(4) not = "none"
         initialize reference-numbers
         unstring column-text(4) delimited by "," into
             CORRELATION-TOKENS end-unstring
         perform varying test-j from 1 by 1 until test-j > input-count * input-count
-            compute rm-corr-u(test-j) = function numval(token(test-j)) end-compute
+            move token(test-j) to input-number
+        perform parse-number
+        move parsed-number to rm-corr-u(test-j)
         end-perform
         set rm-corr-pointer-u to address of rm-correlation-u
     end-if
@@ -434,8 +448,24 @@ reference-row.
     compute tolerance-value = 0.000000001 * function abs(expected-std) + 1.0E-45 end-compute
     if delta-value > tolerance-value perform failed end-if
     add 1 to count-rows end-add.
+parse-number.
+    *> NUMVAL has a finite decimal capacity; retain more than double precision,
+    *> and keep the exponent when the oracle supplies a long mantissa.
+    inspect input-number converting "e" to "E"
+    move spaces to mantissa-text exponent-text
+    unstring input-number delimited by "E" into mantissa-text exponent-text end-unstring
+    if exponent-text = spaces
+        compute parsed-number = function numval(mantissa-text(1:30)) end-compute
+    else
+        compute parsed-number = function numval(
+            function concatenate(function trim(mantissa-text(1:30)), "E",
+                function trim(exponent-text))) end-compute
+    end-if.
 failed.
     display "reference failed after " count-rows " rows: " function trim(column-text(1)) end-display
+    display "std " rm-out-std-dev-u(field-index) " expected " expected-std end-display
+    display "gradient " test-j " got " rm-gradient-u(grad-index) " expected " eg(test-j) end-display
+    display "error " delta-value " tolerance " tolerance-value end-display
     move 1 to return-code
     stop run.
 copy "rm-uncertain-calls.cpy".
