@@ -196,6 +196,7 @@ package body Ricemath_Beams.Influence is
      Import,
      Convention    => C,
      External_Name => "rm_beams_influence_reaction_a_propagate";
+   pragma Weak_External (C_Reaction_A_D);
    function C_Reaction_B_D
      (V, U, Corr, Ov, Ou, Note, Grad, Fault : System.Address)
       return Interfaces.C.int
@@ -203,6 +204,7 @@ package body Ricemath_Beams.Influence is
      Import,
      Convention    => C,
      External_Name => "rm_beams_influence_reaction_b_propagate";
+   pragma Weak_External (C_Reaction_B_D);
    function C_Shear_D
      (V, U, Corr, Ov, Ou, Note, Grad, Fault : System.Address)
       return Interfaces.C.int
@@ -210,6 +212,7 @@ package body Ricemath_Beams.Influence is
      Import,
      Convention    => C,
      External_Name => "rm_beams_influence_shear_propagate";
+   pragma Weak_External (C_Shear_D);
    function C_Moment_D
      (V, U, Corr, Ov, Ou, Note, Grad, Fault : System.Address)
       return Interfaces.C.int
@@ -217,6 +220,7 @@ package body Ricemath_Beams.Influence is
      Import,
      Convention    => C,
      External_Name => "rm_beams_influence_moment_propagate";
+   pragma Weak_External (C_Moment_D);
    function C_Deflection_D
      (V, U, Corr, Ov, Ou, Note, Grad, Fault : System.Address)
       return Interfaces.C.int
@@ -224,6 +228,7 @@ package body Ricemath_Beams.Influence is
      Import,
      Convention    => C,
      External_Name => "rm_beams_influence_deflection_propagate";
+   pragma Weak_External (C_Deflection_D);
    function C_Slope_D
      (V, U, Corr, Ov, Ou, Note, Grad, Fault : System.Address)
       return Interfaces.C.int
@@ -231,6 +236,7 @@ package body Ricemath_Beams.Influence is
      Import,
      Convention    => C,
      External_Name => "rm_beams_influence_slope_propagate";
+   pragma Weak_External (C_Slope_D);
    type Values_S is array (Positive range <>) of Interfaces.C.C_float
    with Convention => C;
    function C_Reaction_A_S
@@ -240,6 +246,7 @@ package body Ricemath_Beams.Influence is
      Import,
      Convention    => C,
      External_Name => "rm_beams_influence_reaction_a_f32_propagate";
+   pragma Weak_External (C_Reaction_A_S);
    function C_Reaction_B_S
      (V, U, Corr, Ov, Ou, Note, Grad, Fault : System.Address)
       return Interfaces.C.int
@@ -247,6 +254,7 @@ package body Ricemath_Beams.Influence is
      Import,
      Convention    => C,
      External_Name => "rm_beams_influence_reaction_b_f32_propagate";
+   pragma Weak_External (C_Reaction_B_S);
    function C_Shear_S
      (V, U, Corr, Ov, Ou, Note, Grad, Fault : System.Address)
       return Interfaces.C.int
@@ -254,6 +262,7 @@ package body Ricemath_Beams.Influence is
      Import,
      Convention    => C,
      External_Name => "rm_beams_influence_shear_f32_propagate";
+   pragma Weak_External (C_Shear_S);
    function C_Moment_S
      (V, U, Corr, Ov, Ou, Note, Grad, Fault : System.Address)
       return Interfaces.C.int
@@ -261,6 +270,7 @@ package body Ricemath_Beams.Influence is
      Import,
      Convention    => C,
      External_Name => "rm_beams_influence_moment_f32_propagate";
+   pragma Weak_External (C_Moment_S);
    function C_Deflection_S
      (V, U, Corr, Ov, Ou, Note, Grad, Fault : System.Address)
       return Interfaces.C.int
@@ -268,6 +278,7 @@ package body Ricemath_Beams.Influence is
      Import,
      Convention    => C,
      External_Name => "rm_beams_influence_deflection_f32_propagate";
+   pragma Weak_External (C_Deflection_S);
    function C_Slope_S
      (V, U, Corr, Ov, Ou, Note, Grad, Fault : System.Address)
       return Interfaces.C.int
@@ -275,9 +286,11 @@ package body Ricemath_Beams.Influence is
      Import,
      Convention    => C,
      External_Name => "rm_beams_influence_slope_f32_propagate";
+   pragma Weak_External (C_Slope_S);
    function C_Note_Text
      (Note : Interfaces.C.int) return Interfaces.C.Strings.chars_ptr
    with Import, Convention => C, External_Name => "rm_beams_note_text";
+   pragma Weak_External (C_Note_Text);
    function Value (Item : Uncertain_Result) return Real is
    begin
       if not Item.Success or else not Item.Nominal.Available then
@@ -291,8 +304,8 @@ package body Ricemath_Beams.Influence is
          return Error_Text (Item.Fault);
       end if;
       return
-        Interfaces.C.Strings.Value
-          (C_Note_Text (Interfaces.C.int (Item.Note)));
+        Interfaces.C.Strings.Value (C_Note_Text (Interfaces.C.int (Item.Note)))
+        & (if Item.Note = 0 then "" else ": " & Item.Note_Input.all);
    end Image;
    type Measured_Array is array (Positive range <>) of Measured;
    function Propagate
@@ -306,6 +319,17 @@ package body Ricemath_Beams.Influence is
       Fault     : aliased Detail;
       Note      : aliased Notes;
       Status    : Interfaces.C.int;
+      type Name_Array is array (Positive range 1 .. 5) of Text;
+      Names     : constant Name_Array :=
+        (if Op in Reaction_A | Reaction_B
+         then
+           [N.Span'Access, N.Load_X'Access, N.E'Access, N.I'Access, N.X'Access]
+         else
+           [N.Span'Access,
+            N.Section'Access,
+            N.Load_X'Access,
+            N.E'Access,
+            N.I'Access]);
       Args      : Gradient_Vector := [others => 1.0];
       Gradient  : Gradient_Vector := [others => 0.0];
       Deviation : Real;
@@ -553,7 +577,8 @@ package body Ricemath_Beams.Influence is
          (Nominal.Value, Note (1) mod 256 /= 2),
          Deviation,
          Gradient,
-         Integer (Note (1)));
+         Integer (Note (1)),
+         Names (if Note (1) = 0 then 1 else Integer (Note (1) / 256)));
    end Propagate;
    function Influence_Reaction_A
      (Span, Load_X : Measured;

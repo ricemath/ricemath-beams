@@ -47,10 +47,11 @@ package Ricemath_Beams.Influence is
    type Uncertain_Result (Success : Boolean := False) is record
       case Success is
          when True =>
-            Nominal  : Nominal_Value;
-            Std_Dev  : Real;
-            Gradient : Gradient_Vector;
-            Note     : Integer;
+            Nominal    : Nominal_Value;
+            Std_Dev    : Real;
+            Gradient   : Gradient_Vector;
+            Note       : Integer;
+            Note_Input : Text;
 
          when False =>
             Fault : Error;

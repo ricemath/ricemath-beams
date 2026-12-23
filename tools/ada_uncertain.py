@@ -19,6 +19,7 @@ SPEC='''   --  Optional measured inputs; plain literal calls keep their original
             Std_Dev : Real;
             Gradient : Gradient_Vector;
             Note : Integer;
+            Note_Input : Text;
          when False =>
             Fault : Error;
       end case;
@@ -34,11 +35,8 @@ for name,args in ARGS.items():
 '''
 p=ROOT/'ada/src/ricemath_beams-influence.ads'
 s=p.read_text()
-if '--  Optional measured inputs' in s:
-    s=s[:s.index('   --  Optional measured inputs')] + s[s.index('private\n   type Nominal_Value'): ]
-    s=s.replace('private\n   type Nominal_Value is record\n      Number : Real;\n      Available : Boolean;\n   end record;\n', 'private\n')
-if '--  Optional measured inputs' not in s:
-    s=s.replace('private\n',SPEC+'private\n   type Nominal_Value is record\n      Number : Real;\n      Available : Boolean;\n   end record;\n')
+s=s[:s.index('   --  Optional measured inputs')] if '   --  Optional measured inputs' in s else s[:s.index('private')]
+s+=SPEC+'private\n   type Nominal_Value is record\n      Number : Real;\n      Available : Boolean;\n   end record;\n   package F is new Ricemath_Beams.Floats (Real);\nend Ricemath_Beams.Influence;\n'
 p.write_text(s)
 BODY='''   --  Forward derivatives in Ada keep every input in each branch together.
    type Jet is record
@@ -136,10 +134,12 @@ for suf,ctype in [('D','double'),('S','C_float')]:
      (V, U, Corr, Ov, Ou, Note, Grad, Fault : System.Address)
       return Interfaces.C.int
      with Import, Convention => C, External_Name => "{cname}";
+   pragma Weak_External (C_{name}_{suf});
 '''
 BODY+='''   function C_Note_Text (Note : Interfaces.C.int)
       return Interfaces.C.Strings.chars_ptr
      with Import, Convention => C, External_Name => "rm_beams_note_text";
+   pragma Weak_External (C_Note_Text);
    function Value (Item : Uncertain_Result) return Real is
    begin
       if not Item.Success or else not Item.Nominal.Available then
@@ -153,7 +153,8 @@ BODY+='''   function C_Note_Text (Note : Interfaces.C.int)
          return Error_Text (Item.Fault);
       end if;
       return Interfaces.C.Strings.Value
-        (C_Note_Text (Interfaces.C.int (Item.Note)));
+        (C_Note_Text (Interfaces.C.int (Item.Note)))
+        & (if Item.Note = 0 then "" else ": " & Item.Note_Input.all);
    end Image;
    type Measured_Array is array (Positive range <>) of Measured;
    function Propagate
@@ -165,6 +166,11 @@ BODY+='''   function C_Note_Text (Note : Interfaces.C.int)
       Fault : aliased Detail;
       Note : aliased Notes;
       Status : Interfaces.C.int;
+      type Name_Array is array (Positive range 1 .. 5) of Text;
+      Names : constant Name_Array :=
+        (if Op in Reaction_A | Reaction_B
+         then [N.Span'Access, N.Load_X'Access, N.E'Access, N.I'Access, N.X'Access]
+         else [N.Span'Access, N.Section'Access, N.Load_X'Access, N.E'Access, N.I'Access]);
       Args : Gradient_Vector := [others => 1.0];
       Gradient : Gradient_Vector := [others => 0.0];
       Deviation : Real;
@@ -243,7 +249,8 @@ BODY+='''      end if;
          Gradient := Native_Gradient (Op, Args);
       end if;
       return (True, (Nominal.Value, Note (1) mod 256 /= 2),
-              Deviation, Gradient, Integer (Note (1)));
+              Deviation, Gradient, Integer (Note (1)),
+              Names (if Note (1) = 0 then 1 else Integer (Note (1) / 256)));
    end Propagate;
 '''
 for name,args in ARGS.items():
