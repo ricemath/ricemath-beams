@@ -17,7 +17,7 @@ def generate_fortran():
     for suffix, real, measured in [('', 'c_double', 'measured'), ('_f32', 'c_float', 'measured_f32')]:
         declarations += [f'  type :: {measured}', f'    real({real}) :: value = 0, std_dev = 0', '  end type',
                          f'  type :: uncertain_value{suffix}', f'    real({real}) :: value = 0, std_dev = 0',
-                         f'    real({real}) :: gradient(7) = 0', '    integer(c_int32_t) :: note = 0', '  end type',
+                         f'    real({real}) :: gradient(7) = 0', '    integer(c_int32_t) :: note = 0', "    character(len=16) :: input_name = ''", '  end type',
                          f'  type :: measured_beam{suffix}', '    integer(c_int32_t) :: kind',
                          f'    type({measured}) :: args(4)', '  end type']
         for op, fields in FIELDS.items():
@@ -52,17 +52,24 @@ def generate_fortran():
                        f'    real({real}), intent(in), optional, target :: correlation(:,:)',
                        '    integer(c_int32_t) :: status', '    type(rm_beams_error_detail) :: fault',
                        f'    real({real}) :: v(7), u(7), ov(4), ou(4), grad(7,4)',
-                       '    integer(c_int32_t) :: note(4)', ('    integer :: n' if scalar else '    integer :: n, j'), '    type(c_ptr) :: corr']
+                       '    integer(c_int32_t) :: note(4)', ('    integer :: n' if scalar else '    integer :: n, j'), '    type(c_ptr) :: corr', "    character(len=16) :: names(7)"]
             if scalar:
-                bodies += [f'    n = {len(args)}']
+                bodies += [f'    n = {len(args)}', "    names = ''"]
+                for j,a in enumerate(args,1):
+                    bodies += [f"    names({j}) = '{a}'"]
                 for j,a in enumerate(args,1):
                     bodies += [f'    v({j}) = {a}%value', f'    u({j}) = {a}%std_dev']
             else:
-                bodies += ['    select case (beam%kind)', '    case (0,5,6)', '      n = 3', '    case default',
+                bodies += ["    names = [character(len=16) :: 'span', 'w', '', '', '', '', '']",
+                           '    if (beam%kind == 6 .or. beam%kind == 7 .or. beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'',
+                           "    if (beam%kind == 0 .or. beam%kind == 6) names(2:3) = [character(len=16) :: 'a','p']",
+                           "    if (beam%kind == 5) names(2:3) = [character(len=16) :: 'moment_a','moment_b']",
+                           "    if (beam%kind == 8) names(2) = 'm'",
+                           '    select case (beam%kind)', '    case (0,5,6)', '      n = 3', '    case default',
                            '      n = 2', '    end select', '    do j = 1, n',
                            '      v(j) = beam%args(j)%value', '      u(j) = beam%args(j)%std_dev', '    end do']
                 for j,a in enumerate(args,1):
-                    bodies += [f'    v(n+{j}) = {a}%value', f'    u(n+{j}) = {a}%std_dev']
+                    bodies += [f"    names(n+{j}) = '{a}'", f'    v(n+{j}) = {a}%value', f'    u(n+{j}) = {a}%std_dev']
                 bodies += [f'    n = n + {len(args)}']
             bodies += ['    corr = c_null_ptr', '    if (present(correlation)) then',
                        '      if (any(shape(correlation) /= [n,n])) then',
@@ -80,20 +87,28 @@ def generate_fortran():
                        '    end block', '    if (present(detail)) detail = fault', '    if (status /= RM_BEAMS_OK) return']
             # C gradients have n contiguous entries per output; unpack from flat storage.
             if scalar:
-                bodies += ['    out%value = ov(1)', '    out%std_dev = ou(1)', '    out%note = note(1)',
+                bodies += ['    out%value = ov(1)', '    out%std_dev = ou(1)', '    out%note = note(1)', '    out%input_name = names(max(1,int(note(1)/256)))',
                            '    out%gradient = 0', '    out%gradient(1:n) = grad(1:n,1)']
             else:
                 bodies += ['    block', f'      real({real}) :: flat(28)', '      flat = reshape(grad, [28])']
                 for j,field in enumerate(FIELDS[name],1):
                     bodies += [f'      out%{field}%value = ov({j})', f'      out%{field}%std_dev = ou({j})',
-                               f'      out%{field}%note = note({j})', f'      out%{field}%gradient = 0',
+                               f'      out%{field}%note = note({j})',
+                               f'      out%{field}%input_name = names(max(1,int(note({j})/256)))', f'      out%{field}%gradient = 0',
                                f'      out%{field}%gradient(1:n) = flat({j-1}*n+1:{j}*n)']
                 bodies += ['    end block']
             bodies += [f'  end function {proc}']
     declarations += ['  interface', '    function rm_beams_note_text(note) bind(c) result(ptr)', '      import',
                      '      integer(c_int32_t), value :: note', '      type(c_ptr) :: ptr', '    end function', '  end interface']
-    bodies += ['  function note_text(note) result(text)', '    integer(c_int32_t), intent(in) :: note',
+    bodies += ['  function note_code_text(note) result(text)', '    integer(c_int32_t), intent(in) :: note',
                '    character(len=:), allocatable :: text', '    text = rm_beams_text(rm_beams_note_text(note))', '  end function']
+    declarations += ['  interface note_text', '    module procedure note_code_text, note_value_text, note_value_text_f32', '  end interface']
+    for suffix in ['', '_f32']:
+        bodies += [f'  function note_value_text{suffix}(item) result(text)',
+                   f'    type(uncertain_value{suffix}), intent(in) :: item',
+                   '    character(len=:), allocatable :: text',
+                   '    text = note_code_text(item%note)',
+                   "    if (item%note /= 0) text = text // ': ' // trim(item%input_name)", '  end function']
     for file, lines in [('uncertain_declarations.inc',declarations),('uncertain_procedures.inc',bodies)]:
         (ROOT/'fortran/src'/file).write_text('\n'.join(lines)+'\n')
     path=ROOT/'fortran/src/ricemath_beams.f90'
