@@ -694,6 +694,30 @@ Not in this language: BatchError, batch_kernel, influence_moment_batch, influenc
 These Rust-only items have no function in the C header. For batch work, call
 an influence method for each item. The total beam length is supplied by the caller.
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same signatures, same results, same error messages.
+If you have measured inputs, call the method with the same name and give each
+input as a `Measured(value, stdDev)`, in the order of the plain method.
+`Measured.exact(x)` is an exact input. The standard deviation has the unit of its input.
+
+```java
+var plain = Beams.influenceReactionA(4.0, 2.0);
+var measured = Beams.influenceReactionA(new Measured(4.0, 0.001), new Measured(2.0, 0.002));
+// plain is a double. measured.value() has the same bits as plain.
+// measured.stdDev() is the standard deviation, measured.gradient() the partial derivatives.
+```
+
+For beams, use `Beams.MeasuredBeam(kind, a0, a1, a2, a3)` with `reactions`, `at` and `extremes`.
+The results (`ReactionsU`, `ResponseU`, `ExtremesU`) hold one `MeasuredOut` for each output.
+If an input plus or minus 2 standard deviations leaves its range, the result is complete,
+`warnings()` names the input, `toString()` shows it, and the library writes one `System.Logger`
+WARNING. If an output has a jump, `isAvailable()` is false and reading it throws a
+`BeamsException` with the reason. A negative, infinite or NaN `stdDev` throws a `BeamsException`
+that names `std_dev`. The methods `reactionsPropagate`, `atPropagate`, `extremesPropagate` and
+`influencePropagate` take arrays and a row-major correlation matrix (`null` for none).
+The uncertain overloads use `double`; the `float` overloads stay plain.
+
 ## Release notes
 
 Version 0.1.2: Java 22 bindings for every C function, including both precisions,

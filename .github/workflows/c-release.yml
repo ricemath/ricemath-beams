@@ -79,6 +79,7 @@ jobs:
           echo "PACKAGE=$package" >> "$GITHUB_ENV"
           mkdir -p "$package/include" "$package/lib" dist
           cp capi/include/"$LIB_HEADER" "$package/include/"
+          cp capi/include/ricemath_beams_uncertain.h "$package/include/"
           cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"
           cp "target/$TARGET/release/$SHARED" "$package/lib/"
           if [[ "$RUNNER_OS" != Windows || -f "target/$TARGET/release/$STATIC" ]]; then

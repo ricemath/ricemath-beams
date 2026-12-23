@@ -20,6 +20,7 @@ java_call com.ricemath.beams.CoverageTest
 java_call com.ricemath.beams.ReplayTest target/java/fixture_results.tsv
 java_call com.ricemath.beams.AdditionalTest target/java/reference.tsv target/java/stiffness_results.json
 java_call com.ricemath.beams.RuntimeTest
+java_call com.ricemath.beams.UncertainTest "$PWD/tests/data/uncertain_reference.tsv"
 java_call com.ricemath.beams.LoaderTest "$PWD/target/release/libricemath_beams_capi.so"
 awk '/^```java$/ {block=1; next} block && /^```$/ {exit} block {print}' java/README.md > target/java-example/Example.java
 awk '/^```text$/ {block=1; next} block && /^```$/ {exit} block {print}' java/README.md > target/java-example/expected.txt

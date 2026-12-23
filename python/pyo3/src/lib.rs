@@ -33,7 +33,7 @@ const CLASSES: [&str; 7] = [
 ];
 
 /// The kind names of the C library (`rm_beams_status_name`), indexed by the error kind.
-const KIND_NAMES: [&str; 7] = [
+const KIND_NAMES: [&str; 9] = [
     "ok",
     "invalid_input",
     "length_mismatch",
@@ -41,6 +41,8 @@ const KIND_NAMES: [&str; 7] = [
     "null_pointer",
     "panic",
     "unknown_error",
+    "unavailable",
+    "non_finite",
 ];
 
 /// The fallback class index for a kind with no class (as `_errors.check`).

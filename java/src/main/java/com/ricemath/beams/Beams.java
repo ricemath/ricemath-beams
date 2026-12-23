@@ -22,7 +22,7 @@ public final class Beams {
     }
 
     @SuppressWarnings("restricted") // FFM downcalls use the checked C header signatures.
-    private static Object invoke(String name, MemoryLayout result, Object... args) {
+    static Object invoke(String name, MemoryLayout result, Object... args) {
         MemoryLayout[] layouts = Arrays.stream(args).map(v -> {
             if (v instanceof Double) return ValueLayout.JAVA_DOUBLE;
             if (v instanceof Float) return ValueLayout.JAVA_FLOAT;
@@ -406,6 +406,184 @@ public final class Beams {
         MemorySegment m = arena.allocate(Math.max(1, items.length) * 32L, 8);
         for (int k = 0; k < items.length; k++) MemorySegment.copy(items[k].nativeValue(arena), 0, m, k * 32L, 32);
         return m;
+    }
+
+    /** Beam values with an uncertainty, in the order of {@link Beam}.
+     * @param kind beam kind
+     * @param a0 first beam value
+     * @param a1 second beam value
+     * @param a2 third beam value
+     * @param a3 fourth beam value
+     */
+    public record MeasuredBeam(int kind, Measured a0, Measured a1, Measured a2, Measured a3) {}
+
+    /** Reactions with an uncertainty.
+     * @param forceA force at support A
+     * @param forceB force at support B
+     * @param momentA moment at support A
+     * @param momentB moment at support B
+     */
+    public record ReactionsU(MeasuredOut forceA, MeasuredOut forceB, MeasuredOut momentA, MeasuredOut momentB) {
+        /** Lists the warnings of all outputs.
+         * @return warnings */
+        public java.util.List<String> warnings() { return warningsOf(forceA, forceB, momentA, momentB); }
+    }
+
+    /** Response with an uncertainty.
+     * @param shear shear force
+     * @param moment bending moment
+     * @param slope slope
+     * @param deflection deflection
+     */
+    public record ResponseU(MeasuredOut shear, MeasuredOut moment, MeasuredOut slope, MeasuredOut deflection) {
+        /** Lists the warnings of all outputs.
+         * @return warnings */
+        public java.util.List<String> warnings() { return warningsOf(shear, moment, slope, deflection); }
+    }
+
+    /** Extremes with an uncertainty.
+     * @param momentValue extreme moment
+     * @param momentX place of the extreme moment
+     * @param deflectionValue extreme deflection
+     * @param deflectionX place of the extreme deflection
+     */
+    public record ExtremesU(MeasuredOut momentValue, MeasuredOut momentX, MeasuredOut deflectionValue, MeasuredOut deflectionX) {
+        /** Lists the warnings of all outputs.
+         * @return warnings */
+        public java.util.List<String> warnings() { return warningsOf(momentValue, momentX, deflectionValue, deflectionX); }
+    }
+
+    private static java.util.List<String> warningsOf(MeasuredOut... outs) {
+        java.util.LinkedHashSet<String> set = new java.util.LinkedHashSet<>();
+        for (MeasuredOut o : outs) set.addAll(o.warnings());
+        return java.util.List.copyOf(set);
+    }
+
+    /** Calls reactions with uncertain inputs.
+     * @param beam beam values with standard deviations
+     * @return reactions with uncertainty
+     * @throws BeamsException if C rejects an input */
+    public static ReactionsU reactions(MeasuredBeam beam) {
+        MeasuredOut[] o = Uncertain.propagate("reactions", beam.kind(), Uncertain.join(beam));
+        return new ReactionsU(o[0], o[1], o[2], o[3]);
+    }
+
+    /** Calls at with uncertain inputs.
+     * @param beam beam values with standard deviations
+     * @param x place
+     * @param e elastic modulus
+     * @param i second moment of area
+     * @return response with uncertainty
+     * @throws BeamsException if C rejects an input */
+    public static ResponseU at(MeasuredBeam beam, Measured x, Measured e, Measured i) {
+        MeasuredOut[] o = Uncertain.propagate("at", beam.kind(), Uncertain.join(beam, x, e, i));
+        return new ResponseU(o[0], o[1], o[2], o[3]);
+    }
+
+    /** Calls extremes with uncertain inputs.
+     * @param beam beam values with standard deviations
+     * @param e elastic modulus
+     * @param i second moment of area
+     * @return extremes with uncertainty
+     * @throws BeamsException if C rejects an input */
+    public static ExtremesU extremes(MeasuredBeam beam, Measured e, Measured i) {
+        MeasuredOut[] o = Uncertain.propagate("extremes", beam.kind(), Uncertain.join(beam, e, i));
+        return new ExtremesU(o[0], o[1], o[2], o[3]);
+    }
+
+    /** Low level reactions: arrays and a row-major correlation matrix (null for none).
+     * @param kind beam kind
+     * @param values nominal values
+     * @param stdDevs standard deviations
+     * @param corr correlation matrix or null
+     * @return the four outputs
+     * @throws BeamsException if C rejects an input */
+    public static MeasuredOut[] reactionsPropagate(int kind, double[] values, double[] stdDevs, double[] corr) {
+        return Uncertain.propagate("reactions", kind, values, stdDevs, corr);
+    }
+
+    /** Low level at: arrays and a row-major correlation matrix (null for none).
+     * @param kind beam kind
+     * @param values nominal values, then x, e, i
+     * @param stdDevs standard deviations
+     * @param corr correlation matrix or null
+     * @return the four outputs
+     * @throws BeamsException if C rejects an input */
+    public static MeasuredOut[] atPropagate(int kind, double[] values, double[] stdDevs, double[] corr) {
+        return Uncertain.propagate("at", kind, values, stdDevs, corr);
+    }
+
+    /** Low level extremes: arrays and a row-major correlation matrix (null for none).
+     * @param kind beam kind
+     * @param values nominal values, then e, i
+     * @param stdDevs standard deviations
+     * @param corr correlation matrix or null
+     * @return the four outputs
+     * @throws BeamsException if C rejects an input */
+    public static MeasuredOut[] extremesPropagate(int kind, double[] values, double[] stdDevs, double[] corr) {
+        return Uncertain.propagate("extremes", kind, values, stdDevs, corr);
+    }
+
+    /** Low level influence line: the function name is influence_reaction_a, influence_reaction_b,
+     * influence_shear, influence_moment, influence_deflection or influence_slope.
+     * @param function the C function name without the prefix and the ending
+     * @param values nominal values
+     * @param stdDevs standard deviations
+     * @param corr correlation matrix or null
+     * @return the one output
+     * @throws BeamsException if C rejects an input */
+    public static MeasuredOut influencePropagate(String function, double[] values, double[] stdDevs, double[] corr) {
+        return Uncertain.propagate(function, 0, values, stdDevs, corr)[0];
+    }
+
+    private static MeasuredOut influenceU(String fn, Measured... in) { return Uncertain.propagate(fn, 0, in)[0]; }
+
+    /** Calls influenceReactionA with uncertain inputs.
+     * @param span span
+     * @param loadX load place
+     * @return the result with uncertainty */
+    public static MeasuredOut influenceReactionA(Measured span, Measured loadX) { return influenceU("influence_reaction_a", span, loadX); }
+
+    /** Calls influenceReactionB with uncertain inputs.
+     * @param span span
+     * @param loadX load place
+     * @return the result with uncertainty */
+    public static MeasuredOut influenceReactionB(Measured span, Measured loadX) { return influenceU("influence_reaction_b", span, loadX); }
+
+    /** Calls influenceShear with uncertain inputs.
+     * @param span span
+     * @param section section place
+     * @param loadX load place
+     * @return the result with uncertainty */
+    public static MeasuredOut influenceShear(Measured span, Measured section, Measured loadX) { return influenceU("influence_shear", span, section, loadX); }
+
+    /** Calls influenceMoment with uncertain inputs.
+     * @param span span
+     * @param section section place
+     * @param loadX load place
+     * @return the result with uncertainty */
+    public static MeasuredOut influenceMoment(Measured span, Measured section, Measured loadX) { return influenceU("influence_moment", span, section, loadX); }
+
+    /** Calls influenceDeflection with uncertain inputs.
+     * @param span span
+     * @param section section place
+     * @param loadX load place
+     * @param e elastic modulus
+     * @param i second moment of area
+     * @return the result with uncertainty */
+    public static MeasuredOut influenceDeflection(Measured span, Measured section, Measured loadX, Measured e, Measured i) {
+        return influenceU("influence_deflection", span, section, loadX, e, i);
+    }
+
+    /** Calls influenceSlope with uncertain inputs.
+     * @param span span
+     * @param section section place
+     * @param loadX load place
+     * @param e elastic modulus
+     * @param i second moment of area
+     * @return the result with uncertainty */
+    public static MeasuredOut influenceSlope(Measured span, Measured section, Measured loadX, Measured e, Measured i) {
+        return influenceU("influence_slope", span, section, loadX, e, i);
     }
 
     /** Calls reactions in caller units.
