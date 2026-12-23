@@ -8,7 +8,7 @@ from dataclasses import field, make_dataclass
 from typing import TYPE_CHECKING, cast
 
 from ._errors import check
-from ._functions import RESULTS, pair
+from ._functions import RESULTS, StiffnessSpan, pair
 from ._native import FIELDS, LIB, Detail
 
 if TYPE_CHECKING:
@@ -137,6 +137,8 @@ def contains(value: object) -> bool:
     """Find a measured value in a rejected scalar or nested array argument."""
     if measured(value):
         return True
+    if isinstance(value, (RESULTS["SpanLoad"], StiffnessSpan)):
+        return any(contains(x) for x in vars(value).values())
     return isinstance(value, (list, tuple)) and any(contains(x) for x in value)
 
 
