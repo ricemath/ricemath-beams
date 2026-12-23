@@ -1,8 +1,0 @@
-- The launcher merged base 9b125406. The 15 flagged spec/ and src/ files now equal the base (git diff 9b125406 HEAD -- spec src is empty).
-- Plan: run tools/gate.sh and report the result. No Rust change.
-- 2026-12-23T01:05:44Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: capi/tests/uncertain.c, capi/tests/uncertain_replay.rs, docs/worker-notes/demand-a809c6bffa1d4b6f807bf2eb62fbfe4c.md, tools/uncertain_patch.py.
-- 2026-12-23T01:06:45Z launcher: no commit for 60 s; 332 s elapsed. Files changed so far: capi/tests/uncertain.c, capi/tests/uncertain_replay.rs, docs/worker-notes/demand-a809c6bffa1d4b6f807bf2eb62fbfe4c.md, tools/uncertain_patch.py.
-- 2026-12-23T01:08:16Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: capi/tests/uncertain.c, capi/tests/uncertain_replay.rs, docs/worker-notes/demand-a809c6bffa1d4b6f807bf2eb62fbfe4c.md, tools/uncertain_patch.py.
-- 2026-12-23T01:09:16Z launcher: no commit for 60 s; 483 s elapsed. Files changed so far: capi/tests/uncertain.c, capi/tests/uncertain_replay.rs, docs/worker-notes/demand-a809c6bffa1d4b6f807bf2eb62fbfe4c.md, tools/uncertain_patch.py.
-- 2026-12-23T01:10:17Z launcher: no commit for 60 s; 544 s elapsed. Files changed so far: capi/tests/uncertain.c, capi/tests/uncertain_replay.rs, docs/worker-notes/demand-a809c6bffa1d4b6f807bf2eb62fbfe4c.md, tools/uncertain_patch.py.
-- 2026-12-23T01:11:17Z launcher: no commit for 60 s; 604 s elapsed. Files changed so far: capi/tests/uncertain.c, capi/tests/uncertain_replay.rs, docs/worker-notes/demand-a809c6bffa1d4b6f807bf2eb62fbfe4c.md, tools/uncertain_patch.py.
