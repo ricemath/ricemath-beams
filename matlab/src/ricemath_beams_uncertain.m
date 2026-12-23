@@ -19,6 +19,10 @@ function [r, err] = ricemath_beams_uncertain(name, varargin)
                                   values, deviations, double(use_single));
     if isempty(err)
         % Decode the C notes, preserving corner and input limit warnings.
+        if use_single
+            values = double(single(values));
+            deviations = double(single(deviations));
+        end
         [names, seam] = warning_names(name, kind, values, deviations);
         for note = r.notes
             if mod(note, 256) == 1

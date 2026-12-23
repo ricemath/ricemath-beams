@@ -228,6 +228,9 @@ export async function load(source) {
         values.push(input.value); deviations.push(input.stdDev);
       }
       const n = values.length;
+      if (run.endsWith("_f32")) {
+        for (let k = 0; k < n; k++) { values[k] = Math.fround(values[k]); deviations[k] = Math.fround(deviations[k]); }
+      }
       const address = wasm.rm_beams_wasm_args(2 * n) >>> 0;
       new Float64Array(wasm.memory.buffer, address, 2 * n).set([...values, ...deviations]);
       const status = wasm[run](codeOf(functionNames, name, "function"), operation + 10);

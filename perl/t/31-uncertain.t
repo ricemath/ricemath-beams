@@ -91,6 +91,8 @@ for my $suffix ( '', '_f32' ) {
         qr/std_dev/xms, 'std_dev must be numeric' );
     like( dies { $call->( 4, { value => [], std_dev => 0.1 } ) },
         qr/value/xms, 'value must be numeric' );
+    like( dies { $call->( 4, { value => 2, std_dev => -1e-300 } ) },
+        qr/std_dev/xms, 'negative deviation before float rounding' );
     my @warnings;
     local $SIG{__WARN__} = sub { push @warnings, @_ };
     my $r = $call->( 4, { value => 0.1, std_dev => 0.1 } );

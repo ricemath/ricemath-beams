@@ -85,6 +85,7 @@ sub _uncertain {
                 if ref $input->{value} || !looks_like_number( $input->{value} );
             croak 'std_dev must be a number'
                 if ref $input->{std_dev} || !looks_like_number( $input->{std_dev} );
+            croak 'std_dev must be nonnegative' if $input->{std_dev} < 0;
             push @values,     $input->{value};
             push @deviations, $input->{std_dev};
         }
@@ -112,7 +113,9 @@ sub _uncertain {
         undef, @pointers[ 2 .. 5 ], $detail
     );
     croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
-    my $seam = _seam_name( $name, $kind, \@values, \@deviations );
+    my @nominal = unpack "$format*", $buffers[0];
+    my @sigmas  = unpack "$format*", $buffers[1];
+    my $seam    = _seam_name( $name, $kind, \@nominal, \@sigmas );
     $names[0] = $seam if length $seam;
     return _uncertain_output( $format, \@buffers, $kind, $row, \@names );
 }
