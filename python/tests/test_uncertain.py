@@ -22,26 +22,27 @@ class Measured:
         """Return the norm of the independent source coefficients."""
         return math.hypot(*self.terms.values())
 
-    def covariance(self, other: 'Measured') -> float:
+    def covariance(self, other: "Measured") -> float:
         """Return covariance from shared source coefficients."""
         return sum(v * other.terms.get(k, 0) for k, v in self.terms.items())
 
-    def __add__(self, other: object) -> 'Measured':
+    def __add__(self, other: object) -> "Measured":
         """Add affine coefficients without discarding source identities."""
         if not isinstance(other, Measured):
             other = Measured(other)
         keys = self.terms.keys() | other.terms.keys()
-        return Measured(self.nominal + other.nominal, terms={
-            k: self.terms.get(k, 0) + other.terms.get(k, 0) for k in keys
-        })
+        return Measured(
+            self.nominal + other.nominal,
+            terms={k: self.terms.get(k, 0) + other.terms.get(k, 0) for k in keys},
+        )
 
     __radd__ = __add__
 
-    def __sub__(self, other: object) -> 'Measured':
+    def __sub__(self, other: object) -> "Measured":
         """Subtract another affine number."""
         return self + (-1 * other)
 
-    def __mul__(self, other: float) -> 'Measured':
+    def __mul__(self, other: float) -> "Measured":
         """Scale all source coefficients."""
         return Measured(self.nominal * other, terms={k: v * other for k, v in self.terms.items()})
 
@@ -50,53 +51,59 @@ class Measured:
 
 def test_shared_input() -> None:
     """Given one source in two calls, subtraction uses the combined derivative."""
-    x = Measured(2, .01)
+    x = Measured(2, 0.01)
     a = beams.influence_reaction_a(4, x)
     b = beams.influence_reaction_b(4, x)
     assert a.nominal == beams.influence_reaction_a(4, 2)
-    assert (a - b).std_dev == pytest.approx(.005)
+    assert (a - b).std_dev == pytest.approx(0.005)
     assert (a - a).std_dev == 0
-    assert 'pyrmathuncertain' not in sys.modules
+    assert "pyrmathuncertain" not in sys.modules
 
 
 def test_limits_errors_and_jump() -> None:
     """Given a limit, corner or jump, expose C diagnostics with names."""
-    with pytest.warns(beams.NearLimitWarning, match='load_x'):
-        beams.influence_reaction_a(4, Measured(.001, .01))
+    with pytest.warns(beams.NearLimitWarning, match="load_x"):
+        beams.influence_reaction_a(4, Measured(0.001, 0.01))
     with pytest.warns(beams.NearLimitWarning):
-        beams.influence_moment(4, 2, Measured(2, .01))
-    with pytest.raises(beams.BeamsError, match='load_x'):
-        beams.influence_reaction_a(4, Measured(-1, .01))
+        beams.influence_moment(4, 2, Measured(2, 0.01))
+    with pytest.raises(beams.BeamsError, match="load_x"):
+        beams.influence_reaction_a(4, Measured(-1, 0.01))
     with pytest.raises(beams.BeamsError):
-        beams.influence_shear(4, 2, Measured(2, .01))
-    with pytest.raises(TypeError, match='uncertain'):
-        beams.moving_max_moment(4, [Measured(2, .01)], [])
+        beams.influence_shear(4, 2, Measured(2, 0.01))
+    with pytest.raises(TypeError, match="uncertain"):
+        beams.moving_max_moment(4, [Measured(2, 0.01)], [])
 
 
 def test_reference() -> None:
     """Given oracle rows, propagated derivatives and deviations match the reference."""
-    path = Path(__file__).resolve().parents[2] / 'tests/data/uncertain_reference.tsv'
+    path = Path(__file__).resolve().parents[2] / "tests/data/uncertain_reference.tsv"
     for row in path.read_text().splitlines():
-        if row.startswith('#'):
+        if row.startswith("#"):
             continue
-        name, values, deviations, corr, gradient, expected = row.split('\t')
-        if not name.startswith('influence') or not hasattr(beams, name):
+        name, values, deviations, corr, gradient, expected = row.split("\t")
+        if not name.startswith("influence") or not hasattr(beams, name):
             continue
-        v = list(map(float, values.split(',')))
-        u = list(map(float, deviations.split(',')))
+        v = list(map(float, values.split(",")))
+        u = list(map(float, deviations.split(",")))
         inputs = [Measured(a, b) for a, b in zip(v, u, strict=True)]
-        if corr != 'none':
-            matrix = list(map(float, corr.split(',')))
+        if corr != "none":
+            matrix = list(map(float, corr.split(",")))
             n = len(v)
             factor = [[0.0] * n for _ in range(n)]
             for i in range(n):
                 for j in range(i + 1):
-                    residual = matrix[i*n+j] - sum(factor[i][k]*factor[j][k] for k in range(j))
-                    factor[i][j] = math.sqrt(max(0, residual)) if i == j else residual / factor[j][j]
-            inputs = [Measured(v[i], terms={j: factor[i][j]*u[i] for j in range(n)}) for i in range(n)]
+                    residual = matrix[i * n + j] - sum(
+                        factor[i][k] * factor[j][k] for k in range(j)
+                    )
+                    factor[i][j] = (
+                        math.sqrt(max(0, residual)) if i == j else residual / factor[j][j]
+                    )
+            inputs = [
+                Measured(v[i], terms={j: factor[i][j] * u[i] for j in range(n)}) for i in range(n)
+            ]
         result = getattr(beams, name)(*inputs)
         assert result.std_dev == pytest.approx(float(expected), rel=1e-9, abs=1e-45)
-        for x, g in zip(inputs, map(float, gradient.split(',')), strict=True):
+        for x, g in zip(inputs, map(float, gradient.split(",")), strict=True):
             # Recover derivatives with an independent perturbation source.
             fresh = [Measured(a, b) for a, b in zip(v, u, strict=True)]
             index = inputs.index(x)

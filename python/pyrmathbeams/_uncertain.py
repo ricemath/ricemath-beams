@@ -5,7 +5,6 @@ import ctypes as c
 import sys
 import warnings
 from dataclasses import field, make_dataclass
-from typing import Any
 
 from ._errors import check
 from ._functions import RESULTS
@@ -18,37 +17,45 @@ class NearLimitWarning(UserWarning):
 
 UNCERTAIN_RESULTS = {
     name: make_dataclass(
-        'Uncertain' + name,
-        [('unavailable', dict, field(default_factory=dict))],
-        bases=(result,), frozen=True,
-        namespace={'__module__': 'pyrmathbeams'},
-    ) for name, result in RESULTS.items()
+        "Uncertain" + name,
+        [("unavailable", dict, field(default_factory=dict))],
+        bases=(result,),
+        frozen=True,
+        namespace={"__module__": "pyrmathbeams"},
+    )
+    for name, result in RESULTS.items()
 }
 
 
-def measured(value: Any) -> bool:
+def measured(value: object) -> bool:
     """Inspect the uncertainty protocol only for nonnumeric inputs."""
-    return not isinstance(value, (int, float)) and hasattr(value, 'nominal') and hasattr(value, 'std_dev')
+    return (
+        not isinstance(value, (int, float))
+        and hasattr(value, "nominal")
+        and hasattr(value, "std_dev")
+    )
 
 
-def covariance(a: Any, b: Any) -> float:
+def covariance(a: object, b: object) -> float:
     """Use the caller's covariance operation without importing its package."""
     if a is b:
         return a.std_dev * b.std_dev
-    operation = getattr(a, 'covariance', None)
+    operation = getattr(a, "covariance", None)
     if callable(operation):
         return operation(b)
     module = sys.modules.get(type(a).__module__)
-    operation = getattr(module, 'covariance', None)
+    operation = getattr(module, "covariance", None)
     if callable(operation):
         return operation(a, b)
-    operation = getattr(module, 'covariance_matrix', None)
+    operation = getattr(module, "covariance_matrix", None)
     if callable(operation):
         return operation([a, b])[0][1]
     return 0.0
 
 
-def propagate(name: str, inputs: list, names: list[str], suffix: str = '', kind: int | None = None) -> Any:
+def propagate(
+    name: str, inputs: list, names: list[str], suffix: str = "", kind: int | None = None
+) -> object:
     """Call C for the full gradient, then retain the input sources with affine arithmetic."""
     scalar = c.c_float if suffix else c.c_double
     n = len(inputs)
@@ -59,60 +66,83 @@ def propagate(name: str, inputs: list, names: list[str], suffix: str = '', kind:
     for i in range(n):
         for j in range(i):
             if std[i] > 0 and std[j] > 0:
-                corr[i*n+j] = corr[j*n+i] = covariance(inputs[i], inputs[j]) / std[i] / std[j]
-    matrix = (scalar * (n*n))(*corr)
-    count = 1 if name.startswith('influence') else 4
-    out, uncertainty, notes, gradient = (scalar * count)(), (scalar * count)(), (c.c_int32 * count)(), (scalar * (count*n))()
-    function = getattr(LIB, 'rm_beams_' + name + suffix + '_propagate')
+                corr[i * n + j] = corr[j * n + i] = (
+                    covariance(inputs[i], inputs[j]) / std[i] / std[j]
+                )
+    matrix = (scalar * (n * n))(*corr)
+    count = 1 if name.startswith("influence") else 4
+    out, uncertainty, notes, gradient = (
+        (scalar * count)(),
+        (scalar * count)(),
+        (c.c_int32 * count)(),
+        (scalar * (count * n))(),
+    )
+    function = getattr(LIB, "rm_beams_" + name + suffix + "_propagate")
     pointer = c.POINTER(scalar)
-    function.argtypes = ([c.c_uint32] if kind is not None else []) + [pointer]*5 + [c.POINTER(c.c_int32), pointer, c.POINTER(Detail)]
+    function.argtypes = (
+        ([c.c_uint32] if kind is not None else [])
+        + [pointer] * 5
+        + [c.POINTER(c.c_int32), pointer, c.POINTER(Detail)]
+    )
     # Inputs value/std_dev/corr, then outputs value/std_dev/note/gradient/detail.
     function.restype = c.c_int32
     detail = Detail()
-    args = ([kind] if kind is not None else []) + [values, deviations, matrix, out, uncertainty, notes, gradient, c.byref(detail)]
+    args = ([kind] if kind is not None else []) + [
+        values,
+        deviations,
+        matrix,
+        out,
+        uncertainty,
+        notes,
+        gradient,
+        c.byref(detail),
+    ]
     check(function(*args), detail)
     result, unavailable = [], {}
-    output_name = {'at': 'Response', 'reactions': 'Reactions', 'extremes': 'Extremes'}.get(name)
-    fields = FIELDS[output_name].split() if output_name else ['value']
+    output_name = {"at": "Response", "reactions": "Reactions", "extremes": "Extremes"}.get(name)
+    fields = FIELDS[output_name].split() if output_name else ["value"]
     warned = set()
     for row in range(count):
         note = notes[row]
         position = (note >> 8) - 1
-        input_name = names[position] if 0 <= position < n else 'input'
+        input_name = names[position] if 0 <= position < n else "input"
         if note & 255 == 2:
             result.append(None)
-            unavailable[fields[row]] = f'{fields[row]} unavailable: jump near {input_name}'
+            unavailable[fields[row]] = f"{fields[row]} unavailable: jump near {input_name}"
             continue
         if note and input_name not in warned:
-            warnings.warn(f'near_limit: {input_name}', NearLimitWarning, stacklevel=3)
+            warnings.warn(f"near_limit: {input_name}", NearLimitWarning, stacklevel=3)
             warned.add(input_name)
         value = out[row]
         for j, x in enumerate(inputs):
             if measured(x):
-                value = value + gradient[row*n+j] * (x - x.nominal)
+                value = value + gradient[row * n + j] * (x - x.nominal)
         result.append(value)
     if output_name:
         return UNCERTAIN_RESULTS[output_name](*result, unavailable=unavailable)
     return result[0]
 
 
-def fallback(name: str, arguments: dict, suffix: str, error: Exception) -> Any:
+def fallback(name: str, arguments: dict, suffix: str, error: Exception) -> object:
     """Handle measured scalar arguments after ordinary numeric marshalling failed."""
-    if name.startswith('influence') and any(measured(x) for x in arguments.values()):
+    if name.startswith("influence") and any(measured(x) for x in arguments.values()):
         return propagate(name, list(arguments.values()), list(arguments), suffix)
-    if name == 'search_extremes':
-        kind, values = arguments['beam']
-        inputs = [*values, arguments['e'], arguments['i']]
+    if name == "search_extremes":
+        kind, values = arguments["beam"]
+        inputs = [*values, arguments["e"], arguments["i"]]
         if any(measured(x) for x in inputs):
-            if arguments['couples']:
-                raise TypeError('uncertain search_extremes requires no couples') from error
-            names = ['span', 'a', 'p'] if kind in (0, 6) else ['span', 'w']
-            return propagate('extremes', inputs, names + ['e', 'i'], suffix, kind)
-    def contains(value: Any) -> bool:
+            if arguments["couples"]:
+                message = "uncertain search_extremes requires no couples"
+                raise TypeError(message) from error
+            names = ["span", "a", "p"] if kind in (0, 6) else ["span", "w"]
+            return propagate("extremes", inputs, [*names, "e", "i"], suffix, kind)
+
+    def contains(value: object) -> bool:
         if measured(value):
             return True
         return isinstance(value, (list, tuple)) and any(contains(x) for x in value)
 
     if not any(contains(x) for x in arguments.values()):
         raise error
-    raise TypeError('uncertain numbers are supported only in scalar propagation calls; arrays require plain numbers') from error
+    message = "uncertain numbers require a scalar propagation call; arrays require plain numbers"
+    raise TypeError(message) from error

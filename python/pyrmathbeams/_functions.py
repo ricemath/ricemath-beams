@@ -2,6 +2,7 @@
 """Table-driven public calls; arrays, results and detail belong to each call."""
 
 import ctypes as c
+import sys
 from collections.abc import Callable, Iterable
 from dataclasses import make_dataclass
 from enum import IntEnum
@@ -120,9 +121,9 @@ def factory(name: str, suffix: str = "") -> Callable[..., Any]:
         try:
             return numeric(*args, **kwargs)
         except (TypeError, c.ArgumentError) as error:
-            from ._uncertain import fallback
-
-            return fallback(name, signature.bind(*args, **kwargs).arguments, suffix, error)
+            return sys.modules[__package__ + "._uncertain"].fallback(
+                name, signature.bind(*args, **kwargs).arguments, suffix, error
+            )
 
     for key, value in (
         ("__name__", name + suffix),
