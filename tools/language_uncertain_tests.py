@@ -127,7 +127,7 @@ def generate():
             '  compute delta-value = function abs(rm-out-std-dev-u(field-index) - expected-std)',
             '  compute tolerance-value = 0.000000001 * function abs(expected-std) + 1.0E-45',
             '  if delta-value > tolerance-value perform failed end-if.',
-            'failed.', '  display "reference failed: " test-row', '  move 1 to return-code', '  stop run.',
+            'failed.', '  display "reference failed: " test-row', '  display "status " rm-status-u " value " rm-out-value-u(field-index) " plain " plain-value(field-index)', '  display "std " rm-out-std-dev-u(field-index) " expected " expected-std', '  display "gradient error " delta-value " tolerance " tolerance-value', '  move 1 to return-code', '  stop run.',
             'copy "rm-uncertain-calls.cpy".']
     (ROOT/'fortran/test/uncertain_reference.f90').write_text('\n'.join(f)+'\n')
     (ROOT/'ada/tests/uncertain_reference.adb').write_text('\n'.join(ada)+'\n')

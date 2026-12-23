@@ -10624,6 +10624,9 @@ check-reference.
   if delta-value > tolerance-value perform failed end-if.
 failed.
   display "reference failed: " test-row end-display
+  display "status " rm-status-u " value " rm-out-value-u(field-index) " plain " plain-value(field-index) end-display
+  display "std " rm-out-std-dev-u(field-index) " expected " expected-std end-display
+  display "gradient error " delta-value " tolerance " tolerance-value end-display
   move 1 to return-code
   stop run.
 copy "rm-uncertain-calls.cpy".
