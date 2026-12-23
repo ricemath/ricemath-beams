@@ -355,7 +355,7 @@ assert field('id') == 'RiceMath.Beams'
 assert field('version') == version, 'package version differs from Cargo.toml'
 assert field('license') == 'MIT OR Apache-2.0'
 assert field('readme') == 'README.md' and 'README.md' in names
-assert field('projectUrl') == 'https://ricemath.com'
+assert field('projectUrl').rstrip('/') == 'https://ricemath.com'
 assert meta.find('n:repository', ns).get('url') == 'https://github.com/ricemath/ricemath-beams'
 assert meta.find('n:dependencies/n:group/n:dependency', ns) is None, 'package has a dependency'
 assert 'runtimes/' + rid + '/native/' + libfile in names
