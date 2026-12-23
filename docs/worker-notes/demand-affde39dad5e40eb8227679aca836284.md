@@ -2,3 +2,4 @@ I will fix the reported Python typing and lint findings in the existing uncertai
 I will preserve plain-call signatures and runtime behavior, and keep the generated stub in sync with its generator.
 I will run focused binding checks, then tools/gate.sh, and record concrete outcomes here.
 The focused uncertainty suite passed (11 tests, 0.12 s); scalar overload conflicts are fixed, and remaining callback annotations need explicit callable casts to satisfy both pyright and ruff.
+Read-only uncertainty properties now accept the test class, and scalar overloads require an uncertain argument; added static type assertions for mixed positions in both precisions. The full gate is running.

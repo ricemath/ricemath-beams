@@ -5,7 +5,10 @@ import math
 import struct
 import sys
 from pathlib import Path
-from typing import assert_type, cast
+from typing import TYPE_CHECKING, assert_type, cast
+
+if TYPE_CHECKING:
+    from typing import Any
 
 import pyrmathbeams as beams
 import pytest
@@ -176,7 +179,33 @@ def test_partial_unavailable_record() -> None:
             ["span", "a", "p", "x", "e", "i"],
             beam=(0, None),
         )
-    assert getattr(result, "shear") is None
-    assert "jump" in getattr(result, "unavailable")["shear"]
-    assert isinstance(getattr(result, "moment"), Measured)
+    result = cast("Any", result)
+    assert result.shear is None
+    assert "jump" in result.unavailable["shear"]
+    assert isinstance(result.moment, Measured)
     assert "unavailable" in repr(result)
+
+
+def test_scalar_overload_types() -> None:
+    """Given each mixed argument position, preserve the caller type and plain float type."""
+    span, section, load_x = Measured(4), Measured(1), Measured(2)
+    assert_type(beams.influence_reaction_a(4, 2), float)
+    assert_type(beams.influence_reaction_a(span, 2), Measured)
+    assert_type(beams.influence_reaction_a(4, load_x), Measured)
+    assert_type(beams.influence_reaction_b(span, load_x), Measured)
+    assert_type(beams.influence_shear(span, 1, 2), Measured)
+    assert_type(beams.influence_shear(4, section, 2), Measured)
+    assert_type(beams.influence_shear(4, 1, load_x), Measured)
+    assert_type(beams.influence_moment(span, section, load_x), Measured)
+    assert_type(beams.influence_moment(4, section, 2), Measured)
+    assert_type(beams.influence_moment(4, 1, load_x), Measured)
+    assert_type(beams.influence_reaction_a_f32(4, 2), float)
+    assert_type(beams.influence_reaction_a_f32(span, 2), Measured)
+    assert_type(beams.influence_reaction_a_f32(4, load_x), Measured)
+    assert_type(beams.influence_reaction_b_f32(span, load_x), Measured)
+    assert_type(beams.influence_shear_f32(span, 1, 2), Measured)
+    assert_type(beams.influence_shear_f32(4, section, 2), Measured)
+    assert_type(beams.influence_shear_f32(4, 1, load_x), Measured)
+    assert_type(beams.influence_moment_f32(span, section, load_x), Measured)
+    assert_type(beams.influence_moment_f32(4, section, 2), Measured)
+    assert_type(beams.influence_moment_f32(4, 1, load_x), Measured)

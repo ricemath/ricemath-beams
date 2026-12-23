@@ -4,13 +4,16 @@
 import ctypes as c
 import sys
 import warnings
-from collections.abc import Callable, Sequence
 from dataclasses import field, make_dataclass
-from typing import cast
+from typing import TYPE_CHECKING, cast
 
 from ._errors import check
 from ._functions import RESULTS, pair
 from ._native import FIELDS, LIB, Detail
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Sequence
+    from typing import Any
 
 
 class NearLimitWarning(UserWarning):
@@ -41,7 +44,7 @@ def measured(value: object) -> bool:
 def covariance(a: object, b: object) -> float:
     """Use the caller's covariance operation without importing its package."""
     if a is b:
-        return getattr(a, "std_dev") * getattr(b, "std_dev")
+        return cast("Any", a).std_dev * cast("Any", b).std_dev
     operation = getattr(a, "covariance", None)
     if callable(operation):
         return cast("Callable[[object], float]", operation)(b)

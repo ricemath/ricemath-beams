@@ -65,7 +65,8 @@ def _span(row: Iterable, types: dict, scalar: type) -> c.Structure:
 
 def _array(name: str, parameter: str, value: Iterable, types: dict, scalar: type) -> c.Array:
     """Marshal one sequence argument into an owned array."""
-    rows, item = list(value), c.c_uint32 if parameter == "supports" else scalar
+    rows = list(value)
+    item: Any = c.c_uint32 if parameter == "supports" else scalar
     if parameter == "spans" and name.startswith("stiffness"):
         item = types["StiffnessSpan"]
         rows = [_span(v, types, scalar) for v in rows]
