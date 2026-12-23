@@ -7,6 +7,7 @@ use crate::input::{Error, check_at, check_finite, check_positive, check_stiffnes
 use crate::types::{Beam, ClosedFormExtremes, Extreme, Extremes, Factors, Reactions, Response};
 
 /// A cantilever with a couple `m` at the free end.
+/// Use it for a lever that you turn at its tip.
 ///
 /// The length must be finite and positive; the couple must be finite.
 /// Evaluation rejects invalid positions or stiffness and nonfinite results.
@@ -45,6 +46,13 @@ impl<T: Float> CantileverEndCouple<T> {
     /// assert!(CantileverEndCouple::new(8.0_f32, -3.0).is_ok());
     /// assert!(CantileverEndCouple::new(0.0_f32, 3.0).is_err());
     /// ```
+    ///
+    /// # How it fits
+    /// A [couple](https://en.wikipedia.org/wiki/Couple_(mechanics)) is a pure twist. The textbook
+    /// closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::ClosedFormExtremes::extremes`].
     ///
     /// # See also
     /// - [`CantileverPoint::new`](crate::CantileverPoint::new): a force, not a couple.

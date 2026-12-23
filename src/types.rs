@@ -154,9 +154,20 @@ pub struct SpanEnds<T> {
 /// extreme values work for all of them.
 pub trait Beam<T: Float> {
     /// The total length of the beam. The positions of the beam are `0 <= x <= length`.
+    ///
+    /// # How it fits
+    /// For a beam with an overhang the length includes the overhang. Check a position
+    /// against it before you call [`Beam::at`]. The other readers are [`Beam::reactions`] and
+    /// [`ClosedFormExtremes::extremes`].
     fn length(&self) -> T;
 
-    /// The support reactions.
+    /// The support reactions: the forces (and, at fixed ends, the moments) with which the
+    /// supports push back on the beam. Use it to size a post or a bolt.
+    ///
+    /// # How it fits
+    /// Make a beam first, for example with [`crate::SimplePoint`] or [`crate::LoadedBeam`]. The
+    /// forces follow the statics of the beam type, with [Euler-Bernoulli beam theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) for the bend. For the state
+    /// inside the beam, use [`Beam::at`].
     ///
     /// # Errors
     ///
@@ -165,6 +176,13 @@ pub trait Beam<T: Float> {
 
     /// Shear, moment, slope and deflection at the position `x`, for the modulus of
     /// elasticity `e` and the second moment of area `i` (constant along the beam).
+    /// Use it to draw the diagrams of a beam.
+    ///
+    /// # How it fits
+    /// The [shear force](https://en.wikipedia.org/wiki/Shear_force) is the rate at which the [bending moment](https://en.wikipedia.org/wiki/Bending_moment)
+    /// changes (`V = dM/dx`), and the slope is the rate at which the
+    /// [deflection](https://en.wikipedia.org/wiki/Deflection_(engineering)) changes. For the peaks use
+    /// [`ClosedFormExtremes::extremes`] or [`crate::search_extremes`].
     ///
     /// # Errors
     ///
@@ -177,6 +195,12 @@ pub trait Beam<T: Float> {
 /// A beam type whose largest moment and largest deflection have a closed form.
 pub trait ClosedFormExtremes<T: Float>: Beam<T> {
     /// The largest bending moment and the largest deflection, each with its position.
+    /// The result comes from a formula, not from a search.
+    ///
+    /// # How it fits
+    /// Types without this method (for example [`crate::ProppedPoint`] and
+    /// [`crate::LoadedBeam`]) use [`crate::search_extremes`] instead. To read one place, use
+    /// [`Beam::at`].
     ///
     /// # Errors
     ///

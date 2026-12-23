@@ -8,6 +8,7 @@ use crate::input::{
 use crate::types::{Beam, ClosedFormExtremes, Extreme, Extremes, Factors, Reactions, Response};
 
 /// A propped cantilever (fixed at `x = 0`, simple support at `x = span`) with a point force.
+/// Use it for a beam with a post under its far end.
 ///
 /// A positive `p` acts downward.
 ///
@@ -47,6 +48,14 @@ impl<T: Float> ProppedPoint<T> {
     /// let beam = ProppedPoint::new(4.0_f64, 2.0, 10.0).unwrap();
     /// assert_eq!(beam.reactions().unwrap().force_b, 3.125);
     /// ```
+    ///
+    /// # How it fits
+    /// The beam is [statically
+    /// indeterminate](https://en.wikipedia.org/wiki/Statically_indeterminate), and the textbook
+    /// closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::search_extremes`] (this type has no exact formula).
     ///
     /// # See also
     /// [`ProppedUniform::new`] for a full uniform load;
@@ -122,6 +131,7 @@ impl<T: Float> Beam<T> for ProppedPoint<T> {
 }
 
 /// A propped cantilever (fixed at `x = 0`, simple support at `x = span`) with a uniform load.
+/// Use it for a floor beam with a post at one end.
 ///
 /// A positive `w` acts downward. Extreme values have a closed form.
 ///
@@ -159,6 +169,14 @@ impl<T: Float> ProppedUniform<T> {
     /// let beam = ProppedUniform::new(4.0_f64, 2.0).unwrap();
     /// assert_eq!(beam.reactions().unwrap().force_a, 5.0);
     /// ```
+    ///
+    /// # How it fits
+    /// The beam is [statically
+    /// indeterminate](https://en.wikipedia.org/wiki/Statically_indeterminate), and the textbook
+    /// closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::ClosedFormExtremes::extremes`].
     ///
     /// # See also
     /// [`ProppedPoint::new`] for a concentrated force;
@@ -253,6 +271,14 @@ impl<T: Float> ProppedPartialUniform<T> {
     /// let b = ProppedPartialUniform::new(8.0_f64, 2.0, 6.0, 3.0).unwrap();
     /// assert_eq!(b.at(8.0, 1.0, 1.0).unwrap().deflection, 0.0);
     /// ```
+    /// # How it fits
+    /// The beam is [statically
+    /// indeterminate](https://en.wikipedia.org/wiki/Statically_indeterminate), and the textbook
+    /// closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::search_extremes`] (this type has no exact formula).
+    ///
     /// # See also
     /// [`ProppedUniform::new`] for a full load; [`crate::search_extremes`] for extremes.
     pub fn new(span: T, a1: T, a2: T, w: T) -> Result<Self, Error> {

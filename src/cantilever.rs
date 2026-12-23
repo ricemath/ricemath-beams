@@ -8,6 +8,7 @@ use crate::input::{
 use crate::types::{Beam, ClosedFormExtremes, Extreme, Extremes, Factors, Reactions, Response};
 
 /// A cantilever with a downward-positive point force at `a`.
+/// Use it for a shelf bracket with one load.
 ///
 /// ```
 /// use ricemath_beams::{Beam, cantilever::CantileverPoint};
@@ -41,6 +42,12 @@ impl<T: Float> CantileverPoint<T> {
     /// assert_eq!(beam.reactions()?.force_a, 3.0);
     /// # Ok::<(), ricemath_beams::Error>(())
     /// ```
+    ///
+    /// # How it fits
+    /// The textbook closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::ClosedFormExtremes::extremes`].
     ///
     /// # See also
     /// - [`CantileverUniform::new`]: uniform load on the full length.
@@ -117,6 +124,7 @@ impl<T: Float> ClosedFormExtremes<T> for CantileverPoint<T> {
 }
 
 /// A cantilever with a downward-positive uniform load on its full length.
+/// Use it for a balcony slab that carries its own weight.
 ///
 /// ```
 /// use ricemath_beams::{ClosedFormExtremes, cantilever::CantileverUniform};
@@ -149,6 +157,12 @@ impl<T: Float> CantileverUniform<T> {
     /// assert_eq!(beam.reactions()?.moment_a, -16.0);
     /// # Ok::<(), ricemath_beams::Error>(())
     /// ```
+    ///
+    /// # How it fits
+    /// The textbook closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::ClosedFormExtremes::extremes`].
     ///
     /// # See also
     /// - [`CantileverPoint::new`]: one point force.

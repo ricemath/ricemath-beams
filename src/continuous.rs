@@ -44,6 +44,7 @@ fn check_spans<T: Float, const N: usize>(spans: &[SpanLoad<T>; N]) -> Result<(),
 }
 
 /// Returns span end moments and shears for a continuous beam on simple supports.
+/// Use it for a floor beam that rests on several walls.
 ///
 /// Solves Clapeyron's three-moment equation
 /// `M[q-1] L[q-1] + 2 M[q] (L[q-1] + L[q]) + M[q+1] L[q] = -(tr[q-1] + tl[q])`
@@ -68,6 +69,13 @@ fn check_spans<T: Float, const N: usize>(spans: &[SpanLoad<T>; N]) -> Result<(),
 /// assert_eq!(ends[0].moment_right, -6.0);
 /// # Ok::<(), ricemath_beams::Error>(())
 /// ```
+///
+/// # How it fits
+/// The beam is [statically indeterminate](https://en.wikipedia.org/wiki/Statically_indeterminate).
+/// The method is the [three-moment
+/// equation](https://en.wikipedia.org/wiki/Theorem_of_three_moments). After this call,
+/// [`continuous_at`] reads one place inside a span, and [`continuous_extremes`] gives the largest
+/// values of each span.
 ///
 /// # See also
 /// - [`continuous_at`]: shear, moment, slope and deflection at a position.
@@ -142,6 +150,7 @@ pub fn continuous_span_ends<T: Float, const N: usize>(
 }
 
 /// Evaluates one span of a continuous beam with constant stiffness `e * i`.
+/// Use it to read shear, moment, slope and deflection at one place of such a beam.
 ///
 /// Adds the simple-span uniform, point-force and end-moment responses, in that order,
 /// using the three-moment solution for the end moments (`E I * deflection'' = moment`).
@@ -164,6 +173,11 @@ pub fn continuous_span_ends<T: Float, const N: usize>(
 /// assert_eq!(continuous_at(&spans, 0, 4.0, 1.0, 1.0)?.moment, -6.0);
 /// # Ok::<(), ricemath_beams::Error>(())
 /// ```
+///
+/// # How it fits
+/// The end moments come from the [three-moment
+/// equation](https://en.wikipedia.org/wiki/Theorem_of_three_moments), as in
+/// [`continuous_span_ends`]. [`continuous_extremes`] gives the largest values of each span.
 ///
 /// # See also
 /// - [`continuous_span_ends`]: end moments and shears of all spans.
@@ -242,6 +256,7 @@ impl<T: Float> Beam<T> for SpanBeam<T> {
 }
 
 /// Finds the largest moment and the largest deflection of each span of a continuous beam.
+/// Use it to find the peaks of every span of a continuous beam.
 ///
 /// Solves the end moments once ([`continuous_span_ends`]), then searches each span with
 /// [`search_extremes`] (design point B8) on the sum of the simple-span responses, as
