@@ -215,7 +215,10 @@ reference-row.
     end-perform
     perform varying test-j from 1 by 1 until test-j > input-count
         compute grad-index = (field-index - 1) * input-count + test-j end-compute
-        compute delta-value = function abs(rm-gradient-u(grad-index) - eg(test-j)) end-compute
+        move 0 to delta-value
+        if rm-gradient-u(grad-index) not = eg(test-j)
+            compute delta-value = function abs(rm-gradient-u(grad-index) - eg(test-j)) end-compute
+        end-if
         compute tolerance-value = 0.000000001 * function abs(eg(test-j))
             + 64 * 0.0000000000000002220446049250313 * largest-gradient end-compute
         if column-text(1)(1:10) = "influence_"
