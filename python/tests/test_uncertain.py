@@ -222,3 +222,9 @@ def test_scalar_overload_types() -> None:
             beams.search_extremes_f32((0, [span, section, load_x]), 2, 3, []),
             beams.Extremes | beams.UncertainExtremes[Measured],
         )
+
+
+def test_end_moment_search_warning_names_stiffness_input() -> None:
+    """Given uncertain stiffness in an end-moment search, the warning names e."""
+    with pytest.warns(beams.NearLimitWarning, match="near_limit: e$"):
+        beams.search_extremes((5, [4, 2, 8]), Measured(0.01, 0.01), 3, [])
