@@ -24,13 +24,16 @@ test('function reference states measured forms, warnings and unavailable outputs
     'FixedPoint', 'FixedUniform', 'ProppedPoint', 'ProppedUniform', 'OverhangPoint',
     'OverhangUniform', ...['reaction_a', 'reaction_b', 'shear', 'moment', 'deflection', 'slope'].map(n => 'influence_' + n)];
   for (const name of names) {
+    assert.equal(page.split('### ' + name + '\n').length - 1, 1, name + ': one reference section');
     const section = page.split('### ' + name + '\n')[1]?.split('\n##')[0];
     assert.ok(section, name);
     assert.match(section, /\*\*Uncertainty:\*\*/);
     assert.match(section, /(?:near_limit|plain numbers only)/);
     assert.match(section, /(?:unavailable|plain numbers only)/);
   }
-  for (const name of ['LoadedBeam', 'continuous_at', 'moving_max_moment', 'search_extremes']) {
+  for (const name of ['LoadedBeam', 'continuous_at', 'moving_max_moment', 'search_extremes',
+    'influence_reaction_a_batch', 'influence_reaction_b_batch',
+    'influence_shear_batch', 'influence_moment_batch']) {
     const section = page.split('### ' + name + '\n')[1]?.split('\n##')[0];
     assert.match(section, /plain numbers only/);
   }

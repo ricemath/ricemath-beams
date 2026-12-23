@@ -598,20 +598,6 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Uncertainty:** `influence_deflection_u` or `influence_deflection_propagate`; `near_limit` names span, position, E and I bounds within two standard deviations. No interior corner or jump makes this output unavailable.
 
-### influence_deflection
-
-**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
-
-**Inputs:** `span`, `section`, `load_x`, `e`, `i`, in that order. All are finite; span, E and I are positive; positions are inside the span.
-
-**Result:** The deflection influence ordinate, in length / force.
-
-**It fails when:** An input is outside its range or a result is not finite.
-
-**Method:** Uses the point-load beam equations.
-
-**Uncertainty:** `influence_deflection_u` or `influence_deflection_propagate`; `near_limit` names span, position, E and I bounds within two standard deviations. No interior corner or jump makes this output unavailable.
-
 ### influence_slope
 
 **In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
@@ -645,7 +631,7 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Method:** Calls the scalar function for each lane, in chunks of 64.
 
-**Uncertainty:** `influence_reaction_a_batch_u` (independent) or `influence_reaction_a_batch_propagate` (correlated); `near_limit` warns at span and position bounds; no interior corner or jump makes an output unavailable.
+**Uncertainty:** Takes plain numbers only; no uncertain batch form is available.
 
 ### influence_reaction_b_batch
 
@@ -666,7 +652,7 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Method:** Calls the scalar function for each lane, in chunks of 64.
 
-**Uncertainty:** `influence_reaction_b_batch_u` (independent) or `influence_reaction_b_batch_propagate` (correlated); `near_limit` warns at span and position bounds; no interior corner or jump makes an output unavailable.
+**Uncertainty:** Takes plain numbers only; no uncertain batch form is available.
 
 ### influence_shear_batch
 
@@ -686,7 +672,7 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Method:** Calls the scalar function for each lane, in chunks of 64.
 
-**Uncertainty:** `influence_shear_batch_u` (independent) or `influence_shear_batch_propagate` (correlated); `near_limit` warns at span and position bounds; no interior corner or jump makes an output unavailable.
+**Uncertainty:** Takes plain numbers only; no uncertain batch form is available.
 
 ### influence_moment_batch
 
@@ -706,7 +692,7 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Method:** Calls the scalar function for each lane, in chunks of 64.
 
-**Uncertainty:** `influence_moment_batch_u` (independent) or `influence_moment_batch_propagate` (correlated); `near_limit` warns at span and position bounds; no interior corner or jump makes an output unavailable.
+**Uncertainty:** Takes plain numbers only; no uncertain batch form is available.
 
 ### BatchError
 
