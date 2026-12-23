@@ -43,9 +43,14 @@ impl core::error::Error for BatchError {}
 /// The name of the lane kernel in use: `"scalar"`, `"avx2"`, or `"neon"`.
 /// AVX2 needs `simd`, `std`, and an AVX2 processor. NEON needs `simd` and ARM64.
 /// Set `RICEMATH_BEAMS_FORCE_SCALAR` at compile time to test the scalar kernel.
+/// Use it in a test or a benchmark to log which kernel ran.
 ///
 /// # Usage
 /// Call this function to identify the lane kernel.
+///
+/// # How it fits
+/// The [SIMD](https://en.wikipedia.org/wiki/SIMD) kernels give the same results as the scalar
+/// kernel. The batch functions, such as [`influence_reaction_a_batch`], use the kernel.
 ///
 /// # See also
 /// [`crate::influence`] defines the scalar influence functions.
@@ -70,6 +75,7 @@ fn same(name: &'static str, expected: usize, found: usize) -> Result<(), BatchEr
     }
 }
 /// Computes [`influence_reaction_a`] for each lane.
+/// Use it when you need many influence values at once.
 ///
 /// # Errors
 ///
@@ -77,6 +83,10 @@ fn same(name: &'static str, expected: usize, found: usize) -> Result<(), BatchEr
 /// Each lane stores the scalar result or error.
 /// # Usage
 /// Pass one input slice per scalar argument.
+/// # How it fits
+/// This is the batch form of [`influence_reaction_a`]. See also [`BatchError`] and
+/// [`batch_kernel`].
+///
 /// # See also
 /// [`crate::influence`] defines the scalar functions.
 /// # Examples
@@ -97,6 +107,7 @@ pub fn influence_reaction_a_batch<T: Float>(
     Ok(())
 }
 /// Computes [`influence_reaction_b`] for each lane.
+/// Use it when you need many influence values at once.
 ///
 /// # Errors
 ///
@@ -104,6 +115,10 @@ pub fn influence_reaction_a_batch<T: Float>(
 /// Each lane stores the scalar result or error.
 /// # Usage
 /// Pass one input slice per scalar argument.
+/// # How it fits
+/// This is the batch form of [`influence_reaction_b`]. See also [`BatchError`] and
+/// [`batch_kernel`].
+///
 /// # See also
 /// [`crate::influence`] defines the scalar functions.
 /// # Examples
@@ -124,6 +139,7 @@ pub fn influence_reaction_b_batch<T: Float>(
     Ok(())
 }
 /// Computes [`influence_shear`] for each lane.
+/// Use it when you need many influence values at once.
 ///
 /// # Errors
 ///
@@ -131,6 +147,9 @@ pub fn influence_reaction_b_batch<T: Float>(
 /// Each lane stores the scalar result or error.
 /// # Usage
 /// Pass one input slice per scalar argument.
+/// # How it fits
+/// This is the batch form of [`influence_shear`]. See also [`BatchError`] and [`batch_kernel`].
+///
 /// # See also
 /// [`crate::influence`] defines the scalar functions.
 /// # Examples
@@ -153,6 +172,7 @@ pub fn influence_shear_batch<T: Float>(
     Ok(())
 }
 /// Computes [`influence_moment`] for each lane.
+/// Use it when you need many influence values at once.
 ///
 /// # Errors
 ///
@@ -160,6 +180,9 @@ pub fn influence_shear_batch<T: Float>(
 /// Each lane stores the scalar result or error.
 /// # Usage
 /// Pass one input slice per scalar argument.
+/// # How it fits
+/// This is the batch form of [`influence_moment`]. See also [`BatchError`] and [`batch_kernel`].
+///
 /// # See also
 /// [`crate::influence`] defines the scalar functions.
 /// # Examples

@@ -19,6 +19,20 @@
 //! are available through the modules and crate root. Use [`search_extremes`] for bounded
 //! extreme-value searches, or [`ClosedFormExtremes`] where a closed form is available.
 //!
+//! # How the parts fit together
+//!
+//! - Make a beam with a type that matches the supports and the load, such as [`SimplePoint`],
+//!   [`CantileverUniform`], [`FixedPoint`], [`ProppedUniform`] or [`OverhangPoint`]. For several
+//!   loads, use [`LoadedBeam`].
+//! - Read it with [`Beam::length`], [`Beam::reactions`] and [`Beam::at`]. Get the peaks with
+//!   [`ClosedFormExtremes::extremes`] when the type has it, and with [`search_extremes`] when not.
+//! - For one unit force that moves along a simple span, use [`influence_moment`] and the other
+//!   [influence line](https://en.wikipedia.org/wiki/Influence_line) functions. For a train of axles, use
+//!   [`moving_max_moment`].
+//! - For a beam over three or more supports, use [`continuous_span_ends`] and [`continuous_at`].
+//!
+//! The model is [Euler-Bernoulli beam theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory).
+//!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. The square
 //! root goes through `libm`, so results are the same bits on every platform.
 //!

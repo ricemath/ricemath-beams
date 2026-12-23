@@ -48,6 +48,7 @@ impl<T: Float> Best<T> {
 }
 
 /// Bounded search for the bending moment and the deflection of largest absolute value.
+/// Use it for a beam type that has no exact formula.
 ///
 /// The beam is split into 64 equal panels. Candidates are the 65 panel ends, both ends of a
 /// bisection of at most 200 steps where the shear or the slope changes sign, and each couple
@@ -83,6 +84,11 @@ impl<T: Float> Best<T> {
 /// assert_eq!((ext.moment.value, ext.moment.x), (4.0, 2.0));
 /// assert!(ext.deflection.value < 0.0);
 /// ```
+///
+/// # How it fits
+/// Use [`crate::ClosedFormExtremes::extremes`] first when the type has it. The search refines sign
+/// changes of the shear and of the slope by
+/// [bisection](https://en.wikipedia.org/wiki/Bisection_method).
 ///
 /// # See also
 /// [`crate::ClosedFormExtremes::extremes`] for exact-form extreme values;

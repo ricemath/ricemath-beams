@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 345" width="780" height="345" font-family="sans-serif" font-size="14" fill="currentColor" stroke="none">
+<title>Two influence lines of a simple span</title>
+<desc>Two graphs. The horizontal axis is the place load_x of a unit force on the span, from the left support (0) to the right support (span). Left graph: the influence line of the left support force. It is a straight line from 1 at the left support to 0 at the right support, with the formula (span minus load_x) divided by span. Right graph: the influence line of the bending moment at one section. It is a triangle that is 0 at both supports and has its peak under the section. The peak is section times (span minus section) divided by span. The section is placed at about one third of the span for the picture. Illustration, not to scale.</desc>
+<g stroke="currentColor" stroke-width="2" fill="none">
+<!-- left graph axes -->
+<line x1="50" y1="220" x2="350" y2="220"/><line x1="50" y1="220" x2="50" y2="60"/>
+<!-- right graph axes -->
+<line x1="440" y1="220" x2="740" y2="220"/><line x1="440" y1="220" x2="440" y2="60"/>
+</g>
+<g stroke-width="4" fill="none">
+<polyline points="50,80 350,220" stroke="#2f80c8"/>
+<polyline points="440,220 540,100 740,220" stroke="#d9822b"/>
+</g>
+<g stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 4" fill="none">
+<line x1="540" y1="100" x2="540" y2="236"/><line x1="440" y1="100" x2="540" y2="100"/>
+<line x1="350" y1="220" x2="350" y2="236"/><line x1="740" y1="220" x2="740" y2="236"/>
+</g>
+<g>
+<text x="30" y="40" font-weight="bold">Left support force A</text>
+<text x="62" y="76">1</text>
+<text x="326" y="206">0</text>
+<text x="30" y="256">left support</text><text x="290" y="256">right support</text>
+<text x="40" y="290">influence_reaction_a = (span − load_x) / span</text>
+<text x="420" y="40" font-weight="bold">Bending moment at one section</text>
+<text x="552" y="70">peak = section ×</text><text x="552" y="88">(span − section) / span</text>
+<text x="420" y="256">left support</text>
+<text x="520" y="256">section</text><text x="660" y="256">right support</text>
+<text x="420" y="290">influence_moment: 0 at both supports,</text><text x="420" y="308">peak under the section</text>
+<text x="40" y="330" font-size="13">Horizontal axis: where the unit force stands (load_x). Vertical axis: its effect. Example: influence_moment(4, 2, 2) = 1.</text>
+</g>
+</svg>
