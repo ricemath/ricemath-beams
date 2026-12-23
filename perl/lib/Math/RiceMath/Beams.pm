@@ -3,13 +3,17 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter              qw(import);
-use Carp                  qw(croak);
+use Carp                  qw(croak carp);
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Beams::FFI;
+use Scalar::Util qw(blessed looks_like_number);
 our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 #<<< API rows: name, C symbol, argument names, result record.
 my @table = (
+    ['reactions', 'rm_beams_reactions', 'beam', 'Reactions'],
+    ['at', 'rm_beams_at', 'beam x e i', 'Response'],
+    ['extremes', 'rm_beams_extremes', 'beam e i', 'Extremes'],
     ['influence_reaction_a', 'rm_beams_influence_reaction_a', 'span load_x', 'Scalar'],
     ['influence_reaction_b', 'rm_beams_influence_reaction_b', 'span load_x', 'Scalar'],
     ['influence_shear', 'rm_beams_influence_shear', 'span section load_x', 'Scalar'],
@@ -33,6 +37,158 @@ sub _spans_buffer {
 }
 sub _format { my ($precision) = @_; return $precision eq 'float' ? 'f' : 'd'; }
 
+# Independent measured inputs use the C propagation entry points and return the full gradient.
+sub _uncertain_inputs {
+    my ( $name, $names, $inputs ) = @_;
+    my @names  = @{$names};
+    my @inputs = @{$inputs};
+    my $kind;
+    if ( $name eq 'reactions' || $name eq 'at' || $name eq 'extremes' ) {
+        my $beam = shift @inputs;
+        $kind = $beam->{kind};
+        my @constructor = @{ $beam->{args} };
+        my @counts      = ( 3, 2, 4, 2, 3, 3, 3, 2, 2, 4, 2, 3, 2, 3, 2, 3, 3 );
+        croak 'kind has no uncertain form' if !defined $kind || $kind < 0 || $kind > 16;
+        croak 'wrong beam argument count'  if @constructor < $counts[$kind];
+        splice @constructor, $counts[$kind] if @constructor > $counts[$kind];
+        unshift @inputs, @constructor;
+        my $first = $kind >= 6 && $kind <= 10 ? 'length' : 'span';
+        @names = (
+            $first,
+            (     $kind == 0 || $kind == 6 ? ( 'a',  'p' )
+                : $kind == 5               ? ( 'ma', 'mb' )
+                : ( $kind == 8 ? 'm' : 'w' )
+            ),
+            @names[ 1 .. $#names ]
+        );
+    }
+    return ( $kind, \@names, \@inputs );
+}
+
+sub _uncertain {
+    my ( $row,  $precision, @inputs )    = @_;
+    my ( $name, $cname,     $arguments ) = @{$row};
+    my @names = split /[ ]/xms, $arguments;
+    croak "$name expects " . scalar @names . ' arguments' if @inputs != @names;
+    my ( $kind, $input_names, $flat_inputs ) = _uncertain_inputs( $name, \@names, \@inputs );
+    @names  = @{$input_names};
+    @inputs = @{$flat_inputs};
+    my ( @values, @deviations );
+
+    for my $input (@inputs) {
+        croak 'Uncertain correlations would be lost; use independent measured records'
+            if blessed($input);
+        if ( ref $input ) {
+            croak 'expected measured record with value and std_dev'
+                if ref $input ne 'HASH' || !exists $input->{value} || !exists $input->{std_dev};
+            croak 'value must be a number'
+                if ref $input->{value} || !looks_like_number( $input->{value} );
+            croak 'std_dev must be a number'
+                if ref $input->{std_dev} || !looks_like_number( $input->{std_dev} );
+            croak 'std_dev must be nonnegative' if $input->{std_dev} < 0;
+            push @values,     $input->{value};
+            push @deviations, $input->{std_dev};
+        }
+        else { push @values, $input; push @deviations, 0; }
+    }
+    my $ffi     = Math::RiceMath::Beams::FFI->instance;
+    my $format  = _format($precision);
+    my $n       = @values;
+    my $count   = defined $kind ? 4 : 1;
+    my @buffers = (
+        pack( "$format*", @values ),
+        pack( "$format*", @deviations ),
+        "\0" x ( $count * $ffi->sizeof($precision) ),
+        "\0" x ( $count * $ffi->sizeof($precision) ),
+        "\0" x ( 4 * $count ),
+        "\0" x ( $count * $n * $ffi->sizeof($precision) )
+    );
+    my @pointers = map { ( scalar_to_buffer($_) )[0] } @buffers;
+    my $detail   = Math::RiceMath::Beams::FFI::Detail->new;
+    my $function = $ffi->function( $cname . ( $precision eq 'float' ? '_f32' : q{} ) . '_propagate',
+        [ ( defined $kind ? ('uint32') : () ), ( ('opaque') x 7 ), 'Detail' ], 'sint32' );
+    my $status = $function->call(
+        ( defined $kind ? ($kind) : () ),
+        @pointers[ 0, 1 ],
+        undef, @pointers[ 2 .. 5 ], $detail
+    );
+    croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
+    my @nominal = unpack "$format*", $buffers[0];
+    my @sigmas  = unpack "$format*", $buffers[1];
+    my $seam    = _seam_name( $name, $kind, \@nominal, \@sigmas );
+    $names[0] = $seam if length $seam;
+    return _uncertain_output( $format, \@buffers, $kind, $row, \@names );
+}
+
+sub _seam_name {
+    my ( $name, $kind, $v, $u ) = @_;
+    my ( $gap, $sigma, $label );
+    if ( $name =~ /\Ainfluence_/xms && @{$v} >= 3 ) {
+        ( $gap, $sigma, $label )
+            = ( $v->[2] - $v->[1], sqrt( $u->[2]**2 + $u->[1]**2 ), 'load_x - section' );
+    }
+    elsif ( defined $kind && ( $kind == 0 || $kind == 6 ) && $name eq 'at' ) {
+        ( $gap, $sigma, $label ) = ( $v->[3] - $v->[1], sqrt( $u->[3]**2 + $u->[1]**2 ), 'x - a' );
+    }
+    elsif ( defined $kind && $kind == 0 && $name eq 'extremes' ) {
+        ( $gap, $sigma, $label )
+            = ( $v->[0] - 2 * $v->[1], sqrt( $u->[0]**2 + 4 * $u->[1]**2 ), 'span - 2 a' );
+    }
+    else { return q{}; }
+    return $sigma > 0 && abs($gap) <= 2 * $sigma ? $label : q{};
+}
+
+sub _uncertain_output {
+    my ( $format, $buffers, $kind, $row, $names ) = @_;
+    my $n       = length( $buffers->[0] ) / ( $format eq 'f' ? 4 : 8 );
+    my @buffers = @{$buffers};
+    my @names   = @{$names};
+    my $count   = defined $kind ? 4 : 1;
+    my @v       = unpack "$format*", $buffers[2];
+    my @s       = unpack "$format*", $buffers[3];
+    my @notes   = unpack 'l*',       $buffers[4];
+    my @g       = unpack "$format*", $buffers[5];
+    my ( @warnings, %unavailable, %out );
+    my $fields = defined $kind ? Math::RiceMath::Beams::FFI->fields( $row->[3] ) : ['value'];
+
+    for my $k ( 0 .. $count - 1 ) {
+        my $field = $fields->[$k];
+        my $note  = $notes[$k];
+        my $input = $names[ ( $note >> 8 ) - 1 ] // 'input';
+        if ( ( $note & 255 ) == 2 ) {
+            $unavailable{$field} = "jump near $input";
+            $out{$field}         = undef;
+            next;
+        }
+        if ( ( $note & 255 ) == 1 ) {
+            my $message = "near_limit: $input";
+            if ( !grep { $_ eq $message } @warnings ) {
+                push @warnings, $message;
+                carp $message;
+            }
+        }
+        $out{$field} = {
+            value    => $v[$k],
+            std_dev  => $s[$k],
+            gradient => [ @g[ $k * $n .. ( $k + 1 ) * $n - 1 ] ]
+        };
+    }
+    my $out = defined $kind ? \%out : $out{value};
+    $out->{warnings}    = \@warnings;
+    $out->{unavailable} = \%unavailable;
+    return $out;
+}
+
+sub _has_measured {
+    my ( $name, $values ) = @_;
+    return scalar grep { ref $_ } @{$values} if $name =~ /\Ainfluence_/xms;
+    if ( $name eq 'reactions' || $name eq 'at' || $name eq 'extremes' ) {
+        my ( $beam, @rest ) = @{$values};
+        return scalar grep { ref $_ } ( @{ $beam->{args} }, @rest );
+    }
+    return 0;
+}
+
 sub _call {
     my ( $row, $precision, @values ) = @_;
     my ( $name, $cname, $arguments, $result ) = @{$row};
@@ -41,6 +197,7 @@ sub _call {
     my $ffi = Math::RiceMath::Beams::FFI->instance;
     my ( @types, @args, @keep );
     my $count = 1;
+
     for my $arg (@names) {
         my $value = shift @values;
         if ( $arg =~ /\A(?:axles|spacings|couples|spans)\z/xms ) {
@@ -178,7 +335,10 @@ for my $row (@table) {
         push @EXPORT_OK, $name;
         ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Public functions are installed from the API table.
         no strict 'refs';
-        *{$name} = sub { return _call( $row, $precision, @_ ); };
+        *{$name} = sub {
+            return _uncertain( $row, $precision, @_ ) if _has_measured( $row->[0], \@_ );
+            return _call( $row, $precision, @_ );
+        };
     }
 }
 1;
@@ -247,6 +407,32 @@ Invalid domains throw C<Math::RiceMath::Beams::Error::InvalidInput>.
 Non-finite results throw C<Math::RiceMath::Beams::Error::NoValue>.
 Other error classes and loading faults are in L</ERRORS>.
 The following examples assume that the named function has been imported (see L</EXPORTS>).
+
+=head2 reactions
+
+C<reactions($beam)> returns the four support reactions as numeric fields.
+
+=head2 reactions_f32
+
+C<reactions($beam)> returns the four support reactions. The beam hash has C<kind> and
+C<args>, using the C beam-kind codes and constructor argument order.
+
+=head2 at
+
+C<at($beam, $x, $e, $i)> returns shear, moment, slope and deflection.
+
+=head2 at_f32
+
+C<at($beam, $x, $e, $i)> returns shear, moment, slope and deflection.
+
+=head2 extremes
+
+C<extremes($beam, $e, $i)> returns the moment and deflection extremes and positions.
+
+=head2 extremes_f32
+
+C<extremes($beam, $e, $i)> returns moment_value, moment_x, deflection_value and deflection_x.
+The C library validates the beam, positions and stiffness. The C<_f32> variants use float.
 
 =head2 influence_reaction_a
 
