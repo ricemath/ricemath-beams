@@ -524,9 +524,13 @@ raises `BeamsError`; a record has `None` in that field and an `unavailable` map 
 The map is shown when the record is printed. Invalid standard deviations name `std_dev`.
 
 Influence calls and `search_extremes` use the uncertainty forms of the C library.
-The beam kinds available there are simple point, uniform and triangular; cantilever
+The beam kinds available there are simple point, uniform, triangular and end moments; cantilever
 point, uniform, triangular and end couple; fixed uniform; and propped uniform.
+End moments have no uncertain extremes.
 Array inputs require plain numbers. A measured number in a batch array raises `TypeError`.
+
+See [Numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
 
 ## Release notes
 

@@ -1442,6 +1442,9 @@ cantilever point, uniform, triangular and end couple; fixed uniform; and propped
 End moments have no uncertain extremes. Slice-based functions have no uncertain form.
 
 
+See [Numbers with an uncertainty](../../docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
+
 ## Technical notes
 
 These notes are for maintainers.

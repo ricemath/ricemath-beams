@@ -1175,6 +1175,9 @@ Newest first. Only changes that a Go user can see are listed. The full list is i
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
 
+See [Numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
+
 ## Technical notes
 
 - The tag of a release is `go/vX.Y.Z`, for example `go/v0.1.1`. A v0 version makes no promise of stability. The changelog of the module is [go/CHANGELOG.md](https://github.com/ricemath/ricemath-beams/blob/main/go/CHANGELOG.md).

@@ -62,3 +62,10 @@ Positive p and w act downward; positive m is clockwise. Measure positions from t
 ## Related functions and guides
 
 For one load on a standard beam use the [simply supported](simply-supported-beam-deflection.md), [cantilever](cantilever-beam-deflection.md) or [fixed and propped](fixed-and-propped-beam-deflection.md) guide. Find extremes of a `LoadedBeam` with [search_extremes](maximum-beam-moment-and-deflection.md). See the [API index](../../README.md#function-index) and the [guide index](index.md).
+
+## Numbers with an uncertainty
+
+Plain calls keep the same signature, type, result bits and speed.
+There is no new argument and nothing more to install for a plain call.
+See [Numbers with an uncertainty](numbers-with-an-uncertainty.md) for optional
+measured inputs, supported functions, warnings and unavailable outputs.

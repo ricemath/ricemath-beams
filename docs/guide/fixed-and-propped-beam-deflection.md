@@ -67,3 +67,10 @@ Do not mix N-based E with kN-based loads. Ratio-based formulas avoid forming spa
 ## Related functions and guides
 
 Use `ClosedFormExtremes::extremes` for fixed point, fixed uniform and propped uniform cases; use `search_extremes(beam, e, i, &[])` for a propped point force. See the [API index](../../README.md#function-index), [simply supported guide](simply-supported-beam-deflection.md), [cantilever guide](cantilever-beam-deflection.md), and [overhang guide](overhanging-beam-deflection.md).
+
+## Numbers with an uncertainty
+
+Plain calls keep the same signature, type, result bits and speed.
+There is no new argument and nothing more to install for a plain call.
+See [Numbers with an uncertainty](numbers-with-an-uncertainty.md) for optional
+measured inputs, supported functions, warnings and unavailable outputs.

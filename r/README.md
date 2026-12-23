@@ -36,3 +36,6 @@ nonfinite standard deviation is an error naming `std_dev`. A jump makes its fiel
 and adds its reason to `result$unavailable`, shown by printing the result. Other fields
 keep their values. A scalar jump, or no remaining output, is an error. Zero standard
 deviation is exact; the standard deviation has the unit of its input.
+
+See [Numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.

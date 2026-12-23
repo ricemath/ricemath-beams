@@ -572,6 +572,9 @@ Other functions give text: `rm_beams_version()`, `rm_beams_status_name(kind)` an
 
 Not in this language: length, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
 
+See [Numbers with an uncertainty](../docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
+
 ## Release notes
 
 - Fortran module `ricemath_beams` 0.1.1: the first version, for the C library 0.1.1.

@@ -663,6 +663,9 @@ infinite or NaN deviations give an error naming `std_dev`. A `near_limit` warnin
 `carp` and preserves the result. A scalar jump raises an error with the reason.
 
 
+See [Numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
+
 ## Technical notes
 
 - FFI::Platypus calls the shared [C library](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md), which calls the Rust core. The binding has no beam formulas and no compiled extension. Each call owns its own C detail record and keeps no error state.

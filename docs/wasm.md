@@ -211,3 +211,6 @@ is returned in `warnings` and sent to `console.warn`; it preserves the result.
 The supported beam kinds are simple point, uniform, triangular and end moments;
 cantilever point, uniform, triangular and end couple; fixed uniform; and propped uniform.
 End moments have no uncertain extremes. Slice-based functions have no uncertain form.
+
+See [Numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.

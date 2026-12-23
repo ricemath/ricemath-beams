@@ -380,6 +380,9 @@ peak moment = 4.000
 invalid input span: must be finite and greater than 0
 ```
 
+See [Numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
+
 ## Release notes
 
 Version 0.1.1 provides native Ada influence lines, moving loads, bounded search,
