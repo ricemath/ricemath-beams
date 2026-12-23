@@ -25,3 +25,4 @@ Full gate passed Go validation and reached Python extension builds; continuing t
 Full gate completed Python and Perl stages and reached R; the remaining gate stages include MATLAB, Excel and XLL.
 Full gate reached Excel and caught an unnecessary optional chain in the recently expanded exact-input test. Replaced it with an explicit assertion; strict ESLint and formatting now pass. Restarting the full gate.
 Final gate rerun is in progress after the exact-input test lint correction. Source implementation, generated metadata, documentation and focused functional checks are complete.
+Final gate rerun continues through Rust configurations and platform checks; the corrected Excel tests have passed focused lint and formatting.
