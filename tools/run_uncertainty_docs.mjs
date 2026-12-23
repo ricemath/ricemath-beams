@@ -48,7 +48,7 @@ function execute(name, language, source) {
         '-ldl', '-lpthread', '-lm', '-o', binary]);
       break;
     case 'go': return run(['go', 'run', '-p', '2', path], resolve(root, 'go'));
-    case 'js': return run(['node', path]);
+    case 'js': return run(['node', '--input-type=module', '--eval', source]);
     case 'python':
       env.PYTHONPATH = resolve(root, 'python');
       env.PYTHONDONTWRITEBYTECODE = '1';

@@ -154,7 +154,7 @@ Inputs count as independent in this example and in this binding.
 <!-- run: javascript -->
 ```js
 import { readFileSync } from 'node:fs';
-import { load } from '../../wasm/js/beams.js';
+import { load } from './wasm/js/beams.js';
 const { f64: beams } = await load(readFileSync('target/wasm/ricemath_beams_wasm.wasm'));
 // Plain.
 const r = beams.reactions('simple_point', [4, 2, 8]);
