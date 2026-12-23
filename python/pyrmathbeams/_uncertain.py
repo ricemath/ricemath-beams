@@ -5,6 +5,7 @@ import ctypes as c
 import sys
 import warnings
 from dataclasses import field, make_dataclass
+from typing import Any
 
 from ._errors import check
 from ._functions import RESULTS, pair
@@ -36,7 +37,7 @@ def measured(value: object) -> bool:
     )
 
 
-def covariance(a: object, b: object) -> float:
+def covariance(a: Any, b: Any) -> float:
     """Use the caller's covariance operation without importing its package."""
     if a is b:
         return a.std_dev * b.std_dev
@@ -59,7 +60,7 @@ def propagate(
     names: list[str],
     suffix: str = "",
     beam: tuple | None = None,
-) -> object:
+) -> Any:
     """Call C for the full gradient, then retain the input sources with affine arithmetic."""
     kind, nominal_call = beam if beam is not None else (None, None)
     scalar = c.c_float if suffix else c.c_double
@@ -90,7 +91,6 @@ def propagate(
         + [c.POINTER(c.c_int32), pointer, c.POINTER(Detail)]
     )
     # Inputs value/std_dev/corr, then outputs value/std_dev/note/gradient/detail.
-    function.restype = c.c_int32
     detail = Detail()
     args = ([kind] if kind is not None else []) + [
         values,

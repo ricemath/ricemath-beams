@@ -118,7 +118,7 @@ def factory(name: str, suffix: str = "") -> Callable[..., Any]:
             ]
             return tuple(made) if many else made[0]
         except (TypeError, c.ArgumentError) as error:
-            return sys.modules[__package__ + "._uncertain"].fallback(
+            return sys.modules[f"{__package__}._uncertain"].fallback(
                 name, signature.bind(*args, **kwargs).arguments, suffix, error
             )
 

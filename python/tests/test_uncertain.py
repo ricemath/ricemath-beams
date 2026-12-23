@@ -5,6 +5,7 @@ import math
 import struct
 import sys
 from pathlib import Path
+from typing import Any, cast
 
 import pyrmathbeams as beams
 import pytest
@@ -28,7 +29,7 @@ class Measured:
         """Return covariance from shared source coefficients."""
         return sum(v * other.terms.get(k, 0) for k, v in self.terms.items())
 
-    def __add__(self, other: object) -> "Measured":
+    def __add__(self, other: "Measured | float") -> "Measured":
         """Add affine coefficients without discarding source identities."""
         if not isinstance(other, Measured):
             other = Measured(other)
@@ -40,7 +41,7 @@ class Measured:
 
     __radd__ = __add__
 
-    def __sub__(self, other: object) -> "Measured":
+    def __sub__(self, other: "Measured | float") -> "Measured":
         """Subtract another affine number."""
         return self + (-1 * other)
 
@@ -73,7 +74,7 @@ def test_limits_errors_and_jump() -> None:
     with pytest.raises(beams.BeamsError):
         beams.influence_shear(4, 2, Measured(2, 0.01))
     with pytest.raises(TypeError, match="uncertain"):
-        beams.moving_max_moment(4, [Measured(2, 0.01)], [])
+        beams.moving_max_moment(4, [cast(Any, Measured(2, 0.01))], [])
 
 
 def test_reference() -> None:
