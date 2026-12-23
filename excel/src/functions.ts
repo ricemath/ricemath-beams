@@ -305,8 +305,8 @@ function uncertainRow(result: UncertainResult): (number | string)[][] {
 export function influence_reaction_a_u(
   span: number,
   load_x: number,
-  std_span: number,
-  std_load_x: number,
+  std_span: number | null,
+  std_load_x: number | null,
 ): (number | string)[][] {
   return uncertainRow(
     call(() =>
@@ -330,8 +330,8 @@ export function influence_reaction_a_u(
 export function influence_reaction_b_u(
   span: number,
   load_x: number,
-  std_span: number,
-  std_load_x: number,
+  std_span: number | null,
+  std_load_x: number | null,
 ): (number | string)[][] {
   return uncertainRow(
     call(() =>
@@ -358,9 +358,9 @@ export function influence_shear_u(
   span: number,
   section: number,
   load_x: number,
-  std_span: number,
-  std_section: number,
-  std_load_x: number,
+  std_span: number | null,
+  std_section: number | null,
+  std_load_x: number | null,
 ): (number | string)[][] {
   return uncertainRow(
     call(() =>
@@ -388,9 +388,9 @@ export function influence_moment_u(
   span: number,
   section: number,
   load_x: number,
-  std_span: number,
-  std_section: number,
-  std_load_x: number,
+  std_span: number | null,
+  std_section: number | null,
+  std_load_x: number | null,
 ): (number | string)[][] {
   return uncertainRow(
     call(() =>
@@ -424,11 +424,11 @@ export function influence_deflection_u(
   load_x: number,
   e: number,
   i: number,
-  std_span: number,
-  std_section: number,
-  std_load_x: number,
-  std_e: number,
-  std_i: number,
+  std_span: number | null,
+  std_section: number | null,
+  std_load_x: number | null,
+  std_e: number | null,
+  std_i: number | null,
 ): (number | string)[][] {
   return uncertainRow(
     call(() =>
@@ -464,11 +464,11 @@ export function influence_slope_u(
   load_x: number,
   e: number,
   i: number,
-  std_span: number,
-  std_section: number,
-  std_load_x: number,
-  std_e: number,
-  std_i: number,
+  std_span: number | null,
+  std_section: number | null,
+  std_load_x: number | null,
+  std_e: number | null,
+  std_i: number | null,
 ): (number | string)[][] {
   return uncertainRow(
     call(() =>

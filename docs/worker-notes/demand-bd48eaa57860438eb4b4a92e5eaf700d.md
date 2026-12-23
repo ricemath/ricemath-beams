@@ -4,3 +4,4 @@ Keep plain APIs unchanged, use repository generators, and validate focused tests
 Added reference and edge-case tests first; they fail until the Excel _U exports exist. Next implement the six influence wrappers and XLL registration.
 Implemented six add-in wrappers with mixed value/std_dev/note rows and generated metadata; building the wasm first exposed the missing exports as expected.
 Add-in reference replay passes; invalid deviations use the existing #VALUE! bad-call mapping. Added XLL wrappers preserving empty deviation cells and returning named notes beside errors.
+Added XLL independent reference replay and edge cases, plus later uncertainty sections in both Excel pages. Running strict TypeScript/lint checks and the full gate.
