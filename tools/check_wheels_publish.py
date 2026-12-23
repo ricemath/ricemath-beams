@@ -52,6 +52,24 @@ def check_triggers(text: str) -> list[str]:
     return errors
 
 
+def artifact_names(block: str) -> list[str]:
+    """Return the artifact names that the upload-artifact steps of a job block set."""
+    names = []
+    for step in re.split(r"^      - ", block, flags=MULTI):
+        if re.search(r"^\s*(?:- )?uses: actions/upload-artifact@", step, MULTI):
+            found = re.search(r"^\s+name:[ \t]*(\S+)", step.split("with:", 1)[-1], MULTI)
+            names.append(found.group(1).strip("\"'") if found else "")
+    return names
+
+
+def is_auxiliary(block: str) -> bool:
+    """Return True when the job uploads artifacts, all named extra-* and none wheels-*."""
+    names = artifact_names(block)
+    return bool(names) and all(
+        n.startswith("extra-") and not n.startswith("wheels-") for n in names
+    )
+
+
 def check_publish(blocks: dict[str, str]) -> list[str]:
     """Check the publish job: build needs, tag gate, PyPI environment and id-token."""
     errors = []
@@ -64,7 +82,8 @@ def check_publish(blocks: dict[str, str]) -> list[str]:
     if not build_jobs:
         errors.append("no build job")
     errors.extend(
-        "publish does not need the build job " + name for name in build_jobs if name not in needed
+        "publish does not need the build job " + name for name in build_jobs
+        if name not in needed and not is_auxiliary(blocks[name])
     )
     checks = [
         (
@@ -218,6 +237,27 @@ def self_test_manylinux(good: str) -> list[str]:
     return failures
 
 
+def self_test_auxiliary(good: str) -> dict[str, str]:
+    """Variants of wheels.yml that must fail: bad auxiliary jobs and a wheel job not in needs."""
+    blocks = jobs_of(good)
+    aux = next((n for n, b in blocks.items() if n != "publish" and is_auxiliary(b)), None)
+    if aux is None:
+        return {"no auxiliary job in wheels.yml": good}
+    start = good.index(f"\n  {aux}:\n")
+    end = good.index("\n  ", start + len(aux) + 5)
+    while not re.match(r"\n  [A-Za-z_][\w-]*:\n", good[end:]):
+        end = good.index("\n  ", end + 1)
+    block = good[start:end]
+    plain = block.split("\n    steps:", 1)[0] + "\n    steps:\n      - run: echo hi\n"
+    return {
+        "auxiliary job uploads wheels-*": good.replace(
+            block, block.replace("name: extra-", "name: wheels-")
+        ),
+        "job without an upload not in needs": good.replace(block, plain),
+        "wheel job not in needs": good.replace("    needs: [wheels]\n", "    needs: []\n", 1),
+    }
+
+
 def self_test() -> list[str]:
     """Return problems: the current files must pass, and each bad variant must fail."""
     good = WORKFLOW.read_text(encoding="utf-8")
@@ -250,6 +290,7 @@ def self_test() -> list[str]:
         for label, bad in cuts.items()
         if bad == good or not check(bad)
     ]
+    cuts.update(self_test_auxiliary(good))
     shared_cuts = {
         "retired x86_64 macOS runner": shared.replace("os: macos-15-intel", "os: macos-13", 1),
         "retired arm64 macOS runner": shared.replace("os: macos-15,", "os: macos-14,", 1),

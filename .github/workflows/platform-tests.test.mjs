@@ -121,7 +121,7 @@ const wheelPlatforms = ['manylinux-x86_64', 'manylinux-aarch64', 'macos-x86_64',
   'manylinux-armv7', 'manylinux-s390x', 'manylinux-riscv64', 'manylinux-ppc64le'];
 
 function maturinOnly(text) {
-  return text.split(/^  ctypes:$/m)[0];
+  return text.split(/^  (?:sdist|freethreaded|pyodide|ctypes):$/m)[0];
 }
 
 function checkWheelWorkflow(text) {
