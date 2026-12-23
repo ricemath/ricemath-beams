@@ -119,6 +119,21 @@ print(beams._BACKEND in ("pyo3", "ctypes"))
 - Results are frozen dataclasses of floats: `Extremes`, `MovingMoment`, `Reactions`, `Response` and `SpanEnds`.
 - `continuous_span_ends` returns a tuple of `SpanEnds`.
 
+## Source package, free-threaded Python and Pyodide
+
+- The source package (sdist) is built with `python -m maturin sdist`. The workflow installs it in a clean
+  environment and runs the replay.
+- Free-threaded Python (cp313t and cp314t) has no abi3. These wheels build with
+  `--no-default-features --features free-threaded` on Linux x86_64, macOS arm64 and Windows x86_64.
+  The feature makes the module declare that it does not need the global lock. The workflow checks, after
+  the install, that the lock stays off and that `python/tests/test_threads_four.py` (4 threads) passes.
+  The default wheels keep abi3 and do not declare it.
+- Pyodide is left out. Reason: a Pyodide wheel needs the `pyodide-build` tool, an Emscripten SDK of the
+  exact version that the Pyodide release uses, and a pinned Rust nightly for `wasm32-unknown-emscripten`.
+  None of the three is pinned in this repository, and the pinned versions could not be read in the run
+  that wrote this note (no network). A guessed pin would not be a pin. Add the job when the three
+  versions are read from the Pyodide release table and pinned.
+
 ## Uncertainty protocol
 
 A measured object supplies numeric `nominal` and `std_dev` attributes and arithmetic.

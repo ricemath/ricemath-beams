@@ -2,6 +2,8 @@
 
 - Add optional measured influence overloads in Ada and measured influence and beam
   overloads in Fortran, with COBOL `-U` propagate calls, notes and oracle replay tests.
+- Python: a source package, and wheels for free-threaded Python 3.13t and 3.14t. A Pyodide wheel is
+  not built yet; the reason is in the Python notes.
 
 ## Unreleased
 
