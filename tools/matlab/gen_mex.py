@@ -33,7 +33,9 @@ def parse(text: str) -> tuple[list[Export], list[str]]:
     }
     text = re.sub(r",\n\s+", ", ", text)  # a prototype may continue on a second line
     exports, skipped = [], []
-    for name, params in re.findall(r"^int32_t rm_beams_(\w+)\((.*)\);$", text, re.MULTILINE):
+    for name, params in re.findall(
+        r"^int32_t rm_beams_(\w+)\((.*)\);$", text, re.MULTILINE
+    ):
         args = params.split(", ")
         if name == "error_kind":
             continue  # Decoding is internal; the gateway exposes errors as identifiers.
@@ -50,7 +52,13 @@ def parse(text: str) -> tuple[list[Export], list[str]]:
                 for arg in args[:-2]:
                     typ, key = arg.rsplit(" ", 1)
                     key = key.lstrip("*")
-                    if key in {"count", "n", "axle_count", "spacing_count", "support_count"}:
+                    if key in {
+                        "count",
+                        "n",
+                        "axle_count",
+                        "spacing_count",
+                        "support_count",
+                    }:
                         continue
                     if "stiffness_span" in typ:
                         public.extend(["spans", "supports", "loads"])
@@ -58,22 +66,40 @@ def parse(text: str) -> tuple[list[Export], list[str]]:
                     if "stiffness" in name and key == "supports":
                         continue
                     public.extend(
-                        ["length", "supports", "loads"] if "loaded_beam" in typ else [key]
+                        ["length", "supports", "loads"]
+                        if "loaded_beam" in typ
+                        else [key]
                     )
                 mode = (
                     2
                     if name.replace("_f32", "")
-                    in {"continuous_span_ends", "continuous_extremes", "stiffness_solve"}
+                    in {
+                        "continuous_span_ends",
+                        "continuous_extremes",
+                        "stiffness_solve",
+                    }
                     else 1
                 )
                 exports.append(
-                    Export(name, public, output[1], structs[output[1]], tuple(args[:-2]), mode)
+                    Export(
+                        name,
+                        public,
+                        output[1],
+                        structs[output[1]],
+                        tuple(args[:-2]),
+                        mode,
+                    )
                 )
             else:
                 skipped.append("rm_beams_" + name)
         else:
             exports.append(
-                Export(name, [m[1] for m in inputs if m], output[1], structs.get(output[1], []))
+                Export(
+                    name,
+                    [m[1] for m in inputs if m],
+                    output[1],
+                    structs.get(output[1], []),
+                )
             )
     return sorted(exports), skipped
 
@@ -163,7 +189,9 @@ def array_adapter(export: Export) -> str:
                 continue
             else:
                 lines.append(f"    size_t {key}_n = vector_size({a});")
-                lines.append(f"    {ctype} *{key} = mxCalloc({key}_n + 1, sizeof *{key});")
+                lines.append(
+                    f"    {ctype} *{key} = mxCalloc({key}_n + 1, sizeof *{key});"
+                )
                 lines.append(
                     f"    for (size_t q = 0; q < {key}_n; q++) "
                     f"{key}[q] = ({scalar})value_at({a}, q);"
@@ -181,7 +209,9 @@ def array_adapter(export: Export) -> str:
     return adapter_tail(export, lines, args, cleanup)
 
 
-def adapter_tail(export: Export, lines: list[str], args: list[str], cleanup: list[str]) -> str:
+def adapter_tail(
+    export: Export, lines: list[str], args: list[str], cleanup: list[str]
+) -> str:
     """Close a typed adapter: call the C function and copy the records out."""
     name, _, output, fields, _, mode = export
     count = "spans_n" if mode == 2 else "1"
@@ -190,7 +220,9 @@ def adapter_tail(export: Export, lines: list[str], args: list[str], cleanup: lis
     stores = " ".join(
         f"o[q * {len(fields)} + {n}] = (double)r[q].{f};" for n, f in enumerate(fields)
     )
-    lines.append(f"    if (rc == 0) {{ for (size_t q = 0; q < {count}; q++) {{ {stores} }} }}")
+    lines.append(
+        f"    if (rc == 0) {{ for (size_t q = 0; q < {count}; q++) {{ {stores} }} }}"
+    )
     lines.append("    " + " ".join(cleanup))
     lines.append("    return rc;")
     return (
@@ -202,7 +234,11 @@ def adapter_tail(export: Export, lines: list[str], args: list[str], cleanup: lis
 def stiffness_records(scalar: str, index: int) -> list[str]:
     """Read span rows [length e i], node codes and load rows [span kind args(1:4)], zero-based."""
     load_type = "rm_beams_load_f32" if scalar == "float" else "rm_beams_load"
-    span_type = "rm_beams_stiffness_span_f32" if scalar == "float" else "rm_beams_stiffness_span"
+    span_type = (
+        "rm_beams_stiffness_span_f32"
+        if scalar == "float"
+        else "rm_beams_stiffness_span"
+    )
     a, b, c = (f"a[{index + n}]" for n in range(3))
     return [
         f"    size_t spans_n = matrix_rows({a}, 3, 16);",
@@ -237,7 +273,9 @@ def stiffness_records(scalar: str, index: int) -> list[str]:
     ]
 
 
-def record_array(ctype: str, key: str, members: list[str], index: int, scalar: str) -> list[str]:
+def record_array(
+    ctype: str, key: str, members: list[str], index: int, scalar: str
+) -> list[str]:
     """Read one C record per MATLAB matrix row, without aliasing C layouts."""
     a = f"a[{index}]"
     limit = 16 if key == "spans" else "SIZE_MAX"
@@ -266,12 +304,20 @@ def wrapper(name: str, inputs: list[str], fields: list[str]) -> str:
         f"%   {arg}: real array, units {UNITS.get(arg, 'length')}" for arg in inputs
     )
     if any(x in inputs for x in ("axles", "spans", "beam", "loads")):
-        help_inputs += "\n%   axles, spacings, couples: real vectors; empty where C allows."
+        help_inputs += (
+            "\n%   axles, spacings, couples: real vectors; empty where C allows."
+        )
         help_inputs += "\n%   spans: N-by-4 [length w p a], 1 <= N <= 16; span index is zero-based."
-        help_inputs += "\n%   stiffness: spans N-by-3 [length e i]; supports 1-by-(N+1) node codes"
-        help_inputs += "\n%   (0 free, 1 pinned, 2 fixed); loads M-by-6 [span kind args(1:4)]."
+        help_inputs += (
+            "\n%   stiffness: spans N-by-3 [length e i]; supports 1-by-(N+1) node codes"
+        )
+        help_inputs += (
+            "\n%   (0 free, 1 pinned, 2 fixed); loads M-by-6 [span kind args(1:4)]."
+        )
         help_inputs += "\n%   beam: [kind args(1:4)]; loads: N-by-5 [kind args(1:4)]."
-        help_inputs += "\n%   Other inputs are scalars; buffer result fields are column vectors."
+        help_inputs += (
+            "\n%   Other inputs are scalars; buffer result fields are column vectors."
+        )
     return f"""function [r, err] = {name}({args})
 % {name.upper()}  C library {name.replace("_", " ")}.
 %   r = ricemath.beams.{name}({args})
@@ -295,7 +341,9 @@ def generate(text: str) -> tuple[dict[Path, str], list[str], list[str]]:
     bound = [e for e in exports if not e.name.endswith("_f32")]
     table = ["/* Generated by tools/matlab/gen_mex.py; do not edit. */\n"]
     table.extend(
-        adapter(e).replace("(double)", "") if not e.name.endswith("_f32") else adapter(e)
+        adapter(e).replace("(double)", "")
+        if not e.name.endswith("_f32")
+        else adapter(e)
         for e in exports
     )
     table.append("static const rm_mex_entry rm_mex_table[] = {\n")
@@ -317,32 +365,77 @@ def generate(text: str) -> tuple[dict[Path, str], list[str], list[str]]:
 
 def uncertainty_table() -> str:
     """Generate precision adapters for the optional uncertainty ABI."""
-    text = ['/* Generated by tools/matlab/gen_mex.py; do not edit. */\n']
-    rows = [("reactions", True, 4, ["force_a", "force_b", "moment_a", "moment_b"]),
-            ("at", True, 4, ["shear", "moment", "slope", "deflection"]),
-            ("extremes", True, 4, ["moment_value", "moment_x", "deflection_value", "deflection_x"])]
-    rows += [("influence_" + name, False, 1, ["value"]) for name in
-             ("reaction_a", "reaction_b", "shear", "moment", "deflection", "slope")]
+    text = ["/* Generated by tools/matlab/gen_mex.py; do not edit. */\n"]
+    rows = [
+        ("reactions", True, 4, ["force_a", "force_b", "moment_a", "moment_b"]),
+        ("at", True, 4, ["shear", "moment", "slope", "deflection"]),
+        (
+            "extremes",
+            True,
+            4,
+            ["moment_value", "moment_x", "deflection_value", "deflection_x"],
+        ),
+    ]
+    rows += [
+        ("influence_" + name, False, 1, ["value"])
+        for name in (
+            "reaction_a",
+            "reaction_b",
+            "shear",
+            "moment",
+            "deflection",
+            "slope",
+        )
+    ]
     for name, beam, count, _ in rows:
         for scalar, suffix in [("double", ""), ("float", "_f32")]:
-            text.append(f"static int32_t uncertain_{name}{suffix}(uint32_t kind, size_t n, const double *v, const double *u, double *ov, double *os, int32_t *on, double *og, rm_beams_error_detail *d) {{\n")
+            text.append(
+                f"static int32_t uncertain_{name}{suffix}(uint32_t kind, size_t n, "
+                "const double *v, const double *u, double *ov, double *os, "
+                "int32_t *on, double *og, rm_beams_error_detail *d) {\n"
+            )
             if not beam:
                 text.append("    (void)kind;\n")
             text.append(f"    {scalar} a[6], b[6], x[4], y[4], g[24];\n")
-            text.append(f"    for (size_t k = 0; k < n; k++) {{ a[k] = ({scalar})v[k]; b[k] = ({scalar})u[k]; }}\n")
-            text.append(f"    int32_t rc = rm_beams_{name}{suffix}_propagate({'kind, ' if beam else ''}a, b, NULL, x, y, on, g, d);\n")
-            text.append(f"    if (rc == 0) {{ for (size_t k = 0; k < {count}; k++) {{ ov[k] = x[k]; os[k] = y[k]; }} for (size_t k = 0; k < {count} * n; k++) {{ og[k] = g[k]; }} }}\n    return rc;\n}}\n")
+            text.append(
+                f"    for (size_t k = 0; k < n; k++) {{ "
+                f"a[k] = ({scalar})v[k]; b[k] = ({scalar})u[k]; }}\n"
+            )
+            lead = "kind, " if beam else ""
+            text.append(
+                f"    int32_t rc = rm_beams_{name}{suffix}_propagate("
+                f"{lead}a, b, NULL, x, y, on, g, d);\n"
+            )
+            text.append(
+                f"    if (rc == 0) {{ for (size_t k = 0; k < {count}; k++) {{ "
+                "ov[k] = x[k]; os[k] = y[k]; } "
+                f"for (size_t k = 0; k < {count} * n; k++) {{ og[k] = g[k]; }} }}\n"
+                "    return rc;\n}\n"
+            )
     text.append("static const rm_uncertain_entry rm_uncertain_table[] = {\n")
     for name, beam, count, fields in rows:
         names = ", ".join(f'"{f}"' for f in fields)
-        nin = 0 if beam else 2 if name.endswith(("reaction_a", "reaction_b")) else 5 if name.endswith(("deflection", "slope")) else 3
-        text.append(f'    {{"{name}", {nin}, {count}, {{{names}}}, uncertain_{name}, uncertain_{name}_f32}},\n')
+        nin = (
+            0
+            if beam
+            else 2
+            if name.endswith(("reaction_a", "reaction_b"))
+            else 5
+            if name.endswith(("deflection", "slope"))
+            else 3
+        )
+        text.append(
+            f'    {{"{name}", {nin}, {count}, {{{names}}}, '
+            f"uncertain_{name}, uncertain_{name}_f32}},\n"
+        )
     return "".join(text) + "};\n"
 
 
 def main(argv: list[str]) -> int:
     """Write generated files or check their contents without writing."""
-    files, names, skipped = generate((ROOT / "capi/include/ricemath_beams.h").read_text())
+    files, names, skipped = generate(
+        (ROOT / "capi/include/ricemath_beams.h").read_text()
+    )
     files[OUT / "ricemath_beams_uncertain_table.h"] = uncertainty_table()
     mode = argv[1:]
     if mode in (["--list"], ["--list-skipped"]):
@@ -361,11 +454,17 @@ def main(argv: list[str]) -> int:
         elif (old := path.read_text() if path.exists() else "") != content:
             errors.extend(
                 difflib.unified_diff(
-                    old.splitlines(), content.splitlines(), str(path), "generated", lineterm=""
+                    old.splitlines(),
+                    content.splitlines(),
+                    str(path),
+                    "generated",
+                    lineterm="",
                 )
             )
     errors.extend(
-        f"stale file: {p}" for p in sorted(OUT.rglob("*")) if p.is_file() and p not in files
+        f"stale file: {p}"
+        for p in sorted(OUT.rglob("*"))
+        if p.is_file() and p not in files
     )
     print("\n".join(errors) if errors else "generated files match the C header")
     return int(bool(errors))

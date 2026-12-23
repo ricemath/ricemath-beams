@@ -6,12 +6,8 @@ function [r, err] = ricemath_beams_uncertain(name, varargin)
     use_single = false;
     kind = 0;
     if any(strcmp(name, {'reactions', 'at', 'extremes'}))
-        beam = varargin{1};
-        kind = beam(1);
-        counts = [3 2 4 2 3 3 3 2 2 4 2 3 2 3 2 3 3];
-        values = double(beam(2:counts(kind + 1) + 1));
-        deviations = zeros(size(values));
-        varargin = varargin(2:end);
+        [kind, constructor] = beam_parts(varargin{1});
+        varargin = [constructor, varargin(2:end)];
     end
     for k = 1:numel(varargin)
         [value, deviation] = measured_parts(varargin{k});
@@ -56,4 +52,30 @@ function [value, deviation] = measured_parts(x)
             ~isfinite(deviation) || deviation < 0
         error('ricemath:beams:argument', 'std_dev must be finite and nonnegative');
     end
+end
+
+function [kind, constructor] = beam_parts(beam)
+    % Preserve the beam vector order when its argument is measured.
+    if isstruct(beam)
+        if ~isscalar(beam) || ~isfield(beam, 'value') || ~isfield(beam, 'std_dev')
+            error('ricemath:beams:argument', 'expected scalar measured beam struct');
+        end
+        value = beam.value;
+        deviations = beam.std_dev;
+    else
+        value = beam;
+        deviations = zeros(size(value));
+    end
+    if ~isnumeric(value) || ~isreal(value) || numel(value) ~= 5 || ...
+            ~isequal(size(value), size(deviations)) || deviations(1) ~= 0
+        error('ricemath:beams:argument', 'beam needs five values and deviations; kind is exact');
+    end
+    kind = double(value(1));
+    if ~isfinite(kind) || kind < 0 || kind > 16 || fix(kind) ~= kind
+        error('ricemath:beams:argument', 'invalid beam kind');
+    end
+    counts = [3 2 4 2 3 3 3 2 2 4 2 3 2 3 2 3 3];
+    indices = 2:counts(kind + 1) + 1;
+    constructor = arrayfun(@(v, u) struct('value', v, 'std_dev', u), ...
+                           value(indices), deviations(indices), 'UniformOutput', false);
 end

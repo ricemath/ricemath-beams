@@ -14,16 +14,35 @@ end
 %!     if ~ischar(line), break; end
 %!     if isempty(line) || line(1) == '#', continue; end
 %!     row = strsplit(line, sprintf('\t'));
-%!     if ~strcmp(row{4}, 'none') || ~strncmp(row{1}, 'influence_', 10), continue; end
+%!     if ~strcmp(row{4}, 'none'), continue; end
 %!     values = sscanf(row{2}, '%f,').';
 %!     deviations = sscanf(row{3}, '%f,').';
 %!     expected = sscanf(row{5}, '%f,').';
 %!     inputs = arrayfun(@(v, u) struct('value', v, 'std_dev', u), values, deviations, 'UniformOutput', false);
-%!     call = str2func(['ricemath.beams.' row{1}]);
-%!     result = call(inputs{:});
-%!     plain = num2cell(values);
-%!     assert(typecast(result.value, 'uint64'), typecast(call(plain{:}), 'uint64'));
-%!     assert(all(abs(result.gradient - expected) <= 1e-9 * abs(expected) + 1e-45));
+%!     floor_error = 1e-45;
+%!     if strncmp(row{1}, 'influence_', 10)
+%!       call = str2func(['ricemath.beams.' row{1}]);
+%!       result = call(inputs{:});
+%!       plain = num2cell(values);
+%!       nominal = call(plain{:});
+%!     else
+%!       parts = strsplit(row{1}, ':');
+%!       kinds = {'simple_point', 'simple_uniform', '', 'simple_triangular', '', '', 'cantilever_point', 'cantilever_uniform', 'cantilever_end_couple', '', 'cantilever_triangular', '', 'fixed_uniform', '', 'propped_uniform'};
+%!       kind = find(strcmp(kinds, parts{1})) - 1;
+%!       n = 2 + ~isempty(strfind(parts{1}, '_point'));
+%!       beam = [kind values(1:n) zeros(1, 4-n)];
+%!       measured = struct('value', beam, 'std_dev', [0 deviations(1:n) zeros(1, 4-n)]);
+%!       call = str2func(['ricemath.beams.' parts{2}]);
+%!       result = call(measured, inputs{n+1:end});
+%!       plain = num2cell(values(n+1:end));
+%!       nominal = call(beam, plain{:});
+%!       field = parts{3};
+%!       if strcmp(parts{2}, 'extremes') && isempty(strfind(field, '_x')), field = [field '_value']; end
+%!       result = result.(field); nominal = nominal.(field);
+%!       floor_error = 64 * eps * max(abs(expected));
+%!     end
+%!     assert(typecast(result.value, 'uint64'), typecast(nominal, 'uint64'));
+%!     assert(all(abs(result.gradient - expected) <= 1e-9 * abs(expected) + floor_error));
 %!     sigma = str2double(row{6});
 %!     assert(abs(result.std_dev - sigma) <= 1e-9 * sigma);
 %!     count = count + 1;
