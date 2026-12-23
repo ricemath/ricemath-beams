@@ -27,6 +27,11 @@ internal static partial class Program
         Require(BitConverter.DoubleToInt64Bits(a) == BitConverter.DoubleToInt64Bits(u.Moment.Value), "plain bits");
         Require(u.Moment.StdDev == 0.0 && u.Moment.Warnings.Count == 0, "exact inputs give std_dev 0");
         Require(b > 0.0f && d != 0.0f && c != 0.0, "plain calls run");
+        var uf = BeamMath.InfluenceShear(new MeasuredF32(4.0f, 0.0f), MeasuredF32.Exact(1.0f), MeasuredF32.Exact(2.0f));
+        Require(BitConverter.SingleToInt32Bits(d) == BitConverter.SingleToInt32Bits(uf.Value), "float uncertain value has the plain bits");
+        Require(uf.StdDev == 0.0f && uf.Gradient.Length == 3, "float exact inputs give std_dev 0");
+        var uf2 = BeamMath.InfluenceReactionAPropagate([4.0f, 2.0f], [0.001f, 0.002f]);
+        Require(uf2.IsAvailable && uf2.StdDev > 0.0f, "float Propagate runs");
         Console.WriteLine("C# plain calls: double and float compile and agree");
     }
 
