@@ -60,6 +60,7 @@ package Ricemath_Beams.Influence is
    Unavailable_Error : exception;
    function Value (Item : Uncertain_Result) return Real;
    function Image (Item : Uncertain_Result) return String;
+   --  BEGIN GENERATED ADA_BINDING_0
    function Influence_Reaction_A
      (Span, Load_X : Measured;
       Correlation  : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
@@ -84,6 +85,7 @@ package Ricemath_Beams.Influence is
      (Span, Section, Load_X, E, I : Measured;
       Correlation                 : Correlation_Matrix :=
         [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result;
+   --  END GENERATED ADA_BINDING_0
 private
    type Nominal_Value is record
       Number    : Real;

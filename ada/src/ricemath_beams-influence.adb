@@ -83,12 +83,13 @@ package body Ricemath_Beams.Influence is
    is (Evaluate (Deflection, Span, Section, Load_X, E, I));
    function Influence_Slope (Span, Section, Load_X, E, I : Real) return Result
    is (Evaluate (Slope, Span, Section, Load_X, E, I));
-   --  BEGIN GENERATED UNCERTAINTY
+   --  Native uncertainty calculations and generated overloads.
    use Ricemath_Beams.Uncertain_C;
    type Jet is record
       V : Real;
       G : Gradient_Vector;
    end record;
+   --  BEGIN GENERATED ADA_BINDING_1
    function "+" (A, B : Jet) return Jet is
       R : Jet := (A.V + B.V, [others => 0.0]);
    begin
@@ -121,6 +122,7 @@ package body Ricemath_Beams.Influence is
       end loop;
       return R;
    end "/";
+   --  END GENERATED ADA_BINDING_1
    function Native_Gradient
      (Op : Kind; Args : Gradient_Vector) return Gradient_Vector
    is
@@ -245,6 +247,7 @@ package body Ricemath_Beams.Influence is
       then
          return (False, Invalid (Corr_Text'Access, Bad_Uncertainty'Access));
       end if;
+   --  BEGIN GENERATED ADA_BINDING_3
       if Real'Size > 32 then
          declare
             V, U   : aliased Values_D (1 .. Count);
@@ -449,6 +452,7 @@ package body Ricemath_Beams.Influence is
                end loop;
             end if;
          end;
+   --  END GENERATED ADA_BINDING_3
       end if;
       if Status /= 0 then
          if Status mod 256 = 1 then
@@ -476,6 +480,7 @@ package body Ricemath_Beams.Influence is
          Integer (Note (1)),
          Names (if Note (1) = 0 then 1 else Integer (Note (1) / 256)));
    end Propagate;
+   --  BEGIN GENERATED ADA_BINDING_4
    function Influence_Reaction_A
      (Span, Load_X : Measured;
       Correlation  : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
@@ -532,4 +537,5 @@ package body Ricemath_Beams.Influence is
           Influence_Slope
             (Span.Value, Section.Value, Load_X.Value, E.Value, I.Value),
           Correlation));
+   --  END GENERATED ADA_BINDING_4
 end Ricemath_Beams.Influence;

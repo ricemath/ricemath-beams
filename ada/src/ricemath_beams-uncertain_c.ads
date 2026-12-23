@@ -19,6 +19,7 @@ private package Ricemath_Beams.Uncertain_C is
    with Convention => C;
    type Notes is array (Positive range 1 .. 1) of Interfaces.C.int
    with Convention => C;
+   --  BEGIN GENERATED ADA_BINDING_2
    type Values_D is array (Positive range <>) of Interfaces.C.double
    with Convention => C;
    function C_Reaction_A_D
@@ -119,6 +120,7 @@ private package Ricemath_Beams.Uncertain_C is
      Convention    => C,
      External_Name => "rm_beams_influence_slope_f32_propagate";
    pragma Weak_External (C_Slope_S);
+   --  END GENERATED ADA_BINDING_2
    function C_Note_Text
      (Note : Interfaces.C.int) return Interfaces.C.Strings.chars_ptr
    with Import, Convention => C, External_Name => "rm_beams_note_text";

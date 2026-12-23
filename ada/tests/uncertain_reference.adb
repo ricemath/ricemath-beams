@@ -99,14 +99,10 @@ begin
                   R := B.Influence_Moment (M (1), M (2), M (3), C);
                   P := B.Influence_Moment (V (1), V (2), V (3));
                elsif Name = "influence_deflection" then
-                  R :=
-                    B.Influence_Deflection
-                      (M (1), M (2), M (3), M (4), M (5), C);
-                  P :=
-                    B.Influence_Deflection (V (1), V (2), V (3), V (4), V (5));
+                  R := B.Influence_Deflection (M (1), M (2), M (3), M (4), M (5), C);
+                  P := B.Influence_Deflection (V (1), V (2), V (3), V (4), V (5));
                elsif Name = "influence_slope" then
-                  R :=
-                    B.Influence_Slope (M (1), M (2), M (3), M (4), M (5), C);
+                  R := B.Influence_Slope (M (1), M (2), M (3), M (4), M (5), C);
                   P := B.Influence_Slope (V (1), V (2), V (3), V (4), V (5));
 -- END GENERATED ADA_0
                else
