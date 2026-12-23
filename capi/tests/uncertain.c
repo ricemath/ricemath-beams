@@ -63,8 +63,8 @@ static void test_layout_and_plain_bits(rm_beams_reactions_u_t *r) {
 }
 
 static void test_propagate(const rm_beams_reactions_u_t *r) {
-    double v[3] = {4.0, 1.0, 8.0};
-    double s[3] = {0.01, 0.0, 0.1};
+    const double v[3] = {4.0, 1.0, 8.0};
+    const double s[3] = {0.01, 0.0, 0.1};
     double ov[4];
     double os[4];
     double g[12];
