@@ -1,5 +1,6 @@
 //! Uncertainty protocol over the shared C propagation boundary.
 use crate::{Fault, RmBeamsError, blank_error, copy_text};
+use ricemath_beams::Float;
 use ricemath_beams_capi::{RmBeamsErrorDetail, uncertain::*};
 
 macro_rules! dispatch {
@@ -12,12 +13,12 @@ macro_rules! dispatch {
                 _ => return Err(Fault::BadCall("kind has no uncertain form")),
             } + if function < 17 { match what { 1 => 0, 2 => 3, 3 => 2, _ => return Err(Fault::BadCall("unsupported operation")) } } else { 0 };
             if n != expected || args.len() != 2 * n { return Err(Fault::BadCall("wrong argument count")); }
-            let v: Vec<$t> = args[..n].iter().map(|x| *x as $t).collect();
-            let u: Vec<$t> = args[n..].iter().map(|x| *x as $t).collect();
-            let mut values = [0 as $t; 4];
-            let mut stds = [0 as $t; 4];
+            let v: Vec<$t> = args[..n].iter().map(|x| <$t>::from_f64(*x)).collect();
+            let u: Vec<$t> = args[n..].iter().map(|x| <$t>::from_f64(*x)).collect();
+            let mut values = [<$t>::ZERO; 4];
+            let mut stds = [<$t>::ZERO; 4];
             let mut notes = [0_i32; 4];
-            let mut grad = vec![0 as $t; 4 * n];
+            let mut grad = vec![<$t>::ZERO; 4 * n];
             let mut detail = RmBeamsErrorDetail {code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0;32], reason: [0;128]};
             // SAFETY: counts are checked before the C boundary; all buffers are distinct and large enough.
             let rc = unsafe {

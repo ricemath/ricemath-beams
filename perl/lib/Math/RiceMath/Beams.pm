@@ -3,9 +3,10 @@ use 5.020;
 use strict;
 use warnings;
 use Exporter              qw(import);
-use Carp                  qw(croak);
+use Carp                  qw(croak carp);
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Beams::FFI;
+use Scalar::Util qw(blessed);
 our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 #<<< API rows: name, C symbol, argument names, result record.
@@ -33,11 +34,57 @@ sub _spans_buffer {
 }
 sub _format { my ($precision) = @_; return $precision eq 'float' ? 'f' : 'd'; }
 
+# Independent measured inputs use the C propagation entry points and return the full gradient.
+sub _uncertain {
+    my ( $row, $precision, @inputs ) = @_;
+    my ( $name, $cname, $arguments ) = @{$row};
+    my @names = split /[ ]/xms, $arguments;
+    croak "$name has no uncertain form" if $name !~ /\Ainfluence_/xms;
+    my ( @values, @deviations );
+    for my $input (@inputs) {
+        croak 'Uncertain correlations would be lost; use independent measured records'
+            if blessed($input);
+        if ( ref $input ) {
+            croak 'expected measured record with value and std_dev'
+                if ref $input ne 'HASH' || !exists $input->{value} || !exists $input->{std_dev};
+            push @values, $input->{value};
+            push @deviations, $input->{std_dev};
+        }
+        else { push @values, $input; push @deviations, 0; }
+    }
+    my $ffi = Math::RiceMath::Beams::FFI->instance;
+    my $format = _format($precision);
+    my $n = @values;
+    my @buffers = ( pack( "$format*", @values ), pack( "$format*", @deviations ),
+        "\0" x $ffi->sizeof($precision), "\0" x $ffi->sizeof($precision),
+        "\0" x 4, "\0" x ( $n * $ffi->sizeof($precision) ) );
+    my @pointers = map { ( scalar_to_buffer($_) )[0] } @buffers;
+    my $detail = Math::RiceMath::Beams::FFI::Detail->new;
+    my $function = $ffi->function(
+        $cname . ( $precision eq 'float' ? '_f32' : q{} ) . '_propagate',
+        [ ( ('opaque') x 7 ), 'Detail' ], 'sint32' );
+    my $status = $function->call( @pointers[0, 1], undef, @pointers[2 .. 5], $detail );
+    croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
+    my $note = unpack 'l', $buffers[4];
+    my @warnings;
+    if ( ( $note & 255 ) == 1 ) {
+        my $message = 'near_limit: ' . ( $names[ ( $note >> 8 ) - 1 ] // 'input' );
+        push @warnings, $message;
+        carp $message;
+    }
+    return { value => unpack( $format, $buffers[2] ),
+        std_dev => unpack( $format, $buffers[3] ),
+        gradient => [ unpack "$format*", $buffers[5] ],
+        warnings => \@warnings, unavailable => {} };
+}
+
 sub _call {
     my ( $row, $precision, @values ) = @_;
     my ( $name, $cname, $arguments, $result ) = @{$row};
     my @names = split /[ ]/xms, $arguments;
     croak "$name expects " . scalar @names . ' arguments' if @values != @names;
+    return _uncertain( $row, $precision, @values )
+        if $name =~ /\Ainfluence_/xms && grep { ref $_ } @values;
     my $ffi = Math::RiceMath::Beams::FFI->instance;
     my ( @types, @args, @keep );
     my $count = 1;
