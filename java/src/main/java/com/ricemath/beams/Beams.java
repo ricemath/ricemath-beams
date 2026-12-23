@@ -11,8 +11,8 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 public final class Beams {
     private Beams() {}
-    private static final Linker LINKER = Linker.nativeLinker();
     private static final SymbolLookup LIBRARY = NativeLibrary.load();
+    private static final Linker LINKER = Linker.nativeLinker();
     private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
     private static final ValueLayout.OfLong SIZE = ValueLayout.JAVA_LONG;
     static {

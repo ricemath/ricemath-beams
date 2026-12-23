@@ -1,0 +1,217 @@
+name: Maven Central
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+env:
+  CARGO_BUILD_JOBS: '2'
+  CARGO_TERM_COLOR: never
+  GIT_CONFIG_COUNT: '2'
+  GIT_CONFIG_KEY_0: core.autocrlf
+  GIT_CONFIG_VALUE_0: 'false'
+  GIT_CONFIG_KEY_1: core.eol
+  GIT_CONFIG_VALUE_1: lf
+concurrency:
+  group: maven-${{ github.ref }}
+jobs:
+  native:
+    strategy:
+      fail-fast: false
+      matrix: &platforms
+        include:
+          - target: x86_64-unknown-linux-gnu
+            os: ubuntu-24.04
+            platform: linux-x86_64
+            file: libricemath_beams_capi.so
+          - target: aarch64-unknown-linux-gnu
+            os: ubuntu-24.04-arm
+            platform: linux-aarch64
+            file: libricemath_beams_capi.so
+          - target: x86_64-apple-darwin
+            os: macos-15-intel
+            platform: macos-x86_64
+            file: libricemath_beams_capi.dylib
+          - target: aarch64-apple-darwin
+            os: macos-15
+            platform: macos-aarch64
+            file: libricemath_beams_capi.dylib
+          - target: x86_64-pc-windows-msvc
+            os: windows-2025
+            platform: windows-x86_64
+            file: ricemath_beams_capi.dll
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+      PLATFORM: ${{ matrix.platform }}
+      NATIVE_FILE: ${{ matrix.file }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+          targets: ${{ matrix.target }}
+      - run: cargo fetch --locked --target "$TARGET"
+      - name: Build native library and independent replay inputs on the real runner
+        run: |
+          cargo build --offline --locked --release --target "$TARGET" -p ricemath-beams-capi
+          mkdir -p "dist/native/$PLATFORM"
+          cp "target/$TARGET/release/$NATIVE_FILE" "dist/native/$PLATFORM/"
+          cargo run --offline --locked --target "$TARGET" --quiet -p ricemath-beams-wasm --example fixture_results > "dist/fixture-$TARGET.tsv"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-native-${{ matrix.target }}
+          path: dist/
+          if-no-files-found: error
+
+  assemble:
+    needs: native
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          pattern: java-native-*
+          merge-multiple: true
+          path: target/maven-input
+      - name: Select runner JDK 25
+        run: |
+          key="JAVA_HOME_25_${RUNNER_ARCH}"
+          test -n "${!key:-}" || { echo "Runner JDK 25 is missing ($key)" >&2; exit 1; }
+          echo "JAVA_HOME=${!key}" >> "$GITHUB_ENV"
+          echo "${!key}/bin" >> "$GITHUB_PATH"
+      - name: Package one jar with all five native libraries, sources and javadoc
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import tomllib
+          import xml.etree.ElementTree as ET
+          version = tomllib.loads(Path('Cargo.toml').read_text())['package']['version']
+          pom = ET.parse('java/pom.xml').getroot()
+          assert pom.findtext('{*}version') == version, 'POM/Cargo version mismatch'
+          PY
+          test "$(find target/maven-input/native -type f | wc -l)" -eq 5
+          mkdir -p java/src/main/resources dist
+          cp -R target/maven-input/native java/src/main/resources/
+          mvn --batch-mode --no-transfer-progress -f java/pom.xml -DskipTests package
+          cp java/target/ricemath-beams-*.jar java/pom.xml dist/
+          cp target/maven-input/fixture-*.tsv dist/
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: java-maven-bundle
+          path: dist/
+          if-no-files-found: error
+
+  replay:
+    needs: assemble
+    strategy:
+      fail-fast: false
+      matrix: *platforms
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      TARGET: ${{ matrix.target }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: java-maven-bundle
+          path: dist
+      - name: Select runner JDK 25
+        run: |
+          key="JAVA_HOME_25_${RUNNER_ARCH}"
+          test -n "${!key:-}" || { echo "Runner JDK 25 is missing ($key)" >&2; exit 1; }
+          echo "JAVA_HOME=${!key}" >> "$GITHUB_ENV"
+          echo "${!key}/bin" >> "$GITHUB_PATH"
+      - name: Replay using only the assembled jar and test classes
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
+          jar="dist/ricemath-beams-$version.jar"
+          mkdir -p target/java-replay
+          javac --release 22 -Xlint:all -Werror -cp "$jar" -d target/java-replay java/src/test/java/com/ricemath/beams/ReplayTest.java
+          separator=:
+          if [[ "$RUNNER_OS" == Windows ]]; then separator=';'; fi
+          env -u RICEMATH_BEAMS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH -u JAVA_TOOL_OPTIONS -u JDK_JAVA_OPTIONS -u _JAVA_OPTIONS java --enable-native-access=ALL-UNNAMED -cp "$jar${separator}target/java-replay" com.ricemath.beams.ReplayTest "dist/fixture-$TARGET.tsv"
+
+  publish:
+    needs: [assemble, replay]
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-24.04
+    environment: maven-central
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: java-maven-bundle
+          path: dist
+      - name: Check version, skip an existing release, sign and publish the tested bundle
+        env:
+          CENTRAL_USERNAME: ${{ secrets.MAVEN_CENTRAL_USERNAME }}
+          CENTRAL_PASSWORD: ${{ secrets.MAVEN_CENTRAL_PASSWORD }}
+          SIGNING_KEY: ${{ secrets.MAVEN_GPG_PRIVATE_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.MAVEN_GPG_PASSPHRASE }}
+        run: |
+          python3 - <<'PY'
+          import base64
+          import hashlib
+          import os
+          from pathlib import Path
+          import subprocess
+          import tempfile
+          import urllib.error
+          import urllib.request
+          import xml.etree.ElementTree as ET
+          import zipfile
+
+          root = Path('dist')
+          version = ET.parse(root / 'pom.xml').getroot().findtext('{*}version')
+          if os.environ['GITHUB_REF_NAME'] != 'v' + version:
+              raise SystemExit('Tag must equal v plus the POM version')
+          relative = f'com/ricemath/ricemath-beams/{version}'
+          stem = f'ricemath-beams-{version}'
+          url = f'https://repo.maven.apache.org/maven2/{relative}/{stem}.pom'
+          try:
+              with urllib.request.urlopen(url, timeout=30):
+                  print(f'{version} is already on Maven Central; nothing to publish')
+                  raise SystemExit(0)
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  raise
+          for name in ('CENTRAL_USERNAME', 'CENTRAL_PASSWORD', 'SIGNING_KEY', 'SIGNING_PASSPHRASE'):
+              if not os.environ.get(name):
+                  raise SystemExit(f'Missing Maven Central secret: {name}')
+          files = [root / f'{stem}{suffix}' for suffix in ('.jar', '-sources.jar', '-javadoc.jar')]
+          pom = root / f'{stem}.pom'
+          pom.write_bytes((root / 'pom.xml').read_bytes())
+          files.append(pom)
+          with tempfile.TemporaryDirectory() as home:
+              gpg = ['gpg', '--homedir', home, '--batch', '--yes']
+              subprocess.run(gpg + ['--import'], input=os.environ['SIGNING_KEY'].encode(), check=True, capture_output=True)
+              for path in files:
+                  subprocess.run(gpg + ['--pinentry-mode', 'loopback', '--passphrase-fd', '0', '--armor', '--detach-sign', str(path)],
+                                 input=os.environ['SIGNING_PASSPHRASE'].encode(), check=True, capture_output=True)
+          with zipfile.ZipFile('bundle.zip', 'w', zipfile.ZIP_DEFLATED) as bundle:
+              for path in files:
+                  for entry in (path, Path(str(path) + '.asc')):
+                      data = entry.read_bytes()
+                      name = f'{relative}/{entry.name}'
+                      bundle.writestr(name, data)
+                      for algorithm in ('md5', 'sha1'):
+                          bundle.writestr(name + '.' + algorithm, hashlib.new(algorithm, data).hexdigest())
+          boundary = 'ricemath-maven-bundle'
+          body = (f'--{boundary}\r\nContent-Disposition: form-data; name="bundle"; filename="bundle.zip"\r\n'
+                  'Content-Type: application/zip\r\n\r\n').encode() + Path('bundle.zip').read_bytes() + f'\r\n--{boundary}--\r\n'.encode()
+          token = base64.b64encode(f"{os.environ['CENTRAL_USERNAME']}:{os.environ['CENTRAL_PASSWORD']}".encode()).decode()
+          request = urllib.request.Request('https://central.sonatype.com/api/v1/publisher/upload?publishingType=AUTOMATIC',
+              data=body, headers={'Authorization': 'Bearer ' + token, 'Content-Type': 'multipart/form-data; boundary=' + boundary})
+          with urllib.request.urlopen(request, timeout=120) as response:
+              print('Maven Central deployment submitted: ' + response.read().decode())
+          PY
