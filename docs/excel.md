@@ -244,7 +244,7 @@ Examples use metres and kilonewtons. Steel has `e = 210e6` kN/mÂ²; `i = 8e-5` mâ
 
 ### `INFLUENCE_DEFLECTION`
 
-**In plain words:** Answers: how far does a moving unit weight bend the beam at one chosen section? Multiply the result by the weight.
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Call:** `=BEAMS.INFLUENCE_DEFLECTION(span, section, load_x, e, i)`
 
@@ -276,7 +276,7 @@ Examples use metres and kilonewtons. Steel has `e = 210e6` kN/mÂ²; `i = 8e-5` mâ
 
 ### `INFLUENCE_SLOPE`
 
-**In plain words:** Answers: how much does a moving unit weight tilt the beam at one chosen section? Multiply the result by the weight.
+**In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Call:** `=BEAMS.INFLUENCE_SLOPE(span, section, load_x, e, i)`
 
@@ -858,6 +858,9 @@ no core uncertain API and retain their existing worksheet forms.
 
 **Method:** The core's complete gradient with independent input deviations; nearby continuous corners use the full conservative gradient and a warning.
 
+
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
 
 ## Technical notes
 

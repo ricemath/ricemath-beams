@@ -47,3 +47,5 @@ The first axle is the one that leads. `spacings[k]` is the gap between axle k an
 ## Related functions and guides
 
 See [influence lines](beam-influence-lines.md), the [simply supported guide](simply-supported-beam-deflection.md), the [API index](../../README.md#function-index) and the [guide index](index.md).
+
+Plain calls keep the same signature, type, result bits and speed, with no new argument or installation. See [Numbers with an uncertainty](numbers-with-an-uncertainty.md) for optional measured inputs and warnings.

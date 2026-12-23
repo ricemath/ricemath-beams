@@ -1637,6 +1637,27 @@ See the [validation report](https://github.com/ricemath/ricemath-beams/blob/main
 
 The batch functions are in the Rust library only.
 
+### influence_deflection
+
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
+
+Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
+
+### influence_slope
+
+**In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
+
+Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
+
+## Numbers with an uncertainty
+
+Plain calls keep the same signature, type, result bits and speed; there is no new argument or required dependency.
+Use a measured number only when you want to carry an input standard deviation through a result.
+Plain: `SimplePoint::new(4.0_f64, 2.0, 8.0)?`.
+Uncertain: `SimplePoint::new_u(Measured::exact(4.0_f64), Measured::exact(2.0), Measured::new(8.0, 0.4)?)?`.
+Import `ricemath_beams::uncertain::Measured`; call `reactions_u` or `at_u` and inspect each warning and unavailable field.
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for complete examples, correlated inputs and limits.
+
 ## Release notes
 
 Newest first. [The full CHANGELOG.md](https://github.com/ricemath/ricemath-beams/blob/main/CHANGELOG.md) has the notes for all languages.

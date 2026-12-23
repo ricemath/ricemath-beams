@@ -694,6 +694,18 @@ Not in this language: BatchError, batch_kernel, influence_moment_batch, influenc
 These Rust-only items have no function in the C header. For batch work, call
 an influence method for each item. The total beam length is supplied by the caller.
 
+### influenceDeflection
+
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
+
+Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
+
+### influenceSlope
+
+**In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
+
+Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
+
 ## Numbers with an uncertainty
 
 Plain calls do not change: same signatures, same results, same error messages.
@@ -717,6 +729,9 @@ WARNING. If an output has a jump, `isAvailable()` is false and reading it throws
 that names `std_dev`. The methods `reactionsPropagate`, `atPropagate`, `extremesPropagate` and
 `influencePropagate` take arrays and a row-major correlation matrix (`null` for none).
 The uncertain overloads use `double`; the `float` overloads stay plain.
+
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
 
 ## Release notes
 

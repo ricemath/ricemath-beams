@@ -453,7 +453,7 @@ Other functions give text: `rm_beams_version()`, `rm_beams_status_name(kind)` an
 
 ### influence_deflection
 
-**In plain words:** Answers: how far does the beam move at one chosen section when a unit weight stands at a chosen place?
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Call:** `status = rm_beams_influence_deflection(span, section, load_x, e, i, out, detail)`
 
@@ -468,7 +468,7 @@ Other functions give text: `rm_beams_version()`, `rm_beams_status_name(kind)` an
 
 ### influence_slope
 
-**In plain words:** Answers: how much does the beam tilt at one chosen section when a unit weight stands at a chosen place?
+**In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Call:** `status = rm_beams_influence_slope(span, section, load_x, e, i, out, detail)`
 
@@ -571,6 +571,9 @@ Other functions give text: `rm_beams_version()`, `rm_beams_status_name(kind)` an
 **Result:** `out` is an `rm_beams_response`.
 
 Not in this language: length, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
+
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
 
 ## Release notes
 

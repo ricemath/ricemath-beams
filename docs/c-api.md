@@ -1077,7 +1077,7 @@ printf("%d %.15g\n", (int)s, v);
 
 ### `influence_deflection`
 
-- **In plain words:** Answers: how much does the beam bend at one chosen section when a unit force stands at one place?
+- **In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 - **Call:**
 
@@ -1118,7 +1118,7 @@ printf("%d %.15g\n", (int)s, v);
 
 ### `influence_slope`
 
-- **In plain words:** Answers: how much does the beam turn at one chosen section when a unit force stands at one place?
+- **In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 - **Call:**
 
@@ -1653,6 +1653,9 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
+
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
 
 ## Technical notes
 

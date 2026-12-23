@@ -544,7 +544,7 @@ fprintf('%.12g\n', r);
 
 ### `influence_deflection`
 
-**In plain words:** Answers: how far does a moving unit weight bend the beam at one chosen section? Multiply the result by the weight.
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Call:** `r = ricemath.beams.influence_deflection(span, section, load_x, e, i)`
 
@@ -579,7 +579,7 @@ fprintf('%.12g\n', r);
 
 ### `influence_slope`
 
-**In plain words:** Answers: how much does a moving unit weight tilt the beam at one chosen section? Multiply the result by the weight.
+**In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Call:** `r = ricemath.beams.influence_slope(span, section, load_x, e, i)`
 
@@ -1063,6 +1063,9 @@ A measured beam vector is one scalar struct, for example
 then `ricemath.beams.at(beam, 2, 21, 3)`. The first value is the exact C beam-kind code;
 the next four slots keep the plain vector order. Kinds 0, 1, 3, 5, 6, 7, 8, 10, 12 and 14
 support uncertainty; kind 5 has no uncertain extremes. Slice calls have no uncertain form.
+
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
 
 ## Technical notes
 

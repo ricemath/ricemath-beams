@@ -51,3 +51,5 @@ When the force is at the section, the shear ordinate is the right-side value (si
 ## Related functions and guides
 
 For moving axle trains see [maximum moment under moving loads](moving-load-maximum-bending-moment.md), which uses `influence_moment`. For one fixed force see the [simply supported guide](simply-supported-beam-deflection.md). See the [API index](../../README.md#function-index) and the [guide index](index.md).
+
+Plain calls keep the same signature, type, result bits and speed, with no new argument or installation. See [Numbers with an uncertainty](numbers-with-an-uncertainty.md) for optional measured inputs and warnings.
