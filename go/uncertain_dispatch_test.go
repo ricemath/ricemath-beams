@@ -35,44 +35,55 @@ func referenceUncertain(name string, v, u []float64, c [][]float64) (Uncertain[f
 	var jets beamJets
 	var factory func([]float64) (Beam[float64], error)
 	n := 2
+	kind := ""
 	switch parts[0] {
 	case "simple_uniform":
+		kind = "SimpleUniform"
 		n = 2
 		jets = jetSimpleUniform
 		factory = func(v []float64) (Beam[float64], error) { return NewSimpleUniform(v[0], v[1]) }
 	case "simple_triangular":
+		kind = "SimpleTriangular"
 		n = 2
 		jets = jetSimpleTriangular
 		factory = func(v []float64) (Beam[float64], error) { return NewSimpleTriangular(v[0], v[1]) }
 	case "cantilever_uniform":
+		kind = "CantileverUniform"
 		n = 2
 		jets = jetCantileverUniform
 		factory = func(v []float64) (Beam[float64], error) { return NewCantileverUniform(v[0], v[1]) }
 	case "cantilever_triangular":
+		kind = "CantileverTriangular"
 		n = 2
 		jets = jetCantileverTriangular
 		factory = func(v []float64) (Beam[float64], error) { return NewCantileverTriangular(v[0], v[1]) }
 	case "cantilever_end_couple":
+		kind = "CantileverEndCouple"
 		n = 2
 		jets = jetCantileverEndCouple
 		factory = func(v []float64) (Beam[float64], error) { return NewCantileverEndCouple(v[0], v[1]) }
 	case "fixed_uniform":
+		kind = "FixedUniform"
 		n = 2
 		jets = jetFixedUniform
 		factory = func(v []float64) (Beam[float64], error) { return NewFixedUniform(v[0], v[1]) }
 	case "propped_uniform":
+		kind = "ProppedUniform"
 		n = 2
 		jets = jetProppedUniform
 		factory = func(v []float64) (Beam[float64], error) { return NewProppedUniform(v[0], v[1]) }
 	case "simple_point":
+		kind = "SimplePoint"
 		n = 3
 		jets = jetSimplePoint
 		factory = func(v []float64) (Beam[float64], error) { return NewSimplePoint(v[0], v[1], v[2]) }
 	case "cantilever_point":
+		kind = "CantileverPoint"
 		n = 3
 		jets = jetCantileverPoint
 		factory = func(v []float64) (Beam[float64], error) { return NewCantileverPoint(v[0], v[1], v[2]) }
 	case "simple_end_moments":
+		kind = "SimpleEndMoments"
 		n = 3
 		jets = jetSimpleEndMoments
 		factory = func(v []float64) (Beam[float64], error) { return NewSimpleEndMoments(v[0], v[1], v[2]) }
@@ -80,7 +91,7 @@ func referenceUncertain(name string, v, u []float64, c [][]float64) (Uncertain[f
 	if factory == nil {
 		return Uncertain[float64]{}, 0, invalid("reference", "unknown function")
 	}
-	r, err := propagateBeam(parts[0], operation, len(v), n, v, u, c, factory, jets)
+	r, err := propagateBeam(kind, operation, len(v), n, v, u, c, factory, jets)
 	p, plainErr := nominalBeam(operation, n, v, factory)
 	if plainErr != nil {
 		return Uncertain[float64]{}, 0, plainErr

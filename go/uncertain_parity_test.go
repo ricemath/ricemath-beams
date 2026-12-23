@@ -157,3 +157,13 @@ func TestUncertainNonFinite(t *testing.T) {
 		t.Fatal(err)
 	}
 }
+
+func compareUncertainNominal[T Float](t *testing.T, plain []T, uncertain []Uncertain[T]) {
+	t.Helper()
+	for k, p := range plain {
+		u := uncertain[k]
+		if math.Float64bits(float64(p)) != math.Float64bits(float64(u.Value)) || u.StdDev != 0 || u.Warning != nil || u.Err != nil {
+			t.Fatal(p, u)
+		}
+	}
+}

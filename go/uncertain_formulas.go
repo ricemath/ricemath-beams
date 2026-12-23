@@ -15,7 +15,6 @@ func jetSimpleUniform(operation string, inputs []jet, left bool) [4]jet {
 	_ = S
 	_ = D
 	if operation == "extremes" {
-
 		return [4]jet{M.div(jc(8)), l.div(jc(2)), jc(5).neg().mul(D).div(jc(384)), l.div(jc(2))}
 	}
 	x := inputs[2]
@@ -24,6 +23,7 @@ func jetSimpleUniform(operation string, inputs []jet, left bool) [4]jet {
 	q := z.mul(r)
 	return [4]jet{F.mul(r.sub(z).div(jc(2))), M.mul(q.div(jc(2))), S.mul(r.sub(z).neg().mul(jc(1).add(jc(2).mul(q))).div(jc(24))), D.mul(q.neg().mul(jc(1).add(q)).div(jc(24)))}
 }
+
 func jetSimpleTriangular(operation string, inputs []jet, left bool) [4]jet {
 	l := inputs[0]
 	w := inputs[1]
@@ -46,6 +46,7 @@ func jetSimpleTriangular(operation string, inputs []jet, left bool) [4]jet {
 	r := l.sub(x).div(l)
 	return [4]jet{F.mul(jc(1).sub(jc(3).mul(z).mul(z)).div(jc(6))), M.mul(z.mul(r).mul(jc(1).add(z)).div(jc(6))), S.mul(jc(7).sub(jc(30).mul(z).mul(z)).add(jc(15).mul(z).mul(z).mul(z).mul(z)).neg().div(jc(360))), D.mul(z.neg().mul(r).mul(jc(1).add(z)).mul(jc(7).sub(jc(3).mul(z).mul(z))).div(jc(360)))}
 }
+
 func jetCantileverUniform(operation string, inputs []jet, left bool) [4]jet {
 	l := inputs[0]
 	w := inputs[1]
@@ -60,7 +61,6 @@ func jetCantileverUniform(operation string, inputs []jet, left bool) [4]jet {
 	_ = S
 	_ = D
 	if operation == "extremes" {
-
 		return [4]jet{M.neg().div(jc(2)), jc(0), D.neg().div(jc(8)), l}
 	}
 	x := inputs[2]
@@ -68,6 +68,7 @@ func jetCantileverUniform(operation string, inputs []jet, left bool) [4]jet {
 	r := l.sub(x).div(l)
 	return [4]jet{F.mul(r), M.mul(r.neg().mul(r).div(jc(2))), S.mul(z.neg().mul(jc(1).add(r).add(r.mul(r))).div(jc(6))), D.mul(z.neg().mul(z).mul(jc(3).add(jc(2).mul(r)).add(r.mul(r))).div(jc(24)))}
 }
+
 func jetCantileverTriangular(operation string, inputs []jet, left bool) [4]jet {
 	l := inputs[0]
 	w := inputs[1]
@@ -82,7 +83,6 @@ func jetCantileverTriangular(operation string, inputs []jet, left bool) [4]jet {
 	_ = S
 	_ = D
 	if operation == "extremes" {
-
 		return [4]jet{M.neg().div(jc(6)), jc(0), D.neg().div(jc(30)), l}
 	}
 	x := inputs[2]
@@ -90,6 +90,7 @@ func jetCantileverTriangular(operation string, inputs []jet, left bool) [4]jet {
 	r := l.sub(x).div(l)
 	return [4]jet{F.mul(r.mul(r).div(jc(2))), M.mul(r.neg().mul(r).mul(r).div(jc(6))), S.mul(z.neg().mul(jc(1).add(r)).mul(jc(1).add(r.mul(r))).div(jc(24))), D.mul(z.neg().mul(z).mul(jc(4).add(jc(3).mul(r)).add(jc(2).mul(r).mul(r)).add(r.mul(r).mul(r))).div(jc(120)))}
 }
+
 func jetCantileverEndCouple(operation string, inputs []jet, left bool) [4]jet {
 	l := inputs[0]
 	w := inputs[1]
@@ -103,6 +104,7 @@ func jetCantileverEndCouple(operation string, inputs []jet, left bool) [4]jet {
 	x := inputs[2]
 	return [4]jet{jc(0), w.neg(), w.div(e).neg().mul(x.div(i)), w.div(e).neg().mul(x.div(i)).mul(x).div(jc(2))}
 }
+
 func jetFixedUniform(operation string, inputs []jet, left bool) [4]jet {
 	l := inputs[0]
 	w := inputs[1]
@@ -117,7 +119,6 @@ func jetFixedUniform(operation string, inputs []jet, left bool) [4]jet {
 	_ = S
 	_ = D
 	if operation == "extremes" {
-
 		return [4]jet{M.neg().div(jc(12)), jc(0), D.neg().div(jc(384)), l.div(jc(2))}
 	}
 	x := inputs[2]
@@ -126,6 +127,7 @@ func jetFixedUniform(operation string, inputs []jet, left bool) [4]jet {
 	q := z.mul(r)
 	return [4]jet{F.mul(r.sub(z).div(jc(2))), M.mul(jc(1).sub(jc(6).mul(q)).neg().div(jc(12))), S.mul(q.neg().mul(r.sub(z)).div(jc(12))), D.mul(q.neg().mul(q).div(jc(24)))}
 }
+
 func jetProppedUniform(operation string, inputs []jet, left bool) [4]jet {
 	l := inputs[0]
 	w := inputs[1]
@@ -149,6 +151,7 @@ func jetProppedUniform(operation string, inputs []jet, left bool) [4]jet {
 	r := l.sub(x).div(l)
 	return [4]jet{F.mul(jc(5).sub(jc(8).mul(z)).div(jc(8))), M.mul(r.mul(jc(4).mul(z).sub(jc(1))).div(jc(8))), S.mul(z.neg().mul(jc(6).sub(jc(15).mul(z)).add(jc(8).mul(z).mul(z))).div(jc(48))), D.mul(z.neg().mul(z).mul(r).mul(jc(1).add(jc(2).mul(r))).div(jc(48)))}
 }
+
 func jetSimplePoint(operation string, inputs []jet, left bool) [4]jet {
 	l := inputs[0]
 	a := inputs[1]
@@ -186,6 +189,7 @@ func jetSimplePoint(operation string, inputs []jet, left bool) [4]jet {
 	dr := x.sub(a).div(l)
 	return [4]jet{F.mul(al.neg()), M.mul(al).mul(r), S.mul(al.mul(be.mul(jc(1).add(al)).sub(jc(3).mul(r).mul(r))).div(jc(6))), D.mul(al.neg().mul(r).mul(dr.mul(be.add(r)).add(ab2)).div(jc(6)))}
 }
+
 func jetCantileverPoint(operation string, inputs []jet, left bool) [4]jet {
 	l := inputs[0]
 	a := inputs[1]
@@ -201,7 +205,6 @@ func jetCantileverPoint(operation string, inputs []jet, left bool) [4]jet {
 	_ = S
 	_ = D
 	if operation == "extremes" {
-
 		return [4]jet{p.neg().mul(a), jc(0), p.div(e).neg().mul(a.div(i)).mul(a).mul(jc(3).mul(l).sub(a)).div(jc(6)), l}
 	}
 	x := inputs[3]
@@ -210,6 +213,7 @@ func jetCantileverPoint(operation string, inputs []jet, left bool) [4]jet {
 	}
 	return [4]jet{jc(0), jc(0), p.div(e).neg().mul(a.div(i)).mul(a).div(jc(2)), p.div(e).neg().mul(a.div(i)).mul(a).mul(jc(3).mul(x).sub(a)).div(jc(6))}
 }
+
 func jetSimpleEndMoments(operation string, inputs []jet, left bool) [4]jet {
 	l := inputs[0]
 	ma := inputs[1]
@@ -224,6 +228,7 @@ func jetSimpleEndMoments(operation string, inputs []jet, left bool) [4]jet {
 	sb := mb.div(e).mul(l.div(i))
 	return [4]jet{mb.sub(ma).div(l), ma.mul(r).add(mb.mul(z)), sa.mul(jc(2).sub(jc(6).mul(z)).add(jc(3).mul(z).mul(z)).neg().div(jc(6))).add(sb.mul(jc(1).sub(jc(3).mul(z).mul(z)).neg().div(jc(6)))), sa.mul(l).mul(z.neg().mul(r).mul(jc(1).add(r)).div(jc(6))).add(sb.mul(l).mul(z.neg().mul(r).mul(jc(1).add(z)).div(jc(6))))}
 }
+
 func influenceJet(kind string, inputs []jet, left bool) jet {
 	l := inputs[0]
 	if kind == "ReactionA" {
