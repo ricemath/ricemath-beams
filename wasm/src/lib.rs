@@ -138,7 +138,7 @@ pub fn call<T: Float>(
 ) -> Result<(), Fault> {
     out.clear();
     if what >= 10 {
-        return if core::mem::size_of::<T>() == 4 {
+        return if size_of::<T>() == 4 {
             uncertain::call_f32(function, what - 10, args, out)
         } else {
             uncertain::call_f64(function, what - 10, args, out)

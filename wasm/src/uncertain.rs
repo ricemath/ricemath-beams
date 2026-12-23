@@ -1,6 +1,6 @@
 //! Uncertainty protocol over the shared C propagation boundary.
 use crate::{Fault, RmBeamsError, blank_error, copy_text};
-use ricemath_beams_capi::*;
+use ricemath_beams_capi::{RmBeamsErrorDetail, uncertain::*};
 
 macro_rules! dispatch {
     ($name:ident, $t:ty, $rp:ident, $at:ident, $ex:ident, $($id:literal => $f:ident),*) => {
@@ -18,7 +18,7 @@ macro_rules! dispatch {
             let mut stds = [0 as $t; 4];
             let mut notes = [0_i32; 4];
             let mut grad = vec![0 as $t; 4 * n];
-            let mut detail = RmBeamsErrorDetail::default();
+            let mut detail = RmBeamsErrorDetail {code: 0, set: 0, expected: 0, found: 0, index: 0, expected_value: 0.0, found_value: 0.0, field: [0;32], reason: [0;128]};
             // SAFETY: counts are checked before the C boundary; all buffers are distinct and large enough.
             let rc = unsafe {
                 let (v, u, c, ov, os, on, og, d) = (v.as_ptr(), u.as_ptr(), core::ptr::null(), values.as_mut_ptr(), stds.as_mut_ptr(), notes.as_mut_ptr(), grad.as_mut_ptr(), &raw mut detail);
