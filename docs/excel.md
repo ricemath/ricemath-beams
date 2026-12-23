@@ -672,127 +672,6 @@ See the [full changelog](https://github.com/ricemath/ricemath-beams/blob/main/CH
 
 Report a problem on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
 
-## Technical notes
-
-The manifest declares namespace `BEAMS`, CustomFunctionsRuntime 1.1 and
-SharedRuntime 1.1. The shared runtime page `excel/src/functions.html` loads
-Office.js and `register.js`. After Office is ready, registration fetches
-`ricemath_beams_wasm.wasm`, calls the wrapper's `load` and `setEngine`, installs
-the Office error factory, and associates every id with its TypeScript function.
-
-`excel/tools/addin.mjs functions-json` generates `excel/generated/functions.json`
-from the JSDoc in `excel/src/functions.ts`. It includes descriptions, arguments,
-and scalar/matrix shapes. The manifest points Excel to this metadata, the
-script, and the page. `functions-json --check` detects drift without writing.
-Do not edit the generated JSON by hand.
-
-TypeScript reshapes ranges and results; `wasm/js/beams.js` dispatches calculations to Rust.
-One module instance serves the runtime; use a separate instance per worker outside Excel.
-See [WebAssembly](https://github.com/ricemath/ricemath-beams/blob/main/docs/wasm.md) for the ABI.
-
-Owner tool installation (the gate never runs `npm install`):
-
-```sh
-npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
-export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
-```
-
-`RICEMATH_JS_TOOLS` can override that prefix. The private Excel package has no
-runtime npm dependency. TypeScript must support erasable syntax and relative
-import-extension rewriting; Node 22 with `--experimental-strip-types` executes
-the tests and example directly.
-
-Run `nice -n 10 tools/gate.sh` from the checkout. The Excel steps are:
-
-- `functions-json --check`: generated metadata matches JSDoc.
-- `tsc -p excel/tsconfig.json --noEmit`: strict source types; an additional strict
-  invocation checks `excel/tests/*.test.ts` with the host's Node types.
-- ESLint with `excel/eslint.config.mjs`, strict type checking and zero warnings
-  for `excel/src` and `excel/tests`; Prettier checks all of `excel/`.
-- `node excel/tools/addin.mjs check-manifest`: offline XML, namespace, version,
-  HTTPS URL and resource checks.
-- `RICEMATH_BEAMS_WASM=... RICEMATH_BEAMS_RESULTS=... node --experimental-strip-types --test excel/tests/*.test.ts`:
-  fixture replay, dispatch, registration, metadata/manifest rejection tests and
-  this document's output and source checks; no Excel host is needed.
-- `node excel/tools/addin.mjs build target/excel/dist`: compile and copy the
-  runtime resources and module built by the earlier WebAssembly step.
-
-The gate reports skipped optional tools or targets and ends with `GATE GREEN` on success.
-Use only `// eslint-disable-next-line <rule> -- <reason>` for lint exceptions;
-name the rule and explain why. Do not add broad disables.
-
-The complete command-line example checks successful and failing calls:
-
-Run from the repository root after building the WebAssembly module:
-```sh
-node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_beams_wasm.wasm
-```
-
-The example loads the module from its first argument and calls `setEngine`.
-Numbers are printed with 12 significant digits. The final two rows intentionally
-show error cells; the text after the cell code is the hover message. The empty
-`{}` in the final row is a display convention for the invalid empty spacing list.
-`docs.test.ts` checks the output line by line and checks the source block exactly.
-
-<!-- expected output of excel/examples/example.ts -->
-
-```text
-Formula | Result (spill rows separated by semicolons)
-=BEAMS.INFLUENCE_REACTION_A(6,2) | 0.666666666667
-=BEAMS.INFLUENCE_DEFLECTION(6,3,2,200,4) | -0.00479166666667
-=BEAMS.MOVING_MAX_MOMENT(6,{10,20},{2}) | 35.5555555556, 2.66666666667, 4.66666666667
-=BEAMS.SEARCH_EXTREMES({8,4,3},200,4,{4}) | -3.00000000000, 0.00000000000, -0.0300000000000, 4.00000000000
-=BEAMS.CONTINUOUS_AT({6,10,0,0},0,3,200,4) | 0.00000000000, 45.0000000000, 0.00000000000, -0.210937500000
-=BEAMS.INFLUENCE_REACTION_A(0,0) | #NUM!: invalid_input (status 1): span must be finite and greater than 0
-=BEAMS.MOVING_MAX_MOMENT(6,{10,20},{}) | #VALUE!: length_mismatch (status 2): spacings
-```
-
-```ts
-import { readFileSync } from "node:fs";
-import { load } from "../../wasm/js/beams.js";
-import { setEngine } from "../src/engine.ts";
-import * as beams from "../src/functions.ts";
-
-const modulePath = process.argv[2];
-if (!modulePath) throw new Error("Usage: node --experimental-strip-types example.ts module.wasm");
-setEngine(await load(readFileSync(modulePath)));
-
-function show(formula: string, calculate: () => number | number[][]): void {
-  let result: string;
-  try {
-    const value = calculate();
-    result = (typeof value === "number" ? [[value]] : value)
-      .map((row: number[]): string =>
-        row.map((cell: number): string => cell.toPrecision(12)).join(", "),
-      )
-      .join("; ");
-  } catch (error: unknown) {
-    if (!(error instanceof Error) || !/^#(?:NUM|VALUE)!:/.test(error.message)) throw error;
-    result = error.message;
-  }
-  console.log(`${formula} | ${result}`);
-}
-
-console.log("Formula | Result (spill rows separated by semicolons)");
-show("=BEAMS.INFLUENCE_REACTION_A(6,2)", (): number => beams.influence_reaction_a(6, 2));
-show("=BEAMS.INFLUENCE_DEFLECTION(6,3,2,200,4)", (): number =>
-  beams.influence_deflection(6, 3, 2, 200, 4),
-);
-show("=BEAMS.MOVING_MAX_MOMENT(6,{10,20},{2})", (): number[][] =>
-  beams.moving_max_moment(6, [[10, 20]], [[2]]),
-);
-show("=BEAMS.SEARCH_EXTREMES({8,4,3},200,4,{4})", (): number[][] =>
-  beams.search_extremes([[8, 4, 3]], 200, 4, [[4]]),
-);
-show("=BEAMS.CONTINUOUS_AT({6,10,0,0},0,3,200,4)", (): number[][] =>
-  beams.continuous_at([[6, 10, 0, 0]], 0, 3, 200, 4),
-);
-show("=BEAMS.INFLUENCE_REACTION_A(0,0)", (): number => beams.influence_reaction_a(0, 0));
-show("=BEAMS.MOVING_MAX_MOMENT(6,{10,20},{})", (): number[][] =>
-  beams.moving_max_moment(6, [[10, 20]], [[]]),
-);
-```
-
 ## Uncertainty
 
 Existing formulas do not change. A cell holds one number, so the same function name
@@ -978,6 +857,128 @@ no core uncertain API and retain their existing worksheet forms.
 ```
 
 **Method:** The core's complete gradient with independent input deviations; nearby continuous corners use the full conservative gradient and a warning.
+
+
+## Technical notes
+
+The manifest declares namespace `BEAMS`, CustomFunctionsRuntime 1.1 and
+SharedRuntime 1.1. The shared runtime page `excel/src/functions.html` loads
+Office.js and `register.js`. After Office is ready, registration fetches
+`ricemath_beams_wasm.wasm`, calls the wrapper's `load` and `setEngine`, installs
+the Office error factory, and associates every id with its TypeScript function.
+
+`excel/tools/addin.mjs functions-json` generates `excel/generated/functions.json`
+from the JSDoc in `excel/src/functions.ts`. It includes descriptions, arguments,
+and scalar/matrix shapes. The manifest points Excel to this metadata, the
+script, and the page. `functions-json --check` detects drift without writing.
+Do not edit the generated JSON by hand.
+
+TypeScript reshapes ranges and results; `wasm/js/beams.js` dispatches calculations to Rust.
+One module instance serves the runtime; use a separate instance per worker outside Excel.
+See [WebAssembly](https://github.com/ricemath/ricemath-beams/blob/main/docs/wasm.md) for the ABI.
+
+Owner tool installation (the gate never runs `npm install`):
+
+```sh
+npm install --prefix ~/.local/share/ricemath-js-tools typescript eslint typescript-eslint prettier @types/node
+export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
+```
+
+`RICEMATH_JS_TOOLS` can override that prefix. The private Excel package has no
+runtime npm dependency. TypeScript must support erasable syntax and relative
+import-extension rewriting; Node 22 with `--experimental-strip-types` executes
+the tests and example directly.
+
+Run `nice -n 10 tools/gate.sh` from the checkout. The Excel steps are:
+
+- `functions-json --check`: generated metadata matches JSDoc.
+- `tsc -p excel/tsconfig.json --noEmit`: strict source types; an additional strict
+  invocation checks `excel/tests/*.test.ts` with the host's Node types.
+- ESLint with `excel/eslint.config.mjs`, strict type checking and zero warnings
+  for `excel/src` and `excel/tests`; Prettier checks all of `excel/`.
+- `node excel/tools/addin.mjs check-manifest`: offline XML, namespace, version,
+  HTTPS URL and resource checks.
+- `RICEMATH_BEAMS_WASM=... RICEMATH_BEAMS_RESULTS=... node --experimental-strip-types --test excel/tests/*.test.ts`:
+  fixture replay, dispatch, registration, metadata/manifest rejection tests and
+  this document's output and source checks; no Excel host is needed.
+- `node excel/tools/addin.mjs build target/excel/dist`: compile and copy the
+  runtime resources and module built by the earlier WebAssembly step.
+
+The gate reports skipped optional tools or targets and ends with `GATE GREEN` on success.
+Use only `// eslint-disable-next-line <rule> -- <reason>` for lint exceptions;
+name the rule and explain why. Do not add broad disables.
+
+The complete command-line example checks successful and failing calls:
+
+Run from the repository root after building the WebAssembly module:
+```sh
+node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_beams_wasm.wasm
+```
+
+The example loads the module from its first argument and calls `setEngine`.
+Numbers are printed with 12 significant digits. The final two rows intentionally
+show error cells; the text after the cell code is the hover message. The empty
+`{}` in the final row is a display convention for the invalid empty spacing list.
+`docs.test.ts` checks the output line by line and checks the source block exactly.
+
+<!-- expected output of excel/examples/example.ts -->
+
+```text
+Formula | Result (spill rows separated by semicolons)
+=BEAMS.INFLUENCE_REACTION_A(6,2) | 0.666666666667
+=BEAMS.INFLUENCE_DEFLECTION(6,3,2,200,4) | -0.00479166666667
+=BEAMS.MOVING_MAX_MOMENT(6,{10,20},{2}) | 35.5555555556, 2.66666666667, 4.66666666667
+=BEAMS.SEARCH_EXTREMES({8,4,3},200,4,{4}) | -3.00000000000, 0.00000000000, -0.0300000000000, 4.00000000000
+=BEAMS.CONTINUOUS_AT({6,10,0,0},0,3,200,4) | 0.00000000000, 45.0000000000, 0.00000000000, -0.210937500000
+=BEAMS.INFLUENCE_REACTION_A(0,0) | #NUM!: invalid_input (status 1): span must be finite and greater than 0
+=BEAMS.MOVING_MAX_MOMENT(6,{10,20},{}) | #VALUE!: length_mismatch (status 2): spacings
+```
+
+```ts
+import { readFileSync } from "node:fs";
+import { load } from "../../wasm/js/beams.js";
+import { setEngine } from "../src/engine.ts";
+import * as beams from "../src/functions.ts";
+
+const modulePath = process.argv[2];
+if (!modulePath) throw new Error("Usage: node --experimental-strip-types example.ts module.wasm");
+setEngine(await load(readFileSync(modulePath)));
+
+function show(formula: string, calculate: () => number | number[][]): void {
+  let result: string;
+  try {
+    const value = calculate();
+    result = (typeof value === "number" ? [[value]] : value)
+      .map((row: number[]): string =>
+        row.map((cell: number): string => cell.toPrecision(12)).join(", "),
+      )
+      .join("; ");
+  } catch (error: unknown) {
+    if (!(error instanceof Error) || !/^#(?:NUM|VALUE)!:/.test(error.message)) throw error;
+    result = error.message;
+  }
+  console.log(`${formula} | ${result}`);
+}
+
+console.log("Formula | Result (spill rows separated by semicolons)");
+show("=BEAMS.INFLUENCE_REACTION_A(6,2)", (): number => beams.influence_reaction_a(6, 2));
+show("=BEAMS.INFLUENCE_DEFLECTION(6,3,2,200,4)", (): number =>
+  beams.influence_deflection(6, 3, 2, 200, 4),
+);
+show("=BEAMS.MOVING_MAX_MOMENT(6,{10,20},{2})", (): number[][] =>
+  beams.moving_max_moment(6, [[10, 20]], [[2]]),
+);
+show("=BEAMS.SEARCH_EXTREMES({8,4,3},200,4,{4})", (): number[][] =>
+  beams.search_extremes([[8, 4, 3]], 200, 4, [[4]]),
+);
+show("=BEAMS.CONTINUOUS_AT({6,10,0,0},0,3,200,4)", (): number[][] =>
+  beams.continuous_at([[6, 10, 0, 0]], 0, 3, 200, 4),
+);
+show("=BEAMS.INFLUENCE_REACTION_A(0,0)", (): number => beams.influence_reaction_a(0, 0));
+show("=BEAMS.MOVING_MAX_MOMENT(6,{10,20},{})", (): number[][] =>
+  beams.moving_max_moment(6, [[10, 20]], [[]]),
+);
+```
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
