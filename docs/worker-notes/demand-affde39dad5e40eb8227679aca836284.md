@@ -11,3 +11,4 @@ R oracle replay and exact-search nominal tests pass (142 assertions total with e
 The expanded R beam oracle replay exposed field-level mismatches; inspecting those before final validation. Python diagnostic, exact-bit, and partial-unavailability tests all pass.
 Gate reached Go staticcheck, then failed because its default cache is read-only. R beam oracle adapter now maps moment/deflection to the binding field names. Restarting the unchanged gate with a writable cache environment.
 Expanded R oracle suite passes all 442 assertions in 6 seconds. Python focused and documentation suites pass all 38 tests. Gate rerun uses XDG_CACHE_HOME under target.
+All source changes and focused tests are complete. R replays all beam and influence reference fields; Python checks numeric-path attribute isolation and partial unavailability. Waiting for the full gate with its writable cache.
