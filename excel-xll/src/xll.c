@@ -7,6 +7,7 @@
 #include "ricemath_beams_uncertain.h"
 #include <stdio.h>
 #include <math.h>
+#include <float.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 
@@ -166,7 +167,7 @@ static int deviation(XLOPER12 *cell, double *value) {
     else if (number->xltype == xltypeInt) { *value = (double)number->val.integer; }
     else { ok = 0; }
     if ((coerced.xltype & xlbitXLFree) != 0) { XLOPER12 *release[] = {&coerced}; (void)Excel12v(xlFree, NULL, 1, release); }
-    return ok && isfinite(*value) && *value >= 0;
+    return ok && (*value <= DBL_MAX) && *value >= 0;
 }
 #define U_TWO(name) \
     __declspec(dllexport) XLOPER12 *xll_##name(double span, double load_x, XLOPER12 *std_span, XLOPER12 *std_load_x); \

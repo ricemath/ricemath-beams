@@ -6,3 +6,4 @@ Implemented six add-in wrappers with mixed value/std_dev/note rows and generated
 Add-in reference replay passes; invalid deviations use the existing #VALUE! bad-call mapping. Added XLL wrappers preserving empty deviation cells and returning named notes beside errors.
 Added XLL independent reference replay and edge cases, plus later uncertainty sections in both Excel pages. Running strict TypeScript/lint checks and the full gate.
 Strict lint required nullable deviation parameter types for actual blank cells; metadata still emits numeric parameters. XLL notes now name all nearby input bounds and the branch-deciding seam.
+Focused add-in tests found documentation structure requirements (per-function sections and shared footer last); adjusting the new later section to meet those existing checks. Cross-build also exposed MinGW isfinite conversion and requires Cargo-reported native libraries.
