@@ -1,0 +1,100 @@
+# Copyright (c) 2026 Kevin J. Rice
+"""Given measured inputs, preserve correlations through ordinary public calls."""
+
+import math
+import sys
+from pathlib import Path
+
+import pyrmathbeams as beams
+import pytest
+
+
+class Measured:
+    """Small affine test number; coefficients refer to shared independent sources."""
+
+    def __init__(self, nominal: float, std_dev: float = 0, terms: dict | None = None) -> None:
+        """Keep source identity across subsequent arithmetic."""
+        self.nominal = nominal
+        self.terms = {id(self): std_dev} if terms is None else terms
+
+    @property
+    def std_dev(self) -> float:
+        """Return the norm of the independent source coefficients."""
+        return math.hypot(*self.terms.values())
+
+    def covariance(self, other: 'Measured') -> float:
+        """Return covariance from shared source coefficients."""
+        return sum(v * other.terms.get(k, 0) for k, v in self.terms.items())
+
+    def __add__(self, other: object) -> 'Measured':
+        """Add affine coefficients without discarding source identities."""
+        if not isinstance(other, Measured):
+            other = Measured(other)
+        keys = self.terms.keys() | other.terms.keys()
+        return Measured(self.nominal + other.nominal, terms={
+            k: self.terms.get(k, 0) + other.terms.get(k, 0) for k in keys
+        })
+
+    __radd__ = __add__
+
+    def __sub__(self, other: object) -> 'Measured':
+        """Subtract another affine number."""
+        return self + (-1 * other)
+
+    def __mul__(self, other: float) -> 'Measured':
+        """Scale all source coefficients."""
+        return Measured(self.nominal * other, terms={k: v * other for k, v in self.terms.items()})
+
+    __rmul__ = __mul__
+
+
+def test_shared_input() -> None:
+    """Given one source in two calls, subtraction uses the combined derivative."""
+    x = Measured(2, .01)
+    a = beams.influence_reaction_a(4, x)
+    b = beams.influence_reaction_b(4, x)
+    assert a.nominal == beams.influence_reaction_a(4, 2)
+    assert (a - b).std_dev == pytest.approx(.005)
+    assert (a - a).std_dev == 0
+    assert 'pyrmathuncertain' not in sys.modules
+
+
+def test_limits_errors_and_jump() -> None:
+    """Given a limit, corner or jump, expose C diagnostics with names."""
+    with pytest.warns(beams.NearLimitWarning, match='load_x'):
+        beams.influence_reaction_a(4, Measured(.001, .01))
+    with pytest.warns(beams.NearLimitWarning):
+        beams.influence_moment(4, 2, Measured(2, .01))
+    with pytest.raises(beams.BeamsError, match='load_x'):
+        beams.influence_reaction_a(4, Measured(-1, .01))
+    with pytest.raises(beams.BeamsError):
+        beams.influence_shear(4, 2, Measured(2, .01))
+    with pytest.raises(TypeError, match='uncertain'):
+        beams.moving_max_moment(4, [Measured(2, .01)], [])
+
+
+def test_reference() -> None:
+    """Given oracle rows, propagated derivatives and deviations match the reference."""
+    path = Path(__file__).resolve().parents[2] / 'tests/data/uncertain_reference.tsv'
+    for row in path.read_text().splitlines():
+        if row.startswith('#'):
+            continue
+        name, values, deviations, corr, gradient, expected = row.split('\t')
+        if not name.startswith('influence') or not hasattr(beams, name):
+            continue
+        v = list(map(float, values.split(',')))
+        u = list(map(float, deviations.split(',')))
+        inputs = [Measured(a, b) for a, b in zip(v, u, strict=True)]
+        if corr != 'none':
+            r = float(corr.split(',')[1])
+            inputs[1] = Measured(v[1], terms={
+                next(iter(inputs[0].terms)): r * u[1], id(inputs): math.sqrt(1-r*r)*u[1]
+            })
+        result = getattr(beams, name)(*inputs)
+        assert result.std_dev == pytest.approx(float(expected), rel=1e-9, abs=1e-45)
+        for x, g in zip(inputs, map(float, gradient.split(',')), strict=True):
+            # Recover derivatives with an independent perturbation source.
+            fresh = [Measured(a, b) for a, b in zip(v, u, strict=True)]
+            index = inputs.index(x)
+            y = getattr(beams, name)(*fresh)
+            assert y.terms[id(fresh[index])] / u[index] == pytest.approx(g, rel=1e-9, abs=1e-45)
