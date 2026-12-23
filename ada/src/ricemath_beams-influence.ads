@@ -47,10 +47,11 @@ package Ricemath_Beams.Influence is
    type Uncertain_Result (Success : Boolean := False) is record
       case Success is
          when True =>
-            Nominal : Nominal_Value;
-            Std_Dev : Real;
+            Nominal  : Nominal_Value;
+            Std_Dev  : Real;
             Gradient : Gradient_Vector;
-            Note : Integer;
+            Note     : Integer;
+
          when False =>
             Fault : Error;
       end case;
@@ -60,31 +61,31 @@ package Ricemath_Beams.Influence is
    function Image (Item : Uncertain_Result) return String;
    function Influence_Reaction_A
      (Span, Load_X : Measured;
-      Correlation : Correlation_Matrix := (1 .. 0 => (1 .. 0 => 0.0)))
+      Correlation  : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
       return Uncertain_Result;
    function Influence_Reaction_B
      (Span, Load_X : Measured;
-      Correlation : Correlation_Matrix := (1 .. 0 => (1 .. 0 => 0.0)))
+      Correlation  : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
       return Uncertain_Result;
    function Influence_Shear
      (Span, Section, Load_X : Measured;
-      Correlation : Correlation_Matrix := (1 .. 0 => (1 .. 0 => 0.0)))
-      return Uncertain_Result;
+      Correlation           : Correlation_Matrix :=
+        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result;
    function Influence_Moment
      (Span, Section, Load_X : Measured;
-      Correlation : Correlation_Matrix := (1 .. 0 => (1 .. 0 => 0.0)))
-      return Uncertain_Result;
+      Correlation           : Correlation_Matrix :=
+        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result;
    function Influence_Deflection
      (Span, Section, Load_X, E, I : Measured;
-      Correlation : Correlation_Matrix := (1 .. 0 => (1 .. 0 => 0.0)))
-      return Uncertain_Result;
+      Correlation                 : Correlation_Matrix :=
+        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result;
    function Influence_Slope
      (Span, Section, Load_X, E, I : Measured;
-      Correlation : Correlation_Matrix := (1 .. 0 => (1 .. 0 => 0.0)))
-      return Uncertain_Result;
+      Correlation                 : Correlation_Matrix :=
+        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result;
 private
    type Nominal_Value is record
-      Number : Real;
+      Number    : Real;
       Available : Boolean;
    end record;
    package F is new Ricemath_Beams.Floats (Real);

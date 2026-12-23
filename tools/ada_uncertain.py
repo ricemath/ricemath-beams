@@ -29,11 +29,14 @@ SPEC='''   --  Optional measured inputs; plain literal calls keep their original
 '''
 for name,args in ARGS.items():
     SPEC+=f'   function Influence_{name}\n     ('+', '.join(args)+''' : Measured;
-      Correlation : Correlation_Matrix := (1 .. 0 => (1 .. 0 => 0.0)))
+      Correlation : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
       return Uncertain_Result;
 '''
 p=ROOT/'ada/src/ricemath_beams-influence.ads'
 s=p.read_text()
+if '--  Optional measured inputs' in s:
+    s=s[:s.index('   --  Optional measured inputs')] + s[s.index('private\n   type Nominal_Value'): ]
+    s=s.replace('private\n   type Nominal_Value is record\n      Number : Real;\n      Available : Boolean;\n   end record;\n', 'private\n')
 if '--  Optional measured inputs' not in s:
     s=s.replace('private\n',SPEC+'private\n   type Nominal_Value is record\n      Number : Real;\n      Available : Boolean;\n   end record;\n')
 p.write_text(s)
@@ -170,6 +173,11 @@ BODY+='''   function C_Note_Text (Note : Interfaces.C.int)
       Uncertain_Reason : aliased constant String := "invalid uncertainty";
       --  Error text uses static library storage, never a local aliased string.
    begin
+      for Input of Inputs loop
+         if not F.Is_Finite (Input.Std_Dev) or else Input.Std_Dev < 0.0 then
+            return (False, Invalid (Std_Text'Access, Bad_Uncertainty'Access));
+         end if;
+      end loop;
       if not Nominal.Success then
          return (False, Nominal.Fault);
       end if;
@@ -241,10 +249,11 @@ BODY+='''      end if;
 for name,args in ARGS.items():
     BODY+=f'''   function Influence_{name}
      ({', '.join(args)} : Measured;
-      Correlation : Correlation_Matrix := (1 .. 0 => (1 .. 0 => 0.0)))
+      Correlation : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
       return Uncertain_Result
    is (Propagate ({name}, [{', '.join(args)}],
-       Influence_{name} ({', '.join(a+'.Value' for a in args)}), Correlation));
+       Influence_{name}
+         ({', '.join(a+'.Value' for a in args)}), Correlation));
 '''
 p=ROOT/'ada/src/ricemath_beams-influence.adb'
 s=p.read_text()
