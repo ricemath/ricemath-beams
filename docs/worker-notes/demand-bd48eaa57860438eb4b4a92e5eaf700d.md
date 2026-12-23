@@ -19,3 +19,4 @@ Final C lints pass with no repository warnings. Rebuilt XLL after helper refacto
 Rebuilt XLL passes all 18 registrations, 30 uncertain reference rows, exact-input checks and 395 legacy replay rows with zero failures. Full gate remains in progress.
 Confirmed Go staticcheck succeeds with the writable cache; no Go source changes were needed. Waiting for the full gate to finish its cross-platform and binding checks.
 Full gate continues; the ARM cross-target regression checks are running. No additional source changes have been necessary.
+The full gate passed ARM checks and Go lint (zero issues) and is running the remaining language bindings. All Excel-specific functional and lint checks have already passed independently.
