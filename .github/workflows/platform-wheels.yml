@@ -32,6 +32,21 @@ on:
         description: File stem of the C library, without lib prefix and without extension
         required: true
         type: string
+      package-kind:
+        description: "Kind of package: maturin (PyO3 module, the default) or ctypes (pure Python package with its own build backend that loads the C library with ctypes)"
+        required: false
+        default: maturin
+        type: string
+      test-command:
+        description: Command that runs the tests of the installed wheel, from the repository root (kind ctypes only; python is the python of the clean environment)
+        required: false
+        default: python -m unittest discover -s python/tests -v
+        type: string
+      c-library-dir:
+        description: Folder of the C library crate, relative to the repository root (kind ctypes only; empty means the workspace root)
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -44,9 +59,12 @@ env:
   REPLAY_PACKAGE: ${{ inputs.replay-package }}
   REPLAY_EXAMPLE: ${{ inputs.replay-example }}
   LIBRARY_STEM: ${{ inputs.library-stem }}
+  TEST_COMMAND: ${{ inputs.test-command }}
+  C_LIBRARY_DIR: ${{ inputs.c-library-dir }}
 
 jobs:
   native:
+    if: ${{ inputs.package-kind != 'ctypes' }}
     name: wheel ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     env:
@@ -116,6 +134,7 @@ jobs:
           if-no-files-found: error
 
   musl:
+    if: ${{ inputs.package-kind != 'ctypes' }}
     name: wheel ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -163,6 +182,7 @@ jobs:
           if-no-files-found: error
 
   emulated:
+    if: ${{ inputs.package-kind != 'ctypes' }}
     name: wheel ${{ matrix.platform }}
     runs-on: ubuntu-24.04
     strategy:
@@ -211,6 +231,83 @@ jobs:
             /venv/bin/python -c "import $PYTHON_PACKAGE; assert $PYTHON_PACKAGE._BACKEND == \"pyo3\""
             env "$REPLAY_RESULTS_VARIABLE=/w/fixture_results.tsv" /venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . /w/python/tests/test_replay.py
           '
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.platform }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  # Kind ctypes: a pure Python package (own build backend in python/pyproject.toml) that loads the
+  # C library with ctypes. No maturin. The C library is built first, then the wheel, then the
+  # wheel is installed in a clean environment and the tests run against the installed copy.
+  ctypes:
+    if: ${{ inputs.package-kind == 'ctypes' }}
+    name: wheel ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    env:
+      RUST_TARGET: ${{ matrix.target }}
+      PLATFORM_TAG: ${{ matrix.tag }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {platform: manylinux-x86_64, os: ubuntu-24.04, target: x86_64-unknown-linux-gnu, prefix: lib, suffix: .so, tag: manylinux_2_28_x86_64, image: "quay.io/pypa/manylinux_2_28_x86_64"}
+          - {platform: manylinux-aarch64, os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, prefix: lib, suffix: .so, tag: manylinux_2_28_aarch64, image: "quay.io/pypa/manylinux_2_28_aarch64"}
+          - {platform: macos-x86_64, os: macos-15-intel, target: x86_64-apple-darwin, prefix: lib, suffix: .dylib, tag: macosx_10_13_x86_64}
+          - {platform: macos-arm64, os: macos-15, target: aarch64-apple-darwin, prefix: lib, suffix: .dylib, tag: macosx_11_0_arm64}
+          - {platform: windows-x86_64, os: windows-2022, target: x86_64-pc-windows-msvc, prefix: "", suffix: .dll, tag: win_amd64}
+          - {platform: windows-arm64, os: windows-11-arm, target: aarch64-pc-windows-msvc, prefix: "", suffix: .dll, tag: win_arm64}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the native Rust target
+        if: runner.os != 'Linux'
+        shell: bash
+        run: rustup target add "$RUST_TARGET"
+      # Linux builds the C library inside the manylinux container, so the library needs only an old glibc.
+      - name: C library for the wheel (Linux, manylinux container)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          docker run --rm -v "$PWD:/w" -w /w -e C_LIBRARY_PACKAGE -e C_LIBRARY_DIR -e LIBRARY_STEM -e PYTHON_PACKAGE -e RUST_TARGET "${{ matrix.image }}" sh -c '
+            set -e
+            curl --proto =https --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+            . "$HOME/.cargo/env"
+            cd "/w/${C_LIBRARY_DIR:-.}"
+            cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" --target-dir /w/target/manylinux
+            mkdir -p "/w/python/$PYTHON_PACKAGE/_lib"
+            cp "/w/target/manylinux/release/lib${LIBRARY_STEM}.so" "/w/python/$PYTHON_PACKAGE/_lib/"
+          '
+      - name: C library for the wheel (macOS and Windows)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          cd "${C_LIBRARY_DIR:-.}"
+          cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" --target "$RUST_TARGET" --target-dir "$GITHUB_WORKSPACE/target"
+          mkdir -p "$GITHUB_WORKSPACE/python/$PYTHON_PACKAGE/_lib"
+          library="${{ matrix.prefix }}${LIBRARY_STEM}${{ matrix.suffix }}"
+          cp "$GITHUB_WORKSPACE/target/$RUST_TARGET/release/$library" "$GITHUB_WORKSPACE/python/$PYTHON_PACKAGE/_lib/"
+      - name: Build the wheel and set the platform tag
+        shell: bash
+        run: |
+          cp LICENSE-MIT LICENSE-APACHE python/ 2>/dev/null || true
+          python -m pip install build wheel
+          python -m build --wheel --outdir raw-wheels python
+          mkdir -p wheelhouse
+          python -m wheel tags --platform-tag "$PLATFORM_TAG" --remove --python-tag py3 --abi-tag none raw-wheels/*.whl
+          cp raw-wheels/*.whl wheelhouse/
+          ls wheelhouse
+      - name: Install the wheel in a clean environment and run the tests
+        shell: bash
+        run: |
+          python -m venv wheel-venv
+          if [ -x wheel-venv/Scripts/python.exe ]; then BIN="$PWD/wheel-venv/Scripts"; else BIN="$PWD/wheel-venv/bin"; fi
+          export PATH="$BIN:$PATH"
+          python -m pip install --no-deps --no-index wheelhouse/*.whl
+          (mkdir -p wheel-run && cd wheel-run && python -c "import $PYTHON_PACKAGE; print($PYTHON_PACKAGE.__file__); assert 'wheel-venv' in $PYTHON_PACKAGE.__file__")
+          eval "$TEST_COMMAND"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-${{ matrix.platform }}

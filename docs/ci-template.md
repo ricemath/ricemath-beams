@@ -54,3 +54,8 @@ The owner sets up trusted publishing:
    Add this repository, `release.yml` and `crates-io`.
 3. Push one `v*` tag. Check that the publish run passes.
 4. Delete the repository secret `CARGO_REGISTRY_TOKEN` after that run passes.
+
+## Shared wheel workflow
+
+`.github/workflows/platform-wheels.yml` is a reusable workflow with two package kinds (`maturin`
+and `ctypes`). See "Package kinds" in [platforms.md](platforms.md) for the inputs and an example.
