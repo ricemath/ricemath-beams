@@ -18,7 +18,7 @@ fn main() {
 ```
 
 ```text
-PENDING
+plain 4.000 4.000
 ```
 
 ## Without uncertainty nothing changes
@@ -73,7 +73,8 @@ fn main() {
 ```
 
 ```text
-PENDING
+plain 4.000 4.000
+uncertain 4.000 +/- 0.200; 4.000 +/- 0.200
 ```
 
 ### C
@@ -106,7 +107,8 @@ int main(void) {
 ```
 
 ```text
-PENDING
+plain 4.000 4.000
+uncertain 4.000 +/- 0.200; 4.000 +/- 0.200
 ```
 
 ### Go
@@ -142,7 +144,8 @@ func main() {
 ```
 
 ```text
-PENDING
+plain 4.000 4.000
+uncertain 4.000 +/- 0.200; 4.000 +/- 0.200
 ```
 
 ### JavaScript and TypeScript

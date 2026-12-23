@@ -44,9 +44,12 @@ def execute(name, language, source):
     env['LD_LIBRARY_PATH'] = str(ROOT / 'target/release')
     env['RICEMATH_BEAMS_LIB'] = str(ROOT / 'target/release/libricemath_beams_capi.so')
     if language == 'rust':
+        dependencies = [ROOT / 'target/release/deps']
+        dependencies.extend(p.parent for p in (ROOT / 'target/release/build').glob('**/out/*.rlib'))
+        search = [arg for p in sorted(set(dependencies)) for arg in ['-L', f'dependency={p}']]
         run(['rustc', '--edition=2021', path, '--extern',
              f'ricemath_beams={ROOT}/target/release/libricemath_beams.rlib',
-             '-L', f'dependency={ROOT}/target/release/deps', '-o', binary])
+             *search, '-o', binary])
     elif language == 'c':
         run(['cc', '-std=c99', '-Wall', '-Wextra', '-Werror', '-pedantic',
              '-I', ROOT / 'capi/include', path, ROOT / 'target/release/libricemath_beams_capi.a',
@@ -97,20 +100,18 @@ def main():
     blocks = list(BLOCK.finditer(text))
     assert len(blocks) == len(re.findall(r'^```(?!text)\w+', text, re.M)), 'unchecked guide fence'
     OUT.mkdir(parents=True, exist_ok=True)
-    updates = []
     for block in blocks:
         name, language, source, expected = block.groups()
         actual = execute(name, language, source).rstrip('\n')
         if sys.argv[1:] == ['--write']:
-            updates.append((block.start(4), block.end(4), actual))
+            old = block.group(0)
+            new = old[:block.start(4) - block.start()] + actual + old[block.end(4) - block.start():]
+            text = text.replace(old, new, 1)
+            PAGE.write_text(text)
         elif actual != expected:
             difference = '\n'.join(difflib.unified_diff(expected.splitlines(), actual.splitlines()))
             raise AssertionError(f'{name}: guide output differs\n{difference}')
         print(f'uncertainty guide: {name} output agrees')
-    for start, end, actual in reversed(updates):
-        text = text[:start] + actual + text[end:]
-    if updates:
-        PAGE.write_text(text)
     print(f'uncertainty guide: {len(blocks)} programs passed')
 
 
