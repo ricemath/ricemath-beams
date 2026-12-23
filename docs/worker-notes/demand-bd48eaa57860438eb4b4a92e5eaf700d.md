@@ -29,3 +29,5 @@ Final gate rerun continues through Rust configurations and platform checks; the 
 - 2026-12-23T03:55:07Z launcher: no commit for 60 s; 1059 s elapsed. Files changed so far: docs/excel-xll.md, docs/excel.md, docs/worker-notes/demand-bd48eaa57860438eb4b4a92e5eaf700d.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/uncertain.h, excel/generated/functions.json, excel/src/functions.ts, excel/src/register.ts, excel/tests/addin.test.ts, excel/tests/lib/formula.ts.
 Final gate passed C and WebAssembly checks, including 330 independent uncertainty rows and 10863 bit-equal fixture rows; remaining language checks are progressing.
 Final gate passed Go and Python and reached Perl style checks, then continued toward the final spreadsheet stages.
+Final full gate passed all 24 Excel tests and reached the XLL build, lints and Wine harness.
+COMPLETE: full tools/gate.sh exited 0 with final line GATE GREEN using writable /tmp caches. Excel: 24 tests passed. XLL: 30 uncertain reference rows, exact/error/limit/seam cases, 395 legacy replay rows, 18 registrations, zero failures. No fixtures changed.
