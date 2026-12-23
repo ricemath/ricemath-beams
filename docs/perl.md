@@ -636,6 +636,24 @@ Newest first. Only changes that a Perl user can see are listed. The full list is
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
 
+## Numbers with uncertainty
+
+Plain calls do not change. The six influence functions accept a measured hash for any input,
+mixed with plain numbers. Inputs count as independent.
+
+```perl
+my $plain = influence_reaction_a(4, 2);
+my $measured = influence_reaction_a(4, { value => 2, std_dev => 0.01 });
+# $measured->{value}, $measured->{std_dev}, $measured->{gradient}
+```
+
+For linked inputs, use the full gradient in plain input order with the covariance matrix:
+`variance = sum(g[i] * g[j] * covariance[i][j])`. A RiceMath `Uncertain` object is rejected
+because its correlations would be lost. Zero standard deviation means exact; negative,
+infinite or NaN deviations give an error naming `std_dev`. A `near_limit` warning calls
+`carp` and preserves the result. A scalar jump raises an error with the reason.
+
+
 ## Technical notes
 
 - FFI::Platypus calls the shared [C library](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md), which calls the Rust core. The binding has no beam formulas and no compiled extension. Each call owns its own C detail record and keeps no error state.
@@ -653,20 +671,3 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-
-## Numbers with uncertainty
-
-Plain calls do not change. The six influence functions accept a measured hash for any input,
-mixed with plain numbers. Inputs count as independent.
-
-```perl
-my $plain = influence_reaction_a(4, 2);
-my $measured = influence_reaction_a(4, { value => 2, std_dev => 0.01 });
-# $measured->{value}, $measured->{std_dev}, $measured->{gradient}
-```
-
-For linked inputs, use the full gradient in plain input order with the covariance matrix:
-`variance = sum(g[i] * g[j] * covariance[i][j])`. A RiceMath `Uncertain` object is rejected
-because its correlations would be lost. Zero standard deviation means exact; negative,
-infinite or NaN deviations give an error naming `std_dev`. A `near_limit` warning calls
-`carp` and preserves the result. A scalar jump raises an error with the reason.

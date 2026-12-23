@@ -85,13 +85,17 @@ sub _uncertain {
     };
 }
 
+sub _has_measured {
+    my ( $name, $values ) = @_;
+    return $name =~ /\Ainfluence_/xms && grep { ref $_ } @{$values};
+}
+
 sub _call {
     my ( $row, $precision, @values ) = @_;
     my ( $name, $cname, $arguments, $result ) = @{$row};
     my @names = split /[ ]/xms, $arguments;
     croak "$name expects " . scalar @names . ' arguments' if @values != @names;
-    return _uncertain( $row, $precision, @values )
-        if $name =~ /\Ainfluence_/xms && grep { ref $_ } @values;
+    return _uncertain( $row, $precision, @values )        if _has_measured( $name, \@values );
     my $ffi = Math::RiceMath::Beams::FFI->instance;
     my ( @types, @args, @keep );
     my $count = 1;

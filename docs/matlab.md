@@ -1037,6 +1037,27 @@ See the [full changelog](https://github.com/ricemath/ricemath-beams/blob/main/CH
 
 Report a problem on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
 
+## Numbers with uncertainty
+
+Plain calls do not change. The six influence functions accept a scalar struct for any input,
+mixed with plain numbers. Inputs count as independent.
+
+```matlab
+plain = ricemath.beams.influence_reaction_a(4, 2);
+measured = ricemath.beams.influence_reaction_a(4, struct('value', 2, 'std_dev', 0.01));
+% measured.value, measured.std_dev, measured.gradient
+```
+
+For linked inputs, use the returned full gradient in plain input order with the covariance
+matrix: `variance = gradient * covariance * gradient.'`. A RiceMath uncertain handle stored
+in a plain double cannot be recognized in MATLAB; do not pass it as a measured number because
+its correlations would be lost. Zero standard deviation means exact. Negative, infinite or
+NaN deviations give an error naming `std_dev`. Arrays of structs are rejected.
+A `near_limit` warning uses `ricemath:beams:near_limit` and preserves the result.
+Unavailable beam outputs are NaN and `unavailable` maps their names to jump reasons;
+a scalar jump is an error. Beam `at` and `extremes` accept measured scalar method inputs.
+
+
 ## Technical notes
 
 `build_pkg` stages sources, the generated namespace, MEX, DESCRIPTION, INDEX and both licences.
@@ -1071,23 +1092,3 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
-
-## Numbers with uncertainty
-
-Plain calls do not change. The six influence functions accept a scalar struct for any input,
-mixed with plain numbers. Inputs count as independent.
-
-```matlab
-plain = ricemath.beams.influence_reaction_a(4, 2);
-measured = ricemath.beams.influence_reaction_a(4, struct('value', 2, 'std_dev', 0.01));
-% measured.value, measured.std_dev, measured.gradient
-```
-
-For linked inputs, use the returned full gradient in plain input order with the covariance
-matrix: `variance = gradient * covariance * gradient.'`. A RiceMath uncertain handle stored
-in a plain double cannot be recognized in MATLAB; do not pass it as a measured number because
-its correlations would be lost. Zero standard deviation means exact. Negative, infinite or
-NaN deviations give an error naming `std_dev`. Arrays of structs are rejected.
-A `near_limit` warning uses `ricemath:beams:near_limit` and preserves the result.
-Unavailable beam outputs are NaN and `unavailable` maps their names to jump reasons;
-a scalar jump is an error. Beam `at` and `extremes` accept measured scalar method inputs.
