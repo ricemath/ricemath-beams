@@ -75,6 +75,7 @@ ok( $count >= 30, 'reference rows replayed' );
 for my $suffix ( '', '_f32' ) {
     my $call = Math::RiceMath::Beams->can( 'influence_reaction_a' . $suffix );
     is( $call->( 4, { value => 2, std_dev => 0 } )->{std_dev}, 0, 'exact input' );
+    isnt( $call->( 4, { value => 2, std_dev => 0.01 } )->{gradient}[0], 0, 'exact input keeps its full partial derivative' );
     like( dies { $call->( 4, { value => 2, std_dev => -1 } ) },
         qr/std_dev/xms, 'invalid deviation' );
     like( dies { $call->( 4, bless( { value => 2, std_dev => 0.1 }, 'Uncertain' ) ) },
