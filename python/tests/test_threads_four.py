@@ -1,7 +1,9 @@
-#!/usr/bin/env python3
 # Copyright (c) 2026 Kevin J. Rice
-"""Given 4 threads, when each runs the replay lines, then the bits equal the serial run and, on a
-free-threaded build, the interpreter lock stays off after the import."""
+"""Four threads run the replay lines.
+
+Given 4 threads, when each runs the replay lines, then the bits equal the serial run and, on a
+free-threaded build, the interpreter lock stays off after the import.
+"""
 
 import importlib
 import sys

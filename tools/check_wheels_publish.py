@@ -63,9 +63,11 @@ def artifact_names(block: str) -> list[str]:
 
 
 def is_auxiliary(block: str) -> bool:
-    """A job is auxiliary only when it uploads artifacts, all named extra-*, none wheels-*."""
+    """Return True when the job uploads artifacts, all named extra-* and none wheels-*."""
     names = artifact_names(block)
-    return bool(names) and all(n.startswith("extra-") and not n.startswith("wheels-") for n in names)
+    return bool(names) and all(
+        n.startswith("extra-") and not n.startswith("wheels-") for n in names
+    )
 
 
 def check_publish(blocks: dict[str, str]) -> list[str]:
@@ -248,7 +250,9 @@ def self_test_auxiliary(good: str) -> dict[str, str]:
     block = good[start:end]
     plain = block.split("\n    steps:", 1)[0] + "\n    steps:\n      - run: echo hi\n"
     return {
-        "auxiliary job uploads wheels-*": good.replace(block, block.replace("name: extra-", "name: wheels-")),
+        "auxiliary job uploads wheels-*": good.replace(
+            block, block.replace("name: extra-", "name: wheels-")
+        ),
         "job without an upload not in needs": good.replace(block, plain),
         "wheel job not in needs": good.replace("    needs: [wheels]\n", "    needs: []\n", 1),
     }
