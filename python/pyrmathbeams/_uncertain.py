@@ -58,10 +58,10 @@ def propagate(
     inputs: list,
     names: list[str],
     suffix: str = "",
-    kind: int | None = None,
-    nominal_output: object = None,
+    beam: tuple | None = None,
 ) -> object:
     """Call C for the full gradient, then retain the input sources with affine arithmetic."""
+    kind, nominal_call = beam if beam is not None else (None, None)
     scalar = c.c_float if suffix else c.c_double
     n = len(inputs)
     nominal = [x.nominal if measured(x) else x for x in inputs]
@@ -103,6 +103,7 @@ def propagate(
         c.byref(detail),
     ]
     check(function(*args), detail)
+    nominal_output = nominal_call() if nominal_call is not None else None
     result, unavailable = [], {}
     output_name = {"at": "Response", "reactions": "Reactions", "extremes": "Extremes"}.get(name)
     fields = FIELDS[output_name].split() if output_name else ["value"]
@@ -146,10 +147,11 @@ def fallback(name: str, arguments: dict, suffix: str, error: Exception) -> objec
             if kind in (6, 7, 8, 10):
                 names[0] = "length"
             nominal = [x.nominal if measured(x) else x for x in inputs]
-            # Validate uncertainty first, then retain the bits of the ordinary search.
-            propagate("extremes", inputs, [*names, "e", "i"], suffix, kind)
-            plain = pair(name)[bool(suffix)]((kind, nominal[:count]), *nominal[count:], [])
-            return propagate("extremes", inputs, [*names, "e", "i"], suffix, kind, plain)
+
+            def nominal_call() -> object:
+                return pair(name)[bool(suffix)]((kind, nominal[:count]), *nominal[count:], [])
+
+            return propagate("extremes", inputs, [*names, "e", "i"], suffix, (kind, nominal_call))
 
     def contains(value: object) -> bool:
         if measured(value):

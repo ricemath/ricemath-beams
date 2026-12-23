@@ -105,7 +105,17 @@ extremes <- function(beam, e, i) {
 search_extremes <- function(beam, e, i, couples = numeric(0)) {
   if (inherits(beam, "rm_uncertain_beam") || any(vapply(list(e, i), inherits, FALSE, "uncertain"))) {
     if (length(couples)) stop("uncertain search_extremes requires no couples")
-    return(extremes(beam, e, i))
+    nominal_call <- function() {
+      b <- beam
+      if (inherits(b, "rm_uncertain_beam")) {
+        a <- vapply(b$inputs, function(x) if (inherits(x, "uncertain")) uncertain_value(x) else x, 0.0)
+        b <- structure(list(kind = b$kind, args = c(a, rep(0, 4L - length(a)))), class = "rm_beam")
+      }
+      ee <- if (inherits(e, "uncertain")) uncertain_value(e) else e
+      ii <- if (inherits(i, "uncertain")) uncertain_value(i) else i
+      unname(search_extremes(b, ee, ii))
+    }
+    return(uncertain_beam(2L, beam, list(e = e, i = i), nominal_call))
   }
   if (inherits(beam, "rm_loaded_beam")) return(extremes(beam, e, i))
   names4(.Call(C_search_extremes, beam$kind, beam$args, num(e)[1L], num(i)[1L], num(couples)),
