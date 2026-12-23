@@ -5,6 +5,7 @@
 #include <stdint.h>
 #include <stddef.h>
 #include "ricemath_beams.h"
+#include "ricemath_beams_uncertain.h"
 
 /* Raise an R error from a status code and its detail. The process does not stop. */
 static void fail(int32_t code, const rm_beams_error_detail *d)
@@ -296,7 +297,50 @@ SEXP C_version(void)
     return Rf_mkString(rm_beams_version());
 }
 
+/* Flat propagation arrays are sized in R from the public argument order. */
+SEXP C_propagate(SEXP operation, SEXP kind, SEXP values, SEXP deviations, SEXP correlation)
+{
+    int op = Rf_asInteger(operation);
+    int n = Rf_length(values);
+    int count = op < 3 ? 4 : 1;
+    SEXP result = PROTECT(Rf_allocVector(VECSXP, 3));
+    SEXP value = PROTECT(Rf_allocVector(REALSXP, count));
+    SEXP note = PROTECT(Rf_allocVector(INTSXP, count));
+    SEXP gradient = PROTECT(Rf_allocVector(REALSXP, count * n));
+    double std[4];
+    const double *v = REAL(values), *u = REAL(deviations), *c = REAL(correlation);
+    double *y = REAL(value), *g = REAL(gradient);
+    int32_t notes[4];
+    rm_beams_error_detail d;
+    int32_t code;
+    int k;
+    uint32_t b = (uint32_t)Rf_asInteger(kind);
+    if (Rf_length(deviations) != n || Rf_length(correlation) != n * n || n < 2 || n > 6) {
+        Rf_error("invalid propagation array dimensions");
+    }
+    switch (op) {
+    case 0: code = rm_beams_reactions_propagate(b, v, u, c, y, std, notes, g, &d); break;
+    case 1: code = rm_beams_at_propagate(b, v, u, c, y, std, notes, g, &d); break;
+    case 2: code = rm_beams_extremes_propagate(b, v, u, c, y, std, notes, g, &d); break;
+    case 3: code = rm_beams_influence_reaction_a_propagate(v, u, c, y, std, notes, g, &d); break;
+    case 4: code = rm_beams_influence_reaction_b_propagate(v, u, c, y, std, notes, g, &d); break;
+    case 5: code = rm_beams_influence_shear_propagate(v, u, c, y, std, notes, g, &d); break;
+    case 6: code = rm_beams_influence_moment_propagate(v, u, c, y, std, notes, g, &d); break;
+    case 7: code = rm_beams_influence_deflection_propagate(v, u, c, y, std, notes, g, &d); break;
+    case 8: code = rm_beams_influence_slope_propagate(v, u, c, y, std, notes, g, &d); break;
+    default: Rf_error("unknown propagation operation");
+    }
+    if (code != 0) fail(code, &d);
+    for (k = 0; k < count; k++) INTEGER(note)[k] = notes[k];
+    SET_VECTOR_ELT(result, 0, value);
+    SET_VECTOR_ELT(result, 1, note);
+    SET_VECTOR_ELT(result, 2, gradient);
+    UNPROTECT(4);
+    return result;
+}
+
 static const R_CallMethodDef calls[] = {
+    {"C_propagate", (DL_FUNC)&C_propagate, 5},
     {"C_reactions", (DL_FUNC)&C_reactions, 2},
     {"C_at", (DL_FUNC)&C_at, 5},
     {"C_extremes", (DL_FUNC)&C_extremes, 4},

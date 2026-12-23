@@ -108,4 +108,11 @@ def fallback(name: str, arguments: dict, suffix: str, error: Exception) -> Any:
                 raise TypeError('uncertain search_extremes requires no couples') from error
             names = ['span', 'a', 'p'] if kind in (0, 6) else ['span', 'w']
             return propagate('extremes', inputs, names + ['e', 'i'], suffix, kind)
+    def contains(value: Any) -> bool:
+        if measured(value):
+            return True
+        return isinstance(value, (list, tuple)) and any(contains(x) for x in value)
+
+    if not any(contains(x) for x in arguments.values()):
+        raise error
     raise TypeError('uncertain numbers are supported only in scalar propagation calls; arrays require plain numbers') from error

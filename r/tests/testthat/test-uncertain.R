@@ -1,0 +1,39 @@
+# Given shared source coefficients, arithmetic retains their correlations.
+measured <- function(nominal, std_dev = 0, terms = NULL) {
+  if (is.null(terms)) terms <- stats::setNames(std_dev, paste0("s", runif(1)))
+  structure(list(nominal = nominal, std_dev = sqrt(sum(terms^2)), terms = terms), class = "uncertain")
+}
+Ops.uncertain <- function(e1, e2) {
+  if (!inherits(e1, "uncertain")) e1 <- measured(e1)
+  if (!inherits(e2, "uncertain")) e2 <- measured(e2)
+  keys <- union(names(e1$terms), names(e2$terms))
+  a <- b <- stats::setNames(numeric(length(keys)), keys)
+  a[names(e1$terms)] <- e1$terms; b[names(e2$terms)] <- e2$terms
+  if (.Generic == "+") return(measured(e1$nominal + e2$nominal, terms = a + b))
+  if (.Generic == "-") return(measured(e1$nominal - e2$nominal, terms = a - b))
+  measured(e1$nominal * e2$nominal, terms = e2$nominal * a + e1$nominal * b)
+}
+covariance.uncertain <- function(a, b) {
+  keys <- intersect(names(a$terms), names(b$terms))
+  sum(a$terms[keys] * b$terms[keys])
+}
+
+test_that("shared input across calls retains covariance", {
+  x <- measured(2, .01)
+  a <- influence_reaction_a(4, x)
+  b <- influence_reaction_b(4, x)
+  expect_identical(a$nominal, influence_reaction_a(4, 2))
+  expect_equal((a - b)$std_dev, .005)
+  expect_equal((a - a)$std_dev, 0)
+})
+
+test_that("limits corners jumps and errors preserve C diagnostics", {
+  expect_warning(influence_reaction_a(4, measured(.001, .01)), "load_x", class = "near_limit")
+  expect_warning(influence_moment(4, 2, measured(2, .01)), class = "near_limit")
+  expect_error(influence_reaction_a(4, measured(-1, .01)), "load_x")
+  expect_error(influence_shear(4, 2, measured(2, .01)), "unavailable")
+  expect_warning(r <- at(simple_point(4, measured(2, .01), 8), 2.001, 2, 3), class = "near_limit")
+  expect_true(is.na(r$shear))
+  expect_match(r$unavailable[["shear"]], "jump")
+  expect_true(inherits(r$moment, "uncertain"))
+})

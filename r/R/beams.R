@@ -1,9 +1,18 @@
 # R interface of the C library of ricemath-beams. Every function calls C through .Call.
 # An input that the C library rejects gives an R error (stop); the R session goes on.
 
-num <- function(x) as.double(x)
+num <- function(x) {
+  if (inherits(x, "uncertain") || (is.list(x) && any(vapply(x, inherits, FALSE, "uncertain")))) {
+    stop("uncertain numbers require a scalar propagation call; arrays require plain numbers")
+  }
+  as.double(x)
+}
 
 new_beam <- function(kind, ...) {
+  inputs <- list(...)
+  if (any(vapply(inputs, inherits, FALSE, "uncertain"))) {
+    return(structure(list(kind = as.integer(kind), inputs = inputs), class = "rm_uncertain_beam"))
+  }
   a <- num(c(...))
   structure(list(kind = as.integer(kind), args = c(a, rep(0, 4L - length(a)))), class = "rm_beam")
 }
@@ -56,6 +65,7 @@ loaded_beam <- function(length, supports = "simple_simple", loads = list()) {
 names4 <- function(v, n) stats::setNames(v, n)
 
 reactions <- function(beam) {
+  if (inherits(beam, "rm_uncertain_beam")) return(uncertain_beam(0L, beam, list()))
   v <- if (inherits(beam, "rm_loaded_beam")) {
     .Call(C_loaded_reactions, beam$length, beam$supports, beam$kinds, beam$args)
   } else {
@@ -65,6 +75,9 @@ reactions <- function(beam) {
 }
 
 at <- function(beam, x, e, i) {
+  if (inherits(beam, "rm_uncertain_beam") || any(vapply(list(x, e, i), inherits, FALSE, "uncertain"))) {
+    return(uncertain_beam(1L, beam, list(x = x, e = e, i = i)))
+  }
   x <- num(x)[1L]; e <- num(e)[1L]; i <- num(i)[1L]
   v <- if (inherits(beam, "rm_loaded_beam")) {
     .Call(C_loaded_at, beam$length, beam$supports, beam$kinds, beam$args, x, e, i)
@@ -77,6 +90,9 @@ at <- function(beam, x, e, i) {
 extreme_names <- c("moment_value", "moment_x", "deflection_value", "deflection_x")
 
 extremes <- function(beam, e, i) {
+  if (inherits(beam, "rm_uncertain_beam") || any(vapply(list(e, i), inherits, FALSE, "uncertain"))) {
+    return(uncertain_beam(2L, beam, list(e = e, i = i)))
+  }
   e <- num(e)[1L]; i <- num(i)[1L]
   v <- if (inherits(beam, "rm_loaded_beam")) {
     .Call(C_loaded_extremes, beam$length, beam$supports, beam$kinds, beam$args, e, i)
@@ -87,12 +103,20 @@ extremes <- function(beam, e, i) {
 }
 
 search_extremes <- function(beam, e, i, couples = numeric(0)) {
+  if (inherits(beam, "rm_uncertain_beam") || any(vapply(list(e, i), inherits, FALSE, "uncertain"))) {
+    if (length(couples)) stop("uncertain search_extremes requires no couples")
+    return(extremes(beam, e, i))
+  }
   if (inherits(beam, "rm_loaded_beam")) return(extremes(beam, e, i))
   names4(.Call(C_search_extremes, beam$kind, beam$args, num(e)[1L], num(i)[1L], num(couples)),
          extreme_names)
 }
 
 influence <- function(which, span, section, load_x, e = 1, i = 1) {
+  inputs <- if (which < 2L) list(span = span, load_x = load_x) else if (which < 4L) {
+    list(span = span, section = section, load_x = load_x)
+  } else list(span = span, section = section, load_x = load_x, e = e, i = i)
+  if (any(vapply(inputs, inherits, FALSE, "uncertain"))) return(propagate(3L + which, 0L, inputs))
   .Call(C_influence, as.integer(which), num(span)[1L], num(section)[1L], num(load_x)[1L],
         num(e)[1L], num(i)[1L])
 }
