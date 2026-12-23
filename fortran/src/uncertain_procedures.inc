@@ -8,7 +8,7 @@
     type(rm_beams_error_detail) :: fault
     real(c_double) :: v(7), u(7), ov(4), ou(4), grad(7,4)
     integer(c_int32_t) :: note(4)
-    integer :: n, j
+    integer :: n
     type(c_ptr) :: corr
     n = 2
     v(1) = span%value
@@ -55,7 +55,7 @@
     type(rm_beams_error_detail) :: fault
     real(c_double) :: v(7), u(7), ov(4), ou(4), grad(7,4)
     integer(c_int32_t) :: note(4)
-    integer :: n, j
+    integer :: n
     type(c_ptr) :: corr
     n = 2
     v(1) = span%value
@@ -102,7 +102,7 @@
     type(rm_beams_error_detail) :: fault
     real(c_double) :: v(7), u(7), ov(4), ou(4), grad(7,4)
     integer(c_int32_t) :: note(4)
-    integer :: n, j
+    integer :: n
     type(c_ptr) :: corr
     n = 3
     v(1) = span%value
@@ -151,7 +151,7 @@
     type(rm_beams_error_detail) :: fault
     real(c_double) :: v(7), u(7), ov(4), ou(4), grad(7,4)
     integer(c_int32_t) :: note(4)
-    integer :: n, j
+    integer :: n
     type(c_ptr) :: corr
     n = 3
     v(1) = span%value
@@ -200,7 +200,7 @@
     type(rm_beams_error_detail) :: fault
     real(c_double) :: v(7), u(7), ov(4), ou(4), grad(7,4)
     integer(c_int32_t) :: note(4)
-    integer :: n, j
+    integer :: n
     type(c_ptr) :: corr
     n = 5
     v(1) = span%value
@@ -253,7 +253,7 @@
     type(rm_beams_error_detail) :: fault
     real(c_double) :: v(7), u(7), ov(4), ou(4), grad(7,4)
     integer(c_int32_t) :: note(4)
-    integer :: n, j
+    integer :: n
     type(c_ptr) :: corr
     n = 5
     v(1) = span%value
@@ -534,7 +534,7 @@
     type(rm_beams_error_detail) :: fault
     real(c_float) :: v(7), u(7), ov(4), ou(4), grad(7,4)
     integer(c_int32_t) :: note(4)
-    integer :: n, j
+    integer :: n
     type(c_ptr) :: corr
     n = 2
     v(1) = span%value
@@ -581,7 +581,7 @@
     type(rm_beams_error_detail) :: fault
     real(c_float) :: v(7), u(7), ov(4), ou(4), grad(7,4)
     integer(c_int32_t) :: note(4)
-    integer :: n, j
+    integer :: n
     type(c_ptr) :: corr
     n = 2
     v(1) = span%value
@@ -628,7 +628,7 @@
     type(rm_beams_error_detail) :: fault
     real(c_float) :: v(7), u(7), ov(4), ou(4), grad(7,4)
     integer(c_int32_t) :: note(4)
-    integer :: n, j
+    integer :: n
     type(c_ptr) :: corr
     n = 3
     v(1) = span%value
@@ -677,7 +677,7 @@
     type(rm_beams_error_detail) :: fault
     real(c_float) :: v(7), u(7), ov(4), ou(4), grad(7,4)
     integer(c_int32_t) :: note(4)
-    integer :: n, j
+    integer :: n
     type(c_ptr) :: corr
     n = 3
     v(1) = span%value
@@ -726,7 +726,7 @@
     type(rm_beams_error_detail) :: fault
     real(c_float) :: v(7), u(7), ov(4), ou(4), grad(7,4)
     integer(c_int32_t) :: note(4)
-    integer :: n, j
+    integer :: n
     type(c_ptr) :: corr
     n = 5
     v(1) = span%value
@@ -779,7 +779,7 @@
     type(rm_beams_error_detail) :: fault
     real(c_float) :: v(7), u(7), ov(4), ou(4), grad(7,4)
     integer(c_int32_t) :: note(4)
-    integer :: n, j
+    integer :: n
     type(c_ptr) :: corr
     n = 5
     v(1) = span%value

@@ -52,7 +52,7 @@ def generate_fortran():
                        f'    real({real}), intent(in), optional, target :: correlation(:,:)',
                        '    integer(c_int32_t) :: status', '    type(rm_beams_error_detail) :: fault',
                        f'    real({real}) :: v(7), u(7), ov(4), ou(4), grad(7,4)',
-                       '    integer(c_int32_t) :: note(4)', '    integer :: n, j', '    type(c_ptr) :: corr']
+                       '    integer(c_int32_t) :: note(4)', ('    integer :: n' if scalar else '    integer :: n, j'), '    type(c_ptr) :: corr']
             if scalar:
                 bodies += [f'    n = {len(args)}']
                 for j,a in enumerate(args,1):
