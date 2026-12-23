@@ -152,7 +152,7 @@ def generate_fortran() -> None:
                 f"    type(uncertain_value{suffix}) :: " + ", ".join(fields),
                 "  end type",
             ]
-        for name, args in ((f"influence_{k}", v) for k, v in INFLUENCE.items()) + list(OPS.items()):
+        for name, args in [(f"influence_{k}", v) for k, v in INFLUENCE.items()] + list(OPS.items()):
             base = f"rm_beams_{name}{suffix}"
             scalar = name.startswith("influence")
             proc = base + "_measured"

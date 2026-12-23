@@ -3,1308 +3,486 @@
     type(measured), intent(in) :: span, load_x
     type(uncertain_value), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_double), intent(in), optional, target :: correlation(:,:)
+    real(c_double), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
-    type(rm_beams_error_detail) :: fault
-    real(c_double) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
-    integer :: n
-    type(c_ptr) :: corr
-    character(len=16) :: names(7)
-    n = 2
-    names = ''
-    names(1) = 'span'
-    names(2) = 'load_x'
-    v(1) = span%value
-    u(1) = span%std_dev
-    v(2) = load_x%value
-    u(2) = load_x%std_dev
-    corr = c_null_ptr
-    if (present(correlation)) then
-      if (any(shape(correlation) /= [n,n])) then
-        fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
-        fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
-        fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
-        status = RM_BEAMS_INVALID_INPUT
-        if (present(detail)) detail = fault
-        return
-      end if
-    end if
-    block
-      real(c_double), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
-      status = rm_beams_influence_reaction_a_propagate( &
-        v, u, corr, ov, ou, note, grad, fault)
-    end block
-    if (present(detail)) detail = fault
+    type(uncertain_value) :: results(1)
+    status = propagate(3, 0_c_int32_t, [span, load_x], &
+      [character(len=16) :: 'span', 'load_x'], results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
-    out%value = ov(1)
-    out%std_dev = ou(1)
-    out%note = note(1)
-    out%input_name = names(max(1,int(note(1)/256)))
-    out%gradient = 0
-    out%gradient(1:n) = grad(1:n,1)
+    out = results(1)
   end function rm_beams_influence_reaction_a_measured
   function rm_beams_influence_reaction_b_measured(span, load_x, out, detail, correlation) result(status)
     type(measured), intent(in) :: span, load_x
     type(uncertain_value), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_double), intent(in), optional, target :: correlation(:,:)
+    real(c_double), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
-    type(rm_beams_error_detail) :: fault
-    real(c_double) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
-    integer :: n
-    type(c_ptr) :: corr
-    character(len=16) :: names(7)
-    n = 2
-    names = ''
-    names(1) = 'span'
-    names(2) = 'load_x'
-    v(1) = span%value
-    u(1) = span%std_dev
-    v(2) = load_x%value
-    u(2) = load_x%std_dev
-    corr = c_null_ptr
-    if (present(correlation)) then
-      if (any(shape(correlation) /= [n,n])) then
-        fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
-        fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
-        fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
-        status = RM_BEAMS_INVALID_INPUT
-        if (present(detail)) detail = fault
-        return
-      end if
-    end if
-    block
-      real(c_double), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
-      status = rm_beams_influence_reaction_b_propagate( &
-        v, u, corr, ov, ou, note, grad, fault)
-    end block
-    if (present(detail)) detail = fault
+    type(uncertain_value) :: results(1)
+    status = propagate(4, 0_c_int32_t, [span, load_x], &
+      [character(len=16) :: 'span', 'load_x'], results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
-    out%value = ov(1)
-    out%std_dev = ou(1)
-    out%note = note(1)
-    out%input_name = names(max(1,int(note(1)/256)))
-    out%gradient = 0
-    out%gradient(1:n) = grad(1:n,1)
+    out = results(1)
   end function rm_beams_influence_reaction_b_measured
   function rm_beams_influence_shear_measured(span, section, load_x, out, detail, correlation) result(status)
     type(measured), intent(in) :: span, section, load_x
     type(uncertain_value), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_double), intent(in), optional, target :: correlation(:,:)
+    real(c_double), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
-    type(rm_beams_error_detail) :: fault
-    real(c_double) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
-    integer :: n
-    type(c_ptr) :: corr
-    character(len=16) :: names(7)
-    n = 3
-    names = ''
-    names(1) = 'span'
-    names(2) = 'section'
-    names(3) = 'load_x'
-    v(1) = span%value
-    u(1) = span%std_dev
-    v(2) = section%value
-    u(2) = section%std_dev
-    v(3) = load_x%value
-    u(3) = load_x%std_dev
-    corr = c_null_ptr
-    if (present(correlation)) then
-      if (any(shape(correlation) /= [n,n])) then
-        fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
-        fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
-        fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
-        status = RM_BEAMS_INVALID_INPUT
-        if (present(detail)) detail = fault
-        return
-      end if
-    end if
-    block
-      real(c_double), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
-      status = rm_beams_influence_shear_propagate( &
-        v, u, corr, ov, ou, note, grad, fault)
-    end block
-    if (present(detail)) detail = fault
+    type(uncertain_value) :: results(1)
+    status = propagate(5, 0_c_int32_t, [span, section, load_x], &
+      [character(len=16) :: 'span', 'section', 'load_x'], results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
-    out%value = ov(1)
-    out%std_dev = ou(1)
-    out%note = note(1)
-    out%input_name = names(max(1,int(note(1)/256)))
-    out%gradient = 0
-    out%gradient(1:n) = grad(1:n,1)
+    out = results(1)
   end function rm_beams_influence_shear_measured
   function rm_beams_influence_moment_measured(span, section, load_x, out, detail, correlation) result(status)
     type(measured), intent(in) :: span, section, load_x
     type(uncertain_value), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_double), intent(in), optional, target :: correlation(:,:)
+    real(c_double), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
-    type(rm_beams_error_detail) :: fault
-    real(c_double) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
-    integer :: n
-    type(c_ptr) :: corr
-    character(len=16) :: names(7)
-    n = 3
-    names = ''
-    names(1) = 'span'
-    names(2) = 'section'
-    names(3) = 'load_x'
-    v(1) = span%value
-    u(1) = span%std_dev
-    v(2) = section%value
-    u(2) = section%std_dev
-    v(3) = load_x%value
-    u(3) = load_x%std_dev
-    corr = c_null_ptr
-    if (present(correlation)) then
-      if (any(shape(correlation) /= [n,n])) then
-        fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
-        fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
-        fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
-        status = RM_BEAMS_INVALID_INPUT
-        if (present(detail)) detail = fault
-        return
-      end if
-    end if
-    block
-      real(c_double), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
-      status = rm_beams_influence_moment_propagate( &
-        v, u, corr, ov, ou, note, grad, fault)
-    end block
-    if (present(detail)) detail = fault
+    type(uncertain_value) :: results(1)
+    status = propagate(6, 0_c_int32_t, [span, section, load_x], &
+      [character(len=16) :: 'span', 'section', 'load_x'], results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
-    out%value = ov(1)
-    out%std_dev = ou(1)
-    out%note = note(1)
-    out%input_name = names(max(1,int(note(1)/256)))
-    out%gradient = 0
-    out%gradient(1:n) = grad(1:n,1)
+    out = results(1)
   end function rm_beams_influence_moment_measured
   function rm_beams_influence_deflection_measured(span, section, load_x, e, i, out, detail, correlation) result(status)
     type(measured), intent(in) :: span, section, load_x, e, i
     type(uncertain_value), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_double), intent(in), optional, target :: correlation(:,:)
+    real(c_double), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
-    type(rm_beams_error_detail) :: fault
-    real(c_double) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
-    integer :: n
-    type(c_ptr) :: corr
-    character(len=16) :: names(7)
-    n = 5
-    names = ''
-    names(1) = 'span'
-    names(2) = 'section'
-    names(3) = 'load_x'
-    names(4) = 'e'
-    names(5) = 'i'
-    v(1) = span%value
-    u(1) = span%std_dev
-    v(2) = section%value
-    u(2) = section%std_dev
-    v(3) = load_x%value
-    u(3) = load_x%std_dev
-    v(4) = e%value
-    u(4) = e%std_dev
-    v(5) = i%value
-    u(5) = i%std_dev
-    corr = c_null_ptr
-    if (present(correlation)) then
-      if (any(shape(correlation) /= [n,n])) then
-        fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
-        fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
-        fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
-        status = RM_BEAMS_INVALID_INPUT
-        if (present(detail)) detail = fault
-        return
-      end if
-    end if
-    block
-      real(c_double), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
-      status = rm_beams_influence_deflection_propagate( &
-        v, u, corr, ov, ou, note, grad, fault)
-    end block
-    if (present(detail)) detail = fault
+    type(uncertain_value) :: results(1)
+    status = propagate(7, 0_c_int32_t, [span, section, load_x, e, i], &
+      [character(len=16) :: 'span', 'section', 'load_x', 'e', 'i'], results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
-    out%value = ov(1)
-    out%std_dev = ou(1)
-    out%note = note(1)
-    out%input_name = names(max(1,int(note(1)/256)))
-    out%gradient = 0
-    out%gradient(1:n) = grad(1:n,1)
+    out = results(1)
   end function rm_beams_influence_deflection_measured
   function rm_beams_influence_slope_measured(span, section, load_x, e, i, out, detail, correlation) result(status)
     type(measured), intent(in) :: span, section, load_x, e, i
     type(uncertain_value), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_double), intent(in), optional, target :: correlation(:,:)
+    real(c_double), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
-    type(rm_beams_error_detail) :: fault
-    real(c_double) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
-    integer :: n
-    type(c_ptr) :: corr
-    character(len=16) :: names(7)
-    n = 5
-    names = ''
-    names(1) = 'span'
-    names(2) = 'section'
-    names(3) = 'load_x'
-    names(4) = 'e'
-    names(5) = 'i'
-    v(1) = span%value
-    u(1) = span%std_dev
-    v(2) = section%value
-    u(2) = section%std_dev
-    v(3) = load_x%value
-    u(3) = load_x%std_dev
-    v(4) = e%value
-    u(4) = e%std_dev
-    v(5) = i%value
-    u(5) = i%std_dev
-    corr = c_null_ptr
-    if (present(correlation)) then
-      if (any(shape(correlation) /= [n,n])) then
-        fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
-        fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
-        fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
-        status = RM_BEAMS_INVALID_INPUT
-        if (present(detail)) detail = fault
-        return
-      end if
-    end if
-    block
-      real(c_double), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
-      status = rm_beams_influence_slope_propagate( &
-        v, u, corr, ov, ou, note, grad, fault)
-    end block
-    if (present(detail)) detail = fault
+    type(uncertain_value) :: results(1)
+    status = propagate(8, 0_c_int32_t, [span, section, load_x, e, i], &
+      [character(len=16) :: 'span', 'section', 'load_x', 'e', 'i'], results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
-    out%value = ov(1)
-    out%std_dev = ou(1)
-    out%note = note(1)
-    out%input_name = names(max(1,int(note(1)/256)))
-    out%gradient = 0
-    out%gradient(1:n) = grad(1:n,1)
+    out = results(1)
   end function rm_beams_influence_slope_measured
   function rm_beams_reactions_measured(beam, out, detail, correlation) result(status)
     type(measured_beam), intent(in) :: beam
     type(uncertain_reactions), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_double), intent(in), optional, target :: correlation(:,:)
+    real(c_double), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
-    type(rm_beams_error_detail) :: fault
-    real(c_double) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
-    integer :: n, j
-    type(c_ptr) :: corr
+    type(uncertain_value) :: results(4)
+    integer :: n
     character(len=16) :: names(7)
-    names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
-    if (beam%kind == 6 .or. beam%kind == 7 .or. &
-        beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
-    if (beam%kind == 0 .or. beam%kind == 6) &
-      names(2:3) = [character(len=16) :: 'a','p']
-    if (beam%kind == 5) &
-      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
-    if (beam%kind == 8) names(2) = 'm'
-    select case (beam%kind)
-    case (0,5,6)
+    names = [character(len=16) :: 'span','w','','','','','']
+    n = 2
+    select case(beam%kind)
+    case(0,6)
       n = 3
-    case default
-      n = 2
+      names(2:3) = [character(len=16) :: 'a','p']
+    case(5)
+      n = 3
+      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    case(8)
+      names(2) = 'm'
     end select
-    do j = 1, n
-      v(j) = beam%args(j)%value
-      u(j) = beam%args(j)%std_dev
-    end do
-    n = n + 0
-    corr = c_null_ptr
-    if (present(correlation)) then
-      if (any(shape(correlation) /= [n,n])) then
-        fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
-        fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
-        fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
-        status = RM_BEAMS_INVALID_INPUT
-        if (present(detail)) detail = fault
-        return
-      end if
-    end if
-    block
-      real(c_double), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
-      status = rm_beams_reactions_propagate( &
-        beam%kind, v, u, corr, ov, ou, note, grad, fault)
-    end block
-    if (present(detail)) detail = fault
+    if (beam%kind >= 6 .and. beam%kind <= 10) names(1) = 'length'
+    status = propagate(0, beam%kind, [beam%args(1:n)], &
+      names(1:n+0), results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
-    block
-      real(c_double) :: flat(28)
-      flat = reshape(grad, [28])
-      out%force_a%value = ov(1)
-      out%force_a%std_dev = ou(1)
-      out%force_a%note = note(1)
-      out%force_a%input_name = names(max(1,int(note(1)/256)))
-      out%force_a%gradient = 0
-      out%force_a%gradient(1:n) = flat(0*n+1:1*n)
-      out%force_b%value = ov(2)
-      out%force_b%std_dev = ou(2)
-      out%force_b%note = note(2)
-      out%force_b%input_name = names(max(1,int(note(2)/256)))
-      out%force_b%gradient = 0
-      out%force_b%gradient(1:n) = flat(1*n+1:2*n)
-      out%moment_a%value = ov(3)
-      out%moment_a%std_dev = ou(3)
-      out%moment_a%note = note(3)
-      out%moment_a%input_name = names(max(1,int(note(3)/256)))
-      out%moment_a%gradient = 0
-      out%moment_a%gradient(1:n) = flat(2*n+1:3*n)
-      out%moment_b%value = ov(4)
-      out%moment_b%std_dev = ou(4)
-      out%moment_b%note = note(4)
-      out%moment_b%input_name = names(max(1,int(note(4)/256)))
-      out%moment_b%gradient = 0
-      out%moment_b%gradient(1:n) = flat(3*n+1:4*n)
-    end block
+    out%force_a = results(1)
+    out%force_b = results(2)
+    out%moment_a = results(3)
+    out%moment_b = results(4)
   end function rm_beams_reactions_measured
   function rm_beams_at_measured(beam, x, e, i, out, detail, correlation) result(status)
     type(measured_beam), intent(in) :: beam
     type(measured), intent(in) :: x, e, i
     type(uncertain_at), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_double), intent(in), optional, target :: correlation(:,:)
+    real(c_double), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
-    type(rm_beams_error_detail) :: fault
-    real(c_double) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
-    integer :: n, j
-    type(c_ptr) :: corr
+    type(uncertain_value) :: results(4)
+    integer :: n
     character(len=16) :: names(7)
-    names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
-    if (beam%kind == 6 .or. beam%kind == 7 .or. &
-        beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
-    if (beam%kind == 0 .or. beam%kind == 6) &
-      names(2:3) = [character(len=16) :: 'a','p']
-    if (beam%kind == 5) &
-      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
-    if (beam%kind == 8) names(2) = 'm'
-    select case (beam%kind)
-    case (0,5,6)
+    names = [character(len=16) :: 'span','w','','','','','']
+    n = 2
+    select case(beam%kind)
+    case(0,6)
       n = 3
-    case default
-      n = 2
+      names(2:3) = [character(len=16) :: 'a','p']
+    case(5)
+      n = 3
+      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    case(8)
+      names(2) = 'm'
     end select
-    do j = 1, n
-      v(j) = beam%args(j)%value
-      u(j) = beam%args(j)%std_dev
-    end do
+    if (beam%kind >= 6 .and. beam%kind <= 10) names(1) = 'length'
     names(n+1) = 'x'
-    v(n+1) = x%value
-    u(n+1) = x%std_dev
     names(n+2) = 'e'
-    v(n+2) = e%value
-    u(n+2) = e%std_dev
     names(n+3) = 'i'
-    v(n+3) = i%value
-    u(n+3) = i%std_dev
-    n = n + 3
-    corr = c_null_ptr
-    if (present(correlation)) then
-      if (any(shape(correlation) /= [n,n])) then
-        fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
-        fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
-        fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
-        status = RM_BEAMS_INVALID_INPUT
-        if (present(detail)) detail = fault
-        return
-      end if
-    end if
-    block
-      real(c_double), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
-      status = rm_beams_at_propagate( &
-        beam%kind, v, u, corr, ov, ou, note, grad, fault)
-    end block
-    if (present(detail)) detail = fault
+    status = propagate(1, beam%kind, [beam%args(1:n), x, e, i], &
+      names(1:n+3), results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
-    block
-      real(c_double) :: flat(28)
-      flat = reshape(grad, [28])
-      out%shear%value = ov(1)
-      out%shear%std_dev = ou(1)
-      out%shear%note = note(1)
-      out%shear%input_name = names(max(1,int(note(1)/256)))
-      out%shear%gradient = 0
-      out%shear%gradient(1:n) = flat(0*n+1:1*n)
-      out%moment%value = ov(2)
-      out%moment%std_dev = ou(2)
-      out%moment%note = note(2)
-      out%moment%input_name = names(max(1,int(note(2)/256)))
-      out%moment%gradient = 0
-      out%moment%gradient(1:n) = flat(1*n+1:2*n)
-      out%slope%value = ov(3)
-      out%slope%std_dev = ou(3)
-      out%slope%note = note(3)
-      out%slope%input_name = names(max(1,int(note(3)/256)))
-      out%slope%gradient = 0
-      out%slope%gradient(1:n) = flat(2*n+1:3*n)
-      out%deflection%value = ov(4)
-      out%deflection%std_dev = ou(4)
-      out%deflection%note = note(4)
-      out%deflection%input_name = names(max(1,int(note(4)/256)))
-      out%deflection%gradient = 0
-      out%deflection%gradient(1:n) = flat(3*n+1:4*n)
-    end block
+    out%shear = results(1)
+    out%moment = results(2)
+    out%slope = results(3)
+    out%deflection = results(4)
   end function rm_beams_at_measured
   function rm_beams_extremes_measured(beam, e, i, out, detail, correlation) result(status)
     type(measured_beam), intent(in) :: beam
     type(measured), intent(in) :: e, i
     type(uncertain_extremes), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_double), intent(in), optional, target :: correlation(:,:)
+    real(c_double), intent(in), optional :: correlation(:,:)
+    integer(c_int32_t) :: status
+    type(uncertain_value) :: results(4)
+    integer :: n
+    character(len=16) :: names(7)
+    names = [character(len=16) :: 'span','w','','','','','']
+    n = 2
+    select case(beam%kind)
+    case(0,6)
+      n = 3
+      names(2:3) = [character(len=16) :: 'a','p']
+    case(5)
+      n = 3
+      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    case(8)
+      names(2) = 'm'
+    end select
+    if (beam%kind >= 6 .and. beam%kind <= 10) names(1) = 'length'
+    names(n+1) = 'e'
+    names(n+2) = 'i'
+    status = propagate(2, beam%kind, [beam%args(1:n), e, i], &
+      names(1:n+2), results, detail, correlation)
+    if (status /= RM_BEAMS_OK) return
+    out%moment_value = results(1)
+    out%moment_x = results(2)
+    out%deflection_value = results(3)
+    out%deflection_x = results(4)
+  end function rm_beams_extremes_measured
+  function propagate(op, kind, inputs, names, out, detail, correlation) result(status)
+    integer, intent(in) :: op
+    integer(c_int32_t), intent(in) :: kind
+    type(measured), intent(in) :: inputs(:)
+    character(len=*), intent(in) :: names(:)
+    type(uncertain_value), intent(inout) :: out(:)
+    type(rm_beams_error_detail), intent(out), optional :: detail
+    real(c_double), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
     type(rm_beams_error_detail) :: fault
-    real(c_double) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
     integer :: n, j
+    real(c_double) :: v(size(inputs)), u(size(inputs)), ov(size(out)), ou(size(out))
+    real(c_double) :: grad(size(inputs),size(out))
+    real(c_double), target :: matrix(size(inputs),size(inputs))
+    integer(c_int32_t) :: note(size(out))
     type(c_ptr) :: corr
-    character(len=16) :: names(7)
-    names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
-    if (beam%kind == 6 .or. beam%kind == 7 .or. &
-        beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
-    if (beam%kind == 0 .or. beam%kind == 6) &
-      names(2:3) = [character(len=16) :: 'a','p']
-    if (beam%kind == 5) &
-      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
-    if (beam%kind == 8) names(2) = 'm'
-    select case (beam%kind)
-    case (0,5,6)
-      n = 3
-    case default
-      n = 2
-    end select
-    do j = 1, n
-      v(j) = beam%args(j)%value
-      u(j) = beam%args(j)%std_dev
-    end do
-    names(n+1) = 'e'
-    v(n+1) = e%value
-    u(n+1) = e%std_dev
-    names(n+2) = 'i'
-    v(n+2) = i%value
-    u(n+2) = i%std_dev
-    n = n + 2
+    n = size(inputs)
+    v = inputs%value
+    u = inputs%std_dev
     corr = c_null_ptr
     if (present(correlation)) then
       if (any(shape(correlation) /= [n,n])) then
+        fault = rm_beams_error_detail(0,0,0,0,0,0,0,c_null_char,c_null_char)
         fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
         fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
         fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
         status = RM_BEAMS_INVALID_INPUT
         if (present(detail)) detail = fault
         return
       end if
+      matrix = correlation
+      corr = c_loc(matrix)
     end if
-    block
-      real(c_double), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
+    select case(op)
+    case(0)
+      status = rm_beams_reactions_propagate( &
+        kind, v, u, corr, ov, ou, note, grad, fault)
+    case(1)
+      status = rm_beams_at_propagate( &
+        kind, v, u, corr, ov, ou, note, grad, fault)
+    case(2)
       status = rm_beams_extremes_propagate( &
-        beam%kind, v, u, corr, ov, ou, note, grad, fault)
-    end block
+        kind, v, u, corr, ov, ou, note, grad, fault)
+    case(3)
+      status = rm_beams_influence_reaction_a_propagate( &
+        v, u, corr, ov, ou, note, grad, fault)
+    case(4)
+      status = rm_beams_influence_reaction_b_propagate( &
+        v, u, corr, ov, ou, note, grad, fault)
+    case(5)
+      status = rm_beams_influence_shear_propagate( &
+        v, u, corr, ov, ou, note, grad, fault)
+    case(6)
+      status = rm_beams_influence_moment_propagate( &
+        v, u, corr, ov, ou, note, grad, fault)
+    case(7)
+      status = rm_beams_influence_deflection_propagate( &
+        v, u, corr, ov, ou, note, grad, fault)
+    case(8)
+      status = rm_beams_influence_slope_propagate( &
+        v, u, corr, ov, ou, note, grad, fault)
+    end select
     if (present(detail)) detail = fault
     if (status /= RM_BEAMS_OK) return
-    block
-      real(c_double) :: flat(28)
-      flat = reshape(grad, [28])
-      out%moment_value%value = ov(1)
-      out%moment_value%std_dev = ou(1)
-      out%moment_value%note = note(1)
-      out%moment_value%input_name = names(max(1,int(note(1)/256)))
-      out%moment_value%gradient = 0
-      out%moment_value%gradient(1:n) = flat(0*n+1:1*n)
-      out%moment_x%value = ov(2)
-      out%moment_x%std_dev = ou(2)
-      out%moment_x%note = note(2)
-      out%moment_x%input_name = names(max(1,int(note(2)/256)))
-      out%moment_x%gradient = 0
-      out%moment_x%gradient(1:n) = flat(1*n+1:2*n)
-      out%deflection_value%value = ov(3)
-      out%deflection_value%std_dev = ou(3)
-      out%deflection_value%note = note(3)
-      out%deflection_value%input_name = names(max(1,int(note(3)/256)))
-      out%deflection_value%gradient = 0
-      out%deflection_value%gradient(1:n) = flat(2*n+1:3*n)
-      out%deflection_x%value = ov(4)
-      out%deflection_x%std_dev = ou(4)
-      out%deflection_x%note = note(4)
-      out%deflection_x%input_name = names(max(1,int(note(4)/256)))
-      out%deflection_x%gradient = 0
-      out%deflection_x%gradient(1:n) = flat(3*n+1:4*n)
-    end block
-  end function rm_beams_extremes_measured
+    do j = 1, size(out)
+      out(j)%value = ov(j)
+      out(j)%std_dev = ou(j)
+      out(j)%note = note(j)
+      out(j)%input_name = names(max(1,int(note(j)/256)))
+      out(j)%gradient = 0
+      out(j)%gradient(1:n) = grad(:,j)
+    end do
+  end function
   function rm_beams_influence_reaction_a_f32_measured(span, load_x, out, detail, correlation) result(status)
     type(measured_f32), intent(in) :: span, load_x
     type(uncertain_value_f32), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_float), intent(in), optional, target :: correlation(:,:)
+    real(c_float), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
-    type(rm_beams_error_detail) :: fault
-    real(c_float) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
-    integer :: n
-    type(c_ptr) :: corr
-    character(len=16) :: names(7)
-    n = 2
-    names = ''
-    names(1) = 'span'
-    names(2) = 'load_x'
-    v(1) = span%value
-    u(1) = span%std_dev
-    v(2) = load_x%value
-    u(2) = load_x%std_dev
-    corr = c_null_ptr
-    if (present(correlation)) then
-      if (any(shape(correlation) /= [n,n])) then
-        fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
-        fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
-        fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
-        status = RM_BEAMS_INVALID_INPUT
-        if (present(detail)) detail = fault
-        return
-      end if
-    end if
-    block
-      real(c_float), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
-      status = rm_beams_influence_reaction_a_f32_propagate( &
-        v, u, corr, ov, ou, note, grad, fault)
-    end block
-    if (present(detail)) detail = fault
+    type(uncertain_value_f32) :: results(1)
+    status = propagate_f32(3, 0_c_int32_t, [span, load_x], &
+      [character(len=16) :: 'span', 'load_x'], results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
-    out%value = ov(1)
-    out%std_dev = ou(1)
-    out%note = note(1)
-    out%input_name = names(max(1,int(note(1)/256)))
-    out%gradient = 0
-    out%gradient(1:n) = grad(1:n,1)
+    out = results(1)
   end function rm_beams_influence_reaction_a_f32_measured
   function rm_beams_influence_reaction_b_f32_measured(span, load_x, out, detail, correlation) result(status)
     type(measured_f32), intent(in) :: span, load_x
     type(uncertain_value_f32), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_float), intent(in), optional, target :: correlation(:,:)
+    real(c_float), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
-    type(rm_beams_error_detail) :: fault
-    real(c_float) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
-    integer :: n
-    type(c_ptr) :: corr
-    character(len=16) :: names(7)
-    n = 2
-    names = ''
-    names(1) = 'span'
-    names(2) = 'load_x'
-    v(1) = span%value
-    u(1) = span%std_dev
-    v(2) = load_x%value
-    u(2) = load_x%std_dev
-    corr = c_null_ptr
-    if (present(correlation)) then
-      if (any(shape(correlation) /= [n,n])) then
-        fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
-        fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
-        fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
-        status = RM_BEAMS_INVALID_INPUT
-        if (present(detail)) detail = fault
-        return
-      end if
-    end if
-    block
-      real(c_float), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
-      status = rm_beams_influence_reaction_b_f32_propagate( &
-        v, u, corr, ov, ou, note, grad, fault)
-    end block
-    if (present(detail)) detail = fault
+    type(uncertain_value_f32) :: results(1)
+    status = propagate_f32(4, 0_c_int32_t, [span, load_x], &
+      [character(len=16) :: 'span', 'load_x'], results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
-    out%value = ov(1)
-    out%std_dev = ou(1)
-    out%note = note(1)
-    out%input_name = names(max(1,int(note(1)/256)))
-    out%gradient = 0
-    out%gradient(1:n) = grad(1:n,1)
+    out = results(1)
   end function rm_beams_influence_reaction_b_f32_measured
   function rm_beams_influence_shear_f32_measured(span, section, load_x, out, detail, correlation) result(status)
     type(measured_f32), intent(in) :: span, section, load_x
     type(uncertain_value_f32), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_float), intent(in), optional, target :: correlation(:,:)
+    real(c_float), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
-    type(rm_beams_error_detail) :: fault
-    real(c_float) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
-    integer :: n
-    type(c_ptr) :: corr
-    character(len=16) :: names(7)
-    n = 3
-    names = ''
-    names(1) = 'span'
-    names(2) = 'section'
-    names(3) = 'load_x'
-    v(1) = span%value
-    u(1) = span%std_dev
-    v(2) = section%value
-    u(2) = section%std_dev
-    v(3) = load_x%value
-    u(3) = load_x%std_dev
-    corr = c_null_ptr
-    if (present(correlation)) then
-      if (any(shape(correlation) /= [n,n])) then
-        fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
-        fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
-        fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
-        status = RM_BEAMS_INVALID_INPUT
-        if (present(detail)) detail = fault
-        return
-      end if
-    end if
-    block
-      real(c_float), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
-      status = rm_beams_influence_shear_f32_propagate( &
-        v, u, corr, ov, ou, note, grad, fault)
-    end block
-    if (present(detail)) detail = fault
+    type(uncertain_value_f32) :: results(1)
+    status = propagate_f32(5, 0_c_int32_t, [span, section, load_x], &
+      [character(len=16) :: 'span', 'section', 'load_x'], results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
-    out%value = ov(1)
-    out%std_dev = ou(1)
-    out%note = note(1)
-    out%input_name = names(max(1,int(note(1)/256)))
-    out%gradient = 0
-    out%gradient(1:n) = grad(1:n,1)
+    out = results(1)
   end function rm_beams_influence_shear_f32_measured
   function rm_beams_influence_moment_f32_measured(span, section, load_x, out, detail, correlation) result(status)
     type(measured_f32), intent(in) :: span, section, load_x
     type(uncertain_value_f32), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_float), intent(in), optional, target :: correlation(:,:)
+    real(c_float), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
-    type(rm_beams_error_detail) :: fault
-    real(c_float) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
-    integer :: n
-    type(c_ptr) :: corr
-    character(len=16) :: names(7)
-    n = 3
-    names = ''
-    names(1) = 'span'
-    names(2) = 'section'
-    names(3) = 'load_x'
-    v(1) = span%value
-    u(1) = span%std_dev
-    v(2) = section%value
-    u(2) = section%std_dev
-    v(3) = load_x%value
-    u(3) = load_x%std_dev
-    corr = c_null_ptr
-    if (present(correlation)) then
-      if (any(shape(correlation) /= [n,n])) then
-        fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
-        fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
-        fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
-        status = RM_BEAMS_INVALID_INPUT
-        if (present(detail)) detail = fault
-        return
-      end if
-    end if
-    block
-      real(c_float), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
-      status = rm_beams_influence_moment_f32_propagate( &
-        v, u, corr, ov, ou, note, grad, fault)
-    end block
-    if (present(detail)) detail = fault
+    type(uncertain_value_f32) :: results(1)
+    status = propagate_f32(6, 0_c_int32_t, [span, section, load_x], &
+      [character(len=16) :: 'span', 'section', 'load_x'], results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
-    out%value = ov(1)
-    out%std_dev = ou(1)
-    out%note = note(1)
-    out%input_name = names(max(1,int(note(1)/256)))
-    out%gradient = 0
-    out%gradient(1:n) = grad(1:n,1)
+    out = results(1)
   end function rm_beams_influence_moment_f32_measured
   function rm_beams_influence_deflection_f32_measured(span, section, load_x, e, i, out, detail, correlation) result(status)
     type(measured_f32), intent(in) :: span, section, load_x, e, i
     type(uncertain_value_f32), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_float), intent(in), optional, target :: correlation(:,:)
+    real(c_float), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
-    type(rm_beams_error_detail) :: fault
-    real(c_float) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
-    integer :: n
-    type(c_ptr) :: corr
-    character(len=16) :: names(7)
-    n = 5
-    names = ''
-    names(1) = 'span'
-    names(2) = 'section'
-    names(3) = 'load_x'
-    names(4) = 'e'
-    names(5) = 'i'
-    v(1) = span%value
-    u(1) = span%std_dev
-    v(2) = section%value
-    u(2) = section%std_dev
-    v(3) = load_x%value
-    u(3) = load_x%std_dev
-    v(4) = e%value
-    u(4) = e%std_dev
-    v(5) = i%value
-    u(5) = i%std_dev
-    corr = c_null_ptr
-    if (present(correlation)) then
-      if (any(shape(correlation) /= [n,n])) then
-        fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
-        fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
-        fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
-        status = RM_BEAMS_INVALID_INPUT
-        if (present(detail)) detail = fault
-        return
-      end if
-    end if
-    block
-      real(c_float), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
-      status = rm_beams_influence_deflection_f32_propagate( &
-        v, u, corr, ov, ou, note, grad, fault)
-    end block
-    if (present(detail)) detail = fault
+    type(uncertain_value_f32) :: results(1)
+    status = propagate_f32(7, 0_c_int32_t, [span, section, load_x, e, i], &
+      [character(len=16) :: 'span', 'section', 'load_x', 'e', 'i'], results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
-    out%value = ov(1)
-    out%std_dev = ou(1)
-    out%note = note(1)
-    out%input_name = names(max(1,int(note(1)/256)))
-    out%gradient = 0
-    out%gradient(1:n) = grad(1:n,1)
+    out = results(1)
   end function rm_beams_influence_deflection_f32_measured
   function rm_beams_influence_slope_f32_measured(span, section, load_x, e, i, out, detail, correlation) result(status)
     type(measured_f32), intent(in) :: span, section, load_x, e, i
     type(uncertain_value_f32), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_float), intent(in), optional, target :: correlation(:,:)
+    real(c_float), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
-    type(rm_beams_error_detail) :: fault
-    real(c_float) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
-    integer :: n
-    type(c_ptr) :: corr
-    character(len=16) :: names(7)
-    n = 5
-    names = ''
-    names(1) = 'span'
-    names(2) = 'section'
-    names(3) = 'load_x'
-    names(4) = 'e'
-    names(5) = 'i'
-    v(1) = span%value
-    u(1) = span%std_dev
-    v(2) = section%value
-    u(2) = section%std_dev
-    v(3) = load_x%value
-    u(3) = load_x%std_dev
-    v(4) = e%value
-    u(4) = e%std_dev
-    v(5) = i%value
-    u(5) = i%std_dev
-    corr = c_null_ptr
-    if (present(correlation)) then
-      if (any(shape(correlation) /= [n,n])) then
-        fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
-        fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
-        fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
-        status = RM_BEAMS_INVALID_INPUT
-        if (present(detail)) detail = fault
-        return
-      end if
-    end if
-    block
-      real(c_float), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
-      status = rm_beams_influence_slope_f32_propagate( &
-        v, u, corr, ov, ou, note, grad, fault)
-    end block
-    if (present(detail)) detail = fault
+    type(uncertain_value_f32) :: results(1)
+    status = propagate_f32(8, 0_c_int32_t, [span, section, load_x, e, i], &
+      [character(len=16) :: 'span', 'section', 'load_x', 'e', 'i'], results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
-    out%value = ov(1)
-    out%std_dev = ou(1)
-    out%note = note(1)
-    out%input_name = names(max(1,int(note(1)/256)))
-    out%gradient = 0
-    out%gradient(1:n) = grad(1:n,1)
+    out = results(1)
   end function rm_beams_influence_slope_f32_measured
   function rm_beams_reactions_f32_measured(beam, out, detail, correlation) result(status)
     type(measured_beam_f32), intent(in) :: beam
     type(uncertain_reactions_f32), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_float), intent(in), optional, target :: correlation(:,:)
+    real(c_float), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
-    type(rm_beams_error_detail) :: fault
-    real(c_float) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
-    integer :: n, j
-    type(c_ptr) :: corr
+    type(uncertain_value_f32) :: results(4)
+    integer :: n
     character(len=16) :: names(7)
-    names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
-    if (beam%kind == 6 .or. beam%kind == 7 .or. &
-        beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
-    if (beam%kind == 0 .or. beam%kind == 6) &
-      names(2:3) = [character(len=16) :: 'a','p']
-    if (beam%kind == 5) &
-      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
-    if (beam%kind == 8) names(2) = 'm'
-    select case (beam%kind)
-    case (0,5,6)
+    names = [character(len=16) :: 'span','w','','','','','']
+    n = 2
+    select case(beam%kind)
+    case(0,6)
       n = 3
-    case default
-      n = 2
+      names(2:3) = [character(len=16) :: 'a','p']
+    case(5)
+      n = 3
+      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    case(8)
+      names(2) = 'm'
     end select
-    do j = 1, n
-      v(j) = beam%args(j)%value
-      u(j) = beam%args(j)%std_dev
-    end do
-    n = n + 0
-    corr = c_null_ptr
-    if (present(correlation)) then
-      if (any(shape(correlation) /= [n,n])) then
-        fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
-        fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
-        fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
-        status = RM_BEAMS_INVALID_INPUT
-        if (present(detail)) detail = fault
-        return
-      end if
-    end if
-    block
-      real(c_float), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
-      status = rm_beams_reactions_f32_propagate( &
-        beam%kind, v, u, corr, ov, ou, note, grad, fault)
-    end block
-    if (present(detail)) detail = fault
+    if (beam%kind >= 6 .and. beam%kind <= 10) names(1) = 'length'
+    status = propagate_f32(0, beam%kind, [beam%args(1:n)], &
+      names(1:n+0), results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
-    block
-      real(c_float) :: flat(28)
-      flat = reshape(grad, [28])
-      out%force_a%value = ov(1)
-      out%force_a%std_dev = ou(1)
-      out%force_a%note = note(1)
-      out%force_a%input_name = names(max(1,int(note(1)/256)))
-      out%force_a%gradient = 0
-      out%force_a%gradient(1:n) = flat(0*n+1:1*n)
-      out%force_b%value = ov(2)
-      out%force_b%std_dev = ou(2)
-      out%force_b%note = note(2)
-      out%force_b%input_name = names(max(1,int(note(2)/256)))
-      out%force_b%gradient = 0
-      out%force_b%gradient(1:n) = flat(1*n+1:2*n)
-      out%moment_a%value = ov(3)
-      out%moment_a%std_dev = ou(3)
-      out%moment_a%note = note(3)
-      out%moment_a%input_name = names(max(1,int(note(3)/256)))
-      out%moment_a%gradient = 0
-      out%moment_a%gradient(1:n) = flat(2*n+1:3*n)
-      out%moment_b%value = ov(4)
-      out%moment_b%std_dev = ou(4)
-      out%moment_b%note = note(4)
-      out%moment_b%input_name = names(max(1,int(note(4)/256)))
-      out%moment_b%gradient = 0
-      out%moment_b%gradient(1:n) = flat(3*n+1:4*n)
-    end block
+    out%force_a = results(1)
+    out%force_b = results(2)
+    out%moment_a = results(3)
+    out%moment_b = results(4)
   end function rm_beams_reactions_f32_measured
   function rm_beams_at_f32_measured(beam, x, e, i, out, detail, correlation) result(status)
     type(measured_beam_f32), intent(in) :: beam
     type(measured_f32), intent(in) :: x, e, i
     type(uncertain_at_f32), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_float), intent(in), optional, target :: correlation(:,:)
+    real(c_float), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
-    type(rm_beams_error_detail) :: fault
-    real(c_float) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
-    integer :: n, j
-    type(c_ptr) :: corr
+    type(uncertain_value_f32) :: results(4)
+    integer :: n
     character(len=16) :: names(7)
-    names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
-    if (beam%kind == 6 .or. beam%kind == 7 .or. &
-        beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
-    if (beam%kind == 0 .or. beam%kind == 6) &
-      names(2:3) = [character(len=16) :: 'a','p']
-    if (beam%kind == 5) &
-      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
-    if (beam%kind == 8) names(2) = 'm'
-    select case (beam%kind)
-    case (0,5,6)
+    names = [character(len=16) :: 'span','w','','','','','']
+    n = 2
+    select case(beam%kind)
+    case(0,6)
       n = 3
-    case default
-      n = 2
+      names(2:3) = [character(len=16) :: 'a','p']
+    case(5)
+      n = 3
+      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    case(8)
+      names(2) = 'm'
     end select
-    do j = 1, n
-      v(j) = beam%args(j)%value
-      u(j) = beam%args(j)%std_dev
-    end do
+    if (beam%kind >= 6 .and. beam%kind <= 10) names(1) = 'length'
     names(n+1) = 'x'
-    v(n+1) = x%value
-    u(n+1) = x%std_dev
     names(n+2) = 'e'
-    v(n+2) = e%value
-    u(n+2) = e%std_dev
     names(n+3) = 'i'
-    v(n+3) = i%value
-    u(n+3) = i%std_dev
-    n = n + 3
-    corr = c_null_ptr
-    if (present(correlation)) then
-      if (any(shape(correlation) /= [n,n])) then
-        fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
-        fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
-        fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
-        status = RM_BEAMS_INVALID_INPUT
-        if (present(detail)) detail = fault
-        return
-      end if
-    end if
-    block
-      real(c_float), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
-      status = rm_beams_at_f32_propagate( &
-        beam%kind, v, u, corr, ov, ou, note, grad, fault)
-    end block
-    if (present(detail)) detail = fault
+    status = propagate_f32(1, beam%kind, [beam%args(1:n), x, e, i], &
+      names(1:n+3), results, detail, correlation)
     if (status /= RM_BEAMS_OK) return
-    block
-      real(c_float) :: flat(28)
-      flat = reshape(grad, [28])
-      out%shear%value = ov(1)
-      out%shear%std_dev = ou(1)
-      out%shear%note = note(1)
-      out%shear%input_name = names(max(1,int(note(1)/256)))
-      out%shear%gradient = 0
-      out%shear%gradient(1:n) = flat(0*n+1:1*n)
-      out%moment%value = ov(2)
-      out%moment%std_dev = ou(2)
-      out%moment%note = note(2)
-      out%moment%input_name = names(max(1,int(note(2)/256)))
-      out%moment%gradient = 0
-      out%moment%gradient(1:n) = flat(1*n+1:2*n)
-      out%slope%value = ov(3)
-      out%slope%std_dev = ou(3)
-      out%slope%note = note(3)
-      out%slope%input_name = names(max(1,int(note(3)/256)))
-      out%slope%gradient = 0
-      out%slope%gradient(1:n) = flat(2*n+1:3*n)
-      out%deflection%value = ov(4)
-      out%deflection%std_dev = ou(4)
-      out%deflection%note = note(4)
-      out%deflection%input_name = names(max(1,int(note(4)/256)))
-      out%deflection%gradient = 0
-      out%deflection%gradient(1:n) = flat(3*n+1:4*n)
-    end block
+    out%shear = results(1)
+    out%moment = results(2)
+    out%slope = results(3)
+    out%deflection = results(4)
   end function rm_beams_at_f32_measured
   function rm_beams_extremes_f32_measured(beam, e, i, out, detail, correlation) result(status)
     type(measured_beam_f32), intent(in) :: beam
     type(measured_f32), intent(in) :: e, i
     type(uncertain_extremes_f32), intent(inout) :: out
     type(rm_beams_error_detail), intent(inout), optional :: detail
-    real(c_float), intent(in), optional, target :: correlation(:,:)
+    real(c_float), intent(in), optional :: correlation(:,:)
+    integer(c_int32_t) :: status
+    type(uncertain_value_f32) :: results(4)
+    integer :: n
+    character(len=16) :: names(7)
+    names = [character(len=16) :: 'span','w','','','','','']
+    n = 2
+    select case(beam%kind)
+    case(0,6)
+      n = 3
+      names(2:3) = [character(len=16) :: 'a','p']
+    case(5)
+      n = 3
+      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    case(8)
+      names(2) = 'm'
+    end select
+    if (beam%kind >= 6 .and. beam%kind <= 10) names(1) = 'length'
+    names(n+1) = 'e'
+    names(n+2) = 'i'
+    status = propagate_f32(2, beam%kind, [beam%args(1:n), e, i], &
+      names(1:n+2), results, detail, correlation)
+    if (status /= RM_BEAMS_OK) return
+    out%moment_value = results(1)
+    out%moment_x = results(2)
+    out%deflection_value = results(3)
+    out%deflection_x = results(4)
+  end function rm_beams_extremes_f32_measured
+  function propagate_f32(op, kind, inputs, names, out, detail, correlation) result(status)
+    integer, intent(in) :: op
+    integer(c_int32_t), intent(in) :: kind
+    type(measured_f32), intent(in) :: inputs(:)
+    character(len=*), intent(in) :: names(:)
+    type(uncertain_value_f32), intent(inout) :: out(:)
+    type(rm_beams_error_detail), intent(out), optional :: detail
+    real(c_float), intent(in), optional :: correlation(:,:)
     integer(c_int32_t) :: status
     type(rm_beams_error_detail) :: fault
-    real(c_float) :: v(7), u(7), ov(4), ou(4), grad(7,4)
-    integer(c_int32_t) :: note(4)
     integer :: n, j
+    real(c_float) :: v(size(inputs)), u(size(inputs)), ov(size(out)), ou(size(out))
+    real(c_float) :: grad(size(inputs),size(out))
+    real(c_float), target :: matrix(size(inputs),size(inputs))
+    integer(c_int32_t) :: note(size(out))
     type(c_ptr) :: corr
-    character(len=16) :: names(7)
-    names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
-    if (beam%kind == 6 .or. beam%kind == 7 .or. &
-        beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
-    if (beam%kind == 0 .or. beam%kind == 6) &
-      names(2:3) = [character(len=16) :: 'a','p']
-    if (beam%kind == 5) &
-      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
-    if (beam%kind == 8) names(2) = 'm'
-    select case (beam%kind)
-    case (0,5,6)
-      n = 3
-    case default
-      n = 2
-    end select
-    do j = 1, n
-      v(j) = beam%args(j)%value
-      u(j) = beam%args(j)%std_dev
-    end do
-    names(n+1) = 'e'
-    v(n+1) = e%value
-    u(n+1) = e%std_dev
-    names(n+2) = 'i'
-    v(n+2) = i%value
-    u(n+2) = i%std_dev
-    n = n + 2
+    n = size(inputs)
+    v = inputs%value
+    u = inputs%std_dev
     corr = c_null_ptr
     if (present(correlation)) then
       if (any(shape(correlation) /= [n,n])) then
+        fault = rm_beams_error_detail(0,0,0,0,0,0,0,c_null_char,c_null_char)
         fault%code = RM_BEAMS_INVALID_INPUT
-        fault%set = 0
-        fault%expected = 0
-        fault%found = 0
-        fault%index = 0
-        fault%expected_value = 0
-        fault%found_value = 0
-        fault%field = c_null_char
-        fault%reason = c_null_char
         fault%field(1:4) = [character(c_char) :: 'c','o','r','r']
         fault%reason(1:5) = [character(c_char) :: 's','h','a','p','e']
         status = RM_BEAMS_INVALID_INPUT
         if (present(detail)) detail = fault
         return
       end if
+      matrix = correlation
+      corr = c_loc(matrix)
     end if
-    block
-      real(c_float), target :: matrix(n,n)
-      if (present(correlation)) then
-        matrix = correlation
-        corr = c_loc(matrix)
-      end if
+    select case(op)
+    case(0)
+      status = rm_beams_reactions_f32_propagate( &
+        kind, v, u, corr, ov, ou, note, grad, fault)
+    case(1)
+      status = rm_beams_at_f32_propagate( &
+        kind, v, u, corr, ov, ou, note, grad, fault)
+    case(2)
       status = rm_beams_extremes_f32_propagate( &
-        beam%kind, v, u, corr, ov, ou, note, grad, fault)
-    end block
+        kind, v, u, corr, ov, ou, note, grad, fault)
+    case(3)
+      status = rm_beams_influence_reaction_a_f32_propagate( &
+        v, u, corr, ov, ou, note, grad, fault)
+    case(4)
+      status = rm_beams_influence_reaction_b_f32_propagate( &
+        v, u, corr, ov, ou, note, grad, fault)
+    case(5)
+      status = rm_beams_influence_shear_f32_propagate( &
+        v, u, corr, ov, ou, note, grad, fault)
+    case(6)
+      status = rm_beams_influence_moment_f32_propagate( &
+        v, u, corr, ov, ou, note, grad, fault)
+    case(7)
+      status = rm_beams_influence_deflection_f32_propagate( &
+        v, u, corr, ov, ou, note, grad, fault)
+    case(8)
+      status = rm_beams_influence_slope_f32_propagate( &
+        v, u, corr, ov, ou, note, grad, fault)
+    end select
     if (present(detail)) detail = fault
     if (status /= RM_BEAMS_OK) return
-    block
-      real(c_float) :: flat(28)
-      flat = reshape(grad, [28])
-      out%moment_value%value = ov(1)
-      out%moment_value%std_dev = ou(1)
-      out%moment_value%note = note(1)
-      out%moment_value%input_name = names(max(1,int(note(1)/256)))
-      out%moment_value%gradient = 0
-      out%moment_value%gradient(1:n) = flat(0*n+1:1*n)
-      out%moment_x%value = ov(2)
-      out%moment_x%std_dev = ou(2)
-      out%moment_x%note = note(2)
-      out%moment_x%input_name = names(max(1,int(note(2)/256)))
-      out%moment_x%gradient = 0
-      out%moment_x%gradient(1:n) = flat(1*n+1:2*n)
-      out%deflection_value%value = ov(3)
-      out%deflection_value%std_dev = ou(3)
-      out%deflection_value%note = note(3)
-      out%deflection_value%input_name = names(max(1,int(note(3)/256)))
-      out%deflection_value%gradient = 0
-      out%deflection_value%gradient(1:n) = flat(2*n+1:3*n)
-      out%deflection_x%value = ov(4)
-      out%deflection_x%std_dev = ou(4)
-      out%deflection_x%note = note(4)
-      out%deflection_x%input_name = names(max(1,int(note(4)/256)))
-      out%deflection_x%gradient = 0
-      out%deflection_x%gradient(1:n) = flat(3*n+1:4*n)
-    end block
-  end function rm_beams_extremes_f32_measured
+    do j = 1, size(out)
+      out(j)%value = ov(j)
+      out(j)%std_dev = ou(j)
+      out(j)%note = note(j)
+      out(j)%input_name = names(max(1,int(note(j)/256)))
+      out(j)%gradient = 0
+      out(j)%gradient(1:n) = grad(:,j)
+    end do
+  end function
   function note_code_text(note) result(text)
     integer(c_int32_t), intent(in) :: note
     character(len=:), allocatable :: text
