@@ -1,5 +1,6 @@
 with Ada.Text_IO;
 with Ricemath_Beams.Influence;
+
 procedure Plain_Literals is
    package B is new Ricemath_Beams.Influence (Long_Float);
    use B;
