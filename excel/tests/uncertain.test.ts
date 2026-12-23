@@ -38,7 +38,7 @@ await test("Given exact, invalid and seam inputs, When Excel _U runs, Then zeros
   assert.ok(fn);
   assert.deepEqual(fn(4, 2, 0, 0), [[0.5, 0, ""]]);
   assert.deepEqual(fn(4, 2, null as unknown as number, null as unknown as number), [[0.5, 0, ""]]);
-  for (const deviation of [-1, Infinity, NaN]) assert.throws(() => fn(4, 2, 0, deviation), /#NUM!.*std_dev/);
+  for (const deviation of [-1, Infinity, NaN]) assert.throws(() => fn(4, 2, 0, deviation), /#VALUE!.*std_dev/);
   assert.throws(() => fn(-1, 2, 0, 0), /#NUM!.*span/);
   assert.match(String(fn(4, 0.1, 0, 0.1)[0]?.[2]), /near_limit.*load_x/);
   const moment = uncertain.influence_moment_u;

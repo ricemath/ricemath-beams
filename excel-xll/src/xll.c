@@ -4,6 +4,9 @@
 #include <stdint.h>
 #include "xll_abi.h"
 #include "ricemath_beams.h"
+#include "ricemath_beams_uncertain.h"
+#include <stdio.h>
+#include <math.h>
 #include <minwindef.h>
 #include <libloaderapi.h>
 
@@ -105,9 +108,101 @@ static int32_t spans_input(XLOPER12 *input, rm_beams_span_load *spans, size_t *n
     XLOPER12 *xll_##name(XLOPER12 *spans, double span, double x, double e, double i) { SPANS_INPUT rm_beams_response out = {0}; \
         if (code == 0 && (!(span >= 0 && span <= 16) || span != (double)(size_t)span)) { code = RM_BEAMS_INVALID_INPUT; } \
         if (code == 0) { code = rm_beams_##name(data, n, (size_t)span, x, e, i, &out, NULL); } return array_result(code, &out, 4); }
+static void string_value(XLOPER12 *out, XCHAR *buffer, const char *text);
+/* Keep text and cells in thread-local storage until the next call on this thread. */
+static XLOPER12 *uncertain_result(int32_t code, rm_measured_out out, const rm_beams_error_detail *detail,
+                                const char *const *names, size_t n) {
+    static _Thread_local XLOPER12 cells[3];
+    static _Thread_local XCHAR text[256];
+    char note[256] = "";
+    for (size_t j = 0; j < 2; ++j) {
+        cells[j].xltype = code == 0 ? xltypeNum : xltypeErr;
+        if (code != 0) { cells[j].val.err = xlerrNum; }
+    }
+    cells[0].val.num = out.value; cells[1].val.num = out.std_dev;
+    if (code != 0) {
+        cells[0].val.err = xlerrNum; cells[1].val.err = xlerrNum;
+        (void)snprintf(note, sizeof note, "%s: %s", detail->argument, detail->reason);
+    } else if (out.note != 0) {
+        const size_t index = (size_t)((uint32_t)out.note >> 8);
+        const char *input = index > 0 && index <= n ? names[index - 1] : "input";
+        (void)snprintf(note, sizeof note, "%s: %s", rm_beams_note_text(out.note), input);
+    }
+    string_value(&cells[2], text, note);
+    result.xltype = xltypeMulti; result.val.array.lparray = cells;
+    result.val.array.rows = 1; result.val.array.columns = 3;
+    return &result;
+}
+/* A Q operand preserves an empty deviation cell, unlike Excel's numeric coercion. */
+static int deviation(XLOPER12 *cell, double *value) {
+    XLOPER12 target = {.val.integer = xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 coerced = {0}; XLOPER12 *args[] = {cell, &target};
+    const int status = Excel12v(xlCoerce, &coerced, 2, args);
+    const XLOPER12 *number = &coerced;
+    const uint32_t type = coerced.xltype & ~(uint32_t)xlbitXLFree;
+    if (type == xltypeMulti && coerced.val.array.rows == 1 && coerced.val.array.columns == 1 &&
+        coerced.val.array.lparray != NULL) { number = coerced.val.array.lparray; }
+    int ok = status == xlretSuccess;
+    if (number->xltype == xltypeNil || number->xltype == xltypeMissing) { *value = 0; }
+    else if (number->xltype == xltypeNum) { *value = number->val.num; }
+    else if (number->xltype == xltypeInt) { *value = (double)number->val.integer; }
+    else { ok = 0; }
+    if ((coerced.xltype & xlbitXLFree) != 0) { XLOPER12 *release[] = {&coerced}; (void)Excel12v(xlFree, NULL, 1, release); }
+    return ok && isfinite(*value) && *value >= 0;
+}
+#define U_TWO(name) \
+    __declspec(dllexport) XLOPER12 *xll_##name(double span, double load_x, XLOPER12 *std_span, XLOPER12 *std_load_x); \
+    XLOPER12 *xll_##name(double span, double load_x, XLOPER12 *std_span, XLOPER12 *std_load_x) { \
+    rm_measured_out out = {0}; rm_beams_error_detail detail = {0}; \
+    int32_t code = 0; \
+    double u_span = 0; \
+    double u_load_x = 0; \
+    if (code == 0 && !deviation(std_span, &u_span)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0 && !deviation(std_load_x, &u_load_x)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0) { code = rm_beams_##name((rm_measured){span, u_span}, (rm_measured){load_x, u_load_x}, &out, &detail); } \
+    static const char *const names[] = {"span", "load_x"}; \
+    return uncertain_result(code, out, &detail, names, 2); }
+#define U_THREE(name) \
+    __declspec(dllexport) XLOPER12 *xll_##name(double span, double section, double load_x, XLOPER12 *std_span, XLOPER12 *std_section, XLOPER12 *std_load_x); \
+    XLOPER12 *xll_##name(double span, double section, double load_x, XLOPER12 *std_span, XLOPER12 *std_section, XLOPER12 *std_load_x) { \
+    rm_measured_out out = {0}; rm_beams_error_detail detail = {0}; \
+    int32_t code = 0; \
+    double u_span = 0; \
+    double u_section = 0; \
+    double u_load_x = 0; \
+    if (code == 0 && !deviation(std_span, &u_span)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0 && !deviation(std_section, &u_section)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0 && !deviation(std_load_x, &u_load_x)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0) { code = rm_beams_##name((rm_measured){span, u_span}, (rm_measured){section, u_section}, (rm_measured){load_x, u_load_x}, &out, &detail); } \
+    static const char *const names[] = {"span", "section", "load_x"}; \
+    return uncertain_result(code, out, &detail, names, 3); }
+#define U_FIVE(name) \
+    __declspec(dllexport) XLOPER12 *xll_##name(double span, double section, double load_x, double e, double i, XLOPER12 *std_span, XLOPER12 *std_section, XLOPER12 *std_load_x, XLOPER12 *std_e, XLOPER12 *std_i); \
+    XLOPER12 *xll_##name(double span, double section, double load_x, double e, double i, XLOPER12 *std_span, XLOPER12 *std_section, XLOPER12 *std_load_x, XLOPER12 *std_e, XLOPER12 *std_i) { \
+    rm_measured_out out = {0}; rm_beams_error_detail detail = {0}; \
+    int32_t code = 0; \
+    double u_span = 0; \
+    double u_section = 0; \
+    double u_load_x = 0; \
+    double u_e = 0; \
+    double u_i = 0; \
+    if (code == 0 && !deviation(std_span, &u_span)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0 && !deviation(std_section, &u_section)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0 && !deviation(std_load_x, &u_load_x)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0 && !deviation(std_e, &u_e)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0 && !deviation(std_i, &u_i)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0) { code = rm_beams_##name((rm_measured){span, u_span}, (rm_measured){section, u_section}, (rm_measured){load_x, u_load_x}, (rm_measured){e, u_e}, (rm_measured){i, u_i}, &out, &detail); } \
+    static const char *const names[] = {"span", "section", "load_x", "e", "i"}; \
+    return uncertain_result(code, out, &detail, names, 5); }
 #define UDF(name, id, shape, help) shape(name)
 #include "udf_list.h"
 #undef UDF
+#define TYPE_U_TWO "QBBQQ$"
+#define ARGS_U_TWO "span,load_x,std_span,std_load_x"
+#define TYPE_U_THREE "QBBBQQQ$"
+#define ARGS_U_THREE "span,section,load_x,std_span,std_section,std_load_x"
+#define TYPE_U_FIVE "QBBBBBQQQQQ$"
+#define ARGS_U_FIVE "span,section,load_x,e,i,std_span,std_section,std_load_x,std_e,std_i"
 #define TYPE_TWO "QBB$"
 #define TYPE_THREE "QBBB$"
 #define TYPE_FIVE "QBBBBB$"
@@ -143,8 +238,8 @@ static int register_row(size_t row, XLOPER12 *module) {
     const size_t nargs = strlen(rows[row].type) - 2;
     const char *texts[] = {rows[row].proc, rows[row].type, rows[row].name, rows[row].args,
         "", "ricemath beams", "", "", rows[row].help};
-    XLOPER12 values[14] = {0}; XLOPER12 *args[15] = {module};
-    XLOPER12 registered = {0}; XCHAR buffers[14][256];
+    XLOPER12 values[19] = {0}; XLOPER12 *args[20] = {module};
+    XLOPER12 registered = {0}; XCHAR buffers[19][256];
     for (size_t j = 0; j < 9 + nargs; ++j) {
         string_value(&values[j], buffers[j], j < 9 ? texts[j] : rows[row].help);
         if (j == 4) { values[j].xltype = xltypeNum; values[j].val.num = 1; }
