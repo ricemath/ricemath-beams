@@ -252,6 +252,28 @@ plain 4.000 4.000
 uncertain 4.000 +/- 0.200; 4.000 +/- 0.200
 ```
 
+### C#
+
+<!-- run: csharp -->
+```csharp
+using RiceMath.Beams;
+
+// Plain.
+var beam = new Beam(BeamKind.SimplePoint, 4, 2, 8, 0);
+var r = BeamMath.Reactions(beam);
+var a = BeamMath.At(beam, 1, 2, 3);
+Console.WriteLine(FormattableString.Invariant($"plain {r.ForceA:F3} {a.Moment:F3}"));
+// Uncertain.
+var measured = new MeasuredBeam(BeamKind.SimplePoint, Measured.Exact(4), Measured.Exact(2), new Measured(8, 0.4));
+var ur = BeamMath.Reactions(measured).ForceA;
+var ua = BeamMath.At(measured, Measured.Exact(1), Measured.Exact(2), Measured.Exact(3)).Moment;
+Console.WriteLine(FormattableString.Invariant($"uncertain {ur.Value:F3} +/- {ur.StdDev:F3}; {ua.Value:F3} +/- {ua.StdDev:F3}"));
+```
+
+```text
+PENDING
+```
+
 ### Python
 
 Python currently exposes four measured influence calls and measured `search_extremes`.
