@@ -32,7 +32,7 @@ func propagateInfluence[T Float](kind string, nominal T, values, stdDev []T, cor
 			return Uncertain[T]{}, seamErr
 		}
 		if r.Err != nil {
-			return Uncertain[T]{}, r.Err
+			return Uncertain[T]{}, &JumpError{Input: "load_x - section"}
 		}
 		return r, nil
 	}

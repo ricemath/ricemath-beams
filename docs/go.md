@@ -283,8 +283,8 @@ step added conservatively. Correlation determines whether a seam is near.
 A discontinuous scalar returns `*JumpError`. In a multi-output result, only the
 unavailable field has `Value` and `StdDev` set to NaN and an `Err` naming the seam;
 other fields remain usable. Check every field's `Err` and `Warning` before using it.
-`errors.As` reads `*InvalidInputError`, `*CorrelationError`, `*JumpError` and
-`*NonFiniteUncertaintyError`; nominal errors retain the plain error type and text.
+`errors.As` reads `*InvalidInputError`, `*CorrelationError`, `*JumpError`,
+`*UnavailableError` and `*NonFiniteUncertaintyError`; nominal errors retain the plain error type and text.
 
 The derivatives and adapters are native Go and add no dependency. Regenerate the Go
 adapters and reference copy with `python3 tools/go_uncertain.py` in a repository checkout.

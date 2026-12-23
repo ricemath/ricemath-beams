@@ -66,6 +66,14 @@ type JumpError struct{ Input string }
 
 func (e *JumpError) Error() string { return "output unavailable: jump near " + e.Input }
 
+// UnavailableError explains why one component crosses a discontinuity.
+type UnavailableError struct{ Input string }
+
+func (e *UnavailableError) Error() string { return "jump near " + e.Input }
+
+// Unwrap exposes the corresponding scalar jump through errors.As.
+func (e *UnavailableError) Unwrap() error { return &JumpError{Input: e.Input} }
+
 // NonFiniteUncertaintyError reports overflow in a derivative or propagated result.
 type NonFiniteUncertaintyError struct{}
 
@@ -256,7 +264,7 @@ func seamUncertain[T Float](c *uncertaintyContext, nominal T, a, b jet, step flo
 		return Uncertain[T]{}, c.err
 	}
 	if step > 0.01*upper {
-		return Uncertain[T]{Value: T(math.NaN()), StdDev: T(math.NaN()), Err: &JumpError{input}}, nil
+		return Uncertain[T]{Value: T(math.NaN()), StdDev: T(math.NaN()), Err: &UnavailableError{input}}, nil
 	}
 	if v > u {
 		a = b
