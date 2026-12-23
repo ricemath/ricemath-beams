@@ -17,7 +17,15 @@ crate-type = ["cdylib"]
 # pyo3 for the Python bindings (owner decision 2026-12-07, Python route 1), pinned, abi3.
 [dependencies]
 ricemath-beams = { path = "../.." }
-pyo3 = { version = "=0.30.1", features = ["abi3-py311", "extension-module"] }
+pyo3 = { version = "=0.30.1", features = ["extension-module"] }
+
+# `abi3` is the default: one wheel for Python 3.11 and later. Free-threaded Python (cp313t, cp314t)
+# has no abi3, so those wheels build with --no-default-features. `free-threaded` makes the module
+# declare that it does not need the global lock; build it only where the 4-thread test passes.
+[features]
+default = ["abi3"]
+abi3 = ["pyo3/abi3-py311"]
+free-threaded = []
 
 # Copied from the root workspace lint tables.
 [lints.rust]
