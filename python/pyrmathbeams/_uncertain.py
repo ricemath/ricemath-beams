@@ -4,8 +4,9 @@
 import ctypes as c
 import sys
 import warnings
+from collections.abc import Callable, Sequence
 from dataclasses import field, make_dataclass
-from typing import Any
+from typing import cast
 
 from ._errors import check
 from ._functions import RESULTS, pair
@@ -37,20 +38,21 @@ def measured(value: object) -> bool:
     )
 
 
-def covariance(a: Any, b: Any) -> float:
+def covariance(a: object, b: object) -> float:
     """Use the caller's covariance operation without importing its package."""
     if a is b:
-        return a.std_dev * b.std_dev
+        return getattr(a, "std_dev") * getattr(b, "std_dev")
     operation = getattr(a, "covariance", None)
     if callable(operation):
-        return operation(b)
+        return cast("Callable[[object], float]", operation)(b)
     module = sys.modules.get(type(a).__module__)
     operation = getattr(module, "covariance", None)
     if callable(operation):
-        return operation(a, b)
+        return cast("Callable[[object, object], float]", operation)(a, b)
     operation = getattr(module, "covariance_matrix", None)
     if callable(operation):
-        return operation([a, b])[0][1]
+        matrix = cast("Callable[[list[object]], Sequence[Sequence[float]]]", operation)([a, b])
+        return matrix[0][1]
     return 0.0
 
 
@@ -60,7 +62,7 @@ def propagate(
     names: list[str],
     suffix: str = "",
     beam: tuple | None = None,
-) -> Any:
+) -> object:
     """Call C for the full gradient, then retain the input sources with affine arithmetic."""
     kind, nominal_call = beam if beam is not None else (None, None)
     scalar = c.c_float if suffix else c.c_double

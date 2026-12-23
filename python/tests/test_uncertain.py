@@ -5,7 +5,7 @@ import math
 import struct
 import sys
 from pathlib import Path
-from typing import Any, cast
+from typing import assert_type, cast
 
 import pyrmathbeams as beams
 import pytest
@@ -55,8 +55,8 @@ class Measured:
 def test_shared_input() -> None:
     """Given one source in two calls, subtraction uses the combined derivative."""
     x = Measured(2, 0.01)
-    a = beams.influence_reaction_a(4, x)
-    b = beams.influence_reaction_b(4, x)
+    a = assert_type(beams.influence_reaction_a(4, x), Measured)
+    b = assert_type(beams.influence_reaction_b(4, x), Measured)
     assert a.nominal == beams.influence_reaction_a(4, 2)
     assert (a - b).std_dev == pytest.approx(0.005)
     assert (a - a).std_dev == 0
@@ -74,7 +74,7 @@ def test_limits_errors_and_jump() -> None:
     with pytest.raises(beams.BeamsError):
         beams.influence_shear(4, 2, Measured(2, 0.01))
     with pytest.raises(TypeError, match="uncertain"):
-        beams.moving_max_moment(4, [cast(Any, Measured(2, 0.01))], [])
+        beams.moving_max_moment(4, [cast("float", Measured(2, 0.01))], [])
 
 
 def test_reference() -> None:
@@ -176,7 +176,7 @@ def test_partial_unavailable_record() -> None:
             ["span", "a", "p", "x", "e", "i"],
             beam=(0, None),
         )
-    assert result.shear is None
-    assert "jump" in result.unavailable["shear"]
-    assert isinstance(result.moment, Measured)
+    assert getattr(result, "shear") is None
+    assert "jump" in getattr(result, "unavailable")["shear"]
+    assert isinstance(getattr(result, "moment"), Measured)
     assert "unavailable" in repr(result)
