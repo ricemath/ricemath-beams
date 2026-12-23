@@ -1,0 +1,2 @@
+- The launcher merged base 9b125406. The 15 flagged spec/ and src/ files now equal the base (git diff 9b125406 HEAD -- spec src is empty).
+- Plan: run tools/gate.sh and report the result. No Rust change.
