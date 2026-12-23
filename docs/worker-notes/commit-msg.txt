@@ -1,0 +1,3 @@
+BEAMS-UNCERTAIN-11-CSHARP: pass uncertain_reference.tsv to the NuGet package test in the gate
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

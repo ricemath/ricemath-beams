@@ -363,7 +363,7 @@ print('NuGet package: metadata, readme, library and version ' + version + ' agre
 PY_NUGET
 dotnet build csharp/package-test/RiceMath.Beams.PackageTests.csproj -c Release --nologo -v q -warnaserror -p:BeamsVersion="$version"
 env -u RICEMATH_BEAMS_LIB dotnet target/csharp/bin/RiceMath.Beams.PackageTests/Release/RiceMath.Beams.PackageTests.dll \
-  target/csharp/fixture_results.tsv capi/include/ricemath_beams.h csharp/README.md
+  target/csharp/fixture_results.tsv capi/include/ricemath_beams.h csharp/README.md tests/data/uncertain_reference.tsv
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_beams_capi.a -ldl -lpthread -lm -o target/capi/smoke
