@@ -219,7 +219,10 @@ BODY += """   function C_Note_Text (Note : Interfaces.C.int)
 """
 # Remove local aliased constants replaced static at package body scope.
 BODY = BODY.replace(
-    '      Std_Name : aliased constant String := "std_dev";\n      Corr_Name : aliased constant String := "corr";\n      Uncertain_Reason : aliased constant String := "invalid uncertainty";\n',
+    '      Std_Name : aliased constant String := "std_dev";\n'
+    '      Corr_Name : aliased constant String := "corr";\n'
+    '      Uncertain_Reason : aliased constant String := "invalid uncertainty";\n'
+    "",
     "",
 )
 for suf, ctype in [("D", "double"), ("S", "C_float")]:

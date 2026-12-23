@@ -26,7 +26,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 1'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 1'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 1'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 1'
   expected = 0
   expected(1) = 0.125_c_double
   expected(2) = -0.25_c_double
@@ -53,7 +54,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 2'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 2'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 2'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 2'
   expected = 0
   expected(1) = 0.125_c_double
   expected(2) = -0.25_c_double
@@ -76,7 +78,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 3'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 3'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 3'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 3'
   expected = 0
   expected(1) = 0.125_c_double
   expected(2) = -0.25_c_double
@@ -103,7 +106,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 4'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 4'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 4'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 4'
   expected = 0
   expected(1) = 0.125_c_double
   expected(2) = -0.25_c_double
@@ -126,7 +130,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 5'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 5'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 5'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 5'
   expected = 0
   expected(1) = 0.102040816326530612244897959183673469387755102041_c_double
   expected(2) = -0.142857142857142857142857142857142857142857142857_c_double
@@ -153,7 +158,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 6'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 6'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 6'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 6'
   expected = 0
   expected(1) = 0.102040816326530612244897959183673469387755102041_c_double
   expected(2) = -0.142857142857142857142857142857142857142857142857_c_double
@@ -176,7 +182,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 7'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 7'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 7'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 7'
   expected = 0
   expected(1) = 0.0408163265306122448979591836734693877551020408163_c_double
   expected(2) = -0.142857142857142857142857142857142857142857142857_c_double
@@ -203,7 +210,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 8'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 8'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 8'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 8'
   expected = 0
   expected(1) = 0.0408163265306122448979591836734693877551020408163_c_double
   expected(2) = -0.142857142857142857142857142857142857142857142857_c_double
@@ -226,7 +234,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 9'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 9'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 9'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 9'
   expected = 0
   expected(1) = 0.04_c_double
   expected(2) = -0.1_c_double
@@ -253,7 +262,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 10'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 10'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 10'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 10'
   expected = 0
   expected(1) = 0.04_c_double
   expected(2) = -0.1_c_double
@@ -276,7 +286,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 11'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 11'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 11'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 11'
   expected = 0
   expected(1) = -0.125_c_double
   expected(2) = 0.25_c_double
@@ -303,7 +314,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 12'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 12'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 12'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 12'
   expected = 0
   expected(1) = -0.125_c_double
   expected(2) = 0.25_c_double
@@ -326,7 +338,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 13'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 13'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 13'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 13'
   expected = 0
   expected(1) = -0.125_c_double
   expected(2) = 0.25_c_double
@@ -353,7 +366,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 14'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 14'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 14'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 14'
   expected = 0
   expected(1) = -0.125_c_double
   expected(2) = 0.25_c_double
@@ -376,7 +390,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 15'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 15'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 15'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 15'
   expected = 0
   expected(1) = -0.102040816326530612244897959183673469387755102041_c_double
   expected(2) = 0.142857142857142857142857142857142857142857142857_c_double
@@ -403,7 +418,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 16'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 16'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 16'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 16'
   expected = 0
   expected(1) = -0.102040816326530612244897959183673469387755102041_c_double
   expected(2) = 0.142857142857142857142857142857142857142857142857_c_double
@@ -426,7 +442,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 17'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 17'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 17'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 17'
   expected = 0
   expected(1) = -0.0408163265306122448979591836734693877551020408163_c_double
   expected(2) = 0.142857142857142857142857142857142857142857142857_c_double
@@ -453,7 +470,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 18'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 18'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 18'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 18'
   expected = 0
   expected(1) = -0.0408163265306122448979591836734693877551020408163_c_double
   expected(2) = 0.142857142857142857142857142857142857142857142857_c_double
@@ -476,7 +494,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 19'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 19'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 19'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 19'
   expected = 0
   expected(1) = -0.04_c_double
   expected(2) = 0.1_c_double
@@ -503,7 +522,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 20'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 20'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 20'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 20'
   expected = 0
   expected(1) = -0.04_c_double
   expected(2) = 0.1_c_double
@@ -528,7 +548,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 21'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 21'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 21'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 21'
   expected = 0
   expected(1) = 0.125_c_double
   expected(2) = 0.0_c_double
@@ -563,7 +584,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 22'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 22'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 22'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 22'
   expected = 0
   expected(1) = 0.125_c_double
   expected(2) = 0.0_c_double
@@ -589,7 +611,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 23'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 23'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 23'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 23'
   expected = 0
   expected(1) = 0.125_c_double
   expected(2) = 0.0_c_double
@@ -624,7 +647,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 24'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 24'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 24'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 24'
   expected = 0
   expected(1) = 0.125_c_double
   expected(2) = 0.0_c_double
@@ -650,7 +674,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 25'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 25'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 25'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 25'
   expected = 0
   expected(1) = 0.102040816326530612244897959183673469387755102041_c_double
   expected(2) = 0.0_c_double
@@ -685,7 +710,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 26'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 26'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 26'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 26'
   expected = 0
   expected(1) = 0.102040816326530612244897959183673469387755102041_c_double
   expected(2) = 0.0_c_double
@@ -711,7 +737,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 27'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 27'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 27'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 27'
   expected = 0
   expected(1) = 0.0408163265306122448979591836734693877551020408163_c_double
   expected(2) = 0.0_c_double
@@ -746,7 +773,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 28'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 28'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 28'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 28'
   expected = 0
   expected(1) = 0.0408163265306122448979591836734693877551020408163_c_double
   expected(2) = 0.0_c_double
@@ -772,7 +800,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 29'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 29'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 29'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 29'
   expected = 0
   expected(1) = 0.04_c_double
   expected(2) = 0.0_c_double
@@ -807,7 +836,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 30'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 30'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 30'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 30'
   expected = 0
   expected(1) = 0.04_c_double
   expected(2) = 0.0_c_double
@@ -833,7 +863,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 31'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 31'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 31'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 31'
   expected = 0
   expected(1) = 0.125_c_double
   expected(2) = 0.5_c_double
@@ -868,7 +899,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 32'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 32'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 32'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 32'
   expected = 0
   expected(1) = 0.125_c_double
   expected(2) = 0.5_c_double
@@ -894,7 +926,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 33'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 33'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 33'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 33'
   expected = 0
   expected(1) = 0.375_c_double
   expected(2) = -0.5_c_double
@@ -929,7 +962,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 34'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 34'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 34'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 34'
   expected = 0
   expected(1) = 0.375_c_double
   expected(2) = -0.5_c_double
@@ -955,7 +989,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 35'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 35'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 35'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 35'
   expected = 0
   expected(1) = 0.204081632653061224489795918367346938775510204082_c_double
   expected(2) = 0.285714285714285714285714285714285714285714285714_c_double
@@ -990,7 +1025,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 36'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 36'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 36'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 36'
   expected = 0
   expected(1) = 0.204081632653061224489795918367346938775510204082_c_double
   expected(2) = 0.285714285714285714285714285714285714285714285714_c_double
@@ -1016,7 +1052,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 37'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 37'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 37'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 37'
   expected = 0
   expected(1) = 0.204081632653061224489795918367346938775510204082_c_double
   expected(2) = -0.285714285714285714285714285714285714285714285714_c_double
@@ -1051,7 +1088,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 38'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 38'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 38'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 38'
   expected = 0
   expected(1) = 0.204081632653061224489795918367346938775510204082_c_double
   expected(2) = -0.285714285714285714285714285714285714285714285714_c_double
@@ -1077,7 +1115,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 39'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 39'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 39'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 39'
   expected = 0
   expected(1) = 0.12_c_double
   expected(2) = 0.6_c_double
@@ -1112,7 +1151,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 40'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 40'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 40'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 40'
   expected = 0
   expected(1) = 0.12_c_double
   expected(2) = 0.6_c_double
@@ -1142,7 +1182,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 41'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 41'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 41'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 41'
   expected = 0
   expected(1) = -0.00892857142857142857142857142857142857142857142857_c_double
   expected(2) = -0.0119047619047619047619047619047619047619047619048_c_double
@@ -1199,7 +1240,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 42'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 42'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 42'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 42'
   expected = 0
   expected(1) = -0.00892857142857142857142857142857142857142857142857_c_double
   expected(2) = -0.0119047619047619047619047619047619047619047619048_c_double
@@ -1231,7 +1273,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 43'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 43'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 43'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 43'
   expected = 0
   expected(1) = -0.0188492063492063492063492063492063492063492063492_c_double
   expected(2) = 0.0119047619047619047619047619047619047619047619048_c_double
@@ -1288,7 +1331,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 44'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 44'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 44'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 44'
   expected = 0
   expected(1) = -0.0188492063492063492063492063492063492063492063492_c_double
   expected(2) = 0.0119047619047619047619047619047619047619047619048_c_double
@@ -1320,7 +1364,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 45'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 45'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 45'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 45'
   expected = 0
   expected(1) = -0.0372529964366699060576611597019760285066407515387_c_double
   expected(2) = -0.0249433106575963718820861678004535147392290249433_c_double
@@ -1377,7 +1422,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 46'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 46'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 46'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 46'
   expected = 0
   expected(1) = -0.0372529964366699060576611597019760285066407515387_c_double
   expected(2) = -0.0249433106575963718820861678004535147392290249433_c_double
@@ -1409,7 +1455,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 47'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 47'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 47'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 47'
   expected = 0
   expected(1) = -0.0372529964366699060576611597019760285066407515387_c_double
   expected(2) = 0.0249433106575963718820861678004535147392290249433_c_double
@@ -1466,7 +1513,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 48'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 48'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 48'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 48'
   expected = 0
   expected(1) = -0.0372529964366699060576611597019760285066407515387_c_double
   expected(2) = 0.0249433106575963718820861678004535147392290249433_c_double
@@ -1498,7 +1546,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 49'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 49'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 49'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 49'
   expected = 0
   expected(1) = -0.0555555555555555555555555555555555555555555555556_c_double
   expected(2) = -0.0587301587301587301587301587301587301587301587302_c_double
@@ -1555,7 +1604,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 50'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 50'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 50'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 50'
   expected = 0
   expected(1) = -0.0555555555555555555555555555555555555555555555556_c_double
   expected(2) = -0.0587301587301587301587301587301587301587301587302_c_double
@@ -1587,7 +1637,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 51'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 51'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 51'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 51'
   expected = 0
   expected(1) = -0.0082671957671957671957671957671957671957671957672_c_double
   expected(2) = 0.00793650793650793650793650793650793650793650793651_c_double
@@ -1644,7 +1695,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 52'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 52'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 52'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 52'
   expected = 0
   expected(1) = -0.0082671957671957671957671957671957671957671957672_c_double
   expected(2) = 0.00793650793650793650793650793650793650793650793651_c_double
@@ -1676,7 +1728,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 53'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 53'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 53'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 53'
   expected = 0
   expected(1) = -0.000330687830687830687830687830687830687830687830688_c_double
   expected(2) = 0.00793650793650793650793650793650793650793650793651_c_double
@@ -1733,7 +1786,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 54'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 54'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 54'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 54'
   expected = 0
   expected(1) = -0.000330687830687830687830687830687830687830687830688_c_double
   expected(2) = 0.00793650793650793650793650793650793650793650793651_c_double
@@ -1765,7 +1819,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 55'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 55'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 55'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 55'
   expected = 0
   expected(1) = -0.0164669042220062628225893532015980995572832307526_c_double
   expected(2) = 0.00907029478458049886621315192743764172335600907029_c_double
@@ -1822,7 +1877,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 56'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 56'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 56'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 56'
   expected = 0
   expected(1) = -0.0164669042220062628225893532015980995572832307526_c_double
   expected(2) = 0.00907029478458049886621315192743764172335600907029_c_double
@@ -1854,7 +1910,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 57'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 57'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 57'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 57'
   expected = 0
   expected(1) = -0.0020516142965122556959291653169204189612352877659_c_double
   expected(2) = 0.00907029478458049886621315192743764172335600907029_c_double
@@ -1911,7 +1968,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 58'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 58'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 58'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 58'
   expected = 0
   expected(1) = -0.0020516142965122556959291653169204189612352877659_c_double
   expected(2) = 0.00907029478458049886621315192743764172335600907029_c_double
@@ -1943,7 +2001,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 59'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 59'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 59'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 59'
   expected = 0
   expected(1) = -0.0166137566137566137566137566137566137566137566138_c_double
   expected(2) = 0.0285714285714285714285714285714285714285714285714_c_double
@@ -2000,7 +2059,8 @@ program uncertain_reference
   if (status /= 0) error stop 'reference 60'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 60'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 60'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 60'
   expected = 0
   expected(1) = -0.0166137566137566137566137566137566137566137566138_c_double
   expected(2) = 0.0285714285714285714285714285714285714285714285714_c_double
@@ -2033,7 +2093,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 61'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 61'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 61'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 2.0_c_double
@@ -2063,7 +2124,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 62'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 62'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 62'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 2.0_c_double
@@ -2093,7 +2155,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 63'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 63'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 63'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -2123,7 +2186,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 64'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 64'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 64'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -2159,7 +2223,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 65'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 65'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 65'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 0.666666666666666666666666666666666666666666666667_c_double
@@ -2198,7 +2263,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 66'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 66'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 66'
   expected = 0
   expected(1) = 1.33333333333333333333333333333333333333333333333_c_double
   expected(2) = 1.77777777777777777777777777777777777777777777778_c_double
@@ -2237,7 +2303,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 67'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 67'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 67'
   expected = 0
   expected(1) = -0.0493827160493827160493827160493827160493827160494_c_double
   expected(2) = -0.0203801685283166764648246129727611209092690574172_c_double
@@ -2276,7 +2343,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 68'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 68'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 68'
   expected = 0
   expected(1) = -0.0783852635704487556339408191260043111894963746816_c_double
   expected(2) = -0.0459860212946632699719119472205891958978378731465_c_double
@@ -2313,7 +2381,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 69'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 69'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 69'
   expected = 0
   expected(1) = 2.0_c_double
   expected(2) = 2.0_c_double
@@ -2349,7 +2418,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 70'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 70'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 70'
   expected = 0
   expected(1) = 0.5_c_double
   expected(2) = 0.0_c_double
@@ -2385,7 +2455,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 71'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 71'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 71'
   expected = 0
   expected(1) = -0.10582010582010582010582010582010582010582010582_c_double
   expected(2) = -0.0529100529100529100529100529100529100529100529101_c_double
@@ -2421,7 +2492,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 72'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 72'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 72'
   expected = 0
   expected(1) = 0.5_c_double
   expected(2) = 0.0_c_double
@@ -2453,7 +2525,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 73'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 73'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 73'
   expected = 0
   expected(1) = -1.5_c_double
   expected(2) = 3.5_c_double
@@ -2483,7 +2556,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 74'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 74'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 74'
   expected = 0
   expected(1) = -1.5_c_double
   expected(2) = 3.5_c_double
@@ -2513,7 +2587,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 75'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 75'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 75'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -2543,7 +2618,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 76'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 76'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 76'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -2579,7 +2655,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 77'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 77'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 77'
   expected = 0
   expected(1) = -1.5_c_double
   expected(2) = 1.16666666666666666666666666666666666666666666667_c_double
@@ -2618,7 +2695,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 78'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 78'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 78'
   expected = 0
   expected(1) = -3.5_c_double
   expected(2) = 5.44444444444444444444444444444444444444444444444_c_double
@@ -2657,7 +2735,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 79'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 79'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 79'
   expected = 0
   expected(1) = 0.226851851851851851851851851851851851851851851852_c_double
   expected(2) = -0.109224965706447187928669410150891632373113854595_c_double
@@ -2696,7 +2775,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 80'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 80'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 80'
   expected = 0
   expected(1) = 0.630144032921810699588477366255144032921810699588_c_double
   expected(2) = -0.431298582533150434385002286236854138088705989941_c_double
@@ -2733,7 +2813,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 81'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 81'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 81'
   expected = 0
   expected(1) = -5.25_c_double
   expected(2) = 6.125_c_double
@@ -2769,7 +2850,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 82'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 82'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 82'
   expected = 0
   expected(1) = 0.5_c_double
   expected(2) = 0.0_c_double
@@ -2805,7 +2887,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 83'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 83'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 83'
   expected = 0
   expected(1) = 0.850694444444444444444444444444444444444444444444_c_double
   expected(2) = -0.496238425925925925925925925925925925925925925926_c_double
@@ -2841,7 +2924,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 84'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 84'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 84'
   expected = 0
   expected(1) = 0.5_c_double
   expected(2) = 0.0_c_double
@@ -2873,7 +2957,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 85'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 85'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 85'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 1.0_c_double
@@ -2903,7 +2988,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 86'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 86'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 86'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 1.0_c_double
@@ -2933,7 +3019,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 87'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 87'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 87'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -2963,7 +3050,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 88'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 88'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 88'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -2999,7 +3087,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 89'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 89'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 89'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.333333333333333333333333333333333333333333333333_c_double
@@ -3038,7 +3127,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 90'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 90'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 90'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.444444444444444444444444444444444444444444444444_c_double
@@ -3077,7 +3167,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 91'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 91'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 91'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.00254752106603958455810307662159514011365863217715_c_double
@@ -3116,7 +3207,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 92'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 92'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 92'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.00287412633091645437324449670128682474361486707166_c_double
@@ -3153,7 +3245,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 93'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 93'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 93'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.5_c_double
@@ -3189,7 +3282,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 94'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 94'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 94'
   expected = 0
   expected(1) = 0.5_c_double
   expected(2) = 0.0_c_double
@@ -3225,7 +3319,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 95'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 95'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 95'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.00330687830687830687830687830687830687830687830688_c_double
@@ -3261,7 +3356,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 96'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 96'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 96'
   expected = 0
   expected(1) = 0.5_c_double
   expected(2) = 0.0_c_double
@@ -3293,7 +3389,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 97'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 97'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 97'
   expected = 0
   expected(1) = 0.333333333333333333333333333333333333333333333333_c_double
   expected(2) = 0.666666666666666666666666666666666666666666666667_c_double
@@ -3323,7 +3420,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 98'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 98'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 98'
   expected = 0
   expected(1) = 0.666666666666666666666666666666666666666666666667_c_double
   expected(2) = 1.33333333333333333333333333333333333333333333333_c_double
@@ -3353,7 +3451,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 99'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 99'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 99'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -3383,7 +3482,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 100'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 100'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 100'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -3419,7 +3519,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 101'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 101'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 101'
   expected = 0
   expected(1) = 0.444444444444444444444444444444444444444444444444_c_double
   expected(2) = 0.444444444444444444444444444444444444444444444444_c_double
@@ -3458,7 +3559,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 102'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 102'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 102'
   expected = 0
   expected(1) = 0.493827160493827160493827160493827160493827160494_c_double
   expected(2) = 0.79012345679012345679012345679012345679012345679_c_double
@@ -3497,7 +3599,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 103'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 103'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 103'
   expected = 0
   expected(1) = -0.0246652296035012084394800444183160232542948592331_c_double
   expected(2) = -0.0108694232151022274479064602521392644849434972892_c_double
@@ -3536,7 +3639,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 104'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 104'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 104'
   expected = 0
   expected(1) = -0.0373462233544538071287042480458118318200622727372_c_double
   expected(2) = -0.0222962527489276460469876107736190040716789687983_c_double
@@ -3573,7 +3677,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 105'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 105'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 105'
   expected = 0
   expected(1) = 1.02640047855933469246070894311459103226240311337_c_double
   expected(2) = 1.02640047855933469246070894311459103226240311337_c_double
@@ -3609,7 +3714,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 106'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 106'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 106'
   expected = 0
   expected(1) = 0.57735026918962576450914878050195745564760175127_c_double
   expected(2) = 0.0_c_double
@@ -3645,7 +3751,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 107'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 107'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 107'
   expected = 0
   expected(1) = -0.0530056877260748204890043991213498489282272402964_c_double
   expected(2) = -0.0265028438630374102445021995606749244641136201482_c_double
@@ -3681,7 +3788,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 108'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 108'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 108'
   expected = 0
   expected(1) = 0.519329622359228142836094662110500145915491340659_c_double
   expected(2) = 0.0_c_double
@@ -3713,7 +3821,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 109'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 109'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 109'
   expected = 0
   expected(1) = -0.5_c_double
   expected(2) = 1.16666666666666666666666666666666666666666666667_c_double
@@ -3743,7 +3852,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 110'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 110'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 110'
   expected = 0
   expected(1) = -1.0_c_double
   expected(2) = 2.33333333333333333333333333333333333333333333333_c_double
@@ -3773,7 +3883,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 111'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 111'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 111'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -3803,7 +3914,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 112'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 112'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 112'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -3839,7 +3951,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 113'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 113'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 113'
   expected = 0
   expected(1) = -0.666666666666666666666666666666666666666666666667_c_double
   expected(2) = 0.777777777777777777777777777777777777777777777778_c_double
@@ -3878,7 +3991,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 114'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 114'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 114'
   expected = 0
   expected(1) = -1.2962962962962962962962962962962962962962962963_c_double
   expected(2) = 2.41975308641975308641975308641975308641975308642_c_double
@@ -3917,7 +4031,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 115'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 115'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 115'
   expected = 0
   expected(1) = 0.113305898491083676268861454046639231824417009602_c_double
   expected(2) = -0.0582533150434385002286236854138088705989940557842_c_double
@@ -3956,7 +4071,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 116'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 116'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 116'
   expected = 0
   expected(1) = 0.300228623685413808870598994055784179240969364426_c_double
   expected(2) = -0.209114464258497180307879896357262612406645328456_c_double
@@ -3993,7 +4109,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 117'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 117'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 117'
   expected = 0
   expected(1) = -2.69430125621825356770936097567580145968880817259_c_double
   expected(2) = 3.14335146558796249566092113828843503630360953469_c_double
@@ -4029,7 +4146,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 118'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 118'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 118'
   expected = 0
   expected(1) = 0.57735026918962576450914878050195745564760175127_c_double
   expected(2) = 0.0_c_double
@@ -4065,7 +4183,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 119'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 119'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 119'
   expected = 0
   expected(1) = 0.426116036485398361587386927311476519899576798945_c_double
   expected(2) = -0.248567687949815710925975707598361303274753132718_c_double
@@ -4101,7 +4220,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 120'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 120'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 120'
   expected = 0
   expected(1) = 0.519329622359228142836094662110500145915491340659_c_double
   expected(2) = 0.0_c_double
@@ -4133,7 +4253,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 121'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 121'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 121'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.333333333333333333333333333333333333333333333333_c_double
@@ -4163,7 +4284,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 122'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 122'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 122'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.666666666666666666666666666666666666666666666667_c_double
@@ -4193,7 +4315,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 123'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 123'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 123'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -4223,7 +4346,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 124'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 124'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 124'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -4259,7 +4383,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 125'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 125'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 125'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.222222222222222222222222222222222222222222222222_c_double
@@ -4298,7 +4423,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 126'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 126'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 126'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.197530864197530864197530864197530864197530864198_c_double
@@ -4337,7 +4463,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 127'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 127'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 127'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.00135867790188777843098830753151740806061793716115_c_double
@@ -4376,7 +4503,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 128'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 128'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 128'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.00139351579680797787793672567335118775447993554989_c_double
@@ -4413,7 +4541,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 129'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 129'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 129'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.256600119639833673115177235778647758065600778342_c_double
@@ -4449,7 +4578,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 130'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 130'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 130'
   expected = 0
   expected(1) = 0.57735026918962576450914878050195745564760175127_c_double
   expected(2) = 0.0_c_double
@@ -4485,7 +4615,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 131'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 131'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 131'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.00165642774143983814028138747254218277900710125926_c_double
@@ -4521,7 +4652,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 132'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 132'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 132'
   expected = 0
   expected(1) = 0.519329622359228142836094662110500145915491340659_c_double
   expected(2) = 0.0_c_double
@@ -4553,7 +4685,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 133'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 133'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 133'
   expected = 0
   expected(1) = 2.0_c_double
   expected(2) = 4.0_c_double
@@ -4583,7 +4716,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 134'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 134'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 134'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -4613,7 +4747,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 135'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 135'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 135'
   expected = 0
   expected(1) = -8.0_c_double
   expected(2) = -8.0_c_double
@@ -4643,7 +4778,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 136'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 136'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 136'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -4679,7 +4815,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 137'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 137'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 137'
   expected = 0
   expected(1) = 2.0_c_double
   expected(2) = 2.66666666666666666666666666666666666666666666667_c_double
@@ -4718,7 +4855,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 138'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 138'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 138'
   expected = 0
   expected(1) = -5.33333333333333333333333333333333333333333333333_c_double
   expected(2) = -3.55555555555555555555555555555555555555555555556_c_double
@@ -4757,7 +4895,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 139'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 139'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 139'
   expected = 0
   expected(1) = -0.141093474426807760141093474426807760141093474427_c_double
   expected(2) = -0.119145600627082108563590045071526553008034489516_c_double
@@ -4796,7 +4935,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 140'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 140'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 140'
   expected = 0
   expected(1) = -0.100333137370174407211444248481285518322555359592_c_double
   expected(2) = -0.0898817688941145731269188059311516101639558429682_c_double
@@ -4833,7 +4973,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 141'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 141'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 141'
   expected = 0
   expected(1) = -8.0_c_double
   expected(2) = -8.0_c_double
@@ -4869,7 +5010,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 142'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 142'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 142'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -4905,7 +5047,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 143'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 143'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 143'
   expected = 0
   expected(1) = -1.01587301587301587301587301587301587301587301587_c_double
   expected(2) = -0.507936507936507936507936507936507936507936507937_c_double
@@ -4941,7 +5084,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 144'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 144'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 144'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 0.0_c_double
@@ -4973,7 +5117,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 145'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 145'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 145'
   expected = 0
   expected(1) = -3.0_c_double
   expected(2) = 7.0_c_double
@@ -5003,7 +5148,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 146'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 146'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 146'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -5033,7 +5179,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 147'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 147'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 147'
   expected = 0
   expected(1) = 21.0_c_double
   expected(2) = -24.5_c_double
@@ -5063,7 +5210,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 148'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 148'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 148'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -5099,7 +5247,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 149'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 149'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 149'
   expected = 0
   expected(1) = -3.0_c_double
   expected(2) = 4.66666666666666666666666666666666666666666666667_c_double
@@ -5138,7 +5287,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 150'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 150'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 150'
   expected = 0
   expected(1) = 14.0_c_double
   expected(2) = -10.8888888888888888888888888888888888888888888889_c_double
@@ -5177,7 +5327,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 151'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 151'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 151'
   expected = 0
   expected(1) = 0.648148148148148148148148148148148148148148148148_c_double
   expected(2) = -0.63854595336076817558299039780521262002743484225_c_double
@@ -5216,7 +5367,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 152'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 152'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 152'
   expected = 0
   expected(1) = 0.806584362139917695473251028806584362139917695473_c_double
   expected(2) = -0.842992684042066758116140832190214906264288980338_c_double
@@ -5253,7 +5405,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 153'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 153'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 153'
   expected = 0
   expected(1) = 21.0_c_double
   expected(2) = -24.5_c_double
@@ -5289,7 +5442,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 154'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 154'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 154'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -5325,7 +5479,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 155'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 155'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 155'
   expected = 0
   expected(1) = 8.16666666666666666666666666666666666666666666667_c_double
   expected(2) = -4.76388888888888888888888888888888888888888888889_c_double
@@ -5361,7 +5516,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 156'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 156'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 156'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 0.0_c_double
@@ -5393,7 +5549,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 157'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 157'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 157'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 2.0_c_double
@@ -5423,7 +5580,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 158'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 158'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 158'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -5453,7 +5611,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 159'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 159'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 159'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -2.0_c_double
@@ -5483,7 +5642,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 160'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 160'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 160'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -5519,7 +5679,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 161'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 161'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 161'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 1.33333333333333333333333333333333333333333333333_c_double
@@ -5558,7 +5719,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 162'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 162'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 162'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.888888888888888888888888888888888888888888888889_c_double
@@ -5597,7 +5759,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 163'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 163'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 163'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.0148932000783852635704487556339408191260043111895_c_double
@@ -5636,7 +5799,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 164'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 164'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 164'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.00561761055588216082043242537069697563524724018551_c_double
@@ -5673,7 +5837,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 165'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 165'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 165'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -2.0_c_double
@@ -5709,7 +5874,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 166'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 166'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 166'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -5745,7 +5911,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 167'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 167'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 167'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.031746031746031746031746031746031746031746031746_c_double
@@ -5781,7 +5948,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 168'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 168'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 168'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 0.0_c_double
@@ -5813,7 +5981,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 169'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 169'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 169'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 2.0_c_double
@@ -5843,7 +6012,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 170'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 170'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 170'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -5873,7 +6043,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 171'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 171'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 171'
   expected = 0
   expected(1) = -2.66666666666666666666666666666666666666666666667_c_double
   expected(2) = -2.66666666666666666666666666666666666666666666667_c_double
@@ -5903,7 +6074,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 172'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 172'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 172'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -5939,7 +6111,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 173'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 173'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 173'
   expected = 0
   expected(1) = 0.888888888888888888888888888888888888888888888889_c_double
   expected(2) = 0.888888888888888888888888888888888888888888888889_c_double
@@ -5978,7 +6151,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 174'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 174'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 174'
   expected = 0
   expected(1) = -1.38271604938271604938271604938271604938271604938_c_double
   expected(2) = -0.79012345679012345679012345679012345679012345679_c_double
@@ -6017,7 +6191,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 175'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 175'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 175'
   expected = 0
   expected(1) = -0.0425893265399438238944411783917956757462930302436_c_double
   expected(2) = -0.0339669475471944607747076882879352015154484290287_c_double
@@ -6056,7 +6231,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 176'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 176'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 176'
   expected = 0
   expected(1) = -0.0314237812180199011474731639340692838635225466501_c_double
   expected(2) = -0.027034206458074770831972478063013042436910749668_c_double
@@ -6093,7 +6269,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 177'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 177'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 177'
   expected = 0
   expected(1) = -2.66666666666666666666666666666666666666666666667_c_double
   expected(2) = -2.66666666666666666666666666666666666666666666667_c_double
@@ -6129,7 +6306,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 178'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 178'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 178'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -6165,7 +6343,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 179'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 179'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 179'
   expected = 0
   expected(1) = -0.270899470899470899470899470899470899470899470899_c_double
   expected(2) = -0.13544973544973544973544973544973544973544973545_c_double
@@ -6201,7 +6380,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 180'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 180'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 180'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 0.0_c_double
@@ -6233,7 +6413,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 181'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 181'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 181'
   expected = 0
   expected(1) = -1.5_c_double
   expected(2) = 3.5_c_double
@@ -6263,7 +6444,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 182'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 182'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 182'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -6293,7 +6475,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 183'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 183'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 183'
   expected = 0
   expected(1) = 7.0_c_double
   expected(2) = -8.16666666666666666666666666666666666666666666667_c_double
@@ -6323,7 +6506,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 184'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 184'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 184'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -6359,7 +6543,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 185'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 185'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 185'
   expected = 0
   expected(1) = -1.33333333333333333333333333333333333333333333333_c_double
   expected(2) = 1.55555555555555555555555555555555555555555555556_c_double
@@ -6398,7 +6583,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 186'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 186'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 186'
   expected = 0
   expected(1) = 3.62962962962962962962962962962962962962962962963_c_double
   expected(2) = -2.41975308641975308641975308641975308641975308642_c_double
@@ -6437,7 +6623,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 187'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 187'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 187'
   expected = 0
   expected(1) = 0.195644718792866941015089163237311385459533607682_c_double
   expected(2) = -0.182041609510745313214449016918152720621856424326_c_double
@@ -6476,7 +6663,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 188'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 188'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 188'
   expected = 0
   expected(1) = 0.252617741197988111568358481938728852309099222679_c_double
   expected(2) = -0.253551287913427831123304374333180917543057460753_c_double
@@ -6513,7 +6701,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 189'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 189'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 189'
   expected = 0
   expected(1) = 7.0_c_double
   expected(2) = -8.16666666666666666666666666666666666666666666667_c_double
@@ -6549,7 +6738,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 190'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 190'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 190'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -6585,7 +6775,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 191'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 191'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 191'
   expected = 0
   expected(1) = 2.17777777777777777777777777777777777777777777778_c_double
   expected(2) = -1.27037037037037037037037037037037037037037037037_c_double
@@ -6621,7 +6812,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 192'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 192'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 192'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 0.0_c_double
@@ -6653,7 +6845,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 193'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 193'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 193'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 1.0_c_double
@@ -6683,7 +6876,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 194'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 194'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 194'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -6713,7 +6907,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 195'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 195'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 195'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.666666666666666666666666666666666666666666666667_c_double
@@ -6743,7 +6938,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 196'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 196'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 196'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -6779,7 +6975,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 197'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 197'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 197'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.444444444444444444444444444444444444444444444444_c_double
@@ -6818,7 +7015,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 198'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 198'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 198'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.197530864197530864197530864197530864197530864198_c_double
@@ -6857,7 +7055,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 199'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 199'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 199'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.00424586844339930759683846103599190018943105362858_c_double
@@ -6896,7 +7095,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 200'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 200'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 200'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.00168963790362967317699827987893831515230692185425_c_double
@@ -6933,7 +7133,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 201'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 201'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 201'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.666666666666666666666666666666666666666666666667_c_double
@@ -6969,7 +7170,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 202'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 202'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 202'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -7005,7 +7207,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 203'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 203'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 203'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.00846560846560846560846560846560846560846560846561_c_double
@@ -7041,7 +7244,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 204'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 204'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 204'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 0.0_c_double
@@ -7073,7 +7277,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 205'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 205'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 205'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -7103,7 +7308,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 206'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 206'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 206'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -7133,7 +7339,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 207'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 207'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 207'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -1.0_c_double
@@ -7163,7 +7370,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 208'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 208'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 208'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -7199,7 +7407,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 209'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 209'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 209'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -7238,7 +7447,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 210'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 210'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 210'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -1.0_c_double
@@ -7277,7 +7487,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 211'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 211'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 211'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.021164021164021164021164021164021164021164021164_c_double
@@ -7316,7 +7527,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 212'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 212'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 212'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.0141093474426807760141093474426807760141093474427_c_double
@@ -7353,7 +7565,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 213'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 213'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 213'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -1.0_c_double
@@ -7389,7 +7602,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 214'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 214'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 214'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -7425,7 +7639,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 215'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 215'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 215'
   expected = 0
   expected(1) = -0.126984126984126984126984126984126984126984126984_c_double
   expected(2) = -0.126984126984126984126984126984126984126984126984_c_double
@@ -7461,7 +7676,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 216'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 216'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 216'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 0.0_c_double
@@ -7493,7 +7709,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 217'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 217'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 217'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -7523,7 +7740,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 218'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 218'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 218'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -7553,7 +7771,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 219'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 219'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 219'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -1.0_c_double
@@ -7583,7 +7802,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 220'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 220'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 220'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -7619,7 +7839,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 221'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 221'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 221'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -7658,7 +7879,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 222'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 222'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 222'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -1.0_c_double
@@ -7697,7 +7919,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 223'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 223'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 223'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.037037037037037037037037037037037037037037037037_c_double
@@ -7736,7 +7959,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 224'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 224'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 224'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.0432098765432098765432098765432098765432098765432_c_double
@@ -7773,7 +7997,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 225'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 225'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 225'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -1.0_c_double
@@ -7809,7 +8034,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 226'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 226'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 226'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -7845,7 +8071,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 227'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 227'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 227'
   expected = 0
   expected(1) = 0.333333333333333333333333333333333333333333333333_c_double
   expected(2) = -0.388888888888888888888888888888888888888888888889_c_double
@@ -7881,7 +8108,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 228'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 228'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 228'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 0.0_c_double
@@ -7913,7 +8141,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 229'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 229'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 229'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -7943,7 +8172,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 230'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 230'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 230'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -7973,7 +8203,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 231'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 231'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 231'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -1.0_c_double
@@ -8003,7 +8234,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 232'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 232'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 232'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -8039,7 +8271,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 233'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 233'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 233'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -8078,7 +8311,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 234'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 234'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 234'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -1.0_c_double
@@ -8117,7 +8351,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 235'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 235'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 235'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.010582010582010582010582010582010582010582010582_c_double
@@ -8156,7 +8391,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 236'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 236'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 236'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.00352733686067019400352733686067019400352733686067_c_double
@@ -8193,7 +8429,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 237'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 237'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 237'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -1.0_c_double
@@ -8229,7 +8466,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 238'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 238'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 238'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -8265,7 +8503,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 239'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 239'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 239'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.031746031746031746031746031746031746031746031746_c_double
@@ -8301,7 +8540,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 240'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 240'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 240'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 0.0_c_double
@@ -8333,7 +8573,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 241'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 241'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 241'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 2.0_c_double
@@ -8363,7 +8604,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 242'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 242'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 242'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 2.0_c_double
@@ -8393,7 +8635,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 243'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 243'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 243'
   expected = 0
   expected(1) = -1.33333333333333333333333333333333333333333333333_c_double
   expected(2) = -1.33333333333333333333333333333333333333333333333_c_double
@@ -8423,7 +8666,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 244'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 244'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 244'
   expected = 0
   expected(1) = -1.33333333333333333333333333333333333333333333333_c_double
   expected(2) = -1.33333333333333333333333333333333333333333333333_c_double
@@ -8459,7 +8703,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 245'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 245'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 245'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 0.666666666666666666666666666666666666666666666667_c_double
@@ -8498,7 +8743,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 246'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 246'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 246'
   expected = 0
   expected(1) = -8.90921569823298039451474098812358491145728152015e-52_c_double
   expected(2) = 0.444444444444444444444444444444444444444444444444_c_double
@@ -8537,7 +8783,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 247'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 247'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 247'
   expected = 0
   expected(1) = -0.0141093474426807760141093474426807760141093474427_c_double
   expected(2) = -0.00627082108563590045071526553008034489515970997452_c_double
@@ -8576,7 +8823,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 248'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 248'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 248'
   expected = 0
   expected(1) = -0.012541642171271800901430531060160689790319419949_c_double
   expected(2) = -0.00836109478084786726762035404010712652687961329937_c_double
@@ -8613,7 +8861,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 249'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 249'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 249'
   expected = 0
   expected(1) = -1.33333333333333333333333333333333333333333333333_c_double
   expected(2) = -1.33333333333333333333333333333333333333333333333_c_double
@@ -8649,7 +8898,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 250'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 250'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 250'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -8685,7 +8935,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 251'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 251'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 251'
   expected = 0
   expected(1) = -0.021164021164021164021164021164021164021164021164_c_double
   expected(2) = -0.010582010582010582010582010582010582010582010582_c_double
@@ -8721,7 +8972,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 252'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 252'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 252'
   expected = 0
   expected(1) = 0.5_c_double
   expected(2) = 0.0_c_double
@@ -8753,7 +9005,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 253'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 253'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 253'
   expected = 0
   expected(1) = -1.5_c_double
   expected(2) = 3.5_c_double
@@ -8783,7 +9036,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 254'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 254'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 254'
   expected = 0
   expected(1) = -1.5_c_double
   expected(2) = 3.5_c_double
@@ -8813,7 +9067,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 255'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 255'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 255'
   expected = 0
   expected(1) = 3.5_c_double
   expected(2) = -4.08333333333333333333333333333333333333333333333_c_double
@@ -8843,7 +9098,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 256'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 256'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 256'
   expected = 0
   expected(1) = 3.5_c_double
   expected(2) = -4.08333333333333333333333333333333333333333333333_c_double
@@ -8879,7 +9135,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 257'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 257'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 257'
   expected = 0
   expected(1) = -1.5_c_double
   expected(2) = 1.16666666666666666666666666666666666666666666667_c_double
@@ -8918,7 +9175,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 258'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 258'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 258'
   expected = 0
   expected(1) = -2.67276471009219564614053646715148187881519688011e-51_c_double
   expected(2) = 1.36111111111111111111111111111111111111111111111_c_double
@@ -8957,7 +9215,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 259'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 259'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 259'
   expected = 0
   expected(1) = 0.0648148148148148148148148148148148148148148148148_c_double
   expected(2) = -0.0336076817558299039780521262002743484224965706447_c_double
@@ -8996,7 +9255,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 260'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 260'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 260'
   expected = 0
   expected(1) = 0.100823045267489711934156378600823045267489711934_c_double
   expected(2) = -0.078417924096936442615454961133973479652491998171_c_double
@@ -9033,7 +9293,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 261'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 261'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 261'
   expected = 0
   expected(1) = 3.5_c_double
   expected(2) = -4.08333333333333333333333333333333333333333333333_c_double
@@ -9069,7 +9330,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 262'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 262'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 262'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -9105,7 +9367,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 263'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 263'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 263'
   expected = 0
   expected(1) = 0.170138888888888888888888888888888888888888888889_c_double
   expected(2) = -0.0992476851851851851851851851851851851851851851852_c_double
@@ -9141,7 +9404,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 264'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 264'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 264'
   expected = 0
   expected(1) = 0.5_c_double
   expected(2) = 0.0_c_double
@@ -9173,7 +9437,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 265'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 265'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 265'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 1.0_c_double
@@ -9203,7 +9468,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 266'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 266'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 266'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 1.0_c_double
@@ -9233,7 +9499,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 267'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 267'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 267'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.333333333333333333333333333333333333333333333333_c_double
@@ -9263,7 +9530,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 268'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 268'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 268'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.333333333333333333333333333333333333333333333333_c_double
@@ -9299,7 +9567,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 269'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 269'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 269'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.333333333333333333333333333333333333333333333333_c_double
@@ -9338,7 +9607,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 270'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 270'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 270'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.111111111111111111111111111111111111111111111111_c_double
@@ -9377,7 +9647,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 271'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 271'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 271'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.000783852635704487556339408191260043111894963746816_c_double
@@ -9416,7 +9687,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 272'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 272'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 272'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.00052256842380299170422627212750669540792997583121_c_double
@@ -9453,7 +9725,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 273'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 273'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 273'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.333333333333333333333333333333333333333333333333_c_double
@@ -9489,7 +9762,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 274'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 274'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 274'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -9525,7 +9799,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 275'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 275'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 275'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.000661375661375661375661375661375661375661375661376_c_double
@@ -9561,7 +9836,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 276'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 276'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 276'
   expected = 0
   expected(1) = 0.5_c_double
   expected(2) = 0.0_c_double
@@ -9593,7 +9869,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 277'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 277'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 277'
   expected = 0
   expected(1) = 1.25_c_double
   expected(2) = 2.5_c_double
@@ -9623,7 +9900,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 278'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 278'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 278'
   expected = 0
   expected(1) = 0.75_c_double
   expected(2) = 1.5_c_double
@@ -9653,7 +9931,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 279'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 279'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 279'
   expected = 0
   expected(1) = -2.0_c_double
   expected(2) = -2.0_c_double
@@ -9683,7 +9962,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 280'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 280'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 280'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -9719,7 +9999,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 281'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 281'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 281'
   expected = 0
   expected(1) = 1.25_c_double
   expected(2) = 1.16666666666666666666666666666666666666666666667_c_double
@@ -9758,7 +10039,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 282'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 282'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 282'
   expected = 0
   expected(1) = -0.333333333333333333333333333333333333333333333333_c_double
   expected(2) = 0.444444444444444444444444444444444444444444444444_c_double
@@ -9797,7 +10079,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 283'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 283'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 283'
   expected = 0
   expected(1) = -0.0246913580246913580246913580246913580246913580247_c_double
   expected(2) = -0.0133254948069762884577699392514207329022143836959_c_double
@@ -9836,7 +10119,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 284'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 284'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 284'
   expected = 0
   expected(1) = -0.0203801685283166764648246129727611209092690574172_c_double
   expected(2) = -0.0146319158664837677183356195701874714220393232739_c_double
@@ -9873,7 +10157,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 285'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 285'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 285'
   expected = 0
   expected(1) = -2.0_c_double
   expected(2) = -2.0_c_double
@@ -9909,7 +10194,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 286'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 286'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 286'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -9945,7 +10231,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 287'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 287'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 287'
   expected = 0
   expected(1) = -0.0440167343203858601552311050039733522448058711792_c_double
   expected(2) = -0.0220083671601929300776155525019866761224029355896_c_double
@@ -9981,7 +10268,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 288'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 288'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 288'
   expected = 0
   expected(1) = 0.578464834591373208759336783236316917611233471376_c_double
   expected(2) = 0.0_c_double
@@ -10013,7 +10301,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 289'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 289'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 289'
   expected = 0
   expected(1) = -1.875_c_double
   expected(2) = 4.375_c_double
@@ -10043,7 +10332,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 290'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 290'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 290'
   expected = 0
   expected(1) = -1.125_c_double
   expected(2) = 2.625_c_double
@@ -10073,7 +10363,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 291'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 291'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 291'
   expected = 0
   expected(1) = 5.25_c_double
   expected(2) = -6.125_c_double
@@ -10103,7 +10394,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 292'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 292'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 292'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -10139,7 +10431,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 293'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 293'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 293'
   expected = 0
   expected(1) = -1.875_c_double
   expected(2) = 2.04166666666666666666666666666666666666666666667_c_double
@@ -10178,7 +10471,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 294'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 294'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 294'
   expected = 0
   expected(1) = 0.875_c_double
   expected(2) = 1.36111111111111111111111111111111111111111111111_c_double
@@ -10217,7 +10511,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 295'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 295'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 295'
   expected = 0
   expected(1) = 0.113425925925925925925925925925925925925925925926_c_double
   expected(2) = -0.07141632373113854595336076817558299039780521262_c_double
@@ -10256,7 +10551,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 296'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 296'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 296'
   expected = 0
   expected(1) = 0.163837448559670781893004115226337448559670781893_c_double
   expected(2) = -0.137231367169638774577046181984453589391860996799_c_double
@@ -10293,7 +10589,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 297'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 297'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 297'
   expected = 0
   expected(1) = 5.25_c_double
   expected(2) = -6.125_c_double
@@ -10329,7 +10626,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 298'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 298'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 298'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -10365,7 +10663,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 299'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 299'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 299'
   expected = 0
   expected(1) = 0.353853278247476953904162555071004527030509698777_c_double
   expected(2) = -0.20641441231102822311076149045808597410113065762_c_double
@@ -10401,7 +10700,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 300'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 300'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 300'
   expected = 0
   expected(1) = 0.578464834591373208759336783236316917611233471376_c_double
   expected(2) = 0.0_c_double
@@ -10433,7 +10733,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 301'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 301'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 301'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 1.25_c_double
@@ -10463,7 +10764,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 302'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 302'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 302'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.75_c_double
@@ -10493,7 +10795,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 303'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 303'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 303'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.5_c_double
@@ -10523,7 +10826,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 304'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 304'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 304'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -10559,7 +10863,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 305'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 305'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 305'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.583333333333333333333333333333333333333333333333_c_double
@@ -10598,7 +10903,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 306'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 306'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 306'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.111111111111111111111111111111111111111111111111_c_double
@@ -10637,7 +10943,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 307'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 307'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 307'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.00166568685087203605722124240642759161277679796198_c_double
@@ -10676,7 +10983,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(3)%value, m(4)%value, m(5)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 308'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 308'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 308'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.000914494741655235482395976223136716963877457704618_c_double
@@ -10713,7 +11021,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 309'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 309'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 309'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.5_c_double
@@ -10749,7 +11058,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 310'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 310'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 310'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -10785,7 +11095,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 311'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 311'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 311'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.00137552294751205812985097203137416725765018347435_c_double
@@ -10821,7 +11132,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(3)%value, m(4)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 312'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 312'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 312'
   expected = 0
   expected(1) = 0.578464834591373208759336783236316917611233471376_c_double
   expected(2) = 0.0_c_double
@@ -10855,7 +11167,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 313'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 313'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 313'
   expected = 0
   expected(1) = 0.85_c_double
   expected(2) = -2.0_c_double
@@ -10888,7 +11201,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 314'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 314'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 314'
   expected = 0
   expected(1) = -0.85_c_double
   expected(2) = 2.0_c_double
@@ -10921,7 +11235,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 315'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 315'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 315'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -10954,7 +11269,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 316'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 316'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 316'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -10993,7 +11309,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(4)%value, m(5)%value, m(6)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 317'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 317'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 317'
   expected = 0
   expected(1) = 0.85_c_double
   expected(2) = -2.0_c_double
@@ -11035,7 +11352,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(4)%value, m(5)%value, m(6)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 318'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 318'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 318'
   expected = 0
   expected(1) = 0.85_c_double
   expected(2) = -2.0_c_double
@@ -11077,7 +11395,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(4)%value, m(5)%value, m(6)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 319'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 319'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 319'
   expected = 0
   expected(1) = -0.058712962962962962962962962962962962962962962963_c_double
   expected(2) = -0.0151851851851851851851851851851851851851851851852_c_double
@@ -11119,7 +11438,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(4)%value, m(5)%value, m(6)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 320'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 320'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 320'
   expected = 0
   expected(1) = -0.0632103174603174603174603174603174603174603174603_c_double
   expected(2) = -0.00460317460317460317460317460317460317460317460317_c_double
@@ -11159,7 +11479,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(4)%value, m(5)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 321'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 321'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 321'
   expected = 0
   expected(1) = 1.445_c_double
   expected(2) = 1.2_c_double
@@ -11198,7 +11519,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(4)%value, m(5)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 322'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 322'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 322'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 1.0_c_double
@@ -11237,7 +11559,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(4)%value, m(5)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 323'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 323'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 323'
   expected = 0
   expected(1) = -0.109339618627358051035662502079806028969751981732_c_double
   expected(2) = -0.0327393931654422974119226145522457989732907658618_c_double
@@ -11276,7 +11599,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(4)%value, m(5)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 324'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 324'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 324'
   expected = 0
   expected(1) = 0.362180169020080172876762719775037004354840049077_c_double
   expected(2) = 0.271073428166465926527375844095609273149192979142_c_double
@@ -11311,7 +11635,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 325'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 325'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 325'
   expected = 0
   expected(1) = 0.85_c_double
   expected(2) = -2.0_c_double
@@ -11344,7 +11669,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 326'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 326'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 326'
   expected = 0
   expected(1) = -0.85_c_double
   expected(2) = 2.0_c_double
@@ -11377,7 +11703,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 327'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 327'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 327'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -11410,7 +11737,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 328'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 328'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 328'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -11449,7 +11777,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(4)%value, m(5)%value, m(6)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 329'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 329'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 329'
   expected = 0
   expected(1) = 0.85_c_double
   expected(2) = -2.0_c_double
@@ -11491,7 +11820,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(4)%value, m(5)%value, m(6)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 330'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 330'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 330'
   expected = 0
   expected(1) = 2.55_c_double
   expected(2) = 2.0_c_double
@@ -11533,7 +11863,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(4)%value, m(5)%value, m(6)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 331'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 331'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 331'
   expected = 0
   expected(1) = -0.00474470899470899470899470899470899470899470899471_c_double
   expected(2) = 0.0229100529100529100529100529100529100529100529101_c_double
@@ -11575,7 +11906,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(4)%value, m(5)%value, m(6)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 332'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 332'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 332'
   expected = 0
   expected(1) = -0.135662698412698412698412698412698412698412698413_c_double
   expected(2) = -0.0334920634920634920634920634920634920634920634921_c_double
@@ -11615,7 +11947,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(4)%value, m(5)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 333'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 333'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 333'
   expected = 0
   expected(1) = 1.445_c_double
   expected(2) = 1.2_c_double
@@ -11654,7 +11987,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(4)%value, m(5)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 334'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 334'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 334'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 1.0_c_double
@@ -11693,7 +12027,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(4)%value, m(5)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 335'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 335'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 335'
   expected = 0
   expected(1) = -0.109339618627358051035662502079806028969751981732_c_double
   expected(2) = -0.0327393931654422974119226145522457989732907658618_c_double
@@ -11732,7 +12067,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(4)%value, m(5)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 336'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 336'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 336'
   expected = 0
   expected(1) = 0.362180169020080172876762719775037004354840049077_c_double
   expected(2) = 0.271073428166465926527375844095609273149192979142_c_double
@@ -11767,7 +12103,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 337'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 337'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 337'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -11800,7 +12137,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 338'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 338'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 338'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -11833,7 +12171,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 339'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 339'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 339'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -8.0_c_double
@@ -11866,7 +12205,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 340'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 340'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 340'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -11905,7 +12245,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(4)%value, m(5)%value, m(6)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 341'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 341'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 341'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -11947,7 +12288,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(4)%value, m(5)%value, m(6)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 342'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 342'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 342'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -8.0_c_double
@@ -11989,7 +12331,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(4)%value, m(5)%value, m(6)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 343'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 343'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 343'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.126984126984126984126984126984126984126984126984_c_double
@@ -12031,7 +12374,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(4)%value, m(5)%value, m(6)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 344'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 344'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 344'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.0634920634920634920634920634920634920634920634921_c_double
@@ -12071,7 +12415,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(4)%value, m(5)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 345'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 345'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 345'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -8.0_c_double
@@ -12110,7 +12455,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(4)%value, m(5)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 346'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 346'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 346'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -12149,7 +12495,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(4)%value, m(5)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 347'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 347'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 347'
   expected = 0
   expected(1) = -0.183492063492063492063492063492063492063492063492_c_double
   expected(2) = -0.68_c_double
@@ -12188,7 +12535,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(4)%value, m(5)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 348'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 348'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 348'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 0.0_c_double
@@ -12223,7 +12571,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_a
   if (status /= 0) error stop 'plain 349'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 349'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 349'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -12256,7 +12605,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%force_b
   if (status /= 0) error stop 'plain 350'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 350'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 350'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -12289,7 +12639,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_a
   if (status /= 0) error stop 'plain 351'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 351'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 351'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -8.0_c_double
@@ -12322,7 +12673,8 @@ program uncertain_reference
   status = rm_beams_reactions(pb, pr)
   plain = pr%moment_b
   if (status /= 0) error stop 'plain 352'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 352'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 352'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -12361,7 +12713,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(4)%value, m(5)%value, m(6)%value, pa)
   plain = pa%shear
   if (status /= 0) error stop 'plain 353'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 353'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 353'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -12403,7 +12756,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(4)%value, m(5)%value, m(6)%value, pa)
   plain = pa%moment
   if (status /= 0) error stop 'plain 354'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 354'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 354'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -12445,7 +12799,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(4)%value, m(5)%value, m(6)%value, pa)
   plain = pa%slope
   if (status /= 0) error stop 'plain 355'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 355'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 355'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.215873015873015873015873015873015873015873015873_c_double
@@ -12487,7 +12842,8 @@ program uncertain_reference
   status = rm_beams_at(pb, m(4)%value, m(5)%value, m(6)%value, pa)
   plain = pa%deflection
   if (status /= 0) error stop 'plain 356'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 356'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 356'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -0.464126984126984126984126984126984126984126984127_c_double
@@ -12527,7 +12883,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(4)%value, m(5)%value, pe)
   plain = pe%moment_value
   if (status /= 0) error stop 'plain 357'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 357'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 357'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = -8.0_c_double
@@ -12566,7 +12923,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(4)%value, m(5)%value, pe)
   plain = pe%moment_x
   if (status /= 0) error stop 'plain 358'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 358'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 358'
   expected = 0
   expected(1) = 0.0_c_double
   expected(2) = 0.0_c_double
@@ -12605,7 +12963,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(4)%value, m(5)%value, pe)
   plain = pe%deflection_value
   if (status /= 0) error stop 'plain 359'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 359'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 359'
   expected = 0
   expected(1) = -0.183492063492063492063492063492063492063492063492_c_double
   expected(2) = -0.68_c_double
@@ -12644,7 +13003,8 @@ program uncertain_reference
   status = rm_beams_extremes(pb, m(4)%value, m(5)%value, pe)
   plain = pe%deflection_x
   if (status /= 0) error stop 'plain 360'
-  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) error stop 'bits 360'
+  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &
+    error stop 'bits 360'
   expected = 0
   expected(1) = 1.0_c_double
   expected(2) = 0.0_c_double
