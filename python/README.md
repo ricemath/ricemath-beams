@@ -499,6 +499,35 @@ Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, in
 
 The batch functions are in the Rust library only.
 
+## Numbers with uncertainty
+
+Plain calls do not change. To carry a measurement through a scalar call, replace a number
+with an object that has `nominal` and `std_dev` number attributes and supports arithmetic.
+The package does not import or require `pyrmathuncertain`. If you use that package, the
+calls are side by side below:
+
+```python
+# not run: requires the optional measurement package
+import pyrmathbeams as beams
+from pyrmathuncertain import Uncertain
+
+plain = beams.influence_reaction_a(4.0, 2.0)
+measured = beams.influence_reaction_a(4.0, Uncertain(2.0, 0.01))
+```
+
+Standard deviation has the unit of its input; zero marks an exact input.
+The result keeps the caller's arithmetic and shared sources across calls.
+The C library supplies the full gradient and checks limits and formula seams.
+`NearLimitWarning` names the input when its two-standard-deviation interval reaches
+a limit or a corner. A jump makes that output unavailable. An unavailable scalar
+raises `BeamsError`; a record has `None` in that field and an `unavailable` map of reasons.
+The map is shown when the record is printed. Invalid standard deviations name `std_dev`.
+
+Influence calls and `search_extremes` use the uncertainty forms of the C library.
+The beam kinds available there are simple point, uniform and triangular; cantilever
+point, uniform, triangular and end couple; fixed uniform; and propped uniform.
+Array inputs require plain numbers. A measured number in a batch array raises `TypeError`.
+
 ## Release notes
 
 - Python `pyrmathbeams` 0.1.1 (2026-12-09): the first release on PyPI. It has a thread test, a checked example and the guide `docs/python.md`.

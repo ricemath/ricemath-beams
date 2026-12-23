@@ -118,3 +118,14 @@ print(beams._BACKEND in ("pyo3", "ctypes"))
 - Spans for the continuous functions are `SpanLoad` objects or tuples `(length, w, p, a)`.
 - Results are frozen dataclasses of floats: `Extremes`, `MovingMoment`, `Reactions`, `Response` and `SpanEnds`.
 - `continuous_span_ends` returns a tuple of `SpanEnds`.
+
+## Uncertainty protocol
+
+A measured object supplies numeric `nominal` and `std_dev` attributes and arithmetic.
+Only after ordinary numeric conversion fails does the binding inspect those attributes.
+For correlations the binding uses `a.covariance(b)` when present, or the already loaded
+class module's `covariance(a, b)` or `covariance_matrix([a, b])`. It imports no caller package.
+Reusing the same object always gives full correlation. The affine output is the C nominal
+value plus the sum of each full-gradient coefficient times `(input - input.nominal)`.
+This keeps shared sources in subsequent arithmetic. The same route serves both backends
+and both precisions; plain calls retain their existing native calculation.

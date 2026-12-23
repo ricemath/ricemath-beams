@@ -32,7 +32,7 @@ PAIRS = re.findall(
 
 def test_there_is_an_output_block_for_every_python_block() -> None:
     """Given the README, when counted, then each python block has an output block after it."""
-    blocks = README.count("```python\n")
+    blocks = len(re.findall(r"```python\n(?!# not run)", README))
     # One block only shows the import line.
     if len(PAIRS) < len(FUNCTIONS) + 3 or len(PAIRS) != blocks - 1:
         pytest.fail(f"{blocks} python blocks, {len(PAIRS)} with an output block")
@@ -68,6 +68,7 @@ def test_sections_are_in_order() -> None:
         "Errors",
         "Number types",
         "Accuracy",
+        "Numbers with uncertainty",
         "Release notes",
         "Help",
     ]
@@ -80,7 +81,9 @@ def test_sections_are_in_order() -> None:
 def test_each_function_has_a_full_section() -> None:
     """Given the README, when read, then each function has a section of the full form."""
     stub = (ROOT / "python/pyrmathbeams/__init__.pyi").read_text(encoding="utf-8")
-    public = [n for n in re.findall(r"^def (\w+)\(", stub, re.MULTILINE) if not n.endswith("_f32")]
+    public = [
+        n for n in set(re.findall(r"^def (\w+)\(", stub, re.MULTILINE)) if not n.endswith("_f32")
+    ]
     if sorted(public) != sorted(FUNCTIONS):
         pytest.fail(f"the stub has {public}")
     for name in FUNCTIONS:

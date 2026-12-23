@@ -2,6 +2,7 @@
 """Table-driven public calls; arrays, results and detail belong to each call."""
 
 import ctypes as c
+import sys
 from collections.abc import Callable, Iterable
 from dataclasses import make_dataclass
 from enum import IntEnum
@@ -64,7 +65,8 @@ def _span(row: Iterable, types: dict, scalar: type) -> c.Structure:
 
 def _array(name: str, parameter: str, value: Iterable, types: dict, scalar: type) -> c.Array:
     """Marshal one sequence argument into an owned array."""
-    rows, item = list(value), c.c_uint32 if parameter == "supports" else scalar
+    rows = list(value)
+    item: Any = c.c_uint32 if parameter == "supports" else scalar
     if parameter == "spans" and name.startswith("stiffness"):
         item = types["StiffnessSpan"]
         rows = [_span(v, types, scalar) for v in rows]
@@ -91,30 +93,35 @@ def factory(name: str, suffix: str = "") -> Callable[..., Any]:
     function = getattr(LIB, "rm_beams_" + name + suffix)
 
     def call(*args: object, **kwargs: object) -> object:
-        native: list[Any] = []
-        for parameter, value in signature.bind(*args, **kwargs).arguments.items():
-            if parameter == "beam":
-                native.append(c.pointer(types["Beam"](value[0], (scalar * 4)(*value[1]))))
-            elif parameter in SEQUENCES:
-                array = _array(name, parameter, value, types, scalar)
-                native.extend((array, len(array)))
-            else:
-                native.append(value)
-        many = name in ("continuous_span_ends", "stiffness_solve")
-        output: Any = scalar() if name.startswith("influence") else types[output_name]()
-        if many:
-            output = (types[output_name] * len(native[0]))()
-        detail = Detail()
-        pointer = c.cast(c.byref(output), function.argtypes[-2])
-        check(function(*native, pointer, c.byref(detail)), detail)
-        if name.startswith("influence"):
-            return output.value
-        fields = FIELDS[output_name].split()
-        made = [
-            RESULTS[output_name](*(getattr(r, f) for f in fields))
-            for r in (output if many else [output])
-        ]
-        return tuple(made) if many else made[0]
+        try:
+            native: list[Any] = []
+            for parameter, value in signature.bind(*args, **kwargs).arguments.items():
+                if parameter == "beam":
+                    native.append(c.pointer(types["Beam"](value[0], (scalar * 4)(*value[1]))))
+                elif parameter in SEQUENCES:
+                    array = _array(name, parameter, value, types, scalar)
+                    native.extend((array, len(array)))
+                else:
+                    native.append(value)
+            many = name in ("continuous_span_ends", "stiffness_solve")
+            output: Any = scalar() if name.startswith("influence") else types[output_name]()
+            if many:
+                output = (types[output_name] * len(native[0]))()
+            detail = Detail()
+            pointer = c.cast(c.byref(output), function.argtypes[-2])
+            check(function(*native, pointer, c.byref(detail)), detail)
+            if name.startswith("influence"):
+                return output.value
+            fields = FIELDS[output_name].split()
+            made = [
+                RESULTS[output_name](*(getattr(r, f) for f in fields))
+                for r in (output if many else [output])
+            ]
+            return tuple(made) if many else made[0]
+        except (TypeError, c.ArgumentError) as error:
+            return sys.modules[f"{__package__}._uncertain"].fallback(
+                name, signature.bind(*args, **kwargs).arguments, suffix, error
+            )
 
     for key, value in (
         ("__name__", name + suffix),
