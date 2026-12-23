@@ -1,5 +1,7 @@
 """Emit binding tests from the generated oracle table; never transcribe its values."""
 from pathlib import Path
+from decimal import Decimal
+import re
 ROOT=Path(__file__).resolve().parents[1]
 KIND={'simple_point':0,'simple_uniform':1,'simple_triangular':3,'simple_end_moments':5,
       'cantilever_point':6,'cantilever_uniform':7,'cantilever_end_couple':8,
@@ -129,5 +131,7 @@ def generate():
             'copy "rm-uncertain-calls.cpy".']
     (ROOT/'fortran/test/uncertain_reference.f90').write_text('\n'.join(f)+'\n')
     (ROOT/'ada/tests/uncertain_reference.adb').write_text('\n'.join(ada)+'\n')
-    (ROOT/'cobol/tests/uncertain_reference.cob').write_text('\n'.join(cob)+'\n')
+    cobtext='\n'.join(cob)+'\n'
+    cobtext=re.sub(r'(?m)^move (-?[0-9.]+(?:[eE][-+]?[0-9]+)?) to ', lambda m: 'move '+format(Decimal(m[1]), '.25E')+' to ', cobtext)
+    (ROOT/'cobol/tests/uncertain_reference.cob').write_text(cobtext)
 if __name__=='__main__': generate()

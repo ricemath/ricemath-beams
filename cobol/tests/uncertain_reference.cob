@@ -21,1810 +21,1810 @@ copy "rm-uncertain.cpy".
 01 largest-gradient usage comp-2.
 01 note-text based pic x(256).
 procedure division.
-move 1 to test-row
-move 2 to input-count
+move 1.0000000000000000000000000E+0 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.125 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.25 to eg(2)
-move 0.000515388203202207568727676231996759628143399903172 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.2500000000000000000000000E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.5000000000000000000000000E-1 to eg(2)
+move 5.1538820320220756872767623E-4 to expected-std
 call static "rm_beams_influence_reaction_a" using
   by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-reaction-a-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 2 to test-row
-move 2 to input-count
+move 2.0000000000000000000000000E+0 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.125 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.25 to eg(2)
-move 0.000484122918275927110647408174972799951354115213161 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 1.0 to rm-corr-u(4)
-set rm-corr-pointer-u to address of rm-correlation-u
-call static "rm_beams_influence_reaction_a" using
-  by value rm-value-u(1) rm-value-u(2)
-  by reference plain-output rm-beams-error-detail returning rm-status-u
-end-call
-perform rm-beams-influence-reaction-a-u
-move 1 to field-index
-perform check-reference
-move 3 to test-row
-move 2 to input-count
-initialize rm-inputs-u rm-deviations-u
-initialize expected-gradient rm-correlation-u
-set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.125 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.25 to eg(2)
-move 0.000515388203202207568727676231996759628143399903172 to expected-std
-call static "rm_beams_influence_reaction_a" using
-  by value rm-value-u(1) rm-value-u(2)
-  by reference plain-output rm-beams-error-detail returning rm-status-u
-end-call
-perform rm-beams-influence-reaction-a-u
-move 1 to field-index
-perform check-reference
-move 4 to test-row
-move 2 to input-count
-initialize rm-inputs-u rm-deviations-u
-initialize expected-gradient rm-correlation-u
-set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.125 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.25 to eg(2)
-move 0.000484122918275927110647408174972799951354115213161 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 1.0 to rm-corr-u(4)
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.2500000000000000000000000E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.5000000000000000000000000E-1 to eg(2)
+move 4.8412291827592711064740817E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 1.0000000000000000000000000E+0 to rm-corr-u(4)
 set rm-corr-pointer-u to address of rm-correlation-u
 call static "rm_beams_influence_reaction_a" using
   by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-reaction-a-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 5 to test-row
-move 2 to input-count
+move 3.0000000000000000000000000E+0 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.102040816326530612244897959183673469387755102041 to eg(1)
-move 5.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.142857142857142857142857142857142857142857142857 to eg(2)
-move 0.000303389158108540929032898126814926462274469092117 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.2500000000000000000000000E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.5000000000000000000000000E-1 to eg(2)
+move 5.1538820320220756872767623E-4 to expected-std
 call static "rm_beams_influence_reaction_a" using
   by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-reaction-a-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 6 to test-row
-move 2 to input-count
+move 4.0000000000000000000000000E+0 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.102040816326530612244897959183673469387755102041 to eg(1)
-move 5.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.142857142857142857142857142857142857142857142857 to eg(2)
-move 0.000278330238713997059035889745957746780308164988669 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 1.0 to rm-corr-u(4)
-set rm-corr-pointer-u to address of rm-correlation-u
-call static "rm_beams_influence_reaction_a" using
-  by value rm-value-u(1) rm-value-u(2)
-  by reference plain-output rm-beams-error-detail returning rm-status-u
-end-call
-perform rm-beams-influence-reaction-a-u
-move 1 to field-index
-perform check-reference
-move 7 to test-row
-move 2 to input-count
-initialize rm-inputs-u rm-deviations-u
-initialize expected-gradient rm-correlation-u
-set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0408163265306122448979591836734693877551020408163 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.142857142857142857142857142857142857142857142857 to eg(2)
-move 0.000288615012729203071184018106981571036442790178648 to expected-std
-call static "rm_beams_influence_reaction_a" using
-  by value rm-value-u(1) rm-value-u(2)
-  by reference plain-output rm-beams-error-detail returning rm-status-u
-end-call
-perform rm-beams-influence-reaction-a-u
-move 1 to field-index
-perform check-reference
-move 8 to test-row
-move 2 to input-count
-initialize rm-inputs-u rm-deviations-u
-initialize expected-gradient rm-correlation-u
-set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0408163265306122448979591836734693877551020408163 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.142857142857142857142857142857142857142857142857 to eg(2)
-move 0.000278330238713997059035889745957746780308164988669 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 1.0 to rm-corr-u(4)
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.2500000000000000000000000E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.5000000000000000000000000E-1 to eg(2)
+move 4.8412291827592711064740817E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 1.0000000000000000000000000E+0 to rm-corr-u(4)
 set rm-corr-pointer-u to address of rm-correlation-u
 call static "rm_beams_influence_reaction_a" using
   by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-reaction-a-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 9 to test-row
-move 2 to input-count
+move 5.0000000000000000000000000E+0 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 10.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.04 to eg(1)
-move 4.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.1 to eg(2)
-move 0.000203960780543711393201128964360911279582550837844 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0204081632653061224489796E-1 to eg(1)
+move 5.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.4285714285714285714285714E-1 to eg(2)
+move 3.0338915810854092903289813E-4 to expected-std
 call static "rm_beams_influence_reaction_a" using
   by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-reaction-a-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 10 to test-row
-move 2 to input-count
+move 6.0000000000000000000000000E+0 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 10.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.04 to eg(1)
-move 4.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.1 to eg(2)
-move 0.000193907194296653160562977623016906267873043019759 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 1.0 to rm-corr-u(4)
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0204081632653061224489796E-1 to eg(1)
+move 5.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.4285714285714285714285714E-1 to eg(2)
+move 2.7833023871399705903588975E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 1.0000000000000000000000000E+0 to rm-corr-u(4)
 set rm-corr-pointer-u to address of rm-correlation-u
 call static "rm_beams_influence_reaction_a" using
   by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-reaction-a-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 11 to test-row
-move 2 to input-count
+move 7.0000000000000000000000000E+0 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.125 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.25 to eg(2)
-move 0.000515388203202207568727676231996759628143399903172 to expected-std
-call static "rm_beams_influence_reaction_b" using
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 4.0816326530612244897959184E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.4285714285714285714285714E-1 to eg(2)
+move 2.8861501272920307118401811E-4 to expected-std
+call static "rm_beams_influence_reaction_a" using
   by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
-perform rm-beams-influence-reaction-b-u
-move 1 to field-index
+perform rm-beams-influence-reaction-a-u
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 12 to test-row
-move 2 to input-count
+move 8.0000000000000000000000000E+0 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.125 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.25 to eg(2)
-move 0.000484122918275927110647408174972799951354115213161 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 1.0 to rm-corr-u(4)
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 4.0816326530612244897959184E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.4285714285714285714285714E-1 to eg(2)
+move 2.7833023871399705903588975E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 1.0000000000000000000000000E+0 to rm-corr-u(4)
 set rm-corr-pointer-u to address of rm-correlation-u
-call static "rm_beams_influence_reaction_b" using
+call static "rm_beams_influence_reaction_a" using
   by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
-perform rm-beams-influence-reaction-b-u
-move 1 to field-index
+perform rm-beams-influence-reaction-a-u
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 13 to test-row
-move 2 to input-count
+move 9.0000000000000000000000000E+0 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.125 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.25 to eg(2)
-move 0.000515388203202207568727676231996759628143399903172 to expected-std
-call static "rm_beams_influence_reaction_b" using
+move 1.0000000000000000000000000E+1 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 4.0000000000000000000000000E-2 to eg(1)
+move 4.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.0000000000000000000000000E-1 to eg(2)
+move 2.0396078054371139320112896E-4 to expected-std
+call static "rm_beams_influence_reaction_a" using
   by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
-perform rm-beams-influence-reaction-b-u
-move 1 to field-index
+perform rm-beams-influence-reaction-a-u
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 14 to test-row
-move 2 to input-count
+move 1.0000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.125 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.25 to eg(2)
-move 0.000484122918275927110647408174972799951354115213161 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 1.0 to rm-corr-u(4)
+move 1.0000000000000000000000000E+1 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 4.0000000000000000000000000E-2 to eg(1)
+move 4.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.0000000000000000000000000E-1 to eg(2)
+move 1.9390719429665316056297762E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 1.0000000000000000000000000E+0 to rm-corr-u(4)
 set rm-corr-pointer-u to address of rm-correlation-u
+call static "rm_beams_influence_reaction_a" using
+  by value rm-value-u(1) rm-value-u(2)
+  by reference plain-output rm-beams-error-detail returning rm-status-u
+end-call
+perform rm-beams-influence-reaction-a-u
+move 1.0000000000000000000000000E+0 to field-index
+perform check-reference
+move 1.1000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
+initialize rm-inputs-u rm-deviations-u
+initialize expected-gradient rm-correlation-u
+set rm-corr-pointer-u to null
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.2500000000000000000000000E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.5000000000000000000000000E-1 to eg(2)
+move 5.1538820320220756872767623E-4 to expected-std
 call static "rm_beams_influence_reaction_b" using
   by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-reaction-b-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 15 to test-row
-move 2 to input-count
+move 1.2000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.102040816326530612244897959183673469387755102041 to eg(1)
-move 5.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.142857142857142857142857142857142857142857142857 to eg(2)
-move 0.000303389158108540929032898126814926462274469092117 to expected-std
-call static "rm_beams_influence_reaction_b" using
-  by value rm-value-u(1) rm-value-u(2)
-  by reference plain-output rm-beams-error-detail returning rm-status-u
-end-call
-perform rm-beams-influence-reaction-b-u
-move 1 to field-index
-perform check-reference
-move 16 to test-row
-move 2 to input-count
-initialize rm-inputs-u rm-deviations-u
-initialize expected-gradient rm-correlation-u
-set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.102040816326530612244897959183673469387755102041 to eg(1)
-move 5.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.142857142857142857142857142857142857142857142857 to eg(2)
-move 0.000278330238713997059035889745957746780308164988669 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 1.0 to rm-corr-u(4)
-set rm-corr-pointer-u to address of rm-correlation-u
-call static "rm_beams_influence_reaction_b" using
-  by value rm-value-u(1) rm-value-u(2)
-  by reference plain-output rm-beams-error-detail returning rm-status-u
-end-call
-perform rm-beams-influence-reaction-b-u
-move 1 to field-index
-perform check-reference
-move 17 to test-row
-move 2 to input-count
-initialize rm-inputs-u rm-deviations-u
-initialize expected-gradient rm-correlation-u
-set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0408163265306122448979591836734693877551020408163 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.142857142857142857142857142857142857142857142857 to eg(2)
-move 0.000288615012729203071184018106981571036442790178648 to expected-std
-call static "rm_beams_influence_reaction_b" using
-  by value rm-value-u(1) rm-value-u(2)
-  by reference plain-output rm-beams-error-detail returning rm-status-u
-end-call
-perform rm-beams-influence-reaction-b-u
-move 1 to field-index
-perform check-reference
-move 18 to test-row
-move 2 to input-count
-initialize rm-inputs-u rm-deviations-u
-initialize expected-gradient rm-correlation-u
-set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0408163265306122448979591836734693877551020408163 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.142857142857142857142857142857142857142857142857 to eg(2)
-move 0.000278330238713997059035889745957746780308164988669 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 1.0 to rm-corr-u(4)
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.2500000000000000000000000E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.5000000000000000000000000E-1 to eg(2)
+move 4.8412291827592711064740817E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 1.0000000000000000000000000E+0 to rm-corr-u(4)
 set rm-corr-pointer-u to address of rm-correlation-u
 call static "rm_beams_influence_reaction_b" using
   by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-reaction-b-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 19 to test-row
-move 2 to input-count
+move 1.3000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 10.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.04 to eg(1)
-move 4.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.1 to eg(2)
-move 0.000203960780543711393201128964360911279582550837844 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.2500000000000000000000000E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.5000000000000000000000000E-1 to eg(2)
+move 5.1538820320220756872767623E-4 to expected-std
 call static "rm_beams_influence_reaction_b" using
   by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-reaction-b-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 20 to test-row
-move 2 to input-count
+move 1.4000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 10.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.04 to eg(1)
-move 4.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.1 to eg(2)
-move 0.000193907194296653160562977623016906267873043019759 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 1.0 to rm-corr-u(4)
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.2500000000000000000000000E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.5000000000000000000000000E-1 to eg(2)
+move 4.8412291827592711064740817E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 1.0000000000000000000000000E+0 to rm-corr-u(4)
 set rm-corr-pointer-u to address of rm-correlation-u
 call static "rm_beams_influence_reaction_b" using
   by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-reaction-b-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 21 to test-row
-move 3 to input-count
+move 1.5000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.125 to eg(1)
-move 1.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.25 to eg(3)
-move 0.000760345316287277461124960530650258382760621261848 to expected-std
-call static "rm_beams_influence_shear" using
-  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.0204081632653061224489796E-1 to eg(1)
+move 5.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.4285714285714285714285714E-1 to eg(2)
+move 3.0338915810854092903289813E-4 to expected-std
+call static "rm_beams_influence_reaction_b" using
+  by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
-perform rm-beams-influence-shear-u
-move 1 to field-index
+perform rm-beams-influence-reaction-b-u
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 22 to test-row
-move 3 to input-count
+move 1.6000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.125 to eg(1)
-move 1.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.25 to eg(3)
-move 0.000728868986855662558859269109693197884565174791861 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 1.0 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 0.25 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 1.0 to rm-corr-u(9)
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.0204081632653061224489796E-1 to eg(1)
+move 5.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.4285714285714285714285714E-1 to eg(2)
+move 2.7833023871399705903588975E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 1.0000000000000000000000000E+0 to rm-corr-u(4)
 set rm-corr-pointer-u to address of rm-correlation-u
-call static "rm_beams_influence_shear" using
-  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
+call static "rm_beams_influence_reaction_b" using
+  by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
-perform rm-beams-influence-shear-u
-move 1 to field-index
+perform rm-beams-influence-reaction-b-u
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 23 to test-row
-move 3 to input-count
+move 1.7000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.125 to eg(1)
-move 3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.25 to eg(3)
-move 0.000760345316287277461124960530650258382760621261848 to expected-std
-call static "rm_beams_influence_shear" using
-  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -4.0816326530612244897959184E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.4285714285714285714285714E-1 to eg(2)
+move 2.8861501272920307118401811E-4 to expected-std
+call static "rm_beams_influence_reaction_b" using
+  by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
-perform rm-beams-influence-shear-u
-move 1 to field-index
+perform rm-beams-influence-reaction-b-u
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 24 to test-row
-move 3 to input-count
+move 1.8000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.125 to eg(1)
-move 3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.25 to eg(3)
-move 0.000728868986855662558859269109693197884565174791861 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 1.0 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 0.25 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 1.0 to rm-corr-u(9)
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -4.0816326530612244897959184E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.4285714285714285714285714E-1 to eg(2)
+move 2.7833023871399705903588975E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 1.0000000000000000000000000E+0 to rm-corr-u(4)
 set rm-corr-pointer-u to address of rm-correlation-u
-call static "rm_beams_influence_shear" using
-  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
+call static "rm_beams_influence_reaction_b" using
+  by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
-perform rm-beams-influence-shear-u
-move 1 to field-index
+perform rm-beams-influence-reaction-b-u
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 25 to test-row
-move 3 to input-count
+move 1.9000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.102040816326530612244897959183673469387755102041 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 5.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.142857142857142857142857142857142857142857142857 to eg(3)
-move 0.000440551696835161285697152500940539832567492389102 to expected-std
-call static "rm_beams_influence_shear" using
-  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
+move 1.0000000000000000000000000E+1 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -4.0000000000000000000000000E-2 to eg(1)
+move 4.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.0000000000000000000000000E-1 to eg(2)
+move 2.0396078054371139320112896E-4 to expected-std
+call static "rm_beams_influence_reaction_b" using
+  by value rm-value-u(1) rm-value-u(2)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
-perform rm-beams-influence-shear-u
-move 1 to field-index
+perform rm-beams-influence-reaction-b-u
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 26 to test-row
-move 3 to input-count
+move 2.0000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.102040816326530612244897959183673469387755102041 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 5.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.142857142857142857142857142857142857142857142857 to eg(3)
-move 0.000414993865462505204553123987005824377460513288304 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 1.0 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 0.25 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 1.0 to rm-corr-u(9)
+move 1.0000000000000000000000000E+1 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -4.0000000000000000000000000E-2 to eg(1)
+move 4.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.0000000000000000000000000E-1 to eg(2)
+move 1.9390719429665316056297762E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 1.0000000000000000000000000E+0 to rm-corr-u(4)
 set rm-corr-pointer-u to address of rm-correlation-u
+call static "rm_beams_influence_reaction_b" using
+  by value rm-value-u(1) rm-value-u(2)
+  by reference plain-output rm-beams-error-detail returning rm-status-u
+end-call
+perform rm-beams-influence-reaction-b-u
+move 1.0000000000000000000000000E+0 to field-index
+perform check-reference
+move 2.1000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
+initialize rm-inputs-u rm-deviations-u
+initialize expected-gradient rm-correlation-u
+set rm-corr-pointer-u to null
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.2500000000000000000000000E-1 to eg(1)
+move 1.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.5000000000000000000000000E-1 to eg(3)
+move 7.6034531628727746112496053E-4 to expected-std
 call static "rm_beams_influence_shear" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-shear-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 27 to test-row
-move 3 to input-count
+move 2.2000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0408163265306122448979591836734693877551020408163 to eg(1)
-move 5.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.142857142857142857142857142857142857142857142857 to eg(3)
-move 0.000430510675708754826526341250879435666911095801523 to expected-std
-call static "rm_beams_influence_shear" using
-  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
-  by reference plain-output rm-beams-error-detail returning rm-status-u
-end-call
-perform rm-beams-influence-shear-u
-move 1 to field-index
-perform check-reference
-move 28 to test-row
-move 3 to input-count
-initialize rm-inputs-u rm-deviations-u
-initialize expected-gradient rm-correlation-u
-set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0408163265306122448979591836734693877551020408163 to eg(1)
-move 5.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.142857142857142857142857142857142857142857142857 to eg(3)
-move 0.000420229801672938788399892631191736733824440874428 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 1.0 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 0.25 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 1.0 to rm-corr-u(9)
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.2500000000000000000000000E-1 to eg(1)
+move 1.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.5000000000000000000000000E-1 to eg(3)
+move 7.2886898685566255885926911E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 1.0000000000000000000000000E+0 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 2.5000000000000000000000000E-1 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 1.0000000000000000000000000E+0 to rm-corr-u(9)
 set rm-corr-pointer-u to address of rm-correlation-u
 call static "rm_beams_influence_shear" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-shear-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 29 to test-row
-move 3 to input-count
+move 2.3000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 10.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.04 to eg(1)
-move 3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 4.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.1 to eg(3)
-move 0.000302654919008431118543837240986821304234497509677 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.2500000000000000000000000E-1 to eg(1)
+move 3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.5000000000000000000000000E-1 to eg(3)
+move 7.6034531628727746112496053E-4 to expected-std
 call static "rm_beams_influence_shear" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-shear-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 30 to test-row
-move 3 to input-count
+move 2.4000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 10.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.04 to eg(1)
-move 3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 4.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.1 to eg(3)
-move 0.000292574776766555869143675084760869611114943391653 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 1.0 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 0.25 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 1.0 to rm-corr-u(9)
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.2500000000000000000000000E-1 to eg(1)
+move 3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.5000000000000000000000000E-1 to eg(3)
+move 7.2886898685566255885926911E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 1.0000000000000000000000000E+0 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 2.5000000000000000000000000E-1 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 1.0000000000000000000000000E+0 to rm-corr-u(9)
 set rm-corr-pointer-u to address of rm-correlation-u
 call static "rm_beams_influence_shear" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-shear-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 31 to test-row
-move 3 to input-count
+move 2.5000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.125 to eg(1)
-move 1.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.5 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.25 to eg(3)
-move 0.00125623445264011128377740811409494702336812793375 to expected-std
-call static "rm_beams_influence_moment" using
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0204081632653061224489796E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 5.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.4285714285714285714285714E-1 to eg(3)
+move 4.4055169683516128569715250E-4 to expected-std
+call static "rm_beams_influence_shear" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
-perform rm-beams-influence-moment-u
-move 1 to field-index
+perform rm-beams-influence-shear-u
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 32 to test-row
-move 3 to input-count
+move 2.6000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.125 to eg(1)
-move 1.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.5 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.25 to eg(3)
-move 0.00110397010829098085684550534086990674552182993512 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 1.0 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 0.25 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 1.0 to rm-corr-u(9)
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0204081632653061224489796E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 5.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.4285714285714285714285714E-1 to eg(3)
+move 4.1499386546250520455312399E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 1.0000000000000000000000000E+0 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 2.5000000000000000000000000E-1 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 1.0000000000000000000000000E+0 to rm-corr-u(9)
 set rm-corr-pointer-u to address of rm-correlation-u
-call static "rm_beams_influence_moment" using
+call static "rm_beams_influence_shear" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
-perform rm-beams-influence-moment-u
-move 1 to field-index
+perform rm-beams-influence-shear-u
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 33 to test-row
-move 3 to input-count
+move 2.7000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.375 to eg(1)
-move 3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.5 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.25 to eg(3)
-move 0.00130503831361381877246971925281850595978623122971 to expected-std
-call static "rm_beams_influence_moment" using
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 4.0816326530612244897959184E-2 to eg(1)
+move 5.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.4285714285714285714285714E-1 to eg(3)
+move 4.3051067570875482652634125E-4 to expected-std
+call static "rm_beams_influence_shear" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
-perform rm-beams-influence-moment-u
-move 1 to field-index
+perform rm-beams-influence-shear-u
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 34 to test-row
-move 3 to input-count
+move 2.8000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.375 to eg(1)
-move 3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.5 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.25 to eg(3)
-move 0.00113192314226717707832172602087300830163151555801 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 1.0 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 0.25 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 1.0 to rm-corr-u(9)
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 4.0816326530612244897959184E-2 to eg(1)
+move 5.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.4285714285714285714285714E-1 to eg(3)
+move 4.2022980167293878839989263E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 1.0000000000000000000000000E+0 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 2.5000000000000000000000000E-1 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 1.0000000000000000000000000E+0 to rm-corr-u(9)
 set rm-corr-pointer-u to address of rm-correlation-u
-call static "rm_beams_influence_moment" using
+call static "rm_beams_influence_shear" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
-perform rm-beams-influence-moment-u
-move 1 to field-index
+perform rm-beams-influence-shear-u
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 35 to test-row
-move 3 to input-count
+move 2.9000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.204081632653061224489795918367346938775510204082 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.285714285714285714285714285714285714285714285714 to eg(2)
-move 5.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.285714285714285714285714285714285714285714285714 to eg(3)
-move 0.00105017798614437609661157719121347784014005190301 to expected-std
-call static "rm_beams_influence_moment" using
+move 1.0000000000000000000000000E+1 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 4.0000000000000000000000000E-2 to eg(1)
+move 3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 4.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.0000000000000000000000000E-1 to eg(3)
+move 3.0265491900843111854383724E-4 to expected-std
+call static "rm_beams_influence_shear" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
-perform rm-beams-influence-moment-u
-move 1 to field-index
+perform rm-beams-influence-shear-u
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 36 to test-row
-move 3 to input-count
+move 3.0000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.204081632653061224489795918367346938775510204082 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.285714285714285714285714285714285714285714285714 to eg(2)
-move 5.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.285714285714285714285714285714285714285714285714 to eg(3)
-move 0.000910396245844712721693765515903539589832019333174 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 1.0 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 0.25 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 1.0 to rm-corr-u(9)
+move 1.0000000000000000000000000E+1 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 4.0000000000000000000000000E-2 to eg(1)
+move 3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 4.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.0000000000000000000000000E-1 to eg(3)
+move 2.9257477676655586914367508E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 1.0000000000000000000000000E+0 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 2.5000000000000000000000000E-1 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 1.0000000000000000000000000E+0 to rm-corr-u(9)
 set rm-corr-pointer-u to address of rm-correlation-u
+call static "rm_beams_influence_shear" using
+  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
+  by reference plain-output rm-beams-error-detail returning rm-status-u
+end-call
+perform rm-beams-influence-shear-u
+move 1.0000000000000000000000000E+0 to field-index
+perform check-reference
+move 3.1000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
+initialize rm-inputs-u rm-deviations-u
+initialize expected-gradient rm-correlation-u
+set rm-corr-pointer-u to null
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.2500000000000000000000000E-1 to eg(1)
+move 1.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 5.0000000000000000000000000E-1 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.5000000000000000000000000E-1 to eg(3)
+move 1.2562344526401112837774081E-3 to expected-std
 call static "rm_beams_influence_moment" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-moment-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 37 to test-row
-move 3 to input-count
+move 3.2000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.204081632653061224489795918367346938775510204082 to eg(1)
-move 5.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.285714285714285714285714285714285714285714285714 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.285714285714285714285714285714285714285714285714 to eg(3)
-move 0.00105017798614437609661157719121347784014005190301 to expected-std
-call static "rm_beams_influence_moment" using
-  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
-  by reference plain-output rm-beams-error-detail returning rm-status-u
-end-call
-perform rm-beams-influence-moment-u
-move 1 to field-index
-perform check-reference
-move 38 to test-row
-move 3 to input-count
-initialize rm-inputs-u rm-deviations-u
-initialize expected-gradient rm-correlation-u
-set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.204081632653061224489795918367346938775510204082 to eg(1)
-move 5.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.285714285714285714285714285714285714285714285714 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.285714285714285714285714285714285714285714285714 to eg(3)
-move 0.000941875980344026631314648617458771977857704847965 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 1.0 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 0.25 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 1.0 to rm-corr-u(9)
-set rm-corr-pointer-u to address of rm-correlation-u
-call static "rm_beams_influence_moment" using
-  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
-  by reference plain-output rm-beams-error-detail returning rm-status-u
-end-call
-perform rm-beams-influence-moment-u
-move 1 to field-index
-perform check-reference
-move 39 to test-row
-move 3 to input-count
-initialize rm-inputs-u rm-deviations-u
-initialize expected-gradient rm-correlation-u
-set rm-corr-pointer-u to null
-move 10.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.12 to eg(1)
-move 3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.6 to eg(2)
-move 4.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.3 to eg(3)
-move 0.00150479234447813429856584504012300695012302237865 to expected-std
-call static "rm_beams_influence_moment" using
-  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
-  by reference plain-output rm-beams-error-detail returning rm-status-u
-end-call
-perform rm-beams-influence-moment-u
-move 1 to field-index
-perform check-reference
-move 40 to test-row
-move 3 to input-count
-initialize rm-inputs-u rm-deviations-u
-initialize expected-gradient rm-correlation-u
-set rm-corr-pointer-u to null
-move 10.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.12 to eg(1)
-move 3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.6 to eg(2)
-move 4.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.3 to eg(3)
-move 0.00132 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 1.0 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 0.25 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 1.0 to rm-corr-u(9)
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.2500000000000000000000000E-1 to eg(1)
+move 1.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 5.0000000000000000000000000E-1 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.5000000000000000000000000E-1 to eg(3)
+move 1.1039701082909808568455053E-3 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 1.0000000000000000000000000E+0 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 2.5000000000000000000000000E-1 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 1.0000000000000000000000000E+0 to rm-corr-u(9)
 set rm-corr-pointer-u to address of rm-correlation-u
 call static "rm_beams_influence_moment" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-moment-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 41 to test-row
-move 5 to input-count
+move 3.3000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.00892857142857142857142857142857142857142857142857 to eg(1)
-move 1.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0119047619047619047619047619047619047619047619048 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.00198412698412698412698412698412698412698412698413 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.000692869740488788107835726883345930964978584026203 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00485008818342151675485008818342151675485008818342 to eg(5)
-move 0.000035746449209737412906805669923228678140374850896 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 3.7500000000000000000000000E-1 to eg(1)
+move 3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -5.0000000000000000000000000E-1 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 2.5000000000000000000000000E-1 to eg(3)
+move 1.3050383136138187724697193E-3 to expected-std
+call static "rm_beams_influence_moment" using
+  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
+  by reference plain-output rm-beams-error-detail returning rm-status-u
+end-call
+perform rm-beams-influence-moment-u
+move 1.0000000000000000000000000E+0 to field-index
+perform check-reference
+move 3.4000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
+initialize rm-inputs-u rm-deviations-u
+initialize expected-gradient rm-correlation-u
+set rm-corr-pointer-u to null
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 3.7500000000000000000000000E-1 to eg(1)
+move 3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -5.0000000000000000000000000E-1 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 2.5000000000000000000000000E-1 to eg(3)
+move 1.1319231422671770783217260E-3 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 1.0000000000000000000000000E+0 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 2.5000000000000000000000000E-1 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 1.0000000000000000000000000E+0 to rm-corr-u(9)
+set rm-corr-pointer-u to address of rm-correlation-u
+call static "rm_beams_influence_moment" using
+  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
+  by reference plain-output rm-beams-error-detail returning rm-status-u
+end-call
+perform rm-beams-influence-moment-u
+move 1.0000000000000000000000000E+0 to field-index
+perform check-reference
+move 3.5000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
+initialize rm-inputs-u rm-deviations-u
+initialize expected-gradient rm-correlation-u
+set rm-corr-pointer-u to null
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 2.0408163265306122448979592E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.8571428571428571428571429E-1 to eg(2)
+move 5.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.8571428571428571428571429E-1 to eg(3)
+move 1.0501779861443760966115772E-3 to expected-std
+call static "rm_beams_influence_moment" using
+  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
+  by reference plain-output rm-beams-error-detail returning rm-status-u
+end-call
+perform rm-beams-influence-moment-u
+move 1.0000000000000000000000000E+0 to field-index
+perform check-reference
+move 3.6000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
+initialize rm-inputs-u rm-deviations-u
+initialize expected-gradient rm-correlation-u
+set rm-corr-pointer-u to null
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 2.0408163265306122448979592E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.8571428571428571428571429E-1 to eg(2)
+move 5.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.8571428571428571428571429E-1 to eg(3)
+move 9.1039624584471272169376552E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 1.0000000000000000000000000E+0 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 2.5000000000000000000000000E-1 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 1.0000000000000000000000000E+0 to rm-corr-u(9)
+set rm-corr-pointer-u to address of rm-correlation-u
+call static "rm_beams_influence_moment" using
+  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
+  by reference plain-output rm-beams-error-detail returning rm-status-u
+end-call
+perform rm-beams-influence-moment-u
+move 1.0000000000000000000000000E+0 to field-index
+perform check-reference
+move 3.7000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
+initialize rm-inputs-u rm-deviations-u
+initialize expected-gradient rm-correlation-u
+set rm-corr-pointer-u to null
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 2.0408163265306122448979592E-1 to eg(1)
+move 5.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.8571428571428571428571429E-1 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 2.8571428571428571428571429E-1 to eg(3)
+move 1.0501779861443760966115772E-3 to expected-std
+call static "rm_beams_influence_moment" using
+  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
+  by reference plain-output rm-beams-error-detail returning rm-status-u
+end-call
+perform rm-beams-influence-moment-u
+move 1.0000000000000000000000000E+0 to field-index
+perform check-reference
+move 3.8000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
+initialize rm-inputs-u rm-deviations-u
+initialize expected-gradient rm-correlation-u
+set rm-corr-pointer-u to null
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 2.0408163265306122448979592E-1 to eg(1)
+move 5.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.8571428571428571428571429E-1 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 2.8571428571428571428571429E-1 to eg(3)
+move 9.4187598034402663131464862E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 1.0000000000000000000000000E+0 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 2.5000000000000000000000000E-1 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 1.0000000000000000000000000E+0 to rm-corr-u(9)
+set rm-corr-pointer-u to address of rm-correlation-u
+call static "rm_beams_influence_moment" using
+  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
+  by reference plain-output rm-beams-error-detail returning rm-status-u
+end-call
+perform rm-beams-influence-moment-u
+move 1.0000000000000000000000000E+0 to field-index
+perform check-reference
+move 3.9000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
+initialize rm-inputs-u rm-deviations-u
+initialize expected-gradient rm-correlation-u
+set rm-corr-pointer-u to null
+move 1.0000000000000000000000000E+1 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.2000000000000000000000000E-1 to eg(1)
+move 3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 6.0000000000000000000000000E-1 to eg(2)
+move 4.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -3.0000000000000000000000000E-1 to eg(3)
+move 1.5047923444781342985658450E-3 to expected-std
+call static "rm_beams_influence_moment" using
+  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
+  by reference plain-output rm-beams-error-detail returning rm-status-u
+end-call
+perform rm-beams-influence-moment-u
+move 1.0000000000000000000000000E+0 to field-index
+perform check-reference
+move 4.0000000000000000000000000E+1 to test-row
+move 3.0000000000000000000000000E+0 to input-count
+initialize rm-inputs-u rm-deviations-u
+initialize expected-gradient rm-correlation-u
+set rm-corr-pointer-u to null
+move 1.0000000000000000000000000E+1 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.2000000000000000000000000E-1 to eg(1)
+move 3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 6.0000000000000000000000000E-1 to eg(2)
+move 4.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -3.0000000000000000000000000E-1 to eg(3)
+move 1.3200000000000000000000000E-3 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 1.0000000000000000000000000E+0 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 2.5000000000000000000000000E-1 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 1.0000000000000000000000000E+0 to rm-corr-u(9)
+set rm-corr-pointer-u to address of rm-correlation-u
+call static "rm_beams_influence_moment" using
+  by value rm-value-u(1) rm-value-u(2) rm-value-u(3)
+  by reference plain-output rm-beams-error-detail returning rm-status-u
+end-call
+perform rm-beams-influence-moment-u
+move 1.0000000000000000000000000E+0 to field-index
+perform check-reference
+move 4.1000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
+initialize rm-inputs-u rm-deviations-u
+initialize expected-gradient rm-correlation-u
+set rm-corr-pointer-u to null
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -8.9285714285714285714285714E-3 to eg(1)
+move 1.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.1904761904761904761904762E-2 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.9841269841269841269841270E-3 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 6.9286974048878810783572688E-4 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 4.8500881834215167548500882E-3 to eg(5)
+move 3.5746449209737412906805670E-5 to expected-std
 call static "rm_beams_influence_deflection" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-deflection-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 42 to test-row
-move 5 to input-count
+move 4.2000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.00892857142857142857142857142857142857142857142857 to eg(1)
-move 1.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0119047619047619047619047619047619047619047619048 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.00198412698412698412698412698412698412698412698413 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.000692869740488788107835726883345930964978584026203 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00485008818342151675485008818342151675485008818342 to eg(5)
-move 0.0000309575583920766376898268024189016968777728623823 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 0.25 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 1.0 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 0.25 to rm-corr-u(9)
-move 0.25 to rm-corr-u(10)
-move 0.25 to rm-corr-u(11)
-move 0.25 to rm-corr-u(12)
-move 1.0 to rm-corr-u(13)
-move 0.25 to rm-corr-u(14)
-move 0.25 to rm-corr-u(15)
-move 0.25 to rm-corr-u(16)
-move 0.25 to rm-corr-u(17)
-move 0.25 to rm-corr-u(18)
-move 1.0 to rm-corr-u(19)
-move 0.25 to rm-corr-u(20)
-move 0.25 to rm-corr-u(21)
-move 0.25 to rm-corr-u(22)
-move 0.25 to rm-corr-u(23)
-move 0.25 to rm-corr-u(24)
-move 1.0 to rm-corr-u(25)
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -8.9285714285714285714285714E-3 to eg(1)
+move 1.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.1904761904761904761904762E-2 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.9841269841269841269841270E-3 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 6.9286974048878810783572688E-4 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 4.8500881834215167548500882E-3 to eg(5)
+move 3.0957558392076637689826802E-5 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 2.5000000000000000000000000E-1 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 1.0000000000000000000000000E+0 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 2.5000000000000000000000000E-1 to rm-corr-u(9)
+move 2.5000000000000000000000000E-1 to rm-corr-u(10)
+move 2.5000000000000000000000000E-1 to rm-corr-u(11)
+move 2.5000000000000000000000000E-1 to rm-corr-u(12)
+move 1.0000000000000000000000000E+0 to rm-corr-u(13)
+move 2.5000000000000000000000000E-1 to rm-corr-u(14)
+move 2.5000000000000000000000000E-1 to rm-corr-u(15)
+move 2.5000000000000000000000000E-1 to rm-corr-u(16)
+move 2.5000000000000000000000000E-1 to rm-corr-u(17)
+move 2.5000000000000000000000000E-1 to rm-corr-u(18)
+move 1.0000000000000000000000000E+0 to rm-corr-u(19)
+move 2.5000000000000000000000000E-1 to rm-corr-u(20)
+move 2.5000000000000000000000000E-1 to rm-corr-u(21)
+move 2.5000000000000000000000000E-1 to rm-corr-u(22)
+move 2.5000000000000000000000000E-1 to rm-corr-u(23)
+move 2.5000000000000000000000000E-1 to rm-corr-u(24)
+move 1.0000000000000000000000000E+0 to rm-corr-u(25)
 set rm-corr-pointer-u to address of rm-correlation-u
 call static "rm_beams_influence_deflection" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-deflection-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 43 to test-row
-move 5 to input-count
+move 4.3000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0188492063492063492063492063492063492063492063492 to eg(1)
-move 3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0119047619047619047619047619047619047619047619048 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.00198412698412698412698412698412698412698412698413 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.000692869740488788107835726883345930964978584026203 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00485008818342151675485008818342151675485008818342 to eg(5)
-move 0.0000394129651681295785533763020136505293029670474683 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.8849206349206349206349206E-2 to eg(1)
+move 3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.1904761904761904761904762E-2 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.9841269841269841269841270E-3 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 6.9286974048878810783572688E-4 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 4.8500881834215167548500882E-3 to eg(5)
+move 3.9412965168129578553376302E-5 to expected-std
 call static "rm_beams_influence_deflection" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-deflection-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 44 to test-row
-move 5 to input-count
+move 4.4000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0188492063492063492063492063492063492063492063492 to eg(1)
-move 3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0119047619047619047619047619047619047619047619048 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.00198412698412698412698412698412698412698412698413 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.000692869740488788107835726883345930964978584026203 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00485008818342151675485008818342151675485008818342 to eg(5)
-move 0.0000365297785839183249174069191273562899151745104995 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 0.25 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 1.0 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 0.25 to rm-corr-u(9)
-move 0.25 to rm-corr-u(10)
-move 0.25 to rm-corr-u(11)
-move 0.25 to rm-corr-u(12)
-move 1.0 to rm-corr-u(13)
-move 0.25 to rm-corr-u(14)
-move 0.25 to rm-corr-u(15)
-move 0.25 to rm-corr-u(16)
-move 0.25 to rm-corr-u(17)
-move 0.25 to rm-corr-u(18)
-move 1.0 to rm-corr-u(19)
-move 0.25 to rm-corr-u(20)
-move 0.25 to rm-corr-u(21)
-move 0.25 to rm-corr-u(22)
-move 0.25 to rm-corr-u(23)
-move 0.25 to rm-corr-u(24)
-move 1.0 to rm-corr-u(25)
-set rm-corr-pointer-u to address of rm-correlation-u
-call static "rm_beams_influence_deflection" using
-  by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
-  by reference plain-output rm-beams-error-detail returning rm-status-u
-end-call
-perform rm-beams-influence-deflection-u
-move 1 to field-index
-perform check-reference
-move 45 to test-row
-move 5 to input-count
-initialize rm-inputs-u rm-deviations-u
-initialize expected-gradient rm-correlation-u
-set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0372529964366699060576611597019760285066407515387 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0249433106575963718820861678004535147392290249433 to eg(2)
-move 5.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0249433106575963718820861678004535147392290249433 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00295144512831587661519634308749955008458409818954 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0206601158982111363063744016124968505920886873268 to eg(5)
-move 0.000142430213176571130542497234537708688913301583175 to expected-std
-call static "rm_beams_influence_deflection" using
-  by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
-  by reference plain-output rm-beams-error-detail returning rm-status-u
-end-call
-perform rm-beams-influence-deflection-u
-move 1 to field-index
-perform check-reference
-move 46 to test-row
-move 5 to input-count
-initialize rm-inputs-u rm-deviations-u
-initialize expected-gradient rm-correlation-u
-set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0372529964366699060576611597019760285066407515387 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0249433106575963718820861678004535147392290249433 to eg(2)
-move 5.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0249433106575963718820861678004535147392290249433 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00295144512831587661519634308749955008458409818954 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0206601158982111363063744016124968505920886873268 to eg(5)
-move 0.000133628452348612656556254602491317717370860900675 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 0.25 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 1.0 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 0.25 to rm-corr-u(9)
-move 0.25 to rm-corr-u(10)
-move 0.25 to rm-corr-u(11)
-move 0.25 to rm-corr-u(12)
-move 1.0 to rm-corr-u(13)
-move 0.25 to rm-corr-u(14)
-move 0.25 to rm-corr-u(15)
-move 0.25 to rm-corr-u(16)
-move 0.25 to rm-corr-u(17)
-move 0.25 to rm-corr-u(18)
-move 1.0 to rm-corr-u(19)
-move 0.25 to rm-corr-u(20)
-move 0.25 to rm-corr-u(21)
-move 0.25 to rm-corr-u(22)
-move 0.25 to rm-corr-u(23)
-move 0.25 to rm-corr-u(24)
-move 1.0 to rm-corr-u(25)
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.8849206349206349206349206E-2 to eg(1)
+move 3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.1904761904761904761904762E-2 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.9841269841269841269841270E-3 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 6.9286974048878810783572688E-4 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 4.8500881834215167548500882E-3 to eg(5)
+move 3.6529778583918324917406919E-5 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 2.5000000000000000000000000E-1 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 1.0000000000000000000000000E+0 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 2.5000000000000000000000000E-1 to rm-corr-u(9)
+move 2.5000000000000000000000000E-1 to rm-corr-u(10)
+move 2.5000000000000000000000000E-1 to rm-corr-u(11)
+move 2.5000000000000000000000000E-1 to rm-corr-u(12)
+move 1.0000000000000000000000000E+0 to rm-corr-u(13)
+move 2.5000000000000000000000000E-1 to rm-corr-u(14)
+move 2.5000000000000000000000000E-1 to rm-corr-u(15)
+move 2.5000000000000000000000000E-1 to rm-corr-u(16)
+move 2.5000000000000000000000000E-1 to rm-corr-u(17)
+move 2.5000000000000000000000000E-1 to rm-corr-u(18)
+move 1.0000000000000000000000000E+0 to rm-corr-u(19)
+move 2.5000000000000000000000000E-1 to rm-corr-u(20)
+move 2.5000000000000000000000000E-1 to rm-corr-u(21)
+move 2.5000000000000000000000000E-1 to rm-corr-u(22)
+move 2.5000000000000000000000000E-1 to rm-corr-u(23)
+move 2.5000000000000000000000000E-1 to rm-corr-u(24)
+move 1.0000000000000000000000000E+0 to rm-corr-u(25)
 set rm-corr-pointer-u to address of rm-correlation-u
 call static "rm_beams_influence_deflection" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-deflection-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 47 to test-row
-move 5 to input-count
+move 4.5000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0372529964366699060576611597019760285066407515387 to eg(1)
-move 5.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0249433106575963718820861678004535147392290249433 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0249433106575963718820861678004535147392290249433 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00295144512831587661519634308749955008458409818954 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0206601158982111363063744016124968505920886873268 to eg(5)
-move 0.000142430213176571130542497234537708688913301583175 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -3.7252996436669906057661160E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.4943310657596371882086168E-2 to eg(2)
+move 5.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 2.4943310657596371882086168E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 2.9514451283158766151963431E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 2.0660115898211136306374402E-2 to eg(5)
+move 1.4243021317657113054249723E-4 to expected-std
 call static "rm_beams_influence_deflection" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-deflection-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 48 to test-row
-move 5 to input-count
+move 4.6000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0372529964366699060576611597019760285066407515387 to eg(1)
-move 5.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0249433106575963718820861678004535147392290249433 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0249433106575963718820861678004535147392290249433 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00295144512831587661519634308749955008458409818954 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0206601158982111363063744016124968505920886873268 to eg(5)
-move 0.000126153250627475992821268588557050739373934859085 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 0.25 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 1.0 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 0.25 to rm-corr-u(9)
-move 0.25 to rm-corr-u(10)
-move 0.25 to rm-corr-u(11)
-move 0.25 to rm-corr-u(12)
-move 1.0 to rm-corr-u(13)
-move 0.25 to rm-corr-u(14)
-move 0.25 to rm-corr-u(15)
-move 0.25 to rm-corr-u(16)
-move 0.25 to rm-corr-u(17)
-move 0.25 to rm-corr-u(18)
-move 1.0 to rm-corr-u(19)
-move 0.25 to rm-corr-u(20)
-move 0.25 to rm-corr-u(21)
-move 0.25 to rm-corr-u(22)
-move 0.25 to rm-corr-u(23)
-move 0.25 to rm-corr-u(24)
-move 1.0 to rm-corr-u(25)
-set rm-corr-pointer-u to address of rm-correlation-u
-call static "rm_beams_influence_deflection" using
-  by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
-  by reference plain-output rm-beams-error-detail returning rm-status-u
-end-call
-perform rm-beams-influence-deflection-u
-move 1 to field-index
-perform check-reference
-move 49 to test-row
-move 5 to input-count
-initialize rm-inputs-u rm-deviations-u
-initialize expected-gradient rm-correlation-u
-set rm-corr-pointer-u to null
-move 10.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0555555555555555555555555555555555555555555555556 to eg(1)
-move 3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0587301587301587301587301587301587301587301587302 to eg(2)
-move 4.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0134920634920634920634920634920634920634920634921 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0124716553287981859410430839002267573696145124717 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0873015873015873015873015873015873015873015873016 to eg(5)
-move 0.000459945128843748060240593830675692597235919396637 to expected-std
-call static "rm_beams_influence_deflection" using
-  by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
-  by reference plain-output rm-beams-error-detail returning rm-status-u
-end-call
-perform rm-beams-influence-deflection-u
-move 1 to field-index
-perform check-reference
-move 50 to test-row
-move 5 to input-count
-initialize rm-inputs-u rm-deviations-u
-initialize expected-gradient rm-correlation-u
-set rm-corr-pointer-u to null
-move 10.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0555555555555555555555555555555555555555555555556 to eg(1)
-move 3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0587301587301587301587301587301587301587301587302 to eg(2)
-move 4.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0134920634920634920634920634920634920634920634921 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0124716553287981859410430839002267573696145124717 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0873015873015873015873015873015873015873015873016 to eg(5)
-move 0.00042104760302529730427281203590661205068324261224 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 0.25 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 1.0 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 0.25 to rm-corr-u(9)
-move 0.25 to rm-corr-u(10)
-move 0.25 to rm-corr-u(11)
-move 0.25 to rm-corr-u(12)
-move 1.0 to rm-corr-u(13)
-move 0.25 to rm-corr-u(14)
-move 0.25 to rm-corr-u(15)
-move 0.25 to rm-corr-u(16)
-move 0.25 to rm-corr-u(17)
-move 0.25 to rm-corr-u(18)
-move 1.0 to rm-corr-u(19)
-move 0.25 to rm-corr-u(20)
-move 0.25 to rm-corr-u(21)
-move 0.25 to rm-corr-u(22)
-move 0.25 to rm-corr-u(23)
-move 0.25 to rm-corr-u(24)
-move 1.0 to rm-corr-u(25)
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -3.7252996436669906057661160E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.4943310657596371882086168E-2 to eg(2)
+move 5.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 2.4943310657596371882086168E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 2.9514451283158766151963431E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 2.0660115898211136306374402E-2 to eg(5)
+move 1.3362845234861265655625460E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 2.5000000000000000000000000E-1 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 1.0000000000000000000000000E+0 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 2.5000000000000000000000000E-1 to rm-corr-u(9)
+move 2.5000000000000000000000000E-1 to rm-corr-u(10)
+move 2.5000000000000000000000000E-1 to rm-corr-u(11)
+move 2.5000000000000000000000000E-1 to rm-corr-u(12)
+move 1.0000000000000000000000000E+0 to rm-corr-u(13)
+move 2.5000000000000000000000000E-1 to rm-corr-u(14)
+move 2.5000000000000000000000000E-1 to rm-corr-u(15)
+move 2.5000000000000000000000000E-1 to rm-corr-u(16)
+move 2.5000000000000000000000000E-1 to rm-corr-u(17)
+move 2.5000000000000000000000000E-1 to rm-corr-u(18)
+move 1.0000000000000000000000000E+0 to rm-corr-u(19)
+move 2.5000000000000000000000000E-1 to rm-corr-u(20)
+move 2.5000000000000000000000000E-1 to rm-corr-u(21)
+move 2.5000000000000000000000000E-1 to rm-corr-u(22)
+move 2.5000000000000000000000000E-1 to rm-corr-u(23)
+move 2.5000000000000000000000000E-1 to rm-corr-u(24)
+move 1.0000000000000000000000000E+0 to rm-corr-u(25)
 set rm-corr-pointer-u to address of rm-correlation-u
 call static "rm_beams_influence_deflection" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-deflection-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 51 to test-row
-move 5 to input-count
+move 4.7000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0082671957671957671957671957671957671957671957672 to eg(1)
-move 1.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.00793650793650793650793650793650793650793650793651 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.000661375661375661375661375661375661375661375661376 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.000566893424036281179138321995464852607709750566893 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00396825396825396825396825396825396825396825396825 to eg(5)
-move 0.0000268896596859987747083526396393115151393411834437 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -3.7252996436669906057661160E-2 to eg(1)
+move 5.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.4943310657596371882086168E-2 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.4943310657596371882086168E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 2.9514451283158766151963431E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 2.0660115898211136306374402E-2 to eg(5)
+move 1.4243021317657113054249723E-4 to expected-std
+call static "rm_beams_influence_deflection" using
+  by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
+  by reference plain-output rm-beams-error-detail returning rm-status-u
+end-call
+perform rm-beams-influence-deflection-u
+move 1.0000000000000000000000000E+0 to field-index
+perform check-reference
+move 4.8000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
+initialize rm-inputs-u rm-deviations-u
+initialize expected-gradient rm-correlation-u
+set rm-corr-pointer-u to null
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -3.7252996436669906057661160E-2 to eg(1)
+move 5.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.4943310657596371882086168E-2 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.4943310657596371882086168E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 2.9514451283158766151963431E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 2.0660115898211136306374402E-2 to eg(5)
+move 1.2615325062747599282126859E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 2.5000000000000000000000000E-1 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 1.0000000000000000000000000E+0 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 2.5000000000000000000000000E-1 to rm-corr-u(9)
+move 2.5000000000000000000000000E-1 to rm-corr-u(10)
+move 2.5000000000000000000000000E-1 to rm-corr-u(11)
+move 2.5000000000000000000000000E-1 to rm-corr-u(12)
+move 1.0000000000000000000000000E+0 to rm-corr-u(13)
+move 2.5000000000000000000000000E-1 to rm-corr-u(14)
+move 2.5000000000000000000000000E-1 to rm-corr-u(15)
+move 2.5000000000000000000000000E-1 to rm-corr-u(16)
+move 2.5000000000000000000000000E-1 to rm-corr-u(17)
+move 2.5000000000000000000000000E-1 to rm-corr-u(18)
+move 1.0000000000000000000000000E+0 to rm-corr-u(19)
+move 2.5000000000000000000000000E-1 to rm-corr-u(20)
+move 2.5000000000000000000000000E-1 to rm-corr-u(21)
+move 2.5000000000000000000000000E-1 to rm-corr-u(22)
+move 2.5000000000000000000000000E-1 to rm-corr-u(23)
+move 2.5000000000000000000000000E-1 to rm-corr-u(24)
+move 1.0000000000000000000000000E+0 to rm-corr-u(25)
+set rm-corr-pointer-u to address of rm-correlation-u
+call static "rm_beams_influence_deflection" using
+  by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
+  by reference plain-output rm-beams-error-detail returning rm-status-u
+end-call
+perform rm-beams-influence-deflection-u
+move 1.0000000000000000000000000E+0 to field-index
+perform check-reference
+move 4.9000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
+initialize rm-inputs-u rm-deviations-u
+initialize expected-gradient rm-correlation-u
+set rm-corr-pointer-u to null
+move 1.0000000000000000000000000E+1 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -5.5555555555555555555555556E-2 to eg(1)
+move 3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -5.8730158730158730158730159E-2 to eg(2)
+move 4.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.3492063492063492063492063E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 1.2471655328798185941043084E-2 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 8.7301587301587301587301587E-2 to eg(5)
+move 4.5994512884374806024059383E-4 to expected-std
+call static "rm_beams_influence_deflection" using
+  by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
+  by reference plain-output rm-beams-error-detail returning rm-status-u
+end-call
+perform rm-beams-influence-deflection-u
+move 1.0000000000000000000000000E+0 to field-index
+perform check-reference
+move 5.0000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
+initialize rm-inputs-u rm-deviations-u
+initialize expected-gradient rm-correlation-u
+set rm-corr-pointer-u to null
+move 1.0000000000000000000000000E+1 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -5.5555555555555555555555556E-2 to eg(1)
+move 3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -5.8730158730158730158730159E-2 to eg(2)
+move 4.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.3492063492063492063492063E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 1.2471655328798185941043084E-2 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 8.7301587301587301587301587E-2 to eg(5)
+move 4.2104760302529730427281204E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 2.5000000000000000000000000E-1 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 1.0000000000000000000000000E+0 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 2.5000000000000000000000000E-1 to rm-corr-u(9)
+move 2.5000000000000000000000000E-1 to rm-corr-u(10)
+move 2.5000000000000000000000000E-1 to rm-corr-u(11)
+move 2.5000000000000000000000000E-1 to rm-corr-u(12)
+move 1.0000000000000000000000000E+0 to rm-corr-u(13)
+move 2.5000000000000000000000000E-1 to rm-corr-u(14)
+move 2.5000000000000000000000000E-1 to rm-corr-u(15)
+move 2.5000000000000000000000000E-1 to rm-corr-u(16)
+move 2.5000000000000000000000000E-1 to rm-corr-u(17)
+move 2.5000000000000000000000000E-1 to rm-corr-u(18)
+move 1.0000000000000000000000000E+0 to rm-corr-u(19)
+move 2.5000000000000000000000000E-1 to rm-corr-u(20)
+move 2.5000000000000000000000000E-1 to rm-corr-u(21)
+move 2.5000000000000000000000000E-1 to rm-corr-u(22)
+move 2.5000000000000000000000000E-1 to rm-corr-u(23)
+move 2.5000000000000000000000000E-1 to rm-corr-u(24)
+move 1.0000000000000000000000000E+0 to rm-corr-u(25)
+set rm-corr-pointer-u to address of rm-correlation-u
+call static "rm_beams_influence_deflection" using
+  by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
+  by reference plain-output rm-beams-error-detail returning rm-status-u
+end-call
+perform rm-beams-influence-deflection-u
+move 1.0000000000000000000000000E+0 to field-index
+perform check-reference
+move 5.1000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
+initialize rm-inputs-u rm-deviations-u
+initialize expected-gradient rm-correlation-u
+set rm-corr-pointer-u to null
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -8.2671957671957671957671958E-3 to eg(1)
+move 1.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 7.9365079365079365079365079E-3 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 6.6137566137566137566137566E-4 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 5.6689342403628117913832200E-4 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 3.9682539682539682539682540E-3 to eg(5)
+move 2.6889659685998774708352640E-5 to expected-std
 call static "rm_beams_influence_slope" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-slope-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 52 to test-row
-move 5 to input-count
+move 5.2000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0082671957671957671957671957671957671957671957672 to eg(1)
-move 1.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.00793650793650793650793650793650793650793650793651 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.000661375661375661375661375661375661375661375661376 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.000566893424036281179138321995464852607709750566893 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00396825396825396825396825396825396825396825396825 to eg(5)
-move 0.0000281690198681273772737065027431715393559797424255 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 0.25 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 1.0 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 0.25 to rm-corr-u(9)
-move 0.25 to rm-corr-u(10)
-move 0.25 to rm-corr-u(11)
-move 0.25 to rm-corr-u(12)
-move 1.0 to rm-corr-u(13)
-move 0.25 to rm-corr-u(14)
-move 0.25 to rm-corr-u(15)
-move 0.25 to rm-corr-u(16)
-move 0.25 to rm-corr-u(17)
-move 0.25 to rm-corr-u(18)
-move 1.0 to rm-corr-u(19)
-move 0.25 to rm-corr-u(20)
-move 0.25 to rm-corr-u(21)
-move 0.25 to rm-corr-u(22)
-move 0.25 to rm-corr-u(23)
-move 0.25 to rm-corr-u(24)
-move 1.0 to rm-corr-u(25)
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -8.2671957671957671957671958E-3 to eg(1)
+move 1.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 7.9365079365079365079365079E-3 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 6.6137566137566137566137566E-4 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 5.6689342403628117913832200E-4 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 3.9682539682539682539682540E-3 to eg(5)
+move 2.8169019868127377273706503E-5 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 2.5000000000000000000000000E-1 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 1.0000000000000000000000000E+0 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 2.5000000000000000000000000E-1 to rm-corr-u(9)
+move 2.5000000000000000000000000E-1 to rm-corr-u(10)
+move 2.5000000000000000000000000E-1 to rm-corr-u(11)
+move 2.5000000000000000000000000E-1 to rm-corr-u(12)
+move 1.0000000000000000000000000E+0 to rm-corr-u(13)
+move 2.5000000000000000000000000E-1 to rm-corr-u(14)
+move 2.5000000000000000000000000E-1 to rm-corr-u(15)
+move 2.5000000000000000000000000E-1 to rm-corr-u(16)
+move 2.5000000000000000000000000E-1 to rm-corr-u(17)
+move 2.5000000000000000000000000E-1 to rm-corr-u(18)
+move 1.0000000000000000000000000E+0 to rm-corr-u(19)
+move 2.5000000000000000000000000E-1 to rm-corr-u(20)
+move 2.5000000000000000000000000E-1 to rm-corr-u(21)
+move 2.5000000000000000000000000E-1 to rm-corr-u(22)
+move 2.5000000000000000000000000E-1 to rm-corr-u(23)
+move 2.5000000000000000000000000E-1 to rm-corr-u(24)
+move 1.0000000000000000000000000E+0 to rm-corr-u(25)
 set rm-corr-pointer-u to address of rm-correlation-u
 call static "rm_beams_influence_slope" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-slope-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 53 to test-row
-move 5 to input-count
+move 5.3000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.000330687830687830687830687830687830687830687830688 to eg(1)
-move 3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.00793650793650793650793650793650793650793650793651 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.000661375661375661375661375661375661375661375661376 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.000566893424036281179138321995464852607709750566893 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.00396825396825396825396825396825396825396825396825 to eg(5)
-move 0.0000255893850378834453315751111942916229374388618806 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -3.3068783068783068783068783E-4 to eg(1)
+move 3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 7.9365079365079365079365079E-3 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 6.6137566137566137566137566E-4 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -5.6689342403628117913832200E-4 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -3.9682539682539682539682540E-3 to eg(5)
+move 2.5589385037883445331575111E-5 to expected-std
 call static "rm_beams_influence_slope" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-slope-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 54 to test-row
-move 5 to input-count
+move 5.4000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.000330687830687830687830687830687830687830687830688 to eg(1)
-move 3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.00793650793650793650793650793650793650793650793651 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.000661375661375661375661375661375661375661375661376 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.000566893424036281179138321995464852607709750566893 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.00396825396825396825396825396825396825396825396825 to eg(5)
-move 0.0000222791840308197612772835287190242751468665947755 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 0.25 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 1.0 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 0.25 to rm-corr-u(9)
-move 0.25 to rm-corr-u(10)
-move 0.25 to rm-corr-u(11)
-move 0.25 to rm-corr-u(12)
-move 1.0 to rm-corr-u(13)
-move 0.25 to rm-corr-u(14)
-move 0.25 to rm-corr-u(15)
-move 0.25 to rm-corr-u(16)
-move 0.25 to rm-corr-u(17)
-move 0.25 to rm-corr-u(18)
-move 1.0 to rm-corr-u(19)
-move 0.25 to rm-corr-u(20)
-move 0.25 to rm-corr-u(21)
-move 0.25 to rm-corr-u(22)
-move 0.25 to rm-corr-u(23)
-move 0.25 to rm-corr-u(24)
-move 1.0 to rm-corr-u(25)
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -3.3068783068783068783068783E-4 to eg(1)
+move 3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 7.9365079365079365079365079E-3 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 6.6137566137566137566137566E-4 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -5.6689342403628117913832200E-4 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -3.9682539682539682539682540E-3 to eg(5)
+move 2.2279184030819761277283529E-5 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 2.5000000000000000000000000E-1 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 1.0000000000000000000000000E+0 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 2.5000000000000000000000000E-1 to rm-corr-u(9)
+move 2.5000000000000000000000000E-1 to rm-corr-u(10)
+move 2.5000000000000000000000000E-1 to rm-corr-u(11)
+move 2.5000000000000000000000000E-1 to rm-corr-u(12)
+move 1.0000000000000000000000000E+0 to rm-corr-u(13)
+move 2.5000000000000000000000000E-1 to rm-corr-u(14)
+move 2.5000000000000000000000000E-1 to rm-corr-u(15)
+move 2.5000000000000000000000000E-1 to rm-corr-u(16)
+move 2.5000000000000000000000000E-1 to rm-corr-u(17)
+move 2.5000000000000000000000000E-1 to rm-corr-u(18)
+move 1.0000000000000000000000000E+0 to rm-corr-u(19)
+move 2.5000000000000000000000000E-1 to rm-corr-u(20)
+move 2.5000000000000000000000000E-1 to rm-corr-u(21)
+move 2.5000000000000000000000000E-1 to rm-corr-u(22)
+move 2.5000000000000000000000000E-1 to rm-corr-u(23)
+move 2.5000000000000000000000000E-1 to rm-corr-u(24)
+move 1.0000000000000000000000000E+0 to rm-corr-u(25)
 set rm-corr-pointer-u to address of rm-correlation-u
 call static "rm_beams_influence_slope" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-slope-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 55 to test-row
-move 5 to input-count
+move 5.5000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0164669042220062628225893532015980995572832307526 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.00907029478458049886621315192743764172335600907029 to eg(2)
-move 5.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.00944822373393801965230536659108087679516250944822 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00118777669798077961343267465716445308282042975921 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00831443688586545729402872260015117157974300831444 to eg(5)
-move 0.000056164756245235212415491534724696825547972000359 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.6466904222006262822589353E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 9.0702947845804988662131519E-3 to eg(2)
+move 5.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 9.4482237339380196523053666E-3 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 1.1877766979807796134326747E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 8.3144368858654572940287226E-3 to eg(5)
+move 5.6164756245235212415491535E-5 to expected-std
 call static "rm_beams_influence_slope" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-slope-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 56 to test-row
-move 5 to input-count
+move 5.6000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0164669042220062628225893532015980995572832307526 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.00907029478458049886621315192743764172335600907029 to eg(2)
-move 5.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.00944822373393801965230536659108087679516250944822 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00118777669798077961343267465716445308282042975921 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00831443688586545729402872260015117157974300831444 to eg(5)
-move 0.0000618293755356874790638623621062098053057521502569 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 0.25 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 1.0 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 0.25 to rm-corr-u(9)
-move 0.25 to rm-corr-u(10)
-move 0.25 to rm-corr-u(11)
-move 0.25 to rm-corr-u(12)
-move 1.0 to rm-corr-u(13)
-move 0.25 to rm-corr-u(14)
-move 0.25 to rm-corr-u(15)
-move 0.25 to rm-corr-u(16)
-move 0.25 to rm-corr-u(17)
-move 0.25 to rm-corr-u(18)
-move 1.0 to rm-corr-u(19)
-move 0.25 to rm-corr-u(20)
-move 0.25 to rm-corr-u(21)
-move 0.25 to rm-corr-u(22)
-move 0.25 to rm-corr-u(23)
-move 0.25 to rm-corr-u(24)
-move 1.0 to rm-corr-u(25)
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.6466904222006262822589353E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 9.0702947845804988662131519E-3 to eg(2)
+move 5.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 9.4482237339380196523053666E-3 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 1.1877766979807796134326747E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 8.3144368858654572940287226E-3 to eg(5)
+move 6.1829375535687479063862362E-5 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 2.5000000000000000000000000E-1 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 1.0000000000000000000000000E+0 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 2.5000000000000000000000000E-1 to rm-corr-u(9)
+move 2.5000000000000000000000000E-1 to rm-corr-u(10)
+move 2.5000000000000000000000000E-1 to rm-corr-u(11)
+move 2.5000000000000000000000000E-1 to rm-corr-u(12)
+move 1.0000000000000000000000000E+0 to rm-corr-u(13)
+move 2.5000000000000000000000000E-1 to rm-corr-u(14)
+move 2.5000000000000000000000000E-1 to rm-corr-u(15)
+move 2.5000000000000000000000000E-1 to rm-corr-u(16)
+move 2.5000000000000000000000000E-1 to rm-corr-u(17)
+move 2.5000000000000000000000000E-1 to rm-corr-u(18)
+move 1.0000000000000000000000000E+0 to rm-corr-u(19)
+move 2.5000000000000000000000000E-1 to rm-corr-u(20)
+move 2.5000000000000000000000000E-1 to rm-corr-u(21)
+move 2.5000000000000000000000000E-1 to rm-corr-u(22)
+move 2.5000000000000000000000000E-1 to rm-corr-u(23)
+move 2.5000000000000000000000000E-1 to rm-corr-u(24)
+move 1.0000000000000000000000000E+0 to rm-corr-u(25)
 set rm-corr-pointer-u to address of rm-correlation-u
 call static "rm_beams_influence_slope" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-slope-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 57 to test-row
-move 5 to input-count
+move 5.7000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0020516142965122556959291653169204189612352877659 to eg(1)
-move 5.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.00907029478458049886621315192743764172335600907029 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.00944822373393801965230536659108087679516250944822 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.00118777669798077961343267465716445308282042975921 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.00831443688586545729402872260015117157974300831444 to eg(5)
-move 0.0000537357425802567056135719461741764261351243615082 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -2.0516142965122556959291653E-3 to eg(1)
+move 5.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 9.0702947845804988662131519E-3 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 9.4482237339380196523053666E-3 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -1.1877766979807796134326747E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -8.3144368858654572940287226E-3 to eg(5)
+move 5.3735742580256705613571946E-5 to expected-std
 call static "rm_beams_influence_slope" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-slope-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 58 to test-row
-move 5 to input-count
+move 5.8000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0020516142965122556959291653169204189612352877659 to eg(1)
-move 5.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.00907029478458049886621315192743764172335600907029 to eg(2)
-move 2.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.00944822373393801965230536659108087679516250944822 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.00118777669798077961343267465716445308282042975921 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.00831443688586545729402872260015117157974300831444 to eg(5)
-move 0.0000465461084550145361494042996594224500897766915598 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 0.25 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 1.0 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 0.25 to rm-corr-u(9)
-move 0.25 to rm-corr-u(10)
-move 0.25 to rm-corr-u(11)
-move 0.25 to rm-corr-u(12)
-move 1.0 to rm-corr-u(13)
-move 0.25 to rm-corr-u(14)
-move 0.25 to rm-corr-u(15)
-move 0.25 to rm-corr-u(16)
-move 0.25 to rm-corr-u(17)
-move 0.25 to rm-corr-u(18)
-move 1.0 to rm-corr-u(19)
-move 0.25 to rm-corr-u(20)
-move 0.25 to rm-corr-u(21)
-move 0.25 to rm-corr-u(22)
-move 0.25 to rm-corr-u(23)
-move 0.25 to rm-corr-u(24)
-move 1.0 to rm-corr-u(25)
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -2.0516142965122556959291653E-3 to eg(1)
+move 5.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 9.0702947845804988662131519E-3 to eg(2)
+move 2.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 9.4482237339380196523053666E-3 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -1.1877766979807796134326747E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -8.3144368858654572940287226E-3 to eg(5)
+move 4.6546108455014536149404300E-5 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 2.5000000000000000000000000E-1 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 1.0000000000000000000000000E+0 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 2.5000000000000000000000000E-1 to rm-corr-u(9)
+move 2.5000000000000000000000000E-1 to rm-corr-u(10)
+move 2.5000000000000000000000000E-1 to rm-corr-u(11)
+move 2.5000000000000000000000000E-1 to rm-corr-u(12)
+move 1.0000000000000000000000000E+0 to rm-corr-u(13)
+move 2.5000000000000000000000000E-1 to rm-corr-u(14)
+move 2.5000000000000000000000000E-1 to rm-corr-u(15)
+move 2.5000000000000000000000000E-1 to rm-corr-u(16)
+move 2.5000000000000000000000000E-1 to rm-corr-u(17)
+move 2.5000000000000000000000000E-1 to rm-corr-u(18)
+move 1.0000000000000000000000000E+0 to rm-corr-u(19)
+move 2.5000000000000000000000000E-1 to rm-corr-u(20)
+move 2.5000000000000000000000000E-1 to rm-corr-u(21)
+move 2.5000000000000000000000000E-1 to rm-corr-u(22)
+move 2.5000000000000000000000000E-1 to rm-corr-u(23)
+move 2.5000000000000000000000000E-1 to rm-corr-u(24)
+move 1.0000000000000000000000000E+0 to rm-corr-u(25)
 set rm-corr-pointer-u to address of rm-correlation-u
 call static "rm_beams_influence_slope" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-slope-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 59 to test-row
-move 5 to input-count
+move 5.9000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 10.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0166137566137566137566137566137566137566137566138 to eg(1)
-move 3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0285714285714285714285714285714285714285714285714 to eg(2)
-move 4.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.00925925925925925925925925925925925925925925925926 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00279667422524565381708238851095993953136810279667 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0195767195767195767195767195767195767195767195767 to eg(5)
-move 0.000118402993592789149044055438377008491140034872701 to expected-std
+move 1.0000000000000000000000000E+1 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.6613756613756613756613757E-2 to eg(1)
+move 3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.8571428571428571428571429E-2 to eg(2)
+move 4.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -9.2592592592592592592592593E-3 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 2.7966742252456538170823885E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 1.9576719576719576719576720E-2 to eg(5)
+move 1.1840299359278914904405544E-4 to expected-std
 call static "rm_beams_influence_slope" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-slope-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 60 to test-row
-move 5 to input-count
+move 6.0000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 10.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0166137566137566137566137566137566137566137566138 to eg(1)
-move 3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0285714285714285714285714285714285714285714285714 to eg(2)
-move 4.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.00925925925925925925925925925925925925925925925926 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00279667422524565381708238851095993953136810279667 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0195767195767195767195767195767195767195767195767 to eg(5)
-move 0.00011926683652032749283507063137875724415526050488 to expected-std
-move 1.0 to rm-corr-u(1)
-move 0.25 to rm-corr-u(2)
-move 0.25 to rm-corr-u(3)
-move 0.25 to rm-corr-u(4)
-move 0.25 to rm-corr-u(5)
-move 0.25 to rm-corr-u(6)
-move 1.0 to rm-corr-u(7)
-move 0.25 to rm-corr-u(8)
-move 0.25 to rm-corr-u(9)
-move 0.25 to rm-corr-u(10)
-move 0.25 to rm-corr-u(11)
-move 0.25 to rm-corr-u(12)
-move 1.0 to rm-corr-u(13)
-move 0.25 to rm-corr-u(14)
-move 0.25 to rm-corr-u(15)
-move 0.25 to rm-corr-u(16)
-move 0.25 to rm-corr-u(17)
-move 0.25 to rm-corr-u(18)
-move 1.0 to rm-corr-u(19)
-move 0.25 to rm-corr-u(20)
-move 0.25 to rm-corr-u(21)
-move 0.25 to rm-corr-u(22)
-move 0.25 to rm-corr-u(23)
-move 0.25 to rm-corr-u(24)
-move 1.0 to rm-corr-u(25)
+move 1.0000000000000000000000000E+1 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.6613756613756613756613757E-2 to eg(1)
+move 3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.8571428571428571428571429E-2 to eg(2)
+move 4.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -9.2592592592592592592592593E-3 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 2.7966742252456538170823885E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 1.9576719576719576719576720E-2 to eg(5)
+move 1.1926683652032749283507063E-4 to expected-std
+move 1.0000000000000000000000000E+0 to rm-corr-u(1)
+move 2.5000000000000000000000000E-1 to rm-corr-u(2)
+move 2.5000000000000000000000000E-1 to rm-corr-u(3)
+move 2.5000000000000000000000000E-1 to rm-corr-u(4)
+move 2.5000000000000000000000000E-1 to rm-corr-u(5)
+move 2.5000000000000000000000000E-1 to rm-corr-u(6)
+move 1.0000000000000000000000000E+0 to rm-corr-u(7)
+move 2.5000000000000000000000000E-1 to rm-corr-u(8)
+move 2.5000000000000000000000000E-1 to rm-corr-u(9)
+move 2.5000000000000000000000000E-1 to rm-corr-u(10)
+move 2.5000000000000000000000000E-1 to rm-corr-u(11)
+move 2.5000000000000000000000000E-1 to rm-corr-u(12)
+move 1.0000000000000000000000000E+0 to rm-corr-u(13)
+move 2.5000000000000000000000000E-1 to rm-corr-u(14)
+move 2.5000000000000000000000000E-1 to rm-corr-u(15)
+move 2.5000000000000000000000000E-1 to rm-corr-u(16)
+move 2.5000000000000000000000000E-1 to rm-corr-u(17)
+move 2.5000000000000000000000000E-1 to rm-corr-u(18)
+move 1.0000000000000000000000000E+0 to rm-corr-u(19)
+move 2.5000000000000000000000000E-1 to rm-corr-u(20)
+move 2.5000000000000000000000000E-1 to rm-corr-u(21)
+move 2.5000000000000000000000000E-1 to rm-corr-u(22)
+move 2.5000000000000000000000000E-1 to rm-corr-u(23)
+move 2.5000000000000000000000000E-1 to rm-corr-u(24)
+move 1.0000000000000000000000000E+0 to rm-corr-u(25)
 set rm-corr-pointer-u to address of rm-correlation-u
 call static "rm_beams_influence_slope" using
   by value rm-value-u(1) rm-value-u(2) rm-value-u(3) rm-value-u(4) rm-value-u(5)
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-influence-slope-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 61 to test-row
-move 2 to input-count
+move 6.1000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 2.0 to eg(2)
-move 0.00412310562561766054982140985597407702514719922537 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.0000000000000000000000000E+0 to eg(2)
+move 4.1231056256176605498214099E-3 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -1832,22 +1832,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 62 to test-row
-move 2 to input-count
+move 6.2000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 2.0 to eg(2)
-move 0.00412310562561766054982140985597407702514719922537 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.0000000000000000000000000E+0 to eg(2)
+move 4.1231056256176605498214099E-3 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -1855,22 +1855,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 63 to test-row
-move 2 to input-count
+move 6.3000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -1878,22 +1878,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 64 to test-row
-move 2 to input-count
+move 6.4000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -1901,31 +1901,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 65 to test-row
-move 5 to input-count
+move 6.5000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.666666666666666666666666666666666666666666666667 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -2.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00622718056408980144949027316156101939040460981874 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 6.6666666666666666666666667E-1 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.0000000000000000000000000E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 6.2271805640898014494902732E-3 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -1934,31 +1934,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 66 to test-row
-move 5 to input-count
+move 6.6000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.33333333333333333333333333333333333333333333333 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.77777777777777777777777777777777777777777777778 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 1.33333333333333333333333333333333333333333333333 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0055154105093292695982814408690886558666026358181 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.3333333333333333333333333E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.7777777777777777777777778E+0 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.3333333333333333333333333E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 5.5154105093292695982814409E-3 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -1967,31 +1967,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 67 to test-row
-move 5 to input-count
+move 6.7000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0493827160493827160493827160493827160493827160494 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0203801685283166764648246129727611209092690574172 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0564373897707231040564373897707231040564373897707 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00194096843126825490141186790216772580088276737307 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0135867790188777843098830753151740806061793716115 to eg(5)
-move 0.000193499251255634902913869027274962912297575466605 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -4.9382716049382716049382716E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.0380168528316676464824613E-2 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 5.6437389770723104056437390E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 1.9409684312682549014118679E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 1.3586779018877784309883075E-2 to eg(5)
+move 1.9349925125563490291386903E-4 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -2000,31 +2000,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 68 to test-row
-move 5 to input-count
+move 6.8000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0783852635704487556339408191260043111894963746816 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0459860212946632699719119472205891958978378731465 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0407603370566333529296492259455222418185381148344 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00437962107568221618780113783053230437122265458538 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0306573475297755133146079648137261305985585820977 to eg(5)
-move 0.000230996694970070113999424107572006790427530017444 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -7.8385263570448755633940819E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -4.5986021294663269971911947E-2 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -4.0760337056633352929649226E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 4.3796210756822161878011378E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 3.0657347529775513314607965E-2 to eg(5)
+move 2.3099669497007011399942411E-4 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -2033,28 +2033,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 69 to test-row
-move 4 to input-count
+move 6.9000000000000000000000000E+1 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 2.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 2.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.00447213595499957939281834733746255247088123671922 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 2.0000000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.0000000000000000000000000E+0 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 4.4721359549995793928183473E-3 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -2063,28 +2063,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 70 to test-row
-move 4 to input-count
+move 7.0000000000000000000000000E+1 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.5 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0005 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.0000000000000000000000000E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.0000000000000000000000000E-4 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -2093,28 +2093,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 71 to test-row
-move 4 to input-count
+move 7.1000000000000000000000000E+1 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.10582010582010582010582010582010582010582010582 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0529100529100529100529100529100529100529100529101 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.00503905265810027714789619551524313429075333837239 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0352733686067019400352733686067019400352733686067 to eg(4)
-move 0.000206232118212961702442774092333936242350226425183 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.0582010582010582010582011E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -5.2910052910052910052910053E-2 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 5.0390526581002771478961955E-3 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 3.5273368606701940035273369E-2 to eg(4)
+move 2.0623211821296170244277409E-4 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -2123,28 +2123,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 72 to test-row
-move 4 to input-count
+move 7.2000000000000000000000000E+1 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.5 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0005 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.0000000000000000000000000E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.0000000000000000000000000E-4 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -2153,22 +2153,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 73 to test-row
-move 2 to input-count
+move 7.3000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.5 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 3.5 to eg(2)
-move 0.00715891053163817657721980061551687101689842225148 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.5000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 3.5000000000000000000000000E+0 to eg(2)
+move 7.1589105316381765772198006E-3 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -2176,22 +2176,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 74 to test-row
-move 2 to input-count
+move 7.4000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.5 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 3.5 to eg(2)
-move 0.00715891053163817657721980061551687101689842225148 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.5000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 3.5000000000000000000000000E+0 to eg(2)
+move 7.1589105316381765772198006E-3 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -2199,22 +2199,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 75 to test-row
-move 2 to input-count
+move 7.5000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -2222,22 +2222,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 76 to test-row
-move 2 to input-count
+move 7.6000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -2245,31 +2245,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 77 to test-row
-move 5 to input-count
+move 7.7000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.5 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.16666666666666666666666666666666666666666666667 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 3.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0094177727963911108808772899984549507663156082914 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.5000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.1666666666666666666666667E+0 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 3.0000000000000000000000000E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 9.4177727963911108808772900E-3 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -2278,31 +2278,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 78 to test-row
-move 5 to input-count
+move 7.8000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -3.5 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 5.44444444444444444444444444444444444444444444444 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -3.5 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.015526361493748878357479032658262332247670305909 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -3.5000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 5.4444444444444444444444444E+0 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -3.5000000000000000000000000E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 1.5526361493748878357479033E-2 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -2311,31 +2311,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 79 to test-row
-move 5 to input-count
+move 7.9000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.226851851851851851851851851851851851851851851852 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.109224965706447187928669410150891632373113854595 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.259259259259259259259259259259259259259259259259 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.015603566529492455418381344307270233196159122085 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.109224965706447187928669410150891632373113854595 to eg(5)
-move 0.00100312924181396483255102498720010262223979643818 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 2.2685185185185185185185185E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.0922496570644718792866941E-1 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.5925925925925925925925926E-1 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -1.5603566529492455418381344E-2 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -1.0922496570644718792866941E-1 to eg(5)
+move 1.0031292418139648325510250E-3 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -2344,31 +2344,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 80 to test-row
-move 5 to input-count
+move 8.0000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.630144032921810699588477366255144032921810699588 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.431298582533150434385002286236854138088705989941 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.327674897119341563786008230452674897119341563786 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.0616140832190214906264288980338363054412437128487 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.431298582533150434385002286236854138088705989941 to eg(5)
-move 0.00261126316590635314190425333227148812542409872471 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 6.3014403292181069958847737E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -4.3129858253315043438500229E-1 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 3.2767489711934156378600823E-1 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -6.1614083219021490626428898E-2 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -4.3129858253315043438500229E-1 to eg(5)
+move 2.6112631659063531419042533E-3 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -2377,28 +2377,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 81 to test-row
-move 4 to input-count
+move 8.1000000000000000000000000E+1 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -5.25 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 6.125 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.013327602935261839499907469297527065259381234787 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -5.2500000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 6.1250000000000000000000000E+0 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.3327602935261839499907469E-2 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -2407,28 +2407,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 82 to test-row
-move 4 to input-count
+move 8.2000000000000000000000000E+1 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.5 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0005 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.0000000000000000000000000E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.0000000000000000000000000E-4 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -2437,28 +2437,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 83 to test-row
-move 4 to input-count
+move 8.3000000000000000000000000E+1 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.850694444444444444444444444444444444444444444444 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.496238425925925925925925925925925925925925925926 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0708912037037037037037037037037037037037037037037 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.496238425925925925925925925925925925925925925926 to eg(4)
-move 0.00238620255007417497769261718863960711593026723575 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 8.5069444444444444444444444E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -4.9623842592592592592592593E-1 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -7.0891203703703703703703704E-2 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -4.9623842592592592592592593E-1 to eg(4)
+move 2.3862025500741749776926172E-3 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -2467,28 +2467,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 84 to test-row
-move 4 to input-count
+move 8.4000000000000000000000000E+1 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.5 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0005 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.0000000000000000000000000E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.0000000000000000000000000E-4 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -2497,22 +2497,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 85 to test-row
-move 2 to input-count
+move 8.5000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.0 to eg(2)
-move 0.002 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.0000000000000000000000000E+0 to eg(2)
+move 2.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -2520,22 +2520,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 86 to test-row
-move 2 to input-count
+move 8.6000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.0 to eg(2)
-move 0.002 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.0000000000000000000000000E+0 to eg(2)
+move 2.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -2543,22 +2543,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 87 to test-row
-move 2 to input-count
+move 8.7000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -2566,22 +2566,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 88 to test-row
-move 2 to input-count
+move 8.8000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -2589,31 +2589,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 89 to test-row
-move 5 to input-count
+move 8.9000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.333333333333333333333333333333333333333333333333 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.000666666666666666666666666666666666666666666666667 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 3.3333333333333333333333333E-1 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 6.6666666666666666666666667E-4 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -2622,31 +2622,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 90 to test-row
-move 5 to input-count
+move 9.0000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.444444444444444444444444444444444444444444444444 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.000888888888888888888888888888888888888888888888889 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 4.4444444444444444444444444E-1 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 8.8888888888888888888888889E-4 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -2655,31 +2655,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 91 to test-row
-move 5 to input-count
+move 9.1000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.00254752106603958455810307662159514011365863217715 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0000050950421320791691162061532431902802273172643543 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.5475210660395845581030766E-3 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 5.0950421320791691162061532E-6 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -2688,31 +2688,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 92 to test-row
-move 5 to input-count
+move 9.2000000000000000000000000E+1 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.00287412633091645437324449670128682474361486707166 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00000574825266183290874648899340257364948722973414331 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.8741263309164543732444967E-3 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 5.7482526618329087464889934E-6 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -2721,28 +2721,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 93 to test-row
-move 4 to input-count
+move 9.3000000000000000000000000E+1 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.5 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.001 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 5.0000000000000000000000000E-1 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -2751,28 +2751,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 94 to test-row
-move 4 to input-count
+move 9.4000000000000000000000000E+1 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.5 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0005 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.0000000000000000000000000E-1 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.0000000000000000000000000E-4 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -2781,28 +2781,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 95 to test-row
-move 4 to input-count
+move 9.5000000000000000000000000E+1 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.00330687830687830687830687830687830687830687830688 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.00000661375661375661375661375661375661375661375661376 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -3.3068783068783068783068783E-3 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 6.6137566137566137566137566E-6 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -2811,28 +2811,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 96 to test-row
-move 4 to input-count
+move 9.6000000000000000000000000E+1 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.5 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0005 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.0000000000000000000000000E-1 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.0000000000000000000000000E-4 to expected-std
 initialize rm-beams-beam
-move 1 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -2841,22 +2841,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 97 to test-row
-move 2 to input-count
+move 9.7000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.333333333333333333333333333333333333333333333333 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.666666666666666666666666666666666666666666666667 to eg(2)
-move 0.00137436854187255351660713661865802567504906640846 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 3.3333333333333333333333333E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 6.6666666666666666666666667E-1 to eg(2)
+move 1.3743685418725535166071366E-3 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -2864,22 +2864,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 98 to test-row
-move 2 to input-count
+move 9.8000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.666666666666666666666666666666666666666666666667 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.33333333333333333333333333333333333333333333333 to eg(2)
-move 0.00274873708374510703321427323731605135009813281692 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 6.6666666666666666666666667E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.3333333333333333333333333E+0 to eg(2)
+move 2.7487370837451070332142732E-3 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -2887,22 +2887,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 99 to test-row
-move 2 to input-count
+move 9.9000000000000000000000000E+1 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -2910,22 +2910,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 100 to test-row
-move 2 to input-count
+move 1.0000000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -2933,31 +2933,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 101 to test-row
-move 5 to input-count
+move 1.0100000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.444444444444444444444444444444444444444444444444 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.444444444444444444444444444444444444444444444444 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.666666666666666666666666666666666666666666666667 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00223330569358242006004872553616879470821000521556 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 4.4444444444444444444444444E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 4.4444444444444444444444444E-1 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -6.6666666666666666666666667E-1 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 2.2333056935824200600487255E-3 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -2966,31 +2966,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 102 to test-row
-move 5 to input-count
+move 1.0200000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.493827160493827160493827160493827160493827160494 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.79012345679012345679012345679012345679012345679 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.888888888888888888888888888888888888888888888889 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00313881453473001548687230079894862227690431965052 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 4.9382716049382716049382716E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 7.9012345679012345679012346E-1 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 8.8888888888888888888888889E-1 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 3.1388145347300154868723008E-3 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -2999,31 +2999,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 103 to test-row
-move 5 to input-count
+move 1.0300000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0246652296035012084394800444183160232542948592331 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0108694232151022274479064602521392644849434972892 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0250832843425436018028610621203213795806388398981 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00103518316334306928075299621448945376047080926564 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00724628214340148496527097350142617632329566485945 to eg(5)
-move 0.0000898518345146089175824149433053415068885138201836 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -2.4665229603501208439480044E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.0869423215102227447906460E-2 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 2.5083284342543601802861062E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 1.0351831633430692807529962E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 7.2462821434014849652709735E-3 to eg(5)
+move 8.9851834514608917582414943E-5 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -3032,31 +3032,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 104 to test-row
-move 5 to input-count
+move 1.0400000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0373462233544538071287042480458118318200622727372 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0222962527489276460469876107736190040716789687983 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0217388464302044548958129205042785289698869945784 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00212345264275501390923691531177323848301704464746 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0148641684992850973646584071824126693811193125322 to eg(5)
-move 0.000115031132263644083485804318527326644483347904913 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -3.7346223354453807128704248E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.2296252748927646046987611E-2 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.1738846430204454895812921E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 2.1234526427550139092369153E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 1.4864168499285097364658407E-2 to eg(5)
+move 1.1503113226364408348580432E-4 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -3065,28 +3065,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 105 to test-row
-move 4 to input-count
+move 1.0500000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.02640047855933469246070894311459103226240311337 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.02640047855933469246070894311459103226240311337 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.00229510124219698778380993505172290347308617582536 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0264004785593346924607089E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.0264004785593346924607089E+0 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 2.2951012421969877838099351E-3 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -3095,28 +3095,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 106 to test-row
-move 4 to input-count
+move 1.0600000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.57735026918962576450914878050195745564760175127 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.00057735026918962576450914878050195745564760175127 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.7735026918962576450914878E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.7735026918962576450914878E-4 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -3125,28 +3125,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 107 to test-row
-move 4 to input-count
+move 1.0700000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0530056877260748204890043991213498489282272402964 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0265028438630374102445021995606749244641136201482 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.00252408036790832478519068567244523090134415429983 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0176685625753582734963347997071166163094090800988 to eg(4)
-move 0.000103302441179436197977854550672115354274467303706 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -5.3005687726074820489004399E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.6502843863037410244502200E-2 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 2.5240803679083247851906857E-3 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 1.7668562575358273496334800E-2 to eg(4)
+move 1.0330244117943619797785455E-4 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -3155,28 +3155,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 108 to test-row
-move 4 to input-count
+move 1.0800000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.519329622359228142836094662110500145915491340659 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.000519329622359228142836094662110500145915491340659 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.1932962235922814283609466E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.1932962235922814283609466E-4 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -3185,22 +3185,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 109 to test-row
-move 2 to input-count
+move 1.0900000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.5 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.16666666666666666666666666666666666666666666667 to eg(2)
-move 0.00238630351054605885907326687183895700563280741716 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -5.0000000000000000000000000E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.1666666666666666666666667E+0 to eg(2)
+move 2.3863035105460588590732669E-3 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -3208,22 +3208,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 110 to test-row
-move 2 to input-count
+move 1.1000000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 2.33333333333333333333333333333333333333333333333 to eg(2)
-move 0.00477260702109211771814653374367791401126561483432 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.0000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.3333333333333333333333333E+0 to eg(2)
+move 4.7726070210921177181465337E-3 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -3231,22 +3231,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 111 to test-row
-move 2 to input-count
+move 1.1100000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -3254,22 +3254,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 112 to test-row
-move 2 to input-count
+move 1.1200000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -3277,31 +3277,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 113 to test-row
-move 5 to input-count
+move 1.1300000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.666666666666666666666666666666666666666666666667 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.777777777777777777777777777777777777777777777778 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 1.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00344444444444444444444444444444444444444444444444 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -6.6666666666666666666666667E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 7.7777777777777777777777778E-1 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.0000000000000000000000000E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 3.4444444444444444444444444E-3 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -3310,31 +3310,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 114 to test-row
-move 5 to input-count
+move 1.1400000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.2962962962962962962962962962962962962962962963 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 2.41975308641975308641975308641975308641975308642 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -2.33333333333333333333333333333333333333333333333 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0086082056251429762993355954179971989358643652313 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.2962962962962962962962963E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.4197530864197530864197531E+0 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.3333333333333333333333333E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 8.6082056251429762993355954E-3 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -3343,31 +3343,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 115 to test-row
-move 5 to input-count
+move 1.1500000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.113305898491083676268861454046639231824417009602 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0582533150434385002286236854138088705989940557842 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.115226337448559670781893004115226337448559670782 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.00832190214906264288980338363054412437128486511203 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.0582533150434385002286236854138088705989940557842 to eg(5)
-move 0.000481508342386885220292698084996813144333291231486 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.1330589849108367626886145E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -5.8253315043438500228623685E-2 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.1522633744855967078189300E-1 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -8.3219021490626428898033836E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -5.8253315043438500228623685E-2 to eg(5)
+move 4.8150834238688522029269808E-4 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -3376,31 +3376,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 116 to test-row
-move 5 to input-count
+move 1.1600000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.300228623685413808870598994055784179240969364426 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.209114464258497180307879896357262612406645328456 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.174759945130315500685871056241426611796982167353 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.0298734948940710257582685566224660874866636183509 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.209114464258497180307879896357262612406645328456 to eg(5)
-move 0.0012835194969824197126545060292576291657354286761 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 3.0022862368541380887059899E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.0911446425849718030787990E-1 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.7475994513031550068587106E-1 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -2.9873494894071025758268557E-2 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -2.0911446425849718030787990E-1 to eg(5)
+move 1.2835194969824197126545060E-3 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -3409,28 +3409,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 117 to test-row
-move 4 to input-count
+move 1.1700000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -2.69430125621825356770936097567580145968880817259 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 3.14335146558796249566092113828843503630360953469 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.00683972901540077290344871512067084282518547871921 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -2.6943012562182535677093610E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 3.1433514655879624956609211E+0 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 6.8397290154007729034487151E-3 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -3439,28 +3439,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 118 to test-row
-move 4 to input-count
+move 1.1800000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.57735026918962576450914878050195745564760175127 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.00057735026918962576450914878050195745564760175127 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.7735026918962576450914878E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.7735026918962576450914878E-4 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -3469,28 +3469,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 119 to test-row
-move 4 to input-count
+move 1.1900000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.426116036485398361587386927311476519899576798945 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.248567687949815710925975707598361303274753132718 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0355096697071165301322822439426230433249647332454 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.248567687949815710925975707598361303274753132718 to eg(4)
-move 0.00119525780323273401484770487952560953633319915162 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 4.2611603648539836158738693E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.4856768794981571092597571E-1 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -3.5509669707116530132282244E-2 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -2.4856768794981571092597571E-1 to eg(4)
+move 1.1952578032327340148477049E-3 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -3499,28 +3499,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 120 to test-row
-move 4 to input-count
+move 1.2000000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.519329622359228142836094662110500145915491340659 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.000519329622359228142836094662110500145915491340659 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.1932962235922814283609466E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.1932962235922814283609466E-4 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -3529,22 +3529,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 121 to test-row
-move 2 to input-count
+move 1.2100000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.333333333333333333333333333333333333333333333333 to eg(2)
-move 0.000666666666666666666666666666666666666666666666667 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 3.3333333333333333333333333E-1 to eg(2)
+move 6.6666666666666666666666667E-4 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -3552,22 +3552,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 122 to test-row
-move 2 to input-count
+move 1.2200000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.666666666666666666666666666666666666666666666667 to eg(2)
-move 0.00133333333333333333333333333333333333333333333333 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 6.6666666666666666666666667E-1 to eg(2)
+move 1.3333333333333333333333333E-3 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -3575,22 +3575,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 123 to test-row
-move 2 to input-count
+move 1.2300000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -3598,22 +3598,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 124 to test-row
-move 2 to input-count
+move 1.2400000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -3621,31 +3621,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 125 to test-row
-move 5 to input-count
+move 1.2500000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.222222222222222222222222222222222222222222222222 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.000444444444444444444444444444444444444444444444444 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.2222222222222222222222222E-1 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 4.4444444444444444444444444E-4 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -3654,31 +3654,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 126 to test-row
-move 5 to input-count
+move 1.2600000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.197530864197530864197530864197530864197530864198 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.000395061728395061728395061728395061728395061728395 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.9753086419753086419753086E-1 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 3.9506172839506172839506173E-4 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -3687,31 +3687,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 127 to test-row
-move 5 to input-count
+move 1.2700000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.00135867790188777843098830753151740806061793716115 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00000271735580377555686197661506303481612123587432229 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.3586779018877784309883075E-3 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 2.7173558037755568619766151E-6 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -3720,31 +3720,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 128 to test-row
-move 5 to input-count
+move 1.2800000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.00139351579680797787793672567335118775447993554989 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00000278703159361595575587345134670237550895987109979 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.3935157968079778779367257E-3 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 2.7870315936159557558734513E-6 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -3753,28 +3753,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 129 to test-row
-move 4 to input-count
+move 1.2900000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.256600119639833673115177235778647758065600778342 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.000513200239279667346230354471557295516131201556685 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.5660011963983367311517724E-1 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.1320023927966734623035447E-4 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -3783,28 +3783,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 130 to test-row
-move 4 to input-count
+move 1.3000000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.57735026918962576450914878050195745564760175127 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.00057735026918962576450914878050195745564760175127 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.7735026918962576450914878E-1 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.7735026918962576450914878E-4 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -3813,28 +3813,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 131 to test-row
-move 4 to input-count
+move 1.3100000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.00165642774143983814028138747254218277900710125926 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.00000331285548287967628056277494508436555801420251853 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.6564277414398381402813875E-3 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.3128554828796762805627749E-6 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -3843,28 +3843,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 132 to test-row
-move 4 to input-count
+move 1.3200000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.519329622359228142836094662110500145915491340659 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.000519329622359228142836094662110500145915491340659 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.1932962235922814283609466E-1 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.1932962235922814283609466E-4 to expected-std
 initialize rm-beams-beam
-move 3 to beam-kind rm-kind-u
+move 3.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -3873,22 +3873,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 133 to test-row
-move 2 to input-count
+move 1.3300000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 2.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 4.0 to eg(2)
-move 0.00824621125123532109964281971194815405029439845075 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 2.0000000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 4.0000000000000000000000000E+0 to eg(2)
+move 8.2462112512353210996428197E-3 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -3896,22 +3896,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 134 to test-row
-move 2 to input-count
+move 1.3400000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -3919,22 +3919,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 135 to test-row
-move 2 to input-count
+move 1.3500000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -8.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -8.0 to eg(2)
-move 0.0178885438199983175712733893498502098835249468769 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -8.0000000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -8.0000000000000000000000000E+0 to eg(2)
+move 1.7888543819998317571273389E-2 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -3942,22 +3942,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 136 to test-row
-move 2 to input-count
+move 1.3600000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -3965,31 +3965,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 137 to test-row
-move 5 to input-count
+move 1.3700000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 2.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 2.66666666666666666666666666666666666666666666667 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -2.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00827311576399390439742216130363298379990395372715 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 2.0000000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.6666666666666666666666667E+0 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.0000000000000000000000000E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 8.2731157639939043974221613E-3 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -3998,31 +3998,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 138 to test-row
-move 5 to input-count
+move 1.3800000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -5.33333333333333333333333333333333333333333333333 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -3.55555555555555555555555555555555555555555555556 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 5.33333333333333333333333333333333333333333333333 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0183033424728657783391953234919067555176867580862 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -5.3333333333333333333333333E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -3.5555555555555555555555556E+0 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 5.3333333333333333333333333E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 1.8303342472865778339195323E-2 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -4031,31 +4031,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 139 to test-row
-move 5 to input-count
+move 1.3900000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.141093474426807760141093474426807760141093474427 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.119145600627082108563590045071526553008034489516 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.112874779541446208112874779541446208112874779541 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0113472000597221055774847661972882431436223323349 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.079430400418054739042393363381017702005356326344 to eg(5)
-move 0.000592576040505511899941911520087091540005402066797 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.4109347442680776014109347E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.1914560062708210856359005E-1 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.1287477954144620811287478E-1 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 1.1347200059722105577484766E-2 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 7.9430400418054739042393363E-2 to eg(5)
+move 5.9257604050551189994191152E-4 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -4064,31 +4064,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 140 to test-row
-move 5 to input-count
+move 1.4000000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.100333137370174407211444248481285518322555359592 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0898817688941145731269188059311516101639558429682 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.238291201254164217127180090143053106016068979032 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00856016846610614982161131485058586763466246123507 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0599211792627430487512792039541010734426372286455 to eg(5)
-move 0.000802721654237438834009803186812729466004464175708 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.0033313737017440721144425E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -8.9881768894114573126918806E-2 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.3829120125416421712718009E-1 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 8.5601684661061498216113149E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 5.9921179262743048751279204E-2 to eg(5)
+move 8.0272165423743883400980319E-4 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -4097,28 +4097,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 141 to test-row
-move 4 to input-count
+move 1.4100000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -8.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -8.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0178885438199983175712733893498502098835249468769 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -8.0000000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -8.0000000000000000000000000E+0 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.7888543819998317571273389E-2 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -4127,28 +4127,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 142 to test-row
-move 4 to input-count
+move 1.4200000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -4157,28 +4157,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 143 to test-row
-move 4 to input-count
+move 1.4300000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.01587301587301587301587301587301587301587301587 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.507936507936507936507936507936507936507936507937 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0483749055177626606198034769463340891912320483749 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.338624338624338624338624338624338624338624338624 to eg(4)
-move 0.00197982833484443234345063128640578792656217368175 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.0158730158730158730158730E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -5.0793650793650793650793651E-1 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 4.8374905517762660619803477E-2 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 3.3862433862433862433862434E-1 to eg(4)
+move 1.9798283348444323434506313E-3 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -4187,28 +4187,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 144 to test-row
-move 4 to input-count
+move 1.4400000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.001 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -4217,22 +4217,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 145 to test-row
-move 2 to input-count
+move 1.4500000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -3.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 7.0 to eg(2)
-move 0.014317821063276353154439601231033742033796844503 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -3.0000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 7.0000000000000000000000000E+0 to eg(2)
+move 1.4317821063276353154439601E-2 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -4240,22 +4240,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 146 to test-row
-move 2 to input-count
+move 1.4600000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -4263,22 +4263,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 147 to test-row
-move 2 to input-count
+move 1.4700000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 21.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -24.5 to eg(2)
-move 0.0533104117410473579996298771901082610375249391478 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 2.1000000000000000000000000E+1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.4500000000000000000000000E+1 to eg(2)
+move 5.3310411741047357999629877E-2 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -4286,22 +4286,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 148 to test-row
-move 2 to input-count
+move 1.4800000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -4309,31 +4309,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 149 to test-row
-move 5 to input-count
+move 1.4900000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -3.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 4.66666666666666666666666666666666666666666666667 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 3.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.013308309851784752877839170849939141926574547922 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -3.0000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 4.6666666666666666666666667E+0 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 3.0000000000000000000000000E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 1.3308309851784752877839171E-2 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -4342,31 +4342,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 150 to test-row
-move 5 to input-count
+move 1.5000000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 14.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -10.8888888888888888888888888888888888888888888889 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -14.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0493383380844781962234085182173906868827878178905 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.4000000000000000000000000E+1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.0888888888888888888888889E+1 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.4000000000000000000000000E+1 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 4.9338338084478196223408518E-2 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -4375,31 +4375,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 151 to test-row
-move 5 to input-count
+move 1.5100000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.648148148148148148148148148148148148148148148148 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.63854595336076817558299039780521262002743484225 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.518518518518518518518518518518518518518518518519 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.0912208504801097393689986282578875171467764060357 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.63854595336076817558299039780521262002743484225 to eg(5)
-move 0.00384674877102906434913149506397511544019765318381 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 6.4814814814814814814814815E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -6.3854595336076817558299040E-1 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 5.1851851851851851851851852E-1 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -9.1220850480109739368998628E-2 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -6.3854595336076817558299040E-1 to eg(5)
+move 3.8467487710290643491314951E-3 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -4408,31 +4408,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 152 to test-row
-move 5 to input-count
+move 1.5200000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.806584362139917695473251028806584362139917695473 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.842992684042066758116140832190214906264288980338 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 1.91563786008230452674897119341563786008230452675 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.120427526291723822588020118884316415180612711477 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.842992684042066758116140832190214906264288980338 to eg(5)
-move 0.00738363744726133906856790052796311649055801481089 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 8.0658436213991769547325103E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -8.4299268404206675811614083E-1 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.9156378600823045267489712E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -1.2042752629172382258802012E-1 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -8.4299268404206675811614083E-1 to eg(5)
+move 7.3836374472613390685679005E-3 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -4441,28 +4441,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 153 to test-row
-move 4 to input-count
+move 1.5300000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 21.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -24.5 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0533104117410473579996298771901082610375249391478 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 2.1000000000000000000000000E+1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.4500000000000000000000000E+1 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.3310411741047357999629877E-2 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -4471,28 +4471,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 154 to test-row
-move 4 to input-count
+move 1.5400000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -4501,28 +4501,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 155 to test-row
-move 4 to input-count
+move 1.5500000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 8.16666666666666666666666666666666666666666666667 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -4.76388888888888888888888888888888888888888888889 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.680555555555555555555555555555555555555555555556 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -4.76388888888888888888888888888888888888888888889 to eg(4)
-move 0.0229075444807120797858491250109402283129305654632 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 8.1666666666666666666666667E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -4.7638888888888888888888889E+0 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -6.8055555555555555555555556E-1 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -4.7638888888888888888888889E+0 to eg(4)
+move 2.2907544480712079785849125E-2 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -4531,28 +4531,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 156 to test-row
-move 4 to input-count
+move 1.5600000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.001 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -4561,22 +4561,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 157 to test-row
-move 2 to input-count
+move 1.5700000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 2.0 to eg(2)
-move 0.004 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.0000000000000000000000000E+0 to eg(2)
+move 4.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -4584,22 +4584,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 158 to test-row
-move 2 to input-count
+move 1.5800000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -4607,22 +4607,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 159 to test-row
-move 2 to input-count
+move 1.5900000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -2.0 to eg(2)
-move 0.004 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.0000000000000000000000000E+0 to eg(2)
+move 4.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -4630,22 +4630,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 160 to test-row
-move 2 to input-count
+move 1.6000000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -4653,31 +4653,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 161 to test-row
-move 5 to input-count
+move 1.6100000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.33333333333333333333333333333333333333333333333 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00266666666666666666666666666666666666666666666667 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.3333333333333333333333333E+0 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 2.6666666666666666666666667E-3 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -4686,31 +4686,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 162 to test-row
-move 5 to input-count
+move 1.6200000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.888888888888888888888888888888888888888888888889 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00177777777777777777777777777777777777777777777778 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -8.8888888888888888888888889E-1 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 1.7777777777777777777777778E-3 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -4719,31 +4719,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 163 to test-row
-move 5 to input-count
+move 1.6300000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0148932000783852635704487556339408191260043111895 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.000029786400156770527140897511267881638252008622379 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.4893200078385263570448756E-2 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 2.9786400156770527140897511E-5 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -4752,31 +4752,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 164 to test-row
-move 5 to input-count
+move 1.6400000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.00561761055588216082043242537069697563524724018551 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.000011235221111764321640864850741393951270494480371 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -5.6176105558821608204324254E-3 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 1.1235221111764321640864851E-5 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -4785,28 +4785,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 165 to test-row
-move 4 to input-count
+move 1.6500000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -2.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.004 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.0000000000000000000000000E+0 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 4.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -4815,28 +4815,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 166 to test-row
-move 4 to input-count
+move 1.6600000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -4845,28 +4845,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 167 to test-row
-move 4 to input-count
+move 1.6700000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.031746031746031746031746031746031746031746031746 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0000634920634920634920634920634920634920634920634921 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -3.1746031746031746031746032E-2 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 6.3492063492063492063492063E-5 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -4875,28 +4875,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 168 to test-row
-move 4 to input-count
+move 1.6800000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.001 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 7 to beam-kind rm-kind-u
+move 7.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -4905,22 +4905,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 169 to test-row
-move 2 to input-count
+move 1.6900000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 2.0 to eg(2)
-move 0.00412310562561766054982140985597407702514719922537 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.0000000000000000000000000E+0 to eg(2)
+move 4.1231056256176605498214099E-3 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -4928,22 +4928,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 170 to test-row
-move 2 to input-count
+move 1.7000000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -4951,22 +4951,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 171 to test-row
-move 2 to input-count
+move 1.7100000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -2.66666666666666666666666666666666666666666666667 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -2.66666666666666666666666666666666666666666666667 to eg(2)
-move 0.00596284793999943919042446311661673662784164895896 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -2.6666666666666666666666667E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.6666666666666666666666667E+0 to eg(2)
+move 5.9628479399994391904244631E-3 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -4974,22 +4974,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 172 to test-row
-move 2 to input-count
+move 1.7200000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -4997,31 +4997,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 173 to test-row
-move 5 to input-count
+move 1.7300000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.888888888888888888888888888888888888888888888889 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.888888888888888888888888888888888888888888888889 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -1.33333333333333333333333333333333333333333333333 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00446661138716484012009745107233758941642001043112 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 8.8888888888888888888888889E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 8.8888888888888888888888889E-1 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.3333333333333333333333333E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 4.4666113871648401200974511E-3 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -5030,31 +5030,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 174 to test-row
-move 5 to input-count
+move 1.7400000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.38271604938271604938271604938271604938271604938 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.79012345679012345679012345679012345679012345679 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 1.77777777777777777777777777777777777777777777778 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00573179975448766758905848761421241065140993434388 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.3827160493827160493827160E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -7.9012345679012345679012346E-1 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.7777777777777777777777778E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 5.7317997544876675890584876E-3 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -5063,31 +5063,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 175 to test-row
-move 5 to input-count
+move 1.7500000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0425893265399438238944411783917956757462930302436 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0339669475471944607747076882879352015154484290287 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0250832843425436018028610621203213795806388398981 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00323494738544709150235311317027954300147127895511 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0226446316981296405164717921919568010102989526858 to eg(5)
-move 0.000158361380994501488897957531068975800214893982022 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -4.2589326539943823894441178E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -3.3966947547194460774707688E-2 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.5083284342543601802861062E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 3.2349473854470915023531132E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 2.2644631698129640516471792E-2 to eg(5)
+move 1.5836138099450148889795753E-4 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -5096,31 +5096,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 176 to test-row
-move 5 to input-count
+move 1.7600000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0314237812180199011474731639340692838635225466501 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.027034206458074770831972478063013042436910749668 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0679338950943889215494153765758704030308968580574 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00257468632934045436494975981552505166065816663504 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0180228043053831805546483187086753616246071664453 to eg(5)
-move 0.000231673423716302695391878239302222313973502798848 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -3.1423781218019901147473164E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.7034206458074770831972478E-2 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -6.7933895094388921549415377E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 2.5746863293404543649497598E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 1.8022804305383180554648319E-2 to eg(5)
+move 2.3167342371630269539187824E-4 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -5129,28 +5129,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 177 to test-row
-move 4 to input-count
+move 1.7700000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -2.66666666666666666666666666666666666666666666667 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -2.66666666666666666666666666666666666666666666667 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.00596284793999943919042446311661673662784164895896 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -2.6666666666666666666666667E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.6666666666666666666666667E+0 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.9628479399994391904244631E-3 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -5159,28 +5159,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 178 to test-row
-move 4 to input-count
+move 1.7800000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -5189,28 +5189,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 179 to test-row
-move 4 to input-count
+move 1.7900000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.270899470899470899470899470899470899470899470899 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.13544973544973544973544973544973544973544973545 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0128999748047367094986142605190224237843285462333 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0902998236331569664902998236331569664902998236332 to eg(4)
-move 0.000527954222625181958253501676374876780416579648467 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -2.7089947089947089947089947E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.3544973544973544973544974E-1 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.2899974804736709498614261E-2 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 9.0299823633156966490299824E-2 to eg(4)
+move 5.2795422262518195825350168E-4 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -5219,28 +5219,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 180 to test-row
-move 4 to input-count
+move 1.8000000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.001 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -5249,22 +5249,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 181 to test-row
-move 2 to input-count
+move 1.8100000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.5 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 3.5 to eg(2)
-move 0.00715891053163817657721980061551687101689842225148 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.5000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 3.5000000000000000000000000E+0 to eg(2)
+move 7.1589105316381765772198006E-3 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -5272,22 +5272,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 182 to test-row
-move 2 to input-count
+move 1.8200000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -5295,22 +5295,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 183 to test-row
-move 2 to input-count
+move 1.8300000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 7.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -8.16666666666666666666666666666666666666666666667 to eg(2)
-move 0.0177701372470157859998766257300360870125083130493 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 7.0000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -8.1666666666666666666666667E+0 to eg(2)
+move 1.7770137247015785999876626E-2 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -5318,22 +5318,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 184 to test-row
-move 2 to input-count
+move 1.8400000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -5341,31 +5341,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 185 to test-row
-move 5 to input-count
+move 1.8500000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.33333333333333333333333333333333333333333333333 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.55555555555555555555555555555555555555555555556 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 2.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00688888888888888888888888888888888888888888888889 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.3333333333333333333333333E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.5555555555555555555555556E+0 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 2.0000000000000000000000000E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 6.8888888888888888888888889E-3 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -5374,31 +5374,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 186 to test-row
-move 5 to input-count
+move 1.8600000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 3.62962962962962962962962962962962962962962962963 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -2.41975308641975308641975308641975308641975308642 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -4.66666666666666666666666666666666666666666666667 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0152510665609076995646216320546602695039582006937 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 3.6296296296296296296296296E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.4197530864197530864197531E+0 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -4.6666666666666666666666667E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 1.5251066560907699564621632E-2 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -5407,31 +5407,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 187 to test-row
-move 5 to input-count
+move 1.8700000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.195644718792866941015089163237311385459533607682 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.182041609510745313214449016918152720621856424326 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.115226337448559670781893004115226337448559670782 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.0260059442158207590306355738454503886602652034751 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.182041609510745313214449016918152720621856424326 to eg(5)
-move 0.00106283915148311311193517425958319361545491854396 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.9564471879286694101508916E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.8204160951074531321444902E-1 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.1522633744855967078189300E-1 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -2.6005944215820759030635574E-2 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -1.8204160951074531321444902E-1 to eg(5)
+move 1.0628391514831131119351743E-3 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -5440,31 +5440,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 188 to test-row
-move 5 to input-count
+move 1.8800000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.252617741197988111568358481938728852309099222679 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.253551287913427831123304374333180917543057460753 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.546124828532235939643347050754458161865569272977 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.0362216125590611187319006249047401310775796372504 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.253551287913427831123304374333180917543057460753 to eg(5)
-move 0.00215254225839087573852446745235134157451823095513 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 2.5261774119798811156835848E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.5355128791342783112330437E-1 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 5.4612482853223593964334705E-1 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -3.6221612559061118731900625E-2 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -2.5355128791342783112330437E-1 to eg(5)
+move 2.1525422583908757385244675E-3 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -5473,28 +5473,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 189 to test-row
-move 4 to input-count
+move 1.8900000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 7.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -8.16666666666666666666666666666666666666666666667 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0177701372470157859998766257300360870125083130493 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 7.0000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -8.1666666666666666666666667E+0 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.7770137247015785999876626E-2 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -5503,28 +5503,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 190 to test-row
-move 4 to input-count
+move 1.9000000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -5533,28 +5533,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 191 to test-row
-move 4 to input-count
+move 1.9100000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 2.17777777777777777777777777777777777777777777778 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -1.27037037037037037037037037037037037037037037037 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.181481481481481481481481481481481481481481481481 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -1.27037037037037037037037037037037037037037037037 to eg(4)
-move 0.00610867852818988794289310000291739421678148412353 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 2.1777777777777777777777778E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.2703703703703703703703704E+0 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.8148148148148148148148148E-1 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -1.2703703703703703703703704E+0 to eg(4)
+move 6.1086785281898879428931000E-3 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -5563,28 +5563,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 192 to test-row
-move 4 to input-count
+move 1.9200000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.001 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -5593,22 +5593,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 193 to test-row
-move 2 to input-count
+move 1.9300000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.0 to eg(2)
-move 0.002 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.0000000000000000000000000E+0 to eg(2)
+move 2.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -5616,22 +5616,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 194 to test-row
-move 2 to input-count
+move 1.9400000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -5639,22 +5639,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 195 to test-row
-move 2 to input-count
+move 1.9500000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.666666666666666666666666666666666666666666666667 to eg(2)
-move 0.00133333333333333333333333333333333333333333333333 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -6.6666666666666666666666667E-1 to eg(2)
+move 1.3333333333333333333333333E-3 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -5662,22 +5662,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 196 to test-row
-move 2 to input-count
+move 1.9600000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -5685,31 +5685,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 197 to test-row
-move 5 to input-count
+move 1.9700000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.444444444444444444444444444444444444444444444444 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.000888888888888888888888888888888888888888888888889 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 4.4444444444444444444444444E-1 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 8.8888888888888888888888889E-4 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -5718,31 +5718,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 198 to test-row
-move 5 to input-count
+move 1.9800000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.197530864197530864197530864197530864197530864198 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.000395061728395061728395061728395061728395061728395 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.9753086419753086419753086E-1 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 3.9506172839506172839506173E-4 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -5751,31 +5751,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 199 to test-row
-move 5 to input-count
+move 1.9900000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.00424586844339930759683846103599190018943105362858 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00000849173688679861519367692207198380037886210725717 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -4.2458684433993075968384610E-3 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 8.4917368867986151936769221E-6 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -5784,31 +5784,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 200 to test-row
-move 5 to input-count
+move 2.0000000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.00168963790362967317699827987893831515230692185425 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00000337927580725934635399655975787663030461384370849 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.6896379036296731769982799E-3 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 3.3792758072593463539965598E-6 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -5817,28 +5817,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 201 to test-row
-move 4 to input-count
+move 2.0100000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.666666666666666666666666666666666666666666666667 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.00133333333333333333333333333333333333333333333333 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -6.6666666666666666666666667E-1 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.3333333333333333333333333E-3 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -5847,28 +5847,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 202 to test-row
-move 4 to input-count
+move 2.0200000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -5877,28 +5877,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 203 to test-row
-move 4 to input-count
+move 2.0300000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.00846560846560846560846560846560846560846560846561 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0000169312169312169312169312169312169312169312169312 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -8.4656084656084656084656085E-3 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.6931216931216931216931217E-5 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -5907,28 +5907,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 204 to test-row
-move 4 to input-count
+move 2.0400000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.001 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 10 to beam-kind rm-kind-u
+move 1.0000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -5937,22 +5937,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 205 to test-row
-move 2 to input-count
+move 2.0500000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -5960,22 +5960,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 206 to test-row
-move 2 to input-count
+move 2.0600000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -5983,22 +5983,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 207 to test-row
-move 2 to input-count
+move 2.0700000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -1.0 to eg(2)
-move 0.002 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.0000000000000000000000000E+0 to eg(2)
+move 2.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -6006,22 +6006,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 208 to test-row
-move 2 to input-count
+move 2.0800000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -6029,31 +6029,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 209 to test-row
-move 5 to input-count
+move 2.0900000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -6062,31 +6062,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 210 to test-row
-move 5 to input-count
+move 2.1000000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -1.0 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.002 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.0000000000000000000000000E+0 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 2.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -6095,31 +6095,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 211 to test-row
-move 5 to input-count
+move 2.1100000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.021164021164021164021164021164021164021164021164 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.031746031746031746031746031746031746031746031746 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00201562106324011085915847820609725371630133534895 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0141093474426807760141093474426807760141093474427 to eg(5)
-move 0.000126110284020342055613650580918493982554260524395 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.1164021164021164021164021E-2 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -3.1746031746031746031746032E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 2.0156210632401108591584782E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 1.4109347442680776014109347E-2 to eg(5)
+move 1.2611028402034205561365058E-4 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -6128,31 +6128,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 212 to test-row
-move 5 to input-count
+move 2.1200000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0141093474426807760141093474426807760141093474427 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.042328042328042328042328042328042328042328042328 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00134374737549340723943898547073150247753422356597 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00940623162845385067607289829512051734273956496179 to eg(5)
-move 0.000138427177950370292513694738286545607320148052531 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.4109347442680776014109347E-2 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -4.2328042328042328042328042E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 1.3437473754934072394389855E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 9.4062316284538506760728983E-3 to eg(5)
+move 1.3842717795037029251369474E-4 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -6161,28 +6161,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 213 to test-row
-move 4 to input-count
+move 2.1300000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -1.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.002 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.0000000000000000000000000E+0 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 2.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -6191,28 +6191,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 214 to test-row
-move 4 to input-count
+move 2.1400000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -6221,28 +6221,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 215 to test-row
-move 4 to input-count
+move 2.1500000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.126984126984126984126984126984126984126984126984 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.126984126984126984126984126984126984126984126984 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0120937263794406651549508692365835222978080120937 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0846560846560846560846560846560846560846560846561 to eg(4)
-move 0.000443404566054570751347971655691306145186104419953 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.2698412698412698412698413E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.2698412698412698412698413E-1 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.2093726379440665154950869E-2 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 8.4656084656084656084656085E-2 to eg(4)
+move 4.4340456605457075134797166E-4 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -6251,28 +6251,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 216 to test-row
-move 4 to input-count
+move 2.1600000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.001 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -6281,22 +6281,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 217 to test-row
-move 2 to input-count
+move 2.1700000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -6304,22 +6304,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 218 to test-row
-move 2 to input-count
+move 2.1800000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -6327,22 +6327,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 219 to test-row
-move 2 to input-count
+move 2.1900000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -1.0 to eg(2)
-move 0.002 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.0000000000000000000000000E+0 to eg(2)
+move 2.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -6350,22 +6350,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 220 to test-row
-move 2 to input-count
+move 2.2000000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -6373,31 +6373,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 221 to test-row
-move 5 to input-count
+move 2.2100000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -6406,31 +6406,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 222 to test-row
-move 5 to input-count
+move 2.2200000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -1.0 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.002 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.0000000000000000000000000E+0 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 2.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -6439,31 +6439,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 223 to test-row
-move 5 to input-count
+move 2.2300000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.037037037037037037037037037037037037037037037037 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.047619047619047619047619047619047619047619047619 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.00529100529100529100529100529100529100529100529101 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.037037037037037037037037037037037037037037037037 to eg(5)
-move 0.000246245000597250708284383055129163684906629640913 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -3.7037037037037037037037037E-2 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 4.7619047619047619047619048E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -5.2910052910052910052910053E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -3.7037037037037037037037037E-2 to eg(5)
+move 2.4624500059725070828438306E-4 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -6472,31 +6472,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 224 to test-row
-move 5 to input-count
+move 2.2400000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0432098765432098765432098765432098765432098765432 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.111111111111111111111111111111111111111111111111 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.00617283950617283950617283950617283950617283950617 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.0432098765432098765432098765432098765432098765432 to eg(5)
-move 0.000407267091437202099430646744454067511352331954762 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -4.3209876543209876543209877E-2 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.1111111111111111111111111E-1 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -6.1728395061728395061728395E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -4.3209876543209876543209877E-2 to eg(5)
+move 4.0726709143720209943064674E-4 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -6505,28 +6505,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 225 to test-row
-move 4 to input-count
+move 2.2500000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -1.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.002 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.0000000000000000000000000E+0 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 2.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -6535,28 +6535,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 226 to test-row
-move 4 to input-count
+move 2.2600000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -6565,28 +6565,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 227 to test-row
-move 4 to input-count
+move 2.2700000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.333333333333333333333333333333333333333333333333 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.388888888888888888888888888888888888888888888889 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0555555555555555555555555555555555555555555555556 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.388888888888888888888888888888888888888888888889 to eg(4)
-move 0.00177864562150912463513561602072828146236678337017 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 3.3333333333333333333333333E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -3.8888888888888888888888889E-1 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -5.5555555555555555555555556E-2 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -3.8888888888888888888888889E-1 to eg(4)
+move 1.7786456215091246351356160E-3 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -6595,28 +6595,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 228 to test-row
-move 4 to input-count
+move 2.2800000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.001 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -6625,22 +6625,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 229 to test-row
-move 2 to input-count
+move 2.2900000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -6648,22 +6648,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 230 to test-row
-move 2 to input-count
+move 2.3000000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -6671,22 +6671,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 231 to test-row
-move 2 to input-count
+move 2.3100000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -1.0 to eg(2)
-move 0.002 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.0000000000000000000000000E+0 to eg(2)
+move 2.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -6694,22 +6694,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 232 to test-row
-move 2 to input-count
+move 2.3200000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -6717,31 +6717,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 233 to test-row
-move 5 to input-count
+move 2.3300000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -6750,31 +6750,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 234 to test-row
-move 5 to input-count
+move 2.3400000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -1.0 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.002 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.0000000000000000000000000E+0 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 2.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -6783,31 +6783,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 235 to test-row
-move 5 to input-count
+move 2.3500000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.010582010582010582010582010582010582010582010582 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.000021164021164021164021164021164021164021164021164 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.0582010582010582010582011E-2 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 2.1164021164021164021164021E-5 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -6816,31 +6816,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 236 to test-row
-move 5 to input-count
+move 2.3600000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.00352733686067019400352733686067019400352733686067 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00000705467372134038800705467372134038800705467372134 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -3.5273368606701940035273369E-3 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 7.0546737213403880070546737E-6 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -6849,28 +6849,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 237 to test-row
-move 4 to input-count
+move 2.3700000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -1.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.002 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.0000000000000000000000000E+0 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 2.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -6879,28 +6879,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 238 to test-row
-move 4 to input-count
+move 2.3800000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -6909,28 +6909,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 239 to test-row
-move 4 to input-count
+move 2.3900000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.031746031746031746031746031746031746031746031746 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0000634920634920634920634920634920634920634920634921 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -3.1746031746031746031746032E-2 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 6.3492063492063492063492063E-5 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -6939,28 +6939,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 240 to test-row
-move 4 to input-count
+move 2.4000000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.001 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 8 to beam-kind rm-kind-u
+move 8.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -6969,22 +6969,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 241 to test-row
-move 2 to input-count
+move 2.4100000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 2.0 to eg(2)
-move 0.00412310562561766054982140985597407702514719922537 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.0000000000000000000000000E+0 to eg(2)
+move 4.1231056256176605498214099E-3 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -6992,22 +6992,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 242 to test-row
-move 2 to input-count
+move 2.4200000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 2.0 to eg(2)
-move 0.00412310562561766054982140985597407702514719922537 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.0000000000000000000000000E+0 to eg(2)
+move 4.1231056256176605498214099E-3 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -7015,22 +7015,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 243 to test-row
-move 2 to input-count
+move 2.4300000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.33333333333333333333333333333333333333333333333 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -1.33333333333333333333333333333333333333333333333 to eg(2)
-move 0.00298142396999971959521223155830836831392082447948 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.3333333333333333333333333E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.3333333333333333333333333E+0 to eg(2)
+move 2.9814239699997195952122316E-3 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -7038,22 +7038,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 244 to test-row
-move 2 to input-count
+move 2.4400000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.33333333333333333333333333333333333333333333333 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -1.33333333333333333333333333333333333333333333333 to eg(2)
-move 0.00298142396999971959521223155830836831392082447948 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.3333333333333333333333333E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.3333333333333333333333333E+0 to eg(2)
+move 2.9814239699997195952122316E-3 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -7061,31 +7061,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 245 to test-row
-move 5 to input-count
+move 2.4500000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.666666666666666666666666666666666666666666666667 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -2.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00622718056408980144949027316156101939040460981874 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 6.6666666666666666666666667E-1 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.0000000000000000000000000E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 6.2271805640898014494902732E-3 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -7094,31 +7094,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 246 to test-row
-move 5 to input-count
+move 2.4600000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -8.90921569823298039451474098812358491145728152015e-52 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.444444444444444444444444444444444444444444444444 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 1.33333333333333333333333333333333333333333333333 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00409757531435239436000101079189457473655413557721 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -8.9092156982329803945147410E-52 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 4.4444444444444444444444444E-1 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.3333333333333333333333333E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 4.0975753143523943600010108E-3 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -7127,31 +7127,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 247 to test-row
-move 5 to input-count
+move 2.4700000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0141093474426807760141093474426807760141093474427 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.00627082108563590045071526553008034489515970997452 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0141093474426807760141093474426807760141093474427 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.000597221055774847661972882431436223323348543807098 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00418054739042393363381017702005356326343980664968 to eg(5)
-move 0.0000508985345649158253493954291404946887046912209518 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.4109347442680776014109347E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -6.2708210856359004507152655E-3 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.4109347442680776014109347E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 5.9722105577484766197288243E-4 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 4.1805473904239336338101770E-3 to eg(5)
+move 5.0898534564915825349395429E-5 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -7160,31 +7160,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 248 to test-row
-move 5 to input-count
+move 2.4800000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.012541642171271800901430531060160689790319419949 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.00836109478084786726762035404010712652687961329937 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.012541642171271800901430531060160689790319419949 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.000796294741033130215963843241914964431131391742797 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00557406318723191151174690269340475101791974219958 to eg(5)
-move 0.0000513756691700888702061314475087308445976979955366 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.2541642171271800901430531E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -8.3610947808478672676203540E-3 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.2541642171271800901430531E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 7.9629474103313021596384324E-4 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 5.5740631872319115117469027E-3 to eg(5)
+move 5.1375669170088870206131448E-5 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -7193,28 +7193,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 249 to test-row
-move 4 to input-count
+move 2.4900000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.33333333333333333333333333333333333333333333333 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -1.33333333333333333333333333333333333333333333333 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.00298142396999971959521223155830836831392082447948 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.3333333333333333333333333E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.3333333333333333333333333E+0 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 2.9814239699997195952122316E-3 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -7223,28 +7223,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 250 to test-row
-move 4 to input-count
+move 2.5000000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -7253,28 +7253,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 251 to test-row
-move 4 to input-count
+move 2.5100000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.021164021164021164021164021164021164021164021164 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.010582010582010582010582010582010582010582010582 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.00100781053162005542957923910304862685815066767448 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00705467372134038800705467372134038800705467372134 to eg(4)
-move 0.0000412464236425923404885548184667872484700452850365 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -2.1164021164021164021164021E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.0582010582010582010582011E-2 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.0078105316200554295792391E-3 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 7.0546737213403880070546737E-3 to eg(4)
+move 4.1246423642592340488554818E-5 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -7283,28 +7283,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 252 to test-row
-move 4 to input-count
+move 2.5200000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.5 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0005 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.0000000000000000000000000E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.0000000000000000000000000E-4 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -7313,22 +7313,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 253 to test-row
-move 2 to input-count
+move 2.5300000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.5 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 3.5 to eg(2)
-move 0.00715891053163817657721980061551687101689842225148 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.5000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 3.5000000000000000000000000E+0 to eg(2)
+move 7.1589105316381765772198006E-3 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -7336,22 +7336,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 254 to test-row
-move 2 to input-count
+move 2.5400000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.5 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 3.5 to eg(2)
-move 0.00715891053163817657721980061551687101689842225148 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.5000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 3.5000000000000000000000000E+0 to eg(2)
+move 7.1589105316381765772198006E-3 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -7359,22 +7359,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 255 to test-row
-move 2 to input-count
+move 2.5500000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 3.5 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -4.08333333333333333333333333333333333333333333333 to eg(2)
-move 0.00888506862350789299993831286501804350625415652464 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 3.5000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -4.0833333333333333333333333E+0 to eg(2)
+move 8.8850686235078929999383129E-3 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -7382,22 +7382,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 256 to test-row
-move 2 to input-count
+move 2.5600000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 3.5 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -4.08333333333333333333333333333333333333333333333 to eg(2)
-move 0.00888506862350789299993831286501804350625415652464 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 3.5000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -4.0833333333333333333333333E+0 to eg(2)
+move 8.8850686235078929999383129E-3 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -7405,31 +7405,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 257 to test-row
-move 5 to input-count
+move 2.5700000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.5 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.16666666666666666666666666666666666666666666667 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 3.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0094177727963911108808772899984549507663156082914 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.5000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.1666666666666666666666667E+0 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 3.0000000000000000000000000E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 9.4177727963911108808772900E-3 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -7438,31 +7438,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 258 to test-row
-move 5 to input-count
+move 2.5800000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -2.67276471009219564614053646715148187881519688011e-51 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.36111111111111111111111111111111111111111111111 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -3.5 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0108471421963188301253029338077997760468583087334 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -2.6727647100921956461405365E-51 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.3611111111111111111111111E+0 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -3.5000000000000000000000000E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 1.0847142196318830125302934E-2 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -7471,31 +7471,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 259 to test-row
-move 5 to input-count
+move 2.5900000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0648148148148148148148148148148148148148148148148 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0336076817558299039780521262002743484224965706447 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0648148148148148148148148148148148148148148148148 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.00480109739368998628257887517146776406035665294925 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.0336076817558299039780521262002743484224965706447 to eg(5)
-move 0.000274104401078785401520397967636981511319367901008 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 6.4814814814814814814814815E-2 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -3.3607681755829903978052126E-2 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -6.4814814814814814814814815E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -4.8010973936899862825788752E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -3.3607681755829903978052126E-2 to eg(5)
+move 2.7410440107878540152039797E-4 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -7504,31 +7504,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 260 to test-row
-move 5 to input-count
+move 2.6000000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.100823045267489711934156378600823045267489711934 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.078417924096936442615454961133973479652491998171 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.100823045267489711934156378600823045267489711934 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.0112025605852766346593507087334247828074988568816 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.078417924096936442615454961133973479652491998171 to eg(5)
-move 0.000531029731897645410615986895218597727074137512286 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0082304526748971193415638E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -7.8417924096936442615454961E-2 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.0082304526748971193415638E-1 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -1.1202560585276634659350709E-2 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -7.8417924096936442615454961E-2 to eg(5)
+move 5.3102973189764541061598690E-4 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -7537,28 +7537,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 261 to test-row
-move 4 to input-count
+move 2.6100000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 3.5 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -4.08333333333333333333333333333333333333333333333 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.00888506862350789299993831286501804350625415652464 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 3.5000000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -4.0833333333333333333333333E+0 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 8.8850686235078929999383129E-3 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -7567,28 +7567,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 262 to test-row
-move 4 to input-count
+move 2.6200000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -7597,28 +7597,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 263 to test-row
-move 4 to input-count
+move 2.6300000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.170138888888888888888888888888888888888888888889 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0992476851851851851851851851851851851851851851852 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0141782407407407407407407407407407407407407407407 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.0992476851851851851851851851851851851851851851852 to eg(4)
-move 0.000477240510014834995538523437727921423186053447151 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.7013888888888888888888889E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -9.9247685185185185185185185E-2 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.4178240740740740740740741E-2 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -9.9247685185185185185185185E-2 to eg(4)
+move 4.7724051001483499553852344E-4 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -7627,28 +7627,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 264 to test-row
-move 4 to input-count
+move 2.6400000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.5 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0005 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.0000000000000000000000000E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.0000000000000000000000000E-4 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -7657,22 +7657,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 265 to test-row
-move 2 to input-count
+move 2.6500000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.0 to eg(2)
-move 0.002 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.0000000000000000000000000E+0 to eg(2)
+move 2.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -7680,22 +7680,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 266 to test-row
-move 2 to input-count
+move 2.6600000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.0 to eg(2)
-move 0.002 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.0000000000000000000000000E+0 to eg(2)
+move 2.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -7703,22 +7703,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 267 to test-row
-move 2 to input-count
+move 2.6700000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.333333333333333333333333333333333333333333333333 to eg(2)
-move 0.000666666666666666666666666666666666666666666666667 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -3.3333333333333333333333333E-1 to eg(2)
+move 6.6666666666666666666666667E-4 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -7726,22 +7726,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 268 to test-row
-move 2 to input-count
+move 2.6800000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.333333333333333333333333333333333333333333333333 to eg(2)
-move 0.000666666666666666666666666666666666666666666666667 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -3.3333333333333333333333333E-1 to eg(2)
+move 6.6666666666666666666666667E-4 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -7749,31 +7749,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 269 to test-row
-move 5 to input-count
+move 2.6900000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.333333333333333333333333333333333333333333333333 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.000666666666666666666666666666666666666666666666667 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 3.3333333333333333333333333E-1 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 6.6666666666666666666666667E-4 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -7782,31 +7782,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 270 to test-row
-move 5 to input-count
+move 2.7000000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.111111111111111111111111111111111111111111111111 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.000222222222222222222222222222222222222222222222222 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.1111111111111111111111111E-1 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 2.2222222222222222222222222E-4 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -7815,31 +7815,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 271 to test-row
-move 5 to input-count
+move 2.7100000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.000783852635704487556339408191260043111894963746816 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00000156770527140897511267881638252008622378992749363 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -7.8385263570448755633940819E-4 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 1.5677052714089751126788164E-6 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -7848,31 +7848,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 272 to test-row
-move 5 to input-count
+move 2.7200000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.00052256842380299170422627212750669540792997583121 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00000104513684760598340845254425501339081585995166242 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -5.2256842380299170422627213E-4 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 1.0451368476059834084525443E-6 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -7881,28 +7881,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 273 to test-row
-move 4 to input-count
+move 2.7300000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.333333333333333333333333333333333333333333333333 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.000666666666666666666666666666666666666666666666667 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -3.3333333333333333333333333E-1 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 6.6666666666666666666666667E-4 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -7911,28 +7911,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 274 to test-row
-move 4 to input-count
+move 2.7400000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -7941,28 +7941,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 275 to test-row
-move 4 to input-count
+move 2.7500000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.000661375661375661375661375661375661375661375661376 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.00000132275132275132275132275132275132275132275132275 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -6.6137566137566137566137566E-4 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.3227513227513227513227513E-6 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -7971,28 +7971,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 276 to test-row
-move 4 to input-count
+move 2.7600000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.5 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0005 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.0000000000000000000000000E-1 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.0000000000000000000000000E-4 to expected-std
 initialize rm-beams-beam
-move 12 to beam-kind rm-kind-u
+move 1.2000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -8001,22 +8001,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 277 to test-row
-move 2 to input-count
+move 2.7700000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.25 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 2.5 to eg(2)
-move 0.00515388203202207568727676231996759628143399903172 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.2500000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.5000000000000000000000000E+0 to eg(2)
+move 5.1538820320220756872767623E-3 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -8024,22 +8024,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 278 to test-row
-move 2 to input-count
+move 2.7800000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.75 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.5 to eg(2)
-move 0.00309232921921324541236605739198055776886039941903 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 7.5000000000000000000000000E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.5000000000000000000000000E+0 to eg(2)
+move 3.0923292192132454123660574E-3 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -8047,22 +8047,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 279 to test-row
-move 2 to input-count
+move 2.7900000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -2.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -2.0 to eg(2)
-move 0.00447213595499957939281834733746255247088123671922 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -2.0000000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.0000000000000000000000000E+0 to eg(2)
+move 4.4721359549995793928183473E-3 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -8070,22 +8070,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 280 to test-row
-move 2 to input-count
+move 2.8000000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -8093,31 +8093,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 281 to test-row
-move 5 to input-count
+move 2.8100000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.25 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.16666666666666666666666666666666666666666666667 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -2.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00655796801184974097952506654215213927246097254454 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.2500000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.1666666666666666666666667E+0 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.0000000000000000000000000E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 6.5579680118497409795250665E-3 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -8126,31 +8126,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 282 to test-row
-move 5 to input-count
+move 2.8200000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.333333333333333333333333333333333333333333333333 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.444444444444444444444444444444444444444444444444 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 2.33333333333333333333333333333333333333333333333 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00706408058900103676952129074111064011606144697797 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -3.3333333333333333333333333E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 4.4444444444444444444444444E-1 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 2.3333333333333333333333333E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 7.0640805890010367695212907E-3 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -8159,31 +8159,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 283 to test-row
-move 5 to input-count
+move 2.8300000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0246913580246913580246913580246913580246913580247 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0133254948069762884577699392514207329022143836959 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0141093474426807760141093474426807760141093474427 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00126909474352155128169237516680197456211565559008 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00888366320465085897184662616761382193480958913058 to eg(5)
-move 0.0000714867679900362762237466984860736721484887329429 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -2.4691358024691358024691358E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.3325494806976288457769939E-2 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.4109347442680776014109347E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 1.2690947435215512816923752E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 8.8836632046508589718466262E-3 to eg(5)
+move 7.1486767990036276223746698E-5 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -8192,31 +8192,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 284 to test-row
-move 5 to input-count
+move 2.8400000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0203801685283166764648246129727611209092690574172 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0146319158664837677183356195701874714220393232739 to eg(2)
-move 1.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0266509896139525769155398785028414658044287673917 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.00139351579680797787793672567335118775447993554989 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00975461057765584514555707971345831428135954884926 to eg(5)
-move 0.000100369722586162590508239294347956745684961321918 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -2.0380168528316676464824613E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.4631915866483767718335620E-2 to eg(2)
+move 1.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.6650989613952576915539879E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 1.3935157968079778779367257E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 9.7546105776558451455570797E-3 to eg(5)
+move 1.0036972258616259050823929E-4 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -8225,28 +8225,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 285 to test-row
-move 4 to input-count
+move 2.8500000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -2.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -2.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.00447213595499957939281834733746255247088123671922 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -2.0000000000000000000000000E+0 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.0000000000000000000000000E+0 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 4.4721359549995793928183473E-3 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -8255,28 +8255,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 286 to test-row
-move 4 to input-count
+move 2.8600000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -8285,28 +8285,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 287 to test-row
-move 4 to input-count
+move 2.8700000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0440167343203858601552311050039733522448058711792 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0220083671601929300776155525019866761224029355896 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0020960349676374219121538621430463501068955176752 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0146722447734619533850770350013244507482686237264 to eg(4)
-move 0.0000857839281614627620824095758862168427390874223582 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -4.4016734320385860155231105E-2 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.2008367160192930077615553E-2 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 2.0960349676374219121538621E-3 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 1.4672244773461953385077035E-2 to eg(4)
+move 8.5783928161462762082409576E-5 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -8315,28 +8315,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 288 to test-row
-move 4 to input-count
+move 2.8800000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.578464834591373208759336783236316917611233471376 to eg(1)
-move 2.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.000578464834591373208759336783236316917611233471376 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.7846483459137320875933678E-1 to eg(1)
+move 2.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.7846483459137320875933678E-4 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -8345,22 +8345,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 289 to test-row
-move 2 to input-count
+move 2.8900000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.875 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 4.375 to eg(2)
-move 0.00894863816454772072152475076939608877112302781435 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.8750000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 4.3750000000000000000000000E+0 to eg(2)
+move 8.9486381645477207215247508E-3 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -8368,22 +8368,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 290 to test-row
-move 2 to input-count
+move 2.9000000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.125 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 2.625 to eg(2)
-move 0.00536918289872863243291485046163765326267381668861 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.1250000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.6250000000000000000000000E+0 to eg(2)
+move 5.3691828987286324329148505E-3 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -8391,22 +8391,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 291 to test-row
-move 2 to input-count
+move 2.9100000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 5.25 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -6.125 to eg(2)
-move 0.013327602935261839499907469297527065259381234787 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.2500000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -6.1250000000000000000000000E+0 to eg(2)
+move 1.3327602935261839499907469E-2 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -8414,22 +8414,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 292 to test-row
-move 2 to input-count
+move 2.9200000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -8437,31 +8437,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 293 to test-row
-move 5 to input-count
+move 2.9300000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -1.875 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 2.04166666666666666666666666666666666666666666667 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 3.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0100592860636881736464659444362508371600246885501 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.8750000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.0416666666666666666666667E+0 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 3.0000000000000000000000000E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 1.0059286063688173646465944E-2 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -8470,31 +8470,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 294 to test-row
-move 5 to input-count
+move 2.9400000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.875 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.36111111111111111111111111111111111111111111111 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -6.125 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0185961486288736812146540662441709403090237905166 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 8.7500000000000000000000000E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.3611111111111111111111111E+0 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -6.1250000000000000000000000E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 1.8596148628873681214654066E-2 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -8503,31 +8503,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 295 to test-row
-move 5 to input-count
+move 2.9500000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.113425925925925925925925925925925925925925925926 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.07141632373113854595336076817558299039780521262 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0648148148148148148148148148148148148148148148148 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.0102023319615912208504801097393689986282578875171 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.07141632373113854595336076817558299039780521262 to eg(5)
-move 0.000447490705433740898507385318544626112398577292153 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.1342592592592592592592593E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -7.1416323731138545953360768E-2 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -6.4814814814814814814814815E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -1.0202331961591220850480110E-2 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -7.1416323731138545953360768E-2 to eg(5)
+move 4.4749070543374089850738532E-4 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -8536,31 +8536,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 296 to test-row
-move 5 to input-count
+move 2.9600000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.163837448559670781893004115226337448559670781893 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.137231367169638774577046181984453589391860996799 to eg(2)
-move 2.33333333333333333333333333333333333333333333333 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.21424897119341563786008230452674897119341563786 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.0196044810242341106538637402834933699131229995428 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.137231367169638774577046181984453589391860996799 to eg(5)
-move 0.000996120811553170575011456524581596355227175365994 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.6383744855967078189300412E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.3723136716963877457704618E-1 to eg(2)
+move 2.3333333333333333333333333E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 2.1424897119341563786008230E-1 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -1.9604481024234110653863740E-2 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -1.3723136716963877457704618E-1 to eg(5)
+move 9.9612081155317057501145652E-4 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -8569,28 +8569,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 297 to test-row
-move 4 to input-count
+move 2.9700000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 5.25 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -6.125 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.013327602935261839499907469297527065259381234787 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.2500000000000000000000000E+0 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -6.1250000000000000000000000E+0 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.3327602935261839499907469E-2 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -8599,28 +8599,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 298 to test-row
-move 4 to input-count
+move 2.9800000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -8629,28 +8629,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 299 to test-row
-move 4 to input-count
+move 2.9900000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.353853278247476953904162555071004527030509698777 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.20641441231102822311076149045808597410113065762 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0294877731872897461586802129225837105858758082314 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.20641441231102822311076149045808597410113065762 to eg(4)
-move 0.000992560372787738759501753586407894848878733663858 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 3.5385327824747695390416256E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.0641441231102822311076149E-1 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.9487773187289746158680213E-2 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -2.0641441231102822311076149E-1 to eg(4)
+move 9.9256037278773875950175359E-4 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -8659,28 +8659,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 300 to test-row
-move 4 to input-count
+move 3.0000000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 7.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.578464834591373208759336783236316917611233471376 to eg(1)
-move -3.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.000578464834591373208759336783236316917611233471376 to expected-std
+move 7.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.7846483459137320875933678E-1 to eg(1)
+move -3.0000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.7846483459137320875933678E-4 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -8689,22 +8689,22 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 301 to test-row
-move 2 to input-count
+move 3.0100000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.25 to eg(2)
-move 0.0025 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.2500000000000000000000000E+0 to eg(2)
+move 2.5000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -8712,22 +8712,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 302 to test-row
-move 2 to input-count
+move 3.0200000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.75 to eg(2)
-move 0.0015 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 7.5000000000000000000000000E-1 to eg(2)
+move 1.5000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -8735,22 +8735,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 303 to test-row
-move 2 to input-count
+move 3.0300000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.5 to eg(2)
-move 0.001 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -5.0000000000000000000000000E-1 to eg(2)
+move 1.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -8758,22 +8758,22 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 304 to test-row
-move 2 to input-count
+move 3.0400000000000000000000000E+2 to test-row
+move 2.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_reactions" using
@@ -8781,31 +8781,31 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 305 to test-row
-move 5 to input-count
+move 3.0500000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.583333333333333333333333333333333333333333333333 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00116666666666666666666666666666666666666666666667 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 5.8333333333333333333333333E-1 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 1.1666666666666666666666667E-3 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -8814,31 +8814,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 306 to test-row
-move 5 to input-count
+move 3.0600000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.111111111111111111111111111111111111111111111111 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.000222222222222222222222222222222222222222222222222 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.1111111111111111111111111E-1 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 2.2222222222222222222222222E-4 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -8847,31 +8847,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 307 to test-row
-move 5 to input-count
+move 3.0700000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.00166568685087203605722124240642759161277679796198 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00000333137370174407211444248481285518322555359592397 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.6656868508720360572212424E-3 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 3.3313737017440721144424848E-6 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -8880,31 +8880,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 308 to test-row
-move 5 to input-count
+move 3.0800000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.000914494741655235482395976223136716963877457704618 to eg(2)
-move 0.666666666666666666666666666666666666666666666667 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00000182898948331047096479195244627343392775491540924 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -9.1449474165523548239597622E-4 to eg(2)
+move 6.6666666666666666666666667E-1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 1.8289894833104709647919524E-6 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_at" using
@@ -8913,28 +8913,28 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 309 to test-row
-move 4 to input-count
+move 3.0900000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.5 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.001 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -5.0000000000000000000000000E-1 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 1.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -8943,28 +8943,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 310 to test-row
-move 4 to input-count
+move 3.1000000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -8973,28 +8973,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 311 to test-row
-move 4 to input-count
+move 3.1100000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.00137552294751205812985097203137416725765018347435 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.0000027510458950241162597019440627483345153003669487 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.3755229475120581298509720E-3 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 2.7510458950241162597019441E-6 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -9003,28 +9003,28 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 312 to test-row
-move 4 to input-count
+move 3.1200000000000000000000000E+2 to test-row
+move 4.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 2.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.578464834591373208759336783236316917611233471376 to eg(1)
-move 0.0 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 21.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 0.000578464834591373208759336783236316917611233471376 to expected-std
+move 2.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 5.7846483459137320875933678E-1 to eg(1)
+move 0.0000000000000000000000000E+24 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 2.1000000000000000000000000E+1 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 5.7846483459137320875933678E-4 to expected-std
 initialize rm-beams-beam
-move 14 to beam-kind rm-kind-u
+move 1.4000000000000000000000000E+1 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 call static "rm_beams_extremes" using
@@ -9033,25 +9033,25 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 313 to test-row
-move 3 to input-count
+move 3.1300000000000000000000000E+2 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.85 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -2.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.575 to eg(3)
-move 0.00443825697768842582822419454048591380061672658606 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 8.5000000000000000000000000E-1 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.0000000000000000000000000E+0 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 5.7500000000000000000000000E-1 to eg(3)
+move 4.4382569776884258282241945E-3 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9060,25 +9060,25 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 314 to test-row
-move 3 to input-count
+move 3.1400000000000000000000000E+2 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.85 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 2.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.425 to eg(3)
-move 0.00428347113915805437168080552994623384328568444716 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -8.5000000000000000000000000E-1 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.0000000000000000000000000E+0 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 4.2500000000000000000000000E-1 to eg(3)
+move 4.2834711391580543716808055E-3 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9087,25 +9087,25 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 315 to test-row
-move 3 to input-count
+move 3.1500000000000000000000000E+2 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9114,25 +9114,25 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 316 to test-row
-move 3 to input-count
+move 3.1600000000000000000000000E+2 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9141,71 +9141,34 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 317 to test-row
-move 6 to input-count
+move 3.1700000000000000000000000E+2 to test-row
+move 6.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.85 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -2.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.575 to eg(3)
-move 1.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 21.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 3.0 to rm-value-u(6)
-move 0.006 to rm-std-dev-u(6)
-move 0.0 to eg(6)
-move 0.00443825697768842582822419454048591380061672658606 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 8.5000000000000000000000000E-1 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.0000000000000000000000000E+0 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 5.7500000000000000000000000E-1 to eg(3)
+move 1.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 2.1000000000000000000000000E+1 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 3.0000000000000000000000000E+0 to rm-value-u(6)
+move 6.0000000000000000000000000E-3 to rm-std-dev-u(6)
+move 0.0000000000000000000000000E+24 to eg(6)
+move 4.4382569776884258282241945E-3 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
-move rm-value-u(1) to beam-arg(1)
-move rm-value-u(2) to beam-arg(2)
-move rm-value-u(3) to beam-arg(3)
-call static "rm_beams_at" using
-  by reference rm-beams-beam
-  by value rm-value-u(4) rm-value-u(5) rm-value-u(6)
-  by reference plain-output rm-beams-error-detail returning rm-status-u
-end-call
-perform rm-beams-at-u
-move 1 to field-index
-perform check-reference
-move 318 to test-row
-move 6 to input-count
-initialize rm-inputs-u rm-deviations-u
-initialize expected-gradient rm-correlation-u
-set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.85 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -2.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.575 to eg(3)
-move 1.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 4.6 to eg(4)
-move 21.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 3.0 to rm-value-u(6)
-move 0.006 to rm-std-dev-u(6)
-move 0.0 to eg(6)
-move 0.0189277078643981611934245105713675856815766979565 to expected-std
-initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9215,34 +9178,34 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 319 to test-row
-move 6 to input-count
+move 3.1800000000000000000000000E+2 to test-row
+move 6.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.058712962962962962962962962962962962962962962963 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0151851851851851851851851851851851851851851851852 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0117281746031746031746031746031746031746031746032 to eg(3)
-move 1.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0730158730158730158730158730158730158730158730159 to eg(4)
-move 21.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00446787603930461073318216175359032501889644746788 to eg(5)
-move 3.0 to rm-value-u(6)
-move 0.006 to rm-std-dev-u(6)
-move 0.0312751322751322751322751322751322751322751322751 to eg(6)
-move 0.000355837707099297889539043435561455194634574763205 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 8.5000000000000000000000000E-1 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.0000000000000000000000000E+0 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 5.7500000000000000000000000E-1 to eg(3)
+move 1.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 4.6000000000000000000000000E+0 to eg(4)
+move 2.1000000000000000000000000E+1 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 3.0000000000000000000000000E+0 to rm-value-u(6)
+move 6.0000000000000000000000000E-3 to rm-std-dev-u(6)
+move 0.0000000000000000000000000E+24 to eg(6)
+move 1.8927707864398161193424511E-2 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9252,34 +9215,34 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 320 to test-row
-move 6 to input-count
+move 3.1900000000000000000000000E+2 to test-row
+move 6.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.0632103174603174603174603174603174603174603174603 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.00460317460317460317460317460317460317460317460317 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0147705026455026455026455026455026455026455026455 to eg(3)
-move 1.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.0938253968253968253968253968253968253968253968254 to eg(4)
-move 21.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00562685815066767447719828672209624590576971529352 to eg(5)
-move 3.0 to rm-value-u(6)
-move 0.006 to rm-std-dev-u(6)
-move 0.0393880070546737213403880070546737213403880070547 to eg(6)
-move 0.000451151387200172386992312785084808215024651021137 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -5.8712962962962962962962963E-2 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.5185185185185185185185185E-2 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.1728174603174603174603175E-2 to eg(3)
+move 1.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 7.3015873015873015873015873E-2 to eg(4)
+move 2.1000000000000000000000000E+1 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 4.4678760393046107331821618E-3 to eg(5)
+move 3.0000000000000000000000000E+0 to rm-value-u(6)
+move 6.0000000000000000000000000E-3 to rm-std-dev-u(6)
+move 3.1275132275132275132275132E-2 to eg(6)
+move 3.5583770709929788953904344E-4 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9289,31 +9252,68 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 321 to test-row
-move 5 to input-count
+move 3.2000000000000000000000000E+2 to test-row
+move 6.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.445 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.2 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.9775 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00405556176749904772055108381395942469416291798494 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -6.3210317460317460317460317E-2 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -4.6031746031746031746031746E-3 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.4770502645502645502645503E-2 to eg(3)
+move 1.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -9.3825396825396825396825397E-2 to eg(4)
+move 2.1000000000000000000000000E+1 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 5.6268581506676744771982867E-3 to eg(5)
+move 3.0000000000000000000000000E+0 to rm-value-u(6)
+move 6.0000000000000000000000000E-3 to rm-std-dev-u(6)
+move 3.9388007054673721340388007E-2 to eg(6)
+move 4.5115138720017238699231279E-4 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
+move rm-value-u(1) to beam-arg(1)
+move rm-value-u(2) to beam-arg(2)
+move rm-value-u(3) to beam-arg(3)
+call static "rm_beams_at" using
+  by reference rm-beams-beam
+  by value rm-value-u(4) rm-value-u(5) rm-value-u(6)
+  by reference plain-output rm-beams-error-detail returning rm-status-u
+end-call
+perform rm-beams-at-u
+move 4.0000000000000000000000000E+0 to field-index
+perform check-reference
+move 3.2100000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
+initialize rm-inputs-u rm-deviations-u
+initialize expected-gradient rm-correlation-u
+set rm-corr-pointer-u to null
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.4450000000000000000000000E+0 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.2000000000000000000000000E+0 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 9.7750000000000000000000000E-1 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 4.0555617674990477205510838E-3 to expected-std
+initialize rm-beams-beam
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9323,31 +9323,31 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 322 to test-row
-move 5 to input-count
+move 3.2200000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.002 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.0000000000000000000000000E+0 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 2.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9357,31 +9357,31 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 323 to test-row
-move 5 to input-count
+move 3.2300000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.109339618627358051035662502079806028969751981732 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0327393931654422974119226145522457989732907658618 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0205423101204451712392882688774184155889000928706 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0078256419506457795197288643342546345100571782364 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0547794936545204566381020503397824415704002476548 to eg(5)
-move 0.000309903494791328753013698418569700335801757693188 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.0933961862735805103566250E-1 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -3.2739393165442297411922615E-2 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.0542310120445171239288269E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 7.8256419506457795197288643E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 5.4779493654520456638102050E-2 to eg(5)
+move 3.0990349479132875301369842E-4 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9391,31 +9391,31 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 324 to test-row
-move 5 to input-count
+move 3.2400000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.362180169020080172876762719775037004354840049077 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.271073428166465926527375844095609273149192979142 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00065199515999974608148558364368516746091317872207 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 3.6218016902008017287676272E-1 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.7107342816646592652737584E-1 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 6.5199515999974608148558364E-4 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9425,25 +9425,25 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 325 to test-row
-move 3 to input-count
+move 3.2500000000000000000000000E+2 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.85 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -2.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.575 to eg(3)
-move 0.00443825697768842582822419454048591380061672658606 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 8.5000000000000000000000000E-1 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.0000000000000000000000000E+0 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 5.7500000000000000000000000E-1 to eg(3)
+move 4.4382569776884258282241945E-3 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9452,25 +9452,25 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 326 to test-row
-move 3 to input-count
+move 3.2600000000000000000000000E+2 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.85 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 2.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.425 to eg(3)
-move 0.00428347113915805437168080552994623384328568444716 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -8.5000000000000000000000000E-1 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.0000000000000000000000000E+0 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 4.2500000000000000000000000E-1 to eg(3)
+move 4.2834711391580543716808055E-3 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9479,25 +9479,25 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 327 to test-row
-move 3 to input-count
+move 3.2700000000000000000000000E+2 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9506,25 +9506,25 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 328 to test-row
-move 3 to input-count
+move 3.2800000000000000000000000E+2 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9533,34 +9533,34 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 329 to test-row
-move 6 to input-count
+move 3.2900000000000000000000000E+2 to test-row
+move 6.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.85 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -2.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.425 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 21.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 3.0 to rm-value-u(6)
-move 0.006 to rm-std-dev-u(6)
-move 0.0 to eg(6)
-move 0.00428347113915805437168080552994623384328568444716 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 8.5000000000000000000000000E-1 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.0000000000000000000000000E+0 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -4.2500000000000000000000000E-1 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 2.1000000000000000000000000E+1 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 3.0000000000000000000000000E+0 to rm-value-u(6)
+move 6.0000000000000000000000000E-3 to rm-std-dev-u(6)
+move 0.0000000000000000000000000E+24 to eg(6)
+move 4.2834711391580543716808055E-3 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9570,34 +9570,34 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 330 to test-row
-move 6 to input-count
+move 3.3000000000000000000000000E+2 to test-row
+move 6.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 2.55 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 2.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.425 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -3.4 to eg(4)
-move 21.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 3.0 to rm-value-u(6)
-move 0.006 to rm-std-dev-u(6)
-move 0.0 to eg(6)
-move 0.0144598798404412752575060567082524581802735973358 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 2.5500000000000000000000000E+0 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.0000000000000000000000000E+0 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 4.2500000000000000000000000E-1 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -3.4000000000000000000000000E+0 to eg(4)
+move 2.1000000000000000000000000E+1 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 3.0000000000000000000000000E+0 to rm-value-u(6)
+move 6.0000000000000000000000000E-3 to rm-std-dev-u(6)
+move 0.0000000000000000000000000E+24 to eg(6)
+move 1.4459879840441275257506057E-2 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9607,34 +9607,34 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 331 to test-row
-move 6 to input-count
+move 3.3100000000000000000000000E+2 to test-row
+move 6.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.00474470899470899470899470899470899470899470899471 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0229100529100529100529100529100529100529100529101 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0113670634920634920634920634920634920634920634921 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0539682539682539682539682539682539682539682539683 to eg(4)
-move 21.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move -0.00433030990173847316704459561602418745275888133031 to eg(5)
-move 3.0 to rm-value-u(6)
-move 0.006 to rm-std-dev-u(6)
-move -0.0303121693121693121693121693121693121693121693122 to eg(6)
-move 0.000288847066860109547340457346371010460200884136279 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -4.7447089947089947089947090E-3 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.2910052910052910052910053E-2 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.1367063492063492063492063E-2 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 5.3968253968253968253968254E-2 to eg(4)
+move 2.1000000000000000000000000E+1 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move -4.3303099017384731670445956E-3 to eg(5)
+move 3.0000000000000000000000000E+0 to rm-value-u(6)
+move 6.0000000000000000000000000E-3 to rm-std-dev-u(6)
+move -3.0312169312169312169312169E-2 to eg(6)
+move 2.8884706686010954734045735E-4 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9644,34 +9644,34 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 332 to test-row
-move 6 to input-count
+move 3.3200000000000000000000000E+2 to test-row
+move 6.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.135662698412698412698412698412698412698412698413 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0334920634920634920634920634920634920634920634921 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0136157407407407407407407407407407407407407407407 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0909365079365079365079365079365079365079365079365 to eg(4)
-move 21.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00518694885361552028218694885361552028218694885362 to eg(5)
-move 3.0 to rm-value-u(6)
-move 0.006 to rm-std-dev-u(6)
-move 0.0363086419753086419753086419753086419753086419753 to eg(6)
-move 0.000452772517383982730694521465342675520833585194898 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.3566269841269841269841270E-1 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -3.3492063492063492063492063E-2 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.3615740740740740740740741E-2 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 9.0936507936507936507936508E-2 to eg(4)
+move 2.1000000000000000000000000E+1 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 5.1869488536155202821869489E-3 to eg(5)
+move 3.0000000000000000000000000E+0 to rm-value-u(6)
+move 6.0000000000000000000000000E-3 to rm-std-dev-u(6)
+move 3.6308641975308641975308642E-2 to eg(6)
+move 4.5277251738398273069452147E-4 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9681,31 +9681,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 333 to test-row
-move 5 to input-count
+move 3.3300000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.445 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.2 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.9775 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00405556176749904772055108381395942469416291798494 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.4450000000000000000000000E+0 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.2000000000000000000000000E+0 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 9.7750000000000000000000000E-1 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 4.0555617674990477205510838E-3 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9715,31 +9715,31 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 334 to test-row
-move 5 to input-count
+move 3.3400000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 1.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.002 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 1.0000000000000000000000000E+0 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 2.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9749,31 +9749,31 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 335 to test-row
-move 5 to input-count
+move 3.3500000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.109339618627358051035662502079806028969751981732 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0327393931654422974119226145522457989732907658618 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0205423101204451712392882688774184155889000928706 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0078256419506457795197288643342546345100571782364 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0547794936545204566381020503397824415704002476548 to eg(5)
-move 0.000309903494791328753013698418569700335801757693188 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.0933961862735805103566250E-1 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -3.2739393165442297411922615E-2 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.0542310120445171239288269E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 7.8256419506457795197288643E-3 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 5.4779493654520456638102050E-2 to eg(5)
+move 3.0990349479132875301369842E-4 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9783,31 +9783,31 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 336 to test-row
-move 5 to input-count
+move 3.3600000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.362180169020080172876762719775037004354840049077 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.271073428166465926527375844095609273149192979142 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.00065199515999974608148558364368516746091317872207 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 3.6218016902008017287676272E-1 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 2.7107342816646592652737584E-1 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 6.5199515999974608148558364E-4 to expected-std
 initialize rm-beams-beam
-move 0 to beam-kind rm-kind-u
+move 0.0000000000000000000000000E+25 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9817,25 +9817,25 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 337 to test-row
-move 3 to input-count
+move 3.3700000000000000000000000E+2 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 1.0 to eg(3)
-move 0.003 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.0000000000000000000000000E+0 to eg(3)
+move 3.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9844,25 +9844,25 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 338 to test-row
-move 3 to input-count
+move 3.3800000000000000000000000E+2 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9871,25 +9871,25 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 339 to test-row
-move 3 to input-count
+move 3.3900000000000000000000000E+2 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -8.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -1.7 to eg(3)
-move 0.0167931533667742104617482655032437681340594084732 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -8.0000000000000000000000000E+0 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.7000000000000000000000000E+0 to eg(3)
+move 1.6793153366774210461748266E-2 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9898,25 +9898,25 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 340 to test-row
-move 3 to input-count
+move 3.4000000000000000000000000E+2 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9925,34 +9925,34 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 341 to test-row
-move 6 to input-count
+move 3.4100000000000000000000000E+2 to test-row
+move 6.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 1.0 to eg(3)
-move 1.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 21.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 3.0 to rm-value-u(6)
-move 0.006 to rm-std-dev-u(6)
-move 0.0 to eg(6)
-move 0.003 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.0000000000000000000000000E+0 to eg(3)
+move 1.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 2.1000000000000000000000000E+1 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 3.0000000000000000000000000E+0 to rm-value-u(6)
+move 6.0000000000000000000000000E-3 to rm-std-dev-u(6)
+move 0.0000000000000000000000000E+24 to eg(6)
+move 3.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9962,34 +9962,34 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 342 to test-row
-move 6 to input-count
+move 3.4200000000000000000000000E+2 to test-row
+move 6.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -8.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.7 to eg(3)
-move 1.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 8.0 to eg(4)
-move 21.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 3.0 to rm-value-u(6)
-move 0.006 to rm-std-dev-u(6)
-move 0.0 to eg(6)
-move 0.035838666269826504245354132415697174058321022731 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -8.0000000000000000000000000E+0 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -7.0000000000000000000000000E-1 to eg(3)
+move 1.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 8.0000000000000000000000000E+0 to eg(4)
+move 2.1000000000000000000000000E+1 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 3.0000000000000000000000000E+0 to rm-value-u(6)
+move 6.0000000000000000000000000E-3 to rm-std-dev-u(6)
+move 0.0000000000000000000000000E+24 to eg(6)
+move 3.5838666269826504245354132E-2 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -9999,34 +9999,34 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 343 to test-row
-move 6 to input-count
+move 3.4300000000000000000000000E+2 to test-row
+move 6.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.126984126984126984126984126984126984126984126984 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0190476190476190476190476190476190476190476190476 to eg(3)
-move 1.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.0888888888888888888888888888888888888888888888889 to eg(4)
-move 21.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00725623582766439909297052154195011337868480725624 to eg(5)
-move 3.0 to rm-value-u(6)
-move 0.006 to rm-std-dev-u(6)
-move 0.0507936507936507936507936507936507936507936507937 to eg(6)
-move 0.000537011243631195863376244279057240917391576936465 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -1.2698412698412698412698413E-1 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.9047619047619047619047619E-2 to eg(3)
+move 1.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -8.8888888888888888888888889E-2 to eg(4)
+move 2.1000000000000000000000000E+1 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 7.2562358276643990929705215E-3 to eg(5)
+move 3.0000000000000000000000000E+0 to rm-value-u(6)
+move 6.0000000000000000000000000E-3 to rm-std-dev-u(6)
+move 5.0793650793650793650793651E-2 to eg(6)
+move 5.3701124363119586337624428E-4 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10036,34 +10036,34 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 344 to test-row
-move 6 to input-count
+move 3.4400000000000000000000000E+2 to test-row
+move 6.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.0634920634920634920634920634920634920634920634921 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0108465608465608465608465608465608465608465608466 to eg(3)
-move 1.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.152380952380952380952380952380952380952380952381 to eg(4)
-move 21.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00413202317964222726127488032249937011841773746536 to eg(5)
-move 3.0 to rm-value-u(6)
-move 0.006 to rm-std-dev-u(6)
-move 0.0289241622574955908289241622574955908289241622575 to eg(6)
-move 0.000647493453290281943766320257253140874546960558887 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -6.3492063492063492063492063E-2 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.0846560846560846560846561E-2 to eg(3)
+move 1.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -1.5238095238095238095238095E-1 to eg(4)
+move 2.1000000000000000000000000E+1 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 4.1320231796422272612748803E-3 to eg(5)
+move 3.0000000000000000000000000E+0 to rm-value-u(6)
+move 6.0000000000000000000000000E-3 to rm-std-dev-u(6)
+move 2.8924162257495590828924162E-2 to eg(6)
+move 6.4749345329028194376632026E-4 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10073,31 +10073,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 345 to test-row
-move 5 to input-count
+move 3.4500000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -8.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -1.7 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0167931533667742104617482655032437681340594084732 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -8.0000000000000000000000000E+0 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.7000000000000000000000000E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 1.6793153366774210461748266E-2 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10107,31 +10107,31 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 346 to test-row
-move 5 to input-count
+move 3.4600000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10141,31 +10141,31 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 347 to test-row
-move 5 to input-count
+move 3.4700000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.183492063492063492063492063492063492063492063492 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.68 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0787486772486772486772486772486772486772486772487 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0299994960947341899722852103804484756865709246662 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.209996472663139329805996472663139329805996472663 to eg(5)
-move 0.00174812585485409077459466708882855526410336860957 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.8349206349206349206349206E-1 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -6.8000000000000000000000000E-1 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -7.8748677248677248677248677E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 2.9999496094734189972285210E-2 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 2.0999647266313932980599647E-1 to eg(5)
+move 1.7481258548540907745946671E-3 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10175,31 +10175,31 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 348 to test-row
-move 5 to input-count
+move 3.4800000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.001 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 1.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10209,25 +10209,25 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 349 to test-row
-move 3 to input-count
+move 3.4900000000000000000000000E+2 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 1.0 to eg(3)
-move 0.003 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 1.0000000000000000000000000E+0 to eg(3)
+move 3.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10236,25 +10236,25 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 350 to test-row
-move 3 to input-count
+move 3.5000000000000000000000000E+2 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10263,25 +10263,25 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 351 to test-row
-move 3 to input-count
+move 3.5100000000000000000000000E+2 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -8.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -1.7 to eg(3)
-move 0.0167931533667742104617482655032437681340594084732 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -8.0000000000000000000000000E+0 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.7000000000000000000000000E+0 to eg(3)
+move 1.6793153366774210461748266E-2 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10290,25 +10290,25 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 352 to test-row
-move 3 to input-count
+move 3.5200000000000000000000000E+2 to test-row
+move 3.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10317,34 +10317,34 @@ call static "rm_beams_reactions" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-reactions-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 353 to test-row
-move 6 to input-count
+move 3.5300000000000000000000000E+2 to test-row
+move 6.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 21.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 3.0 to rm-value-u(6)
-move 0.006 to rm-std-dev-u(6)
-move 0.0 to eg(6)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 2.1000000000000000000000000E+1 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 3.0000000000000000000000000E+0 to rm-value-u(6)
+move 6.0000000000000000000000000E-3 to rm-std-dev-u(6)
+move 0.0000000000000000000000000E+24 to eg(6)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10354,34 +10354,34 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 354 to test-row
-move 6 to input-count
+move 3.5400000000000000000000000E+2 to test-row
+move 6.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 21.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 3.0 to rm-value-u(6)
-move 0.006 to rm-std-dev-u(6)
-move 0.0 to eg(6)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 2.1000000000000000000000000E+1 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 3.0000000000000000000000000E+0 to rm-value-u(6)
+move 6.0000000000000000000000000E-3 to rm-std-dev-u(6)
+move 0.0000000000000000000000000E+24 to eg(6)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10391,34 +10391,34 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 355 to test-row
-move 6 to input-count
+move 3.5500000000000000000000000E+2 to test-row
+move 6.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.215873015873015873015873015873015873015873015873 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0229365079365079365079365079365079365079365079365 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 21.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.00873771730914588057445200302343159486016628873772 to eg(5)
-move 3.0 to rm-value-u(6)
-move 0.006 to rm-std-dev-u(6)
-move 0.061164021164021164021164021164021164021164021164 to eg(6)
-move 0.00057247308106845024276245344803736211024036971828 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -2.1587301587301587301587302E-1 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -2.2936507936507936507936508E-2 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 2.1000000000000000000000000E+1 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 8.7377173091458805744520030E-3 to eg(5)
+move 3.0000000000000000000000000E+0 to rm-value-u(6)
+move 6.0000000000000000000000000E-3 to rm-std-dev-u(6)
+move 6.1164021164021164021164021E-2 to eg(6)
+move 5.7247308106845024276245345E-4 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10428,34 +10428,34 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 356 to test-row
-move 6 to input-count
+move 3.5600000000000000000000000E+2 to test-row
+move 6.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.464126984126984126984126984126984126984126984127 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0558121693121693121693121693121693121693121693122 to eg(3)
-move 3.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move -0.183492063492063492063492063492063492063492063492 to eg(4)
-move 21.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0212617787855883093978332073570168808264046359284 to eg(5)
-move 3.0 to rm-value-u(6)
-move 0.006 to rm-std-dev-u(6)
-move 0.148832451499118165784832451499118165784832451499 to eg(6)
-move 0.00149570750577214998273967677756685522565259830232 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -4.6412698412698412698412698E-1 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -5.5812169312169312169312169E-2 to eg(3)
+move 3.0000000000000000000000000E+0 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move -1.8349206349206349206349206E-1 to eg(4)
+move 2.1000000000000000000000000E+1 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 2.1261778785588309397833207E-2 to eg(5)
+move 3.0000000000000000000000000E+0 to rm-value-u(6)
+move 6.0000000000000000000000000E-3 to rm-std-dev-u(6)
+move 1.4883245149911816578483245E-1 to eg(6)
+move 1.4957075057721499827396768E-3 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10465,31 +10465,31 @@ call static "rm_beams_at" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-at-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 357 to test-row
-move 5 to input-count
+move 3.5700000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -8.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -1.7 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0167931533667742104617482655032437681340594084732 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -8.0000000000000000000000000E+0 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -1.7000000000000000000000000E+0 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 1.6793153366774210461748266E-2 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10499,31 +10499,31 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 1 to field-index
+move 1.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 358 to test-row
-move 5 to input-count
+move 3.5800000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 0.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.0 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 0.0000000000000000000000000E+24 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 0.0000000000000000000000000E+24 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10533,31 +10533,31 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 2 to field-index
+move 2.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 359 to test-row
-move 5 to input-count
+move 3.5900000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move -0.183492063492063492063492063492063492063492063492 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move -0.68 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move -0.0787486772486772486772486772486772486772486772487 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0299994960947341899722852103804484756865709246662 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.209996472663139329805996472663139329805996472663 to eg(5)
-move 0.00174812585485409077459466708882855526410336860957 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move -1.8349206349206349206349206E-1 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move -6.8000000000000000000000000E-1 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move -7.8748677248677248677248677E-2 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 2.9999496094734189972285210E-2 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 2.0999647266313932980599647E-1 to eg(5)
+move 1.7481258548540907745946671E-3 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10567,31 +10567,31 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 3 to field-index
+move 3.0000000000000000000000000E+0 to field-index
 perform check-reference
-move 360 to test-row
-move 5 to input-count
+move 3.6000000000000000000000000E+2 to test-row
+move 5.0000000000000000000000000E+0 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
 set rm-corr-pointer-u to null
-move 4.0 to rm-value-u(1)
-move 0.001 to rm-std-dev-u(1)
-move 1.0 to eg(1)
-move 1.7 to rm-value-u(2)
-move 0.002 to rm-std-dev-u(2)
-move 0.0 to eg(2)
-move 8.0 to rm-value-u(3)
-move 0.003 to rm-std-dev-u(3)
-move 0.0 to eg(3)
-move 21.0 to rm-value-u(4)
-move 0.004 to rm-std-dev-u(4)
-move 0.0 to eg(4)
-move 3.0 to rm-value-u(5)
-move 0.005 to rm-std-dev-u(5)
-move 0.0 to eg(5)
-move 0.001 to expected-std
+move 4.0000000000000000000000000E+0 to rm-value-u(1)
+move 1.0000000000000000000000000E-3 to rm-std-dev-u(1)
+move 1.0000000000000000000000000E+0 to eg(1)
+move 1.7000000000000000000000000E+0 to rm-value-u(2)
+move 2.0000000000000000000000000E-3 to rm-std-dev-u(2)
+move 0.0000000000000000000000000E+24 to eg(2)
+move 8.0000000000000000000000000E+0 to rm-value-u(3)
+move 3.0000000000000000000000000E-3 to rm-std-dev-u(3)
+move 0.0000000000000000000000000E+24 to eg(3)
+move 2.1000000000000000000000000E+1 to rm-value-u(4)
+move 4.0000000000000000000000000E-3 to rm-std-dev-u(4)
+move 0.0000000000000000000000000E+24 to eg(4)
+move 3.0000000000000000000000000E+0 to rm-value-u(5)
+move 5.0000000000000000000000000E-3 to rm-std-dev-u(5)
+move 0.0000000000000000000000000E+24 to eg(5)
+move 1.0000000000000000000000000E-3 to expected-std
 initialize rm-beams-beam
-move 6 to beam-kind rm-kind-u
+move 6.0000000000000000000000000E+0 to beam-kind rm-kind-u
 move rm-value-u(1) to beam-arg(1)
 move rm-value-u(2) to beam-arg(2)
 move rm-value-u(3) to beam-arg(3)
@@ -10601,7 +10601,7 @@ call static "rm_beams_extremes" using
   by reference plain-output rm-beams-error-detail returning rm-status-u
 end-call
 perform rm-beams-extremes-u
-move 4 to field-index
+move 4.0000000000000000000000000E+0 to field-index
 perform check-reference
 display "COBOL uncertainty reference: 360 rows passed"
 goback.

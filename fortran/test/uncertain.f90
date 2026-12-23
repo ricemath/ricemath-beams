@@ -22,7 +22,7 @@ program uncertain
   span%std_dev = 0
   load_x%std_dev = 0
   status = rm_beams_influence_reaction_a(span, load_x, out)
-  if (status /= 0 .or. out%std_dev /= 0) error stop 'exact'
+  if (status /= 0 .or. abs(out%std_dev) > 0) error stop 'exact'
   load_x = measured(0.01_c_double, 0.01_c_double)
   status = rm_beams_influence_reaction_a(span, load_x, out)
   if (status /= 0 .or. mod(out%note,256) /= 1) error stop 'near limit'
@@ -33,7 +33,7 @@ program uncertain
   if (status /= 0 .or. mod(out%note,256) /= 1) error stop 'corner'
   keep = out%value
   status = rm_beams_influence_shear(span, section, load_x, out, detail)
-  if (mod(status,256) /= 7 .or. out%value /= keep) error stop 'jump'
+  if (mod(status,256) /= 7 .or. transfer(out%value,0_c_int64_t) /= transfer(keep,0_c_int64_t)) error stop 'jump'
   bad = 0
   status = rm_beams_influence_reaction_a(span, load_x, out, detail, bad)
   if (mod(status,256) /= 1 .or. rm_beams_chars(detail%field) /= 'corr') error stop 'shape'
