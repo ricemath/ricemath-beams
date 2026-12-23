@@ -649,6 +649,7 @@ my $measured = influence_reaction_a(4, { value => 2, std_dev => 0.01 });
 
 Beam functions `reactions(beam)`, `at(beam, x, e, i)` and `extremes(beam, e, i)`
 use a beam hash `{ kind => 0, args => [4, 2, 3] }`, with C beam-kind codes.
+The float forms are `reactions_f32`, `at_f32` and `extremes_f32`.
 Replace constructor arguments or method inputs with measured hashes in the same order.
 For example, `at({kind => 0, args => [4, {value => 2, std_dev => 0.01}, 3]}, 2, 21, 3)`.
 Each output is a measured hash. A jump makes the field `undef`; `unavailable` maps its

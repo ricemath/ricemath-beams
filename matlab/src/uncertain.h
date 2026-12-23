@@ -55,8 +55,7 @@ static void run_uncertain(int nrhs, const mxArray *prhs[], mxArray *plhs[])
         }
         const char *fields[] = {"value", "std_dev", "gradient"};
         mxArray *unavailable = mxCreateStructMatrix(1, 1, 0, NULL);
-        plhs[0] = e->nout == 1 ? mxCreateStructMatrix(1, 1, 0, NULL) :
-            mxCreateStructMatrix(1, 1, 0, NULL);
+        plhs[0] = mxCreateStructMatrix(1, 1, 0, NULL);
         for (size_t k = 0; k < e->nout; k++) {
             mxArray *r = e->nout == 1 ? plhs[0] : mxCreateStructMatrix(1, 1, 3, fields);
             if ((notes[k] & 255) == 2) {
