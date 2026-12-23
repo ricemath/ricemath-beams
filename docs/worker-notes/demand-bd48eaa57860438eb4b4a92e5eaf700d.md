@@ -22,3 +22,5 @@ Full gate continues; the ARM cross-target regression checks are running. No addi
 The full gate passed ARM checks and Go lint (zero issues) and is running the remaining language bindings. All Excel-specific functional and lint checks have already passed independently.
 Go race tests and benchmarks passed. The full gate continues through its module isolation, cross-build and other language checks.
 Full gate passed Go validation and reached Python extension builds; continuing to wait for its final Excel and XLL stages.
+Full gate completed Python and Perl stages and reached R; the remaining gate stages include MATLAB, Excel and XLL.
+Full gate reached Excel and caught an unnecessary optional chain in the recently expanded exact-input test. Replaced it with an explicit assertion; strict ESLint and formatting now pass. Restarting the full gate.

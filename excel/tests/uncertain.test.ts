@@ -29,9 +29,10 @@ await test("Given reference inputs, When Excel _U runs, Then values keep plain b
     assert.ok(Math.abs(Number(stdDev) - Number(sigma)) <= 1e-9 * Number(sigma));
     assert.equal(note, "");
     const exact = fn(...values, ...values.map(() => 0))[0];
-    assert.ok(Object.is(exact?.[0], plain(...values)));
-    assert.equal(exact?.[1], 0);
-    assert.equal(exact?.[2], "");
+    assert.ok(exact);
+    assert.ok(Object.is(exact[0], plain(...values)));
+    assert.equal(exact[1], 0);
+    assert.equal(exact[2], "");
     count++;
   }
   assert.equal(count, 30);
