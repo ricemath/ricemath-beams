@@ -138,7 +138,11 @@ pub fn call<T: Float>(
 ) -> Result<(), Fault> {
     out.clear();
     if what >= 10 {
-        return if core::mem::size_of::<T>() == 4 { uncertain::call_f32(function, what - 10, args, out) } else { uncertain::call_f64(function, what - 10, args, out) };
+        return if core::mem::size_of::<T>() == 4 {
+            uncertain::call_f32(function, what - 10, args, out)
+        } else {
+            uncertain::call_f64(function, what - 10, args, out)
+        };
     }
     match function {
         17 | 18 => loaded::<T>(function == 18, what, args, out),
@@ -495,7 +499,10 @@ fn run<T: Float>(function: u32, what: u32) -> i32 {
         let State { args, out, error } = &mut *s.borrow_mut();
         *error = match call::<T>(function, what, args, out) {
             Ok(()) => blank_error(0),
-            Err(Fault::Uncertain(record)) => { out.clear(); record },
+            Err(Fault::Uncertain(record)) => {
+                out.clear();
+                record
+            }
             Err(Fault::Core(e)) => {
                 out.clear();
                 let record = error_record(&e);

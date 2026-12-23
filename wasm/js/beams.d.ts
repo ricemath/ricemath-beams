@@ -84,20 +84,34 @@ export interface SpanEnds {
   shearRight: number;
 }
 
+export interface Measured { value: number; stdDev: number }
+export interface UncertainResult extends Measured { gradient: number[]; warnings: string[]; unavailable: Record<string, string> }
+export interface UncertainReactions { forceA: UncertainResult | null; forceB: UncertainResult | null; momentA: UncertainResult | null; momentB: UncertainResult | null; warnings: string[]; unavailable: Record<string, string> }
+export interface UncertainResponse { shear: UncertainResult | null; moment: UncertainResult | null; slope: UncertainResult | null; deflection: UncertainResult | null; warnings: string[]; unavailable: Record<string, string> }
+export interface UncertainExtremes { moment: {value: UncertainResult | null; x: UncertainResult | null}; deflection: {value: UncertainResult | null; x: UncertainResult | null}; warnings: string[]; unavailable: Record<string, string> }
 export interface Functions {
   call(name: string, what: What, args: ArrayLike<number>): Float64Array;
   reactions(kind: string, args: ArrayLike<number>): Reactions;
+  reactions(kind: string, args: ArrayLike<number | Measured>): UncertainReactions;
   at(kind: string, args: ArrayLike<number>, x: number, e: number, i: number): Response;
+  at(kind: string, args: ArrayLike<number | Measured>, x: number | Measured, e: number | Measured, i: number | Measured): UncertainResponse;
   extremes(kind: string, args: ArrayLike<number>, e: number, i: number): Extremes;
+  extremes(kind: string, args: ArrayLike<number | Measured>, e: number | Measured, i: number | Measured): UncertainExtremes;
   loadedReactions(length: number, supports: SupportName, loads: LoadSpec[]): Reactions;
   loadedAt(length: number, supports: SupportName, loads: LoadSpec[], x: number, e: number, i: number): Response;
   loadedExtremes(length: number, supports: SupportName, loads: LoadSpec[], e: number, i: number): Extremes;
   influenceReactionA(span: number, loadX: number): number;
+  influenceReactionA(span: number | Measured, loadX: number | Measured): UncertainResult;
   influenceReactionB(span: number, loadX: number): number;
+  influenceReactionB(span: number | Measured, loadX: number | Measured): UncertainResult;
   influenceShear(span: number, section: number, loadX: number): number;
+  influenceShear(span: number | Measured, section: number | Measured, loadX: number | Measured): UncertainResult;
   influenceMoment(span: number, section: number, loadX: number): number;
+  influenceMoment(span: number | Measured, section: number | Measured, loadX: number | Measured): UncertainResult;
   influenceDeflection(span: number, section: number, loadX: number, e: number, i: number): number;
+  influenceDeflection(span: number | Measured, section: number | Measured, loadX: number | Measured, e: number | Measured, i: number | Measured): UncertainResult;
   influenceSlope(span: number, section: number, loadX: number, e: number, i: number): number;
+  influenceSlope(span: number | Measured, section: number | Measured, loadX: number | Measured, e: number | Measured, i: number | Measured): UncertainResult;
   searchExtremes(kind: string, args: ArrayLike<number>, e: number, i: number, couples: ArrayLike<number>): Extremes;
   continuousExtremes(spans: SpanLoad[], e: number, i: number): Extremes[];
   movingMaxMomentAt(span: number, section: number, axles: ArrayLike<number>, spacings: ArrayLike<number>): MovingMoment;

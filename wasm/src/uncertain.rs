@@ -1,6 +1,6 @@
 //! Uncertainty protocol over the shared C propagation boundary.
-use ricemath_beams_capi::*;
 use crate::{Fault, RmBeamsError, blank_error, copy_text};
+use ricemath_beams_capi::*;
 
 macro_rules! dispatch {
     ($name:ident, $t:ty, $rp:ident, $at:ident, $ex:ident, $($id:literal => $f:ident),*) => {
@@ -41,8 +41,18 @@ macro_rules! dispatch {
 }
 fn detail_record(rc: i32, d: &RmBeamsErrorDetail) -> RmBeamsError {
     let mut r = blank_error(rc & 255);
-    let name: String = d.field.iter().take_while(|x| **x != 0).map(|x| char::from(x.to_ne_bytes()[0])).collect();
-    let reason: String = d.reason.iter().take_while(|x| **x != 0).map(|x| char::from(x.to_ne_bytes()[0])).collect();
+    let name: String = d
+        .field
+        .iter()
+        .take_while(|x| **x != 0)
+        .map(|x| char::from(x.to_ne_bytes()[0]))
+        .collect();
+    let reason: String = d
+        .reason
+        .iter()
+        .take_while(|x| **x != 0)
+        .map(|x| char::from(x.to_ne_bytes()[0]))
+        .collect();
     copy_text(&mut r.name, &name);
     copy_text(&mut r.reason, &reason);
     r
