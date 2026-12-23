@@ -111,7 +111,7 @@ Each task has a guide page. See also the [guide index](https://github.com/ricema
 
 **Index.** This index follows the re-exports in [src/lib.rs](https://github.com/ricemath/ricemath-beams/blob/main/src/lib.rs). Each name links to its section.
 
-- [`batch_kernel`](#batch_kernel): returns Kernel name; inputs None. Returns `"scalar"`.
+- [`batch_kernel`](#batch_kernel): returns the selected kernel name: `"scalar"`, `"avx2"` or `"neon"`, depending on features and processor support.
 - [`influence_reaction_a_batch`](#influence_reaction_a_batch): returns One reaction result per lane; inputs span, load_x slices. Rust library only.
 - [`influence_reaction_b_batch`](#influence_reaction_b_batch): returns One reaction result per lane; inputs span, load_x slices. Rust library only.
 - [`influence_shear_batch`](#influence_shear_batch): returns One shear result per lane; inputs span, section, load_x slices. Rust library only.
@@ -873,17 +873,17 @@ Reactions { force_a: 23.000, force_b: 19.000, moment_a: 0.000, moment_b: 0.000 }
 ### `batch_kernel`
 
 - **Call:** `batch_kernel()`
-- **Example:** `assert_eq!(ricemath_beams::batch_kernel(), "scalar");`
+- **Example:** `assert!(["scalar", "avx2", "neon"].contains(&ricemath_beams::batch_kernel()));`
 
 - **In plain words:** Tells which lane kernel the batch functions use.
 
 - **Inputs:** None.
 
-- **Result:** The text `"scalar"`.
+- **Result:** The text `"avx2"`, `"neon"` or `"scalar"`, according to the enabled features, target and processor support described above.
 
 - **Errors:** Never.
 
-- **Method:** Returns a fixed text.
+- **Method:** Reports the selected lane kernel name: `"avx2"` on supported x86_64 builds with `simd` and `std`, `"neon"` on ARM64 builds with `simd`, and `"scalar"` otherwise or when `RICEMATH_BEAMS_FORCE_SCALAR` is set.
 
 
 ### `influence_reaction_a_batch`

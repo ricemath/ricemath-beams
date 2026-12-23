@@ -716,17 +716,17 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **In plain words:** Tells which lane kernel the batch functions use.
 
-**More detail:** The kernel is the piece of code that does the arithmetic for the lanes. Its name is `"scalar"`, `"avx2"` or `"neon"`. The [SIMD](https://en.wikipedia.org/wiki/SIMD) kernels need the `simd` feature: AVX2 also needs `std` and a processor with AVX2, and NEON needs ARM64. This page shows the plain build, which gives `"scalar"`. Set `RICEMATH_BEAMS_FORCE_SCALAR` at compile time to test the scalar kernel. The kernel never changes the results.
+**More detail:** The kernel is the piece of code that does the arithmetic for the lanes. It returns `"avx2"` when `simd` and `std` are enabled on x86_64 and the processor supports AVX2; it returns `"neon"` when `simd` is enabled on ARM64; otherwise it returns `"scalar"`. A compile-time `RICEMATH_BEAMS_FORCE_SCALAR` setting also selects `"scalar"`. a processor with AVX2, and NEON needs ARM64. This page shows the plain build, which gives `"scalar"`. Set `RICEMATH_BEAMS_FORCE_SCALAR` at compile time to test the scalar kernel. The kernel never changes the results.
 
 **How it fits:** It reports on the batch functions, such as [influence_reaction_a_batch](#influence_reaction_a_batch). Use it in a test or a benchmark to log which kernel ran.
 
 **Inputs:** None.
 
-**Result:** The text `"scalar"`.
+**Result:** The text `"avx2"`, `"neon"` or `"scalar"`, according to the enabled features, target and processor support described above.
 
 **It fails when:** Never.
 
-**Method:** Returns a fixed text.
+**Method:** Reports the selected lane kernel name. It is `"avx2"` on supported x86_64 builds with `simd` and `std`, `"neon"` on ARM64 builds with `simd`, and `"scalar"` otherwise or when `RICEMATH_BEAMS_FORCE_SCALAR` is set.
 
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
 
