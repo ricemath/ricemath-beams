@@ -127,7 +127,7 @@ fn actions_are_pinned_and_nothing_publishes() {
         .filter(|l| l.trim_start().trim_start_matches("- ").starts_with("uses:"))
     {
         let r = l.split('@').nth(1).expect("ref");
-        let sha: String = r.chars().take_while(|c| c.is_ascii_hexdigit()).collect();
+        let sha: String = r.chars().take_while(char::is_ascii_hexdigit).collect();
         assert_eq!(sha.len(), 40, "not pinned: {l}");
     }
     assert!(!t.contains("secrets."));
