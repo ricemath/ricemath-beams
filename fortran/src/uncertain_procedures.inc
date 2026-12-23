@@ -348,9 +348,12 @@
     type(c_ptr) :: corr
     character(len=16) :: names(7)
     names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
-    if (beam%kind == 6 .or. beam%kind == 7 .or. beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
-    if (beam%kind == 0 .or. beam%kind == 6) names(2:3) = [character(len=16) :: 'a','p']
-    if (beam%kind == 5) names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    if (beam%kind == 6 .or. beam%kind == 7 .or. &
+        beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
+    if (beam%kind == 0 .or. beam%kind == 6) &
+      names(2:3) = [character(len=16) :: 'a','p']
+    if (beam%kind == 5) &
+      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
     if (beam%kind == 8) names(2) = 'm'
     select case (beam%kind)
     case (0,5,6)
@@ -431,9 +434,12 @@
     type(c_ptr) :: corr
     character(len=16) :: names(7)
     names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
-    if (beam%kind == 6 .or. beam%kind == 7 .or. beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
-    if (beam%kind == 0 .or. beam%kind == 6) names(2:3) = [character(len=16) :: 'a','p']
-    if (beam%kind == 5) names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    if (beam%kind == 6 .or. beam%kind == 7 .or. &
+        beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
+    if (beam%kind == 0 .or. beam%kind == 6) &
+      names(2:3) = [character(len=16) :: 'a','p']
+    if (beam%kind == 5) &
+      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
     if (beam%kind == 8) names(2) = 'm'
     select case (beam%kind)
     case (0,5,6)
@@ -523,9 +529,12 @@
     type(c_ptr) :: corr
     character(len=16) :: names(7)
     names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
-    if (beam%kind == 6 .or. beam%kind == 7 .or. beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
-    if (beam%kind == 0 .or. beam%kind == 6) names(2:3) = [character(len=16) :: 'a','p']
-    if (beam%kind == 5) names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    if (beam%kind == 6 .or. beam%kind == 7 .or. &
+        beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
+    if (beam%kind == 0 .or. beam%kind == 6) &
+      names(2:3) = [character(len=16) :: 'a','p']
+    if (beam%kind == 5) &
+      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
     if (beam%kind == 8) names(2) = 'm'
     select case (beam%kind)
     case (0,5,6)
@@ -947,9 +956,12 @@
     type(c_ptr) :: corr
     character(len=16) :: names(7)
     names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
-    if (beam%kind == 6 .or. beam%kind == 7 .or. beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
-    if (beam%kind == 0 .or. beam%kind == 6) names(2:3) = [character(len=16) :: 'a','p']
-    if (beam%kind == 5) names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    if (beam%kind == 6 .or. beam%kind == 7 .or. &
+        beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
+    if (beam%kind == 0 .or. beam%kind == 6) &
+      names(2:3) = [character(len=16) :: 'a','p']
+    if (beam%kind == 5) &
+      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
     if (beam%kind == 8) names(2) = 'm'
     select case (beam%kind)
     case (0,5,6)
@@ -1030,9 +1042,12 @@
     type(c_ptr) :: corr
     character(len=16) :: names(7)
     names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
-    if (beam%kind == 6 .or. beam%kind == 7 .or. beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
-    if (beam%kind == 0 .or. beam%kind == 6) names(2:3) = [character(len=16) :: 'a','p']
-    if (beam%kind == 5) names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    if (beam%kind == 6 .or. beam%kind == 7 .or. &
+        beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
+    if (beam%kind == 0 .or. beam%kind == 6) &
+      names(2:3) = [character(len=16) :: 'a','p']
+    if (beam%kind == 5) &
+      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
     if (beam%kind == 8) names(2) = 'm'
     select case (beam%kind)
     case (0,5,6)
@@ -1122,9 +1137,12 @@
     type(c_ptr) :: corr
     character(len=16) :: names(7)
     names = [character(len=16) :: 'span', 'w', '', '', '', '', '']
-    if (beam%kind == 6 .or. beam%kind == 7 .or. beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
-    if (beam%kind == 0 .or. beam%kind == 6) names(2:3) = [character(len=16) :: 'a','p']
-    if (beam%kind == 5) names(2:3) = [character(len=16) :: 'moment_a','moment_b']
+    if (beam%kind == 6 .or. beam%kind == 7 .or. &
+        beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'
+    if (beam%kind == 0 .or. beam%kind == 6) &
+      names(2:3) = [character(len=16) :: 'a','p']
+    if (beam%kind == 5) &
+      names(2:3) = [character(len=16) :: 'moment_a','moment_b']
     if (beam%kind == 8) names(2) = 'm'
     select case (beam%kind)
     case (0,5,6)

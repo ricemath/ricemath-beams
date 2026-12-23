@@ -52,8 +52,11 @@ s = (
     else s[: s.index("private")]
 )
 s += (
-    SPEC
-    + "private\n   type Nominal_Value is record\n      Number : Real;\n      Available : Boolean;\n   end record;\n   package F is new Ricemath_Beams.Floats (Real);\nend Ricemath_Beams.Influence;\n"
+    SPEC + "private\n"
+    "   type Nominal_Value is record\n"
+    "      Number : Real;\n      Available : Boolean;\n   end record;\n"
+    "   package F is new Ricemath_Beams.Floats (Real);\n"
+    "end Ricemath_Beams.Influence;\n"
 )
 p.write_text(s)
 BODY = """   --  Forward derivatives in Ada keep every input in each branch together.
