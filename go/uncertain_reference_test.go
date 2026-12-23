@@ -27,7 +27,7 @@ func referenceNumbers(t *testing.T, s string) []float64 {
 func TestUncertainReferenceCopy(t *testing.T) {
 	original, err := os.ReadFile("../tests/data/uncertain_reference.tsv")
 	if os.IsNotExist(err) {
-		if os.Getenv("RICEMATH_REPO_TESTS") != "" {
+		if os.Getenv("RICEMATH_REPO_TESTS") == "1" {
 			t.Fatal(err)
 		}
 		t.Skip("standalone module")
