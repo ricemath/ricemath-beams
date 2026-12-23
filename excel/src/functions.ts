@@ -1,5 +1,11 @@
 import { call, engine } from "./engine.ts";
-import type { UncertainResult, LoadSpec, NodeSupport, SpanLoad, StiffnessSpan } from "../../wasm/js/beams.js";
+import type {
+  UncertainResult,
+  LoadSpec,
+  NodeSupport,
+  SpanLoad,
+  StiffnessSpan,
+} from "../../wasm/js/beams.js";
 
 /**
  * Influence of a unit downward force on the upward reaction at support A.
@@ -302,7 +308,14 @@ export function influence_reaction_a_u(
   std_span: number,
   std_load_x: number,
 ): (number | string)[][] {
-  return uncertainRow(call(() => engine().f64.influenceReactionA({ value: span, stdDev: std_span ?? 0 }, { value: load_x, stdDev: std_load_x ?? 0 })));
+  return uncertainRow(
+    call(() =>
+      engine().f64.influenceReactionA(
+        { value: span, stdDev: std_span ?? 0 },
+        { value: load_x, stdDev: std_load_x ?? 0 },
+      ),
+    ),
+  );
 }
 
 /**
@@ -320,7 +333,14 @@ export function influence_reaction_b_u(
   std_span: number,
   std_load_x: number,
 ): (number | string)[][] {
-  return uncertainRow(call(() => engine().f64.influenceReactionB({ value: span, stdDev: std_span ?? 0 }, { value: load_x, stdDev: std_load_x ?? 0 })));
+  return uncertainRow(
+    call(() =>
+      engine().f64.influenceReactionB(
+        { value: span, stdDev: std_span ?? 0 },
+        { value: load_x, stdDev: std_load_x ?? 0 },
+      ),
+    ),
+  );
 }
 
 /**
@@ -342,7 +362,15 @@ export function influence_shear_u(
   std_section: number,
   std_load_x: number,
 ): (number | string)[][] {
-  return uncertainRow(call(() => engine().f64.influenceShear({ value: span, stdDev: std_span ?? 0 }, { value: section, stdDev: std_section ?? 0 }, { value: load_x, stdDev: std_load_x ?? 0 })));
+  return uncertainRow(
+    call(() =>
+      engine().f64.influenceShear(
+        { value: span, stdDev: std_span ?? 0 },
+        { value: section, stdDev: std_section ?? 0 },
+        { value: load_x, stdDev: std_load_x ?? 0 },
+      ),
+    ),
+  );
 }
 
 /**
@@ -364,7 +392,15 @@ export function influence_moment_u(
   std_section: number,
   std_load_x: number,
 ): (number | string)[][] {
-  return uncertainRow(call(() => engine().f64.influenceMoment({ value: span, stdDev: std_span ?? 0 }, { value: section, stdDev: std_section ?? 0 }, { value: load_x, stdDev: std_load_x ?? 0 })));
+  return uncertainRow(
+    call(() =>
+      engine().f64.influenceMoment(
+        { value: span, stdDev: std_span ?? 0 },
+        { value: section, stdDev: std_section ?? 0 },
+        { value: load_x, stdDev: std_load_x ?? 0 },
+      ),
+    ),
+  );
 }
 
 /**
@@ -394,7 +430,17 @@ export function influence_deflection_u(
   std_e: number,
   std_i: number,
 ): (number | string)[][] {
-  return uncertainRow(call(() => engine().f64.influenceDeflection({ value: span, stdDev: std_span ?? 0 }, { value: section, stdDev: std_section ?? 0 }, { value: load_x, stdDev: std_load_x ?? 0 }, { value: e, stdDev: std_e ?? 0 }, { value: i, stdDev: std_i ?? 0 })));
+  return uncertainRow(
+    call(() =>
+      engine().f64.influenceDeflection(
+        { value: span, stdDev: std_span ?? 0 },
+        { value: section, stdDev: std_section ?? 0 },
+        { value: load_x, stdDev: std_load_x ?? 0 },
+        { value: e, stdDev: std_e ?? 0 },
+        { value: i, stdDev: std_i ?? 0 },
+      ),
+    ),
+  );
 }
 
 /**
@@ -424,5 +470,15 @@ export function influence_slope_u(
   std_e: number,
   std_i: number,
 ): (number | string)[][] {
-  return uncertainRow(call(() => engine().f64.influenceSlope({ value: span, stdDev: std_span ?? 0 }, { value: section, stdDev: std_section ?? 0 }, { value: load_x, stdDev: std_load_x ?? 0 }, { value: e, stdDev: std_e ?? 0 }, { value: i, stdDev: std_i ?? 0 })));
+  return uncertainRow(
+    call(() =>
+      engine().f64.influenceSlope(
+        { value: span, stdDev: std_span ?? 0 },
+        { value: section, stdDev: std_section ?? 0 },
+        { value: load_x, stdDev: std_load_x ?? 0 },
+        { value: e, stdDev: std_e ?? 0 },
+        { value: i, stdDev: std_i ?? 0 },
+      ),
+    ),
+  );
 }

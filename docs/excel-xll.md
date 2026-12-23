@@ -187,3 +187,45 @@ BEAMS.INFLUENCE_SHEAR(9,4,3) = -0.333333333333
 BEAMS.INFLUENCE_MOMENT(9,4,3) = 1.66666666667
 BEAMS.INFLUENCE_REACTION_A(0,3) = #NUM!
 ```
+
+## Uncertainty
+
+Existing formulas do not change. A cell holds one number, so the same function name
+cannot also take a value and standard deviation from separate cells. Use the `_U`
+name and append one standard deviation for each input, in the same order.
+An empty standard deviation cell counts as zero (an exact input). Each result spills
+one row with three cells: value, standard deviation, note. The note is empty unless
+an input or formula seam is within two standard deviations of a limit; read every
+`near_limit` warning, which names the input. Units are those of the plain input.
+The nominal result has the same bits as the plain formula. The standard deviation
+uses the complete gradient and independent input deviations; correlation is not
+an argument of these worksheet functions.
+
+| Plain formula | Formula with standard deviations |
+|---|---|
+| `=BEAMS.INFLUENCE_REACTION_A(4,2)` | `=BEAMS.INFLUENCE_REACTION_A_U(4,2,0.001,0.002)` |
+
+The plain formula returns `0.5`. The `_U` formula returns a row containing `0.5`,
+its standard deviation, and an empty note. Cell references can replace every number.
+A negative, infinite or NaN deviation is refused with a reason naming `std_dev`.
+A jump makes the single output unavailable and refuses the call; it never reports
+a misleading standard deviation. Continuous corners keep the value with a warning.
+
+| Function | Nominal inputs, followed by deviations in that order |
+|---|---|
+| `BEAMS.INFLUENCE_REACTION_A_U` | span, load_x, std_span, std_load_x |
+| `BEAMS.INFLUENCE_REACTION_B_U` | span, load_x, std_span, std_load_x |
+| `BEAMS.INFLUENCE_SHEAR_U` | span, section, load_x, std_span, std_section, std_load_x |
+| `BEAMS.INFLUENCE_MOMENT_U` | span, section, load_x, std_span, std_section, std_load_x |
+| `BEAMS.INFLUENCE_DEFLECTION_U` | span, section, load_x, e, i, std_span, std_section, std_load_x, std_e, std_i |
+| `BEAMS.INFLUENCE_SLOPE_U` | span, section, load_x, e, i, std_span, std_section, std_load_x, std_e, std_i |
+
+The XLL returns `#NUM!` in the first two cells of a refused call and the reason
+in the note cell, since native Excel error cells cannot hold custom error text.
+
+The core uncertain beam methods `reactions`, `at` and `extremes` have no existing
+Excel worksheet names and are outside this row. This includes SimplePoint,
+SimpleUniform, SimpleTriangular, SimpleEndMoments, CantileverPoint,
+CantileverUniform, CantileverEndCouple, CantileverTriangular, FixedUniform and
+ProppedUniform. Moving loads, search, continuous and stiffness functions have
+no core uncertain API and retain their existing worksheet forms.

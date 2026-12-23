@@ -122,7 +122,7 @@ static XLOPER12 *uncertain_result(int32_t code, rm_measured_out out, const rm_be
     cells[0].val.num = out.value; cells[1].val.num = out.std_dev;
     if (code != 0) {
         cells[0].val.err = xlerrNum; cells[1].val.err = xlerrNum;
-        (void)snprintf(note, sizeof note, "%s: %s", detail->argument, detail->reason);
+        (void)snprintf(note, sizeof note, "%s: %s", detail->field, detail->reason);
     } else if (out.note != 0) {
         const size_t index = (size_t)((uint32_t)out.note >> 8);
         const char *input = index > 0 && index <= n ? names[index - 1] : "input";
@@ -157,8 +157,8 @@ static int deviation(XLOPER12 *cell, double *value) {
     int32_t code = 0; \
     double u_span = 0; \
     double u_load_x = 0; \
-    if (code == 0 && !deviation(std_span, &u_span)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
-    if (code == 0 && !deviation(std_load_x, &u_load_x)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0 && !deviation(std_span, &u_span)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.field, sizeof detail.field, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0 && !deviation(std_load_x, &u_load_x)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.field, sizeof detail.field, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
     if (code == 0) { code = rm_beams_##name((rm_measured){span, u_span}, (rm_measured){load_x, u_load_x}, &out, &detail); } \
     static const char *const names[] = {"span", "load_x"}; \
     return uncertain_result(code, out, &detail, names, 2); }
@@ -170,9 +170,9 @@ static int deviation(XLOPER12 *cell, double *value) {
     double u_span = 0; \
     double u_section = 0; \
     double u_load_x = 0; \
-    if (code == 0 && !deviation(std_span, &u_span)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
-    if (code == 0 && !deviation(std_section, &u_section)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
-    if (code == 0 && !deviation(std_load_x, &u_load_x)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0 && !deviation(std_span, &u_span)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.field, sizeof detail.field, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0 && !deviation(std_section, &u_section)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.field, sizeof detail.field, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0 && !deviation(std_load_x, &u_load_x)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.field, sizeof detail.field, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
     if (code == 0) { code = rm_beams_##name((rm_measured){span, u_span}, (rm_measured){section, u_section}, (rm_measured){load_x, u_load_x}, &out, &detail); } \
     static const char *const names[] = {"span", "section", "load_x"}; \
     return uncertain_result(code, out, &detail, names, 3); }
@@ -186,11 +186,11 @@ static int deviation(XLOPER12 *cell, double *value) {
     double u_load_x = 0; \
     double u_e = 0; \
     double u_i = 0; \
-    if (code == 0 && !deviation(std_span, &u_span)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
-    if (code == 0 && !deviation(std_section, &u_section)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
-    if (code == 0 && !deviation(std_load_x, &u_load_x)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
-    if (code == 0 && !deviation(std_e, &u_e)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
-    if (code == 0 && !deviation(std_i, &u_i)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.argument, sizeof detail.argument, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0 && !deviation(std_span, &u_span)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.field, sizeof detail.field, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0 && !deviation(std_section, &u_section)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.field, sizeof detail.field, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0 && !deviation(std_load_x, &u_load_x)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.field, sizeof detail.field, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0 && !deviation(std_e, &u_e)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.field, sizeof detail.field, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
+    if (code == 0 && !deviation(std_i, &u_i)) { code = RM_BEAMS_INVALID_INPUT; (void)snprintf(detail.field, sizeof detail.field, "std_dev"); (void)snprintf(detail.reason, sizeof detail.reason, "must be finite and nonnegative"); } \
     if (code == 0) { code = rm_beams_##name((rm_measured){span, u_span}, (rm_measured){section, u_section}, (rm_measured){load_x, u_load_x}, (rm_measured){e, u_e}, (rm_measured){i, u_i}, &out, &detail); } \
     static const char *const names[] = {"span", "section", "load_x", "e", "i"}; \
     return uncertain_result(code, out, &detail, names, 5); }

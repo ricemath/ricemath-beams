@@ -299,6 +299,8 @@ static void coverage(void) {
         if (row == sizeof replay_rows / sizeof replay_rows[0]) { (void)fprintf(stderr, "Missing UDF row: rm_beams_%s\n", required[j]); check(0); }
     }
 }
+#include "uncertain.h"
+
 int main(int argc, char **argv) {
     coverage(); test_replay_fields();
     if (argc < 3) { return 2; }
@@ -326,6 +328,7 @@ int main(int argc, char **argv) {
 #define UDF(name, id, shape, help) RUN_##shape(name)
 #include "udf_list.h"
 #undef UDF
+    test_uncertain(dll);
     test_replay_shapes(dll);
     check(docs_check(dll));
     test_extra(dll); replay(dll, argv[2]);
