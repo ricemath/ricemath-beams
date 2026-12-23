@@ -1,7 +1,8 @@
 """Emit binding tests from the generated oracle table; never transcribe its values."""
 
+import dataclasses
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from decimal import Decimal
 from pathlib import Path
 
@@ -44,15 +45,15 @@ def anum(s: str) -> str:
 class Context:
     """Values for one emitted binding or reference row."""
 
-    ada: list[str] = field(default_factory=list)
-    chunks: list[str] = field(default_factory=list)
+    ada: list[str] = dataclasses.field(default_factory=list)
+    chunks: list[str] = dataclasses.field(default_factory=list)
     cname: str = ""
-    cob: list[str] = field(default_factory=list)
+    cob: list[str] = dataclasses.field(default_factory=list)
     corr: list[str] | None = None
-    deviations: list[str] = field(default_factory=list)
-    f: list[str] = field(default_factory=list)
+    deviations: list[str] = dataclasses.field(default_factory=list)
+    f: list[str] = dataclasses.field(default_factory=list)
     field: str = ""
-    grads: list[str] = field(default_factory=list)
+    grads: list[str] = dataclasses.field(default_factory=list)
     influence: bool = False
     k: int = 0
     kind: int = 0
@@ -61,7 +62,7 @@ class Context:
     op: str = ""
     rownum: int = 0
     std: str = ""
-    values: list[str] = field(default_factory=list)
+    values: list[str] = dataclasses.field(default_factory=list)
 
 
 def _fortran_inputs(context: Context) -> None:

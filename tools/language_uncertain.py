@@ -1,7 +1,8 @@
 """Generate Fortran overloads and COBOL calls from the frozen C uncertainty ABI."""
 
+import dataclasses
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,10 +26,10 @@ FIELDS = {
 class Context:
     """Values for one emitted binding or reference row."""
 
-    args: list[str] = field(default_factory=list)
+    args: list[str] = dataclasses.field(default_factory=list)
     base: str = ""
-    bodies: list[str] = field(default_factory=list)
-    declarations: list[str] = field(default_factory=list)
+    bodies: list[str] = dataclasses.field(default_factory=list)
+    declarations: list[str] = dataclasses.field(default_factory=list)
     name: str = ""
     proc: str = ""
     real: str = ""
