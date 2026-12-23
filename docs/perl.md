@@ -652,3 +652,21 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+
+## Numbers with uncertainty
+
+Plain calls do not change. The six influence functions accept a measured hash for any input,
+mixed with plain numbers. Inputs count as independent.
+
+```perl
+my $plain = influence_reaction_a(4, 2);
+my $measured = influence_reaction_a(4, { value => 2, std_dev => 0.01 });
+# $measured->{value}, $measured->{std_dev}, $measured->{gradient}
+```
+
+For linked inputs, use the full gradient in plain input order with the covariance matrix:
+`variance = sum(g[i] * g[j] * covariance[i][j])`. A RiceMath `Uncertain` object is rejected
+because its correlations would be lost. Zero standard deviation means exact; negative,
+infinite or NaN deviations give an error naming `std_dev`. A `near_limit` warning calls
+`carp` and preserves the result. A scalar jump raises an error with the reason.

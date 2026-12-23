@@ -19,3 +19,4 @@ t/21-dist.t
 t/22-pod.t
 t/30-stiffness.t
 t/lib/Replay.pm
+t/31-uncertain.t
