@@ -9,3 +9,5 @@ Strict lint required nullable deviation parameter types for actual blank cells; 
 Focused add-in tests found documentation structure requirements (per-function sections and shared footer last); adjusting the new later section to meet those existing checks. Cross-build also exposed MinGW isfinite conversion and requires Cargo-reported native libraries.
 Added executable examples for all six new functions and restored the shared footer. Resolving Windows header macro collision before rerunning XLL compiler, lints and harness.
 Reference and edge-case checks are written for both add-ins; the full gate continues through Rust modes and language bindings while focused XLL checks run.
+All 24 add-in tests pass. XLL harness passes 30 reference cases, edge cases and 395 legacy f64 replay rows with zero differences. Split note formatting and reference replay helpers to satisfy existing C complexity limits.
+Both reference suites and legacy replay pass; strict TypeScript, metadata and formatting checks are running. Full gate has reached Java bindings after Rust, cross-target and core C checks.
