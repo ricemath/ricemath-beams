@@ -326,3 +326,32 @@ test('Given an incorrect tag or Central outage, when publication runs, then it s
   assert.notEqual(outage.status, 0);
   assert.match(outage.stderr, /503/);
 });
+
+test('Given Maven metadata, when the gate validates correct and broken fields, then only the complete matching POM passes', () => {
+  const good = read('../../java/pom.xml');
+  const version = good.match(/<version>([^<]+)<\/version>/)[1];
+  const gate = read('../../tools/gate.sh');
+  const script = gate.split("<<'PY_JAVA_POM'\n")[1].split('\nPY_JAVA_POM')[0];
+  for (const [label, pom, status] of [
+    ['valid POM', good, 0],
+    ['version mismatch', good.replace(`<version>${version}</version>`, '<version>999.0.0</version>'), 1],
+    ['missing developer', good.replace('<name>Kevin J. Rice</name>', ''), 1],
+    ['missing SCM', good.replace(/<scm>[\s\S]*?<\/scm>/, ''), 1],
+    ['missing license', good.replace('<name>MIT</name>', ''), 1],
+    ['missing sources', good.replace('<goal>jar-no-fork</goal>', ''), 1],
+    ['dependency added', good.replace('</project>', '<dependencies><dependency><groupId>other</groupId></dependency></dependencies></project>'), 1],
+    ['malformed XML', good.replace('</project>', ''), 1],
+  ]) {
+    const prelude = `
+import os, tempfile
+from pathlib import Path
+context = tempfile.TemporaryDirectory()
+os.chdir(context.name)
+Path('java').mkdir()
+Path('java/pom.xml').write_text(${JSON.stringify(pom)})
+Path('Cargo.toml').write_text(${JSON.stringify(read('../../Cargo.toml'))})
+`;
+    const result = spawnSync('python3', ['-I', '-c', prelude + '\n' + script], { encoding: 'utf8', timeout: 3000 });
+    assert.equal(result.status, status, `${label}: ${result.stderr}`);
+  }
+});
