@@ -424,7 +424,7 @@ cargo clippy "${PYO3_ARGS[@]}" --all-targets -- -D warnings
 mkdir -p target/pyo3
 cargo metadata --offline --locked --no-deps --format-version 1 > target/pyo3/metadata.json
 cp target/pyo3-build/debug/lib_native_pyo3.so target/pyo3/_native_pyo3.abi3.so
-PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" RICEMATH_BEAMS_PYO3="$PWD/target/pyo3" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" RICEMATH_BEAMS_PYO3="$PWD/target/pyo3" python3 -m pytest -q -p no:cacheprovider python/pyo3/tests python/tests/test_uncertain.py
 
 step "Python: wheel build with maturin (pyo3 module and ctypes layer), install and replay"
 # Only repository-file guards may skip a gate step, so maturin is required here.
@@ -466,7 +466,7 @@ WHEEL_ROOT=$PWD
   RICEMATH_BEAMS_RESULTS="$WHEEL_ROOT/target/python/fixture_results.tsv" \
   RICEMATH_BEAMS_WHEEL="$WHEEL_ROOT/$WHEEL" RICEMATH_BEAMS_ROOT="$WHEEL_ROOT" \
   "$WHEEL_ROOT/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir . \
-  "$WHEEL_ROOT/python/wheel_tests/test_pyo3_wheel.py" "$WHEEL_ROOT/python/tests/test_replay.py")
+  "$WHEEL_ROOT/python/wheel_tests/test_pyo3_wheel.py" "$WHEEL_ROOT/python/tests/test_replay.py" "$WHEEL_ROOT/python/tests/test_uncertain.py")
 
 
 step "Perl: perl -c and podchecker (perl/)"

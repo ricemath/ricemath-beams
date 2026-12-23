@@ -27,7 +27,7 @@ propagate <- function(operation, kind, inputs, nominal_call = NULL) {
   corr <- diag(n)
   covariance <- uncertain_accessor("covariance")
   for (a in seq_len(n)) for (b in seq_len(a - 1L)) {
-    if (u[a] > 0 && u[b] > 0) {
+    if (isTRUE(u[a] > 0 && u[b] > 0)) {
       cov <- if (!is.null(covariance)) covariance(inputs[[a]], inputs[[b]]) else {
         if (identical(inputs[[a]], inputs[[b]])) u[a] * u[b] else 0
       }

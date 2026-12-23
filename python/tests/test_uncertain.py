@@ -8,6 +8,7 @@ from pathlib import Path
 
 import pyrmathbeams as beams
 import pytest
+from pyrmathbeams import _uncertain
 
 
 class Measured:
@@ -149,3 +150,32 @@ def test_invalid_deviation(bad: float) -> None:
 
     with pytest.raises(beams.InvalidInputError, match="std_dev"):
         beams.influence_reaction_a(4, InvalidMeasured(2))
+
+
+def test_numeric_path_never_inspects_uncertainty() -> None:
+    """Given numeric arguments, no uncertainty attribute is read on the ordinary path."""
+
+    class Plain(float):
+        """A number whose optional attributes must never be inspected."""
+
+        @property
+        def nominal(self) -> float:
+            """Fail if ordinary numeric conversion inspects this attribute."""
+            pytest.fail("plain numeric call read nominal")
+
+    assert beams.influence_reaction_a(Plain(4), Plain(2)) == 0.5
+
+
+def test_partial_unavailable_record() -> None:
+    """Given a point-load seam, preserve the available fields and display the jump reason."""
+    with pytest.warns(beams.NearLimitWarning):
+        result = _uncertain.propagate(
+            "at",
+            [4, Measured(2, 0.01), 8, 2.001, 2, 3],
+            ["span", "a", "p", "x", "e", "i"],
+            beam=(0, None),
+        )
+    assert result.shear is None
+    assert "jump" in result.unavailable["shear"]
+    assert isinstance(result.moment, Measured)
+    assert "unavailable" in repr(result)

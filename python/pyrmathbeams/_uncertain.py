@@ -130,6 +130,7 @@ def propagate(
 
 
 def contains(value: object) -> bool:
+    """Find a measured value in a rejected scalar or nested array argument."""
     if measured(value):
         return True
     return isinstance(value, (list, tuple)) and any(contains(x) for x in value)

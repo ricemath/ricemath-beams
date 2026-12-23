@@ -72,3 +72,19 @@ test_that("exact measured search preserves plain nominal bits", {
     expect_identical(uncertain[[name]]$std_dev, 0)
   }
 })
+
+test_that("oracle beam deviations agree in each output field", {
+  rows <- readLines("../../../tests/data/uncertain_reference.tsv")
+  for (row in rows[!startsWith(rows, "#")]) {
+    cells <- strsplit(row, "\t", fixed = TRUE)[[1L]]
+    key <- strsplit(cells[1L], ":", fixed = TRUE)[[1L]]
+    if (length(key) != 3L) next
+    values <- as.double(strsplit(cells[2L], ",", fixed = TRUE)[[1L]])
+    deviations <- as.double(strsplit(cells[3L], ",", fixed = TRUE)[[1L]])
+    inputs <- Map(measured, values, deviations)
+    count <- if (key[1L] %in% c("simple_point", "cantilever_point")) 3L else 2L
+    beam <- do.call(get(key[1L]), inputs[seq_len(count)])
+    result <- do.call(get(key[2L]), c(list(beam), inputs[-seq_len(count)]))
+    expect_equal(result[[key[3L]]]$std_dev, as.double(cells[6L]), tolerance = 1e-9)
+  }
+})
