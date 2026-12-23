@@ -7,3 +7,4 @@ Two failing regressions showed that uncertain fields inside SpanLoad and Stiffne
 Both new batch-record regressions now pass: 14 Python uncertainty cases passed in 0.14 seconds. Ruff checks and formatting pass; refurb python exits 0. The full gate has passed its initial policy checks and Rust suites and continues through the remaining language bindings.
 The gate passed Rust, Java, C and WebAssembly, then stopped because staticcheck tried to write its read-only home cache. I will rerun the unchanged gate with XDG_CACHE_HOME and Go lint caches under target/, using nice -n 10.
 The cache-adjusted gate rerun is progressing through Rust verification; no source or configuration changes were needed for the cache restriction. Focused Python checks remain green.
+The cache-adjusted gate has passed Rust, Java, C and WebAssembly again and reached Go linting. The final source change remains limited to recognizing uncertain fields in the two public batch record types.
