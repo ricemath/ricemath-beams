@@ -18,3 +18,4 @@ Repository page checker requires Technical notes to be the last section. Moved t
 Final C lints pass with no repository warnings. Rebuilt XLL after helper refactoring and expanded exact-input tests; waiting for the full gate with writable caches.
 Rebuilt XLL passes all 18 registrations, 30 uncertain reference rows, exact-input checks and 395 legacy replay rows with zero failures. Full gate remains in progress.
 Confirmed Go staticcheck succeeds with the writable cache; no Go source changes were needed. Waiting for the full gate to finish its cross-platform and binding checks.
+Full gate continues; the ARM cross-target regression checks are running. No additional source changes have been necessary.
