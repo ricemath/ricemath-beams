@@ -27,7 +27,7 @@ program uncertain_reference
     start = 1
     do j=1,5
       tab = index(line(start:),achar(9)) + start - 1
-      if (tab < start) error stop 'reference columns'
+      if (tab < start) error stop 'reference reference-columns'
       fields(j) = line(start:tab-1)
       start = tab + 1
     end do
@@ -44,7 +44,8 @@ program uncertain_reference
     read(fields(5),*) expected(1:n)
     read(fields(6),*) std
     m = measured(0.0_c_double,0.0_c_double)
-    m(1:n) = measured(v(1:n),u(1:n))
+    m(1:n)%value = v(1:n)
+    m(1:n)%std_dev = u(1:n)
     corr = 0
     do j=1,n
       corr(j,j) = 1

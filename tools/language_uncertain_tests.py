@@ -49,7 +49,7 @@ program uncertain_reference
     start = 1
     do j=1,5
       tab = index(line(start:),achar(9)) + start - 1
-      if (tab < start) error stop 'reference columns'
+      if (tab < start) error stop 'reference reference-columns'
       fields(j) = line(start:tab-1)
       start = tab + 1
     end do
@@ -66,7 +66,8 @@ program uncertain_reference
     read(fields(5),*) expected(1:n)
     read(fields(6),*) std
     m = measured(0.0_c_double,0.0_c_double)
-    m(1:n) = measured(v(1:n),u(1:n))
+    m(1:n)%value = v(1:n)
+    m(1:n)%std_dev = u(1:n)
     corr = 0
     do j=1,n
       corr(j,j) = 1
@@ -287,9 +288,9 @@ working-storage section.
 copy "rm-types.cpy".
 copy "rm-uncertain.cpy".
 01 file-status pic xx.
-01 columns.
-  02 col pic x(4096) occurs 6.
-01 numbers.
+01 reference-columns.
+  02 column-text pic x(4096) occurs 6.
+01 reference-numbers.
   02 token pic x(128) occurs 49.
 01 expected-gradient.
   02 eg usage comp-2 occurs 7.
@@ -312,7 +313,7 @@ procedure division.
     open input reference-file
     if file-status not = "00" perform failed end-if
     perform until file-status = "10"
-        read reference-file
+        read reference-file end-read
         evaluate file-status
         when "00"
             if reference-line(1:1) not = "#" perform reference-row end-if
@@ -325,36 +326,36 @@ procedure division.
     display "COBOL uncertainty reference: 360 rows passed" end-display
     goback.
 reference-row.
-    initialize columns numbers rm-inputs-u rm-deviations-u
+    initialize reference-columns reference-numbers rm-inputs-u rm-deviations-u
         expected-gradient rm-correlation-u plain-output
     unstring reference-line delimited by x"09" into
-        col(1) col(2) col(3) col(4) col(5) col(6) end-unstring
-    unstring col(2) delimited by "," into
+        column-text(1) column-text(2) column-text(3) column-text(4) column-text(5) column-text(6) end-unstring
+    unstring column-text(2) delimited by "," into
         token(1) token(2) token(3) token(4) token(5) token(6) token(7) end-unstring
     move 0 to input-count
     perform varying test-j from 1 by 1 until test-j > 7
         if token(test-j) not = spaces
-            add 1 to input-count
+            add 1 to input-count end-add
             compute rm-value-u(test-j) = function numval(token(test-j)) end-compute
         end-if
     end-perform
-    initialize numbers
-    unstring col(3) delimited by "," into
+    initialize reference-numbers
+    unstring column-text(3) delimited by "," into
         token(1) token(2) token(3) token(4) token(5) token(6) token(7) end-unstring
     perform varying test-j from 1 by 1 until test-j > input-count
         compute rm-std-dev-u(test-j) = function numval(token(test-j)) end-compute
     end-perform
-    initialize numbers
-    unstring col(5) delimited by "," into
+    initialize reference-numbers
+    unstring column-text(5) delimited by "," into
         token(1) token(2) token(3) token(4) token(5) token(6) token(7) end-unstring
     perform varying test-j from 1 by 1 until test-j > input-count
         compute eg(test-j) = function numval(token(test-j)) end-compute
     end-perform
-    compute expected-std = function numval(col(6)) end-compute
+    compute expected-std = function numval(column-text(6)) end-compute
     set rm-corr-pointer-u to null
-    if col(4) not = "none"
-        initialize numbers
-        unstring col(4) delimited by "," into
+    if column-text(4) not = "none"
+        initialize reference-numbers
+        unstring column-text(4) delimited by "," into
             CORRELATION-TOKENS end-unstring
         perform varying test-j from 1 by 1 until test-j > input-count * input-count
             compute rm-corr-u(test-j) = function numval(token(test-j)) end-compute
@@ -362,7 +363,7 @@ reference-row.
         set rm-corr-pointer-u to address of rm-correlation-u
     end-if
     move 1 to field-index
-    evaluate function trim(col(1))
+    evaluate function trim(column-text(1))
 """
     text = text.replace(
         "CORRELATION-TOKENS", " ".join(f"token({j})" for j in range(1, 50))
@@ -376,7 +377,7 @@ reference-row.
         perform rm-beams-influence-{name.replace("_", "-")}-u
 """
     text += """    when other
-        unstring col(1) delimited by ":" into beam-name op field-name end-unstring
+        unstring column-text(1) delimited by ":" into beam-name op field-name end-unstring
         evaluate function trim(beam-name)
 """
     for name, kind in KINDS.items():
@@ -424,7 +425,7 @@ reference-row.
         compute delta-value = function abs(rm-gradient-u(grad-index) - eg(test-j)) end-compute
         compute tolerance-value = 0.000000001 * function abs(eg(test-j))
             + 64 * 0.0000000000000002220446049250313 * largest-gradient end-compute
-        if col(1)(1:10) = "influence_"
+        if column-text(1)(1:10) = "influence_"
             compute tolerance-value = 0.000000001 * function abs(eg(test-j)) + 1.0E-45 end-compute
         end-if
         if delta-value > tolerance-value perform failed end-if
@@ -432,9 +433,9 @@ reference-row.
     compute delta-value = function abs(rm-out-std-dev-u(field-index) - expected-std) end-compute
     compute tolerance-value = 0.000000001 * function abs(expected-std) + 1.0E-45 end-compute
     if delta-value > tolerance-value perform failed end-if
-    add 1 to count-rows.
+    add 1 to count-rows end-add.
 failed.
-    display "reference failed after " count-rows " rows: " function trim(col(1)) end-display
+    display "reference failed after " count-rows " rows: " function trim(column-text(1)) end-display
     move 1 to return-code
     stop run.
 copy "rm-uncertain-calls.cpy".
