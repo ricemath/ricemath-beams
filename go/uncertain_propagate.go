@@ -112,10 +112,10 @@ func propagateBeam[T Float](kind, operation string, count, n int, values, stdDev
 			return result, err
 		}
 	}
-	return beamSeams(c, kind, operation, plain, jets, result, formula)
+	return beamSeams(c, kind, operation, plain, &jets, result, formula)
 }
 
-func beamSeams[T Float](c *uncertaintyContext, kind, operation string, plain [4]T, jets [4]jet, result [4]Uncertain[T], formula beamJets) ([4]Uncertain[T], error) {
+func beamSeams[T Float](c *uncertaintyContext, kind, operation string, plain [4]T, jets *[4]jet, result [4]Uncertain[T], formula beamJets) ([4]Uncertain[T], error) {
 	var err error
 	left := true
 	if operation == "at" {
