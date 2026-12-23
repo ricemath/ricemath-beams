@@ -85,7 +85,7 @@ begin
                      C (J, K) := Corr (J, K);
                   end loop;
                end loop;
--- BEGIN GENERATED ADA_0
+               -- BEGIN GENERATED ADA_0
                if Name = "influence_reaction_a" then
                   R := B.Influence_Reaction_A (M (1), M (2), C);
                   P := B.Influence_Reaction_A (V (1), V (2));
@@ -99,12 +99,16 @@ begin
                   R := B.Influence_Moment (M (1), M (2), M (3), C);
                   P := B.Influence_Moment (V (1), V (2), V (3));
                elsif Name = "influence_deflection" then
-                  R := B.Influence_Deflection (M (1), M (2), M (3), M (4), M (5), C);
-                  P := B.Influence_Deflection (V (1), V (2), V (3), V (4), V (5));
+                  R :=
+                    B.Influence_Deflection
+                      (M (1), M (2), M (3), M (4), M (5), C);
+                  P :=
+                    B.Influence_Deflection (V (1), V (2), V (3), V (4), V (5));
                elsif Name = "influence_slope" then
-                  R := B.Influence_Slope (M (1), M (2), M (3), M (4), M (5), C);
+                  R :=
+                    B.Influence_Slope (M (1), M (2), M (3), M (4), M (5), C);
                   P := B.Influence_Slope (V (1), V (2), V (3), V (4), V (5));
--- END GENERATED ADA_0
+               -- END GENERATED ADA_0
                else
                   raise Program_Error with "unknown influence";
                end if;
