@@ -34,6 +34,7 @@ constants!(statuses;
     RM_BEAMS_OK = 0, c"ok"; RM_BEAMS_INVALID_INPUT = 1, c"invalid_input";
     RM_BEAMS_LENGTH_MISMATCH = 2, c"length_mismatch"; RM_BEAMS_NO_VALUE = 3, c"no_value";
     RM_BEAMS_NULL_POINTER = 4, c"null_pointer"; RM_BEAMS_PANIC = 5, c"panic"; RM_BEAMS_UNKNOWN_ERROR = 6, c"unknown_error";
+    RM_BEAMS_UNAVAILABLE = 7, c"unavailable"; RM_BEAMS_NON_FINITE = 8, c"non_finite";
 );
 constants!(u32; RM_BEAMS_SIMPLE_COUPLE = 4;);
 /// Required constructor argument counts, indexed by beam kind.
@@ -1178,3 +1179,6 @@ mod tests {
         ); same( &( size_of::<RmBeamsBeam<f32>>(), offset_of!(RmBeamsBeam<f32>, args) ), &(20, 4) ); }
     }
 }
+
+/// Numbers with an uncertainty: the optional header `ricemath_beams_uncertain.h`.
+pub mod uncertain;
