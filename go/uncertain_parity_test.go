@@ -167,3 +167,76 @@ func compareUncertainNominal[T Float](t *testing.T, plain []T, uncertain []Uncer
 		}
 	}
 }
+
+func TestUncertainCornerStepAndCompleteGradient(t *testing.T) {
+	c, err := newUncertaintyContext([]float64{1, 1}, []float64{.1, .2}, [][]float64{{1, .8}, {.8, 1}})
+	if err != nil {
+		t.Fatal(err)
+	}
+	a, b := c.jets[0], c.jets[1].neg()
+	r, err := seamUncertain(c, 1.0, a, b, .001, "branch")
+	if err != nil || r.Err != nil || r.Gradient[0] != 0 || r.Gradient[1] != -1.005 || math.Abs(r.StdDev-.201) > 1e-15 {
+		t.Fatal(r, err)
+	}
+	variance := float64(r.Gradient[1]*.2) * float64(r.Gradient[1]*.2)
+	if math.Abs(r.StdDev-math.Sqrt(variance)) > 1e-15 {
+		t.Fatal(r)
+	}
+}
+
+func TestUncertainInfluenceExactBits(t *testing.T) {
+	influenceExactBits[float32](t)
+	influenceExactBits[float64](t)
+}
+
+func influenceExactBits[T Float](t *testing.T) {
+	t.Helper()
+	for _, a := range []T{0, .1, 2, 3.9, 4} {
+		p, err := InfluenceReactionA(T(4), a)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, err := InfluenceReactionAU(Exact(T(4)), Exact(a))
+		if err != nil {
+			t.Fatal(err)
+		}
+		compareUncertainNominal(t, []T{p}, []Uncertain[T]{r})
+		p, err = InfluenceReactionB(T(4), a)
+		if err != nil {
+			t.Fatal(err)
+		}
+		r, err = InfluenceReactionBU(Exact(T(4)), Exact(a))
+		if err != nil {
+			t.Fatal(err)
+		}
+		compareUncertainNominal(t, []T{p}, []Uncertain[T]{r})
+		for _, x := range []T{0, 1, 2, 3, 4} {
+			plain := []func(T, T, T) (T, error){InfluenceShear[T], InfluenceMoment[T]}
+			uncertain := []func(Measured[T], Measured[T], Measured[T]) (Uncertain[T], error){InfluenceShearU[T], InfluenceMomentU[T]}
+			for k, f := range plain {
+				p, err := f(4, x, a)
+				if err != nil {
+					t.Fatal(err)
+				}
+				r, err := uncertain[k](Exact(T(4)), Exact(x), Exact(a))
+				if err != nil {
+					t.Fatal(err)
+				}
+				compareUncertainNominal(t, []T{p}, []Uncertain[T]{r})
+			}
+			plainFlex := []func(T, T, T, T, T) (T, error){InfluenceDeflection[T], InfluenceSlope[T]}
+			uncertainFlex := []func(Measured[T], Measured[T], Measured[T], Measured[T], Measured[T]) (Uncertain[T], error){InfluenceDeflectionU[T], InfluenceSlopeU[T]}
+			for k, f := range plainFlex {
+				p, err := f(4, x, a, 2, 3)
+				if err != nil {
+					t.Fatal(err)
+				}
+				r, err := uncertainFlex[k](Exact(T(4)), Exact(x), Exact(a), Exact(T(2)), Exact(T(3)))
+				if err != nil {
+					t.Fatal(err)
+				}
+				compareUncertainNominal(t, []T{p}, []Uncertain[T]{r})
+			}
+		}
+	}
+}

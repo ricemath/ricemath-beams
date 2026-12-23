@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-"Emit native Go jets and adapters for the scope of src/uncertain.rs.\n\nThe expressions are newly written from the repository's checked beam formulas;\nthis generator neither creates nor modifies reference fixtures.\n"
+"""Emit native Go jets and adapters for the scope of src/uncertain.rs.
+
+The expressions are newly written from the repository's checked beam formulas;
+this generator neither creates nor modifies reference fixtures.
+"""
 
 import ast
 import re
@@ -314,7 +318,10 @@ for name, (args, *_) in BEAMS.items():
         elif op == "At":
             out = "UncertainResponse[T]{r[0],r[1],r[2],r[3]}"
         else:
-            out = "UncertainExtremes[T]{UncertainExtreme[T]{r[0],r[1]},UncertainExtreme[T]{r[2],r[3]}}"
+            out = (
+                "UncertainExtremes[T]{UncertainExtreme[T]{r[0],r[1]},"
+                "UncertainExtreme[T]{r[2],r[3]}}"
+            )
         api += [f"return {out},err", "}"]
 for filename, lines in [("uncertain_formulas.go", formula), ("uncertain_api.go", api)]:
     path = ROOT / "go" / filename
