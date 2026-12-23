@@ -6,3 +6,4 @@ Python shared-input and diagnostic tests pass; corrected the oracle test to buil
 Focused Python tests now pass including the full oracle influence matrix. R numeric regression tests pass; test S3 methods needed explicit registration to be visible inside the package namespace. Gate started.
 Python and R focused suites pass. Added optional-protocol stubs and user examples; kept the ctypes numeric body on its existing path with exception-only dispatch.
 The numerical-search nominal values now stay separate from closed-form gradients, so uncertainty does not change plain search result bits. User examples and existing documentation checks pass.
+Added bit checks for exact measured inputs and numerical-search outputs in both precisions, plus invalid-deviation checks and R oracle correlation replay.

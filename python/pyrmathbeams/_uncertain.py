@@ -129,6 +129,12 @@ def propagate(
     return result[0]
 
 
+def contains(value: object) -> bool:
+    if measured(value):
+        return True
+    return isinstance(value, (list, tuple)) and any(contains(x) for x in value)
+
+
 def fallback(name: str, arguments: dict, suffix: str, error: Exception) -> object:
     """Handle measured scalar arguments after ordinary numeric marshalling failed."""
     if name.startswith("influence") and any(measured(x) for x in arguments.values()):
@@ -152,11 +158,6 @@ def fallback(name: str, arguments: dict, suffix: str, error: Exception) -> objec
                 return pair(name)[bool(suffix)]((kind, nominal[:count]), *nominal[count:], [])
 
             return propagate("extremes", inputs, [*names, "e", "i"], suffix, (kind, nominal_call))
-
-    def contains(value: object) -> bool:
-        if measured(value):
-            return True
-        return isinstance(value, (list, tuple)) and any(contains(x) for x in value)
 
     if not any(contains(x) for x in arguments.values()):
         raise error

@@ -39,3 +39,36 @@ test_that("limits corners jumps and errors preserve C diagnostics", {
   expect_match(r$unavailable[["shear"]], "jump")
   expect_true(inherits(r$moment, "uncertain"))
 })
+
+test_that("oracle influence deviations agree with S3 propagation", {
+  rows <- readLines("../../../tests/data/uncertain_reference.tsv")
+  for (row in rows[!startsWith(rows, "#")]) {
+    cells <- strsplit(row, "\t", fixed = TRUE)[[1L]]
+    if (!startsWith(cells[1L], "influence")) next
+    values <- as.double(strsplit(cells[2L], ",", fixed = TRUE)[[1L]])
+    deviations <- as.double(strsplit(cells[3L], ",", fixed = TRUE)[[1L]])
+    n <- length(values)
+    corr <- if (cells[4L] == "none") diag(n) else matrix(as.double(strsplit(cells[4L], ",", fixed = TRUE)[[1L]]), nrow = n)
+    factor <- t(chol(corr))
+    inputs <- lapply(seq_len(n), function(k) measured(values[k], terms = stats::setNames(factor[k, ] * deviations[k], paste0("source", seq_len(n)))))
+    result <- do.call(get(cells[1L]), inputs)
+    expect_equal(result$std_dev, as.double(cells[6L]), tolerance = 1e-9)
+  }
+})
+
+test_that("invalid standard deviations name the field", {
+  for (bad in c(-1, Inf, -Inf, NaN)) {
+    x <- measured(2)
+    x$std_dev <- bad
+    expect_error(influence_reaction_a(4, x), "std_dev")
+  }
+})
+
+test_that("exact measured search preserves plain nominal bits", {
+  plain <- search_extremes(simple_uniform(4.1, 8), 2, 3)
+  uncertain <- search_extremes(simple_uniform(measured(4.1), 8), 2, 3)
+  for (name in names(plain)) {
+    expect_identical(uncertain[[name]]$nominal, unname(plain[[name]]))
+    expect_identical(uncertain[[name]]$std_dev, 0)
+  }
+})

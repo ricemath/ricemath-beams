@@ -109,3 +109,44 @@ def test_reference() -> None:
             index = inputs.index(x)
             y = getattr(beams, name)(*fresh)
             assert y.terms[id(fresh[index])] / u[index] == pytest.approx(g, rel=1e-9, abs=1e-45)
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_exact_and_search_bits(suffix: str) -> None:
+    """Given exact measured inputs, scalar and record nominal bits match plain calls."""
+    import struct
+
+    for name, args in [
+        ("influence_reaction_a", [4.1, 1.3]),
+        ("influence_reaction_b", [4.1, 1.3]),
+        ("influence_moment", [4.1, 1.3, 2.7]),
+        ("influence_shear", [4.1, 1.3, 2.7]),
+    ]:
+        function = getattr(beams, name + suffix)
+        plain = function(*args)
+        uncertain = function(*(Measured(x) for x in args))
+        assert struct.pack("d", uncertain.nominal) == struct.pack("d", plain)
+        assert uncertain.std_dev == 0
+    function = getattr(beams, "search_extremes" + suffix)
+    for kind, values in [(0, [4.1, 1.3, 8]), (1, [4.1, 8]), (7, [4.1, 8])]:
+        plain = function((kind, values), 2, 3, [])
+        uncertain = function((kind, [Measured(x) for x in values]), 2, 3, [])
+        for name, value in vars(plain).items():
+            assert struct.pack("d", getattr(uncertain, name).nominal) == struct.pack("d", value)
+            assert getattr(uncertain, name).std_dev == 0
+
+
+@pytest.mark.parametrize("bad", [-1.0, math.inf, -math.inf, math.nan])
+def test_invalid_deviation(bad: float) -> None:
+    """Given a negative or nonfinite deviation, C reports std_dev by name."""
+
+    class InvalidMeasured(Measured):
+        """Expose an invalid deviation without normalizing it in the test number."""
+
+        @property
+        def std_dev(self) -> float:
+            """Return the invalid deviation to test the public boundary."""
+            return bad
+
+    with pytest.raises(beams.InvalidInputError, match="std_dev"):
+        beams.influence_reaction_a(4, InvalidMeasured(2))
