@@ -10623,6 +10623,7 @@ check-reference.
   compute tolerance-value = 0.000000001 * function abs(expected-std) + 1.0E-45 end-compute
   if delta-value > tolerance-value perform failed end-if.
 failed.
+  display "g " rm-gradient-u(grad-index) " expected g " eg(test-j) end-display end-display
   display "reference failed: " test-row end-display
   display "status " rm-status-u " value " rm-out-value-u(field-index) " plain " plain-value(field-index) end-display
   display "std " rm-out-std-dev-u(field-index) " expected " expected-std end-display
