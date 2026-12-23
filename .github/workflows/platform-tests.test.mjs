@@ -233,3 +233,46 @@ test('Given native wheel builds, when architectures differ, then the C library a
   assert.match(native, /target\/\$RUST_TARGET\/release\/\$library/);
   assert.match(native, /target\/manylinux\/\$RUST_TARGET\/release/);
 });
+
+function checkMaven(text) {
+  assert.match(text, /^on:\n  push:\n    tags: \['v\*'\]\n  workflow_dispatch:/m);
+  const publish = text.split('\n  publish:\n')[1];
+  assert.ok(publish);
+  assert.match(publish, /needs: \[assemble, replay\]/);
+  assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+  assert.match(publish, /environment: maven-central/);
+  assert.match(publish, /Missing Maven Central secret/);
+  assert.match(publish, /already on Maven Central/);
+  assert.match(publish, /api\/v1\/publisher\/upload/);
+  const targets = [...read('c-release.yml').matchAll(/- target: (\S+)/g)].map((m) => m[1]);
+  assert.deepEqual([...text.matchAll(/- target: (\S+)/g)].map((m) => m[1]), targets);
+  assert.match(text, /needs: assemble/);
+  assert.match(text, /com\.ricemath\.beams\.ReplayTest/);
+  assert.match(text, /env -u RICEMATH_BEAMS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH/);
+  assert.doesNotMatch(text, /^\s*(?:-\s*)?uses: (?:ricemath\/|\.\/)/m);
+  for (const line of text.split('\n').filter((line) => /^\s*(?:-\s*)?uses:/.test(line))) {
+    assert.match(line, /@[0-9a-f]{40} # \S/);
+  }
+}
+
+test('Given maven.yml, when checked, then native jars replay before a tag-only guarded publication', () => {
+  checkMaven(read('maven.yml'));
+});
+
+test('Given broken Maven release contracts, when checked, then regressions fail', () => {
+  const good = read('maven.yml');
+  for (const [from, to] of [
+    ["github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')", 'true'],
+    ['environment: maven-central', 'environment: other'],
+    ['needs: [assemble, replay]', 'needs: assemble'],
+    ['aarch64-apple-darwin', 'missing-platform'],
+    ['com.ricemath.beams.ReplayTest', 'missing.ReplayTest'],
+    ['Missing Maven Central secret', 'ignored secret'],
+    ['already on Maven Central', 'overwrite version'],
+    ['actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'actions/checkout@main'],
+  ]) {
+    const bad = good.replace(from, to);
+    assert.notEqual(good, bad);
+    assert.throws(() => checkMaven(bad), undefined, from);
+  }
+});
