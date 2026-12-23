@@ -93,7 +93,12 @@ def _fortran_checks(context: Context) -> None:
     context.f += [
         f"  do j=1,{context.n}",
         "    if (abs(result%gradient(j)-expected(j)) > &",
-        "      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &",
+        "      1e-9_c_double*abs(expected(j)) + "
+        + (
+            "1e-45_c_double) &"
+            if context.influence
+            else "64*epsilon(plain)*maxval(abs(expected))) &"
+        ),
         f"      error stop 'gradient {context.rownum}'",
         "  end do",
         f"  if (abs(result%std_dev-{fnum(context.std)}) > &",
@@ -105,6 +110,7 @@ def _fortran_checks(context: Context) -> None:
 def _cobol_row(context: Context) -> None:
     context.cob += [
         f"move {context.rownum} to test-row",
+        f"move {int(context.influence)} to influence-case",
         f"move {context.n} to input-count",
         "initialize rm-inputs-u rm-deviations-u",
         "initialize expected-gradient rm-correlation-u",
@@ -283,6 +289,7 @@ def generate() -> None:
         "  02 plain-value usage comp-2 occurs 4.",
         "01 test-j binary-long.",
         "01 input-count binary-long.",
+        "01 influence-case binary-long.",
         "01 field-index binary-long.",
         "01 grad-index binary-long.",
         "01 test-row binary-long.",
@@ -329,7 +336,7 @@ def generate() -> None:
             )
         else:
             _beam(Context(chunks=chunks, cname=cname, f=f, n=n, rownum=rownum))
-        _fortran_checks(Context(f=f, grads=grads, n=n, rownum=rownum, std=std))
+        _fortran_checks(Context(f=f, grads=grads, n=n, rownum=rownum, std=std, influence=influence))
         _cobol_row(
             Context(
                 cname=cname,
@@ -375,6 +382,9 @@ def generate() -> None:
         "    end-if",
         "    compute tolerance-value = 0.000000001 * function abs(eg(test-j))",
         "       + 64 * 0.0000000000000002220446049250313 * largest-gradient",
+        "    if influence-case = 1",
+        "      compute tolerance-value = 0.000000001 * function abs(eg(test-j)) + 1.0E-45 end-compute",
+        "    end-if",
         "    if delta-value > tolerance-value perform failed end-if",
         "  end-perform",
         "  compute delta-value = function abs(rm-out-std-dev-u(field-index) - expected-std)",

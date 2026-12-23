@@ -34,7 +34,7 @@ program uncertain_reference
   expected(2) = -0.25_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 1'
   end do
   if (abs(result%std_dev-0.000515388203202207568727676231996759628143399903172_c_double) > &
@@ -63,7 +63,7 @@ program uncertain_reference
   expected(2) = -0.25_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 2'
   end do
   if (abs(result%std_dev-0.000484122918275927110647408174972799951354115213161_c_double) > &
@@ -88,7 +88,7 @@ program uncertain_reference
   expected(2) = -0.25_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 3'
   end do
   if (abs(result%std_dev-0.000515388203202207568727676231996759628143399903172_c_double) > &
@@ -117,7 +117,7 @@ program uncertain_reference
   expected(2) = -0.25_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 4'
   end do
   if (abs(result%std_dev-0.000484122918275927110647408174972799951354115213161_c_double) > &
@@ -142,7 +142,7 @@ program uncertain_reference
   expected(2) = -0.142857142857142857142857142857142857142857142857_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 5'
   end do
   if (abs(result%std_dev-0.000303389158108540929032898126814926462274469092117_c_double) > &
@@ -171,7 +171,7 @@ program uncertain_reference
   expected(2) = -0.142857142857142857142857142857142857142857142857_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 6'
   end do
   if (abs(result%std_dev-0.000278330238713997059035889745957746780308164988669_c_double) > &
@@ -196,7 +196,7 @@ program uncertain_reference
   expected(2) = -0.142857142857142857142857142857142857142857142857_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 7'
   end do
   if (abs(result%std_dev-0.000288615012729203071184018106981571036442790178648_c_double) > &
@@ -225,7 +225,7 @@ program uncertain_reference
   expected(2) = -0.142857142857142857142857142857142857142857142857_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 8'
   end do
   if (abs(result%std_dev-0.000278330238713997059035889745957746780308164988669_c_double) > &
@@ -250,7 +250,7 @@ program uncertain_reference
   expected(2) = -0.1_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 9'
   end do
   if (abs(result%std_dev-0.000203960780543711393201128964360911279582550837844_c_double) > &
@@ -279,7 +279,7 @@ program uncertain_reference
   expected(2) = -0.1_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 10'
   end do
   if (abs(result%std_dev-0.000193907194296653160562977623016906267873043019759_c_double) > &
@@ -304,7 +304,7 @@ program uncertain_reference
   expected(2) = 0.25_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 11'
   end do
   if (abs(result%std_dev-0.000515388203202207568727676231996759628143399903172_c_double) > &
@@ -333,7 +333,7 @@ program uncertain_reference
   expected(2) = 0.25_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 12'
   end do
   if (abs(result%std_dev-0.000484122918275927110647408174972799951354115213161_c_double) > &
@@ -358,7 +358,7 @@ program uncertain_reference
   expected(2) = 0.25_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 13'
   end do
   if (abs(result%std_dev-0.000515388203202207568727676231996759628143399903172_c_double) > &
@@ -387,7 +387,7 @@ program uncertain_reference
   expected(2) = 0.25_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 14'
   end do
   if (abs(result%std_dev-0.000484122918275927110647408174972799951354115213161_c_double) > &
@@ -412,7 +412,7 @@ program uncertain_reference
   expected(2) = 0.142857142857142857142857142857142857142857142857_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 15'
   end do
   if (abs(result%std_dev-0.000303389158108540929032898126814926462274469092117_c_double) > &
@@ -441,7 +441,7 @@ program uncertain_reference
   expected(2) = 0.142857142857142857142857142857142857142857142857_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 16'
   end do
   if (abs(result%std_dev-0.000278330238713997059035889745957746780308164988669_c_double) > &
@@ -466,7 +466,7 @@ program uncertain_reference
   expected(2) = 0.142857142857142857142857142857142857142857142857_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 17'
   end do
   if (abs(result%std_dev-0.000288615012729203071184018106981571036442790178648_c_double) > &
@@ -495,7 +495,7 @@ program uncertain_reference
   expected(2) = 0.142857142857142857142857142857142857142857142857_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 18'
   end do
   if (abs(result%std_dev-0.000278330238713997059035889745957746780308164988669_c_double) > &
@@ -520,7 +520,7 @@ program uncertain_reference
   expected(2) = 0.1_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 19'
   end do
   if (abs(result%std_dev-0.000203960780543711393201128964360911279582550837844_c_double) > &
@@ -549,7 +549,7 @@ program uncertain_reference
   expected(2) = 0.1_c_double
   do j=1,2
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 20'
   end do
   if (abs(result%std_dev-0.000193907194296653160562977623016906267873043019759_c_double) > &
@@ -577,7 +577,7 @@ program uncertain_reference
   expected(3) = -0.25_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 21'
   end do
   if (abs(result%std_dev-0.000760345316287277461124960530650258382760621261848_c_double) > &
@@ -614,7 +614,7 @@ program uncertain_reference
   expected(3) = -0.25_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 22'
   end do
   if (abs(result%std_dev-0.000728868986855662558859269109693197884565174791861_c_double) > &
@@ -642,7 +642,7 @@ program uncertain_reference
   expected(3) = -0.25_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 23'
   end do
   if (abs(result%std_dev-0.000760345316287277461124960530650258382760621261848_c_double) > &
@@ -679,7 +679,7 @@ program uncertain_reference
   expected(3) = -0.25_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 24'
   end do
   if (abs(result%std_dev-0.000728868986855662558859269109693197884565174791861_c_double) > &
@@ -707,7 +707,7 @@ program uncertain_reference
   expected(3) = -0.142857142857142857142857142857142857142857142857_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 25'
   end do
   if (abs(result%std_dev-0.000440551696835161285697152500940539832567492389102_c_double) > &
@@ -744,7 +744,7 @@ program uncertain_reference
   expected(3) = -0.142857142857142857142857142857142857142857142857_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 26'
   end do
   if (abs(result%std_dev-0.000414993865462505204553123987005824377460513288304_c_double) > &
@@ -772,7 +772,7 @@ program uncertain_reference
   expected(3) = -0.142857142857142857142857142857142857142857142857_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 27'
   end do
   if (abs(result%std_dev-0.000430510675708754826526341250879435666911095801523_c_double) > &
@@ -809,7 +809,7 @@ program uncertain_reference
   expected(3) = -0.142857142857142857142857142857142857142857142857_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 28'
   end do
   if (abs(result%std_dev-0.000420229801672938788399892631191736733824440874428_c_double) > &
@@ -837,7 +837,7 @@ program uncertain_reference
   expected(3) = -0.1_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 29'
   end do
   if (abs(result%std_dev-0.000302654919008431118543837240986821304234497509677_c_double) > &
@@ -874,7 +874,7 @@ program uncertain_reference
   expected(3) = -0.1_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 30'
   end do
   if (abs(result%std_dev-0.000292574776766555869143675084760869611114943391653_c_double) > &
@@ -902,7 +902,7 @@ program uncertain_reference
   expected(3) = -0.25_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 31'
   end do
   if (abs(result%std_dev-0.00125623445264011128377740811409494702336812793375_c_double) > &
@@ -939,7 +939,7 @@ program uncertain_reference
   expected(3) = -0.25_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 32'
   end do
   if (abs(result%std_dev-0.00110397010829098085684550534086990674552182993512_c_double) > &
@@ -967,7 +967,7 @@ program uncertain_reference
   expected(3) = 0.25_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 33'
   end do
   if (abs(result%std_dev-0.00130503831361381877246971925281850595978623122971_c_double) > &
@@ -1004,7 +1004,7 @@ program uncertain_reference
   expected(3) = 0.25_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 34'
   end do
   if (abs(result%std_dev-0.00113192314226717707832172602087300830163151555801_c_double) > &
@@ -1032,7 +1032,7 @@ program uncertain_reference
   expected(3) = -0.285714285714285714285714285714285714285714285714_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 35'
   end do
   if (abs(result%std_dev-0.00105017798614437609661157719121347784014005190301_c_double) > &
@@ -1069,7 +1069,7 @@ program uncertain_reference
   expected(3) = -0.285714285714285714285714285714285714285714285714_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 36'
   end do
   if (abs(result%std_dev-0.000910396245844712721693765515903539589832019333174_c_double) > &
@@ -1097,7 +1097,7 @@ program uncertain_reference
   expected(3) = 0.285714285714285714285714285714285714285714285714_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 37'
   end do
   if (abs(result%std_dev-0.00105017798614437609661157719121347784014005190301_c_double) > &
@@ -1134,7 +1134,7 @@ program uncertain_reference
   expected(3) = 0.285714285714285714285714285714285714285714285714_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 38'
   end do
   if (abs(result%std_dev-0.000941875980344026631314648617458771977857704847965_c_double) > &
@@ -1162,7 +1162,7 @@ program uncertain_reference
   expected(3) = -0.3_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 39'
   end do
   if (abs(result%std_dev-0.00150479234447813429856584504012300695012302237865_c_double) > &
@@ -1199,7 +1199,7 @@ program uncertain_reference
   expected(3) = -0.3_c_double
   do j=1,3
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 40'
   end do
   if (abs(result%std_dev-0.00132_c_double) > &
@@ -1233,7 +1233,7 @@ program uncertain_reference
   expected(5) = 0.00485008818342151675485008818342151675485008818342_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 41'
   end do
   if (abs(result%std_dev-0.000035746449209737412906805669923228678140374850896_c_double) > &
@@ -1292,7 +1292,7 @@ program uncertain_reference
   expected(5) = 0.00485008818342151675485008818342151675485008818342_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 42'
   end do
   if (abs(result%std_dev-0.0000309575583920766376898268024189016968777728623823_c_double) > &
@@ -1326,7 +1326,7 @@ program uncertain_reference
   expected(5) = 0.00485008818342151675485008818342151675485008818342_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 43'
   end do
   if (abs(result%std_dev-0.0000394129651681295785533763020136505293029670474683_c_double) > &
@@ -1385,7 +1385,7 @@ program uncertain_reference
   expected(5) = 0.00485008818342151675485008818342151675485008818342_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 44'
   end do
   if (abs(result%std_dev-0.0000365297785839183249174069191273562899151745104995_c_double) > &
@@ -1419,7 +1419,7 @@ program uncertain_reference
   expected(5) = 0.0206601158982111363063744016124968505920886873268_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 45'
   end do
   if (abs(result%std_dev-0.000142430213176571130542497234537708688913301583175_c_double) > &
@@ -1478,7 +1478,7 @@ program uncertain_reference
   expected(5) = 0.0206601158982111363063744016124968505920886873268_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 46'
   end do
   if (abs(result%std_dev-0.000133628452348612656556254602491317717370860900675_c_double) > &
@@ -1512,7 +1512,7 @@ program uncertain_reference
   expected(5) = 0.0206601158982111363063744016124968505920886873268_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 47'
   end do
   if (abs(result%std_dev-0.000142430213176571130542497234537708688913301583175_c_double) > &
@@ -1571,7 +1571,7 @@ program uncertain_reference
   expected(5) = 0.0206601158982111363063744016124968505920886873268_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 48'
   end do
   if (abs(result%std_dev-0.000126153250627475992821268588557050739373934859085_c_double) > &
@@ -1605,7 +1605,7 @@ program uncertain_reference
   expected(5) = 0.0873015873015873015873015873015873015873015873016_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 49'
   end do
   if (abs(result%std_dev-0.000459945128843748060240593830675692597235919396637_c_double) > &
@@ -1664,7 +1664,7 @@ program uncertain_reference
   expected(5) = 0.0873015873015873015873015873015873015873015873016_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 50'
   end do
   if (abs(result%std_dev-0.00042104760302529730427281203590661205068324261224_c_double) > &
@@ -1698,7 +1698,7 @@ program uncertain_reference
   expected(5) = 0.00396825396825396825396825396825396825396825396825_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 51'
   end do
   if (abs(result%std_dev-0.0000268896596859987747083526396393115151393411834437_c_double) > &
@@ -1757,7 +1757,7 @@ program uncertain_reference
   expected(5) = 0.00396825396825396825396825396825396825396825396825_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 52'
   end do
   if (abs(result%std_dev-0.0000281690198681273772737065027431715393559797424255_c_double) > &
@@ -1791,7 +1791,7 @@ program uncertain_reference
   expected(5) = -0.00396825396825396825396825396825396825396825396825_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 53'
   end do
   if (abs(result%std_dev-0.0000255893850378834453315751111942916229374388618806_c_double) > &
@@ -1850,7 +1850,7 @@ program uncertain_reference
   expected(5) = -0.00396825396825396825396825396825396825396825396825_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 54'
   end do
   if (abs(result%std_dev-0.0000222791840308197612772835287190242751468665947755_c_double) > &
@@ -1884,7 +1884,7 @@ program uncertain_reference
   expected(5) = 0.00831443688586545729402872260015117157974300831444_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 55'
   end do
   if (abs(result%std_dev-0.000056164756245235212415491534724696825547972000359_c_double) > &
@@ -1943,7 +1943,7 @@ program uncertain_reference
   expected(5) = 0.00831443688586545729402872260015117157974300831444_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 56'
   end do
   if (abs(result%std_dev-0.0000618293755356874790638623621062098053057521502569_c_double) > &
@@ -1977,7 +1977,7 @@ program uncertain_reference
   expected(5) = -0.00831443688586545729402872260015117157974300831444_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 57'
   end do
   if (abs(result%std_dev-0.0000537357425802567056135719461741764261351243615082_c_double) > &
@@ -2036,7 +2036,7 @@ program uncertain_reference
   expected(5) = -0.00831443688586545729402872260015117157974300831444_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 58'
   end do
   if (abs(result%std_dev-0.0000465461084550145361494042996594224500897766915598_c_double) > &
@@ -2070,7 +2070,7 @@ program uncertain_reference
   expected(5) = 0.0195767195767195767195767195767195767195767195767_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 59'
   end do
   if (abs(result%std_dev-0.000118402993592789149044055438377008491140034872701_c_double) > &
@@ -2129,7 +2129,7 @@ program uncertain_reference
   expected(5) = 0.0195767195767195767195767195767195767195767195767_c_double
   do j=1,5
     if (abs(result%gradient(j)-expected(j)) > &
-      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &
+      1e-9_c_double*abs(expected(j)) + 1e-45_c_double) &
       error stop 'gradient 60'
   end do
   if (abs(result%std_dev-0.00011926683652032749283507063137875724415526050488_c_double) > &

@@ -13,6 +13,7 @@ copy "rm-uncertain.cpy".
   02 plain-value usage comp-2 occurs 4.
 01 test-j binary-long.
 01 input-count binary-long.
+01 influence-case binary-long.
 01 field-index binary-long.
 01 grad-index binary-long.
 01 test-row binary-long.
@@ -22,6 +23,7 @@ copy "rm-uncertain.cpy".
 01 note-text based pic x(256).
 procedure division.
 move 1 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -41,6 +43,7 @@ perform rm-beams-influence-reaction-a-u
 move 1 to field-index
 perform check-reference
 move 2 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -65,6 +68,7 @@ perform rm-beams-influence-reaction-a-u
 move 1 to field-index
 perform check-reference
 move 3 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -84,6 +88,7 @@ perform rm-beams-influence-reaction-a-u
 move 1 to field-index
 perform check-reference
 move 4 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -108,6 +113,7 @@ perform rm-beams-influence-reaction-a-u
 move 1 to field-index
 perform check-reference
 move 5 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -127,6 +133,7 @@ perform rm-beams-influence-reaction-a-u
 move 1 to field-index
 perform check-reference
 move 6 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -151,6 +158,7 @@ perform rm-beams-influence-reaction-a-u
 move 1 to field-index
 perform check-reference
 move 7 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -170,6 +178,7 @@ perform rm-beams-influence-reaction-a-u
 move 1 to field-index
 perform check-reference
 move 8 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -194,6 +203,7 @@ perform rm-beams-influence-reaction-a-u
 move 1 to field-index
 perform check-reference
 move 9 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -213,6 +223,7 @@ perform rm-beams-influence-reaction-a-u
 move 1 to field-index
 perform check-reference
 move 10 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -237,6 +248,7 @@ perform rm-beams-influence-reaction-a-u
 move 1 to field-index
 perform check-reference
 move 11 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -256,6 +268,7 @@ perform rm-beams-influence-reaction-b-u
 move 1 to field-index
 perform check-reference
 move 12 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -280,6 +293,7 @@ perform rm-beams-influence-reaction-b-u
 move 1 to field-index
 perform check-reference
 move 13 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -299,6 +313,7 @@ perform rm-beams-influence-reaction-b-u
 move 1 to field-index
 perform check-reference
 move 14 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -323,6 +338,7 @@ perform rm-beams-influence-reaction-b-u
 move 1 to field-index
 perform check-reference
 move 15 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -342,6 +358,7 @@ perform rm-beams-influence-reaction-b-u
 move 1 to field-index
 perform check-reference
 move 16 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -366,6 +383,7 @@ perform rm-beams-influence-reaction-b-u
 move 1 to field-index
 perform check-reference
 move 17 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -385,6 +403,7 @@ perform rm-beams-influence-reaction-b-u
 move 1 to field-index
 perform check-reference
 move 18 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -409,6 +428,7 @@ perform rm-beams-influence-reaction-b-u
 move 1 to field-index
 perform check-reference
 move 19 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -428,6 +448,7 @@ perform rm-beams-influence-reaction-b-u
 move 1 to field-index
 perform check-reference
 move 20 to test-row
+move 1 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -452,6 +473,7 @@ perform rm-beams-influence-reaction-b-u
 move 1 to field-index
 perform check-reference
 move 21 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -474,6 +496,7 @@ perform rm-beams-influence-shear-u
 move 1 to field-index
 perform check-reference
 move 22 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -506,6 +529,7 @@ perform rm-beams-influence-shear-u
 move 1 to field-index
 perform check-reference
 move 23 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -528,6 +552,7 @@ perform rm-beams-influence-shear-u
 move 1 to field-index
 perform check-reference
 move 24 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -560,6 +585,7 @@ perform rm-beams-influence-shear-u
 move 1 to field-index
 perform check-reference
 move 25 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -582,6 +608,7 @@ perform rm-beams-influence-shear-u
 move 1 to field-index
 perform check-reference
 move 26 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -614,6 +641,7 @@ perform rm-beams-influence-shear-u
 move 1 to field-index
 perform check-reference
 move 27 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -636,6 +664,7 @@ perform rm-beams-influence-shear-u
 move 1 to field-index
 perform check-reference
 move 28 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -668,6 +697,7 @@ perform rm-beams-influence-shear-u
 move 1 to field-index
 perform check-reference
 move 29 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -690,6 +720,7 @@ perform rm-beams-influence-shear-u
 move 1 to field-index
 perform check-reference
 move 30 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -722,6 +753,7 @@ perform rm-beams-influence-shear-u
 move 1 to field-index
 perform check-reference
 move 31 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -744,6 +776,7 @@ perform rm-beams-influence-moment-u
 move 1 to field-index
 perform check-reference
 move 32 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -776,6 +809,7 @@ perform rm-beams-influence-moment-u
 move 1 to field-index
 perform check-reference
 move 33 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -798,6 +832,7 @@ perform rm-beams-influence-moment-u
 move 1 to field-index
 perform check-reference
 move 34 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -830,6 +865,7 @@ perform rm-beams-influence-moment-u
 move 1 to field-index
 perform check-reference
 move 35 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -852,6 +888,7 @@ perform rm-beams-influence-moment-u
 move 1 to field-index
 perform check-reference
 move 36 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -884,6 +921,7 @@ perform rm-beams-influence-moment-u
 move 1 to field-index
 perform check-reference
 move 37 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -906,6 +944,7 @@ perform rm-beams-influence-moment-u
 move 1 to field-index
 perform check-reference
 move 38 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -938,6 +977,7 @@ perform rm-beams-influence-moment-u
 move 1 to field-index
 perform check-reference
 move 39 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -960,6 +1000,7 @@ perform rm-beams-influence-moment-u
 move 1 to field-index
 perform check-reference
 move 40 to test-row
+move 1 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -992,6 +1033,7 @@ perform rm-beams-influence-moment-u
 move 1 to field-index
 perform check-reference
 move 41 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1020,6 +1062,7 @@ perform rm-beams-influence-deflection-u
 move 1 to field-index
 perform check-reference
 move 42 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1074,6 +1117,7 @@ perform rm-beams-influence-deflection-u
 move 1 to field-index
 perform check-reference
 move 43 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1102,6 +1146,7 @@ perform rm-beams-influence-deflection-u
 move 1 to field-index
 perform check-reference
 move 44 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1156,6 +1201,7 @@ perform rm-beams-influence-deflection-u
 move 1 to field-index
 perform check-reference
 move 45 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1184,6 +1230,7 @@ perform rm-beams-influence-deflection-u
 move 1 to field-index
 perform check-reference
 move 46 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1238,6 +1285,7 @@ perform rm-beams-influence-deflection-u
 move 1 to field-index
 perform check-reference
 move 47 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1266,6 +1314,7 @@ perform rm-beams-influence-deflection-u
 move 1 to field-index
 perform check-reference
 move 48 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1320,6 +1369,7 @@ perform rm-beams-influence-deflection-u
 move 1 to field-index
 perform check-reference
 move 49 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1348,6 +1398,7 @@ perform rm-beams-influence-deflection-u
 move 1 to field-index
 perform check-reference
 move 50 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1402,6 +1453,7 @@ perform rm-beams-influence-deflection-u
 move 1 to field-index
 perform check-reference
 move 51 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1430,6 +1482,7 @@ perform rm-beams-influence-slope-u
 move 1 to field-index
 perform check-reference
 move 52 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1484,6 +1537,7 @@ perform rm-beams-influence-slope-u
 move 1 to field-index
 perform check-reference
 move 53 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1512,6 +1566,7 @@ perform rm-beams-influence-slope-u
 move 1 to field-index
 perform check-reference
 move 54 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1566,6 +1621,7 @@ perform rm-beams-influence-slope-u
 move 1 to field-index
 perform check-reference
 move 55 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1594,6 +1650,7 @@ perform rm-beams-influence-slope-u
 move 1 to field-index
 perform check-reference
 move 56 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1648,6 +1705,7 @@ perform rm-beams-influence-slope-u
 move 1 to field-index
 perform check-reference
 move 57 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1676,6 +1734,7 @@ perform rm-beams-influence-slope-u
 move 1 to field-index
 perform check-reference
 move 58 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1730,6 +1789,7 @@ perform rm-beams-influence-slope-u
 move 1 to field-index
 perform check-reference
 move 59 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1758,6 +1818,7 @@ perform rm-beams-influence-slope-u
 move 1 to field-index
 perform check-reference
 move 60 to test-row
+move 1 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1812,6 +1873,7 @@ perform rm-beams-influence-slope-u
 move 1 to field-index
 perform check-reference
 move 61 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1835,6 +1897,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 62 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1858,6 +1921,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 63 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1881,6 +1945,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 64 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1904,6 +1969,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 65 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1937,6 +2003,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 66 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -1970,6 +2037,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 67 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2003,6 +2071,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 68 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2036,6 +2105,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 69 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2066,6 +2136,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 70 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2096,6 +2167,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 71 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2126,6 +2198,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 72 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2156,6 +2229,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 73 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2179,6 +2253,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 74 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2202,6 +2277,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 75 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2225,6 +2301,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 76 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2248,6 +2325,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 77 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2281,6 +2359,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 78 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2314,6 +2393,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 79 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2347,6 +2427,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 80 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2380,6 +2461,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 81 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2410,6 +2492,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 82 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2440,6 +2523,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 83 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2470,6 +2554,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 84 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2500,6 +2585,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 85 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2523,6 +2609,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 86 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2546,6 +2633,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 87 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2569,6 +2657,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 88 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2592,6 +2681,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 89 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2625,6 +2715,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 90 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2658,6 +2749,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 91 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2691,6 +2783,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 92 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2724,6 +2817,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 93 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2754,6 +2848,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 94 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2784,6 +2879,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 95 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2814,6 +2910,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 96 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2844,6 +2941,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 97 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2867,6 +2965,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 98 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2890,6 +2989,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 99 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2913,6 +3013,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 100 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2936,6 +3037,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 101 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -2969,6 +3071,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 102 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3002,6 +3105,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 103 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3035,6 +3139,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 104 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3068,6 +3173,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 105 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3098,6 +3204,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 106 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3128,6 +3235,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 107 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3158,6 +3266,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 108 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3188,6 +3297,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 109 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3211,6 +3321,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 110 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3234,6 +3345,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 111 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3257,6 +3369,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 112 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3280,6 +3393,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 113 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3313,6 +3427,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 114 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3346,6 +3461,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 115 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3379,6 +3495,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 116 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3412,6 +3529,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 117 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3442,6 +3560,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 118 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3472,6 +3591,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 119 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3502,6 +3622,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 120 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3532,6 +3653,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 121 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3555,6 +3677,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 122 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3578,6 +3701,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 123 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3601,6 +3725,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 124 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3624,6 +3749,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 125 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3657,6 +3783,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 126 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3690,6 +3817,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 127 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3723,6 +3851,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 128 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3756,6 +3885,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 129 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3786,6 +3916,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 130 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3816,6 +3947,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 131 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3846,6 +3978,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 132 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3876,6 +4009,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 133 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3899,6 +4033,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 134 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3922,6 +4057,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 135 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3945,6 +4081,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 136 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -3968,6 +4105,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 137 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4001,6 +4139,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 138 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4034,6 +4173,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 139 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4067,6 +4207,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 140 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4100,6 +4241,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 141 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4130,6 +4272,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 142 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4160,6 +4303,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 143 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4190,6 +4334,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 144 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4220,6 +4365,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 145 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4243,6 +4389,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 146 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4266,6 +4413,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 147 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4289,6 +4437,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 148 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4312,6 +4461,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 149 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4345,6 +4495,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 150 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4378,6 +4529,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 151 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4411,6 +4563,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 152 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4444,6 +4597,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 153 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4474,6 +4628,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 154 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4504,6 +4659,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 155 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4534,6 +4690,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 156 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4564,6 +4721,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 157 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4587,6 +4745,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 158 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4610,6 +4769,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 159 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4633,6 +4793,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 160 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4656,6 +4817,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 161 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4689,6 +4851,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 162 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4722,6 +4885,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 163 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4755,6 +4919,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 164 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4788,6 +4953,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 165 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4818,6 +4984,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 166 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4848,6 +5015,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 167 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4878,6 +5046,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 168 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4908,6 +5077,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 169 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4931,6 +5101,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 170 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4954,6 +5125,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 171 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -4977,6 +5149,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 172 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5000,6 +5173,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 173 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5033,6 +5207,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 174 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5066,6 +5241,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 175 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5099,6 +5275,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 176 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5132,6 +5309,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 177 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5162,6 +5340,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 178 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5192,6 +5371,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 179 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5222,6 +5402,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 180 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5252,6 +5433,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 181 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5275,6 +5457,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 182 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5298,6 +5481,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 183 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5321,6 +5505,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 184 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5344,6 +5529,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 185 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5377,6 +5563,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 186 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5410,6 +5597,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 187 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5443,6 +5631,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 188 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5476,6 +5665,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 189 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5506,6 +5696,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 190 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5536,6 +5727,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 191 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5566,6 +5758,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 192 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5596,6 +5789,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 193 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5619,6 +5813,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 194 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5642,6 +5837,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 195 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5665,6 +5861,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 196 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5688,6 +5885,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 197 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5721,6 +5919,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 198 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5754,6 +5953,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 199 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5787,6 +5987,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 200 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5820,6 +6021,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 201 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5850,6 +6052,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 202 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5880,6 +6083,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 203 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5910,6 +6114,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 204 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5940,6 +6145,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 205 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5963,6 +6169,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 206 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -5986,6 +6193,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 207 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6009,6 +6217,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 208 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6032,6 +6241,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 209 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6065,6 +6275,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 210 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6098,6 +6309,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 211 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6131,6 +6343,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 212 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6164,6 +6377,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 213 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6194,6 +6408,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 214 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6224,6 +6439,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 215 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6254,6 +6470,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 216 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6284,6 +6501,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 217 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6307,6 +6525,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 218 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6330,6 +6549,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 219 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6353,6 +6573,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 220 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6376,6 +6597,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 221 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6409,6 +6631,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 222 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6442,6 +6665,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 223 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6475,6 +6699,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 224 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6508,6 +6733,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 225 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6538,6 +6764,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 226 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6568,6 +6795,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 227 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6598,6 +6826,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 228 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6628,6 +6857,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 229 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6651,6 +6881,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 230 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6674,6 +6905,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 231 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6697,6 +6929,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 232 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6720,6 +6953,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 233 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6753,6 +6987,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 234 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6786,6 +7021,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 235 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6819,6 +7055,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 236 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6852,6 +7089,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 237 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6882,6 +7120,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 238 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6912,6 +7151,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 239 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6942,6 +7182,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 240 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6972,6 +7213,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 241 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -6995,6 +7237,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 242 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7018,6 +7261,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 243 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7041,6 +7285,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 244 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7064,6 +7309,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 245 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7097,6 +7343,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 246 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7130,6 +7377,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 247 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7163,6 +7411,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 248 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7196,6 +7445,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 249 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7226,6 +7476,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 250 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7256,6 +7507,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 251 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7286,6 +7538,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 252 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7316,6 +7569,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 253 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7339,6 +7593,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 254 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7362,6 +7617,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 255 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7385,6 +7641,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 256 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7408,6 +7665,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 257 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7441,6 +7699,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 258 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7474,6 +7733,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 259 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7507,6 +7767,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 260 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7540,6 +7801,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 261 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7570,6 +7832,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 262 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7600,6 +7863,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 263 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7630,6 +7894,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 264 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7660,6 +7925,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 265 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7683,6 +7949,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 266 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7706,6 +7973,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 267 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7729,6 +7997,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 268 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7752,6 +8021,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 269 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7785,6 +8055,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 270 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7818,6 +8089,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 271 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7851,6 +8123,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 272 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7884,6 +8157,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 273 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7914,6 +8188,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 274 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7944,6 +8219,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 275 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -7974,6 +8250,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 276 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8004,6 +8281,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 277 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8027,6 +8305,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 278 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8050,6 +8329,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 279 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8073,6 +8353,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 280 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8096,6 +8377,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 281 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8129,6 +8411,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 282 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8162,6 +8445,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 283 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8195,6 +8479,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 284 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8228,6 +8513,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 285 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8258,6 +8544,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 286 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8288,6 +8575,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 287 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8318,6 +8606,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 288 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8348,6 +8637,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 289 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8371,6 +8661,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 290 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8394,6 +8685,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 291 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8417,6 +8709,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 292 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8440,6 +8733,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 293 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8473,6 +8767,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 294 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8506,6 +8801,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 295 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8539,6 +8835,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 296 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8572,6 +8869,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 297 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8602,6 +8900,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 298 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8632,6 +8931,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 299 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8662,6 +8962,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 300 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8692,6 +8993,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 301 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8715,6 +9017,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 302 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8738,6 +9041,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 303 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8761,6 +9065,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 304 to test-row
+move 0 to influence-case
 move 2 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8784,6 +9089,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 305 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8817,6 +9123,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 306 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8850,6 +9157,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 307 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8883,6 +9191,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 308 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8916,6 +9225,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 309 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8946,6 +9256,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 310 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -8976,6 +9287,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 311 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9006,6 +9318,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 312 to test-row
+move 0 to influence-case
 move 4 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9036,6 +9349,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 313 to test-row
+move 0 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9063,6 +9377,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 314 to test-row
+move 0 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9090,6 +9405,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 315 to test-row
+move 0 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9117,6 +9433,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 316 to test-row
+move 0 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9144,6 +9461,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 317 to test-row
+move 0 to influence-case
 move 6 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9181,6 +9499,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 318 to test-row
+move 0 to influence-case
 move 6 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9218,6 +9537,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 319 to test-row
+move 0 to influence-case
 move 6 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9255,6 +9575,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 320 to test-row
+move 0 to influence-case
 move 6 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9292,6 +9613,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 321 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9326,6 +9648,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 322 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9360,6 +9683,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 323 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9394,6 +9718,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 324 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9428,6 +9753,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 325 to test-row
+move 0 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9455,6 +9781,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 326 to test-row
+move 0 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9482,6 +9809,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 327 to test-row
+move 0 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9509,6 +9837,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 328 to test-row
+move 0 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9536,6 +9865,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 329 to test-row
+move 0 to influence-case
 move 6 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9573,6 +9903,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 330 to test-row
+move 0 to influence-case
 move 6 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9610,6 +9941,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 331 to test-row
+move 0 to influence-case
 move 6 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9647,6 +9979,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 332 to test-row
+move 0 to influence-case
 move 6 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9684,6 +10017,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 333 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9718,6 +10052,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 334 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9752,6 +10087,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 335 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9786,6 +10122,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 336 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9820,6 +10157,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 337 to test-row
+move 0 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9847,6 +10185,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 338 to test-row
+move 0 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9874,6 +10213,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 339 to test-row
+move 0 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9901,6 +10241,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 340 to test-row
+move 0 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9928,6 +10269,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 341 to test-row
+move 0 to influence-case
 move 6 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -9965,6 +10307,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 342 to test-row
+move 0 to influence-case
 move 6 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10002,6 +10345,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 343 to test-row
+move 0 to influence-case
 move 6 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10039,6 +10383,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 344 to test-row
+move 0 to influence-case
 move 6 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10076,6 +10421,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 345 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10110,6 +10456,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 346 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10144,6 +10491,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 347 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10178,6 +10526,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 348 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10212,6 +10561,7 @@ perform rm-beams-extremes-u
 move 4 to field-index
 perform check-reference
 move 349 to test-row
+move 0 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10239,6 +10589,7 @@ perform rm-beams-reactions-u
 move 1 to field-index
 perform check-reference
 move 350 to test-row
+move 0 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10266,6 +10617,7 @@ perform rm-beams-reactions-u
 move 2 to field-index
 perform check-reference
 move 351 to test-row
+move 0 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10293,6 +10645,7 @@ perform rm-beams-reactions-u
 move 3 to field-index
 perform check-reference
 move 352 to test-row
+move 0 to influence-case
 move 3 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10320,6 +10673,7 @@ perform rm-beams-reactions-u
 move 4 to field-index
 perform check-reference
 move 353 to test-row
+move 0 to influence-case
 move 6 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10357,6 +10711,7 @@ perform rm-beams-at-u
 move 1 to field-index
 perform check-reference
 move 354 to test-row
+move 0 to influence-case
 move 6 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10394,6 +10749,7 @@ perform rm-beams-at-u
 move 2 to field-index
 perform check-reference
 move 355 to test-row
+move 0 to influence-case
 move 6 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10431,6 +10787,7 @@ perform rm-beams-at-u
 move 3 to field-index
 perform check-reference
 move 356 to test-row
+move 0 to influence-case
 move 6 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10468,6 +10825,7 @@ perform rm-beams-at-u
 move 4 to field-index
 perform check-reference
 move 357 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10502,6 +10860,7 @@ perform rm-beams-extremes-u
 move 1 to field-index
 perform check-reference
 move 358 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10536,6 +10895,7 @@ perform rm-beams-extremes-u
 move 2 to field-index
 perform check-reference
 move 359 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10570,6 +10930,7 @@ perform rm-beams-extremes-u
 move 3 to field-index
 perform check-reference
 move 360 to test-row
+move 0 to influence-case
 move 5 to input-count
 initialize rm-inputs-u rm-deviations-u
 initialize expected-gradient rm-correlation-u
@@ -10620,6 +10981,9 @@ check-reference.
     end-if
     compute tolerance-value = 0.000000001 * function abs(eg(test-j))
        + 64 * 0.0000000000000002220446049250313 * largest-gradient end-compute
+    if influence-case = 1
+      compute tolerance-value = 0.000000001 * function abs(eg(test-j)) + 1.0E-45 end-compute
+    end-if
     if delta-value > tolerance-value perform failed end-if
   end-perform
   compute delta-value = function abs(rm-out-std-dev-u(field-index) - expected-std) end-compute
