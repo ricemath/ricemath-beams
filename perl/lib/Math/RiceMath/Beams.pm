@@ -403,6 +403,8 @@ The following examples assume that the named function has been imported (see L</
 
 =head2 reactions
 
+C<reactions($beam)> returns the four support reactions as numeric fields.
+
 =head2 reactions_f32
 
 C<reactions($beam)> returns the four support reactions. The beam hash has C<kind> and
@@ -410,11 +412,15 @@ C<args>, using the C beam-kind codes and constructor argument order.
 
 =head2 at
 
+C<at($beam, $x, $e, $i)> returns shear, moment, slope and deflection.
+
 =head2 at_f32
 
 C<at($beam, $x, $e, $i)> returns shear, moment, slope and deflection.
 
 =head2 extremes
+
+C<extremes($beam, $e, $i)> returns the moment and deflection extremes and positions.
 
 =head2 extremes_f32
 
