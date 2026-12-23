@@ -3,6 +3,7 @@
 """Given 4 threads, when each runs the replay lines, then the bits equal the serial run and, on a
 free-threaded build, the interpreter lock stays off after the import."""
 
+import importlib
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
@@ -23,7 +24,7 @@ def test_four_threads_equal_serial() -> None:
 
 def test_lock_stays_off_when_free_threaded() -> None:
     """Given a free-threaded build, when the package is imported, then the lock is still off."""
-    import pyrmathbeams  # noqa: F401  (the import is the action under test)
+    importlib.import_module("pyrmathbeams")
 
     check = getattr(sys, "_is_gil_enabled", None)
     if check is None or check():
