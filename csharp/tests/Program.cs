@@ -77,7 +77,7 @@ internal static partial class Program
             var found = methods.Where(m => m.Name == Pascal(name)).ToList();
             if (name.EndsWith("_f32", StringComparison.Ordinal))
             {
-                Require(found.Any(m => m.GetParameters().Any(p => p.ParameterType.Name.Contains("F32", StringComparison.Ordinal) || p.ParameterType == typeof(float))), name + " has no F32 overload");
+                Require(found.Any(m => m.GetParameters().Any(p => p.ParameterType.ToString().Contains("F32", StringComparison.Ordinal) || p.ParameterType == typeof(float))), name + " has no F32 overload");
             }
             else if (found.Count == 0)
             {
