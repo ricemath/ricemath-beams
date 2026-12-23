@@ -106,7 +106,8 @@ static void test_jumps(void) {
     rm_measured lx = {2.0, 0.0};
     CHECK(rm_beams_at_u(&j, x, e, i, &at, NULL) == 0);
     CHECK((at.shear.note & 255) == RM_NOTE_UNAVAILABLE && isnan(at.shear.value));
-    CHECK(at.moment.note == 0);
+    CHECK((at.moment.note & 255) != RM_NOTE_UNAVAILABLE && isfinite(at.moment.value)); /* a corner: valid */
+    CHECK(at.deflection.note == 0 && isfinite(at.deflection.std_dev));
     /* the only output has a jump: error 7, nothing written */
     CHECK((rm_beams_influence_shear_u(span, sec, lx, &o, NULL) & 255) == RM_BEAMS_UNAVAILABLE);
     CHECK(o.value == 1.0 && o.note == 1);
