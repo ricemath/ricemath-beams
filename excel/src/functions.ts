@@ -1,5 +1,5 @@
 import { call, engine } from "./engine.ts";
-import type { LoadSpec, NodeSupport, SpanLoad, StiffnessSpan } from "../../wasm/js/beams.js";
+import type { UncertainResult, LoadSpec, NodeSupport, SpanLoad, StiffnessSpan } from "../../wasm/js/beams.js";
 
 /**
  * Influence of a unit downward force on the upward reaction at support A.
@@ -280,4 +280,149 @@ export function stiffness_at(
   const rows = toStiffness(spans, loads);
   const r = call(() => engine().stiffness.f64.stiffnessAt(rows, toSupports(supports), span, x));
   return [[r.shear, r.moment, r.slope, r.deflection]];
+}
+
+/** Present a scalar uncertain result as Excel cells, including every warning. */
+function uncertainRow(result: UncertainResult): (number | string)[][] {
+  return [[result.value, result.stdDev, result.warnings.join("; ")]];
+}
+
+/**
+ * Influence value, standard deviation and warning in three cells.
+ * @customfunction INFLUENCE_REACTION_A_U
+ * @param span Nominal span in the units of the plain function.
+ * @param load_x Nominal load_x in the units of the plain function.
+ * @param std_span Standard deviation of span; an empty cell means zero.
+ * @param std_load_x Standard deviation of load_x; an empty cell means zero.
+ * @returns One row: value, standard deviation, note.
+ */
+export function influence_reaction_a_u(
+  span: number,
+  load_x: number,
+  std_span: number,
+  std_load_x: number,
+): (number | string)[][] {
+  return uncertainRow(call(() => engine().f64.influenceReactionA({ value: span, stdDev: std_span ?? 0 }, { value: load_x, stdDev: std_load_x ?? 0 })));
+}
+
+/**
+ * Influence value, standard deviation and warning in three cells.
+ * @customfunction INFLUENCE_REACTION_B_U
+ * @param span Nominal span in the units of the plain function.
+ * @param load_x Nominal load_x in the units of the plain function.
+ * @param std_span Standard deviation of span; an empty cell means zero.
+ * @param std_load_x Standard deviation of load_x; an empty cell means zero.
+ * @returns One row: value, standard deviation, note.
+ */
+export function influence_reaction_b_u(
+  span: number,
+  load_x: number,
+  std_span: number,
+  std_load_x: number,
+): (number | string)[][] {
+  return uncertainRow(call(() => engine().f64.influenceReactionB({ value: span, stdDev: std_span ?? 0 }, { value: load_x, stdDev: std_load_x ?? 0 })));
+}
+
+/**
+ * Influence value, standard deviation and warning in three cells.
+ * @customfunction INFLUENCE_SHEAR_U
+ * @param span Nominal span in the units of the plain function.
+ * @param section Nominal section in the units of the plain function.
+ * @param load_x Nominal load_x in the units of the plain function.
+ * @param std_span Standard deviation of span; an empty cell means zero.
+ * @param std_section Standard deviation of section; an empty cell means zero.
+ * @param std_load_x Standard deviation of load_x; an empty cell means zero.
+ * @returns One row: value, standard deviation, note.
+ */
+export function influence_shear_u(
+  span: number,
+  section: number,
+  load_x: number,
+  std_span: number,
+  std_section: number,
+  std_load_x: number,
+): (number | string)[][] {
+  return uncertainRow(call(() => engine().f64.influenceShear({ value: span, stdDev: std_span ?? 0 }, { value: section, stdDev: std_section ?? 0 }, { value: load_x, stdDev: std_load_x ?? 0 })));
+}
+
+/**
+ * Influence value, standard deviation and warning in three cells.
+ * @customfunction INFLUENCE_MOMENT_U
+ * @param span Nominal span in the units of the plain function.
+ * @param section Nominal section in the units of the plain function.
+ * @param load_x Nominal load_x in the units of the plain function.
+ * @param std_span Standard deviation of span; an empty cell means zero.
+ * @param std_section Standard deviation of section; an empty cell means zero.
+ * @param std_load_x Standard deviation of load_x; an empty cell means zero.
+ * @returns One row: value, standard deviation, note.
+ */
+export function influence_moment_u(
+  span: number,
+  section: number,
+  load_x: number,
+  std_span: number,
+  std_section: number,
+  std_load_x: number,
+): (number | string)[][] {
+  return uncertainRow(call(() => engine().f64.influenceMoment({ value: span, stdDev: std_span ?? 0 }, { value: section, stdDev: std_section ?? 0 }, { value: load_x, stdDev: std_load_x ?? 0 })));
+}
+
+/**
+ * Influence value, standard deviation and warning in three cells.
+ * @customfunction INFLUENCE_DEFLECTION_U
+ * @param span Nominal span in the units of the plain function.
+ * @param section Nominal section in the units of the plain function.
+ * @param load_x Nominal load_x in the units of the plain function.
+ * @param e Nominal e in the units of the plain function.
+ * @param i Nominal i in the units of the plain function.
+ * @param std_span Standard deviation of span; an empty cell means zero.
+ * @param std_section Standard deviation of section; an empty cell means zero.
+ * @param std_load_x Standard deviation of load_x; an empty cell means zero.
+ * @param std_e Standard deviation of e; an empty cell means zero.
+ * @param std_i Standard deviation of i; an empty cell means zero.
+ * @returns One row: value, standard deviation, note.
+ */
+export function influence_deflection_u(
+  span: number,
+  section: number,
+  load_x: number,
+  e: number,
+  i: number,
+  std_span: number,
+  std_section: number,
+  std_load_x: number,
+  std_e: number,
+  std_i: number,
+): (number | string)[][] {
+  return uncertainRow(call(() => engine().f64.influenceDeflection({ value: span, stdDev: std_span ?? 0 }, { value: section, stdDev: std_section ?? 0 }, { value: load_x, stdDev: std_load_x ?? 0 }, { value: e, stdDev: std_e ?? 0 }, { value: i, stdDev: std_i ?? 0 })));
+}
+
+/**
+ * Influence value, standard deviation and warning in three cells.
+ * @customfunction INFLUENCE_SLOPE_U
+ * @param span Nominal span in the units of the plain function.
+ * @param section Nominal section in the units of the plain function.
+ * @param load_x Nominal load_x in the units of the plain function.
+ * @param e Nominal e in the units of the plain function.
+ * @param i Nominal i in the units of the plain function.
+ * @param std_span Standard deviation of span; an empty cell means zero.
+ * @param std_section Standard deviation of section; an empty cell means zero.
+ * @param std_load_x Standard deviation of load_x; an empty cell means zero.
+ * @param std_e Standard deviation of e; an empty cell means zero.
+ * @param std_i Standard deviation of i; an empty cell means zero.
+ * @returns One row: value, standard deviation, note.
+ */
+export function influence_slope_u(
+  span: number,
+  section: number,
+  load_x: number,
+  e: number,
+  i: number,
+  std_span: number,
+  std_section: number,
+  std_load_x: number,
+  std_e: number,
+  std_i: number,
+): (number | string)[][] {
+  return uncertainRow(call(() => engine().f64.influenceSlope({ value: span, stdDev: std_span ?? 0 }, { value: section, stdDev: std_section ?? 0 }, { value: load_x, stdDev: std_load_x ?? 0 }, { value: e, stdDev: std_e ?? 0 }, { value: i, stdDev: std_i ?? 0 })));
 }
