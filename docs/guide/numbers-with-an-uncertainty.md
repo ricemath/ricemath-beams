@@ -45,8 +45,7 @@ result. The examples print three decimal places.
 
 ## Plain and uncertain calls
 
-Each program has two adjacent blocks: plain first, then uncertain. Only the
-force is measured; the other inputs are exact. Examples use the installed
+Each program has two adjacent blocks: plain first, then uncertain. The force is measured and the other inputs are exact, except where stated. Examples use the installed
 language binding. The JavaScript example loads the WebAssembly file from a
 local checkout; use your installed module's `load` in an application.
 
@@ -255,6 +254,11 @@ uncertain 4.000 +/- 0.200; 4.000 +/- 0.200
 
 ### Python
 
+Python currently exposes four measured influence calls and measured `search_extremes`.
+It has no public `reactions` or `at` call. Use the reaction and moment influence
+ordinates for this point-load example. Here the position is measured (2 m with
+standard deviation 0.01 m), and the force is exact.
+
 This example supplies a small one-source number. Your measurement package can supply the same arithmetic protocol and retain shared sources.
 
 <!-- run: python -->
@@ -262,10 +266,9 @@ This example supplies a small one-source number. Your measurement package can su
 import pyrmathbeams as beams
 
 # Plain.
-beam = beams.simple_point(4.0, 2.0, 8.0)
-r = beams.reactions(beam)
-a = beams.at(beam, 1.0, 2.0, 3.0)
-print(f"plain {r.force_a:.3f} {a.moment:.3f}")
+r = 8.0 * beams.influence_reaction_a(4.0, 2.0)
+a = 8.0 * beams.influence_moment(4.0, 1.0, 2.0)
+print(f"plain {r:.3f} {a:.3f}")
 
 # A small one-source number for this example. For several measured inputs,
 # use your measurement package's arithmetic and covariance operation.
@@ -283,15 +286,16 @@ class Measurement:
     def __radd__(self, value):
         return Measurement(value + self.nominal, self.coefficient)
 
-# Uncertain: replace just the measured force.
-beam = beams.simple_point(4.0, 2.0, Measurement(8.0, 0.4))
-ur = beams.reactions(beam).force_a
-ua = beams.at(beam, 1.0, 2.0, 3.0).moment
+# Uncertain: replace the load position. The 8 kN force is exact here.
+position = Measurement(2.0, 0.01)
+ur = 8.0 * beams.influence_reaction_a(4.0, position)
+ua = 8.0 * beams.influence_moment(4.0, 1.0, position)
 print(f"uncertain {ur.nominal:.3f} +/- {ur.std_dev:.3f}; {ua.nominal:.3f} +/- {ua.std_dev:.3f}")
 ```
 
 ```text
-PENDING
+plain 4.000 4.000
+uncertain 4.000 +/- 0.020; 4.000 +/- 0.020
 ```
 
 ### R
@@ -305,7 +309,7 @@ library(ricemathbeams)
 beam <- simple_point(4, 2, 8)
 r <- reactions(beam)
 a <- at(beam, 1, 2, 3)
-cat(sprintf("plain %.3f %.3f\n", r$force_a, a$moment))
+cat(sprintf("plain %.3f %.3f\n", r[["force_a"]], a[["moment"]]))
 # A one-source number for this example. Use your measurement package for
 # several measured inputs and their covariance.
 measurement <- function(nominal, coefficient = 0) {
@@ -331,7 +335,8 @@ cat(sprintf("uncertain %.3f +/- %.3f; %.3f +/- %.3f\n",
 ```
 
 ```text
-PENDING
+plain 4.000 4.000
+uncertain 4.000 +/- 0.200; 4.000 +/- 0.200
 ```
 
 ### Fortran
@@ -370,7 +375,8 @@ end program
 ```
 
 ```text
-PENDING
+plain 4.000 4.000
+uncertain 4.000 +/- 0.200; 4.000 +/- 0.200
 ```
 
 ### Ada
@@ -414,6 +420,9 @@ data division.
 working-storage section.
 copy "rm-types.cpy".
 copy "rm-uncertain.cpy".
+01 plain-x usage comp-2 value 1.
+01 plain-e usage comp-2 value 2.
+01 plain-i usage comp-2 value 3.
 01 result-value pic 9.999.
 01 result-std pic 9.999.
 procedure division.
@@ -427,6 +436,13 @@ procedure division.
     if rm-status-u not = 0 move 1 to return-code stop run end-if
     move react-force-a to result-value
     display "plain reaction " result-value
+    call static "rm_beams_at" using by reference rm-beams-beam
+        by value plain-x plain-e plain-i
+        by reference rm-beams-response rm-beams-error-detail
+        returning rm-status-u end-call
+    if rm-status-u not = 0 move 1 to return-code stop run end-if
+    move resp-moment to result-value
+    display "plain moment " result-value
     *> Uncertain: constructor values followed by x, e, i.
     initialize rm-inputs-u rm-deviations-u
     move 0 to rm-kind-u
@@ -522,7 +538,8 @@ use a correlation-aware binding for that case.
 The [function reference](../pages/functions.md) names the measured form and current
 availability for all 17 single-load beam kinds and all six influence functions.
 Ten beam kinds currently have measured reactions and `at`; nine have measured
-extremes. Ada currently has the six measured influence calls only. Java includes
+extremes. Ada currently has the six measured influence calls only. Python currently has
+four measured influence calls and measured search, but no beam response calls. Java includes
 measured overloads for double precision; float calls take plain numbers.
 Superposition, continuous beams, moving loads, stiffness and batch calls take
 plain numbers only. Excel's six influence functions have `_U` forms with value
