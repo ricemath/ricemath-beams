@@ -240,3 +240,22 @@ func influenceExactBits[T Float](t *testing.T) {
 		}
 	}
 }
+
+func TestUncertainEndMomentsGradient(t *testing.T) {
+	b, err := NewSimpleEndMomentsU(Measured[float64]{8, .1}, Measured[float64]{-4, .2}, Exact(12.0))
+	if err != nil {
+		t.Fatal(err)
+	}
+	r, err := b.ReactionsU()
+	if err != nil {
+		t.Fatal(err)
+	}
+	expected := math.Sqrt(float64((.2/8)*(.2/8)) + float64((.1*.25)*(.1*.25)))
+	if math.Abs(r.ForceA.StdDev-expected) > 1e-12 || r.ForceA.Gradient[0] != -.25 || r.ForceA.Gradient[1] != -.125 {
+		t.Fatal(r)
+	}
+	at, err := b.AtU(Exact(2.0), Exact(2.0), Exact(3.0))
+	if err != nil || at.Deflection.Err != nil || at.Moment.Err != nil {
+		t.Fatal(at, err)
+	}
+}
