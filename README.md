@@ -1656,7 +1656,7 @@ Use a measured number only when you want to carry an input standard deviation th
 Plain: `SimplePoint::new(4.0_f64, 2.0, 8.0)?`.
 Uncertain: `SimplePoint::new_u(Measured::exact(4.0_f64), Measured::exact(2.0), Measured::new(8.0, 0.4)?)?`.
 Import `ricemath_beams::uncertain::Measured`; call `reactions_u` or `at_u` and inspect each warning and unavailable field.
-See [Numbers with an uncertainty](docs/guide/numbers-with-an-uncertainty.md) for complete examples, correlated inputs and limits.
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for complete examples, correlated inputs and limits.
 
 ## Release notes
 

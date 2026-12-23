@@ -1064,7 +1064,7 @@ then `ricemath.beams.at(beam, 2, 21, 3)`. The first value is the exact C beam-ki
 the next four slots keep the plain vector order. Kinds 0, 1, 3, 5, 6, 7, 8, 10, 12 and 14
 support uncertainty; kind 5 has no uncertain extremes. Slice calls have no uncertain form.
 
-See [Numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
 `near_limit` warnings, unavailable outputs and correlated inputs.
 
 ## Technical notes

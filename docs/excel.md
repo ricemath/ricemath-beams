@@ -859,7 +859,7 @@ no core uncertain API and retain their existing worksheet forms.
 **Method:** The core's complete gradient with independent input deviations; nearby continuous corners use the full conservative gradient and a warning.
 
 
-See [Numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
 `near_limit` warnings, unavailable outputs and correlated inputs.
 
 ## Technical notes

@@ -380,7 +380,7 @@ peak moment = 4.000
 invalid input span: must be finite and greater than 0
 ```
 
-See [Numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
 `near_limit` warnings, unavailable outputs and correlated inputs.
 
 ## Release notes

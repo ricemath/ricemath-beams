@@ -289,5 +289,5 @@ other fields remain usable. Check every field's `Err` and `Warning` before using
 The derivatives and adapters are native Go and add no dependency. Regenerate the Go
 adapters and reference copy with `python3 tools/go_uncertain.py` in a repository checkout.
 
-See [Numbers with an uncertainty](guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
 `near_limit` warnings, unavailable outputs and correlated inputs.
