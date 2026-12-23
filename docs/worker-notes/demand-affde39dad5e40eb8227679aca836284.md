@@ -8,3 +8,5 @@ All 782 Python tests passed in 8.42 s. Refurb identified four small test-style i
 The final focused uncertainty suite passed (12 tests, 0.13 s), including plain/mixed type assertions and search result inference. Targeted pyright, refurb, vulture, ruff check, and formatting checks pass; full gate continues through architecture checks.
 The first full gate stopped at Go staticcheck because its home cache is read-only in this sandbox. I will rerun the unchanged gate with XDG_CACHE_HOME and GOLANGCI_LINT_CACHE set to writable target/ directories.
 The gate retry is underway with writable tool caches; no repository gate settings were changed. The task changes are limited to Python type interfaces, existing marshalling annotations, tests, and this required work record.
+The gate retry is still running C lint; all task-specific validation remains green. No further source changes are needed while the complete cross-language gate runs.
+The retry passed language lint and SIMD checks and is progressing through Rust tests. The existing plain signatures stay first; uncertainty-only overloads and the generic uncertain-beam alias now preserve useful inferred types.
