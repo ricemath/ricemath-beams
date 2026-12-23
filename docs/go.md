@@ -238,3 +238,53 @@ The inputs are the first successful fixture row for each function.
 Choose pure Go by default for simpler builds, cross compilation and lower call overhead.
 Choose cgo when the Rust implementation and its exact results are required. The agreement test
 checks both precisions against their oracle and logs the number of rows with equal result bits.
+
+## Optional uncertainty
+
+Plain calls do not change: their signatures, errors, result types and result bits stay the same.
+Use one `Measured[T]` per input to opt in, in the same order as the plain call:
+
+```go
+plain, err := beams.InfluenceReactionA(4.0, 1.0)
+measured, err := beams.InfluenceReactionAU(
+    beams.Measured[float64]{Value: 4, StdDev: 0.01},
+    beams.Measured[float64]{Value: 1, StdDev: 0.02},
+)
+```
+
+Check `err` after each call. `measured.Value` has the same bits as `plain`.
+`StdDev` has the output unit; `Gradient` lists partial derivatives in input order.
+`Exact(value)` supplies an exact input. All exact inputs give zero standard deviation.
+`NewMeasured(value, stdDev)` checks finite values and finite, nonnegative standard deviations;
+public fields are checked again by each uncertain call.
+
+The six influence functions have `U` and `Propagate` forms. For example,
+`InfluenceReactionAPropagate(values, stdDev, correlation)` accepts two slices and a
+correlation matrix (`nil` means independent inputs). A matrix must be symmetric,
+positive semidefinite, have diagonal entries of one, and contain finite entries between
+minus one and one. Propagation uses the full covariance sum and f64 derivatives for both
+`float32` and `float64` callers.
+
+Measured beams use `NewSimpleUniformU(span, w)`, followed by `ReactionsU()`,
+`AtU(x, e, i)` and `ExtremesU(e, i)`. The same forms exist for `SimpleTriangular`,
+`CantileverUniform`, `CantileverTriangular`, `CantileverEndCouple`, `FixedUniform`,
+`ProppedUniform`, `SimplePoint` and `CantileverPoint`. `SimpleEndMoments` provides
+measured construction, reactions and section responses. Correlated beam calls are
+package functions such as `SimplePointAtPropagate(values, stdDev, correlation)`;
+input slices contain constructor arguments followed by method arguments.
+The remaining beam types, moving loads, continuous beams, search and cgo have no uncertainty adapter.
+
+A result can have a `Warning` with `err == nil`. Its `String()` includes `near_limit`
+and every affected input. Check or display it: the nominal plus or minus two standard
+deviations reaches an input limit or a formula corner. At a corner, propagation uses
+the complete gradient of the side with the greatest standard deviation, with the runtime
+step added conservatively. Correlation determines whether a seam is near.
+
+A discontinuous scalar returns `*JumpError`. In a multi-output result, only the
+unavailable field has `Value` and `StdDev` set to NaN and an `Err` naming the seam;
+other fields remain usable. Check every field's `Err` and `Warning` before using it.
+`errors.As` reads `*InvalidInputError`, `*CorrelationError`, `*JumpError`,
+`*UnavailableError` and `*NonFiniteUncertaintyError`; nominal errors retain the plain error type and text.
+
+The derivatives and adapters are native Go and add no dependency. Regenerate the Go
+adapters and reference copy with `python3 tools/go_uncertain.py` in a repository checkout.

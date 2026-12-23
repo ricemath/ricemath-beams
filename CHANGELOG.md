@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Add native Go `U` and `Propagate` uncertainty forms for six influence functions and ten
+  beam types, with gradients, correlations, limit warnings and per-output seam errors.
+  Plain Go calls and cgo stay unchanged.
+
 - Add opt-in measured Rust influence calls and measured constructors, reactions, section
   responses, and extrema for nine beam types. Include exact derivatives, correlated
   propagation, input-limit warnings, and point-load seam handling. Eight remaining beam
