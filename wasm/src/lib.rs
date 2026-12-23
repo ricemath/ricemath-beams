@@ -1,5 +1,7 @@
 //! Plain C ABI WebAssembly module: one instance is for one thread.
 //! A Rust panic is a trap (`WebAssembly.RuntimeError`); the module allocates its lists.
+mod uncertain;
+
 use core::{
     cell::RefCell,
     ffi::{CStr, c_char},
@@ -115,6 +117,8 @@ pub const RM_BEAMS_WASM_BAD_CALL: i32 = 100;
 pub enum Fault {
     /// Unsupported function, operation or argument count.
     BadCall(&'static str),
+    /// Error from uncertainty propagation.
+    Uncertain(Box<RmBeamsError>),
     /// Checked core error.
     Core(Error),
 }
@@ -133,6 +137,13 @@ pub fn call<T: Float>(
     out: &mut Vec<f64>,
 ) -> Result<(), Fault> {
     out.clear();
+    if what >= 10 {
+        return if size_of::<T>() == 4 {
+            uncertain::call_f32(function, what - 10, args, out)
+        } else {
+            uncertain::call_f64(function, what - 10, args, out)
+        };
+    }
     match function {
         17 | 18 => loaded::<T>(function == 18, what, args, out),
         19..=32 if what == WHAT_VALUE => value::<T>(function, args, out),
@@ -488,6 +499,10 @@ fn run<T: Float>(function: u32, what: u32) -> i32 {
         let State { args, out, error } = &mut *s.borrow_mut();
         *error = match call::<T>(function, what, args, out) {
             Ok(()) => blank_error(0),
+            Err(Fault::Uncertain(record)) => {
+                out.clear();
+                *record
+            }
             Err(Fault::Core(e)) => {
                 out.clear();
                 let record = error_record(&e);

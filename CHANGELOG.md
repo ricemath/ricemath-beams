@@ -1,11 +1,16 @@
 # Changelog
 
+- Add optional measured influence overloads in Ada and measured influence and beam
+  overloads in Fortran, with COBOL `-U` propagate calls, notes and oracle replay tests.
+
 ## Unreleased
 
 - Python and R scalar calls accept caller-owned measured numbers through the C propagation
   ABI, preserving shared sources, named limit warnings and per-field unavailable reasons.
   Plain calls keep their existing signatures and numeric paths; no dependency is added.
 
+- JavaScript, Perl and MATLAB accept independent measured inputs under the existing function names,
+  with gradients, near-limit warnings and unavailable-output reasons from the shared uncertainty core.
 - Add Java overloads with the same names that take `Measured(value, stdDev)` inputs, with
   gradients, correlations, near_limit warnings and unavailable outputs. Plain Java calls
   stay unchanged.

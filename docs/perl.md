@@ -636,6 +636,33 @@ Newest first. Only changes that a Perl user can see are listed. The full list is
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
 
+## Numbers with uncertainty
+
+Plain calls do not change. The six influence functions accept a measured hash for any input,
+mixed with plain numbers. Inputs count as independent.
+
+```perl
+my $plain = influence_reaction_a(4, 2);
+my $measured = influence_reaction_a(4, { value => 2, std_dev => 0.01 });
+# $measured->{value}, $measured->{std_dev}, $measured->{gradient}
+```
+
+Beam functions `reactions(beam)`, `at(beam, x, e, i)` and `extremes(beam, e, i)`
+use a beam hash `{ kind => 0, args => [4, 2, 3] }`, with C beam-kind codes.
+The float forms are `reactions_f32`, `at_f32` and `extremes_f32`.
+Replace constructor arguments or method inputs with measured hashes in the same order.
+For example, `at({kind => 0, args => [4, {value => 2, std_dev => 0.01}, 3]}, 2, 21, 3)`.
+Each output is a measured hash. A jump makes the field `undef`; `unavailable` maps its
+name to the reason. Other fields remain available. Supported beam kinds are 0, 1, 3, 5,
+6, 7, 8, 10, 12 and 14; kind 5 has no uncertain extremes. Slice calls have no uncertain form.
+
+For linked inputs, use the full gradient in plain input order with the covariance matrix:
+`variance = sum(g[i] * g[j] * covariance[i][j])`. A RiceMath `Uncertain` object is rejected
+because its correlations would be lost. Zero standard deviation means exact; negative,
+infinite or NaN deviations give an error naming `std_dev`. A `near_limit` warning calls
+`carp` and preserves the result. A scalar jump raises an error with the reason.
+
+
 ## Technical notes
 
 - FFI::Platypus calls the shared [C library](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md), which calls the Rust core. The binding has no beam formulas and no compiled extension. Each call owns its own C detail record and keeps no error state.
@@ -652,3 +679,4 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+

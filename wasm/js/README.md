@@ -1416,6 +1416,32 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
 
+## Numbers with uncertainty
+
+Plain calls do not change. For the six influence functions and the supported closed-form beam
+kinds, replace any numeric argument with `{ value, stdDev }`. Inputs count as independent.
+
+```js
+const plain = beams.f64.influenceReactionA(4, 2);
+const measured = beams.f64.influenceReactionA(4, { value: 2, stdDev: 0.01 });
+// measured.value === plain; measured.stdDev; measured.gradient (plain input order)
+```
+
+For linked inputs, use the returned full gradient with the covariance matrix:
+`variance = sum(g[i] * g[j] * covariance[i][j])`. Do not pass a RiceMath `Uncertain`
+object: it is rejected because its correlations would be lost. A zero standard deviation
+marks an exact input. Negative, infinite or NaN standard deviations are errors naming `std_dev`.
+
+Beam methods accept mixed inputs, for example
+`beams.f64.at("simple_point", [4, {value: 2, stdDev: 0.01}, 3], 2, 21, 3)`.
+Result fields are measured records; a jump makes that field `null` and adds its reason to
+`unavailable`. Other fields remain available. A scalar jump throws. A `near_limit` warning
+is returned in `warnings` and sent to `console.warn`; it preserves the result.
+The supported beam kinds are simple point, uniform, triangular and end moments;
+cantilever point, uniform, triangular and end couple; fixed uniform; and propped uniform.
+End moments have no uncertain extremes. Slice-based functions have no uncertain form.
+
+
 ## Technical notes
 
 These notes are for maintainers.
@@ -1431,3 +1457,4 @@ These notes are for maintainers.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+

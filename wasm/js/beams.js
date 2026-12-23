@@ -212,6 +212,74 @@ export async function load(source) {
       return new Float64Array(wasm.memory.buffer, result, length).slice();
     };
 
+    /**
+     * @param {string} name
+     * @param {number} operation
+     * @param {ArrayLike<number | import("./beams.js").Measured>} inputs
+     * @param {string[]} fields
+     */
+    const uncertain = (name, operation, inputs, fields) => {
+      const values = [], deviations = [];
+      for (const input of Array.from(inputs)) {
+        if (typeof input === "number") { values.push(input); deviations.push(0); continue; }
+        if (input?.constructor?.name === "Uncertain") throw badCall("Uncertain correlations would be lost; use independent measured records");
+        if (input === null || typeof input !== "object" || typeof input.value !== "number" || typeof input.stdDev !== "number") throw badCall("expected { value, stdDev } measured record");
+        if (!Number.isFinite(input.stdDev) || input.stdDev < 0) throw badCall("std_dev must be finite and nonnegative");
+        values.push(input.value); deviations.push(input.stdDev);
+      }
+      const n = values.length;
+      if (run.endsWith("_f32")) {
+        for (let k = 0; k < n; k++) { values[k] = Math.fround(values[k]); deviations[k] = Math.fround(deviations[k]); }
+      }
+      const address = wasm.rm_beams_wasm_args(2 * n) >>> 0;
+      new Float64Array(wasm.memory.buffer, address, 2 * n).set([...values, ...deviations]);
+      const status = wasm[run](codeOf(functionNames, name, "function"), operation + 10);
+      if (status !== 0) throw failure(status);
+      const data = new Float64Array(wasm.memory.buffer, wasm.rm_beams_wasm_result_ptr() >>> 0, wasm.rm_beams_wasm_result_len()).slice();
+      const inputNames = name.startsWith("influence_") ? (n === 2 ? ["span", "load_x"] : ["span", "section", "load_x", "e", "i"]) :
+        [name.startsWith("cantilever") ? "length" : "span", ...(name.endsWith("point") ? ["a", "p"] : name === "simple_end_moments" ? ["ma", "mb"] : [name.endsWith("couple") ? "m" : "w"]), ...(operation === 2 ? ["x", "e", "i"] : operation === 3 ? ["e", "i"] : [])];
+      let seam = "";
+      const near = (/** @type {number} */ gap, /** @type {number} */ sigma) => sigma > 0 && Math.abs(gap) <= 2 * sigma;
+      if (name.startsWith("influence_") && n >= 3 && near(values[2] - values[1], Math.hypot(deviations[1], deviations[2]))) seam = "load_x - section";
+      if (name.endsWith("point") && operation === 2 && near(values[3] - values[1], Math.hypot(deviations[3], deviations[1]))) seam = "x - a";
+      if (name === "simple_point" && operation === 3 && near(values[0] - 2 * values[1], Math.hypot(deviations[0], 2 * deviations[1]))) seam = "span - 2 a";
+      const limitNames = inputNames.filter((input, k) => {
+        if (["span", "length", "e", "i"].includes(input)) return deviations[k] > 0 && values[k] <= 2 * deviations[k];
+        if (["a", "x", "section", "load_x"].includes(input)) return (deviations[k] > 0 && values[k] <= 2 * deviations[k]) || (Math.hypot(deviations[0], deviations[k]) > 0 && values[0] - values[k] <= 2 * Math.hypot(deviations[0], deviations[k]));
+        return false;
+      });
+      /** @type {Record<string, unknown>} */
+      const result = {};
+      /** @type {string[]} */
+      const warnings = [];
+      /** @type {Record<string, string>} */
+      const unavailable = {};
+      fields.forEach((field, k) => {
+        const offset = k * (n + 3), note = data[offset + 2];
+        const input = seam || inputNames[(note >>> 8) - 1] || "input";
+        if ((note & 255) === 2) { result[field] = null; unavailable[field] = `jump near ${input}`; return; }
+        if ((note & 255) === 1) {
+          const message = `near_limit: ${input}`;
+          if (!warnings.includes(message)) { warnings.push(message); console.warn(message); }
+        }
+        result[field] = {value: data[offset], stdDev: data[offset + 1], gradient: Array.from(data.subarray(offset + 3, offset + 3 + n))};
+      });
+      for (const input of limitNames) {
+        const message = `near_limit: ${input}`;
+        if (!warnings.includes(message)) { warnings.push(message); console.warn(message); }
+      }
+      if (fields.length === 1) return {.../** @type {object} */ (result.value), warnings, unavailable};
+      if (operation === 3) return {moment: {value: result.momentValue, x: result.momentX}, deflection: {value: result.deflectionValue, x: result.deflectionX}, warnings, unavailable};
+      return {...result, warnings, unavailable};
+    };
+    /**
+     * @template F
+     * @param {F} plain
+     * @param {(args: unknown[]) => unknown} measured
+     * @param {(args: unknown[]) => boolean} numeric
+     * @returns {F}
+     */
+    const overload = (plain, measured, numeric) => /** @type {F} */ (/** @type {unknown} */ ((...args) => numeric(args) ? /** @type {(...a: unknown[]) => unknown} */ (/** @type {unknown} */ (plain))(...args) : measured(args)));
     /** @type {import("./beams.js").Functions["call"]} */
     const kindCall = (kind, what, args) => {
       codeOf(kinds, kind, "beam kind");
@@ -277,7 +345,8 @@ export async function load(source) {
       ...Array.from(spans, ({ length, w, p, a }) => [length, w, p, a]).flat(),
     ];
 
-    return {
+    /** @type {import("./beams.js").Functions} */
+    const api = {
       call,
       reactions: (kind, args) => reactionsOf(kindCall(kind, "reactions", args)),
       at: (kind, args, x, e, i) =>
@@ -333,6 +402,16 @@ export async function load(source) {
       continuousAt: (spans, span, x, e, i) =>
         responseOf(value("continuous_at", [...spanValues(spans), span, x, e, i])),
     };
+    for (const [method, name] of [["influenceReactionA", "influence_reaction_a"], ["influenceReactionB", "influence_reaction_b"], ["influenceShear", "influence_shear"], ["influenceMoment", "influence_moment"], ["influenceDeflection", "influence_deflection"], ["influenceSlope", "influence_slope"]]) {
+      const key = /** @type {"influenceReactionA"} */ (method);
+      api[key] = overload(api[key], args => uncertain(name, 4, /** @type {import("./beams.js").Measured[]} */ (args), ["value"]), args => args.every(x => typeof x === "number"));
+    }
+    for (const [method, operation, fields] of /** @type {["reactions" | "at" | "extremes", number, string[]][]} */ ([["reactions", 1, ["forceA", "forceB", "momentA", "momentB"]], ["at", 2, ["shear", "moment", "slope", "deflection"]], ["extremes", 3, ["momentValue", "momentX", "deflectionValue", "deflectionX"]]])) {
+      const plain = api[method];
+      const wrapped = overload(plain, args => uncertain(/** @type {string} */ (args[0]), operation, [...Array.from(/** @type {import("./beams.js").Measured[]} */ (args[1])), .../** @type {import("./beams.js").Measured[]} */ (args.slice(2))], fields), args => Array.from(/** @type {number[]} */ (args[1])).every(x => typeof x === "number") && args.slice(2).every(x => typeof x === "number"));
+      Object.assign(api, {[method]: wrapped});
+    }
+    return api;
   };
 
   const f64 = precision("rm_beams_wasm_call");
