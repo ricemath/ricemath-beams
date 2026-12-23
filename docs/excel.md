@@ -793,13 +793,6 @@ show("=BEAMS.MOVING_MAX_MOMENT(6,{10,20},{})", (): number[][] =>
 );
 ```
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
 ## Uncertainty
 
 Existing formulas do not change. A cell holds one number, so the same function name
@@ -841,3 +834,154 @@ SimpleUniform, SimpleTriangular, SimpleEndMoments, CantileverPoint,
 CantileverUniform, CantileverEndCouple, CantileverTriangular, FixedUniform and
 ProppedUniform. Moving loads, search, continuous and stiffness functions have
 no core uncertain API and retain their existing worksheet forms.
+
+### `INFLUENCE_REACTION_A_U`
+
+**In plain words:** Gives the influence and its standard deviation using measured inputs.
+
+**Call:** `=BEAMS.INFLUENCE_REACTION_A_U(4,2,0.001,0.002)`
+
+**Inputs:** The nominal inputs and units of `INFLUENCE_REACTION_A`, followed by one nonnegative finite standard deviation per input in the same order. Empty deviation cells mean zero.
+
+**Result:** One row: value, standard deviation, note. Read every note.
+
+**Errors:** Nominal range errors give `#NUM!`; a refused uncertainty call gives `#VALUE!` and the reason, including a nearby jump.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_REACTION_A_U(4,2,0.001,0.002)
+```
+<!-- result of the formula above -->
+```text
+0.500000000000, 0.000515388203202, ""
+```
+
+**Method:** The core's complete gradient with independent input deviations; nearby continuous corners use the full conservative gradient and a warning.
+
+### `INFLUENCE_REACTION_B_U`
+
+**In plain words:** Gives the influence and its standard deviation using measured inputs.
+
+**Call:** `=BEAMS.INFLUENCE_REACTION_B_U(4,2,0.001,0.002)`
+
+**Inputs:** The nominal inputs and units of `INFLUENCE_REACTION_B`, followed by one nonnegative finite standard deviation per input in the same order. Empty deviation cells mean zero.
+
+**Result:** One row: value, standard deviation, note. Read every note.
+
+**Errors:** Nominal range errors give `#NUM!`; a refused uncertainty call gives `#VALUE!` and the reason, including a nearby jump.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_REACTION_B_U(4,2,0.001,0.002)
+```
+<!-- result of the formula above -->
+```text
+0.500000000000, 0.000515388203202, ""
+```
+
+**Method:** The core's complete gradient with independent input deviations; nearby continuous corners use the full conservative gradient and a warning.
+
+### `INFLUENCE_SHEAR_U`
+
+**In plain words:** Gives the influence and its standard deviation using measured inputs.
+
+**Call:** `=BEAMS.INFLUENCE_SHEAR_U(4,1,2,0.001,0.002,0.003)`
+
+**Inputs:** The nominal inputs and units of `INFLUENCE_SHEAR`, followed by one nonnegative finite standard deviation per input in the same order. Empty deviation cells mean zero.
+
+**Result:** One row: value, standard deviation, note. Read every note.
+
+**Errors:** Nominal range errors give `#NUM!`; a refused uncertainty call gives `#VALUE!` and the reason, including a nearby jump.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_SHEAR_U(4,1,2,0.001,0.002,0.003)
+```
+<!-- result of the formula above -->
+```text
+0.500000000000, 0.000760345316287, ""
+```
+
+**Method:** The core's complete gradient with independent input deviations; nearby continuous corners use the full conservative gradient and a warning.
+
+### `INFLUENCE_MOMENT_U`
+
+**In plain words:** Gives the influence and its standard deviation using measured inputs.
+
+**Call:** `=BEAMS.INFLUENCE_MOMENT_U(4,1,2,0.001,0.002,0.003)`
+
+**Inputs:** The nominal inputs and units of `INFLUENCE_MOMENT`, followed by one nonnegative finite standard deviation per input in the same order. Empty deviation cells mean zero.
+
+**Result:** One row: value, standard deviation, note. Read every note.
+
+**Errors:** Nominal range errors give `#NUM!`; a refused uncertainty call gives `#VALUE!` and the reason, including a nearby jump.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_MOMENT_U(4,1,2,0.001,0.002,0.003)
+```
+<!-- result of the formula above -->
+```text
+0.500000000000, 0.00125623445264, ""
+```
+
+**Method:** The core's complete gradient with independent input deviations; nearby continuous corners use the full conservative gradient and a warning.
+
+### `INFLUENCE_DEFLECTION_U`
+
+**In plain words:** Gives the influence and its standard deviation using measured inputs.
+
+**Call:** `=BEAMS.INFLUENCE_DEFLECTION_U(4,1,2,21,3,0.001,0.002,0.003,0.004,0.005)`
+
+**Inputs:** The nominal inputs and units of `INFLUENCE_DEFLECTION`, followed by one nonnegative finite standard deviation per input in the same order. Empty deviation cells mean zero.
+
+**Result:** One row: value, standard deviation, note. Read every note.
+
+**Errors:** Nominal range errors give `#NUM!`; a refused uncertainty call gives `#VALUE!` and the reason, including a nearby jump.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_DEFLECTION_U(4,1,2,21,3,0.001,0.002,0.003,0.004,0.005)
+```
+<!-- result of the formula above -->
+```text
+-0.0145502645503, 0.0000357464492097, ""
+```
+
+**Method:** The core's complete gradient with independent input deviations; nearby continuous corners use the full conservative gradient and a warning.
+
+### `INFLUENCE_SLOPE_U`
+
+**In plain words:** Gives the influence and its standard deviation using measured inputs.
+
+**Call:** `=BEAMS.INFLUENCE_SLOPE_U(4,1,2,21,3,0.001,0.002,0.003,0.004,0.005)`
+
+**Inputs:** The nominal inputs and units of `INFLUENCE_SLOPE`, followed by one nonnegative finite standard deviation per input in the same order. Empty deviation cells mean zero.
+
+**Result:** One row: value, standard deviation, note. Read every note.
+
+**Errors:** Nominal range errors give `#NUM!`; a refused uncertainty call gives `#VALUE!` and the reason, including a nearby jump.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_SLOPE_U(4,1,2,21,3,0.001,0.002,0.003,0.004,0.005)
+```
+<!-- result of the formula above -->
+```text
+-0.0119047619048, 0.0000268896596860, ""
+```
+
+**Method:** The core's complete gradient with independent input deviations; nearby continuous corners use the full conservative gradient and a warning.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
