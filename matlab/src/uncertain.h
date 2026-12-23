@@ -44,7 +44,7 @@ static void run_uncertain(int nrhs, const mxArray *prhs[], mxArray *plhs[])
         const char *fields[] = {"value", "std_dev", "gradient"};
         mxArray *unavailable = mxCreateStructMatrix(1, 1, 0, NULL);
         plhs[0] = e->nout == 1 ? mxCreateStructMatrix(1, 1, 0, NULL) :
-            mxCreateStructMatrix(1, 1, (int)e->nout, e->fields);
+            mxCreateStructMatrix(1, 1, 0, NULL);
         for (size_t k = 0; k < e->nout; k++) {
             mxArray *r = e->nout == 1 ? plhs[0] : mxCreateStructMatrix(1, 1, 3, fields);
             if ((notes[k] & 255) == 2) {
@@ -60,7 +60,7 @@ static void run_uncertain(int nrhs, const mxArray *prhs[], mxArray *plhs[])
                 memcpy(mxGetPr(gradient), g + k*n, n * sizeof(double));
                 mxSetField(r, 0, "gradient", gradient);
             }
-            if (e->nout > 1) { mxSetField(plhs[0], 0, e->fields[k], r); }
+            if (e->nout > 1) { (void)mxAddField(plhs[0], e->fields[k]); mxSetField(plhs[0], 0, e->fields[k], r); }
         }
         (void)mxAddField(plhs[0], "unavailable");
         mxSetField(plhs[0], 0, "unavailable", unavailable);
