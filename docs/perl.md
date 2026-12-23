@@ -14,11 +14,11 @@ Install `Math::RiceMath::Beams` from [CPAN](https://metacpan.org/pod/Math::RiceM
 cpanm Math::RiceMath::Beams
 ```
 
-Download the prebuilt C library from the [release page](https://github.com/ricemath/ricemath-beams/releases). Set `RICEMATH_BEAMS_LIB` to its full path. You can also install the C library on your system and make it available to the loader.
+`cpanm` installs the C library through `Alien::RiceMath`. To use another copy, download the prebuilt C library from the [release page](https://github.com/ricemath/ricemath-beams/releases). Set `RICEMATH_BEAMS_LIB` to its full path. You can also install the C library on your system and make it available to the loader.
 
 - Perl version: 5.20 or later.
 - Platforms: Linux and macOS. On macOS the library suffix is `.dylib`.
-- Needs: FFI::Platypus 2.00 or later (the only runtime dependency).
+- Needs: Alien::RiceMath and FFI::Platypus 2.00 or later.
 - The module calls the shared C library, which calls the Rust core. The Perl code has no beam formulas of its own. The module tarball does not hold the C library.
 
 To build the module from a checkout instead, follow these steps.
