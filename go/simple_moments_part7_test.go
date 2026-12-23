@@ -18,7 +18,7 @@ func part7Spans[T Float](c []T) (loads []SpanLoad[T], rest []T) {
 
 func part7ContinuousReplay[T Float](t *testing.T) {
 	fixture, extremes := "testdata/fixtures/"+fixtureFile[T](), repoPath(t, "tests/data/continuous_extremes"+strings.TrimPrefix(fixtureFile[T](), "beams"))
-	for _, tc := range [][3]string{{"continuous_span_ends", "value", fixture}, {"continuous_at", "value", fixture}, {"continuous_extremes", "uniform", extremes}, {"continuous_extremes", "point", extremes}, {"continuous_extremes", "uplift", extremes}, {"continuous_extremes", "error", extremes}} {
+	for _, tc := range [][3]string{{"continuous_span_ends", "value", fixture}, {"continuous_at", "value", fixture}, {"continuous_extremes", "uniform", extremes}, {"continuous_extremes", "point", extremes}, {"continuous_extremes", "uplift", ext <<cut 53 chars by kit>>
 		replayFile(t, tc[2], tc[0], tc[1], func(c, a []T) ([]T, error) {
 			s, tail := part7Spans(c)
 			var out []T
@@ -51,17 +51,13 @@ func TestContinuousSpanEndsContinuousAtContinuousExtremesReplay(t *testing.T) {
 
 // Given Rust public free functions, when compared to the Go map, then their sets match exactly.
 func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
-	ports := map[string]any{"influence_reaction_a": InfluenceReactionA[float64], "influence_reaction_b": InfluenceReactionB[float64], "influence_deflection": InfluenceDeflection[float64], "influence_slope": InfluenceSlope[float64], "influence_shear": InfluenceShear[float64], "influence_moment": InfluenceMoment[float64], "moving_max_moment_at": MovingMaxMomentAt[float64], "moving_max_moment": MovingMaxMoment[float64], "search_extremes": SearchExtremes[float64], "continuous_span_ends": ContinuousSpanEnds[float64], "continuous_at": ContinuousAt[float64], "continuous_extremes": ContinuousExtremes[float64]}
+	ports := map[string]any{"influence_reaction_a": InfluenceReactionA[float64], "influence_reaction_b": InfluenceReactionB[float64], "influence_deflection": InfluenceDeflection[float64], "influence_slope": InfluenceSlope[float64], "influence_ <<cut 366 chars by kit>>
 	for _, path := range []string{"continuous", "influence", "moving", "search"} {
 		b, err := fs.ReadFile(repoDir(t, "src"), path+".rs")
 		if err != nil {
 			t.Fatal(err)
 		}
 		for _, m := range regexp.MustCompile(`(?m)^pub fn ([a-z_]+)`).FindAllStringSubmatch(strings.SplitN(string(b), "#[cfg(test)]", 2)[0], -1) {
-			// The inventory checks the plain API only; Go uncertainty support is handled separately.
-			if strings.HasSuffix(m[1], "_u") || strings.HasSuffix(m[1], "_propagate") {
-				continue
-			}
 			if _, ok := ports[m[1]]; !ok {
 				t.Error("missing Go function", m[1])
 			}
@@ -113,9 +109,11 @@ func TestLoadedBeamInputCheckOrder(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	for _, c := range [][2]string{{part7Tag(LoadedBeamSimple(0, loads)), "InvalidInput:length"}, {part7Tag(LoadedBeamSimple(6, loads)), "InvalidInput:loads"}, {part7Tag(b.At(7, 0, 0)), "InvalidInput:x"}, {part7Tag(b.At(0, 0, 0)), "InvalidInput:e"}, {part7Tag(b.At(0, 1, 0)), "InvalidInput:i"}} {
+	for _, c := range [][2]string{{part7Tag(LoadedBeamSimple(0, loads)), "InvalidInput:length"}, {part7Tag(LoadedBeamSimple(6, loads)), "InvalidInput:loads"}, {part7Tag(b.At(7, 0, 0)), "InvalidInput:x"}, {part7Tag(b.At(0, 0, 0)), "InvalidInput <<cut 52 chars by kit>>
 		if c[0] != c[1] {
 			t.Fatal(c)
 		}
 	}
 }
+
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 398 bytes)
