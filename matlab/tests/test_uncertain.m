@@ -18,7 +18,8 @@ end
 %!     values = sscanf(row{2}, '%f,').';
 %!     deviations = sscanf(row{3}, '%f,').';
 %!     expected = sscanf(row{5}, '%f,').';
-%!     inputs = arrayfun(@(v, u) struct('value', v, 'std_dev', u), values, deviations, 'UniformOutput', false);
+%!     inputs = arrayfun(@(v, u) struct('value', v, 'std_dev', u), ...
+%!                       values, deviations, 'UniformOutput', false);
 %!     floor_error = 1e-45;
 %!     if strncmp(row{1}, 'influence_', 10)
 %!       call = str2func(['ricemath.beams.' row{1}]);
@@ -27,7 +28,9 @@ end
 %!       nominal = call(plain{:});
 %!     else
 %!       parts = strsplit(row{1}, ':');
-%!       kinds = {'simple_point', 'simple_uniform', '', 'simple_triangular', '', '', 'cantilever_point', 'cantilever_uniform', 'cantilever_end_couple', '', 'cantilever_triangular', '', 'fixed_uniform', '', 'propped_uniform'};
+%!       kinds = {'simple_point', 'simple_uniform', '', 'simple_triangular', '', '', ...
+%!                'cantilever_point', 'cantilever_uniform', 'cantilever_end_couple', '', ...
+%!                'cantilever_triangular', '', 'fixed_uniform', '', 'propped_uniform'};
 %!       kind = find(strcmp(kinds, parts{1})) - 1;
 %!       n = 2 + ~isempty(strfind(parts{1}, '_point'));
 %!       beam = [kind values(1:n) zeros(1, 4-n)];
@@ -37,7 +40,9 @@ end
 %!       plain = num2cell(values(n+1:end));
 %!       nominal = call(beam, plain{:});
 %!       field = parts{3};
-%!       if strcmp(parts{2}, 'extremes') && isempty(strfind(field, '_x')), field = [field '_value']; end
+%!       if strcmp(parts{2}, 'extremes') && isempty(strfind(field, '_x'))
+%!         field = [field '_value'];
+%!       end
 %!       result = result.(field); nominal = nominal.(field);
 %!       floor_error = 64 * eps * max(abs(expected));
 %!     end
