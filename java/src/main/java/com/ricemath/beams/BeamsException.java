@@ -15,7 +15,9 @@ public final class BeamsException extends RuntimeException {
         /** No finite result. */ NO_VALUE,
         /** Null native argument. */ NULL_POINTER,
         /** Native panic. */ PANIC,
-        /** Unknown native error. */ UNKNOWN_ERROR;
+        /** Unknown native error. */ UNKNOWN_ERROR,
+        /** Every output is unavailable. */ UNAVAILABLE,
+        /** A non-finite value appeared. */ NON_FINITE;
 
         static Kind fromCode(int code) {
             int value = code & 255;
@@ -52,6 +54,9 @@ public final class BeamsException extends RuntimeException {
     private final Detail detail;
 
     BeamsException(MemorySegment m) { this(read(m)); }
+    BeamsException(Kind kind, String field, String reason) {
+        this(new Detail(kind.ordinal(), 0, 0, 0, 0, 0.0, 0.0, field, reason));
+    }
     private BeamsException(Detail d) {
         super(Kind.fromCode(d.code()) + ": " + d.field() + ": " + d.reason() + " " + d);
         kind = Kind.fromCode(d.code());

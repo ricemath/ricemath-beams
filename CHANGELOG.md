@@ -4,6 +4,9 @@
 
 - JavaScript, Perl and MATLAB accept independent measured inputs under the existing function names,
   with gradients, near-limit warnings and unavailable-output reasons from the shared uncertainty core.
+- Add Java overloads with the same names that take `Measured(value, stdDev)` inputs, with
+  gradients, correlations, near_limit warnings and unavailable outputs. Plain Java calls
+  stay unchanged.
 
 - Add native Go `U` and `Propagate` uncertainty forms for six influence functions and ten
   beam types, with gradients, correlations, limit warnings and per-output seam errors.
