@@ -139,7 +139,7 @@ if (process.argv[2] === '--check-workflows') {
 const provided = 'ci';
 const installedBy = {
   R: 'r-base', Rscript: 'r-base', 'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
-  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', cargo: provided, rustup: provided, node: provided, go: provided,
+  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', cargo: provided, rustup: provided, node: provided, go: provided, dotnet: provided,
   gofumpt: 'gofumpt@', goimports: 'goimports@', 'golangci-lint': 'golangci-lint', staticcheck: 'staticcheck@',
   mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit', maturin: 'maturin==',
   mkoctfile: 'octave-dev', octave: ' octave ', perl: provided, perlcritic: 'libperl-critic-perl',
