@@ -86,10 +86,14 @@ def test_reference() -> None:
         u = list(map(float, deviations.split(',')))
         inputs = [Measured(a, b) for a, b in zip(v, u, strict=True)]
         if corr != 'none':
-            r = float(corr.split(',')[1])
-            inputs[1] = Measured(v[1], terms={
-                next(iter(inputs[0].terms)): r * u[1], id(inputs): math.sqrt(1-r*r)*u[1]
-            })
+            matrix = list(map(float, corr.split(',')))
+            n = len(v)
+            factor = [[0.0] * n for _ in range(n)]
+            for i in range(n):
+                for j in range(i + 1):
+                    residual = matrix[i*n+j] - sum(factor[i][k]*factor[j][k] for k in range(j))
+                    factor[i][j] = math.sqrt(max(0, residual)) if i == j else residual / factor[j][j]
+            inputs = [Measured(v[i], terms={j: factor[i][j]*u[i] for j in range(n)}) for i in range(n)]
         result = getattr(beams, name)(*inputs)
         assert result.std_dev == pytest.approx(float(expected), rel=1e-9, abs=1e-45)
         for x, g in zip(inputs, map(float, gradient.split(',')), strict=True):
