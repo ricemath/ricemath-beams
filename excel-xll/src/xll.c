@@ -129,10 +129,10 @@ static XLOPER12 *uncertain_result(int32_t code, rm_measured_out out, const rm_be
         for (size_t j = 0; j < n; ++j) {
             const double v = inputs[j].value; const double u = inputs[j].std_dev;
             const int positive = j == 0 || j >= 3;
-            const int near = positive ? u > 0 && v <= 2 * u :
+            const int near_bound = positive ? u > 0 && v <= 2 * u :
                 (u > 0 && v <= 2 * u) || (hypot(inputs[0].std_dev, u) > 0 &&
                 inputs[0].value - v <= 2 * hypot(inputs[0].std_dev, u));
-            if (near && used < sizeof note) {
+            if (near_bound && used < sizeof note) {
                 const int written = snprintf(note + used, sizeof note - used, "%s%s", used == 0 ? "near_limit: " : ", ", names[j]);
                 if (written > 0) { used += (size_t)written; }
             }
