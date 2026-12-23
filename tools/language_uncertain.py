@@ -1,8 +1,6 @@
 """Generate Fortran overloads and COBOL calls from the frozen C uncertainty ABI."""
 
-import dataclasses
 import re
-from dataclasses import dataclass
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -33,28 +31,15 @@ def update_region(path: str, label: str, content: str) -> None:
     file.write_text(source[:start] + content + source[end:])
 
 
-@dataclass(kw_only=True)
-class Context:
-    """Values for one emitted binding or reference row."""
-
-    args: list[str] = dataclasses.field(default_factory=list)
-    base: str = ""
-    bodies: list[str] = dataclasses.field(default_factory=list)
-    declarations: list[str] = dataclasses.field(default_factory=list)
-    name: str = ""
-    proc: str = ""
-    real: str = ""
-    scalar: bool = False
-
-
-def _interface(context: Context) -> None:
-    context.declarations += [
-        f"  interface {context.base}",
-        f"    procedure :: {context.base}_plain",
-        f"    module procedure {context.proc}",
+def _interface(base: str, real: str, *, scalar: bool) -> list[str]:
+    """Declare the plain and measured overloads and their C entry point."""
+    return [
+        f"  interface {base}",
+        f"    procedure :: {base}_plain",
+        f"    module procedure {base}_measured",
         "  end interface",
-        f"  procedure({'scalar' if context.scalar else 'beam'}_{context.real}), &",
-        f'    bind(c, name="{context.base}_propagate") :: {context.base}_propagate',
+        f"  procedure({'scalar' if scalar else 'beam'}_{real}), &",
+        f'    bind(c, name="{base}_propagate") :: {base}_propagate',
     ]
 
 
@@ -175,15 +160,7 @@ def generate_fortran() -> None:
             base = f"rm_beams_{name}{suffix}"
             scalar = name.startswith("influence")
             proc = base + "_measured"
-            _interface(
-                Context(
-                    base=base,
-                    declarations=declarations,
-                    proc=proc,
-                    real=real,
-                    scalar=scalar,
-                )
-            )
+            declarations += _interface(base, real, scalar=scalar)
             all_args = args if scalar else ["beam", *args]
             fields = [None] if scalar else FIELDS[name]
             outtype = (

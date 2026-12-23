@@ -16,13 +16,13 @@ KINDS = {
 }
 
 
-def generate() -> None:
-    """Update dispatches without duplicating parsers and assertions."""
+def fortran() -> None:
+    """Update Fortran overload and field dispatches."""
     text = ""
     for name, args in INFLUENCE.items():
         n = len(args)
-        measured = ", ".join((f"m({j})" for j in range(1, n + 1)))
-        plain = ", ".join((f"v({j})" for j in range(1, n + 1)))
+        measured = ", ".join(f"m({j})" for j in range(1, n + 1))
+        plain = ", ".join(f"v({j})" for j in range(1, n + 1))
         text += f"""      case('influence_{name}')
         status = rm_beams_influence_{name}({measured}, result, correlation=corr(1:n,1:n))
         if (status /= 0) error stop 'measured influence'
@@ -42,8 +42,8 @@ def generate() -> None:
             "at": ("a", "pa"),
             "extremes": ("e", "pe"),
         }[op]
-        extra = "".join((f", m(k+{j})" for j in range(1, len(args) + 1)))
-        pextra = "".join((f", v(k+{j})" for j in range(1, len(args) + 1)))
+        extra = "".join(f", m(k+{j})" for j in range(1, len(args) + 1))
+        pextra = "".join(f", v(k+{j})" for j in range(1, len(args) + 1))
         text += f"""      case('{op}')
         status = rm_beams_{op}(beam{extra}, {obj}, correlation=corr(1:n,1:n))
         if (status /= 0) error stop 'measured beam'
@@ -61,23 +61,31 @@ def generate() -> None:
         end select
 """
     update_region("fortran/test/uncertain_reference.f90", "FORTRAN_2", text)
+
+
+def ada() -> None:
+    """Update Ada influence dispatches."""
     text = ""
     for j, (name, args) in enumerate(INFLUENCE.items()):
         aname = "Influence_" + name.title()
         text += f"""               {("if" if j == 0 else "elsif")} Name = "influence_{name}" then
 """
-        margs = ", ".join((f"M ({k})" for k in range(1, len(args) + 1)))
+        margs = ", ".join(f"M ({k})" for k in range(1, len(args) + 1))
         text += f"""                  R := B.{aname} ({margs}, C);
 """
-        vargs = ", ".join((f"V ({k})" for k in range(1, len(args) + 1)))
+        vargs = ", ".join(f"V ({k})" for k in range(1, len(args) + 1))
         text += f"""                  P := B.{aname} ({vargs});
 """
     update_region("ada/tests/uncertain_reference.adb", "ADA_0", text)
+
+
+def cobol() -> None:
+    """Update COBOL operation and field dispatches."""
     text = ""
     for name, args in INFLUENCE.items():
         text += f"""    when "influence_{name}"
         call static "rm_beams_influence_{name}" using
-            by value {" ".join((f"rm-value-u({j})" for j in range(1, len(args) + 1)))}
+            by value {" ".join(f"rm-value-u({j})" for j in range(1, len(args) + 1))}
             by reference plain-output rm-beams-error-detail returning rm-status-u end-call
         if rm-status-u not = 0 perform failed end-if
         perform rm-beams-influence-{name.replace("_", "-")}-u
@@ -98,10 +106,9 @@ def generate() -> None:
             text += (
                 "                by value "
                 + " ".join(
-                    (f"rm-value-u(arg-count + {j})" for j in range(1, len(args) + 1))
+                    f"rm-value-u(arg-count + {j})" for j in range(1, len(args) + 1)
                 )
-                + """
-"""
+                + "\n"
             )
         text += f"""                by reference plain-output rm-beams-error-detail
                 returning rm-status-u end-call
@@ -120,4 +127,6 @@ def generate() -> None:
 
 
 if __name__ == "__main__":
-    generate()
+    fortran()
+    ada()
+    cobol()
