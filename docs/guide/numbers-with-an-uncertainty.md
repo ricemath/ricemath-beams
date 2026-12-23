@@ -381,7 +381,8 @@ uncertain 4.000 +/- 0.200; 4.000 +/- 0.200
 
 ### Ada
 
-Ada has measured overloads for the six influence calls. Its beam calls take plain numbers only. This example therefore compares influence reactions.
+Ada has measured overloads for the six influence calls. Its beam calls take plain numbers only. This example therefore compares influence reactions. Measured calls need the C
+library; on Linux link it with `-Wl,--no-as-needed -lricemath_beams_capi`.
 
 <!-- run: ada -->
 ```ada

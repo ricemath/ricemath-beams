@@ -172,7 +172,9 @@ a limit or a corner. A jump makes that output unavailable. An unavailable scalar
 raises `BeamsError`; a record has `None` in that field and an `unavailable` map of reasons.
 The map is shown when the record is printed. Invalid standard deviations name `std_dev`.
 
-Influence calls and `search_extremes` use the uncertainty forms of the C library.
+The four influence calls and `search_extremes` use the uncertainty forms of the C library.
+Python has no public `reactions` or `at` call in this version; use influence
+ordinates for a point-load response.
 The beam kinds available there are simple point, uniform, triangular and end moments; cantilever
 point, uniform, triangular and end couple; fixed uniform; and propped uniform.
 End moments have no uncertain extremes.
