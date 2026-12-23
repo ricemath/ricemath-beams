@@ -21,3 +21,4 @@ Confirmed Go staticcheck succeeds with the writable cache; no Go source changes 
 Full gate continues; the ARM cross-target regression checks are running. No additional source changes have been necessary.
 The full gate passed ARM checks and Go lint (zero issues) and is running the remaining language bindings. All Excel-specific functional and lint checks have already passed independently.
 Go race tests and benchmarks passed. The full gate continues through its module isolation, cross-build and other language checks.
+Full gate passed Go validation and reached Python extension builds; continuing to wait for its final Excel and XLL stages.
