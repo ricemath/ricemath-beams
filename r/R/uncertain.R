@@ -66,6 +66,7 @@ uncertain_beam <- function(operation, beam, extra) {
   names(inputs) <- if (beam$kind %in% c(0L, 6L)) c("span", "a", "p") else {
     if (beam$kind == 5L) c("span", "ma", "mb") else c("span", if (beam$kind == 8L) "m" else "w")
   }
+  if (beam$kind %in% c(6L, 7L, 8L, 10L)) names(inputs)[1L] <- "length"
   propagate(operation, beam$kind, c(inputs, extra))
 }
 

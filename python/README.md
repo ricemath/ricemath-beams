@@ -517,3 +517,31 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Numbers with uncertainty
+
+Plain calls do not change. To carry a measurement through a scalar call, replace a number
+with an object that has `nominal` and `std_dev` number attributes and supports arithmetic.
+The package does not import or require `pyrmathuncertain`. If you use that package, the
+calls are side by side below:
+
+```python
+import pyrmathbeams as beams
+from pyrmathuncertain import Uncertain
+
+plain = beams.influence_reaction_a(4.0, 2.0)
+measured = beams.influence_reaction_a(4.0, Uncertain(2.0, 0.01))
+```
+
+Standard deviation has the unit of its input; zero marks an exact input.
+The result keeps the caller's arithmetic and shared sources across calls.
+The C library supplies the full gradient and checks limits and formula seams.
+`NearLimitWarning` names the input when its two-standard-deviation interval reaches
+a limit or a corner. A jump makes that output unavailable. An unavailable scalar
+raises `BeamsError`; a record has `None` in that field and an `unavailable` map of reasons.
+The map is shown when the record is printed. Invalid standard deviations name `std_dev`.
+
+Influence calls and `search_extremes` use the uncertainty forms of the C library.
+The beam kinds available there are simple point, uniform and triangular; cantilever
+point, uniform, triangular and end couple; fixed uniform; and propped uniform.
+Array inputs require plain numbers. A measured number in a batch array raises `TypeError`.

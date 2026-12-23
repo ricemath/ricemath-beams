@@ -318,6 +318,12 @@ SEXP C_propagate(SEXP operation, SEXP kind, SEXP values, SEXP deviations, SEXP c
     if (Rf_length(deviations) != n || Rf_length(correlation) != n * n || n < 2 || n > 6) {
         Rf_error("invalid propagation array dimensions");
     }
+    {
+        int expected = op < 3 ? ((b == 0 || b == 5 || b == 6) ? 3 : 2) : (op < 5 ? 2 : (op < 7 ? 3 : 5));
+        if (op == 1) expected += 3;
+        if (op == 2) expected += 2;
+        if (n != expected) Rf_error("propagation inputs do not match the operation");
+    }
     switch (op) {
     case 0: code = rm_beams_reactions_propagate(b, v, u, c, y, std, notes, g, &d); break;
     case 1: code = rm_beams_at_propagate(b, v, u, c, y, std, notes, g, &d); break;

@@ -91,35 +91,32 @@ def factory(name: str, suffix: str = "") -> Callable[..., Any]:
     output_name = OUTPUTS.get(name, "MovingMoment")
     function = getattr(LIB, "rm_beams_" + name + suffix)
 
-    def numeric(*args: object, **kwargs: object) -> object:
-        native: list[Any] = []
-        for parameter, value in signature.bind(*args, **kwargs).arguments.items():
-            if parameter == "beam":
-                native.append(c.pointer(types["Beam"](value[0], (scalar * 4)(*value[1]))))
-            elif parameter in SEQUENCES:
-                array = _array(name, parameter, value, types, scalar)
-                native.extend((array, len(array)))
-            else:
-                native.append(value)
-        many = name in ("continuous_span_ends", "stiffness_solve")
-        output: Any = scalar() if name.startswith("influence") else types[output_name]()
-        if many:
-            output = (types[output_name] * len(native[0]))()
-        detail = Detail()
-        pointer = c.cast(c.byref(output), function.argtypes[-2])
-        check(function(*native, pointer, c.byref(detail)), detail)
-        if name.startswith("influence"):
-            return output.value
-        fields = FIELDS[output_name].split()
-        made = [
-            RESULTS[output_name](*(getattr(r, f) for f in fields))
-            for r in (output if many else [output])
-        ]
-        return tuple(made) if many else made[0]
-
     def call(*args: object, **kwargs: object) -> object:
         try:
-            return numeric(*args, **kwargs)
+            native: list[Any] = []
+            for parameter, value in signature.bind(*args, **kwargs).arguments.items():
+                if parameter == "beam":
+                    native.append(c.pointer(types["Beam"](value[0], (scalar * 4)(*value[1]))))
+                elif parameter in SEQUENCES:
+                    array = _array(name, parameter, value, types, scalar)
+                    native.extend((array, len(array)))
+                else:
+                    native.append(value)
+            many = name in ("continuous_span_ends", "stiffness_solve")
+            output: Any = scalar() if name.startswith("influence") else types[output_name]()
+            if many:
+                output = (types[output_name] * len(native[0]))()
+            detail = Detail()
+            pointer = c.cast(c.byref(output), function.argtypes[-2])
+            check(function(*native, pointer, c.byref(detail)), detail)
+            if name.startswith("influence"):
+                return output.value
+            fields = FIELDS[output_name].split()
+            made = [
+                RESULTS[output_name](*(getattr(r, f) for f in fields))
+                for r in (output if many else [output])
+            ]
+            return tuple(made) if many else made[0]
         except (TypeError, c.ArgumentError) as error:
             return sys.modules[__package__ + "._uncertain"].fallback(
                 name, signature.bind(*args, **kwargs).arguments, suffix, error
