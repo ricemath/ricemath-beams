@@ -383,7 +383,10 @@ def generate() -> None:
         "    compute tolerance-value = 0.000000001 * function abs(eg(test-j))",
         "       + 64 * 0.0000000000000002220446049250313 * largest-gradient",
         "    if influence-case = 1",
-        "      compute tolerance-value = 0.000000001 * function abs(eg(test-j)) + 1.0E-45 end-compute",
+        (
+            "      compute tolerance-value = 0.000000001 * function abs(eg(test-j))"
+            " + 1.0E-45 end-compute"
+        ),
         "    end-if",
         "    if delta-value > tolerance-value perform failed end-if",
         "  end-perform",
