@@ -4,3 +4,4 @@ I will run focused binding checks, then tools/gate.sh, and record concrete outco
 The focused uncertainty suite passed (11 tests, 0.12 s); scalar overload conflicts are fixed, and remaining callback annotations need explicit callable casts to satisfy both pyright and ruff.
 Read-only uncertainty properties now accept the test class, and scalar overloads require an uncertain argument; added static type assertions for mixed positions in both precisions. The full gate is running.
 Targeted pyright now reports zero errors and ruff passes. Runtime covariance callback casts preserve the existing duck-typed protocol; the gate has passed its initial fixture/spec/workflow checks and reached language lint checks.
+All 782 Python tests passed in 8.42 s. Refurb identified four small test-style issues and vulture an annotation-only import; simplified the casts and test iteration to resolve these without changing propagation.

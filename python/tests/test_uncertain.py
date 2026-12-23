@@ -4,6 +4,7 @@
 import math
 import struct
 import sys
+from itertools import starmap
 from pathlib import Path
 from typing import TYPE_CHECKING, assert_type, cast
 
@@ -91,7 +92,7 @@ def test_reference() -> None:
             continue
         v = list(map(float, values.split(",")))
         u = list(map(float, deviations.split(",")))
-        inputs = [Measured(a, b) for a, b in zip(v, u, strict=True)]
+        inputs = list(starmap(Measured, zip(v, u, strict=True)))
         if corr != "none":
             matrix = list(map(float, corr.split(",")))
             n = len(v)
@@ -111,7 +112,7 @@ def test_reference() -> None:
         assert result.std_dev == pytest.approx(float(expected), rel=1e-9, abs=1e-45)
         for x, g in zip(inputs, map(float, gradient.split(",")), strict=True):
             # Recover derivatives with an independent perturbation source.
-            fresh = [Measured(a, b) for a, b in zip(v, u, strict=True)]
+            fresh = list(starmap(Measured, zip(v, u, strict=True)))
             index = inputs.index(x)
             y = getattr(beams, name)(*fresh)
             assert y.terms[id(fresh[index])] / u[index] == pytest.approx(g, rel=1e-9, abs=1e-45)
@@ -120,19 +121,19 @@ def test_reference() -> None:
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_exact_and_search_bits(suffix: str) -> None:
     """Given exact measured inputs, scalar and record nominal bits match plain calls."""
-    for name, args in [
+    for name, args in (
         ("influence_reaction_a", [4.1, 1.3]),
         ("influence_reaction_b", [4.1, 1.3]),
         ("influence_moment", [4.1, 1.3, 2.7]),
         ("influence_shear", [4.1, 1.3, 2.7]),
-    ]:
+    ):
         function = getattr(beams, name + suffix)
         plain = function(*args)
         uncertain = function(*(Measured(x) for x in args))
         assert struct.pack("d", uncertain.nominal) == struct.pack("d", plain)
         assert uncertain.std_dev == 0
     function = getattr(beams, "search_extremes" + suffix)
-    for kind, values in [(0, [4.1, 1.3, 8]), (1, [4.1, 8]), (7, [4.1, 8])]:
+    for kind, values in ((0, [4.1, 1.3, 8]), (1, [4.1, 8]), (7, [4.1, 8])):
         plain = function((kind, values), 2, 3, [])
         uncertain = function((kind, [Measured(x) for x in values]), 2, 3, [])
         for name, value in vars(plain).items():

@@ -12,7 +12,6 @@ from ._functions import RESULTS, pair
 from ._native import FIELDS, LIB, Detail
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Sequence
     from typing import Any
 
 
@@ -47,14 +46,14 @@ def covariance(a: object, b: object) -> float:
         return cast("Any", a).std_dev * cast("Any", b).std_dev
     operation = getattr(a, "covariance", None)
     if callable(operation):
-        return cast("Callable[[object], float]", operation)(b)
+        return cast("float", operation(b))
     module = sys.modules.get(type(a).__module__)
     operation = getattr(module, "covariance", None)
     if callable(operation):
-        return cast("Callable[[object, object], float]", operation)(a, b)
+        return cast("float", operation(a, b))
     operation = getattr(module, "covariance_matrix", None)
     if callable(operation):
-        matrix = cast("Callable[[list[object]], Sequence[Sequence[float]]]", operation)([a, b])
+        matrix = cast("list[list[float]]", operation([a, b]))
         return matrix[0][1]
     return 0.0
 
