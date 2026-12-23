@@ -8,3 +8,4 @@ Both new batch-record regressions now pass: 14 Python uncertainty cases passed i
 The gate passed Rust, Java, C and WebAssembly, then stopped because staticcheck tried to write its read-only home cache. I will rerun the unchanged gate with XDG_CACHE_HOME and Go lint caches under target/, using nice -n 10.
 The cache-adjusted gate rerun is progressing through Rust verification; no source or configuration changes were needed for the cache restriction. Focused Python checks remain green.
 The cache-adjusted gate has passed Rust, Java, C and WebAssembly again and reached Go linting. The final source change remains limited to recognizing uncertain fields in the two public batch record types.
+Go cache redirection worked: lint reports zero issues. The gate passed 784 ctypes Python tests, 28 compiled-backend tests and 23 installed-wheel tests, including the new regressions. Perl and remaining language checks are next.
