@@ -107,13 +107,7 @@ mod t {
         }
     }
 
-    fn call_influence(
-        f: InfluenceFn,
-        v: &[f64],
-        s: &[f64],
-        cp: *const f64,
-        o: &mut Outs,
-    ) -> i32 {
+    fn call_influence(f: InfluenceFn, v: &[f64], s: &[f64], cp: *const f64, o: &mut Outs) -> i32 {
         // SAFETY: arrays have n items, outputs have room.
         unsafe {
             f(
@@ -207,7 +201,11 @@ mod t {
                 grad: [0.0; 32],
             };
             let (status, index, expected) = if names[0].starts_with("influence") {
-                (call_influence(influence_fn(names[0]), &v, &s, cp, &mut o), 0, None)
+                (
+                    call_influence(influence_fn(names[0]), &v, &s, cp, &mut o),
+                    0,
+                    None,
+                )
             } else {
                 let kind = KINDS.iter().find(|k| k.0 == names[0]).unwrap().1;
                 let st = call_beam(beam_fn(names[1]), kind, &v, &s, cp, &mut o);
