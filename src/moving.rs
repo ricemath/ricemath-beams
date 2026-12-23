@@ -58,6 +58,7 @@ fn checked<T: Float>(m: MovingMoment<T>) -> Result<MovingMoment<T>, Error> {
 }
 
 /// Largest bending moment at `section` as the train crosses the span.
+/// Use it to check one place of a bridge under a truck.
 ///
 /// The train needs at least one finite, nonnegative axle load and one finite,
 /// positive spacing between each pair. Candidates put each axle at the section;
@@ -81,6 +82,10 @@ fn checked<T: Float>(m: MovingMoment<T>) -> Result<MovingMoment<T>, Error> {
 /// assert_eq!((m.value, m.section, m.front), (75.0, 15.0, 15.0));
 /// # Ok::<(), ricemath_beams::Error>(())
 /// ```
+///
+/// # How it fits
+/// A train of [axle](https://en.wikipedia.org/wiki/Axle) forces is the load. Each axle uses the
+/// idea of [`crate::influence_moment`].
 ///
 /// # See also
 /// - [`moving_max_moment`]: absolute largest moment of the span.
@@ -120,6 +125,7 @@ pub fn moving_max_moment_at<T: Float>(
 }
 
 /// Largest bending moment anywhere on the span as the train crosses it.
+/// Use it to find the worst moment anywhere on the span, and where it is.
 ///
 /// The train needs at least one finite, nonnegative axle load and finite,
 /// positive spacings between axles. For each consecutive group on the span,
@@ -144,6 +150,10 @@ pub fn moving_max_moment_at<T: Float>(
 /// assert_eq!((m.value, m.section, m.front), (75.0, 15.0, 15.0));
 /// # Ok::<(), ricemath_beams::Error>(())
 /// ```
+///
+/// # How it fits
+/// A train of [axle](https://en.wikipedia.org/wiki/Axle) forces is the load. Each axle uses the
+/// idea of [`crate::influence_moment`].
 ///
 /// # See also
 /// - [`moving_max_moment_at`]: largest moment at one section.

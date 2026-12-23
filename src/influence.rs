@@ -9,6 +9,7 @@ use crate::float::Float;
 use crate::input::{Error, check_position, check_positive, value};
 
 /// Influence value of the upward force of support A (`x = 0`) for a unit force at `load_x`.
+/// Multiply the result by the real force to get the force of the left support.
 ///
 /// `(span - load_x) / span`. A support force is positive upward (sign rule S3).
 ///
@@ -30,6 +31,11 @@ use crate::input::{Error, check_position, check_positive, value};
 /// # Ok::<(), ricemath_beams::Error>(())
 /// ```
 ///
+/// # How it fits
+/// This is one [influence line](https://en.wikipedia.org/wiki/Influence_line): what a unit force
+/// does at one place when it stands at each position. The right support is
+/// [`influence_reaction_b`]; the two values add up to 1.
+///
 /// # See also
 /// - [`influence_reaction_b`]: the other support.
 /// - [`influence_shear`]: shear at a section.
@@ -40,6 +46,7 @@ pub fn influence_reaction_a<T: Float>(span: T, load_x: T) -> Result<T, Error> {
 }
 
 /// Influence value of the upward force of support B (`x = span`) for a unit force at `load_x`.
+/// Multiply the result by the real force to get the force of the right support.
 ///
 /// `load_x / span`. A support force is positive upward (sign rule S3).
 ///
@@ -61,6 +68,11 @@ pub fn influence_reaction_a<T: Float>(span: T, load_x: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_beams::Error>(())
 /// ```
 ///
+/// # How it fits
+/// This is one [influence line](https://en.wikipedia.org/wiki/Influence_line): what a unit force
+/// does at one place when it stands at each position. The left support is [`influence_reaction_a`];
+/// the two values add up to 1.
+///
 /// # See also
 /// - [`influence_reaction_a`]: the other support.
 /// - [`influence_moment`]: moment at a section.
@@ -71,6 +83,7 @@ pub fn influence_reaction_b<T: Float>(span: T, load_x: T) -> Result<T, Error> {
 }
 
 /// Influence value of the shear at `section` for a unit downward force at `load_x`.
+/// Multiply the result by the real force to get the shear at the section.
 ///
 /// `load_x <= section`: `-(load_x / span)`; otherwise `(span - load_x) / span`. Sign rule S4:
 /// the force at the section counts, so the shear there is the value on the right side.
@@ -94,6 +107,10 @@ pub fn influence_reaction_b<T: Float>(span: T, load_x: T) -> Result<T, Error> {
 /// # Ok::<(), ricemath_beams::Error>(())
 /// ```
 ///
+/// # How it fits
+/// This is the [influence line](https://en.wikipedia.org/wiki/Influence_line) of the shear force.
+/// The batch form for many inputs is [`crate::influence_shear_batch`].
+///
 /// # See also
 /// - [`influence_moment`]: moment at the same section.
 /// - [`influence_reaction_a`]: support force.
@@ -110,6 +127,7 @@ pub fn influence_shear<T: Float>(span: T, section: T, load_x: T) -> Result<T, Er
 }
 
 /// Influence value of the sagging moment at `section` for a unit downward force at `load_x`.
+/// Multiply the result by the real force to get the bending moment at the section.
 ///
 /// `load_x <= section`: `load_x * ((span - section) / span)`; otherwise
 /// `section * ((span - load_x) / span)`. A positive moment sags (sign rule S5).
@@ -132,6 +150,11 @@ pub fn influence_shear<T: Float>(span: T, section: T, load_x: T) -> Result<T, Er
 /// assert_eq!(influence_moment(4.0_f64, 2.0, 2.0)?, 1.0);
 /// # Ok::<(), ricemath_beams::Error>(())
 /// ```
+///
+/// # How it fits
+/// This is the [influence line](https://en.wikipedia.org/wiki/Influence_line) of the bending
+/// moment. A train of [axle](https://en.wikipedia.org/wiki/Axle) forces uses it in
+/// [`crate::moving_max_moment_at`]. The batch form for many inputs is [`crate::influence_moment_batch`].
 ///
 /// # See also
 /// - [`influence_shear`]: shear at the same section.

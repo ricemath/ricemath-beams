@@ -8,6 +8,7 @@ use crate::singularity::bracket;
 use crate::types::{Beam, Load, Reactions, Response, Supports};
 
 /// A span with a named support pair borrowing loads; an empty slice is valid.
+/// Use it when one load type is not enough: it adds the effect of each load.
 ///
 /// ```
 /// use ricemath_beams::{Beam, Load, superposition::LoadedBeam};
@@ -48,6 +49,14 @@ impl<'a, T: Float> LoadedBeam<'a, T> {
     /// assert_eq!(beam.reactions().unwrap().force_a, 5.0);
     /// ```
     ///
+    /// # How it fits
+    /// It adds the effect of each load by the [superposition
+    /// principle](https://en.wikipedia.org/wiki/Superposition_principle), with [Euler-Bernoulli
+    /// beam theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) and a
+    /// constant stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and
+    /// [`crate::Beam::at`], and get the peaks from [`crate::search_extremes`] (this type has no
+    /// exact formula).
+    ///
     /// # See also
     /// [`Self::new`] for other support pairs;
     /// [`crate::SimplePoint::new`] for one concentrated force;
@@ -79,6 +88,14 @@ impl<'a, T: Float> LoadedBeam<'a, T> {
     /// let beam = LoadedBeam::new(4.0_f64, Supports::FixedFree, &loads).unwrap();
     /// assert_eq!(beam.reactions().unwrap().moment_a, -20.0);
     /// ```
+    ///
+    /// # How it fits
+    /// It adds the effect of each load by the [superposition
+    /// principle](https://en.wikipedia.org/wiki/Superposition_principle), with [Euler-Bernoulli
+    /// beam theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) and a
+    /// constant stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and
+    /// [`crate::Beam::at`], and get the peaks from [`crate::search_extremes`] (this type has no
+    /// exact formula).
     ///
     /// # See also
     /// [`Self::simple`] for two simple supports;

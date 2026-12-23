@@ -5,6 +5,7 @@ use crate::input::{Error, check_at, check_finite, check_positive, check_stiffnes
 use crate::types::{Beam, ClosedFormExtremes, Extreme, Extremes, Factors, Reactions, Response};
 
 /// A beam with a point force at the free end of its right overhang.
+/// Use it for a diving board with a person at the end.
 ///
 /// ```
 /// use ricemath_beams::{Beam, overhang::OverhangPoint};
@@ -40,6 +41,12 @@ impl<T: Float> OverhangPoint<T> {
     /// assert_eq!(beam.reactions()?.force_a, -1.0);
     /// # Ok::<(), ricemath_beams::Error>(())
     /// ```
+    ///
+    /// # How it fits
+    /// The textbook closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::ClosedFormExtremes::extremes`].
     ///
     /// # See also
     /// - [`OverhangUniform::new`]: uniform load on the full length.
@@ -131,6 +138,7 @@ impl<T: Float> ClosedFormExtremes<T> for OverhangPoint<T> {
 }
 
 /// A beam with a uniform load on the full span and right overhang.
+/// Use it for a roof beam that sticks out over a porch.
 ///
 /// ```
 /// use ricemath_beams::{Beam, overhang::OverhangUniform};
@@ -166,6 +174,12 @@ impl<T: Float> OverhangUniform<T> {
     /// assert!((beam.reactions()?.force_b - 16.0).abs() < 1e-12);
     /// # Ok::<(), ricemath_beams::Error>(())
     /// ```
+    ///
+    /// # How it fits
+    /// The textbook closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::search_extremes`] (this type has no exact formula).
     ///
     /// # See also
     /// - [`OverhangPoint::new`]: point force at the free end.
@@ -251,6 +265,12 @@ impl<T: Float> OverhangBothUniform<T> {
     /// assert_eq!(b.length(), 9.0);
     /// # Ok::<(), ricemath_beams::Error>(())
     /// ```
+    /// # How it fits
+    /// The textbook closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::search_extremes`] (this type has no exact formula).
+    ///
     /// # See also
     /// [`OverhangUniform`] for a right overhang; [`crate::search_extremes`] for extrema.
     pub fn new(left: T, span: T, right: T, w: T) -> Result<Self, Error> {
@@ -347,6 +367,12 @@ impl<T: Float> OverhangBothPoint<T> {
     /// ricemath_beams::overhang::OverhangBothPoint::new(2.0_f64, 6.0, 1.0, 4.0, 3.0)?;
     /// # Ok::<(), ricemath_beams::Error>(())
     /// ```
+    /// # How it fits
+    /// The textbook closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::search_extremes`] (this type has no exact formula).
+    ///
     /// # See also
     /// [`OverhangBothUniform`] for uniform load; [`crate::search_extremes`] for extrema.
     pub fn new(left: T, span: T, right: T, a: T, p: T) -> Result<Self, Error> {
