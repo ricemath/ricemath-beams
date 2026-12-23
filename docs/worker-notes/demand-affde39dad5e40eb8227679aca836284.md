@@ -17,3 +17,4 @@ Gate rerun has passed Rust, Java, C, and WebAssembly checks and is continuing th
 - 2026-12-23T02:34:07Z launcher: no commit for 60 s; 816 s elapsed. Files changed so far: CHANGELOG.md, docs/go.md, docs/python-notes.md, docs/python.md, docs/worker-notes/demand-affde39dad5e40eb8227679aca836284.md, go/testdata/uncertain_reference.tsv, go/uncertain.go, go/uncertain_api.go, go/uncertain_dispatch_test.go, go/uncertain_formulas.go, go/uncertain_nominal_test.go, go/uncertain_parity_test.go.
 Go static analysis and race tests passed with the writable cache. Full gate is continuing through cross builds and remaining language bindings.
 The full gate passed 781 Python ctypes tests, plus Go cross builds, Ada, and Fortran. It is building the compiled Python extension next.
+Compiled Python module checks passed. The gate is building and installing the wheel to replay ordinary and uncertain calls with the compiled backend.
