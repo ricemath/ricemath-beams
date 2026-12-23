@@ -114,43 +114,43 @@ internal static partial class Replay
         switch (part[1])
         {
             case "reactions":
-            {
-                var r = linked ? BeamMath.ReactionsPropagate(kind, v, s, corr) : BeamMath.Reactions(mbeam);
-                var plain = BeamMath.Reactions(beam);
-                return output switch
                 {
-                    "force_a" => (r.ForceA, plain.ForceA),
-                    "force_b" => (r.ForceB, plain.ForceB),
-                    "moment_a" => (r.MomentA, plain.MomentA),
-                    _ => (r.MomentB, plain.MomentB),
-                };
-            }
+                    var r = linked ? BeamMath.ReactionsPropagate(kind, v, s, corr) : BeamMath.Reactions(mbeam);
+                    var plain = BeamMath.Reactions(beam);
+                    return output switch
+                    {
+                        "force_a" => (r.ForceA, plain.ForceA),
+                        "force_b" => (r.ForceB, plain.ForceB),
+                        "moment_a" => (r.MomentA, plain.MomentA),
+                        _ => (r.MomentB, plain.MomentB),
+                    };
+                }
 
             case "at":
-            {
-                var r = linked ? BeamMath.AtPropagate(kind, v, s, corr) : BeamMath.At(mbeam, M(n), M(n + 1), M(n + 2));
-                var plain = BeamMath.At(beam, v[n], v[n + 1], v[n + 2]);
-                return output switch
                 {
-                    "shear" => (r.Shear, plain.Shear),
-                    "moment" => (r.Moment, plain.Moment),
-                    "slope" => (r.Slope, plain.Slope),
-                    _ => (r.Deflection, plain.Deflection),
-                };
-            }
+                    var r = linked ? BeamMath.AtPropagate(kind, v, s, corr) : BeamMath.At(mbeam, M(n), M(n + 1), M(n + 2));
+                    var plain = BeamMath.At(beam, v[n], v[n + 1], v[n + 2]);
+                    return output switch
+                    {
+                        "shear" => (r.Shear, plain.Shear),
+                        "moment" => (r.Moment, plain.Moment),
+                        "slope" => (r.Slope, plain.Slope),
+                        _ => (r.Deflection, plain.Deflection),
+                    };
+                }
 
             default:
-            {
-                var r = linked ? BeamMath.ExtremesPropagate(kind, v, s, corr) : BeamMath.Extremes(mbeam, M(n), M(n + 1));
-                var plain = BeamMath.Extremes(beam, v[n], v[n + 1]);
-                return output switch
                 {
-                    "moment" => (r.MomentValue, plain.MomentValue),
-                    "moment_x" => (r.MomentX, plain.MomentX),
-                    "deflection" => (r.DeflectionValue, plain.DeflectionValue),
-                    _ => (r.DeflectionX, plain.DeflectionX),
-                };
-            }
+                    var r = linked ? BeamMath.ExtremesPropagate(kind, v, s, corr) : BeamMath.Extremes(mbeam, M(n), M(n + 1));
+                    var plain = BeamMath.Extremes(beam, v[n], v[n + 1]);
+                    return output switch
+                    {
+                        "moment" => (r.MomentValue, plain.MomentValue),
+                        "moment_x" => (r.MomentX, plain.MomentX),
+                        "deflection" => (r.DeflectionValue, plain.DeflectionValue),
+                        _ => (r.DeflectionX, plain.DeflectionX),
+                    };
+                }
         }
     }
 }
