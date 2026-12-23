@@ -218,7 +218,7 @@ mod t {
                 o.std_dev[index]
             );
             for j in 0..n {
-                let g = if s[j] == 0.0 { 0.0 } else { grad[j] };
+                let g = grad[j];
                 assert!(close(o.grad[index * n + j], g), "gradient {j} {row}");
             }
             if let Some((kind, what)) = expected {

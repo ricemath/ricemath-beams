@@ -93,7 +93,7 @@ public final class UncertainTest {
             }
             check(close(out.stdDev(), std), "std_dev " + row);
             double[] g = out.gradient();
-            for (int j = 0; j < g.length; j++) check(close(g[j], s[j] == 0.0 ? 0.0 : grad[j]), "gradient " + j + " " + row);
+            for (int j = 0; j < g.length; j++) check(close(g[j], grad[j]), "gradient " + j + " " + row);
             count++;
         }
         check(count == 360, "row count " + count);

@@ -391,12 +391,8 @@ fn propagate<T: Float>(
         }
         if !p.out_grad.is_null() {
             for j in 0..n {
-                let exact = s.get(j).is_none_or(|u| *u == T::ZERO);
-                let g = if exact {
-                    T::ZERO
-                } else {
-                    it.grad.get(j).copied().unwrap_or(T::ZERO)
-                };
+                // Full partial derivative, also for an exact input (std_dev 0).
+                let g = it.grad.get(j).copied().unwrap_or(T::ZERO);
                 // SAFETY: out_grad holds outputs x n items (export contract).
                 unsafe {
                     put(p.out_grad, k * n + j, g);
