@@ -29,7 +29,7 @@ record!([Default] RmBeamsUReactions<T> { force_a: RmMeasuredOut<T>, force_b: RmM
 record!([Default] RmBeamsUResponse<T> { shear: RmMeasuredOut<T>, moment: RmMeasuredOut<T>, slope: RmMeasuredOut<T>, deflection: RmMeasuredOut<T> });
 record!([Default] RmBeamsUExtremes<T> { moment_value: RmMeasuredOut<T>, moment_x: RmMeasuredOut<T>, deflection_value: RmMeasuredOut<T>, deflection_x: RmMeasuredOut<T> });
 
-/// Return a static text for a note (0 nothing to report, 1 near_limit, 2 unavailable).
+/// Return a static text for a note (0 nothing to report, 1 `near_limit`, 2 unavailable).
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_beams_note_text(note: i32) -> *const core::ffi::c_char {
     match note & 255 {
@@ -153,6 +153,7 @@ macro_rules! by_kind {
     }};
 }
 
+type Eval<T> = fn(u32, &[T], &[T], Option<&[T]>) -> Items<T>;
 type Items<T> = Result<Vec<Item<T>>, UncertainError>;
 fn reactions_items<T: Float>(kind: u32, v: &[T], s: &[T], c: Option<&[T]>) -> Items<T> {
     fn conv<T: Float, const N: usize>(
@@ -336,10 +337,13 @@ unsafe fn read<'a, T>(p: *const T, n: usize) -> &'a [T] {
 }
 unsafe fn put<T>(p: *mut T, i: usize, v: T) {
     // SAFETY: the export contract requires writable outputs for every output item.
-    unsafe { p.add(i).write(v) }
+    // SAFETY: the index stays inside the caller buffer.
+    let q = unsafe { p.add(i) };
+    // SAFETY: q is inside the writable caller buffer.
+    unsafe { q.write(v) }
 }
 /// Evaluate, then write all outputs only on success.
-unsafe fn propagate<T: Float>(
+fn propagate<T: Float>(
     p: &Ptrs<T>,
     n: Result<usize, UncertainError>,
     args: &[&str],
@@ -429,12 +433,12 @@ fn split<T: Float>(m: &[RmMeasured<T>]) -> (Vec<T>, Vec<T>) {
     )
 }
 /// Shared body of the measured forms: checks, evaluates, and returns the items.
-unsafe fn measured_beam<T: Float>(
+fn measured_beam<T: Float>(
     beam: *const RmBeamsBeamU<T>,
     out_null: bool,
     extra: &[(&'static str, RmMeasured<T>)],
     args: &[&str],
-    eval: fn(u32, &[T], &[T], Option<&[T]>) -> Items<T>,
+    eval: Eval<T>,
 ) -> Result<Vec<Item<T>>, Fault> {
     if beam.is_null() {
         return Err(null_fault("beam", args));
@@ -472,9 +476,7 @@ macro_rules! beam_exports {
             detail: *mut RmBeamsErrorDetail,
         ) -> i32 {
             let args = ["beam", "out"];
-            // SAFETY: the export contract.
-            let r =
-                unsafe { measured_beam(beam, out.is_null(), &[], &args, reactions_items::<$t>) };
+            let r = measured_beam(beam, out.is_null(), &[], &args, reactions_items::<$t>);
             finish(r.map(|i| write_reactions(out, &i)), detail)
         }
         /// Section response with measured arguments.
@@ -490,16 +492,13 @@ macro_rules! beam_exports {
             detail: *mut RmBeamsErrorDetail,
         ) -> i32 {
             let args = ["beam", "x", "e", "i", "out"];
-            // SAFETY: the export contract.
-            let r = unsafe {
-                measured_beam(
-                    beam,
-                    out.is_null(),
-                    &[("x", x), ("e", e), ("i", i)],
-                    &args,
-                    at_items::<$t>,
-                )
-            };
+            let r = measured_beam(
+                beam,
+                out.is_null(),
+                &[("x", x), ("e", e), ("i", i)],
+                &args,
+                at_items::<$t>,
+            );
             finish(r.map(|it| write_response(out, &it)), detail)
         }
         /// Extremes with measured e and i.
@@ -514,16 +513,13 @@ macro_rules! beam_exports {
             detail: *mut RmBeamsErrorDetail,
         ) -> i32 {
             let args = ["beam", "e", "i", "out"];
-            // SAFETY: the export contract.
-            let r = unsafe {
-                measured_beam(
-                    beam,
-                    out.is_null(),
-                    &[("e", e), ("i", i)],
-                    &args,
-                    extremes_items::<$t>,
-                )
-            };
+            let r = measured_beam(
+                beam,
+                out.is_null(),
+                &[("e", e), ("i", i)],
+                &args,
+                extremes_items::<$t>,
+            );
             finish(r.map(|it| write_extremes(out, &it)), detail)
         }
         beam_propagate!($t, $rp, reactions_items, 0, 4);
@@ -558,12 +554,9 @@ macro_rules! beam_propagate {
                 out_note,
                 out_grad,
             };
-            // SAFETY: the export contract.
-            let r = unsafe {
-                propagate(&p, count_of(kind, $extra), &args, |v, s, c| {
-                    $items(kind, v, s, c)
-                })
-            };
+            let r = propagate(&p, count_of(kind, $extra), &args, |v, s, c| {
+                $items(kind, v, s, c)
+            });
             finish(r, detail)
         }
     };
@@ -637,10 +630,9 @@ macro_rules! influence_exports {
             let args = propagate_args(&[]);
             let p = Ptrs { value, std_dev, corr, out_value, out_std_dev, out_note, out_grad };
             let names = [$($name),*];
-            // SAFETY: the export contract.
-            let r = unsafe { propagate(&p, Ok($n), &args, |v, s, c| {
+            let r = propagate(&p, Ok($n), &args, |v, s, c| {
                 influence_item($f::<$t>(arr::<$t, $n>(v), arr::<$t, $n>(s), corr_arr::<$t, $n>(c)), &names)
-            }) };
+            });
             finish(r, detail)
         }
     };
