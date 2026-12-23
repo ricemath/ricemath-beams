@@ -272,16 +272,16 @@ jobs:
   # Free-threaded Python (cp313t, cp314t): no abi3, so the build drops the abi3 feature.
   freethreaded:
     if: ${{ inputs.package-kind != 'ctypes' }}
-    name: free-threaded ${{ matrix.python }} ${{ matrix.platform }}
+    name: free-threaded ${{ matrix.python }} ${{ matrix.host }}
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
       matrix:
         python: ["3.13t", "3.14t"]
         include:
-          - {platform: linux-x86_64, os: ubuntu-24.04, prefix: lib, suffix: .so}
-          - {platform: macos-arm64, os: macos-15, prefix: lib, suffix: .dylib}
-          - {platform: windows-x86_64, os: windows-2022, prefix: "", suffix: .dll}
+          - {host: linux-x86_64, os: ubuntu-24.04, prefix: lib, suffix: .so}
+          - {host: macos-arm64, os: macos-15, prefix: lib, suffix: .dylib}
+          - {host: windows-x86_64, os: windows-2022, prefix: "", suffix: .dll}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -304,7 +304,7 @@ jobs:
           env "$REPLAY_RESULTS_VARIABLE=$GITHUB_WORKSPACE/fixture_results.tsv" python -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py ../python/tests/test_threads_four.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: extra-freethreaded-${{ matrix.python }}-${{ matrix.platform }}
+          name: extra-freethreaded-${{ matrix.python }}-${{ matrix.host }}
           path: wheelhouse/*.whl
           if-no-files-found: error
 
