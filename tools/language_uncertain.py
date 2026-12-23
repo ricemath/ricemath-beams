@@ -105,8 +105,11 @@ def _helper(suffix: str, real: str, measured: str) -> list[str]:
 """.splitlines()
     for op, name in enumerate([*OPS, *("influence_" + k for k in INFLUENCE)]):
         args = "kind, " if name in OPS else ""
-        lines += [f"    case({op})", f"      status = rm_beams_{name}{suffix}_propagate( &",
-                  f"        {args}v, u, corr, ov, ou, note, grad, fault)"]
+        lines += [
+            f"    case({op})",
+            f"      status = rm_beams_{name}{suffix}_propagate( &",
+            f"        {args}v, u, corr, ov, ou, note, grad, fault)",
+        ]
     lines += """    end select
     if (present(detail)) detail = fault
     if (status /= RM_BEAMS_OK) return
@@ -152,20 +155,40 @@ def generate_fortran() -> None:
                 f"    type(uncertain_value{suffix}) :: " + ", ".join(fields),
                 "  end type",
             ]
-        for name, args in [(f"influence_{k}", v) for k, v in INFLUENCE.items()] + list(OPS.items()):
+        for name, args in [(f"influence_{k}", v) for k, v in INFLUENCE.items()] + list(
+            OPS.items()
+        ):
             base = f"rm_beams_{name}{suffix}"
             scalar = name.startswith("influence")
             proc = base + "_measured"
             _interface(
-                Context(base=base, declarations=declarations, proc=proc, real=real, scalar=scalar)
+                Context(
+                    base=base,
+                    declarations=declarations,
+                    proc=proc,
+                    real=real,
+                    scalar=scalar,
+                )
             )
             all_args = args if scalar else ["beam", *args]
             fields = [None] if scalar else FIELDS[name]
-            outtype = f"uncertain_value{suffix}" if scalar else f"uncertain_{name}{suffix}"
+            outtype = (
+                f"uncertain_value{suffix}" if scalar else f"uncertain_{name}{suffix}"
+            )
             bodies += [
-                f"  function {proc}(" + ", ".join([*all_args, "out", "detail", "correlation"]) + ") result(status)",
-                *([] if scalar else [f"    type(measured_beam{suffix}), intent(in) :: beam"]),
-                *([f"    type({measured}), intent(in) :: " + ", ".join(args)] if args else []),
+                f"  function {proc}("
+                + ", ".join([*all_args, "out", "detail", "correlation"])
+                + ") result(status)",
+                *(
+                    []
+                    if scalar
+                    else [f"    type(measured_beam{suffix}), intent(in) :: beam"]
+                ),
+                *(
+                    [f"    type({measured}), intent(in) :: " + ", ".join(args)]
+                    if args
+                    else []
+                ),
                 f"    type({outtype}), intent(inout) :: out",
                 "    type(rm_beams_error_detail), intent(inout), optional :: detail",
                 f"    real({real}), intent(in), optional :: correlation(:,:)",
@@ -174,7 +197,9 @@ def generate_fortran() -> None:
             ]
             if scalar:
                 inputs = "[" + ", ".join(args) + "]"
-                names = "[character(len=16) :: " + ", ".join(repr(a) for a in args) + "]"
+                names = (
+                    "[character(len=16) :: " + ", ".join(repr(a) for a in args) + "]"
+                )
                 kind = "0_c_int32_t"
             else:
                 bodies += [
@@ -195,15 +220,25 @@ def generate_fortran() -> None:
                     "    if (beam%kind >= 6 .and. beam%kind <= 10) names(1) = 'length'",
                 ]
                 bodies += [f"    names(n+{j}) = '{a}'" for j, a in enumerate(args, 1)]
-                inputs = "[beam%args(1:n)" + (", " + ", ".join(args) if args else "") + "]"
+                inputs = (
+                    "[beam%args(1:n)" + (", " + ", ".join(args) if args else "") + "]"
+                )
                 names = f"names(1:n+{len(args)})"
                 kind = "beam%kind"
-            op = list(OPS).index(name) if not scalar else 3 + list(INFLUENCE).index(name.removeprefix("influence_"))
-            bodies += [f"    status = propagate{suffix}({op}, {kind}, {inputs}, &",
-                       f"      {names}, results, detail, correlation)",
-                       "    if (status /= RM_BEAMS_OK) return"]
-            bodies += [f"    out{('%' + field) if field else ''} = results({j})"
-                       for j, field in enumerate(fields, 1)]
+            op = (
+                list(OPS).index(name)
+                if not scalar
+                else 3 + list(INFLUENCE).index(name.removeprefix("influence_"))
+            )
+            bodies += [
+                f"    status = propagate{suffix}({op}, {kind}, {inputs}, &",
+                f"      {names}, results, detail, correlation)",
+                "    if (status /= RM_BEAMS_OK) return",
+            ]
+            bodies += [
+                f"    out{('%' + field) if field else ''} = results({j})"
+                for j, field in enumerate(fields, 1)
+            ]
             bodies += [f"  end function {proc}"]
         bodies += _helper(suffix, real, measured)
     declarations += [
@@ -246,13 +281,21 @@ def generate_fortran() -> None:
     for name in list(OPS) + ["influence_" + k for k in INFLUENCE]:
         for suffix in ("", "_f32"):
             base = "rm_beams_" + name + suffix
-            text = re.sub(r"(\bfunction\s+)" + base + r"\(", r"\1" + base + "_plain(", text)
-            text = re.sub(r"(end function\s+)" + base + r"\b", r"\1" + base + "_plain", text)
+            text = re.sub(
+                r"(\bfunction\s+)" + base + r"\(", r"\1" + base + "_plain(", text
+            )
+            text = re.sub(
+                r"(end function\s+)" + base + r"\b", r"\1" + base + "_plain", text
+            )
     if "include 'uncertain_declarations.inc'" not in text:
         text = text.replace(
-            "  interface\n", "  include 'uncertain_declarations.inc'\n\n  interface\n", 1
+            "  interface\n",
+            "  include 'uncertain_declarations.inc'\n\n  interface\n",
+            1,
         )
-        text = text.replace("contains\n", "contains\n  include 'uncertain_procedures.inc'\n", 1)
+        text = text.replace(
+            "contains\n", "contains\n  include 'uncertain_procedures.inc'\n", 1
+        )
     path.write_text(text)
 
 
@@ -282,7 +325,10 @@ def generate_cobol() -> None:
     calls = ["      *> Generated by tools/language_uncertain.py; do not edit."]
     for name in list(OPS) + ["influence_" + k for k in INFLUENCE]:
         cob = "rm-beams-" + name.replace("_", "-") + "-u"
-        calls += [f"       {cob}.", f'           call static "rm_beams_{name}_propagate" using']
+        calls += [
+            f"       {cob}.",
+            f'           call static "rm_beams_{name}_propagate" using',
+        ]
         if name in OPS:
             calls += ["               by value rm-kind-u"]
         calls += [

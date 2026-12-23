@@ -155,7 +155,12 @@ for suf, ctype in (("D", "double"), ("S", "C_float")):
      with Convention => C;
 """
     for name in ARGS:
-        cname = "rm_beams_influence_" + name.lower() + ("_f32" if suf == "S" else "") + "_propagate"
+        cname = (
+            "rm_beams_influence_"
+            + name.lower()
+            + ("_f32" if suf == "S" else "")
+            + "_propagate"
+        )
         BODY += f"""   function C_{name}_{suf}
      (V, U, Corr, Ov, Ou, Note, Grad, Fault : System.Address)
       return Interfaces.C.int
@@ -333,13 +338,20 @@ s = s.replace(
     "with Interfaces.C.Strings;\nwith Ricemath_Beams.Uncertain_C;\n\n",
 )
 s = s.replace("with System;\n", "").replace("with Interfaces;\n", "")
-s = s.replace("with Interfaces.C.Strings;\n", "", s.count("with Interfaces.C.Strings;\n") - 1)
 s = s.replace(
-    "with Ricemath_Beams.Uncertain_C;\n", "", s.count("with Ricemath_Beams.Uncertain_C;\n") - 1
+    "with Interfaces.C.Strings;\n", "", s.count("with Interfaces.C.Strings;\n") - 1
+)
+s = s.replace(
+    "with Ricemath_Beams.Uncertain_C;\n",
+    "",
+    s.count("with Ricemath_Beams.Uncertain_C;\n") - 1,
 )
 s = s.replace(
     "end Ricemath_Beams.Influence;",
-    marker + "\n   use Ricemath_Beams.Uncertain_C;\n" + BODY + "end Ricemath_Beams.Influence;",
+    marker
+    + "\n   use Ricemath_Beams.Uncertain_C;\n"
+    + BODY
+    + "end Ricemath_Beams.Influence;",
 )
 s = "with System;\n" + s
 p.write_text(s)
