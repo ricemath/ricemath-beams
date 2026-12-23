@@ -5,5 +5,19 @@
     <Version>0.1.2</Version>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <PackageId>RiceMath.Beams</PackageId>
+    <Authors>Kevin J. Rice</Authors>
+    <Description>Euler-Bernoulli beam analysis: shear force, bending moment, slope and deflection, with the C library inside the package for six platforms.</Description>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-beams</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)../../target/nuget/</PackageOutputPath>
+    <NativeDir Condition="'$(NativeDir)' == ''">$(MSBuildThisFileDirectory)../../target/nuget-native/</NativeDir>
   </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(NativeDir)runtimes/**/*" Pack="true" PackagePath="runtimes" Visible="false" />
+  </ItemGroup>
 </Project>
