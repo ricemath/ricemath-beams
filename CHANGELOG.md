@@ -1,5 +1,8 @@
 # Changelog
 
+- Add optional measured influence overloads in Ada and measured influence and beam
+  overloads in Fortran, with COBOL `-U` propagate calls, notes and oracle replay tests.
+
 ## Unreleased
 
 - JavaScript, Perl and MATLAB accept independent measured inputs under the existing function names,

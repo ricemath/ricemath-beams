@@ -1,3 +1,8 @@
+with System;
+
+with Interfaces.C.Strings;
+with Ricemath_Beams.Uncertain_C;
+
 package body Ricemath_Beams.Influence is
    package N renames Input_Text;
    C2 : constant Long_Float := 2.0;
@@ -78,4 +83,347 @@ package body Ricemath_Beams.Influence is
    is (Evaluate (Deflection, Span, Section, Load_X, E, I));
    function Influence_Slope (Span, Section, Load_X, E, I : Real) return Result
    is (Evaluate (Slope, Span, Section, Load_X, E, I));
+   --  Native uncertainty calculations and generated overloads.
+   use Ricemath_Beams.Uncertain_C;
+   type Jet is record
+      V : Real;
+      G : Gradient_Vector;
+   end record;
+   --  BEGIN GENERATED ADA_BINDING_1
+   function "+" (A, B : Jet) return Jet is
+      R : Jet := (A.V + B.V, [others => 0.0]);
+   begin
+      for J in R.G'Range loop
+         R.G (J) := A.G (J) + B.G (J);
+      end loop;
+      return R;
+   end "+";
+   function "-" (A, B : Jet) return Jet is
+      R : Jet := (A.V - B.V, [others => 0.0]);
+   begin
+      for J in R.G'Range loop
+         R.G (J) := A.G (J) - B.G (J);
+      end loop;
+      return R;
+   end "-";
+   function "*" (A, B : Jet) return Jet is
+      R : Jet := (A.V * B.V, [others => 0.0]);
+   begin
+      for J in R.G'Range loop
+         R.G (J) := A.G (J) * B.V + A.V * B.G (J);
+      end loop;
+      return R;
+   end "*";
+   function "/" (A, B : Jet) return Jet is
+      R : Jet := (A.V / B.V, [others => 0.0]);
+   begin
+      for J in R.G'Range loop
+         R.G (J) := (A.G (J) - R.V * B.G (J)) / B.V;
+      end loop;
+      return R;
+   end "/";
+   --  END GENERATED ADA_BINDING_1
+   function Native_Gradient
+     (Op : Kind; Args : Gradient_Vector) return Gradient_Vector
+   is
+      type Jet_Array is array (Positive range 1 .. 5) of Jet;
+      Inputs                        : Jet_Array;
+      L, X, A, E, I, U, V, Xi, D, Y : Jet;
+      One                           : constant Jet := (1.0, [others => 0.0]);
+      Two                           : constant Jet := (2.0, [others => 0.0]);
+      Three                         : constant Jet := (3.0, [others => 0.0]);
+      Six                           : constant Jet := (6.0, [others => 0.0]);
+      Zero                          : constant Jet := (0.0, [others => 0.0]);
+   begin
+      for J in Inputs'Range loop
+         Inputs (J) := (Args (J), [others => 0.0]);
+         Inputs (J).G (J) := 1.0;
+      end loop;
+      L := Inputs (1);
+      if Op in Reaction_A | Reaction_B then
+         A := Inputs (2);
+         Y := (if Op = Reaction_A then (L - A) / L else A / L);
+         return Y.G;
+      end if;
+      X := Inputs (2);
+      A := Inputs (3);
+      E := Inputs (4);
+      I := Inputs (5);
+      case Op is
+         when Shear                   =>
+            Y := (if A.V <= X.V then Zero - A / L else (L - A) / L);
+
+         when Moment                  =>
+            Y := (if A.V <= X.V then A * ((L - X) / L) else X * ((L - A) / L));
+
+         when Deflection | Slope      =>
+            U := (if X.V < A.V then (L - A) / L else A / L);
+            V := (if X.V < A.V then A / L else (L - A) / L);
+            Xi := (if X.V < A.V then X / L else (L - X) / L);
+            D := (if X.V < A.V then (A - X) / L else (X - A) / L);
+            if Op = Deflection then
+               Y :=
+                 ((L / E) * (L / I) * L)
+                 * ((Zero - U) * Xi * (D * (V + Xi) + Two * U * V) / Six);
+            else
+               Y := U * (V * (One + U) - Three * Xi * Xi) / Six;
+               Y := ((L / E) * (L / I)) * (if X.V < A.V then Zero - Y else Y);
+            end if;
+
+         when Reaction_A | Reaction_B =>
+            Y := Zero;
+      end case;
+      return Y.G;
+   end Native_Gradient;
+
+   function Value (Item : Uncertain_Result) return Real is
+   begin
+      if not Item.Success or else not Item.Nominal.Available then
+         raise Unavailable_Error with Image (Item);
+      end if;
+      return Item.Nominal.Number;
+   end Value;
+   function Image (Item : Uncertain_Result) return String is
+   begin
+      if not Item.Success then
+         return Error_Text (Item.Fault);
+      end if;
+      return
+        Interfaces.C.Strings.Value (C_Note_Text (Interfaces.C.int (Item.Note)))
+        & (if Item.Note = 0 then "" else ": " & Item.Note_Input.all);
+   end Image;
+   type Measured_Array is array (Positive range <>) of Measured;
+   function Propagate
+     (Op          : Kind;
+      Inputs      : Measured_Array;
+      Nominal     : Result;
+      Correlation : Correlation_Matrix) return Uncertain_Result
+   is
+      use type Interfaces.C.int;
+      use type System.Address;
+      Count     : constant Positive := Inputs'Length;
+      Fault     : aliased Detail;
+      Note      : aliased Notes;
+      Status    : Interfaces.C.int;
+      type Name_Array is array (Positive range 1 .. 5) of Text;
+      Names     : constant Name_Array :=
+        (if Op in Reaction_A | Reaction_B
+         then
+           [N.Span'Access, N.Load_X'Access, N.E'Access, N.I'Access, N.X'Access]
+         else
+           [N.Span'Access,
+            N.Section'Access,
+            N.Load_X'Access,
+            N.E'Access,
+            N.I'Access]);
+      Args      : Gradient_Vector := [others => 1.0];
+      Gradient  : Gradient_Vector := [others => 0.0];
+      Deviation : Real;
+      --  Error text uses static library storage, never a local aliased string.
+   begin
+      for Input of Inputs loop
+         if not F.Is_Finite (Input.Std_Dev) or else Input.Std_Dev < 0.0 then
+            return (False, Invalid (Std_Text'Access, Bad_Uncertainty'Access));
+         end if;
+      end loop;
+      for Coefficient of Correlation loop
+         if not F.Is_Finite (Coefficient) then
+            return (False, Invalid (Corr_Text'Access, Bad_Uncertainty'Access));
+         end if;
+      end loop;
+      if (if Real'Size > 32
+          then C_Reaction_A_D'Address
+          else C_Reaction_A_S'Address)
+        = System.Null_Address
+      then
+         return (False, No_Value_Error (C_Required_Text'Access));
+      end if;
+      if not Nominal.Success then
+         return (False, Nominal.Fault);
+      end if;
+      if (Correlation'Length (1) /= 0 or else Correlation'Length (2) /= 0)
+        and then (Correlation'Length (1) /= Count
+                  or else Correlation'Length (2) /= Count)
+      then
+         return (False, Invalid (Corr_Text'Access, Bad_Uncertainty'Access));
+      end if;
+      --  BEGIN GENERATED ADA_BINDING_3
+      if Real'Size > 32 then
+         declare
+            V, U   : aliased Values_D (1 .. Count);
+            Corr   : aliased Values_D (1 .. Count * Count);
+            Ov, Ou : aliased Values_D (1 .. 1);
+            Grad   : aliased Values_D (1 .. Count);
+            Calls  : constant array (Kind) of C_Function :=
+              [C_Reaction_A_D'Access,
+               C_Reaction_B_D'Access,
+               C_Shear_D'Access,
+               C_Moment_D'Access,
+               C_Deflection_D'Access,
+               C_Slope_D'Access];
+         begin
+            for J in 1 .. Count loop
+               V (J) := Interfaces.C.double (Inputs (J).Value);
+               U (J) := Interfaces.C.double (Inputs (J).Std_Dev);
+               Args (J) := Inputs (J).Value;
+               for K in 1 .. Count loop
+                  Corr ((J - 1) * Count + K) :=
+                    (if Correlation'Length (1) = 0
+                     then (if J = K then 1.0 else 0.0)
+                     else
+                       Interfaces.C.double
+                         (Correlation
+                            (Correlation'First (1) + J - 1,
+                             Correlation'First (2) + K - 1)));
+               end loop;
+            end loop;
+            Status :=
+              Calls (Op)
+                (V'Address,
+                 U'Address,
+                 Corr'Address,
+                 Ov'Address,
+                 Ou'Address,
+                 Note'Address,
+                 Grad'Address,
+                 Fault'Address);
+            if Status = 0 then
+               Deviation := Real (Ou (1));
+               for J in 1 .. Count loop
+                  Gradient (J) := Real (Grad (J));
+               end loop;
+            end if;
+         end;
+      else
+         declare
+            V, U   : aliased Values_S (1 .. Count);
+            Corr   : aliased Values_S (1 .. Count * Count);
+            Ov, Ou : aliased Values_S (1 .. 1);
+            Grad   : aliased Values_S (1 .. Count);
+            Calls  : constant array (Kind) of C_Function :=
+              [C_Reaction_A_S'Access,
+               C_Reaction_B_S'Access,
+               C_Shear_S'Access,
+               C_Moment_S'Access,
+               C_Deflection_S'Access,
+               C_Slope_S'Access];
+         begin
+            for J in 1 .. Count loop
+               V (J) := Interfaces.C.C_float (Inputs (J).Value);
+               U (J) := Interfaces.C.C_float (Inputs (J).Std_Dev);
+               Args (J) := Inputs (J).Value;
+               for K in 1 .. Count loop
+                  Corr ((J - 1) * Count + K) :=
+                    (if Correlation'Length (1) = 0
+                     then (if J = K then 1.0 else 0.0)
+                     else
+                       Interfaces.C.C_float
+                         (Correlation
+                            (Correlation'First (1) + J - 1,
+                             Correlation'First (2) + K - 1)));
+               end loop;
+            end loop;
+            Status :=
+              Calls (Op)
+                (V'Address,
+                 U'Address,
+                 Corr'Address,
+                 Ov'Address,
+                 Ou'Address,
+                 Note'Address,
+                 Grad'Address,
+                 Fault'Address);
+            if Status = 0 then
+               Deviation := Real (Ou (1));
+               for J in 1 .. Count loop
+                  Gradient (J) := Real (Grad (J));
+               end loop;
+            end if;
+         end;
+         --  END GENERATED ADA_BINDING_3
+      end if;
+      if Status /= 0 then
+         if Status mod 256 = 1 then
+            return
+              (False,
+               Invalid
+                 ((if Interfaces.C.To_Ada (Fault.Field, Trim_Nul => True)
+                     = "std_dev"
+                   then Std_Text'Access
+                   else Corr_Text'Access),
+                  Bad_Uncertainty'Access));
+         end if;
+         return (False, No_Value_Error (Unavailable_Text'Access));
+      end if;
+      --  At a seam C compares complete side gradients and rescales the winner.
+      --  Else derivatives are evaluated in Ada in the caller's real type.
+      if Note (1) = 0 then
+         Gradient := Native_Gradient (Op, Args);
+      end if;
+      return
+        (True,
+         (Nominal.Value, Note (1) mod 256 /= 2),
+         Deviation,
+         Gradient,
+         Integer (Note (1)),
+         Names (if Note (1) = 0 then 1 else Integer (Note (1) / 256)));
+   end Propagate;
+   --  BEGIN GENERATED ADA_BINDING_4
+   function Influence_Reaction_A
+     (Span, Load_X : Measured;
+      Correlation  : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
+      return Uncertain_Result
+   is (Propagate
+         (Reaction_A,
+          [Span, Load_X],
+          Influence_Reaction_A (Span.Value, Load_X.Value),
+          Correlation));
+   function Influence_Reaction_B
+     (Span, Load_X : Measured;
+      Correlation  : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
+      return Uncertain_Result
+   is (Propagate
+         (Reaction_B,
+          [Span, Load_X],
+          Influence_Reaction_B (Span.Value, Load_X.Value),
+          Correlation));
+   function Influence_Shear
+     (Span, Section, Load_X : Measured;
+      Correlation           : Correlation_Matrix :=
+        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result
+   is (Propagate
+         (Shear,
+          [Span, Section, Load_X],
+          Influence_Shear (Span.Value, Section.Value, Load_X.Value),
+          Correlation));
+   function Influence_Moment
+     (Span, Section, Load_X : Measured;
+      Correlation           : Correlation_Matrix :=
+        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result
+   is (Propagate
+         (Moment,
+          [Span, Section, Load_X],
+          Influence_Moment (Span.Value, Section.Value, Load_X.Value),
+          Correlation));
+   function Influence_Deflection
+     (Span, Section, Load_X, E, I : Measured;
+      Correlation                 : Correlation_Matrix :=
+        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result
+   is (Propagate
+         (Deflection,
+          [Span, Section, Load_X, E, I],
+          Influence_Deflection
+            (Span.Value, Section.Value, Load_X.Value, E.Value, I.Value),
+          Correlation));
+   function Influence_Slope
+     (Span, Section, Load_X, E, I : Measured;
+      Correlation                 : Correlation_Matrix :=
+        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result
+   is (Propagate
+         (Slope,
+          [Span, Section, Load_X, E, I],
+          Influence_Slope
+            (Span.Value, Section.Value, Load_X.Value, E.Value, I.Value),
+          Correlation));
+   --  END GENERATED ADA_BINDING_4
 end Ricemath_Beams.Influence;

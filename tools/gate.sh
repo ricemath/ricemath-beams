@@ -23,7 +23,7 @@ require_target() {
   esac
 }
 
-for tool in R Rscript c++ cargo cc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
+for tool in R Rscript c++ cargo cc cobc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
@@ -358,6 +358,7 @@ tar -xf "$tmp/go.tar" -C "$tmp"
   && go build ./... && go vet ./... && go test -count=1 ./... && go mod tidy -diff)
 rm -rf "$tmp"
 
+export RICEMATH_C_LIB="$PWD/target/release"
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 ADA_GPR_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
 step "Ada: version equals Cargo.toml, build with warnings as errors, AUnit tests (Float and Long_Float)"
@@ -368,6 +369,10 @@ else
   grep -q "Version : constant String := \"$cargo_version\"" ada/src/ricemath_beams.ads || fail "Ada Version differs from Cargo.toml"
   gprbuild -p -q -P ada/ricemath_beams.gpr
   if GPR_PROJECT_PATH="$ADA_GPR_PATH" gprbuild -p -q -P ada/tests/tests.gpr; then
+    "$RICEMATH_ADA_OBJ/tests/uncertain_reference"
+    "$RICEMATH_ADA_OBJ/tests/uncertain_edges"
+    "$RICEMATH_ADA_OBJ/tests/plain_literals"
+    "$RICEMATH_ADA_OBJ/tests/beam_example"
     "$RICEMATH_ADA_OBJ/tests/test_main" | tee target/ada/test.log
     ! grep -q "^FAIL\|^ERROR" target/ada/test.log || fail "Ada tests failed"
   else
@@ -406,6 +411,15 @@ deflection -0.01004 m at 3.0 m
 error: invalid_input: load_x: must be finite and inside the beam'
   [ "$(printf '%s\n' "$out" | tail -n 3)" = "$want" ] || fail "Fortran example output differs from the README"
 )
+
+step "COBOL: uncertain oracle replay and note-aware example"
+mkdir -p target/cobol
+for source in tests/uncertain_reference example/uncertain; do
+  name=$(basename "$source")
+  cobc -x -free -Wall -Wextra -Werror -I cobol/copy "cobol/$source.cob" \
+    -L "$PWD/target/release" -lricemath_beams_capi -o "target/cobol/$name"
+  LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "target/cobol/$name"
+done
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python

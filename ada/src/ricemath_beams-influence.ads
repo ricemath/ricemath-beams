@@ -36,6 +36,60 @@ package Ricemath_Beams.Influence is
    --  Ratios as above; sign=-1 before load_x, else +1. Units: radians/force.
    --  Errors: span, section, load_x, e, i; No_Value.
    function Influence_Slope (Span, Section, Load_X, E, I : Real) return Result;
+   --  Optional measured inputs; plain literal calls keep their original overload.
+   type Measured is record
+      Value, Std_Dev : Real;
+   end record;
+   type Gradient_Vector is array (Positive range 1 .. 5) of Real;
+   type Correlation_Matrix is
+     array (Positive range <>, Positive range <>) of Real;
+   type Nominal_Value is private;
+   type Uncertain_Result (Success : Boolean := False) is record
+      case Success is
+         when True =>
+            Nominal    : Nominal_Value;
+            Std_Dev    : Real;
+            Gradient   : Gradient_Vector;
+            Note       : Integer;
+            Note_Input : Text;
+
+         when False =>
+            Fault : Error;
+      end case;
+   end record;
+   Unavailable_Error : exception;
+   function Value (Item : Uncertain_Result) return Real;
+   function Image (Item : Uncertain_Result) return String;
+   --  BEGIN GENERATED ADA_BINDING_0
+   function Influence_Reaction_A
+     (Span, Load_X : Measured;
+      Correlation  : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
+      return Uncertain_Result;
+   function Influence_Reaction_B
+     (Span, Load_X : Measured;
+      Correlation  : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
+      return Uncertain_Result;
+   function Influence_Shear
+     (Span, Section, Load_X : Measured;
+      Correlation           : Correlation_Matrix :=
+        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result;
+   function Influence_Moment
+     (Span, Section, Load_X : Measured;
+      Correlation           : Correlation_Matrix :=
+        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result;
+   function Influence_Deflection
+     (Span, Section, Load_X, E, I : Measured;
+      Correlation                 : Correlation_Matrix :=
+        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result;
+   function Influence_Slope
+     (Span, Section, Load_X, E, I : Measured;
+      Correlation                 : Correlation_Matrix :=
+        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result;
+   --  END GENERATED ADA_BINDING_0
 private
+   type Nominal_Value is record
+      Number    : Real;
+      Available : Boolean;
+   end record;
    package F is new Ricemath_Beams.Floats (Real);
 end Ricemath_Beams.Influence;

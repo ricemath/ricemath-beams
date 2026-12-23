@@ -7,7 +7,18 @@ project Tests is
    for Source_Dirs use (".", "../examples");
    for Object_Dir use Obj & "/tests";
    for Exec_Dir use Obj & "/tests";
-   for Main use ("test_main.adb", "beam_example.adb");
+   for Main use ("test_main.adb", "beam_example.adb", "uncertain_reference.adb",
+                 "uncertain_edges.adb", "plain_literals.adb");
+
+   C_Lib := external ("RICEMATH_C_LIB", "target/release");
+   package Linker is
+      for Switches ("uncertain_reference.adb") use
+        ("-Wl,--no-as-needed", "-L" & C_Lib, "-lricemath_beams_capi",
+         "-Wl,-rpath," & C_Lib);
+      for Switches ("uncertain_edges.adb") use
+        ("-Wl,--no-as-needed", "-L" & C_Lib, "-lricemath_beams_capi",
+         "-Wl,-rpath," & C_Lib);
+   end Linker;
 
    package Compiler is
       for Default_Switches ("Ada") use

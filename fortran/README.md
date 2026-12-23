@@ -580,6 +580,35 @@ Not in this language: length, influence_reaction_a_batch, influence_reaction_b_b
 
 The source is in the [fortran folder](https://github.com/ricemath/ricemath-beams/tree/main/fortran).
 
+## Numbers with uncertainty
+
+Plain calls do not change. Use the same generic name with `measured(value, std_dev)`
+for each input, in the order of the plain call:
+
+```fortran
+status = rm_beams_influence_moment(4.0_c_double, 1.0_c_double, 2.0_c_double, plain)
+status = rm_beams_influence_moment(measured(4.0_c_double, 0.001_c_double), &
+  measured(1.0_c_double, 0.002_c_double), measured(2.0_c_double, 0.003_c_double), result)
+```
+
+Declare `plain` as `real(c_double)` and `result` as `type(uncertain_value)`.
+Check `status`, then read `result%value`, `%std_dev`, `%gradient` in input order,
+and `note_text(result)`. The text names the input; `%note` zero means no warning.
+A `near_limit` note retains success and the complete result. A jump leaves that
+output unavailable (note kind 2); do not read its NaN value or deviation.
+A single unavailable output returns an error. Named errors use the optional `detail`.
+
+`measured_beam` holds the same `kind` and `args` as `rm_beams_beam`, with measured
+arguments. Use it with `rm_beams_reactions`, `rm_beams_at` and `rm_beams_extremes`;
+outputs are `uncertain_reactions`, `uncertain_at` and `uncertain_extremes`.
+The supported kinds are 0, 1, 3, 5, 6, 7, 8, 10, 12 and 14 (kind 5 has no extremes).
+Each output component has its own note. Partial jump failures leave the other
+outputs available. The optional `correlation` matrix is in input order and defaults
+to identity. A zero deviation is exact; invalid deviations name `std_dev`.
+The `_f32` names use `measured_f32` and result types with `_f32`.
+All measured calls use the C `_propagate` ABI; no new library is required.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
