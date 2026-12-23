@@ -21,6 +21,9 @@ _Static_assert(xlfRegister == 149 && xlFree == 0x4000 && xlGetName == 0x4009 && 
 _Static_assert(xlerrNum == 36 && xlerrValue == 15, "Excel cell error codes");
 _Static_assert(offsetof(XLOPER12, val.array.rows) == 8 && offsetof(XLOPER12, val.array.columns) == 12,
                "Windows x64 multi-value dimensions");
+#define TYPE_U_TWO "QBBQQ$"
+#define TYPE_U_THREE "QBBBQQQ$"
+#define TYPE_U_FIVE "QBBBBBQQQQQ$"
 #define TYPE_TWO "QBB$"
 #define TYPE_THREE "QBBB$"
 #define TYPE_FIVE "QBBBBB$"
@@ -108,6 +111,9 @@ static void check_result(int32_t code, const XLOPER12 *got, double expected) {
         } \
     } \
 }
+#define TEST_U_TWO(name)
+#define TEST_U_THREE(name)
+#define TEST_U_FIVE(name)
 #define TEST_FIVE(name)
 #define TEST_MOVING_AT(name)
 #define TEST_MOVING(name)
@@ -119,7 +125,7 @@ static void check_result(int32_t code, const XLOPER12 *got, double expected) {
 #include "udf_list.h"
 #undef UDF
 /* Replay helpers (inlined so the harness builds as one translation unit). */
-enum Shape { TWO, THREE, FIVE, MOVING_AT, MOVING, SEARCH, ENDS, CONT_AT, CONT_EXT };
+enum Shape { TWO, THREE, FIVE, MOVING_AT, MOVING, SEARCH, ENDS, CONT_AT, CONT_EXT, U_TWO, U_THREE, U_FIVE };
 #define UDF(name, id, shape, help) {#name, shape},
 static const struct { const char *name; enum Shape shape; } replay_rows[] = {
 #include "udf_list.h"
@@ -293,6 +299,8 @@ static void coverage(void) {
         if (row == sizeof replay_rows / sizeof replay_rows[0]) { (void)fprintf(stderr, "Missing UDF row: rm_beams_%s\n", required[j]); check(0); }
     }
 }
+#include "uncertain.h"
+
 int main(int argc, char **argv) {
     coverage(); test_replay_fields();
     if (argc < 3) { return 2; }
@@ -307,6 +315,9 @@ int main(int argc, char **argv) {
     check(freed == 1);
 #define RUN_TWO(name) test_##name(dll);
 #define RUN_THREE(name) test_##name(dll);
+#define RUN_U_TWO(name)
+#define RUN_U_THREE(name)
+#define RUN_U_FIVE(name)
 #define RUN_FIVE(name)
 #define RUN_MOVING_AT(name)
 #define RUN_MOVING(name)
@@ -317,6 +328,7 @@ int main(int argc, char **argv) {
 #define UDF(name, id, shape, help) RUN_##shape(name)
 #include "udf_list.h"
 #undef UDF
+    test_uncertain(dll);
     test_replay_shapes(dll);
     check(docs_check(dll));
     test_extra(dll); replay(dll, argv[2]);
