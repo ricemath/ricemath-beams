@@ -626,6 +626,7 @@ cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example fixture
 RICEMATH_BEAMS_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
 step "uncertainty guide: every displayed program and output"
+cargo build --offline --locked $J --release -p ricemath-beams
 R_LIBS="$r_lib" node tools/run_uncertainty_docs.mjs
 
 step "Excel: functions.json matches the JSDoc"
