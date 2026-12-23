@@ -40,6 +40,7 @@ done
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 bash java/run-tests.sh --check-tools
+command -v dotnet >/dev/null 2>&1 || fail "required tool dotnet is not installed"
 
 step "gate prerequisite regression tests"
 node --test .github/workflows/gate-prerequisites.mjs .github/workflows/platform-tests.test.mjs
@@ -311,6 +312,17 @@ PY_JAVA_POM
 step "Java: strict Java 22 compilation, documentation, header coverage, replay, errors, loader and four threads"
 bash java/run-tests.sh
 mkdir -p target/capi
+
+step "C#: build with no package source, format check, header coverage, replay, errors, loader and four threads"
+command -v dotnet >/dev/null 2>&1 || fail "required tool dotnet is not installed"
+mkdir -p target/csharp
+dotnet build csharp/tests/RiceMath.Beams.Tests.csproj -c Release --nologo -v q -warnaserror
+dotnet format csharp/tests/RiceMath.Beams.Tests.csproj --verify-no-changes --no-restore
+dotnet format csharp/src/RiceMath.Beams.csproj --verify-no-changes --no-restore
+cargo run --offline --locked -j 2 --quiet -p ricemath-beams-wasm --example fixture_results > target/csharp/fixture_results.tsv
+RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" \
+  dotnet target/csharp/bin/RiceMath.Beams.Tests/Release/RiceMath.Beams.Tests.dll \
+  target/csharp/fixture_results.tsv capi/include/ricemath_beams.h csharp/README.md
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_beams_capi.a -ldl -lpthread -lm -o target/capi/smoke
