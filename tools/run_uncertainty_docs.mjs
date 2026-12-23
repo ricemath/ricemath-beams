@@ -16,7 +16,9 @@ const env = {...process.env, LC_ALL: 'C', LD_LIBRARY_PATH: release,
 
 function run(args, cwd = root) {
   const result = spawnSync(args[0], args.slice(1), {
-    cwd, env, encoding: 'utf8', timeout: 45000, maxBuffer: 4 * 1024 * 1024,
+    cwd, env, encoding: 'utf8',
+    timeout: Math.max(1, Math.min(45000, 59000 - (Date.now() - started))),
+    maxBuffer: 4 * 1024 * 1024,
   });
   if (result.error) throw result.error;
   assert.equal(result.status, 0, `${args[0]}: ${result.stdout}\n${result.stderr}`);
