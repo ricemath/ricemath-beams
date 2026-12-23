@@ -10,7 +10,15 @@ Source and issues: https://github.com/ricemath/ricemath-beams/tree/main/csharp
 
 ## Install
 
-Add `RiceMath.Beams.dll` to your project. Put the C library next to it in `runtimes/<rid>/native/`, for example `runtimes/linux-x64/native/libricemath_beams_capi.so`. Or set the environment variable `RICEMATH_BEAMS_LIB` to the full path of the file. The library looks first at that variable, then at the `runtimes` folder, then in the system search path. If it finds nothing, it throws a `DllNotFoundException` that names `RICEMATH_BEAMS_LIB` and the file name it expects: `libricemath_beams_capi.so` (Linux), `libricemath_beams_capi.dylib` (macOS) or `ricemath_beams_capi.dll` (Windows).
+Add the package. It holds the C library, so you install nothing else:
+
+```text
+dotnet add package RiceMath.Beams
+```
+
+The package has the C library in `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`. No platform is left out.
+
+Without the package: add `RiceMath.Beams.dll` to your project. Put the C library next to it in `runtimes/<rid>/native/`, for example `runtimes/linux-x64/native/libricemath_beams_capi.so`. Or set the environment variable `RICEMATH_BEAMS_LIB` to the full path of the file. The library looks first at that variable, then at the `runtimes` folder, then in the system search path. If it finds nothing, it throws a `DllNotFoundException` that names `RICEMATH_BEAMS_LIB` and the file name it expects: `libricemath_beams_capi.so` (Linux), `libricemath_beams_capi.dylib` (macOS) or `ricemath_beams_capi.dll` (Windows).
 
 ## Complete example
 
