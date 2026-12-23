@@ -84,6 +84,7 @@ function [kind, constructor] = beam_parts(beam)
     indices = 2:counts(kind + 1) + 1;
     constructor = arrayfun(@(v, u) struct('value', v, 'std_dev', u), ...
                            value(indices), deviations(indices), 'UniformOutput', false);
+    constructor = reshape(constructor, 1, []);
 end
 
 function [names, seam] = warning_names(name, kind, values, deviations)
