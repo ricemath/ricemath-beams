@@ -284,6 +284,11 @@ step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_beams_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
 
+step "C library: uncertain header, C99 test and C++11 syntax"
+cc -std=c99 -D_POSIX_C_SOURCE=200809L -Wall -Wextra -Werror -pedantic -I capi/include -I capi/tests capi/tests/uncertain.c target/release/libricemath_beams_capi.a -ldl -lpthread -lm -o target/capi/uncertain
+target/capi/uncertain
+printf '#include "second_measured.h"\n#include "ricemath_beams_uncertain.h"\n#include "second_measured.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -I capi/tests -x c++ -
+
 step "C library: header is valid C++11"
 printf '#include "ricemath_beams.h"\n' | c++ -std=c++11 -Wall -Wextra -Werror -fsyntax-only -I capi/include -x c++ -
 

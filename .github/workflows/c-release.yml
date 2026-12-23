@@ -67,7 +67,7 @@ jobs:
           version="$(sed -n 's/^version = "\([^"]*\)"/\1/p' capi/Cargo.toml)"
           package="ricemath-beams-capi-${version}-${TARGET}"
           mkdir -p "stage/$package/include" "stage/$package/lib" dist
-          cp capi/include/ricemath_beams.h "stage/$package/include/"
+          cp capi/include/ricemath_beams.h capi/include/ricemath_beams_uncertain.h "stage/$package/include/"
           cp "target/$TARGET/release/$SHARED" "target/$TARGET/release/$STATIC" "stage/$package/lib/"
           if [ "$RUNNER_OS" = Windows ] && [ -f "target/$TARGET/release/ricemath_beams_capi.lib" ]; then
             cp "target/$TARGET/release/ricemath_beams_capi.lib" "stage/$package/lib/"
