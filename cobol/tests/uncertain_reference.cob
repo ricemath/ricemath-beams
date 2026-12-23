@@ -60,7 +60,8 @@ reference-row.
     initialize reference-columns reference-numbers rm-inputs-u rm-deviations-u
         expected-gradient rm-correlation-u plain-output
     unstring reference-line delimited by x"09" into
-        column-text(1) column-text(2) column-text(3) column-text(4) column-text(5) column-text(6) end-unstring
+        column-text(1) column-text(2) column-text(3) column-text(4)
+        column-text(5) column-text(6) end-unstring
     unstring column-text(2) delimited by "," into
         token(1) token(2) token(3) token(4) token(5) token(6) token(7) end-unstring
     move 0 to input-count
@@ -166,7 +167,8 @@ reference-row.
         when "reactions"
             call static "rm_beams_reactions" using
                 by reference rm-beams-beam
-                by reference plain-output rm-beams-error-detail returning rm-status-u end-call
+                by reference plain-output rm-beams-error-detail
+                returning rm-status-u end-call
             if rm-status-u not = 0 perform failed end-if
             perform rm-beams-reactions-u
             evaluate function trim(field-name)
@@ -180,7 +182,8 @@ reference-row.
             call static "rm_beams_at" using
                 by reference rm-beams-beam
                 by value rm-value-u(arg-count + 1) rm-value-u(arg-count + 2) rm-value-u(arg-count + 3)
-                by reference plain-output rm-beams-error-detail returning rm-status-u end-call
+                by reference plain-output rm-beams-error-detail
+                returning rm-status-u end-call
             if rm-status-u not = 0 perform failed end-if
             perform rm-beams-at-u
             evaluate function trim(field-name)
@@ -194,7 +197,8 @@ reference-row.
             call static "rm_beams_extremes" using
                 by reference rm-beams-beam
                 by value rm-value-u(arg-count + 1) rm-value-u(arg-count + 2)
-                by reference plain-output rm-beams-error-detail returning rm-status-u end-call
+                by reference plain-output rm-beams-error-detail
+                returning rm-status-u end-call
             if rm-status-u not = 0 perform failed end-if
             perform rm-beams-extremes-u
             evaluate function trim(field-name)
@@ -211,7 +215,8 @@ reference-row.
     if rm-out-value-u(field-index) not = plain-value(field-index) perform failed end-if
     move 0 to largest-gradient
     perform varying test-j from 1 by 1 until test-j > input-count
-        compute largest-gradient = function max(largest-gradient, function abs(eg(test-j))) end-compute
+        compute largest-gradient = function max(largest-gradient,
+            function abs(eg(test-j))) end-compute
     end-perform
     perform varying test-j from 1 by 1 until test-j > input-count
         compute grad-index = (field-index - 1) * input-count + test-j end-compute
@@ -237,9 +242,9 @@ parse-number.
     move spaces to mantissa-text exponent-text
     unstring input-number delimited by "E" into mantissa-text exponent-text end-unstring
     if exponent-text = spaces
-        compute parsed-number = function numval(mantissa-text(1:30)) end-compute
+        compute parsed-number = function numval-f(mantissa-text(1:30)) end-compute
     else
-        compute parsed-number = function numval(
+        compute parsed-number = function numval-f(
             function concatenate(function trim(mantissa-text(1:30)), "E",
                 function trim(exponent-text))) end-compute
     end-if.

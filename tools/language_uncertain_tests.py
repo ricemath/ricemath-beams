@@ -1,7 +1,8 @@
 """Generate compact language reference replays; values stay in the oracle table."""
 
 from pathlib import Path
-from language_uncertain import INFLUENCE, OPS, FIELDS
+
+from language_uncertain import FIELDS, INFLUENCE, OPS
 
 ROOT = Path(__file__).resolve().parents[1]
 KINDS = {
@@ -128,7 +129,10 @@ program uncertain_reference
 """
         for field in FIELDS[op]:
             label = field.removesuffix("_value") if op == "extremes" else field
-            text += f"      case('{label}')\n        result = {obj}%{field}\n        plain = {pobj}%{field}\n"
+            text += (
+                f"      case('{label}')\n        result = {obj}%{field}\n"
+                f"        plain = {pobj}%{field}\n"
+            )
         text += "      case default\n        error stop 'unknown field'\n        end select\n"
     text += """      case default
         error stop 'unknown operation'
@@ -141,7 +145,8 @@ program uncertain_reference
         1e-9_c_double*abs(expected(1:n))+1e-45_c_double)) error stop 'influence gradient'
     else
       if (any(abs(result%gradient(1:n)-expected(1:n)) > &
-        1e-9_c_double*abs(expected(1:n))+64*epsilon(plain)*maxval(abs(expected)))) error stop 'beam gradient'
+        1e-9_c_double*abs(expected(1:n))+64*epsilon(plain)*maxval(abs(expected)))) &
+        error stop 'beam gradient'
     end if
     if (abs(result%std_dev-std) > 1e-9_c_double*abs(std)+1e-45_c_double) error stop 'std_dev'
     count = count + 1
@@ -243,8 +248,10 @@ begin
     for j, (name, args) in enumerate(INFLUENCE.items()):
         aname = "Influence_" + name.title()
         text += f'               {"if" if j == 0 else "elsif"} Name = "influence_{name}" then\n'
-        text += f"                  R := B.{aname} ({', '.join(f'M ({k})' for k in range(1, len(args) + 1))}, C);\n"
-        text += f"                  P := B.{aname} ({', '.join(f'V ({k})' for k in range(1, len(args) + 1))});\n"
+        margs = ", ".join(f"M ({k})" for k in range(1, len(args) + 1))
+        text += f"                  R := B.{aname} ({margs}, C);\n"
+        vargs = ", ".join(f"V ({k})" for k in range(1, len(args) + 1))
+        text += f"                  P := B.{aname} ({vargs});\n"
     text += """               else
                   raise Program_Error with "unknown influence";
                end if;
@@ -333,7 +340,8 @@ reference-row.
     initialize reference-columns reference-numbers rm-inputs-u rm-deviations-u
         expected-gradient rm-correlation-u plain-output
     unstring reference-line delimited by x"09" into
-        column-text(1) column-text(2) column-text(3) column-text(4) column-text(5) column-text(6) end-unstring
+        column-text(1) column-text(2) column-text(3) column-text(4)
+        column-text(5) column-text(6) end-unstring
     unstring column-text(2) delimited by "," into
         token(1) token(2) token(3) token(4) token(5) token(6) token(7) end-unstring
     move 0 to input-count
@@ -407,7 +415,10 @@ reference-row.
         evaluate function trim(op)
 """
     for op, args in OPS.items():
-        text += f'        when "{op}"\n            call static "rm_beams_{op}" using\n                by reference rm-beams-beam\n'
+        text += (
+            f'        when "{op}"\n            call static "rm_beams_{op}" using\n'
+            "                by reference rm-beams-beam\n"
+        )
         if args:
             text += (
                 "                by value "
@@ -416,7 +427,8 @@ reference-row.
                 )
                 + "\n"
             )
-        text += f"""                by reference plain-output rm-beams-error-detail returning rm-status-u end-call
+        text += f"""                by reference plain-output rm-beams-error-detail
+                returning rm-status-u end-call
             if rm-status-u not = 0 perform failed end-if
             perform rm-beams-{op}-u
             evaluate function trim(field-name)
@@ -432,7 +444,8 @@ reference-row.
     if rm-out-value-u(field-index) not = plain-value(field-index) perform failed end-if
     move 0 to largest-gradient
     perform varying test-j from 1 by 1 until test-j > input-count
-        compute largest-gradient = function max(largest-gradient, function abs(eg(test-j))) end-compute
+        compute largest-gradient = function max(largest-gradient,
+            function abs(eg(test-j))) end-compute
     end-perform
     perform varying test-j from 1 by 1 until test-j > input-count
         compute grad-index = (field-index - 1) * input-count + test-j end-compute
@@ -458,9 +471,9 @@ parse-number.
     move spaces to mantissa-text exponent-text
     unstring input-number delimited by "E" into mantissa-text exponent-text end-unstring
     if exponent-text = spaces
-        compute parsed-number = function numval(mantissa-text(1:30)) end-compute
+        compute parsed-number = function numval-f(mantissa-text(1:30)) end-compute
     else
-        compute parsed-number = function numval(
+        compute parsed-number = function numval-f(
             function concatenate(function trim(mantissa-text(1:30)), "E",
                 function trim(exponent-text))) end-compute
     end-if.

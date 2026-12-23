@@ -191,7 +191,8 @@ program uncertain_reference
         1e-9_c_double*abs(expected(1:n))+1e-45_c_double)) error stop 'influence gradient'
     else
       if (any(abs(result%gradient(1:n)-expected(1:n)) > &
-        1e-9_c_double*abs(expected(1:n))+64*epsilon(plain)*maxval(abs(expected)))) error stop 'beam gradient'
+        1e-9_c_double*abs(expected(1:n))+64*epsilon(plain)*maxval(abs(expected)))) &
+        error stop 'beam gradient'
     end if
     if (abs(result%std_dev-std) > 1e-9_c_double*abs(std)+1e-45_c_double) error stop 'std_dev'
     count = count + 1

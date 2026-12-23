@@ -42,12 +42,12 @@ def _interface(context: Context) -> None:
         f"    procedure :: {context.base}_plain",
         f"    module procedure {context.proc}",
         "  end interface",
-        f'  procedure({"scalar" if context.scalar else "beam"}_{context.real}), &',
+        f"  procedure({'scalar' if context.scalar else 'beam'}_{context.real}), &",
         f'    bind(c, name="{context.base}_propagate") :: {context.base}_propagate',
     ]
 
 
-def _prototype(real: str, scalar: bool) -> list[str]:
+def _prototype(real: str, *, scalar: bool) -> list[str]:
     kind = "" if scalar else "kind, "
     name = ("scalar" if scalar else "beam") + "_" + real
     return [
@@ -151,7 +151,7 @@ def generate_fortran() -> None:
             f"    type({measured}) :: args(4)",
             "  end type",
         ]
-        declarations += _prototype(real, True) + _prototype(real, False)
+        declarations += _prototype(real, scalar=True) + _prototype(real, scalar=False)
         for op, fields in FIELDS.items():
             declarations += [
                 f"  type :: uncertain_{op}{suffix}",

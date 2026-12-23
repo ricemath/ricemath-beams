@@ -3,19 +3,21 @@ with Ada.Text_IO; use Ada.Text_IO;
 with Interfaces;
 with Ricemath_Beams.Influence;
 with Ricemath_Beams.Floats;
+
 procedure Uncertain_Reference is
    package B is new Ricemath_Beams.Influence (Long_Float);
    package F is new Ricemath_Beams.Floats (Long_Float);
    use type Interfaces.Unsigned_64;
-   File : File_Type;
-   R : B.Uncertain_Result;
-   P : B.Result;
-   M : array (1 .. 5) of B.Measured;
-   G : B.Gradient_Vector;
-   Corr : B.Correlation_Matrix (1 .. 5, 1 .. 5);
-   U : Long_Float;
+   File  : File_Type;
+   R     : B.Uncertain_Result;
+   P     : B.Result;
+   M     : array (1 .. 5) of B.Measured;
+   G     : B.Gradient_Vector;
+   Corr  : B.Correlation_Matrix (1 .. 5, 1 .. 5);
+   U     : Long_Float;
    Count : Natural := 0;
-   procedure Numbers (S : String; V : out B.Gradient_Vector; N : out Natural) is
+   procedure Numbers (S : String; V : out B.Gradient_Vector; N : out Natural)
+   is
       Start : Positive := S'First;
    begin
       V := [others => 0.0];
@@ -23,8 +25,9 @@ procedure Uncertain_Reference is
       for J in S'Range loop
          if S (J) = ',' or else J = S'Last then
             N := N + 1;
-            V (N) := Long_Float'Value
-              (S (Start .. (if S (J) = ',' then J - 1 else J)));
+            V (N) :=
+              Long_Float'Value
+                (S (Start .. (if S (J) = ',' then J - 1 else J)));
             Start := J + 1;
          end if;
       end loop;
@@ -33,13 +36,14 @@ begin
    Open (File, In_File, "tests/data/uncertain_reference.tsv");
    while not End_Of_File (File) loop
       declare
-         Line : constant String := Get_Line (File);
-         Cuts : array (0 .. 6) of Natural := [others => 0];
+         Line            : constant String := Get_Line (File);
+         Cuts            : array (0 .. 6) of Natural := [others => 0];
          Col, N, Ignored : Natural := 0;
-         V, D : B.Gradient_Vector;
+         V, D            : B.Gradient_Vector;
       begin
          if Line (Line'First) /= '#'
-           and then Line'Length >= 10 and then Line (1 .. 10) = "influence_"
+           and then Line'Length >= 10
+           and then Line (1 .. 10) = "influence_"
          then
             for J in Line'Range loop
                if Line (J) = ASCII.HT then
@@ -73,7 +77,7 @@ begin
                end;
             end if;
             declare
-               C : B.Correlation_Matrix (1 .. N, 1 .. N);
+               C    : B.Correlation_Matrix (1 .. N, 1 .. N);
                Name : constant String := Line (1 .. Cuts (1) - 1);
             begin
                for J in 1 .. N loop
@@ -94,10 +98,14 @@ begin
                   R := B.Influence_Moment (M (1), M (2), M (3), C);
                   P := B.Influence_Moment (V (1), V (2), V (3));
                elsif Name = "influence_deflection" then
-                  R := B.Influence_Deflection (M (1), M (2), M (3), M (4), M (5), C);
-                  P := B.Influence_Deflection (V (1), V (2), V (3), V (4), V (5));
+                  R :=
+                    B.Influence_Deflection
+                      (M (1), M (2), M (3), M (4), M (5), C);
+                  P :=
+                    B.Influence_Deflection (V (1), V (2), V (3), V (4), V (5));
                elsif Name = "influence_slope" then
-                  R := B.Influence_Slope (M (1), M (2), M (3), M (4), M (5), C);
+                  R :=
+                    B.Influence_Slope (M (1), M (2), M (3), M (4), M (5), C);
                   P := B.Influence_Slope (V (1), V (2), V (3), V (4), V (5));
                else
                   raise Program_Error with "unknown influence";
@@ -108,7 +116,10 @@ begin
             pragma Assert (R.Success and then P.Success);
             pragma Assert (F.To_Bits (B.Value (R)) = F.To_Bits (P.Value));
             for J in 1 .. N loop
-               pragma Assert (abs (R.Gradient (J) - G (J)) <= 1.0E-9 * abs (G (J)) + 1.0E-45);
+               pragma
+                 Assert
+                   (abs (R.Gradient (J) - G (J))
+                      <= 1.0E-9 * abs (G (J)) + 1.0E-45);
             end loop;
             pragma Assert (abs (R.Std_Dev - U) <= 1.0E-9 * abs (U) + 1.0E-45);
             Count := Count + 1;
