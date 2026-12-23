@@ -41,8 +41,7 @@ internal static partial class Replay
                 (actual, plain) = BeamRow(part, v, s, corr);
             }
 
-            double floor = 64 * double.Epsilon * 0;
-            floor = (64 * 2.220446049250313e-16 * grad.Max(Math.Abs)) + 1e-45;
+            double floor = (64 * 2.220446049250313e-16 * grad.Max(Math.Abs)) + 1e-45;
             if (BitConverter.DoubleToInt64Bits(actual.Value) != BitConverter.DoubleToInt64Bits(plain))
             {
                 throw new InvalidOperationException(c[0] + ": value differs from the plain call");

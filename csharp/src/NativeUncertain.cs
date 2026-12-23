@@ -1,4 +1,5 @@
 // Copyright (c) 2026 Kevin J. Rice. Licensed under the MIT licence or the Apache Licence 2.0, at your option.
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace RiceMath.Beams;

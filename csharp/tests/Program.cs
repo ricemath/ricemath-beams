@@ -18,13 +18,14 @@ internal static partial class Program
                 return LoadFailChild();
             }
 
-            if (args.Length != 3)
+            if (args.Length != 4)
             {
-                Console.Error.WriteLine("usage: tests <fixture_results.tsv> <ricemath_beams.h> <csharp/README.md>");
+                Console.Error.WriteLine("usage: tests <fixture_results.tsv> <ricemath_beams.h> <csharp/README.md> <uncertain_reference.tsv>");
                 return 2;
             }
 
             Coverage(args[1], args[2]);
+            Uncertain(args[3], args[2]);
             Replay.RunFile(args[0], 1);
             Replay.RunFile(args[0], 4);
             Errors();

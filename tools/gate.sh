@@ -322,7 +322,7 @@ dotnet format csharp/src/RiceMath.Beams.csproj --verify-no-changes --no-restore
 cargo run --offline --locked -j 2 --quiet -p ricemath-beams-wasm --example fixture_results > target/csharp/fixture_results.tsv
 RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" \
   dotnet target/csharp/bin/RiceMath.Beams.Tests/Release/RiceMath.Beams.Tests.dll \
-  target/csharp/fixture_results.tsv capi/include/ricemath_beams.h csharp/README.md
+  target/csharp/fixture_results.tsv capi/include/ricemath_beams.h csharp/README.md tests/data/uncertain_reference.tsv
 
 step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_beams_capi.a -ldl -lpthread -lm -o target/capi/smoke
