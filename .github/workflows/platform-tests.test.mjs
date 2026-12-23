@@ -245,3 +245,125 @@ test('Given native wheel builds, when architectures differ, then the C library a
   assert.match(native, /target\/\$RUST_TARGET\/release\/\$library/);
   assert.match(native, /target\/manylinux\/\$RUST_TARGET\/release/);
 });
+
+function checkMaven(text) {
+  assert.match(text, /^on:\n  push:\n    tags: \['v\*'\]\n  workflow_dispatch:/m);
+  const publish = text.split('\n  publish:\n')[1];
+  assert.ok(publish);
+  assert.match(publish, /needs: \[assemble, replay\]/);
+  assert.match(publish, /if: github.event_name == 'push' && startsWith\(github.ref, 'refs\/tags\/v'\)/);
+  assert.match(publish, /environment: maven-central/);
+  assert.match(publish, /Missing Maven Central secret/);
+  assert.match(publish, /already on Maven Central/);
+  assert.match(publish, /api\/v1\/publisher\/upload/);
+  const targets = [...read('c-release.yml').matchAll(/- target: (\S+)/g)].map((m) => m[1]);
+  assert.deepEqual([...text.matchAll(/- target: (\S+)/g)].map((m) => m[1]), targets);
+  assert.match(text, /needs: assemble/);
+  assert.match(text, /com\.ricemath\.beams\.ReplayTest/);
+  assert.match(text, /env -u RICEMATH_BEAMS_LIB -u LD_LIBRARY_PATH -u DYLD_LIBRARY_PATH/);
+  assert.doesNotMatch(text, /^\s*(?:-\s*)?uses: (?:ricemath\/|\.\/)/m);
+  for (const line of text.split('\n').filter((line) => /^\s*(?:-\s*)?uses:/.test(line))) {
+    assert.match(line, /@[0-9a-f]{40} # \S/);
+  }
+}
+
+test('Given maven.yml, when checked, then native jars replay before a tag-only guarded publication', () => {
+  checkMaven(read('maven.yml'));
+});
+
+test('Given broken Maven release contracts, when checked, then regressions fail', () => {
+  const good = read('maven.yml');
+  for (const [from, to] of [
+    ["github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')", 'true'],
+    ['environment: maven-central', 'environment: other'],
+    ['needs: [assemble, replay]', 'needs: assemble'],
+    ['aarch64-apple-darwin', 'missing-platform'],
+    ['com.ricemath.beams.ReplayTest', 'missing.ReplayTest'],
+    ['Missing Maven Central secret', 'ignored secret'],
+    ['already on Maven Central', 'overwrite version'],
+    ['actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1', 'actions/checkout@main'],
+  ]) {
+    const bad = good.replace(from, to);
+    assert.notEqual(good, bad);
+    assert.throws(() => checkMaven(bad), undefined, from);
+  }
+});
+
+// Run the publication guards with a fake HTTP response; these tests cannot upload a bundle.
+function publishGuard(mode, tag = 'v0.1.2', credentials = false) {
+  const workflow = read('maven.yml');
+  const script = workflow.split("          python3 - <<'PY'\n").at(-1).split('\n          PY')[0].replace(/^          /gm, '');
+  const prelude = `
+import io, os, tempfile, urllib.request, urllib.error
+from pathlib import Path
+context = tempfile.TemporaryDirectory()
+os.chdir(context.name)
+Path('dist').mkdir()
+Path('dist/pom.xml').write_text(${JSON.stringify(read('../../java/pom.xml'))})
+def fake_open(request, **kwargs):
+    if not isinstance(request, str):
+        raise AssertionError('Publication is forbidden in this test')
+    if ${JSON.stringify(mode)} == 'existing':
+        return io.BytesIO(b'published')
+    raise urllib.error.HTTPError(request, 404 if ${JSON.stringify(mode)} == 'missing' else 503, 'test response', {}, None)
+urllib.request.urlopen = fake_open
+`;
+  const version = read('../../java/pom.xml').match(/<version>([^<]+)<\/version>/)[1];
+  return spawnSync('python3', ['-I', '-c', prelude + '\n' + script], {
+    encoding: 'utf8', timeout: 3000,
+    env: { PATH: process.env.PATH, GITHUB_REF_NAME: tag.replace('0.1.2', version),
+      CENTRAL_USERNAME: credentials ? 'unused-test-user' : '', CENTRAL_PASSWORD: '', SIGNING_KEY: '', SIGNING_PASSPHRASE: '' },
+  });
+}
+
+test('Given an existing Central version, when publication runs without secrets, then it exits without upload', () => {
+  const result = publishGuard('existing');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /already on Maven Central; nothing to publish/);
+});
+
+test('Given an unpublished Central version, when a secret is absent, then publication names the missing secret', () => {
+  for (const credentials of [false, true]) {
+    const result = publishGuard('missing', 'v0.1.2', credentials);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, new RegExp(`Missing Maven Central secret: CENTRAL_${credentials ? 'PASSWORD' : 'USERNAME'}`));
+  }
+});
+
+test('Given an incorrect tag or Central outage, when publication runs, then it stops before signing or upload', () => {
+  const tag = publishGuard('existing', 'v999.0.0');
+  assert.notEqual(tag.status, 0);
+  assert.match(tag.stderr, /Tag must equal v plus the POM version/);
+  const outage = publishGuard('outage');
+  assert.notEqual(outage.status, 0);
+  assert.match(outage.stderr, /503/);
+});
+
+test('Given Maven metadata, when the gate validates correct and broken fields, then only the complete matching POM passes', () => {
+  const good = read('../../java/pom.xml');
+  const version = good.match(/<version>([^<]+)<\/version>/)[1];
+  const gate = read('../../tools/gate.sh');
+  const script = gate.split("<<'PY_JAVA_POM'\n")[1].split('\nPY_JAVA_POM')[0];
+  for (const [label, pom, status] of [
+    ['valid POM', good, 0],
+    ['version mismatch', good.replace(`<version>${version}</version>`, '<version>999.0.0</version>'), 1],
+    ['missing developer', good.replace('<name>Kevin J. Rice</name>', ''), 1],
+    ['missing SCM', good.replace(/<scm>[\s\S]*?<\/scm>/, ''), 1],
+    ['missing license', good.replace('<name>MIT</name>', ''), 1],
+    ['missing sources', good.replace('<goal>jar-no-fork</goal>', ''), 1],
+    ['dependency added', good.replace('</project>', '<dependencies><dependency><groupId>other</groupId></dependency></dependencies></project>'), 1],
+    ['malformed XML', good.replace('</project>', ''), 1],
+  ]) {
+    const prelude = `
+import os, tempfile
+from pathlib import Path
+context = tempfile.TemporaryDirectory()
+os.chdir(context.name)
+Path('java').mkdir()
+Path('java/pom.xml').write_text(${JSON.stringify(pom)})
+Path('Cargo.toml').write_text(${JSON.stringify(read('../../Cargo.toml'))})
+`;
+    const result = spawnSync('python3', ['-I', '-c', prelude + '\n' + script], { encoding: 'utf8', timeout: 3000 });
+    assert.equal(result.status, status, `${label}: ${result.stderr}`);
+  }
+});

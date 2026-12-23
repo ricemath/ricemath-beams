@@ -12,7 +12,8 @@ public final class LoaderTest {
     private LoaderTest() {}
     private static String run(Path library, String property, String environment, String libraryPath, String extra) throws Exception {
         var command = new ArrayList<String>(List.of(Path.of(System.getProperty("java.home"), "bin", "java").toString(),
-            "--enable-native-access=ALL-UNNAMED", "-cp", System.getProperty("java.class.path") + (extra == null ? "" : java.io.File.pathSeparator + extra)));
+            "--enable-native-access=ALL-UNNAMED", "-cp", System.getProperty("java.class.path") + (extra == null || extra.equals("unsupported") ? "" : java.io.File.pathSeparator + extra)));
+        if (extra != null && extra.equals("unsupported")) command.add("-Dos.arch=unsupported-cpu");
         if (property != null) command.add("-Dricemath.beams.lib=" + property);
         if (libraryPath != null) command.add("-Djava.library.path=" + libraryPath);
         command.add(LoaderTest.class.getName()); command.add("probe");
@@ -22,24 +23,31 @@ public final class LoaderTest {
         var process = builder.start();
         if (!process.waitFor(10, TimeUnit.SECONDS)) { process.destroyForcibly(); throw new AssertionError("Loader timed out"); }
         String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
-        if (property != null && property.endsWith("missing")) {
+        if ("unsupported".equals(extra)) {
+            if (process.exitValue() == 0 || !output.contains("unsupported-cpu") || !output.contains("ricemath.beams.lib")) throw new AssertionError(output);
+        } else if (property != null && property.endsWith("missing")) {
             if (process.exitValue() == 0 || !output.contains("ricemath.beams.lib") || !output.contains(library.getFileName().toString())) throw new AssertionError(output);
         } else if (process.exitValue() != 0 || output.isBlank()) throw new AssertionError(output);
         return output;
     }
-    /** Exercises property, environment, packed resource and system routes. @param args probe mode or native file
+    /** Exercises property, environment and platform resource routes. @param args probe mode or native file
      * @throws Exception on a failed loader route
      */
     public static void main(String[] args) throws Exception {
+        if (args[0].equals("platform")) { System.out.println(NativeLibrary.platform()); return; }
         if (args[0].equals("probe")) { System.out.println(Beams.version()); return; }
         Path library = Path.of(args[0]).toAbsolutePath();
         String expected = run(library, library.toString(), library + ".missing", null, null);
         if (!expected.equals(run(library, null, library.toString(), null, null))) throw new AssertionError("Environment route");
-        if (!expected.equals(run(library, null, null, library.getParent().toString(), null))) throw new AssertionError("System route");
-        Path packed = Path.of("target/java-packed/native"); Files.createDirectories(packed);
+        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        os = os.startsWith("windows") ? "windows" : os.startsWith("mac") ? "macos" : "linux";
+        String arch = System.getProperty("os.arch");
+        arch = arch.equals("amd64") ? "x86_64" : arch.equals("arm64") ? "aarch64" : arch;
+        Path packed = Path.of("target/java-packed/native", os + "-" + arch); Files.createDirectories(packed);
         Files.copy(library, packed.resolve(library.getFileName()), StandardCopyOption.REPLACE_EXISTING);
-        if (!expected.equals(run(library, null, null, "target/no-native-library", packed.getParent().toString()))) throw new AssertionError("Packed resource route");
+        if (!expected.equals(run(library, null, null, "target/no-native-library", packed.getParent().getParent().toString()))) throw new AssertionError("Packed resource route");
         run(library, library + ".missing", library.toString(), null, null);
-        System.out.println("Java loader: property, environment, resource, system path and diagnostic pass");
+        run(library, null, null, "target/no-native-library", "unsupported");
+        System.out.println("Java loader: property, environment, platform resource and missing-platform diagnostic pass");
     }
 }
