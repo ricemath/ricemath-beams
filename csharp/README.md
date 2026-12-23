@@ -586,6 +586,7 @@ Give span, section, load position, E and I in that order. Span, E and I must be 
 ## Numbers with an uncertainty
 
 Plain calls do not change: the same signatures, the same results to the last bit, no new argument and no new dependency. A method of the same name also accepts a `Measured` (a value and its standard deviation) for each input, in the order of the plain method. `Measured.Exact(x)` is an exact input. The value of an uncertain result has the same bits as the plain result.
+For single precision, use `MeasuredF32`, `MeasuredBeamF32` and the `UncertainF32` result in the same way. The lower-level `Propagate` methods also take `ReadOnlySpan<float>`.
 
 ```csharp
 // plain call
