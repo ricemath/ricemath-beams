@@ -156,15 +156,17 @@ module ricemath_beams
     real(c_float) :: force_a, force_b, moment_a, moment_b, deflection_a, slope_a, deflection_b, slope_b
   end type rm_beams_span_solution_f32
 
+  include 'uncertain_declarations.inc'
+
   interface
-    function rm_beams_reactions(beam, out, detail) bind(c, name="rm_beams_reactions") result(res)
+    function rm_beams_reactions_plain(beam, out, detail) bind(c, name="rm_beams_reactions") result(res)
       import :: c_int32_t, rm_beams_beam, rm_beams_error_detail, rm_beams_reactions_t
       type(rm_beams_beam), intent(in) :: beam
       type(rm_beams_reactions_t), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_reactions
-    function rm_beams_at(beam, x, e, i, out, detail) bind(c, name="rm_beams_at") result(res)
+    end function rm_beams_reactions_plain
+    function rm_beams_at_plain(beam, x, e, i, out, detail) bind(c, name="rm_beams_at") result(res)
       import :: c_double, c_int32_t, rm_beams_beam, rm_beams_error_detail, rm_beams_response
       type(rm_beams_beam), intent(in) :: beam
       real(c_double), value :: x
@@ -173,8 +175,8 @@ module ricemath_beams
       type(rm_beams_response), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_at
-    function rm_beams_extremes(beam, e, i, out, detail) &
+    end function rm_beams_at_plain
+    function rm_beams_extremes_plain(beam, e, i, out, detail) &
         bind(c, name="rm_beams_extremes") result(res)
       import :: c_double, c_int32_t, rm_beams_beam, rm_beams_error_detail, rm_beams_extremes_t
       type(rm_beams_beam), intent(in) :: beam
@@ -183,7 +185,7 @@ module ricemath_beams
       type(rm_beams_extremes_t), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_extremes
+    end function rm_beams_extremes_plain
     function rm_beams_search_extremes(beam, e, i, couples, count, out, detail) &
         bind(c, name="rm_beams_search_extremes") result(res)
       import
@@ -196,15 +198,15 @@ module ricemath_beams
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
     end function rm_beams_search_extremes
-    function rm_beams_reactions_f32(beam, out, detail) &
+    function rm_beams_reactions_f32_plain(beam, out, detail) &
         bind(c, name="rm_beams_reactions_f32") result(res)
       import :: c_int32_t, rm_beams_beam_f32, rm_beams_error_detail, rm_beams_reactions_f32_t
       type(rm_beams_beam_f32), intent(in) :: beam
       type(rm_beams_reactions_f32_t), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_reactions_f32
-    function rm_beams_at_f32(beam, x, e, i, out, detail) bind(c, name="rm_beams_at_f32") result(res)
+    end function rm_beams_reactions_f32_plain
+    function rm_beams_at_f32_plain(beam, x, e, i, out, detail) bind(c, name="rm_beams_at_f32") result(res)
       import :: c_float, c_int32_t, rm_beams_beam_f32, rm_beams_error_detail, rm_beams_response_f32
       type(rm_beams_beam_f32), intent(in) :: beam
       real(c_float), value :: x
@@ -213,8 +215,8 @@ module ricemath_beams
       type(rm_beams_response_f32), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_at_f32
-    function rm_beams_extremes_f32(beam, e, i, out, detail) &
+    end function rm_beams_at_f32_plain
+    function rm_beams_extremes_f32_plain(beam, e, i, out, detail) &
         bind(c, name="rm_beams_extremes_f32") result(res)
       import
       type(rm_beams_beam_f32), intent(in) :: beam
@@ -223,7 +225,7 @@ module ricemath_beams
       type(rm_beams_extremes_f32_t), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_extremes_f32
+    end function rm_beams_extremes_f32_plain
     function rm_beams_search_extremes_f32(beam, e, i, couples, count, out, detail) &
         bind(c, name="rm_beams_search_extremes_f32") result(res)
       import
@@ -294,7 +296,7 @@ module ricemath_beams
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
     end function rm_beams_loaded_extremes_f32
-    function rm_beams_influence_reaction_a(span, load_x, out, detail) &
+    function rm_beams_influence_reaction_a_plain(span, load_x, out, detail) &
         bind(c, name="rm_beams_influence_reaction_a") result(res)
       import :: c_double, c_int32_t, rm_beams_error_detail
       real(c_double), value :: span
@@ -302,8 +304,8 @@ module ricemath_beams
       real(c_double), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_influence_reaction_a
-    function rm_beams_influence_reaction_b(span, load_x, out, detail) &
+    end function rm_beams_influence_reaction_a_plain
+    function rm_beams_influence_reaction_b_plain(span, load_x, out, detail) &
         bind(c, name="rm_beams_influence_reaction_b") result(res)
       import :: c_double, c_int32_t, rm_beams_error_detail
       real(c_double), value :: span
@@ -311,8 +313,8 @@ module ricemath_beams
       real(c_double), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_influence_reaction_b
-    function rm_beams_influence_shear(span, section, load_x, out, detail) &
+    end function rm_beams_influence_reaction_b_plain
+    function rm_beams_influence_shear_plain(span, section, load_x, out, detail) &
         bind(c, name="rm_beams_influence_shear") result(res)
       import :: c_double, c_int32_t, rm_beams_error_detail
       real(c_double), value :: span
@@ -321,8 +323,8 @@ module ricemath_beams
       real(c_double), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_influence_shear
-    function rm_beams_influence_moment(span, section, load_x, out, detail) &
+    end function rm_beams_influence_shear_plain
+    function rm_beams_influence_moment_plain(span, section, load_x, out, detail) &
         bind(c, name="rm_beams_influence_moment") result(res)
       import :: c_double, c_int32_t, rm_beams_error_detail
       real(c_double), value :: span
@@ -331,8 +333,8 @@ module ricemath_beams
       real(c_double), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_influence_moment
-    function rm_beams_influence_reaction_a_f32(span, load_x, out, detail) &
+    end function rm_beams_influence_moment_plain
+    function rm_beams_influence_reaction_a_f32_plain(span, load_x, out, detail) &
         bind(c, name="rm_beams_influence_reaction_a_f32") result(res)
       import :: c_float, c_int32_t, rm_beams_error_detail
       real(c_float), value :: span
@@ -340,8 +342,8 @@ module ricemath_beams
       real(c_float), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_influence_reaction_a_f32
-    function rm_beams_influence_reaction_b_f32(span, load_x, out, detail) &
+    end function rm_beams_influence_reaction_a_f32_plain
+    function rm_beams_influence_reaction_b_f32_plain(span, load_x, out, detail) &
         bind(c, name="rm_beams_influence_reaction_b_f32") result(res)
       import :: c_float, c_int32_t, rm_beams_error_detail
       real(c_float), value :: span
@@ -349,8 +351,8 @@ module ricemath_beams
       real(c_float), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_influence_reaction_b_f32
-    function rm_beams_influence_shear_f32(span, section, load_x, out, detail) &
+    end function rm_beams_influence_reaction_b_f32_plain
+    function rm_beams_influence_shear_f32_plain(span, section, load_x, out, detail) &
         bind(c, name="rm_beams_influence_shear_f32") result(res)
       import :: c_float, c_int32_t, rm_beams_error_detail
       real(c_float), value :: span
@@ -359,8 +361,8 @@ module ricemath_beams
       real(c_float), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_influence_shear_f32
-    function rm_beams_influence_moment_f32(span, section, load_x, out, detail) &
+    end function rm_beams_influence_shear_f32_plain
+    function rm_beams_influence_moment_f32_plain(span, section, load_x, out, detail) &
         bind(c, name="rm_beams_influence_moment_f32") result(res)
       import :: c_float, c_int32_t, rm_beams_error_detail
       real(c_float), value :: span
@@ -369,7 +371,7 @@ module ricemath_beams
       real(c_float), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_influence_moment_f32
+    end function rm_beams_influence_moment_f32_plain
     function rm_beams_stiffness_solve(spans, n, supports, support_count, out, detail) &
         bind(c, name="rm_beams_stiffness_solve") result(res)
       import
@@ -516,7 +518,7 @@ module ricemath_beams
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
     end function rm_beams_continuous_at_f32
-    function rm_beams_influence_deflection(span, section, load_x, e, i, out, detail) &
+    function rm_beams_influence_deflection_plain(span, section, load_x, e, i, out, detail) &
         bind(c, name="rm_beams_influence_deflection") result(res)
       import :: c_double, c_int32_t, rm_beams_error_detail
       real(c_double), value :: span
@@ -527,8 +529,8 @@ module ricemath_beams
       real(c_double), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_influence_deflection
-    function rm_beams_influence_slope(span, section, load_x, e, i, out, detail) &
+    end function rm_beams_influence_deflection_plain
+    function rm_beams_influence_slope_plain(span, section, load_x, e, i, out, detail) &
         bind(c, name="rm_beams_influence_slope") result(res)
       import :: c_double, c_int32_t, rm_beams_error_detail
       real(c_double), value :: span
@@ -539,7 +541,7 @@ module ricemath_beams
       real(c_double), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_influence_slope
+    end function rm_beams_influence_slope_plain
     function rm_beams_continuous_extremes(spans, n, e, i, out, detail) &
         bind(c, name="rm_beams_continuous_extremes") result(res)
       import
@@ -551,7 +553,7 @@ module ricemath_beams
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
     end function rm_beams_continuous_extremes
-    function rm_beams_influence_deflection_f32(span, section, load_x, e, i, out, detail) &
+    function rm_beams_influence_deflection_f32_plain(span, section, load_x, e, i, out, detail) &
         bind(c, name="rm_beams_influence_deflection_f32") result(res)
       import :: c_float, c_int32_t, rm_beams_error_detail
       real(c_float), value :: span
@@ -562,8 +564,8 @@ module ricemath_beams
       real(c_float), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_influence_deflection_f32
-    function rm_beams_influence_slope_f32(span, section, load_x, e, i, out, detail) &
+    end function rm_beams_influence_deflection_f32_plain
+    function rm_beams_influence_slope_f32_plain(span, section, load_x, e, i, out, detail) &
         bind(c, name="rm_beams_influence_slope_f32") result(res)
       import :: c_float, c_int32_t, rm_beams_error_detail
       real(c_float), value :: span
@@ -574,7 +576,7 @@ module ricemath_beams
       real(c_float), intent(inout) :: out
       type(rm_beams_error_detail), intent(inout), optional :: detail
       integer(c_int32_t) :: res
-    end function rm_beams_influence_slope_f32
+    end function rm_beams_influence_slope_f32_plain
     function rm_beams_continuous_extremes_f32(spans, n, e, i, out, detail) &
         bind(c, name="rm_beams_continuous_extremes_f32") result(res)
       import
@@ -613,6 +615,7 @@ module ricemath_beams
   end interface
 
 contains
+  include 'uncertain_procedures.inc'
 
   ! The text of a C string that the library returns, such as rm_beams_version().
   function rm_beams_text(ptr) result(text)
