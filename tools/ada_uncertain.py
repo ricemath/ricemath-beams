@@ -268,7 +268,7 @@ for suf, ctype in [("D", "double"), ("S", "C_float")]:
 """
 BODY += """      end if;
       if Status /= 0 then
-         if Status = 1 then
+         if Status mod 256 = 1 then
             return (False, Invalid
               ((if Interfaces.C.To_Ada (Fault.Field, Trim_Nul => True) = "std_dev"
                 then Std_Text'Access else Corr_Text'Access), Bad_Uncertainty'Access));

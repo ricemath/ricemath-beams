@@ -438,7 +438,7 @@ package body Ricemath_Beams.Influence is
          end;
       end if;
       if Status /= 0 then
-         if Status = 1 then
+         if Status mod 256 = 1 then
             return
               (False,
                Invalid

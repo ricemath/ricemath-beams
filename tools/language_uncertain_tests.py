@@ -155,7 +155,8 @@ def _influence(context: Context) -> None:
     args = ", ".join(f"m({j})" for j in range(1, context.n + 1))
     pargs = ", ".join(f"m({j})%value" for j in range(1, context.n + 1))
     context.f += [
-        f"  status = {context.cname}({args}, result, correlation=corr(1:{context.n},1:{context.n}))",
+        f"  status = {context.cname}({args}, result, &",
+        f"    correlation=corr(1:{context.n},1:{context.n}))",
         f"  if (status /= 0) error stop 'reference {context.rownum}'",
         f"  status = {context.cname}({pargs}, plain)",
     ]
@@ -367,7 +368,10 @@ def generate() -> None:
         "    compute grad-index = (field-index - 1) * input-count + test-j",
         "    move 0 to delta-value",
         "    if rm-gradient-u(grad-index) not = eg(test-j)",
-        "      compute delta-value = function abs(rm-gradient-u(grad-index) - eg(test-j)) end-compute",
+        (
+            "      compute delta-value = function abs(rm-gradient-u(grad-index) - eg(test-j))"
+            " end-compute"
+        ),
         "    end-if",
         "    compute tolerance-value = 0.000000001 * function abs(eg(test-j))",
         "       + 64 * 0.0000000000000002220446049250313 * largest-gradient",

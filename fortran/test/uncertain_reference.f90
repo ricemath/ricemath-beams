@@ -22,7 +22,8 @@ program uncertain_reference
   corr = 0
   corr(1,1) = 1
   corr(2,2) = 1
-  status = rm_beams_influence_reaction_a(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_a(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 1'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 1'
@@ -50,7 +51,8 @@ program uncertain_reference
   corr(1,2) = 0.25_c_double
   corr(2,1) = 0.25_c_double
   corr(2,2) = 1.0_c_double
-  status = rm_beams_influence_reaction_a(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_a(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 2'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 2'
@@ -74,7 +76,8 @@ program uncertain_reference
   corr = 0
   corr(1,1) = 1
   corr(2,2) = 1
-  status = rm_beams_influence_reaction_a(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_a(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 3'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 3'
@@ -102,7 +105,8 @@ program uncertain_reference
   corr(1,2) = 0.25_c_double
   corr(2,1) = 0.25_c_double
   corr(2,2) = 1.0_c_double
-  status = rm_beams_influence_reaction_a(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_a(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 4'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 4'
@@ -126,7 +130,8 @@ program uncertain_reference
   corr = 0
   corr(1,1) = 1
   corr(2,2) = 1
-  status = rm_beams_influence_reaction_a(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_a(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 5'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 5'
@@ -154,7 +159,8 @@ program uncertain_reference
   corr(1,2) = 0.25_c_double
   corr(2,1) = 0.25_c_double
   corr(2,2) = 1.0_c_double
-  status = rm_beams_influence_reaction_a(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_a(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 6'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 6'
@@ -178,7 +184,8 @@ program uncertain_reference
   corr = 0
   corr(1,1) = 1
   corr(2,2) = 1
-  status = rm_beams_influence_reaction_a(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_a(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 7'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 7'
@@ -206,7 +213,8 @@ program uncertain_reference
   corr(1,2) = 0.25_c_double
   corr(2,1) = 0.25_c_double
   corr(2,2) = 1.0_c_double
-  status = rm_beams_influence_reaction_a(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_a(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 8'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 8'
@@ -230,7 +238,8 @@ program uncertain_reference
   corr = 0
   corr(1,1) = 1
   corr(2,2) = 1
-  status = rm_beams_influence_reaction_a(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_a(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 9'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 9'
@@ -258,7 +267,8 @@ program uncertain_reference
   corr(1,2) = 0.25_c_double
   corr(2,1) = 0.25_c_double
   corr(2,2) = 1.0_c_double
-  status = rm_beams_influence_reaction_a(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_a(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 10'
   status = rm_beams_influence_reaction_a(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 10'
@@ -282,7 +292,8 @@ program uncertain_reference
   corr = 0
   corr(1,1) = 1
   corr(2,2) = 1
-  status = rm_beams_influence_reaction_b(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_b(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 11'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 11'
@@ -310,7 +321,8 @@ program uncertain_reference
   corr(1,2) = 0.25_c_double
   corr(2,1) = 0.25_c_double
   corr(2,2) = 1.0_c_double
-  status = rm_beams_influence_reaction_b(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_b(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 12'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 12'
@@ -334,7 +346,8 @@ program uncertain_reference
   corr = 0
   corr(1,1) = 1
   corr(2,2) = 1
-  status = rm_beams_influence_reaction_b(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_b(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 13'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 13'
@@ -362,7 +375,8 @@ program uncertain_reference
   corr(1,2) = 0.25_c_double
   corr(2,1) = 0.25_c_double
   corr(2,2) = 1.0_c_double
-  status = rm_beams_influence_reaction_b(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_b(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 14'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 14'
@@ -386,7 +400,8 @@ program uncertain_reference
   corr = 0
   corr(1,1) = 1
   corr(2,2) = 1
-  status = rm_beams_influence_reaction_b(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_b(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 15'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 15'
@@ -414,7 +429,8 @@ program uncertain_reference
   corr(1,2) = 0.25_c_double
   corr(2,1) = 0.25_c_double
   corr(2,2) = 1.0_c_double
-  status = rm_beams_influence_reaction_b(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_b(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 16'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 16'
@@ -438,7 +454,8 @@ program uncertain_reference
   corr = 0
   corr(1,1) = 1
   corr(2,2) = 1
-  status = rm_beams_influence_reaction_b(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_b(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 17'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 17'
@@ -466,7 +483,8 @@ program uncertain_reference
   corr(1,2) = 0.25_c_double
   corr(2,1) = 0.25_c_double
   corr(2,2) = 1.0_c_double
-  status = rm_beams_influence_reaction_b(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_b(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 18'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 18'
@@ -490,7 +508,8 @@ program uncertain_reference
   corr = 0
   corr(1,1) = 1
   corr(2,2) = 1
-  status = rm_beams_influence_reaction_b(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_b(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 19'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 19'
@@ -518,7 +537,8 @@ program uncertain_reference
   corr(1,2) = 0.25_c_double
   corr(2,1) = 0.25_c_double
   corr(2,2) = 1.0_c_double
-  status = rm_beams_influence_reaction_b(m(1), m(2), result, correlation=corr(1:2,1:2))
+  status = rm_beams_influence_reaction_b(m(1), m(2), result, &
+    correlation=corr(1:2,1:2))
   if (status /= 0) error stop 'reference 20'
   status = rm_beams_influence_reaction_b(m(1)%value, m(2)%value, plain)
   if (status /= 0) error stop 'plain 20'
@@ -544,7 +564,8 @@ program uncertain_reference
   corr(1,1) = 1
   corr(2,2) = 1
   corr(3,3) = 1
-  status = rm_beams_influence_shear(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_shear(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 21'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 21'
@@ -580,7 +601,8 @@ program uncertain_reference
   corr(3,1) = 0.25_c_double
   corr(3,2) = 0.25_c_double
   corr(3,3) = 1.0_c_double
-  status = rm_beams_influence_shear(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_shear(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 22'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 22'
@@ -607,7 +629,8 @@ program uncertain_reference
   corr(1,1) = 1
   corr(2,2) = 1
   corr(3,3) = 1
-  status = rm_beams_influence_shear(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_shear(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 23'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 23'
@@ -643,7 +666,8 @@ program uncertain_reference
   corr(3,1) = 0.25_c_double
   corr(3,2) = 0.25_c_double
   corr(3,3) = 1.0_c_double
-  status = rm_beams_influence_shear(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_shear(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 24'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 24'
@@ -670,7 +694,8 @@ program uncertain_reference
   corr(1,1) = 1
   corr(2,2) = 1
   corr(3,3) = 1
-  status = rm_beams_influence_shear(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_shear(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 25'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 25'
@@ -706,7 +731,8 @@ program uncertain_reference
   corr(3,1) = 0.25_c_double
   corr(3,2) = 0.25_c_double
   corr(3,3) = 1.0_c_double
-  status = rm_beams_influence_shear(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_shear(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 26'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 26'
@@ -733,7 +759,8 @@ program uncertain_reference
   corr(1,1) = 1
   corr(2,2) = 1
   corr(3,3) = 1
-  status = rm_beams_influence_shear(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_shear(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 27'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 27'
@@ -769,7 +796,8 @@ program uncertain_reference
   corr(3,1) = 0.25_c_double
   corr(3,2) = 0.25_c_double
   corr(3,3) = 1.0_c_double
-  status = rm_beams_influence_shear(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_shear(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 28'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 28'
@@ -796,7 +824,8 @@ program uncertain_reference
   corr(1,1) = 1
   corr(2,2) = 1
   corr(3,3) = 1
-  status = rm_beams_influence_shear(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_shear(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 29'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 29'
@@ -832,7 +861,8 @@ program uncertain_reference
   corr(3,1) = 0.25_c_double
   corr(3,2) = 0.25_c_double
   corr(3,3) = 1.0_c_double
-  status = rm_beams_influence_shear(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_shear(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 30'
   status = rm_beams_influence_shear(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 30'
@@ -859,7 +889,8 @@ program uncertain_reference
   corr(1,1) = 1
   corr(2,2) = 1
   corr(3,3) = 1
-  status = rm_beams_influence_moment(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_moment(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 31'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 31'
@@ -895,7 +926,8 @@ program uncertain_reference
   corr(3,1) = 0.25_c_double
   corr(3,2) = 0.25_c_double
   corr(3,3) = 1.0_c_double
-  status = rm_beams_influence_moment(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_moment(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 32'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 32'
@@ -922,7 +954,8 @@ program uncertain_reference
   corr(1,1) = 1
   corr(2,2) = 1
   corr(3,3) = 1
-  status = rm_beams_influence_moment(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_moment(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 33'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 33'
@@ -958,7 +991,8 @@ program uncertain_reference
   corr(3,1) = 0.25_c_double
   corr(3,2) = 0.25_c_double
   corr(3,3) = 1.0_c_double
-  status = rm_beams_influence_moment(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_moment(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 34'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 34'
@@ -985,7 +1019,8 @@ program uncertain_reference
   corr(1,1) = 1
   corr(2,2) = 1
   corr(3,3) = 1
-  status = rm_beams_influence_moment(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_moment(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 35'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 35'
@@ -1021,7 +1056,8 @@ program uncertain_reference
   corr(3,1) = 0.25_c_double
   corr(3,2) = 0.25_c_double
   corr(3,3) = 1.0_c_double
-  status = rm_beams_influence_moment(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_moment(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 36'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 36'
@@ -1048,7 +1084,8 @@ program uncertain_reference
   corr(1,1) = 1
   corr(2,2) = 1
   corr(3,3) = 1
-  status = rm_beams_influence_moment(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_moment(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 37'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 37'
@@ -1084,7 +1121,8 @@ program uncertain_reference
   corr(3,1) = 0.25_c_double
   corr(3,2) = 0.25_c_double
   corr(3,3) = 1.0_c_double
-  status = rm_beams_influence_moment(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_moment(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 38'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 38'
@@ -1111,7 +1149,8 @@ program uncertain_reference
   corr(1,1) = 1
   corr(2,2) = 1
   corr(3,3) = 1
-  status = rm_beams_influence_moment(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_moment(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 39'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 39'
@@ -1147,7 +1186,8 @@ program uncertain_reference
   corr(3,1) = 0.25_c_double
   corr(3,2) = 0.25_c_double
   corr(3,3) = 1.0_c_double
-  status = rm_beams_influence_moment(m(1), m(2), m(3), result, correlation=corr(1:3,1:3))
+  status = rm_beams_influence_moment(m(1), m(2), m(3), result, &
+    correlation=corr(1:3,1:3))
   if (status /= 0) error stop 'reference 40'
   status = rm_beams_influence_moment(m(1)%value, m(2)%value, m(3)%value, plain)
   if (status /= 0) error stop 'plain 40'
@@ -1178,7 +1218,8 @@ program uncertain_reference
   corr(3,3) = 1
   corr(4,4) = 1
   corr(5,5) = 1
-  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 41'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 41'
@@ -1236,7 +1277,8 @@ program uncertain_reference
   corr(5,3) = 0.25_c_double
   corr(5,4) = 0.25_c_double
   corr(5,5) = 1.0_c_double
-  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 42'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 42'
@@ -1269,7 +1311,8 @@ program uncertain_reference
   corr(3,3) = 1
   corr(4,4) = 1
   corr(5,5) = 1
-  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 43'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 43'
@@ -1327,7 +1370,8 @@ program uncertain_reference
   corr(5,3) = 0.25_c_double
   corr(5,4) = 0.25_c_double
   corr(5,5) = 1.0_c_double
-  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 44'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 44'
@@ -1360,7 +1404,8 @@ program uncertain_reference
   corr(3,3) = 1
   corr(4,4) = 1
   corr(5,5) = 1
-  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 45'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 45'
@@ -1418,7 +1463,8 @@ program uncertain_reference
   corr(5,3) = 0.25_c_double
   corr(5,4) = 0.25_c_double
   corr(5,5) = 1.0_c_double
-  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 46'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 46'
@@ -1451,7 +1497,8 @@ program uncertain_reference
   corr(3,3) = 1
   corr(4,4) = 1
   corr(5,5) = 1
-  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 47'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 47'
@@ -1509,7 +1556,8 @@ program uncertain_reference
   corr(5,3) = 0.25_c_double
   corr(5,4) = 0.25_c_double
   corr(5,5) = 1.0_c_double
-  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 48'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 48'
@@ -1542,7 +1590,8 @@ program uncertain_reference
   corr(3,3) = 1
   corr(4,4) = 1
   corr(5,5) = 1
-  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 49'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 49'
@@ -1600,7 +1649,8 @@ program uncertain_reference
   corr(5,3) = 0.25_c_double
   corr(5,4) = 0.25_c_double
   corr(5,5) = 1.0_c_double
-  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_deflection(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 50'
   status = rm_beams_influence_deflection(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 50'
@@ -1633,7 +1683,8 @@ program uncertain_reference
   corr(3,3) = 1
   corr(4,4) = 1
   corr(5,5) = 1
-  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 51'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 51'
@@ -1691,7 +1742,8 @@ program uncertain_reference
   corr(5,3) = 0.25_c_double
   corr(5,4) = 0.25_c_double
   corr(5,5) = 1.0_c_double
-  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 52'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 52'
@@ -1724,7 +1776,8 @@ program uncertain_reference
   corr(3,3) = 1
   corr(4,4) = 1
   corr(5,5) = 1
-  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 53'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 53'
@@ -1782,7 +1835,8 @@ program uncertain_reference
   corr(5,3) = 0.25_c_double
   corr(5,4) = 0.25_c_double
   corr(5,5) = 1.0_c_double
-  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 54'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 54'
@@ -1815,7 +1869,8 @@ program uncertain_reference
   corr(3,3) = 1
   corr(4,4) = 1
   corr(5,5) = 1
-  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 55'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 55'
@@ -1873,7 +1928,8 @@ program uncertain_reference
   corr(5,3) = 0.25_c_double
   corr(5,4) = 0.25_c_double
   corr(5,5) = 1.0_c_double
-  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 56'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 56'
@@ -1906,7 +1962,8 @@ program uncertain_reference
   corr(3,3) = 1
   corr(4,4) = 1
   corr(5,5) = 1
-  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 57'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 57'
@@ -1964,7 +2021,8 @@ program uncertain_reference
   corr(5,3) = 0.25_c_double
   corr(5,4) = 0.25_c_double
   corr(5,5) = 1.0_c_double
-  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 58'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 58'
@@ -1997,7 +2055,8 @@ program uncertain_reference
   corr(3,3) = 1
   corr(4,4) = 1
   corr(5,5) = 1
-  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 59'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 59'
@@ -2055,7 +2114,8 @@ program uncertain_reference
   corr(5,3) = 0.25_c_double
   corr(5,4) = 0.25_c_double
   corr(5,5) = 1.0_c_double
-  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, correlation=corr(1:5,1:5))
+  status = rm_beams_influence_slope(m(1), m(2), m(3), m(4), m(5), result, &
+    correlation=corr(1:5,1:5))
   if (status /= 0) error stop 'reference 60'
   status = rm_beams_influence_slope(m(1)%value, m(2)%value, m(3)%value, m(4)%value, m(5)%value, plain)
   if (status /= 0) error stop 'plain 60'
