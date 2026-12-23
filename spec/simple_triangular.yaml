@@ -32,3 +32,15 @@ validation:
     what: "the reactions are in equilibrium with the load (forces, and moments about A); (M(x + h) - M(x - h)) / (2 h) = V(x) away from a load point (f64); a load times 2 gives each value times 2 exactly; the values at x and at span - x add to the values of SimpleUniform with the same w (moment and deflection) within the bounds of both; every err: row gives its error"
     test: tests/simple_distributed.rs
 types: [f32, f64]
+
+uncertainty:
+  status: implemented
+  measured_type: MeasuredSimpleTriangular
+  constructor: "SimpleTriangular::new_u: one Measured argument per plain constructor input"
+  reactions: "SimpleTriangular::reactions_propagate: arrays of 2 inputs in constructor order; reactions_u on the measured beam"
+  at: "SimpleTriangular::at_propagate: arrays of 5 inputs, constructor then x, e, i; at_u on the measured beam"
+  extremes: "SimpleTriangular::extremes_propagate: arrays of 4 inputs, constructor then e, i; extremes_u on the measured beam"
+  oracle: "tools/oracle/uncertain_reference.py, 50 digits; tests/data/uncertain_reference.tsv; replay_beam_fifty_digit_reference"
+  tolerance: "1e-9 relative; near zero derivatives have an absolute roundoff floor of 64 f64 eps times the largest gradient component"
+  properties: "tests/uncertain_beams.rs: nominal bits f32/f64, zero deviation, finite derivatives and available fields"
+  shared: "spec/uncertainty.md"

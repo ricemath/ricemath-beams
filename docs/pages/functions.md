@@ -610,9 +610,37 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Method:** Uses the exact textbook equations for the peak of that beam type. Types without this method use `search_extremes`.
 
+## Uncertainty in Rust
+
+Keep the plain call when the inputs are exact. To include measurement uncertainty, use
+`Measured::new(value, std_dev)` for each input and the `_u` form of the call.
+`Measured::exact(value)` marks a known constant. Check each output's warning.
+
+```rust
+use ricemath_beams::{influence::influence_reaction_a_u, uncertain::Measured};
+let plain = ricemath_beams::influence_reaction_a(4.0_f64, 1.0)?;
+let measured = influence_reaction_a_u(Measured::exact(4.0), Measured::new(1.0, 0.01)?)?;
+assert_eq!(plain.to_bits(), measured.value.to_bits());
+assert!(measured.std_dev > 0.0);
+# Ok::<(), Box<dyn core::error::Error>>(())
+```
+
+All six Rust influence functions have `_u` calls. Measured beams currently support
+`SimplePoint`, `SimpleUniform`, `SimpleTriangular`, `CantileverPoint`, `CantileverUniform`,
+`CantileverTriangular`, `CantileverEndCouple`, `FixedUniform`, and `ProppedUniform`.
+Call `new_u` with measured constructor arguments, then `reactions_u()`, `at_u(x, e, i)`
+or `extremes_u(e, i)`. Other beam kinds do not yet have measured forms.
+
+The `_propagate` forms return the gradient and accept an optional correlation matrix.
+Their arrays follow constructor argument order, then the method arguments. A warning
+names inputs whose uncertainty reaches a limit or corner. Near a point load, shear can
+be unavailable while moment, slope, and deflection remain available. Each result field
+reports its own availability. Formatting an available result shows its warning.
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+

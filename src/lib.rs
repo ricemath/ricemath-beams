@@ -80,6 +80,7 @@ pub mod simple_distributed;
 pub mod simple_moments;
 pub mod stiffness;
 pub mod superposition;
+pub mod uncertain;
 
 pub use float::Float;
 pub use input::Error;

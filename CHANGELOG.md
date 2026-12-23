@@ -1,5 +1,13 @@
 # Changelog
 
+## Unreleased
+
+- Add opt-in measured Rust influence calls and measured constructors, reactions, section
+  responses, and extrema for nine beam types. Include exact derivatives, correlated
+  propagation, input-limit warnings, and point-load seam handling. Eight remaining beam
+  types are not yet supported by the uncertainty pilot.
+
+
 What is new for a user of each release. The date is the day that the release went to its registry.
 
 ## Unreleased
