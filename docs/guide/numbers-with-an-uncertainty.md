@@ -220,7 +220,8 @@ fprintf('uncertain %.3f +/- %.3f; %.3f +/- %.3f\n', ...
 ```
 
 ```text
-PENDING
+plain 4.000 4.000
+uncertain 4.000 +/- 0.200; 4.000 +/- 0.200
 ```
 
 ### Java
@@ -248,7 +249,8 @@ public class GuideExample {
 ```
 
 ```text
-PENDING
+plain 4.000 4.000
+uncertain 4.000 +/- 0.200; 4.000 +/- 0.200
 ```
 
 ### Python

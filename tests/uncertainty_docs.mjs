@@ -44,5 +44,5 @@ test('every guide program has an output checked by the gate', () => {
   for (const language of ['rust', 'c', 'go', 'javascript', 'python', 'r', 'perl', 'matlab', 'java', 'ada', 'fortran', 'cobol']) {
     assert.ok(programs.some(p => p[1] === language), language);
   }
-  assert.ok(read('tools/gate.sh').includes('tools/run_uncertainty_docs.py'));
+  assert.ok(read('tools/gate.sh').includes('tools/run_uncertainty_docs.mjs'));
 });
