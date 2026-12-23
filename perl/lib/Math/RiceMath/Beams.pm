@@ -89,7 +89,11 @@ sub _uncertain {
     my $detail   = Math::RiceMath::Beams::FFI::Detail->new;
     my $function = $ffi->function( $cname . ( $precision eq 'float' ? '_f32' : q{} ) . '_propagate',
         [ ( defined $kind ? ('uint32') : () ), ( ('opaque') x 7 ), 'Detail' ], 'sint32' );
-    my $status = $function->call( (defined $kind ? ($kind) : ()), @pointers[ 0, 1 ], undef, @pointers[ 2 .. 5 ], $detail );
+    my $status = $function->call(
+        ( defined $kind ? ($kind) : () ),
+        @pointers[ 0, 1 ],
+        undef, @pointers[ 2 .. 5 ], $detail
+    );
     croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
     my @v     = unpack "$format*", $buffers[2];
     my @s     = unpack "$format*", $buffers[3];

@@ -18,32 +18,50 @@ while ( my $line = <$reference> ) {
     chomp $line;
     my ( $name, $vs, $us, $corr, $gs, $sigma ) = split /\t/xms, $line;
     next if $corr ne 'none';
-    my @v    = split /,/xms, $vs;
-    my @u    = split /,/xms, $us;
-    my @g    = split /,/xms, $gs;
-    my @inputs = map {{value=>0+$v[$_], std_dev=>0+$u[$_]}} 0..$#v;
-    my ($r, $plain);
-    if ($name =~ /\Ainfluence_/xms) {
+    my @v      = split /,/xms, $vs;
+    my @u      = split /,/xms, $us;
+    my @g      = split /,/xms, $gs;
+    my @inputs = map { { value => 0 + $v[$_], std_dev => 0 + $u[$_] } } 0 .. $#v;
+    my ( $r, $plain );
+
+    if ( $name =~ /\Ainfluence_/xms ) {
         my $call = Math::RiceMath::Beams->can($name);
-        $r = $call->(@inputs);
+        $r     = $call->(@inputs);
         $plain = $call->(@v);
-    } else {
-        my ($kind, $method, $field) = split /:/xms, $name;
-        my %kinds = (simple_point=>0, simple_uniform=>1, simple_triangular=>3,
-            cantilever_point=>6, cantilever_uniform=>7, cantilever_end_couple=>8,
-            cantilever_triangular=>10, fixed_uniform=>12, propped_uniform=>14);
-        my $n = $kind =~ /point\z/xms ? 3 : 2;
-        my $call = Math::RiceMath::Beams->can($method);
-        my $measured = $call->({kind=>$kinds{$kind},args=>[@inputs[0..$n-1]]}, @inputs[$n..$#inputs]);
-        my $numeric = $call->({kind=>$kinds{$kind},args=>[@v[0..$n-1]]}, @v[$n..$#v]);
-        $field .= '_value' if $method eq 'extremes' && $field !~ /_x\z/xms;
-        $r = $measured->{$field}; $plain = $numeric->{$field};
     }
-    is(pack('d',$r->{value}), pack('d',$plain), "$name nominal bits");
+    else {
+        my ( $kind, $method, $field ) = split /:/xms, $name;
+        my %kinds = (
+            simple_point          => 0,
+            simple_uniform        => 1,
+            simple_triangular     => 3,
+            cantilever_point      => 6,
+            cantilever_uniform    => 7,
+            cantilever_end_couple => 8,
+            cantilever_triangular => 10,
+            fixed_uniform         => 12,
+            propped_uniform       => 14
+        );
+        my $n        = $kind =~ /point\z/xms ? 3 : 2;
+        my $call     = Math::RiceMath::Beams->can($method);
+        my $measured = $call->(
+            { kind => $kinds{$kind}, args => [ @inputs[ 0 .. $n - 1 ] ] },
+            @inputs[ $n .. $#inputs ]
+        );
+        my $numeric
+            = $call->( { kind => $kinds{$kind}, args => [ @v[ 0 .. $n - 1 ] ] }, @v[ $n .. $#v ] );
+        $field .= '_value' if $method eq 'extremes' && $field !~ /_x\z/xms;
+        $r     = $measured->{$field};
+        $plain = $numeric->{$field};
+    }
+    is( pack( 'd', $r->{value} ), pack( 'd', $plain ), "$name nominal bits" );
     ok( abs( $r->{std_dev} - $sigma ) <= 1e-9 * $sigma, "$name std_dev" );
 
     my $floor = 0;
-    if ($name !~ /\Ainfluence_/xms) { for my $g (@g) { $floor = abs($g) if abs($g) > $floor; } $floor *= 64 * 2.220446049250313e-16; }
+    if ( $name !~ /\Ainfluence_/xms ) {
+        for my $g (@g) { $floor = abs($g) if abs($g) > $floor; }
+        $floor *= 64 * 2.220446049250313e-16;
+    }
     for my $k ( 0 .. $#g ) {
         ok( abs( $r->{gradient}[$k] - $g[$k] ) <= 1e-9 * abs( $g[$k] ) + $floor + 1e-45,
             "$name gradient $k" );
