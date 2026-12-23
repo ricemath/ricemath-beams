@@ -403,14 +403,20 @@ The following examples assume that the named function has been imported (see L</
 
 =head2 reactions
 
+=head2 reactions_f32
+
 C<reactions($beam)> returns the four support reactions. The beam hash has C<kind> and
 C<args>, using the C beam-kind codes and constructor argument order.
 
 =head2 at
 
+=head2 at_f32
+
 C<at($beam, $x, $e, $i)> returns shear, moment, slope and deflection.
 
 =head2 extremes
+
+=head2 extremes_f32
 
 C<extremes($beam, $e, $i)> returns moment_value, moment_x, deflection_value and deflection_x.
 The C library validates the beam, positions and stiffness. The C<_f32> variants use float.

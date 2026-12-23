@@ -396,7 +396,8 @@ def uncertainty_table() -> str:
             )
             if not beam:
                 text.append("    (void)kind;\n")
-            text.append(f"    {scalar} a[6], b[6], x[4], y[4], g[24];\n")
+            text.append(f"    {scalar} a[6] = {{0}}, b[6] = {{0}}, x[4] = {{0}}, "
+                "y[4] = {0}, g[24] = {0};\n")
             text.append(
                 f"    for (size_t k = 0; k < n; k++) {{ "
                 f"a[k] = ({scalar})v[k]; b[k] = ({scalar})u[k]; }}\n"

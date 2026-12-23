@@ -22,6 +22,11 @@ static void run_uncertain(int nrhs, const mxArray *prhs[], mxArray *plhs[])
     if (nrhs != 6 || !mxIsChar(prhs[1]) || mxGetString(prhs[1], name, sizeof name) != 0) {
         mexErrMsgIdAndTxt(RM_ARG_ID, "invalid uncertainty call");
     }
+    for (size_t k = 2; k < 6; k++) {
+        if (!mxIsDouble(prhs[k]) || mxIsSparse(prhs[k]) || mxIsComplex(prhs[k])) {
+            mexErrMsgIdAndTxt(RM_ARG_ID, "uncertainty protocol needs full real double arrays");
+        }
+    }
     const uint32_t kind = (uint32_t)integer_value(prhs[2], UINT32_MAX);
     const size_t n = vector_size(prhs[3]);
     require_size(prhs[4], n);
@@ -39,7 +44,7 @@ static void run_uncertain(int nrhs, const mxArray *prhs[], mxArray *plhs[])
         double v[4], u[4], g[24];
         int32_t notes[4];
         rm_beams_error_detail d;
-        const int single = scalar_value(prhs[5]) != 0;
+        const int single = integer_value(prhs[5], 2) != 0;
         const rm_uncertain_fn call = single ? e->call32 : e->call64;
         const int32_t rc = call(kind, n, mxGetPr(prhs[3]), mxGetPr(prhs[4]), v, u, notes, g, &d);
         if (rc != 0) {

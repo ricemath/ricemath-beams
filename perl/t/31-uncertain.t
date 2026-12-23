@@ -77,6 +77,14 @@ for my $suffix ( '', '_f32' ) {
         qr/std_dev/xms, 'invalid deviation' );
     like( dies { $call->( 4, bless( { value => 2, std_dev => 0.1 }, 'Uncertain' ) ) },
         qr/correlation/xms, 'preserve correlations' );
+    for my $deviation ( 'Inf', 'NaN' ) {
+        like( dies { $call->( 4, { value => 2, std_dev => $deviation } ) },
+            qr/std_dev/xms, 'nonfinite deviation' );
+    }
+    like( dies { $call->( { value => 4, std_dev => 0.1 } ) },
+        qr/arguments/xms, 'short call is checked' );
+    like( dies { $call->( -1, { value => 2, std_dev => 0.1 } ) },
+        qr/span/xms, 'nominal range error' );
     my @warnings;
     local $SIG{__WARN__} = sub { push @warnings, @_ };
     my $r = $call->( 4, { value => 0.1, std_dev => 0.1 } );
@@ -84,7 +92,7 @@ for my $suffix ( '', '_f32' ) {
     ok( @{ $r->{warnings} }, 'warning returned' );
     my $moment = Math::RiceMath::Beams->can( 'influence_moment' . $suffix );
     $r = $moment->( 4, 2, { value => 2, std_dev => 0.01 } );
-    ok( @{ $r->{warnings} }, 'corner warns' );
+    like( $r->{warnings}[0], qr/load_x[ ]-[ ]section/xms, 'corner names the branch' );
     my $shear = Math::RiceMath::Beams->can( 'influence_shear' . $suffix );
     like( dies { $shear->( 4, 2, { value => 2, std_dev => 0.01 } ) },
         qr/jump/xms, 'scalar jump fails' );

@@ -38,6 +38,8 @@ for (const api of [beams.f64, beams.f32]) {
   for (const stdDev of [-1, Infinity, NaN]) assert.throws(() => api.influenceReactionA(4, {value: 2, stdDev}), /std_dev/);
   class Uncertain { constructor() { this.value = 2; this.stdDev = 0.1; } }
   assert.throws(() => api.influenceReactionA(4, new Uncertain()), /correlation/);
+  assert.throws(() => api.influenceReactionA(-1, {value: 2, stdDev: 0.01}), /span/);
+  assert.throws(() => api.at('simple_uniform', [4, {value: 3, stdDev: 0.01}], 2, -1, 3), /e/);
   const warnings = [], previous = console.warn;
   console.warn = (s) => warnings.push(s);
   try {
@@ -45,7 +47,7 @@ for (const api of [beams.f64, beams.f32]) {
     assert.ok(result.warnings.some(s => s.includes('load_x')));
     assert.ok(warnings.length);
     const corner = api.influenceMoment(4, 2, {value: 2, stdDev: 0.01});
-    assert.ok(corner.warnings.length);
+    assert.ok(corner.warnings.some(s => s.includes('load_x - section')));
     assert.throws(() => api.influenceShear(4, 2, {value: 2, stdDev: 0.01}), /jump/);
     const response = api.at('simple_point', [4, {value: 2, stdDev: 0.01}, 3], 2, 21, 3);
     assert.equal(response.shear, null);

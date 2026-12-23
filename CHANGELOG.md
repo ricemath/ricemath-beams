@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- JavaScript, Perl and MATLAB accept independent measured inputs under the existing function names,
+  with gradients, near-limit warnings and unavailable-output reasons from the shared uncertainty core.
+
+## Unreleased
+
 - Add native Go `U` and `Propagate` uncertainty forms for six influence functions and ten
   beam types, with gradients, correlations, limit warnings and per-output seam errors.
   Plain Go calls and cgo stay unchanged.

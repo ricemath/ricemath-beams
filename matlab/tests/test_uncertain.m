@@ -81,3 +81,26 @@ end
 %! r = ricemath.beams.at([0 4 2 3 0], struct('value', 2, 'std_dev', 0.01), 21, 3);
 %! assert(isnan(r.shear));
 %! assert(isfield(r.unavailable, 'shear'));
+
+%!test
+%! % Given a single measured input, when evaluated, then nominal bits match single.
+%! r = ricemath.beams.influence_reaction_a(4, struct('value', single(2), 'std_dev', single(0.1)));
+%! nominal = ricemath.beams.influence_reaction_a(single(4), single(2));
+%! assert(isa(r.value, 'single'));
+%! assert(typecast(r.value, 'uint32'), typecast(nominal, 'uint32'));
+%! caught = false;
+%! try
+%!   ricemath.beams.influence_reaction_a(4, repmat(struct('value', 2, 'std_dev', 0.1), 1, 2));
+%! catch err
+%!   caught = true;
+%!   assert(err.identifier, 'ricemath:beams:argument');
+%! end
+%! assert(caught);
+%! [r, err] = ricemath.beams.influence_reaction_a(-1, struct('value', 2, 'std_dev', 0.1));
+%! assert(isempty(r));
+%! assert(err.field, 'span');
+%! lastwarn('');
+%! r = ricemath.beams.influence_reaction_a(4, struct('value', 3.9, 'std_dev', 0.1));
+%! [message, identifier] = lastwarn();
+%! assert(identifier, 'ricemath:beams:near_limit');
+%! assert(~isempty(strfind(message, 'load_x')));
