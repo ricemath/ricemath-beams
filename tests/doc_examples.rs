@@ -971,7 +971,16 @@ fn all_guide_links_resolve_and_blocks_are_replayed() -> Result<(), Box<dyn core:
             assert!(index.contains(&format!("]({name})")), "{page} not in index");
             for block in text.split("```rust\n").skip(1) {
                 let body = block.split_once("```").ok_or("closed block")?.0;
-                assert!(source.contains(&indent(body)), "{page}: block not replayed");
+                // The multilingual guide compiles its displayed Rust in the gate,
+                // alongside the programs for every other supported language.
+                let external_replay = page == "docs/guide/numbers-with-an-uncertainty.md"
+                    && include_str!("../tools/gate.sh")
+                        .contains("node tools/run_uncertainty_docs.mjs")
+                    && include_str!("../tools/run_uncertainty_docs.mjs").contains("case 'rust'");
+                assert!(
+                    source.contains(&indent(body)) || external_replay,
+                    "{page}: block not replayed"
+                );
             }
         }
     }

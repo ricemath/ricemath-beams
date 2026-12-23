@@ -48,9 +48,4 @@ The first axle is the one that leads. `spacings[k]` is the gap between axle k an
 
 See [influence lines](beam-influence-lines.md), the [simply supported guide](simply-supported-beam-deflection.md), the [API index](../../README.md#function-index) and the [guide index](index.md).
 
-## Numbers with an uncertainty
-
-Plain calls keep the same signature, type, result bits and speed.
-There is no new argument and nothing more to install for a plain call.
-See [Numbers with an uncertainty](numbers-with-an-uncertainty.md) for optional
-measured inputs, supported functions, warnings and unavailable outputs.
+Plain calls keep the same signature, type, result bits and speed, with no new argument or installation. See [Numbers with an uncertainty](numbers-with-an-uncertainty.md) for optional measured inputs and warnings.

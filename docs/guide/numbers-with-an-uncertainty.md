@@ -436,15 +436,17 @@ procedure division.
     call static "rm_beams_reactions" using by reference rm-beams-beam
         rm-beams-reactions rm-beams-error-detail returning rm-status-u end-call
     if rm-status-u not = 0 move 1 to return-code stop run end-if
-    move react-force-a to result-value
-    display "plain reaction " result-value
+    compute result-value rounded = react-force-a
+        on size error move 1 to return-code stop run end-compute
+    display "plain reaction " result-value end-display
     call static "rm_beams_at" using by reference rm-beams-beam
         by value plain-x plain-e plain-i
         by reference rm-beams-response rm-beams-error-detail
         returning rm-status-u end-call
     if rm-status-u not = 0 move 1 to return-code stop run end-if
-    move resp-moment to result-value
-    display "plain moment " result-value
+    compute result-value rounded = resp-moment
+        on size error move 1 to return-code stop run end-compute
+    display "plain moment " result-value end-display
     *> Uncertain: constructor values followed by x, e, i.
     initialize rm-inputs-u rm-deviations-u
     move 0 to rm-kind-u
@@ -456,20 +458,27 @@ procedure division.
     move 0.4 to rm-std-dev-u(3)
     perform rm-beams-reactions-u
     if rm-status-u not = 0 move 1 to return-code stop run end-if
-    move rm-out-value-u(1) to result-value
-    move rm-out-std-dev-u(1) to result-std
-    display "uncertain reaction " result-value " +/- " result-std
+    compute result-value rounded = rm-out-value-u(1)
+        on size error move 1 to return-code stop run end-compute
+    compute result-std rounded = rm-out-std-dev-u(1)
+        on size error move 1 to return-code stop run end-compute
+    display "uncertain reaction " result-value " +/- " result-std end-display
     perform rm-beams-at-u
     if rm-status-u not = 0 move 1 to return-code stop run end-if
-    move rm-out-value-u(2) to result-value
-    move rm-out-std-dev-u(2) to result-std
-    display "uncertain moment " result-value " +/- " result-std
+    compute result-value rounded = rm-out-value-u(2)
+        on size error move 1 to return-code stop run end-compute
+    compute result-std rounded = rm-out-std-dev-u(2)
+        on size error move 1 to return-code stop run end-compute
+    display "uncertain moment " result-value " +/- " result-std end-display
     goback.
 copy "rm-uncertain-calls.cpy".
 ```
 
 ```text
-PENDING
+plain reaction 4.000
+plain moment 4.000
+uncertain reaction 4.000 +/- 0.200
+uncertain moment 4.000 +/- 0.200
 ```
 
 ## Warnings, corners and unavailable outputs

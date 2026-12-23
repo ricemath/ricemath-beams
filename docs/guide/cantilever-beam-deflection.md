@@ -64,9 +64,4 @@ Use consistent force units in p, w and E. Ratio-based formulas avoid explicit le
 
 All these cantilever types support `ClosedFormExtremes::extremes`; `Beam::at` returns a section response. See the [API index](../../README.md#function-index), [simply supported guide](simply-supported-beam-deflection.md), [fixed and propped guide](fixed-and-propped-beam-deflection.md), and [overhang guide](overhanging-beam-deflection.md).
 
-## Numbers with an uncertainty
-
-Plain calls keep the same signature, type, result bits and speed.
-There is no new argument and nothing more to install for a plain call.
-See [Numbers with an uncertainty](numbers-with-an-uncertainty.md) for optional
-measured inputs, supported functions, warnings and unavailable outputs.
+Plain calls keep the same signature, type, result bits and speed, with no new argument or installation. See [Numbers with an uncertainty](numbers-with-an-uncertainty.md) for optional measured inputs and warnings.

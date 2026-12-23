@@ -1,5 +1,4 @@
 # Compute fixed beam and propped cantilever deflection
-
 Compute fixed-fixed beam or propped cantilever shear (kN), bending moment (kN·m), slope (rad) and deflection (m) with closed-form Euler-Bernoulli beam theory. Stiffness is constant; the propped case is fixed at the left and simply supported at the right.
 
 ## Compute and compare midspan responses
@@ -68,9 +67,4 @@ Do not mix N-based E with kN-based loads. Ratio-based formulas avoid forming spa
 
 Use `ClosedFormExtremes::extremes` for fixed point, fixed uniform and propped uniform cases; use `search_extremes(beam, e, i, &[])` for a propped point force. See the [API index](../../README.md#function-index), [simply supported guide](simply-supported-beam-deflection.md), [cantilever guide](cantilever-beam-deflection.md), and [overhang guide](overhanging-beam-deflection.md).
 
-## Numbers with an uncertainty
-
-Plain calls keep the same signature, type, result bits and speed.
-There is no new argument and nothing more to install for a plain call.
-See [Numbers with an uncertainty](numbers-with-an-uncertainty.md) for optional
-measured inputs, supported functions, warnings and unavailable outputs.
+Plain calls keep the same signature, type, result bits and speed, with no new argument or installation. See [Numbers with an uncertainty](numbers-with-an-uncertainty.md) for optional measured inputs and warnings.

@@ -65,9 +65,4 @@ Keep force and stiffness units consistent. Both f32 and f64 are supported; ratio
 See the [constructor and method index](../../README.md#function-index), [cantilever guide](cantilever-beam-deflection.md), [fixed and propped guide](fixed-and-propped-beam-deflection.md), and [overhang guide](overhanging-beam-deflection.md).
 `ClosedFormExtremes::extremes` serves point, uniform and triangular loads; use `search_extremes` for partial uniform, couple and end-moment cases, supplying every applied couple position.
 
-## Numbers with an uncertainty
-
-Plain calls keep the same signature, type, result bits and speed.
-There is no new argument and nothing more to install for a plain call.
-See [Numbers with an uncertainty](numbers-with-an-uncertainty.md) for optional
-measured inputs, supported functions, warnings and unavailable outputs.
+Plain calls keep the same signature, type, result bits and speed, with no new argument or installation. See [Numbers with an uncertainty](numbers-with-an-uncertainty.md) for optional measured inputs and warnings.
