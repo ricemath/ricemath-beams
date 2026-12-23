@@ -1,5 +1,8 @@
 # Changelog
 
+- Add optional measured influence overloads in Ada and measured influence and beam
+  overloads in Fortran, with COBOL `-U` propagate calls, notes and oracle replay tests.
+
 ## Unreleased
 
 - Add native Go `U` and `Propagate` uncertainty forms for six influence functions and ten

@@ -393,6 +393,34 @@ Use this library under the MIT licence or Apache Licence 2.0, at your option.
 See the licence links below and [the beam library page](https://ricemath.com/beams).
 The square root code retains its notice in ada/LICENSE-libm.
 
+## Numbers with uncertainty
+
+Plain calls do not change. The optional overloads of the six influence functions
+accept `Measured` records in the same input order. Instantiate `Ricemath_Beams.Influence`
+as `B` for `Float` or `Long_Float`:
+
+```ada
+Plain := B.Influence_Moment (4.0, 1.0, 2.0);
+Measured_Result := B.Influence_Moment ((4.0, 0.001), (1.0, 0.002), (2.0, 0.003));
+```
+
+Declare `Plain` as `B.Result` and `Measured_Result` as `B.Uncertain_Result`.
+Test `Success` first. Read the measured value with `B.Value (Measured_Result)`,
+its `Std_Dev`, and its `Gradient` in input order (unused trailing entries are zero).
+`B.Image (Measured_Result)` shows the note and input name; `Note` zero means no warning.
+A `near_limit` note gives a valid result, including near a continuous corner.
+A jump makes this single output fail; reading it through `Value` raises `B.Unavailable_Error`.
+Errors retain the existing `Fault` record. Invalid deviations name `std_dev`.
+
+A zero deviation marks an exact input. An optional `Correlation` matrix follows
+the measured inputs; without it, inputs are independent. Matrix dimensions must
+match the number of inputs. Standard deviations use each input's unit.
+The overloads call the C `_propagate` functions for correlation and seam decisions,
+with native Ada derivatives away from seams. To use these overloads, build the
+C library and link with `-Wl,--no-as-needed -L/path/to/library -lricemath_beams_capi`.
+The original plain calls still build and run without C. See `ada/tests/uncertain_edges.adb`.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

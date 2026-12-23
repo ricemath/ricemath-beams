@@ -637,6 +637,39 @@ names inputs whose uncertainty reaches a limit or corner. Near a point load, she
 be unavailable while moment, slope, and deflection remain available. Each result field
 reports its own availability. Formatting an available result shows its warning.
 
+## Optional uncertainty in Ada, Fortran and COBOL
+
+Plain calls do not change. In Ada and Fortran, use a measured value and standard
+deviation for each input with the same function name. The language pages show
+plain and measured calls side by side, notes and correlation matrices:
+[Ada](../ada.md#numbers-with-uncertainty) and
+[Fortran](../../fortran/README.md#numbers-with-uncertainty).
+
+COBOL uses paragraphs ending in `-U` from `cobol/copy/rm-uncertain-calls.cpy`,
+with array storage from `rm-uncertain.cpy`. The plain call comes first:
+
+```cobol
+call static "rm_beams_influence_reaction_a" using
+    by value rm-value-u(1) rm-value-u(2)
+    by reference plain-result rm-beams-error-detail returning rm-status-u
+end-call
+perform rm-beams-influence-reaction-a-u
+```
+
+For the measured call, set `rm-value-u` and `rm-std-dev-u` in the plain input order.
+A zero deviation is exact. Keep `rm-corr-pointer-u` null for independent inputs,
+or point it at a row-major correlation matrix. Beam calls also set `rm-kind-u`.
+The paragraphs call the C functions ending in `_propagate`.
+Check `rm-status-u`, each `rm-note-u`, and then `rm-out-value-u`,
+`rm-out-std-dev-u` and `rm-gradient-u`. Gradients are output-major, with one
+entry per input. Note kind is `mod(note,256)` and the input position is
+`integer(note/256)`, starting at one. `rm-beams-note-text-u` returns text for the
+first output in `rm-note-pointer-u`. A `near_limit` note (kind 1) keeps success;
+an unavailable output (kind 2) has a jump and must not be read. Other outputs
+remain available. `cobol/example/uncertain.cob` shows and tests how to read the
+text and name the input. Errors name their reason in `rm-beams-error-detail`.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
