@@ -49,6 +49,7 @@ sub _uncertain_inputs {
         my @constructor = @{ $beam->{args} };
         my @counts      = ( 3, 2, 4, 2, 3, 3, 3, 2, 2, 4, 2, 3, 2, 3, 2, 3, 3 );
         croak 'kind has no uncertain form' if !defined $kind || $kind < 0 || $kind > 16;
+        croak 'wrong beam argument count' if @constructor < $counts[$kind];
         splice @constructor, $counts[$kind] if @constructor > $counts[$kind];
         unshift @inputs, @constructor;
         my $first = $kind >= 6 && $kind <= 10 ? 'length' : 'span';
@@ -68,6 +69,7 @@ sub _uncertain {
     my ( $row,  $precision, @inputs )    = @_;
     my ( $name, $cname,     $arguments ) = @{$row};
     my @names = split /[ ]/xms, $arguments;
+    croak "$name expects " . scalar @names . ' arguments' if @inputs != @names;
     my ( $kind, $input_names, $flat_inputs ) = _uncertain_inputs( $name, \@names, \@inputs );
     @names  = @{$input_names};
     @inputs = @{$flat_inputs};
