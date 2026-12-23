@@ -283,6 +283,8 @@ BODY=BODY[:cstart]+BODY[cend:]
     + static+cdecl+'end Ricemath_Beams.Uncertain_C;\n')
 s=s.replace('with Interfaces;\nwith Interfaces.C.Strings;\nwith System;\n\n',
             'with Interfaces.C.Strings;\nwith Ricemath_Beams.Uncertain_C;\n\n')
-s=s.replace('with System;\n', '')
+s=s.replace('with System;\n', '').replace('with Interfaces;\n', '')
+s=s.replace('with Interfaces.C.Strings;\n', '', s.count('with Interfaces.C.Strings;\n')-1)
+s=s.replace('with Ricemath_Beams.Uncertain_C;\n', '', s.count('with Ricemath_Beams.Uncertain_C;\n')-1)
 s=s.replace('end Ricemath_Beams.Influence;', marker+'\n   use Ricemath_Beams.Uncertain_C;\n'+BODY+'end Ricemath_Beams.Influence;')
 p.write_text(s)
