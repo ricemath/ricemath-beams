@@ -1,6 +1,7 @@
 """Emit binding tests from the generated oracle table; never transcribe its values."""
 
 import re
+from dataclasses import dataclass, field
 from decimal import Decimal
 from pathlib import Path
 
@@ -39,160 +40,162 @@ def anum(s: str) -> str:
     return s if "." in s or "e" in s.lower() else s + ".0"
 
 
-def _fortran_inputs(
-    corr: list[str] | None,
-    deviations: list[str],
-    f: list[str],
-    n: int,
-    name: str,
-    rownum: int,
-    values: list[str],
-) -> None:
-    f += [f"  ! Reference row {rownum}: {name}", "  m = measured(0.0_c_double, 0.0_c_double)"]
-    for j, (v, u) in enumerate(zip(values, deviations, strict=True), 1):
-        f += [f"  m({j}) = measured({fnum(v)}, {fnum(u)})"]
-    f += ["  corr = 0"]
-    for j in range(n):
-        f += [f"  corr({j + 1},{j + 1}) = 1"]
-    if corr:
-        for j in range(n):
-            for k in range(n):
-                f += [f"  corr({j + 1},{k + 1}) = {fnum(corr[j * n + k])}"]
+@dataclass(kw_only=True)
+class Context:
+    """Values for one emitted binding or reference row."""
+
+    ada: list[str] = field(default_factory=list)
+    chunks: list[str] = field(default_factory=list)
+    cname: str = ""
+    cob: list[str] = field(default_factory=list)
+    corr: list[str] | None = None
+    deviations: list[str] = field(default_factory=list)
+    f: list[str] = field(default_factory=list)
+    field: str = ""
+    grads: list[str] = field(default_factory=list)
+    influence: bool = False
+    k: int = 0
+    kind: int = 0
+    n: int = 0
+    name: str = ""
+    op: str = ""
+    rownum: int = 0
+    std: str = ""
+    values: list[str] = field(default_factory=list)
 
 
-def _fortran_checks(f: list[str], grads: list[str], n: int, rownum: int, std: str) -> None:
-    f += [
-        f"  if (status /= 0) error stop 'plain {rownum}'",
+def _fortran_inputs(context: Context) -> None:
+    context.f += [
+        f"  ! Reference row {context.rownum}: {context.name}",
+        "  m = measured(0.0_c_double, 0.0_c_double)",
+    ]
+    for j, (v, u) in enumerate(zip(context.values, context.deviations, strict=True), 1):
+        context.f += [f"  m({j}) = measured({fnum(v)}, {fnum(u)})"]
+    context.f += ["  corr = 0"]
+    for j in range(context.n):
+        context.f += [f"  corr({j + 1},{j + 1}) = 1"]
+    if context.corr:
+        for j in range(context.n):
+            for k in range(context.n):
+                context.f += [f"  corr({j + 1},{k + 1}) = {fnum(context.corr[j * context.n + k])}"]
+
+
+def _fortran_checks(context: Context) -> None:
+    context.f += [
+        f"  if (status /= 0) error stop 'plain {context.rownum}'",
         "  if (transfer(result%value,0_c_int64_t) /= transfer(plain,0_c_int64_t)) &",
-        f"    error stop 'bits {rownum}'",
+        f"    error stop 'bits {context.rownum}'",
         "  expected = 0",
     ]
-    for j, g in enumerate(grads, 1):
-        f += [f"  expected({j}) = {fnum(g)}"]
-    f += [
-        f"  do j=1,{n}",
+    for j, g in enumerate(context.grads, 1):
+        context.f += [f"  expected({j}) = {fnum(g)}"]
+    context.f += [
+        f"  do j=1,{context.n}",
         "    if (abs(result%gradient(j)-expected(j)) > &",
         "      1e-9_c_double*abs(expected(j)) + 64*epsilon(plain)*maxval(abs(expected))) &",
-        f"      error stop 'gradient {rownum}'",
+        f"      error stop 'gradient {context.rownum}'",
         "  end do",
-        f"  if (abs(result%std_dev-{fnum(std)}) > &",
-        f"    1e-9_c_double*abs({fnum(std)})+1e-45_c_double) &",
-        f"    error stop 'std_dev {rownum}'",
+        f"  if (abs(result%std_dev-{fnum(context.std)}) > &",
+        f"    1e-9_c_double*abs({fnum(context.std)})+1e-45_c_double) &",
+        f"    error stop 'std_dev {context.rownum}'",
     ]
 
 
-def _cobol_row(
-    cname: str,
-    cob: list[str],
-    corr: list[str] | None,
-    deviations: list[str],
-    field: str,
-    grads: list[str],
-    influence: bool,
-    k: int,
-    kind: int,
-    n: int,
-    name: str,
-    op: str,
-    rownum: int,
-    std: str,
-    values: list[str],
-) -> None:
-    cob += [
-        f"move {rownum} to test-row",
-        f"move {n} to input-count",
+def _cobol_row(context: Context) -> None:
+    context.cob += [
+        f"move {context.rownum} to test-row",
+        f"move {context.n} to input-count",
         "initialize rm-inputs-u rm-deviations-u",
         "initialize expected-gradient rm-correlation-u",
         "set rm-corr-pointer-u to null",
     ]
-    for j, (v, u, g) in enumerate(zip(values, deviations, grads, strict=True), 1):
-        cob += [
+    for j, (v, u, g) in enumerate(
+        zip(context.values, context.deviations, context.grads, strict=True), 1
+    ):
+        context.cob += [
             f"move {v} to rm-value-u({j})",
             f"move {u} to rm-std-dev-u({j})",
             f"move {g} to eg({j})",
         ]
-    cob += [f"move {std} to expected-std"]
-    if corr:
-        for j, c in enumerate(corr, 1):
-            cob += [f"move {c} to rm-corr-u({j})"]
-        cob += ["set rm-corr-pointer-u to address of rm-correlation-u"]
-    if influence:
-        cob += [
-            f'call static "{cname}" using',
-            "  by value " + " ".join(f"rm-value-u({j})" for j in range(1, n + 1)),
+    context.cob += [f"move {context.std} to expected-std"]
+    if context.corr:
+        for j, c in enumerate(context.corr, 1):
+            context.cob += [f"move {c} to rm-corr-u({j})"]
+        context.cob += ["set rm-corr-pointer-u to address of rm-correlation-u"]
+    if context.influence:
+        context.cob += [
+            f'call static "{context.cname}" using',
+            "  by value " + " ".join(f"rm-value-u({j})" for j in range(1, context.n + 1)),
             "  by reference plain-output rm-beams-error-detail returning rm-status-u",
             "end-call",
-            f"perform rm-beams-{name.replace('_', '-')}-u",
+            f"perform rm-beams-{context.name.replace('_', '-')}-u",
             "move 1 to field-index",
         ]
     else:
-        cob += ["initialize rm-beams-beam", f"move {kind} to beam-kind rm-kind-u"]
-        for j in range(1, k + 1):
-            cob += [f"move rm-value-u({j}) to beam-arg({j})"]
-        cob += [f'call static "{cname}" using', "  by reference rm-beams-beam"]
-        if n > k:
-            cob += ["  by value " + " ".join(f"rm-value-u({j})" for j in range(k + 1, n + 1))]
-        cob += [
+        context.cob += ["initialize rm-beams-beam", f"move {context.kind} to beam-kind rm-kind-u"]
+        for j in range(1, context.k + 1):
+            context.cob += [f"move rm-value-u({j}) to beam-arg({j})"]
+        context.cob += [f'call static "{context.cname}" using', "  by reference rm-beams-beam"]
+        if context.n > context.k:
+            context.cob += [
+                "  by value "
+                + " ".join(f"rm-value-u({j})" for j in range(context.k + 1, context.n + 1))
+            ]
+        context.cob += [
             "  by reference plain-output rm-beams-error-detail returning rm-status-u",
             "end-call",
-            f"perform rm-beams-{op}-u",
-            f"move {FIELDS[op].index(field) + 1} to field-index",
+            f"perform rm-beams-{context.op}-u",
+            f"move {FIELDS[context.op].index(context.field) + 1} to field-index",
         ]
-    cob += ["perform check-reference"]
+    context.cob += ["perform check-reference"]
 
 
-def _influence(
-    ada: list[str],
-    cname: str,
-    corr: list[str] | None,
-    deviations: list[str],
-    f: list[str],
-    grads: list[str],
-    n: int,
-    name: str,
-    rownum: int,
-    std: str,
-    values: list[str],
-) -> None:
-    args = ", ".join(f"m({j})" for j in range(1, n + 1))
-    pargs = ", ".join(f"m({j})%value" for j in range(1, n + 1))
-    f += [
-        f"  status = {cname}({args}, result, correlation=corr(1:{n},1:{n}))",
-        f"  if (status /= 0) error stop 'reference {rownum}'",
-        f"  status = {cname}({pargs}, plain)",
+def _influence(context: Context) -> None:
+    args = ", ".join(f"m({j})" for j in range(1, context.n + 1))
+    pargs = ", ".join(f"m({j})%value" for j in range(1, context.n + 1))
+    context.f += [
+        f"  status = {context.cname}({args}, result, correlation=corr(1:{context.n},1:{context.n}))",
+        f"  if (status /= 0) error stop 'reference {context.rownum}'",
+        f"  status = {context.cname}({pargs}, plain)",
     ]
-    aname = "Influence_" + name.removeprefix("influence_").title()
+    aname = "Influence_" + context.name.removeprefix("influence_").title()
     aargs = ", ".join(
-        f"B.Measured'({anum(v)}, {anum(u)})" for v, u in zip(values, deviations, strict=True)
+        (
+            f"B.Measured'({anum(v)}, {anum(u)})"
+            for v, u in zip(context.values, context.deviations, strict=True)
+        )
     )
-    ada += [
-        f"   --  Reference row {rownum}",
+    context.ada += [
+        f"   --  Reference row {context.rownum}",
         f"   R := B.{aname}",
-        f"     ({aargs}" + (");" if not corr else ","),
+        f"     ({aargs}" + (");" if not context.corr else ","),
     ]
-    if corr:
-        ada += [
+    if context.corr:
+        context.ada += [
             "      ["
             + ",\n       ".join(
-                "[" + ", ".join(anum(x) for x in corr[j * n : (j + 1) * n]) + "]" for j in range(n)
+                "["
+                + ", ".join(anum(x) for x in context.corr[j * context.n : (j + 1) * context.n])
+                + "]"
+                for j in range(context.n)
             )
             + "]);"
         ]
-    ada += [
-        f"   P := B.{aname} ({', '.join(map(anum, values))});",
+    context.ada += [
+        f"   P := B.{aname} ({', '.join(map(anum, context.values))});",
         "   Check (["
-        + ", ".join(map(anum, grads))
-        + (", others => 0.0" if n < 5 else "")
-        + f"], {anum(std)});",
+        + ", ".join(map(anum, context.grads))
+        + (", others => 0.0" if context.n < 5 else "")
+        + f"], {anum(context.std)});",
     ]
 
 
-def _beam(chunks: list[str], cname: str, f: list[str], n: int, rownum: int) -> None:
-    kind = KIND[chunks[0]]
-    op = chunks[1]
-    field = chunks[2]
+def _beam(context: Context) -> None:
+    kind = KIND[context.chunks[0]]
+    op = context.chunks[1]
+    field = context.chunks[2]
     k = 3 if kind in [0, 5, 6] else 2
-    f += [
+    context.f += [
         f"  beam%kind = {kind}",
         "  beam%args = m(1:4)",
         "  pb%kind = beam%kind",
@@ -201,18 +204,18 @@ def _beam(chunks: list[str], cname: str, f: list[str], n: int, rownum: int) -> N
     ]
     obj = {"reactions": "r", "at": "a", "extremes": "e"}[op]
     pobj = {"reactions": "pr", "at": "pa", "extremes": "pe"}[op]
-    extra = ", ".join(f"m({j})" for j in range(k + 1, n + 1))
-    pextra = ", ".join(f"m({j})%value" for j in range(k + 1, n + 1))
-    f += [
-        f"  status = {cname}(beam, "
+    extra = ", ".join(f"m({j})" for j in range(k + 1, context.n + 1))
+    pextra = ", ".join(f"m({j})%value" for j in range(k + 1, context.n + 1))
+    context.f += [
+        f"  status = {context.cname}(beam, "
         + (extra + ", " if extra else "")
-        + f"{obj}, correlation=corr(1:{n},1:{n}))",
-        f"  if (status /= 0) error stop 'reference {rownum}'",
+        + f"{obj}, correlation=corr(1:{context.n},1:{context.n}))",
+        f"  if (status /= 0) error stop 'reference {context.rownum}'",
     ]
     member = field + "_value" if op == "extremes" and field in ["moment", "deflection"] else field
-    f += [
+    context.f += [
         f"  result = {obj}%{member}",
-        f"  status = {cname}(pb, " + (pextra + ", " if pextra else "") + f"{pobj})",
+        f"  status = {context.cname}(pb, " + (pextra + ", " if pextra else "") + f"{pobj})",
         f"  plain = {pobj}%{member}",
     ]
 
@@ -301,28 +304,48 @@ def generate() -> None:
         op = chunks[1] if not influence else ""
         field = chunks[2] if not influence else ""
         k = 3 if kind in [0, 5, 6] else 2
-        _fortran_inputs(corr, deviations, f, n, name, rownum, values)
+        _fortran_inputs(
+            Context(
+                corr=corr, deviations=deviations, f=f, n=n, name=name, rownum=rownum, values=values
+            )
+        )
         if influence:
-            _influence(ada, cname, corr, deviations, f, grads, n, name, rownum, std, values)
+            _influence(
+                Context(
+                    ada=ada,
+                    cname=cname,
+                    corr=corr,
+                    deviations=deviations,
+                    f=f,
+                    grads=grads,
+                    n=n,
+                    name=name,
+                    rownum=rownum,
+                    std=std,
+                    values=values,
+                )
+            )
         else:
-            _beam(chunks, cname, f, n, rownum)
-        _fortran_checks(f, grads, n, rownum, std)
+            _beam(Context(chunks=chunks, cname=cname, f=f, n=n, rownum=rownum))
+        _fortran_checks(Context(f=f, grads=grads, n=n, rownum=rownum, std=std))
         _cobol_row(
-            cname,
-            cob,
-            corr,
-            deviations,
-            field,
-            grads,
-            influence,
-            k,
-            kind,
-            n,
-            name,
-            op,
-            rownum,
-            std,
-            values,
+            Context(
+                cname=cname,
+                cob=cob,
+                corr=corr,
+                deviations=deviations,
+                field=field,
+                grads=grads,
+                influence=influence,
+                k=k,
+                kind=kind,
+                n=n,
+                name=name,
+                op=op,
+                rownum=rownum,
+                std=std,
+                values=values,
+            )
         )
     f += ['  print *, "Fortran uncertainty reference: 360 rows passed"', "end program"]
     ada += [
@@ -341,7 +364,10 @@ def generate() -> None:
         "  end-perform",
         "  perform varying test-j from 1 by 1 until test-j > input-count",
         "    compute grad-index = (field-index - 1) * input-count + test-j",
-        "    compute delta-value = function abs(rm-gradient-u(grad-index) - eg(test-j))",
+        "    move 0 to delta-value",
+        "    if rm-gradient-u(grad-index) not = eg(test-j)",
+        "      compute delta-value = function abs(rm-gradient-u(grad-index) - eg(test-j)) end-compute",
+        "    end-if",
         "    compute tolerance-value = 0.000000001 * function abs(eg(test-j))",
         "       + 64 * 0.0000000000000002220446049250313 * largest-gradient",
         "    if delta-value > tolerance-value perform failed end-if",
@@ -365,7 +391,9 @@ def generate() -> None:
     cobtext = "\n".join(cob) + "\n"
     cobtext = cobtext.replace('\n    " plain "', ' " plain "')
     cobtext = re.sub(r"(?m)^(\s*display .*?)(\.)?$", r"\1 end-display\2", cobtext)
-    cobtext = re.sub(r"(?m)^(\s*compute .*?)(?=\n(?!       \+))", r"\1 end-compute", cobtext)
+    cobtext = re.sub(
+        r"(?m)^(\s*compute (?:(?!end-compute).)*?)(?=\n(?!       \+))", r"\1 end-compute", cobtext
+    )
     cobtext = cobtext.replace(" * largest-gradient\n", " * largest-gradient end-compute\n")
     cobtext = re.sub(
         r"(?m)^move (-?[0-9.]+(?:[eE][-+]?[0-9]+)?) to ",

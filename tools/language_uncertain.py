@@ -1,6 +1,7 @@
 """Generate Fortran overloads and COBOL calls from the frozen C uncertainty ABI."""
 
 import re
+from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -20,30 +21,42 @@ FIELDS = {
 }
 
 
-def _interface(base: str, declarations: list[str], proc: str, real: str, scalar: bool) -> None:
-    declarations += [
-        f"  interface {base}",
-        f"    procedure :: {base}_plain",
-        f"    module procedure {proc}",
+@dataclass(kw_only=True)
+class Context:
+    """Values for one emitted binding or reference row."""
+
+    args: list[str] = field(default_factory=list)
+    base: str = ""
+    bodies: list[str] = field(default_factory=list)
+    declarations: list[str] = field(default_factory=list)
+    name: str = ""
+    proc: str = ""
+    real: str = ""
+    scalar: bool = False
+
+
+def _interface(context: Context) -> None:
+    context.declarations += [
+        f"  interface {context.base}",
+        f"    procedure :: {context.base}_plain",
+        f"    module procedure {context.proc}",
         "  end interface",
         "  interface",
-        f"    function {base}_propagate( &",
+        f"    function {context.base}_propagate( &",
     ]
-    declarations += [
-        (
-            "      value, std_dev, corr, ov, ou, note, grad, detail) &"
-            if scalar
-            else "      kind, value, std_dev, corr, ov, ou, note, grad, detail) &"
-        ),
-        f'      bind(c, name="{base}_propagate") result(status)',
+    context.declarations += [
+        "      value, std_dev, corr, ov, ou, note, grad, detail) &"
+        if context.scalar
+        else "      kind, value, std_dev, corr, ov, ou, note, grad, detail) &",
+        f'      bind(c, name="{context.base}_propagate") result(status)',
         "      import",
     ]
-    if not scalar:
-        declarations += ["      integer(c_int32_t), value :: kind"]
-    declarations += [
-        f"      real({real}), intent(in) :: value(*), std_dev(*)",
+    if not context.scalar:
+        context.declarations += ["      integer(c_int32_t), value :: kind"]
+    context.declarations += [
+        f"      real({context.real}), intent(in) :: value(*), std_dev(*)",
         "      type(c_ptr), value :: corr",
-        f"      real({real}), intent(inout) :: ov(*), ou(*), grad(*)",
+        f"      real({context.real}), intent(inout) :: ov(*), ou(*), grad(*)",
         "      integer(c_int32_t), intent(inout) :: note(*)",
         "      type(rm_beams_error_detail), intent(inout) :: detail",
         "      integer(c_int32_t) :: status",
@@ -52,15 +65,15 @@ def _interface(base: str, declarations: list[str], proc: str, real: str, scalar:
     ]
 
 
-def _inputs(args: list[str], bodies: list[str], scalar: bool) -> None:
-    if scalar:
-        bodies += [f"    n = {len(args)}", "    names = ''"]
-        for j, a in enumerate(args, 1):
-            bodies += [f"    names({j}) = '{a}'"]
-        for j, a in enumerate(args, 1):
-            bodies += [f"    v({j}) = {a}%value", f"    u({j}) = {a}%std_dev"]
+def _inputs(context: Context) -> None:
+    if context.scalar:
+        context.bodies += [f"    n = {len(context.args)}", "    names = ''"]
+        for j, a in enumerate(context.args, 1):
+            context.bodies += [f"    names({j}) = '{a}'"]
+        for j, a in enumerate(context.args, 1):
+            context.bodies += [f"    v({j}) = {a}%value", f"    u({j}) = {a}%std_dev"]
     else:
-        bodies += [
+        context.bodies += [
             "    names = [character(len=16) :: 'span', 'w', '', '', '', '', '']",
             "    if (beam%kind == 6 .or. beam%kind == 7 .or. &",
             "        beam%kind == 8 .or. beam%kind == 10) names(1) = 'length'",
@@ -80,19 +93,18 @@ def _inputs(args: list[str], bodies: list[str], scalar: bool) -> None:
             "      u(j) = beam%args(j)%std_dev",
             "    end do",
         ]
-        for j, a in enumerate(args, 1):
-            bodies += [
+        for j, a in enumerate(context.args, 1):
+            context.bodies += [
                 f"    names(n+{j}) = '{a}'",
                 f"    v(n+{j}) = {a}%value",
                 f"    u(n+{j}) = {a}%std_dev",
             ]
-        bodies += [f"    n = n + {len(args)}"]
+        context.bodies += [f"    n = n + {len(context.args)}"]
 
 
-def _outputs(bodies: list[str], name: str, real: str, scalar: bool) -> None:
-    # C gradients have n contiguous entries per output; unpack from flat storage.
-    if scalar:
-        bodies += [
+def _outputs(context: Context) -> None:
+    if context.scalar:
+        context.bodies += [
             "    out%value = ov(1)",
             "    out%std_dev = ou(1)",
             "    out%note = note(1)",
@@ -101,13 +113,13 @@ def _outputs(bodies: list[str], name: str, real: str, scalar: bool) -> None:
             "    out%gradient(1:n) = grad(1:n,1)",
         ]
     else:
-        bodies += [
+        context.bodies += [
             "    block",
-            f"      real({real}) :: flat(28)",
+            f"      real({context.real}) :: flat(28)",
             "      flat = reshape(grad, [28])",
         ]
-        for j, field in enumerate(FIELDS[name], 1):
-            bodies += [
+        for j, field in enumerate(FIELDS[context.name], 1):
+            context.bodies += [
                 f"      out%{field}%value = ov({j})",
                 f"      out%{field}%std_dev = ou({j})",
                 f"      out%{field}%note = note({j})",
@@ -115,7 +127,7 @@ def _outputs(bodies: list[str], name: str, real: str, scalar: bool) -> None:
                 f"      out%{field}%gradient = 0",
                 f"      out%{field}%gradient(1:n) = flat({j - 1}*n+1:{j}*n)",
             ]
-        bodies += ["    end block"]
+        context.bodies += ["    end block"]
 
 
 def generate_fortran() -> None:
@@ -152,7 +164,9 @@ def generate_fortran() -> None:
             base = f"rm_beams_{name}{suffix}"
             scalar = name.startswith("influence")
             proc = base + "_measured"
-            _interface(base, declarations, proc, real, scalar)
+            _interface(
+                Context(base=base, declarations=declarations, proc=proc, real=real, scalar=scalar)
+            )
             all_args = args if scalar else ["beam", *args]
             bodies += [
                 f"  function {proc}("
@@ -175,7 +189,7 @@ def generate_fortran() -> None:
                 "    type(c_ptr) :: corr",
                 "    character(len=16) :: names(7)",
             ]
-            _inputs(args, bodies, scalar)
+            _inputs(Context(args=args, bodies=bodies, scalar=scalar))
             bodies += [
                 "    corr = c_null_ptr",
                 "    if (present(correlation)) then",
@@ -204,7 +218,7 @@ def generate_fortran() -> None:
                 "    if (present(detail)) detail = fault",
                 "    if (status /= RM_BEAMS_OK) return",
             ]
-            _outputs(bodies, name, real, scalar)
+            _outputs(Context(bodies=bodies, name=name, real=real, scalar=scalar))
             bodies += [f"  end function {proc}"]
     declarations += [
         "  interface",
