@@ -4,5 +4,6 @@
     <RootNamespace>RiceMath.Beams</RootNamespace>
     <Version>0.1.2</Version>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
   </PropertyGroup>
 </Project>

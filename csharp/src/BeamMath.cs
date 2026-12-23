@@ -462,7 +462,7 @@ public static unsafe class BeamMath
         return handles;
     }
 
-    private static void Unpin(GCHandle[] handles)
+    private static void UnpinF32(GCHandle[] handles)
     {
         foreach (var h in handles)
         {
@@ -491,7 +491,7 @@ public static unsafe class BeamMath
         }
         finally
         {
-            Unpin(handles);
+            UnpinF32(handles);
         }
 
         return result;
@@ -516,7 +516,7 @@ public static unsafe class BeamMath
         }
         finally
         {
-            Unpin(handles);
+            UnpinF32(handles);
         }
 
         return result;
