@@ -10,26 +10,48 @@ no JNI code and no other Java package.
 
 ## Install
 
-Get the Java sources from [the Java package](https://github.com/ricemath/ricemath-beams/tree/main/java).
-Build the C library from the same release, or use its shared library for your system.
-The file is `libricemath_beams_capi.so` on Linux, `libricemath_beams_capi.dylib`
-on macOS, or `ricemath_beams_capi.dll` on Windows.
+Add one dependency. The jar includes the C library; there is no native library to install.
 
-From the source directory, compile the Java package and make a jar:
+Maven:
 
-```sh
-cargo build --offline --locked -j 2 --release -p ricemath-beams-capi
-javac --release 22 -d target/java java/src/main/java/com/ricemath/beams/*.java
-jar --create --file target/ricemath-beams.jar -C target/java com/ricemath/beams
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-beams</artifactId>
+  <version>0.1.2</version>
+</dependency>
 ```
 
-Put the jar on your class path. Always start Java with
-`--enable-native-access=ALL-UNNAMED`. Set `-Dricemath.beams.lib` to the full
-path of the shared library. The loader uses that property first, then
-`RICEMATH_BEAMS_LIB`, then `/native/<file name>` in the jar, then the system
-library path. An explicit property or environment path that fails gives an error;
-it does not silently select another copy. The Java sources do not include a
-packed native library. A jar with one must match your operating system and CPU.
+Gradle:
+
+```gradle
+implementation("com.ricemath:ricemath-beams:0.1.2")
+```
+
+The jar supports these platforms:
+
+| System | CPU | Jar directory |
+|---|---|---|
+| Linux (glibc) | x86-64 | `native/linux-x86_64/` |
+| Linux (glibc) | ARM64 | `native/linux-aarch64/` |
+| macOS | Intel x86-64 | `native/macos-x86_64/` |
+| macOS | Apple Silicon ARM64 | `native/macos-aarch64/` |
+| Windows | x86-64 | `native/windows-x86_64/` |
+
+Always start Java with `--enable-native-access=ALL-UNNAMED`. The loader copies
+its platform's library to a private temporary folder. It unloads and removes
+that copy and the folder when the process exits normally. Forced termination
+can leave the folder behind.
+
+To use a separate C library, set `-Dricemath.beams.lib` to its full path, or set
+`RICEMATH_BEAMS_LIB`. The property takes precedence over the environment,
+then the loader checks the jar. A failed explicit path gives an error. A missing
+jar platform gives an error that names the platform and `ricemath.beams.lib`.
+Windows ARM64 and Linux musl need a matching separate C library.
+
+To build a jar for this machine from the sources, run the project gate. It writes
+`target/ricemath-beams.jar`. A Maven build uses any platform libraries staged
+under `java/src/main/resources/native/`.
 
 ## Complete example
 
@@ -57,7 +79,7 @@ Compile and run it on Linux:
 
 ```sh
 javac --release 22 -cp target/ricemath-beams.jar Example.java
-java --enable-native-access=ALL-UNNAMED -Dricemath.beams.lib="$PWD/target/release/libricemath_beams_capi.so" -cp target/ricemath-beams.jar:. Example
+java --enable-native-access=ALL-UNNAMED -cp target/ricemath-beams.jar:. Example
 ```
 
 Output:

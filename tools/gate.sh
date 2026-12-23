@@ -276,6 +276,35 @@ cargo build --offline --locked $J --no-default-features --target thumbv7em-none-
 step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-beams-capi
 
+step "Java Maven metadata: Central fields and Cargo version, no dependencies"
+python3 -I - <<'PY_JAVA_POM'
+from pathlib import Path
+import tomllib
+import xml.etree.ElementTree as ET
+
+pom = ET.parse('java/pom.xml').getroot()
+ns = {'m': 'http://maven.apache.org/POM/4.0.0'}
+def value(path):
+    return (pom.findtext('/'.join('m:' + part for part in path.split('/')), namespaces=ns) or '').strip()
+assert value('groupId') == 'com.ricemath'
+assert value('artifactId') == 'ricemath-beams'
+assert value('version') == tomllib.loads(Path('Cargo.toml').read_text())['package']['version']
+assert value('url') == 'https://ricemath.com'
+for field in ('modelVersion', 'name', 'description', 'developers/developer/name', 'developers/developer/url',
+              'scm/connection', 'scm/developerConnection', 'scm/url'):
+    assert value(field), f'Missing Maven Central field: {field}'
+licenses = pom.findall('m:licenses/m:license', ns)
+assert {entry.findtext('m:name', namespaces=ns) for entry in licenses} == {'MIT', 'Apache-2.0'}
+assert all(entry.findtext('m:url', namespaces=ns) for entry in licenses)
+assert not pom.findall('.//m:dependency', ns), 'Java package must have no dependency'
+plugins = {entry.findtext('m:artifactId', namespaces=ns): entry for entry in pom.findall('m:build/m:plugins/m:plugin', ns)}
+for plugin, goal in (('maven-source-plugin', 'jar-no-fork'), ('maven-javadoc-plugin', 'jar')):
+    assert plugins[plugin].findtext('m:version', namespaces=ns)
+    assert goal in [node.text for node in plugins[plugin].findall('.//m:goal', ns)]
+assert value('properties/maven.compiler.release') == '22'
+print('Java Maven metadata: required fields, source and javadoc jars, version ' + value('version') + ' agree')
+PY_JAVA_POM
+
 step "Java: strict Java 22 compilation, documentation, header coverage, replay, errors, loader and four threads"
 bash java/run-tests.sh
 mkdir -p target/capi

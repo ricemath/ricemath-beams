@@ -16,7 +16,7 @@ public final class LoaderTest {
         if (extra != null && extra.equals("unsupported")) command.add("-Dos.arch=unsupported-cpu");
         if (property != null) command.add("-Dricemath.beams.lib=" + property);
         if (libraryPath != null) command.add("-Djava.library.path=" + libraryPath);
-        command.add(LoaderTest.class.getName()); command.add("probe");
+        command.add(LoaderTest.class.getName()); command.add("unsupported".equals(extra) ? "probe-loader" : "probe");
         var builder = new ProcessBuilder(command).redirectErrorStream(true);
         builder.environment().remove("RICEMATH_BEAMS_LIB");
         if (environment != null) builder.environment().put("RICEMATH_BEAMS_LIB", environment);
@@ -34,6 +34,8 @@ public final class LoaderTest {
      * @throws Exception on a failed loader route
      */
     public static void main(String[] args) throws Exception {
+        if (args[0].equals("platform")) { System.out.println(NativeLibrary.platform()); return; }
+        if (args[0].equals("probe-loader")) { NativeLibrary.load(); throw new AssertionError("Missing platform loaded"); }
         if (args[0].equals("probe")) { System.out.println(Beams.version()); return; }
         Path library = Path.of(args[0]).toAbsolutePath();
         String expected = run(library, library.toString(), library + ".missing", null, null);
