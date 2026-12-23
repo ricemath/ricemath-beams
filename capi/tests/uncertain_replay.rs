@@ -1,7 +1,7 @@
 //! Replay `tests/data/uncertain_reference.tsv` through the uncertain C exports, and test the edge cases.
 #[cfg(test)]
 mod t {
-    use core::{mem::MaybeUninit, mem::offset_of, mem::size_of, ptr::null, ptr::null_mut};
+    use core::{mem::offset_of, mem::size_of, mem::MaybeUninit, ptr::null, ptr::null_mut};
     use ricemath_beams_capi::uncertain::*;
     use ricemath_beams_capi::*;
 
@@ -237,12 +237,25 @@ mod t {
     #[test]
     fn mixed_exact_and_measured_input_keeps_the_full_gradient() {
         let v = [4.0, 2.0];
-        let mut exact = Outs { value: [0.0; 4], std_dev: [0.0; 4], note: [0; 4], grad: [0.0; 32] };
-        let mut both = Outs { value: [0.0; 4], std_dev: [0.0; 4], note: [0; 4], grad: [0.0; 32] };
+        let mut exact = Outs {
+            value: [0.0; 4],
+            std_dev: [0.0; 4],
+            note: [0; 4],
+            grad: [0.0; 32],
+        };
+        let mut both = Outs {
+            value: [0.0; 4],
+            std_dev: [0.0; 4],
+            note: [0; 4],
+            grad: [0.0; 32],
+        };
         let f = influence_fn("influence_reaction_a");
         assert_eq!(call_influence(f, &v, &[0.0, 0.01], null(), &mut exact), 0);
         assert_eq!(call_influence(f, &v, &[0.001, 0.01], null(), &mut both), 0);
-        assert!(exact.grad[0] != 0.0, "exact input gradient is its full partial derivative");
+        assert!(
+            exact.grad[0] != 0.0,
+            "exact input gradient is its full partial derivative"
+        );
         assert!(close(exact.grad[0], both.grad[0]) && close(exact.grad[1], both.grad[1]));
         assert_eq!(exact.value[0].to_bits(), both.value[0].to_bits());
     }
