@@ -176,25 +176,25 @@ def array_adapter(export: Export) -> str:
                 members = ["length", "w", "p", "a"]
                 lines.extend(record_array(ctype, key, members, index, scalar))
             elif "rm_beams_beam" in typ:
-                lines.append(f"    require_size({a}, 5);")
-                lines.append(
-                    f"    {ctype} beam = {{(uint32_t)integer_element({a}, 0, UINT32_MAX), {{0}}}};"
-                )
-                lines.append(
-                    f"    for (size_t q = 0; q < 4; q++) "
-                    f"beam.args[q] = ({scalar})value_at({a}, q + 1);"
+                lines.extend(
+                    (
+                        f"    require_size({a}, 5);",
+                        f"    {ctype} beam = {{(uint32_t)integer_element({a}, 0, UINT32_MAX), {{0}}}};",
+                        f"    for (size_t q = 0; q < 4; q++) "
+                        f"beam.args[q] = ({scalar})value_at({a}, q + 1);",
+                    )
                 )
                 args.append("&beam")
                 index += 1
                 continue
             else:
-                lines.append(f"    size_t {key}_n = vector_size({a});")
-                lines.append(
-                    f"    {ctype} *{key} = mxCalloc({key}_n + 1, sizeof *{key});"
-                )
-                lines.append(
-                    f"    for (size_t q = 0; q < {key}_n; q++) "
-                    f"{key}[q] = ({scalar})value_at({a}, q);"
+                lines.extend(
+                    (
+                        f"    size_t {key}_n = vector_size({a});",
+                        f"    {ctype} *{key} = mxCalloc({key}_n + 1, sizeof *{key});",
+                        f"    for (size_t q = 0; q < {key}_n; q++) "
+                        f"{key}[q] = ({scalar})value_at({a}, q);",
+                    )
                 )
             cleanup.append(f"mxFree({key});")
             args.append(key)
@@ -215,16 +215,22 @@ def adapter_tail(
     """Close a typed adapter: call the C function and copy the records out."""
     name, _, output, fields, _, mode = export
     count = "spans_n" if mode == 2 else "1"
-    lines.append(f"    {output} r[{16 if mode == 2 else 1}];")
-    lines.append(f"    int32_t rc = rm_beams_{name}({', '.join(args)}, r, d);")
+    lines.extend(
+        (
+            f"    {output} r[{16 if mode == 2 else 1}];",
+            f"    int32_t rc = rm_beams_{name}({', '.join(args)}, r, d);",
+        )
+    )
     stores = " ".join(
         f"o[q * {len(fields)} + {n}] = (double)r[q].{f};" for n, f in enumerate(fields)
     )
-    lines.append(
-        f"    if (rc == 0) {{ for (size_t q = 0; q < {count}; q++) {{ {stores} }} }}"
+    lines.extend(
+        (
+            f"    if (rc == 0) {{ for (size_t q = 0; q < {count}; q++) {{ {stores} }} }}",
+            "    " + " ".join(cleanup),
+            "    return rc;",
+        )
     )
-    lines.append("    " + " ".join(cleanup))
-    lines.append("    return rc;")
     return (
         f"static int32_t call_{name}(const mxArray *const *a, size_t k, "
         f"double *o, rm_beams_error_detail *d) {{\n" + "\n".join(lines) + "\n}\n"
