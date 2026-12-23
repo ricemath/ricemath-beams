@@ -1416,23 +1416,6 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
 
-## Technical notes
-
-These notes are for maintainers.
-
-- The package is `wasm/js/`: `beams.js`, the hand-written types `beams.d.ts`, and `beams.wasm`. The module has no import and no allocator beyond its own.
-- The module ABI (exports, `what` codes, the function numbers, the 128-byte error record) is in [docs/wasm.md](https://github.com/ricemath/ricemath-beams/blob/main/docs/wasm.md).
-- Build: `cargo build --release --target wasm32-unknown-unknown -p ricemath-beams-wasm`. The output is `target/wasm32-unknown-unknown/release/ricemath_beams_wasm.wasm`. There is no wasm-bindgen, wasm-pack or npm step.
-- Test: `node --test wasm/tests/readme.mjs` runs each example of this page and compares its output with the block after it.
-
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
-
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
-
-
 ## Numbers with uncertainty
 
 Plain calls do not change. For the six influence functions and the supported closed-form beam
@@ -1457,3 +1440,21 @@ is returned in `warnings` and sent to `console.warn`; it preserves the result.
 The supported beam kinds are simple point, uniform, triangular and end moments;
 cantilever point, uniform, triangular and end couple; fixed uniform; and propped uniform.
 End moments have no uncertain extremes. Slice-based functions have no uncertain form.
+
+
+## Technical notes
+
+These notes are for maintainers.
+
+- The package is `wasm/js/`: `beams.js`, the hand-written types `beams.d.ts`, and `beams.wasm`. The module has no import and no allocator beyond its own.
+- The module ABI (exports, `what` codes, the function numbers, the 128-byte error record) is in [docs/wasm.md](https://github.com/ricemath/ricemath-beams/blob/main/docs/wasm.md).
+- Build: `cargo build --release --target wasm32-unknown-unknown -p ricemath-beams-wasm`. The output is `target/wasm32-unknown-unknown/release/ricemath_beams_wasm.wasm`. There is no wasm-bindgen, wasm-pack or npm step.
+- Test: `node --test wasm/tests/readme.mjs` runs each example of this page and compares its output with the block after it.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
+
