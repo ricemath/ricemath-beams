@@ -14,6 +14,8 @@ Find the how-to page for a beam quantity (reaction, shear force, bending moment,
 - [Compute continuous beams by the three-moment equation](continuous-beam-three-moment-equation.md): uniform load and one point force per span.
 - [Find maximum beam moment and deflection](maximum-beam-moment-and-deflection.md): closed forms or bounded search.
 
+- [Numbers with an uncertainty](numbers-with-an-uncertainty.md): optional measured inputs, warnings and linked inputs.
+
 ## Which function do I need?
 
 | Question or synonym | Page |
