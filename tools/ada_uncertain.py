@@ -211,6 +211,11 @@ BODY += """   function C_Note_Text (Note : Interfaces.C.int)
             return (False, Invalid (Std_Text'Access, Bad_Uncertainty'Access));
          end if;
       end loop;
+      for Coefficient of Correlation loop
+         if not F.Is_Finite (Coefficient) then
+            return (False, Invalid (Corr_Text'Access, Bad_Uncertainty'Access));
+         end if;
+      end loop;
       if (if Real'Size > 32 then C_Reaction_A_D'Address else C_Reaction_A_S'Address)
         = System.Null_Address
       then
@@ -219,7 +224,7 @@ BODY += """   function C_Note_Text (Note : Interfaces.C.int)
       if not Nominal.Success then
          return (False, Nominal.Fault);
       end if;
-      if Correlation'Length (1) /= 0
+      if (Correlation'Length (1) /= 0 or else Correlation'Length (2) /= 0)
         and then (Correlation'Length (1) /= Count
                   or else Correlation'Length (2) /= Count)
       then
