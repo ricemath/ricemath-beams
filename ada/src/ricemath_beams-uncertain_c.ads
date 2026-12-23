@@ -1,7 +1,7 @@
 with Interfaces.C.Strings;
 with System;
 
-package Ricemath_Beams.Uncertain_C is
+private package Ricemath_Beams.Uncertain_C is
    C_Required_Text  : aliased constant String :=
      "measured calls require the C library";
    Std_Text         : aliased constant String := "std_dev";

@@ -421,6 +421,28 @@ C library and link with `-Wl,--no-as-needed -L/path/to/library -lricemath_beams_
 The original plain calls still build and run without C. See `ada/tests/uncertain_edges.adb`.
 
 
+### Value
+
+**Call:** `B.Value (Item)` reads the nominal value of a measured influence result.
+
+**Units:** The units of the influence function's plain result.
+
+**Errors:** Raises `B.Unavailable_Error` when `Item.Success` is false or the output
+is unavailable. Read `B.Image (Item)` for the reason before handling that output.
+
+**Example:** `Nominal := B.Value (Measured_Result);` after checking `Success`.
+
+### Image
+
+**Call:** `B.Image (Item)` returns the note text, or the error text of a failed result.
+
+**Units:** Text has no units.
+
+**Errors:** None. A `near_limit` note names the input and retains a valid result.
+
+**Example:** `Ada.Text_IO.Put_Line (B.Image (Measured_Result));`
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

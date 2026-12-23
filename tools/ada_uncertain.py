@@ -323,7 +323,7 @@ cend = BODY.index("   function Value (Item : Uncertain_Result)")
 cdecl = BODY[cstart:cend]
 BODY = BODY[:cstart] + BODY[cend:]
 (ROOT / "ada/src/ricemath_beams-uncertain_c.ads").write_text(
-    "with Interfaces.C.Strings;\nwith System;\n\npackage Ricemath_Beams.Uncertain_C is\n"
+    "with Interfaces.C.Strings;\nwith System;\n\nprivate package Ricemath_Beams.Uncertain_C is\n"
     + static
     + cdecl
     + "end Ricemath_Beams.Uncertain_C;\n"
