@@ -1,3 +1,4 @@
+#!/usr/bin/env perl
 use 5.020;
 use strict;
 use warnings;
@@ -12,8 +13,10 @@ if ( !-f $path || !eval { Math::RiceMath::Beams::FFI::find_library(); 1 } ) {
     plan( skip_all => 'uncertain reference replay requires repository and C library' );
 }
 open my $reference, '<', $path or croak "Cannot read reference: $OS_ERROR";
+my @rows = <$reference>;
+close $reference or croak "Cannot close reference: $OS_ERROR";
 my $count = 0;
-while ( my $line = <$reference> ) {
+for my $line (@rows) {
     next if $line =~ /\A\#/xms;
     chomp $line;
     my ( $name, $vs, $us, $corr, $gs, $sigma ) = split /\t/xms, $line;
@@ -68,7 +71,6 @@ while ( my $line = <$reference> ) {
     }
     $count++;
 }
-close $reference or croak "Cannot close reference: $OS_ERROR";
 ok( $count >= 30, 'reference rows replayed' );
 for my $suffix ( '', '_f32' ) {
     my $call = Math::RiceMath::Beams->can( 'influence_reaction_a' . $suffix );
