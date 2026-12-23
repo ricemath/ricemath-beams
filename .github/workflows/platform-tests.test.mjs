@@ -276,3 +276,53 @@ test('Given broken Maven release contracts, when checked, then regressions fail'
     assert.throws(() => checkMaven(bad), undefined, from);
   }
 });
+
+// Run the publication guards with a fake HTTP response; these tests cannot upload a bundle.
+function publishGuard(mode, tag = 'v0.1.2', credentials = false) {
+  const workflow = read('maven.yml');
+  const script = workflow.split("          python3 - <<'PY'\n").at(-1).split('\n          PY')[0].replace(/^          /gm, '');
+  const prelude = `
+import io, os, tempfile, urllib.request, urllib.error
+from pathlib import Path
+context = tempfile.TemporaryDirectory()
+os.chdir(context.name)
+Path('dist').mkdir()
+Path('dist/pom.xml').write_text(${JSON.stringify(read('../../java/pom.xml'))})
+def fake_open(request, **kwargs):
+    if not isinstance(request, str):
+        raise AssertionError('Publication is forbidden in this test')
+    if ${JSON.stringify(mode)} == 'existing':
+        return io.BytesIO(b'published')
+    raise urllib.error.HTTPError(request, 404 if ${JSON.stringify(mode)} == 'missing' else 503, 'test response', {}, None)
+urllib.request.urlopen = fake_open
+`;
+  const version = read('../../java/pom.xml').match(/<version>([^<]+)<\/version>/)[1];
+  return spawnSync('python3', ['-I', '-c', prelude + '\n' + script], {
+    encoding: 'utf8', timeout: 3000,
+    env: { PATH: process.env.PATH, GITHUB_REF_NAME: tag.replace('0.1.2', version),
+      CENTRAL_USERNAME: credentials ? 'unused-test-user' : '', CENTRAL_PASSWORD: '', SIGNING_KEY: '', SIGNING_PASSPHRASE: '' },
+  });
+}
+
+test('Given an existing Central version, when publication runs without secrets, then it exits without upload', () => {
+  const result = publishGuard('existing');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /already on Maven Central; nothing to publish/);
+});
+
+test('Given an unpublished Central version, when a secret is absent, then publication names the missing secret', () => {
+  for (const credentials of [false, true]) {
+    const result = publishGuard('missing', 'v0.1.2', credentials);
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, new RegExp(`Missing Maven Central secret: CENTRAL_${credentials ? 'PASSWORD' : 'USERNAME'}`));
+  }
+});
+
+test('Given an incorrect tag or Central outage, when publication runs, then it stops before signing or upload', () => {
+  const tag = publishGuard('existing', 'v999.0.0');
+  assert.notEqual(tag.status, 0);
+  assert.match(tag.stderr, /Tag must equal v plus the POM version/);
+  const outage = publishGuard('outage');
+  assert.notEqual(outage.status, 0);
+  assert.match(outage.stderr, /503/);
+});
