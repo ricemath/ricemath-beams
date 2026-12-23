@@ -20,3 +20,5 @@ The full gate passed 781 Python ctypes tests, plus Go cross builds, Ada, and For
 Compiled Python module checks passed. The gate is building and installing the wheel to replay ordinary and uncertain calls with the compiled backend.
 Installed-wheel replay and uncertainty tests passed (20 tests), confirming the compiled backend dispatch. The gate is continuing through Perl and R packaging checks.
 The full gate passed installed-wheel tests and all 442 R assertions, then MATLAB/Octave checks. Excel checks are the remaining stage.
+All Python and R gate checks passed, including wheel uncertainty dispatch and R oracle replay. Excel checks passed; the final Windows XLL stage is running.
+Completed: XDG_CACHE_HOME="$PWD/target/cache" nice -n 10 tools/gate.sh exited 0 and ended with GATE GREEN. Python ctypes (781 tests), installed wheel (20 tests), and R (442 assertions) passed; no publishing or git writes were performed.
