@@ -65,34 +65,41 @@ static void test_uncertain_edges(HMODULE dll) {
     cells = uncertain_cells(invoke_uncertain(dll, "influence_shear", a, u, 3));
     if (cells != NULL) { check(cells[0].xltype == xltypeErr && uncertain_contains(&cells[2], "jump")); }
 }
+static unsigned uncertain_reference_row(HMODULE dll, char **fields) {
+    double a[5] = {0}; double deviations[5] = {0};
+    const size_t n = uncertain_numbers(fields[1], a);
+    check(uncertain_numbers(fields[2], deviations) == n);
+    XLOPER12 u[5] = {0};
+    for (size_t j = 0; j < n; ++j) { u[j].xltype = xltypeNum; u[j].val.num = deviations[j]; }
+    const XLOPER12 *plain = invoke(dll, fields[0], n == 2 ? TWO : n == 3 ? THREE : FIVE, a, n);
+    if (plain == NULL) { check(0); return 0; }
+    const double nominal = plain->val.num;
+    const XLOPER12 *cells = uncertain_cells(invoke_uncertain(dll, fields[0], a, u, n));
+    if (cells == NULL) { return 0; }
+    const double expected = strtod(fields[5], NULL);
+    check(cells[0].xltype == xltypeNum && same_bits(cells[0].val.num, nominal));
+    check(cells[1].xltype == xltypeNum && fabs(cells[1].val.num - expected) <= 1e-9 * expected);
+    check(equal(&cells[2], "")); return 1;
+
+}
+static int uncertain_fields(char *line, char **fields) {
+    fields[0] = line;
+    for (size_t j = 1; j < 6; ++j) {
+        fields[j] = strchr(fields[j - 1], '\t');
+        if (fields[j] == NULL) { return 0; }
+        *fields[j]++ = '\0';
+    }
+    return 1;
+}
 static void test_uncertain(HMODULE dll) {
     FILE *input = fopen("tests/data/uncertain_reference.tsv", "r");
     if (input == NULL) { check(0); return; }
     char line[4096]; unsigned count = 0;
     while (fgets(line, sizeof line, input) != NULL) {
         if (strncmp(line, "influence_", 10) != 0) { continue; }
-        char *fields[6] = {line}; int valid = 1;
-        for (size_t j = 1; j < 6; ++j) {
-            fields[j] = strchr(fields[j - 1], '\t');
-            if (fields[j] == NULL) { valid = 0; break; }
-            *fields[j]++ = '\0';
-        }
-        if (!valid) { check(0); continue; }
-        if (strcmp(fields[3], "none") != 0) { continue; }
-        double a[5] = {0}; double deviations[5] = {0};
-        const size_t n = uncertain_numbers(fields[1], a);
-        check(uncertain_numbers(fields[2], deviations) == n);
-        XLOPER12 u[5] = {0};
-        for (size_t j = 0; j < n; ++j) { u[j].xltype = xltypeNum; u[j].val.num = deviations[j]; }
-        const XLOPER12 *plain = invoke(dll, fields[0], n == 2 ? TWO : n == 3 ? THREE : FIVE, a, n);
-        if (plain == NULL) { check(0); continue; }
-        const double nominal = plain->val.num;
-        const XLOPER12 *cells = uncertain_cells(invoke_uncertain(dll, fields[0], a, u, n));
-        if (cells == NULL) { continue; }
-        const double expected = strtod(fields[5], NULL);
-        check(cells[0].xltype == xltypeNum && same_bits(cells[0].val.num, nominal));
-        check(cells[1].xltype == xltypeNum && fabs(cells[1].val.num - expected) <= 1e-9 * expected);
-        check(equal(&cells[2], "")); ++count;
+        char *fields[6] = {0};
+        if (!uncertain_fields(line, fields)) { check(0); continue; }
+        if (strcmp(fields[3], "none") == 0) { count += uncertain_reference_row(dll, fields); }
     }
     (void)fclose(input); check(count == 30); test_uncertain_edges(dll);
     (void)printf("XLL uncertainty: %u reference rows and exact, invalid, limit and seam inputs\n", count);

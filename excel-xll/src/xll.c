@@ -110,43 +110,45 @@ static int32_t spans_input(XLOPER12 *input, rm_beams_span_load *spans, size_t *n
         if (code == 0 && (!(span >= 0 && span <= 16) || span != (double)(size_t)span)) { code = RM_BEAMS_INVALID_INPUT; } \
         if (code == 0) { code = rm_beams_##name(data, n, (size_t)span, x, e, i, &out, NULL); } return array_result(code, &out, 4); }
 static void string_value(XLOPER12 *out, XCHAR *buffer, const char *text);
+static int near_input(const rm_measured *inputs, size_t j) {
+    const double v = inputs[j].value; const double u = inputs[j].std_dev;
+    if (j == 0 || j >= 3) { return u > 0 && v <= 2 * u; }
+    const double distance_u = hypot(inputs[0].std_dev, u);
+    return (u > 0 && v <= 2 * u) || (distance_u > 0 && inputs[0].value - v <= 2 * distance_u);
+}
+static size_t append_warning(char *text, size_t capacity, size_t used, const char *input) {
+    if (used >= capacity) { return used; }
+    const int written = snprintf(text + used, capacity - used, "%s%s", used == 0 ? "near_limit: " : ", ", input);
+    return written > 0 ? used + (size_t)written : used;
+}
+static void uncertain_note(char *text, size_t capacity, int32_t note, const char *const *names,
+                           const rm_measured *inputs, size_t n) {
+    size_t used = 0;
+    for (size_t j = 0; j < n; ++j) {
+        if (near_input(inputs, j)) { used = append_warning(text, capacity, used, names[j]); }
+    }
+    if (note == 0) { return; }
+    const size_t index = (size_t)((uint32_t)note >> 8);
+    const char *input = index > 0 && index <= n ? names[index - 1] : "input";
+    if (n >= 3) {
+        const double seam_u = hypot(inputs[1].std_dev, inputs[2].std_dev);
+        if (seam_u > 0 && fabs(inputs[2].value - inputs[1].value) <= 2 * seam_u) { input = "load_x - section"; }
+    }
+    (void)append_warning(text, capacity, used, input);
+}
 /* Keep text and cells in thread-local storage until the next call on this thread. */
 static XLOPER12 *uncertain_result(int32_t code, rm_measured_out out, const rm_beams_error_detail *detail,
                                 const char *const *names, const rm_measured *inputs, size_t n) {
     static _Thread_local XLOPER12 cells[3];
     static _Thread_local XCHAR text[256];
     char note[256] = "";
-    for (size_t j = 0; j < 2; ++j) {
-        cells[j].xltype = code == 0 ? xltypeNum : xltypeErr;
-        if (code != 0) { cells[j].val.err = xlerrNum; }
-    }
+    cells[0].xltype = xltypeNum; cells[1].xltype = xltypeNum;
     cells[0].val.num = out.value; cells[1].val.num = out.std_dev;
     if (code != 0) {
+        cells[0].xltype = xltypeErr; cells[1].xltype = xltypeErr;
         cells[0].val.err = xlerrNum; cells[1].val.err = xlerrNum;
         (void)snprintf(note, sizeof note, "%s: %s", detail->field, detail->reason);
-    } else {
-        size_t used = 0;
-        for (size_t j = 0; j < n; ++j) {
-            const double v = inputs[j].value; const double u = inputs[j].std_dev;
-            const int positive = j == 0 || j >= 3;
-            const int near_bound = positive ? u > 0 && v <= 2 * u :
-                (u > 0 && v <= 2 * u) || (hypot(inputs[0].std_dev, u) > 0 &&
-                inputs[0].value - v <= 2 * hypot(inputs[0].std_dev, u));
-            if (near_bound && used < sizeof note) {
-                const int written = snprintf(note + used, sizeof note - used, "%s%s", used == 0 ? "near_limit: " : ", ", names[j]);
-                if (written > 0) { used += (size_t)written; }
-            }
-        }
-        if (out.note != 0 && used < sizeof note) {
-            const size_t index = (size_t)((uint32_t)out.note >> 8);
-            const char *input = index > 0 && index <= n ? names[index - 1] : "input";
-            if (n >= 3 && hypot(inputs[1].std_dev, inputs[2].std_dev) > 0 &&
-                fabs(inputs[2].value - inputs[1].value) <= 2 * hypot(inputs[1].std_dev, inputs[2].std_dev)) {
-                input = "load_x - section";
-            }
-            (void)snprintf(note + used, sizeof note - used, "%s%s", used == 0 ? "near_limit: " : ", ", input);
-        }
-    }
+    } else { uncertain_note(note, sizeof note, out.note, names, inputs, n); }
     string_value(&cells[2], text, note);
     result.xltype = xltypeMulti; result.val.array.lparray = cells;
     result.val.array.rows = 1; result.val.array.columns = 3;
