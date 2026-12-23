@@ -132,23 +132,22 @@ def test_wheel_holds_both_layers() -> None:
 
 
 def test_workflow_builds_and_publishes_by_trusted_publishing() -> None:
-    """Given the wheel caller, when read, then builds are shared and publishing stays local."""
+    """Given the wheel workflow, when read, then builds are inline and publishing is trusted."""
     workflows = ROOT / ".github/workflows"
     caller = (workflows / "wheels.yml").read_text()
-    shared = (workflows / "platform-wheels.yml").read_text()
+    build, publish = caller.split("\n  publish:\n", 1)
+    verify("uses: ./.github/workflows/" not in caller, "wheels.yml delegates its jobs")
+    verify('"$py/python" -m maturin build' in build, "image build does not use maturin")
+    verify("python -m maturin build" in build, "native build does not use maturin")
+    verify("cibuildwheel" not in caller, "wheels.yml uses cibuildwheel")
+    verify("uses: ricemath/" not in caller, "wheels.yml calls another repository")
     verify(
-        "uses: ./.github/workflows/platform-wheels.yml" in caller,
-        "wheels.yml does not call the shared wheel workflow",
-    )
-    verify("workflow_call:" in shared, "platform-wheels.yml is not reusable")
-    verify("PyO3/maturin-action@" in shared, "platform-wheels.yml does not use maturin-action")
-    verify("cibuildwheel" not in shared, "platform-wheels.yml still uses cibuildwheel")
-    verify(
-        "pypa/gh-action-pypi-publish@" in caller,
+        "pypa/gh-action-pypi-publish@" in publish,
         "wheels.yml has no trusted publish step",
     )
-    verify("pypa/gh-action-pypi-publish@" not in shared, "shared workflow publishes")
-    for text in (caller, shared):
+    verify("pypa/gh-action-pypi-publish@" not in build, "build job publishes")
+    verify("id-token:" not in build, "build job requests an identity token")
+    for text in (build, publish):
         lowered = text.lower()
         for word in ("secrets.", "twine", "pypi_token", "upload-release"):
             verify(word not in lowered, f"wheel workflow has {word}")

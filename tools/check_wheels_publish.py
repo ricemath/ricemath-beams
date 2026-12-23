@@ -234,9 +234,8 @@ def self_test() -> list[str]:
         ),
         "v* tag trigger": good.replace('tags: ["py-v*"]', 'tags: ["v*"]', 1),
         "id-token in a build job": good.replace(
-            "    uses: ./.github/workflows/platform-wheels.yml\n",
-            "    uses: ./.github/workflows/platform-wheels.yml\n"
-            "    permissions:\n      id-token: write\n",
+            "    runs-on: ${{ matrix.os }}\n",
+            "    runs-on: ${{ matrix.os }}\n    permissions:\n      id-token: write\n",
             1,
         ),
         "publish without needs": good.replace("    needs: [wheels]\n", "", 1),
@@ -246,7 +245,10 @@ def self_test() -> list[str]:
         "no version check": good.replace("GITHUB_REF_NAME#py-v", "GITHUB_REF_NAME", 1),
     }
     failures = [
-        "the check did not fail on: " + label for label, bad in cuts.items() if not check(bad)
+        "the mutation did not apply: " + label
+        if bad == good else "the check did not fail on: " + label
+        for label, bad in cuts.items()
+        if bad == good or not check(bad)
     ]
     shared_cuts = {
         "retired x86_64 macOS runner": shared.replace("os: macos-15-intel", "os: macos-13", 1),
