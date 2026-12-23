@@ -91,38 +91,38 @@ package body Ricemath_Beams.Influence is
    end record;
    --  BEGIN GENERATED ADA_BINDING_1
    function "+" (A, B : Jet) return Jet is
-      R : Jet := (A.V + B.V, [others => 0.0]);
-   begin
-      for J in R.G'Range loop
-         R.G (J) := A.G (J) + B.G (J);
-      end loop;
-      return R;
-   end "+";
-   function "-" (A, B : Jet) return Jet is
-      R : Jet := (A.V - B.V, [others => 0.0]);
-   begin
-      for J in R.G'Range loop
-         R.G (J) := A.G (J) - B.G (J);
-      end loop;
-      return R;
-   end "-";
-   function "*" (A, B : Jet) return Jet is
-      R : Jet := (A.V * B.V, [others => 0.0]);
-   begin
-      for J in R.G'Range loop
-         R.G (J) := A.G (J) * B.V + A.V * B.G (J);
-      end loop;
-      return R;
-   end "*";
-   function "/" (A, B : Jet) return Jet is
-      R : Jet := (A.V / B.V, [others => 0.0]);
-   begin
-      for J in R.G'Range loop
-         R.G (J) := (A.G (J) - R.V * B.G (J)) / B.V;
-      end loop;
-      return R;
-   end "/";
-   --  END GENERATED ADA_BINDING_1
+          R : Jet := (A.V + B.V, [others => 0.0]);
+       begin
+          for J in R.G'Range loop
+             R.G (J) := A.G (J) + B.G (J);
+          end loop;
+          return R;
+       end "+";
+       function "-" (A, B : Jet) return Jet is
+          R : Jet := (A.V - B.V, [others => 0.0]);
+       begin
+          for J in R.G'Range loop
+             R.G (J) := A.G (J) - B.G (J);
+          end loop;
+          return R;
+       end "-";
+       function "*" (A, B : Jet) return Jet is
+          R : Jet := (A.V * B.V, [others => 0.0]);
+       begin
+          for J in R.G'Range loop
+             R.G (J) := A.G (J) * B.V + A.V * B.G (J);
+          end loop;
+          return R;
+       end "*";
+       function "/" (A, B : Jet) return Jet is
+          R : Jet := (A.V / B.V, [others => 0.0]);
+       begin
+          for J in R.G'Range loop
+             R.G (J) := (A.G (J) - R.V * B.G (J)) / B.V;
+          end loop;
+          return R;
+       end "/";
+       --  END GENERATED ADA_BINDING_1
    function Native_Gradient
      (Op : Kind; Args : Gradient_Vector) return Gradient_Vector
    is
@@ -250,209 +250,111 @@ package body Ricemath_Beams.Influence is
    --  BEGIN GENERATED ADA_BINDING_3
       if Real'Size > 32 then
          declare
-            V, U   : aliased Values_D (1 .. Count);
-            Corr   : aliased Values_D (1 .. Count * Count);
-            Ov, Ou : aliased Values_D (1 .. 1);
-            Grad   : aliased Values_D (1 .. Count);
-         begin
-            for J in 1 .. Count loop
-               V (J) := Interfaces.C.double (Inputs (J).Value);
-               U (J) := Interfaces.C.double (Inputs (J).Std_Dev);
-               Args (J) := Inputs (J).Value;
-               for K in 1 .. Count loop
-                  Corr ((J - 1) * Count + K) :=
-                    (if Correlation'Length (1) = 0
-                     then (if J = K then 1.0 else 0.0)
-                     else
-                       Interfaces.C.double
-                         (Correlation
-                            (Correlation'First (1) + J - 1,
-                             Correlation'First (2) + K - 1)));
-               end loop;
-            end loop;
-            case Op is
-               when Reaction_A =>
-                  Status :=
-                    C_Reaction_A_D
-                      (V'Address,
-                       U'Address,
-                       Corr'Address,
-                       Ov'Address,
-                       Ou'Address,
-                       Note'Address,
-                       Grad'Address,
-                       Fault'Address);
-
-               when Reaction_B =>
-                  Status :=
-                    C_Reaction_B_D
-                      (V'Address,
-                       U'Address,
-                       Corr'Address,
-                       Ov'Address,
-                       Ou'Address,
-                       Note'Address,
-                       Grad'Address,
-                       Fault'Address);
-
-               when Shear      =>
-                  Status :=
-                    C_Shear_D
-                      (V'Address,
-                       U'Address,
-                       Corr'Address,
-                       Ov'Address,
-                       Ou'Address,
-                       Note'Address,
-                       Grad'Address,
-                       Fault'Address);
-
-               when Moment     =>
-                  Status :=
-                    C_Moment_D
-                      (V'Address,
-                       U'Address,
-                       Corr'Address,
-                       Ov'Address,
-                       Ou'Address,
-                       Note'Address,
-                       Grad'Address,
-                       Fault'Address);
-
-               when Deflection =>
-                  Status :=
-                    C_Deflection_D
-                      (V'Address,
-                       U'Address,
-                       Corr'Address,
-                       Ov'Address,
-                       Ou'Address,
-                       Note'Address,
-                       Grad'Address,
-                       Fault'Address);
-
-               when Slope      =>
-                  Status :=
-                    C_Slope_D
-                      (V'Address,
-                       U'Address,
-                       Corr'Address,
-                       Ov'Address,
-                       Ou'Address,
-                       Note'Address,
-                       Grad'Address,
-                       Fault'Address);
-            end case;
-            if Status = 0 then
-               Deviation := Real (Ou (1));
-               for J in 1 .. Count loop
-                  Gradient (J) := Real (Grad (J));
-               end loop;
-            end if;
-         end;
-      else
+                V, U : aliased Values_D (1 .. Count);
+                Corr : aliased Values_D (1 .. Count * Count);
+                Ov, Ou : aliased Values_D (1 .. 1);
+                Grad : aliased Values_D (1 .. Count);
+             begin
+                for J in 1 .. Count loop
+                   V (J) := Interfaces.C.double (Inputs (J).Value);
+                   U (J) := Interfaces.C.double (Inputs (J).Std_Dev);
+                   Args (J) := Inputs (J).Value;
+                   for K in 1 .. Count loop
+                      Corr ((J - 1) * Count + K) :=
+                        (if Correlation'Length (1) = 0
+                         then (if J = K then 1.0 else 0.0)
+                         else Interfaces.C.double
+                           (Correlation (Correlation'First (1) + J - 1,
+                                         Correlation'First (2) + K - 1)));
+                   end loop;
+                end loop;
+                case Op is
+                   when Reaction_A =>
+                      Status := C_Reaction_A_D
+                        (V'Address, U'Address, Corr'Address, Ov'Address,
+                         Ou'Address, Note'Address, Grad'Address, Fault'Address);
+                   when Reaction_B =>
+                      Status := C_Reaction_B_D
+                        (V'Address, U'Address, Corr'Address, Ov'Address,
+                         Ou'Address, Note'Address, Grad'Address, Fault'Address);
+                   when Shear =>
+                      Status := C_Shear_D
+                        (V'Address, U'Address, Corr'Address, Ov'Address,
+                         Ou'Address, Note'Address, Grad'Address, Fault'Address);
+                   when Moment =>
+                      Status := C_Moment_D
+                        (V'Address, U'Address, Corr'Address, Ov'Address,
+                         Ou'Address, Note'Address, Grad'Address, Fault'Address);
+                   when Deflection =>
+                      Status := C_Deflection_D
+                        (V'Address, U'Address, Corr'Address, Ov'Address,
+                         Ou'Address, Note'Address, Grad'Address, Fault'Address);
+                   when Slope =>
+                      Status := C_Slope_D
+                        (V'Address, U'Address, Corr'Address, Ov'Address,
+                         Ou'Address, Note'Address, Grad'Address, Fault'Address);
+                end case;
+                if Status = 0 then
+                   Deviation := Real (Ou (1));
+                   for J in 1 .. Count loop
+                      Gradient (J) := Real (Grad (J));
+                   end loop;
+                end if;
+             end;
+          else
          declare
-            V, U   : aliased Values_S (1 .. Count);
-            Corr   : aliased Values_S (1 .. Count * Count);
-            Ov, Ou : aliased Values_S (1 .. 1);
-            Grad   : aliased Values_S (1 .. Count);
-         begin
-            for J in 1 .. Count loop
-               V (J) := Interfaces.C.C_float (Inputs (J).Value);
-               U (J) := Interfaces.C.C_float (Inputs (J).Std_Dev);
-               Args (J) := Inputs (J).Value;
-               for K in 1 .. Count loop
-                  Corr ((J - 1) * Count + K) :=
-                    (if Correlation'Length (1) = 0
-                     then (if J = K then 1.0 else 0.0)
-                     else
-                       Interfaces.C.C_float
-                         (Correlation
-                            (Correlation'First (1) + J - 1,
-                             Correlation'First (2) + K - 1)));
-               end loop;
-            end loop;
-            case Op is
-               when Reaction_A =>
-                  Status :=
-                    C_Reaction_A_S
-                      (V'Address,
-                       U'Address,
-                       Corr'Address,
-                       Ov'Address,
-                       Ou'Address,
-                       Note'Address,
-                       Grad'Address,
-                       Fault'Address);
-
-               when Reaction_B =>
-                  Status :=
-                    C_Reaction_B_S
-                      (V'Address,
-                       U'Address,
-                       Corr'Address,
-                       Ov'Address,
-                       Ou'Address,
-                       Note'Address,
-                       Grad'Address,
-                       Fault'Address);
-
-               when Shear      =>
-                  Status :=
-                    C_Shear_S
-                      (V'Address,
-                       U'Address,
-                       Corr'Address,
-                       Ov'Address,
-                       Ou'Address,
-                       Note'Address,
-                       Grad'Address,
-                       Fault'Address);
-
-               when Moment     =>
-                  Status :=
-                    C_Moment_S
-                      (V'Address,
-                       U'Address,
-                       Corr'Address,
-                       Ov'Address,
-                       Ou'Address,
-                       Note'Address,
-                       Grad'Address,
-                       Fault'Address);
-
-               when Deflection =>
-                  Status :=
-                    C_Deflection_S
-                      (V'Address,
-                       U'Address,
-                       Corr'Address,
-                       Ov'Address,
-                       Ou'Address,
-                       Note'Address,
-                       Grad'Address,
-                       Fault'Address);
-
-               when Slope      =>
-                  Status :=
-                    C_Slope_S
-                      (V'Address,
-                       U'Address,
-                       Corr'Address,
-                       Ov'Address,
-                       Ou'Address,
-                       Note'Address,
-                       Grad'Address,
-                       Fault'Address);
-            end case;
-            if Status = 0 then
-               Deviation := Real (Ou (1));
-               for J in 1 .. Count loop
-                  Gradient (J) := Real (Grad (J));
-               end loop;
-            end if;
-         end;
-   --  END GENERATED ADA_BINDING_3
+                V, U : aliased Values_S (1 .. Count);
+                Corr : aliased Values_S (1 .. Count * Count);
+                Ov, Ou : aliased Values_S (1 .. 1);
+                Grad : aliased Values_S (1 .. Count);
+             begin
+                for J in 1 .. Count loop
+                   V (J) := Interfaces.C.C_float (Inputs (J).Value);
+                   U (J) := Interfaces.C.C_float (Inputs (J).Std_Dev);
+                   Args (J) := Inputs (J).Value;
+                   for K in 1 .. Count loop
+                      Corr ((J - 1) * Count + K) :=
+                        (if Correlation'Length (1) = 0
+                         then (if J = K then 1.0 else 0.0)
+                         else Interfaces.C.C_float
+                           (Correlation (Correlation'First (1) + J - 1,
+                                         Correlation'First (2) + K - 1)));
+                   end loop;
+                end loop;
+                case Op is
+                   when Reaction_A =>
+                      Status := C_Reaction_A_S
+                        (V'Address, U'Address, Corr'Address, Ov'Address,
+                         Ou'Address, Note'Address, Grad'Address, Fault'Address);
+                   when Reaction_B =>
+                      Status := C_Reaction_B_S
+                        (V'Address, U'Address, Corr'Address, Ov'Address,
+                         Ou'Address, Note'Address, Grad'Address, Fault'Address);
+                   when Shear =>
+                      Status := C_Shear_S
+                        (V'Address, U'Address, Corr'Address, Ov'Address,
+                         Ou'Address, Note'Address, Grad'Address, Fault'Address);
+                   when Moment =>
+                      Status := C_Moment_S
+                        (V'Address, U'Address, Corr'Address, Ov'Address,
+                         Ou'Address, Note'Address, Grad'Address, Fault'Address);
+                   when Deflection =>
+                      Status := C_Deflection_S
+                        (V'Address, U'Address, Corr'Address, Ov'Address,
+                         Ou'Address, Note'Address, Grad'Address, Fault'Address);
+                   when Slope =>
+                      Status := C_Slope_S
+                        (V'Address, U'Address, Corr'Address, Ov'Address,
+                         Ou'Address, Note'Address, Grad'Address, Fault'Address);
+                end case;
+                if Status = 0 then
+                   Deviation := Real (Ou (1));
+                   for J in 1 .. Count loop
+                      Gradient (J) := Real (Grad (J));
+                   end loop;
+                end if;
+             end;
+       --  END GENERATED ADA_BINDING_3
       end if;
       if Status /= 0 then
          if Status mod 256 = 1 then
@@ -482,60 +384,46 @@ package body Ricemath_Beams.Influence is
    end Propagate;
    --  BEGIN GENERATED ADA_BINDING_4
    function Influence_Reaction_A
-     (Span, Load_X : Measured;
-      Correlation  : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
-      return Uncertain_Result
-   is (Propagate
-         (Reaction_A,
-          [Span, Load_X],
-          Influence_Reaction_A (Span.Value, Load_X.Value),
-          Correlation));
-   function Influence_Reaction_B
-     (Span, Load_X : Measured;
-      Correlation  : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
-      return Uncertain_Result
-   is (Propagate
-         (Reaction_B,
-          [Span, Load_X],
-          Influence_Reaction_B (Span.Value, Load_X.Value),
-          Correlation));
-   function Influence_Shear
-     (Span, Section, Load_X : Measured;
-      Correlation           : Correlation_Matrix :=
-        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result
-   is (Propagate
-         (Shear,
-          [Span, Section, Load_X],
-          Influence_Shear (Span.Value, Section.Value, Load_X.Value),
-          Correlation));
-   function Influence_Moment
-     (Span, Section, Load_X : Measured;
-      Correlation           : Correlation_Matrix :=
-        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result
-   is (Propagate
-         (Moment,
-          [Span, Section, Load_X],
-          Influence_Moment (Span.Value, Section.Value, Load_X.Value),
-          Correlation));
-   function Influence_Deflection
-     (Span, Section, Load_X, E, I : Measured;
-      Correlation                 : Correlation_Matrix :=
-        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result
-   is (Propagate
-         (Deflection,
-          [Span, Section, Load_X, E, I],
-          Influence_Deflection
-            (Span.Value, Section.Value, Load_X.Value, E.Value, I.Value),
-          Correlation));
-   function Influence_Slope
-     (Span, Section, Load_X, E, I : Measured;
-      Correlation                 : Correlation_Matrix :=
-        [1 .. 0 => [1 .. 0 => 0.0]]) return Uncertain_Result
-   is (Propagate
-         (Slope,
-          [Span, Section, Load_X, E, I],
-          Influence_Slope
-            (Span.Value, Section.Value, Load_X.Value, E.Value, I.Value),
-          Correlation));
-   --  END GENERATED ADA_BINDING_4
+         (Span, Load_X : Measured;
+          Correlation : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
+          return Uncertain_Result
+       is (Propagate (Reaction_A, [Span, Load_X],
+           Influence_Reaction_A
+             (Span.Value, Load_X.Value), Correlation));
+       function Influence_Reaction_B
+         (Span, Load_X : Measured;
+          Correlation : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
+          return Uncertain_Result
+       is (Propagate (Reaction_B, [Span, Load_X],
+           Influence_Reaction_B
+             (Span.Value, Load_X.Value), Correlation));
+       function Influence_Shear
+         (Span, Section, Load_X : Measured;
+          Correlation : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
+          return Uncertain_Result
+       is (Propagate (Shear, [Span, Section, Load_X],
+           Influence_Shear
+             (Span.Value, Section.Value, Load_X.Value), Correlation));
+       function Influence_Moment
+         (Span, Section, Load_X : Measured;
+          Correlation : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
+          return Uncertain_Result
+       is (Propagate (Moment, [Span, Section, Load_X],
+           Influence_Moment
+             (Span.Value, Section.Value, Load_X.Value), Correlation));
+       function Influence_Deflection
+         (Span, Section, Load_X, E, I : Measured;
+          Correlation : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
+          return Uncertain_Result
+       is (Propagate (Deflection, [Span, Section, Load_X, E, I],
+           Influence_Deflection
+             (Span.Value, Section.Value, Load_X.Value, E.Value, I.Value), Correlation));
+       function Influence_Slope
+         (Span, Section, Load_X, E, I : Measured;
+          Correlation : Correlation_Matrix := [1 .. 0 => [1 .. 0 => 0.0]])
+          return Uncertain_Result
+       is (Propagate (Slope, [Span, Section, Load_X, E, I],
+           Influence_Slope
+             (Span.Value, Section.Value, Load_X.Value, E.Value, I.Value), Correlation));
+       --  END GENERATED ADA_BINDING_4
 end Ricemath_Beams.Influence;

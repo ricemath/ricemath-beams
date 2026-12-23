@@ -22,6 +22,17 @@ FIELDS = {
 }
 
 
+def update_region(path: str, label: str, content: str) -> None:
+    """Replace one generated region, preserving native source outside it."""
+    file = ROOT / path
+    source = file.read_text()
+    start = source.index("BEGIN GENERATED " + label)
+    start = source.index("\n", start) + 1
+    end = source.index("END GENERATED " + label, start)
+    end = source.rfind("\n", start, end) + 1
+    file.write_text(source[:start] + content + source[end:])
+
+
 @dataclass(kw_only=True)
 class Context:
     """Values for one emitted binding or reference row."""
