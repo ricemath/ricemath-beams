@@ -85,6 +85,7 @@ test_that("oracle beam deviations agree in each output field", {
     count <- if (key[1L] %in% c("simple_point", "cantilever_point")) 3L else 2L
     beam <- do.call(get(key[1L]), inputs[seq_len(count)])
     result <- do.call(get(key[2L]), c(list(beam), inputs[-seq_len(count)]))
-    expect_equal(result[[key[3L]]]$std_dev, as.double(cells[6L]), tolerance = 1e-9)
+    field <- if (key[2L] == "extremes" && key[3L] %in% c("moment", "deflection")) paste0(key[3L], "_value") else key[3L]
+    expect_equal(result[[field]]$std_dev, as.double(cells[6L]), tolerance = 1e-9)
   }
 })

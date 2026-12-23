@@ -8,3 +8,5 @@ Python and R focused suites pass. Added optional-protocol stubs and user example
 The numerical-search nominal values now stay separate from closed-form gradients, so uncertainty does not change plain search result bits. User examples and existing documentation checks pass.
 Added bit checks for exact measured inputs and numerical-search outputs in both precisions, plus invalid-deviation checks and R oracle correlation replay.
 R oracle replay and exact-search nominal tests pass (142 assertions total with existing tests). Python now covers f32/f64 exact measured bits and invalid standard deviations.
+The expanded R beam oracle replay exposed field-level mismatches; inspecting those before final validation. Python diagnostic, exact-bit, and partial-unavailability tests all pass.
+Gate reached Go staticcheck, then failed because its default cache is read-only. R beam oracle adapter now maps moment/deflection to the binding field names. Restarting the unchanged gate with a writable cache environment.
