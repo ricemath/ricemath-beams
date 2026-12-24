@@ -10,7 +10,7 @@ The package `beams` is the Go port of the Rust crate `ricemath-beams`. It uses o
 
 ## Install
 
-The Go module is not released today. `go get` does not work yet. Build it from a checkout of the repository:
+Install the module with `go get ricemath.com/beams@v0.1.2`. To build it from a checkout of the repository instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-beams
@@ -1180,7 +1180,7 @@ Give span, section, load position, E and I in that order. Span, E and I must be 
 
 Newest first. Only changes that a Go user can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-beams/blob/main/CHANGELOG.md).
 
-- **Unreleased:** the Go module has the same beam functions as the Rust crate, in `float32` and `float64`. Build it from a checkout, as the Install section shows. `go get` does not work yet.
+- **Released:** the Go module `ricemath.com/beams` v0.1.2 has the same beam functions as the Rust crate, in `float32` and `float64`. Install it with `go get ricemath.com/beams@v0.1.2`, or build it from a checkout, as the Install section shows.
 - The functions follow the Rust crate release 0.1.0 (2026-12-07) and release 0.1.1 (2026-12-08). Release 0.1.1 changed no function and no result.
 
 ## Help
