@@ -85,7 +85,10 @@ SpanEnds = RESULTS["SpanEnds"]
 SpanLoad = RESULTS["SpanLoad"]
 SpanSolution = RESULTS["SpanSolution"]
 continuous_at, continuous_at_f32 = pair("continuous_at")
+continuous_extremes, continuous_extremes_f32 = pair("continuous_extremes")
 continuous_span_ends, continuous_span_ends_f32 = pair("continuous_span_ends")
+influence_deflection, influence_deflection_f32 = pair("influence_deflection")
+influence_slope, influence_slope_f32 = pair("influence_slope")
 influence_moment, influence_moment_f32 = pair("influence_moment")
 influence_reaction_a, influence_reaction_a_f32 = pair("influence_reaction_a")
 influence_reaction_b, influence_reaction_b_f32 = pair("influence_reaction_b")
@@ -118,8 +121,12 @@ __all__ = [
     "UnknownError",
     "continuous_at",
     "continuous_at_f32",
+    "continuous_extremes",
+    "continuous_extremes_f32",
     "continuous_span_ends",
     "continuous_span_ends_f32",
+    "influence_deflection",
+    "influence_deflection_f32",
     "influence_moment",
     "influence_moment_f32",
     "influence_reaction_a",
@@ -128,6 +135,8 @@ __all__ = [
     "influence_reaction_b_f32",
     "influence_shear",
     "influence_shear_f32",
+    "influence_slope",
+    "influence_slope_f32",
     "moving_max_moment",
     "moving_max_moment_at",
     "moving_max_moment_at_f32",
