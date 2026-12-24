@@ -60,7 +60,7 @@ Keep the DLL on the program search path when you use its import library.
 The normal archive is the baseline build. Use it unless you know the processor level.
 The level archives are for x86-64 Linux and Windows only. Their names end with `-<level>`, for example
 `ricemath-beams-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3.tar.gz`.
-Every level build turns off fused multiply-add. A replay of the fixture results gives the same bits as the baseline build.
+Every level build turns off fused multiply-add. A replay of the stored results gives the same bits as the baseline build.
 
 | Archive | Level | Use |
 |---|---|---|
