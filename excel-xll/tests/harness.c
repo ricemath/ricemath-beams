@@ -349,7 +349,7 @@ static void stiffness_case(HMODULE dll, FILE *input, char *name, char *supports_
     }
 }
 static void test_stiffness(HMODULE dll) {
-    FILE *input = fopen("tests/data/stiffness.tsv", "r"); if (input == NULL) { check(0); return; }
+    FILE *input = fopen("tests/data/stiffness.tsv", "rb"); if (input == NULL) { check(0); return; }
     char line[4096]; unsigned cases = 0;
     while (fgets(line, sizeof line, input) != NULL) {
         if (line[0] != 'C') { continue; }
