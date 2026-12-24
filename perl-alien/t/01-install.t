@@ -196,14 +196,53 @@ subtest 'no network and no folder: message names the variable' => sub {
 
 subtest 'manifest file' => sub {
     my @rows = Alien::RiceMath::Install->read_manifest("$Bin/../share/manifest.tsv");
-    is( scalar( () = map { $_->{library} } @rows ) >= 10, 1, 'ten libraries or more rows' );
-    my ($beams) = grep { $_->{library} eq 'ricemath-beams' } @rows;
-    is( $beams->{status}, 'not released', 'beams is not released' );
-    is( $beams->{sha256}, undef,          'beams has no hash' );
-    for my $r ( grep { $_->{status} eq 'released' } @rows ) {
-        like( $r->{sha256}, qr/\A[0-9a-f]{64}\z/xms, "hash of $r->{archive}" );
+    my %by;
+    push @{ $by{ $_->{library} } }, $_ for @rows;
+    is( scalar( keys %by ), 10, 'ten libraries listed' );
+    my ($beams) = @{ $by{'ricemath-beams'} };
+    my @released = grep { $_ ne 'ricemath-beams' || $beams->{status} eq 'released' } sort keys %by;
+    is( scalar @released, 9 + ( $beams->{status} eq 'released' ? 1 : 0 ), 'released libraries' );
+    if ( $beams->{status} ne 'released' ) {
+        is( $beams->{status}, 'not released', 'beams is not released' );
+        is( $beams->{sha256}, undef,          'beams has no hash' );
     }
+    for my $lib ( sort keys %by ) {
+        next if $lib eq 'ricemath-beams' && $beams->{status} ne 'released';
+        my @r = @{ $by{$lib} };
+        is( scalar @r, 5, "five archives of $lib" );
+        is( [ sort map { $_->{target} } @r ],
+            [
+                sort qw(aarch64-apple-darwin aarch64-unknown-linux-gnu x86_64-apple-darwin
+                    x86_64-pc-windows-msvc x86_64-unknown-linux-gnu)
+            ],
+            "five targets of $lib"
+        );
+        for my $r (@r) {
+            is( $r->{status}, 'released', "status of $r->{archive}" );
+            like( $r->{sha256}, qr/\A[0-9a-f]{64}\z/xms, "hash of $r->{archive}" );
+            ok( index( $r->{archive}, $lib ) == 0 && index( $r->{archive}, $r->{target} ) > 0,
+                "archive name has library and target: $r->{archive}" );
+        }
+    }
+    is( [ grep { $_->{status} eq 'pending input' } @rows ], [], 'no pending input line' );
     like( Alien::RiceMath::Install->platform( 'linux', 'x86_64' ), qr/linux/xms, 'platform' );
+};
+
+subtest 'Makefile.PL prerequisites and unsupported platform' => sub {
+    my $mk = slurp("$Bin/../Makefile.PL");
+    like( $mk, qr/'IO::Socket::SSL'\s*=>\s*'1[.]42'/xms, 'IO::Socket::SSL 1.42 is a prerequisite' );
+    like( $mk, qr/'Net::SSLeay'\s*=>\s*'1[.]49'/xms,     'Net::SSLeay 1.49 is a prerequisite' );
+    my $dir = tempdir( CLEANUP => 1 );
+    make_path("$dir/lib/Alien/RiceMath");
+    spew( "$dir/Makefile.PL", $mk );
+    spew( "$dir/lib/Alien/RiceMath/Install.pm", slurp("$Bin/../lib/Alien/RiceMath/Install.pm") );
+    my $fake = q{BEGIN { require POSIX; no warnings q{redefine}; *POSIX::uname = sub { return ( q{Plan9}, q{h}, q{r}, q{v}, q{vax} ) } }};
+    local $ENV{ALIEN_RICEMATH_ARCHIVES} = q{};
+    my $out = qx{cd "$dir" && "$^X" -e '$fake; do q{./Makefile.PL}; exit 0' 2>&1};
+    my $code = $? >> 8;
+    is( $code, 0, 'exit code 0' );
+    like( $out, qr/OS\sunsupported.*$^O/xms, 'says OS unsupported with the platform name' );
+    ok( !-e "$dir/Makefile", 'no Makefile written' );
 };
 
 done_testing;
