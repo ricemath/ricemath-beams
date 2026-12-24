@@ -630,7 +630,7 @@ The batch functions are in the Rust library only.
 
 Newest first. Only changes that a Perl user can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-beams/blob/main/CHANGELOG.md).
 
-- **Unreleased:** `Math::RiceMath::Beams` has the influence, moving-load, extreme-value and continuous-beam functions, each in `f64` and `f32`, through the C library. Build it from a checkout, as the Install section shows. It is in no package registry.
+- **Released:** `Math::RiceMath::Beams` has the influence, moving-load, extreme-value and continuous-beam functions, each in `f64` and `f32`, through the C library. Install it with `cpanm Math::RiceMath::Beams`, or build it from a checkout, as the Install section shows.
 
 ## Help
 

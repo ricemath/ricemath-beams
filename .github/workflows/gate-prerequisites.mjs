@@ -366,7 +366,8 @@ if (process.argv[2] !== '--check-workflows') {
     assert.match(publish, /^ {4}environment: crates-io$/m);
     assert.match(publish, /^ {4}permissions:\n {6}contents: read\n {6}id-token: write$/m);
     assert.match(publish, /^ {4}if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
-    assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/ri\/ce\/ricemath-beams[\s\S]*found=true[\s\S]*found=false/);
+    assert.match(publish, /id: exists[\s\S]*index\.crates\.io\/\$\{LIB_CRATE_INDEX_PATH\}[\s\S]*found=true[\s\S]*found=false/);
+    assert.match(workflow, /LIB_CRATE_INDEX_PATH: ri\/ce\/ricemath-beams/);
     const steps = publish.split(/\n(?= {6}- )/).slice(1);
     const publishSteps = steps.filter((step) => /^ {6}- run: cargo publish --locked$/m.test(step));
     assert.equal(publishSteps.length, 1, 'one cargo publish step');
@@ -380,15 +381,13 @@ if (process.argv[2] !== '--check-workflows') {
     checkReleaseWorkflow(readFileSync(join(here, 'release.yml'), 'utf8'));
     checkWorkflows(here);
   });
-  test('given a release workflow with a misplaced token, when checked, then job and other step tokens fail', () => {
+  test('given a release workflow with a stored token or a gate in the check job, when checked, then it fails', () => {
     const workflow = readFileSync(join(here, 'release.yml'), 'utf8');
-    const tokenEnv = '        env:\n          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
-    assert.ok(workflow.includes(tokenEnv), 'mutation starts with the publish step token');
-    const withoutToken = workflow.replace(tokenEnv, '');
-    const jobToken = withoutToken.replace('    environment: crates-io\n',
+    const storedToken = workflow.replace('CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}', 'CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}');
+    const jobToken = workflow.replace('    environment: crates-io\n',
       '    environment: crates-io\n    env:\n      CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n');
-    const otherStepToken = withoutToken + '      - run: echo ready\n' + tokenEnv;
-    for (const bad of [jobToken, otherStepToken, workflow + '      - run: echo ready\n' + tokenEnv]) {
+    const gateInCheck = workflow.replace('      - run: cargo fetch --locked\n', '      - run: nice -n 10 tools/gate.sh\n      - run: cargo fetch --locked\n');
+    for (const bad of [storedToken, jobToken, gateInCheck]) {
       assert.notEqual(bad, workflow, 'mutation changes the workflow');
       assert.throws(() => checkReleaseWorkflow(bad), assert.AssertionError);
     }
