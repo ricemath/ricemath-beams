@@ -168,9 +168,15 @@ fn given_c_docs_when_read_then_archive_table_lists_normal_first_and_levels() {
     let docs = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../docs/c-api.md"))
         .unwrap_or_default();
     let normal = docs.find("| Baseline (recommended)").unwrap_or(usize::MAX);
-    let v3 = docs.find("| `ricemath-beams-capi-<version>-<target>-x86-64-v3`").unwrap_or(0);
+    let v3 = docs
+        .find("| `ricemath-beams-capi-<version>-<target>-x86-64-v3`")
+        .unwrap_or(0);
     assert!(normal < v3);
-    for required in ["x86-64-v4", "ld-linux-x86-64.so.2 --help", "aarch64-pc-windows-msvc"] {
+    for required in [
+        "x86-64-v4",
+        "ld-linux-x86-64.so.2 --help",
+        "aarch64-pc-windows-msvc",
+    ] {
         assert!(docs.contains(required), "missing {required}");
     }
 }
