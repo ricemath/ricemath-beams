@@ -1,5 +1,7 @@
 # Changelog
 
+- Perl: Alien::RiceMath installs nine C libraries (manifest hashes of eight more); Makefile.PL names IO::Socket::SSL 1.42 and
+  Net::SSLeay 1.49 and ends with 0 on an unsupported platform.
 - C#: measured overloads (`Measured`, `MeasuredBeam`, `Uncertain`) for beam reactions, response, extremes and the six
   influence lines, and `Propagate` methods with a correlation matrix. Plain calls do not change.
 

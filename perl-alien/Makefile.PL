@@ -3,6 +3,16 @@ use strict;
 use warnings;
 
 use ExtUtils::MakeMaker;
+use lib 'lib';
+use Alien::RiceMath::Install ();
+
+# No archive for this platform: say so and end with 0, with no Makefile (CPAN Testers rule).
+if (   !length( $ENV{ALIEN_RICEMATH_ARCHIVES} // q{} )
+    && !eval { Alien::RiceMath::Install->platform; 1 } )
+{
+    print "OS unsupported: no ricemath C library archive for $^O\n";
+    exit 0;
+}
 
 WriteMakefile(
     NAME             => 'Alien::RiceMath',
@@ -15,6 +25,8 @@ WriteMakefile(
         'Digest::SHA'        => 0,
         'HTTP::Tiny'         => 0,
         'IO::Compress::Gzip' => 0,
+        'IO::Socket::SSL'    => '1.42',
+        'Net::SSLeay'        => '1.49',
     },
     TEST_REQUIRES => { 'Test2::V0' => 0 },
     LICENSE       => 'mit',
