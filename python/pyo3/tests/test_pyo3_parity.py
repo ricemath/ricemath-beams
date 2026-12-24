@@ -13,9 +13,11 @@ import pytest
 from test_pyo3_errors import native, verify
 
 ROOT = Path(__file__).resolve().parents[3]
-# The ctypes functions of the source module search are not in the pyo3 module yet: a dependent
-# continuation row adds them and removes them from this set.
-PENDING = {"search_extremes", "search_extremes_f32"}
+# The ctypes functions of the source modules search, continuous extremes and influence deflection
+# and slope are not in the pyo3 module yet: a dependent continuation row adds them and removes
+# them from this set.
+PENDING = {"search_extremes", "continuous_extremes", "influence_deflection", "influence_slope"}
+PENDING |= {n + "_f32" for n in PENDING}
 SPANS = ((4.0, 1.0, 0.0, 0.0), (5.0, 2.0, 3.0, 2.0), (3.0, 0.0, 1.0, 1.0))
 MANY = [(1.0, 1.0, 0.0, 0.0)] * 17
 NAMES = [n for n in pyrmathbeams.__all__ if n.islower() and callable(getattr(pyrmathbeams, n))]
@@ -69,7 +71,7 @@ def same(name: str, *args: object) -> tuple[str, object]:
 def test_every_public_name_exists_in_both_and_float_forms_match() -> None:
     """Given both layers, then each public name and each f64 and f32 form exists in both."""
     module = native()
-    verify(len(NAMES) == 22)
+    verify(len(NAMES) == 28)
     verify(all(hasattr(module, n) != (n in PENDING) for n in NAMES))
     ours = {n for n in dir(module) if n.split("_f32")[0] in pyrmathbeams.__all__ and n.islower()}
     verify(ours == set(DONE) and all(n + "_f32" in ours for n in DONE if "_f32" not in n))
