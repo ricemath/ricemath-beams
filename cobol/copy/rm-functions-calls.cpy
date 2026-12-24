@@ -1,6 +1,8 @@
       *> Calls of the C functions that take tables. Each paragraph returns the
       *> C status in rm-fn-status and the error record in rm-beams-error-detail.
-      *> A status other than 0 leaves the result record untouched.
+      *> A status other than 0 leaves the result record untouched. The f32 paragraphs
+      *> that take a number BY VALUE call the shims of cobol/c/rm_cobol_f32.c, because
+      *> a COBOL call passes a float as a double. They read the comp-2 inputs.
        rm-beams-loaded-reactions.
            call static "rm_beams_loaded_reactions" using
                by reference rm-beams-loaded-beam rm-beams-reactions
@@ -28,16 +30,16 @@
                returning rm-fn-status
            end-call.
        rm-beams-loaded-at-f32.
-           call static "rm_beams_loaded_at_f32" using
+           call static "rm_cob_loaded_at_f32" using
                by reference rm-beams-loaded-beam-f32
-               by value rm-fn-x-f32 rm-fn-e-f32 rm-fn-i-f32
+               by value rm-fn-x rm-fn-e rm-fn-i
                by reference rm-beams-response-f32 rm-beams-error-detail
                returning rm-fn-status
            end-call.
        rm-beams-loaded-extremes-f32.
-           call static "rm_beams_loaded_extremes_f32" using
+           call static "rm_cob_loaded_extremes_f32" using
                by reference rm-beams-loaded-beam-f32
-               by value rm-fn-e-f32 rm-fn-i-f32
+               by value rm-fn-e rm-fn-i
                by reference rm-beams-extremes-f32 rm-beams-error-detail
                returning rm-fn-status
            end-call.
@@ -62,8 +64,8 @@
                returning rm-fn-status
            end-call.
        rm-beams-moving-max-moment-f32.
-           call static "rm_beams_moving_max_moment_f32" using
-               by value rm-fn-length-f32
+           call static "rm_cob_moving_max_moment_f32" using
+               by value rm-fn-length
                by reference rm-fn-axles-f32
                by value rm-fn-axle-count
                by reference rm-fn-spacings-f32
@@ -72,8 +74,8 @@
                returning rm-fn-status
            end-call.
        rm-beams-moving-max-moment-at-f32.
-           call static "rm_beams_moving_max_moment_at_f32" using
-               by value rm-fn-length-f32 rm-fn-section-f32
+           call static "rm_cob_moving_max_moment_at_f32" using
+               by value rm-fn-length rm-fn-section
                by reference rm-fn-axles-f32
                by value rm-fn-axle-count
                by reference rm-fn-spacings-f32
@@ -104,10 +106,10 @@
                returning rm-fn-status
            end-call.
        rm-beams-continuous-at-f32.
-           call static "rm_beams_continuous_at_f32" using
+           call static "rm_cob_continuous_at_f32" using
                by reference rm-fn-spans-f32
                by value rm-fn-span-count rm-fn-span-index
-                   rm-fn-x-f32 rm-fn-e-f32 rm-fn-i-f32
+                   rm-fn-x rm-fn-e rm-fn-i
                by reference rm-beams-response-f32 rm-beams-error-detail
                returning rm-fn-status
            end-call.

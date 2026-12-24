@@ -501,7 +501,7 @@ step "COBOL: uncertain oracle replay, table-function replay and note-aware examp
 mkdir -p target/cobol
 for source in tests/uncertain_reference tests/functions_reference example/uncertain; do
   name=$(basename "$source")
-  cobc -x -free -Wall -Wextra -Werror -I cobol/copy "cobol/$source.cob" cobol/tests/parse.c \
+  cobc -x -free -Wall -Wextra -Werror -Wno-possible-truncate -I cobol/copy "cobol/$source.cob" cobol/tests/parse.c cobol/c/rm_cobol_f32.c -I capi/include \
     -L "$PWD/target/release" -lricemath_beams_capi -o "target/cobol/$name"
   LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "target/cobol/$name"
 done

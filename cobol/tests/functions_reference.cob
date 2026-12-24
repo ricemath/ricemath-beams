@@ -2,6 +2,7 @@
 *> Replays the rows of tests/fixtures/beams.tsv and beams_f32.tsv for the seven
 *> functions that take tables: loaded_reactions, loaded_at, loaded_extremes,
 *> moving_max_moment, moving_max_moment_at, continuous_span_ends, continuous_at.
+*> Compile with -Wno-possible-truncate: a move of a double to a float must keep inf.
 *> Each value must satisfy |y - o| <= k * eps * scale. Each error row must fail
 *> with the field that the fixture names.
 identification division.
@@ -180,19 +181,19 @@ engine-row.
         move call-val(2) to rm-fn-i
     end-if
     if f32-mode = 1
-        compute lb4-length = lb-length end-compute
+        move lb-length to lb4-length
         compute lb4-supports = lb-supports end-compute
         compute lb4-count = lb-count end-compute
         set lb4-loads to address of rm-fn-loads-f32
         perform varying q from 1 by 1 until q > loads-count
-            compute fn4-load-kind(q) = fn-load-kind(q) end-compute
+            move fn-load-kind(q) to fn4-load-kind(q)
             perform varying j from 1 by 1 until j > 4
-                compute fn4-load-arg(q, j) = fn-load-arg(q, j) end-compute
+                move fn-load-arg(q, j) to fn4-load-arg(q, j)
             end-perform
         end-perform
-        compute rm-fn-x-f32 = rm-fn-x end-compute
-        compute rm-fn-e-f32 = rm-fn-e end-compute
-        compute rm-fn-i-f32 = rm-fn-i end-compute
+        move rm-fn-x to rm-fn-x-f32
+        move rm-fn-e to rm-fn-e-f32
+        move rm-fn-i to rm-fn-i-f32
     end-if
     if what-name = "at"
         if f32-mode = 0 perform rm-beams-loaded-at
@@ -267,13 +268,13 @@ moving-row.
         move mv-section to got-val(2)
         move mv-front to got-val(3)
     else
-        compute rm-fn-length-f32 = rm-fn-length end-compute
-        compute rm-fn-section-f32 = rm-fn-section end-compute
+        move rm-fn-length to rm-fn-length-f32
+        move rm-fn-section to rm-fn-section-f32
         perform varying q from 1 by 1 until q > rm-fn-axle-count
-            compute fn4-axle(q) = fn-axle(q) end-compute
+            move fn-axle(q) to fn4-axle(q)
         end-perform
         perform varying q from 1 by 1 until q > rm-fn-spacing-count
-            compute fn4-spacing(q) = fn-spacing(q) end-compute
+            move fn-spacing(q) to fn4-spacing(q)
         end-perform
         if base = 1 perform rm-beams-moving-max-moment-at-f32
         else perform rm-beams-moving-max-moment-f32 end-if
@@ -295,10 +296,10 @@ continuous-row.
         move ctor-val(at-pos + 2) to fn-span-w(q)
         move ctor-val(at-pos + 3) to fn-span-p(q)
         move ctor-val(at-pos + 4) to fn-span-a(q)
-        compute fn4-span-length(q) = fn-span-length(q) end-compute
-        compute fn4-span-w(q) = fn-span-w(q) end-compute
-        compute fn4-span-p(q) = fn-span-p(q) end-compute
-        compute fn4-span-a(q) = fn-span-a(q) end-compute
+        move fn-span-length(q) to fn4-span-length(q)
+        move fn-span-w(q) to fn4-span-w(q)
+        move fn-span-p(q) to fn4-span-p(q)
+        move fn-span-a(q) to fn4-span-a(q)
     end-perform
     if seen-index = 7
         compute at-pos = 2 + 4 * rm-fn-span-count end-compute
@@ -306,9 +307,9 @@ continuous-row.
         move ctor-val(at-pos + 1) to rm-fn-x
         move ctor-val(at-pos + 2) to rm-fn-e
         move ctor-val(at-pos + 3) to rm-fn-i
-        compute rm-fn-x-f32 = rm-fn-x end-compute
-        compute rm-fn-e-f32 = rm-fn-e end-compute
-        compute rm-fn-i-f32 = rm-fn-i end-compute
+        move rm-fn-x to rm-fn-x-f32
+        move rm-fn-e to rm-fn-e-f32
+        move rm-fn-i to rm-fn-i-f32
         if f32-mode = 0
             perform rm-beams-continuous-at
             move resp-shear to got-val(1)
