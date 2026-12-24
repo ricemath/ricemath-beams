@@ -17,12 +17,10 @@ No network: put the archives in a folder and set `ALIEN_RICEMATH_ARCHIVES=<folde
 `share/manifest.tsv` lists, for each library, the release tag, the archive of each platform and its
 sha256. Every hash was read from the file `SHA256SUMS.txt` of the release.
 
-- `released`: nine libraries with five archives each (c-v0.1.2): ricemath-aero-basic, ricemath-cheb,
+- `released`: ten libraries with five archives each (c-v0.1.2): ricemath-aero-basic, ricemath-beams, ricemath-cheb,
   ricemath-fluid-compressible, ricemath-diamond, ricemath-lindblad, ricemath-nbody, ricemath-pauli,
   ricemath-qinfo and ricemath-viewfactor. The file `sources/ricemath-aero-basic-c-v0.1.2-SHA256SUMS.txt`
   keeps the release file of the first one.
-- `not released`: **ricemath-beams has no `c-v` release** (checked 2026-12-22). It has no hash and
-  nothing of it is installed until a release exists.
 
 ## Prerequisites
 

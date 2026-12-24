@@ -5,7 +5,11 @@ ricemath-aero-basic	ricemath_aero_basic_capi	c-v0.1.2	released	aarch64-unknown-l
 ricemath-aero-basic	ricemath_aero_basic_capi	c-v0.1.2	released	x86_64-apple-darwin	ricemath-aero-basic-capi-0.1.2-x86_64-apple-darwin.tar.gz	b114cee58c382d8f7d4fb3c599a98afc377c7c6551469c4f88831662c3e37e47
 ricemath-aero-basic	ricemath_aero_basic_capi	c-v0.1.2	released	x86_64-pc-windows-msvc	ricemath-aero-basic-capi-0.1.2-x86_64-pc-windows-msvc.zip	cf62b1ed70a40b29838940cde5a7c5af66a5e66a6267d1b43293e9397cecc1af
 ricemath-aero-basic	ricemath_aero_basic_capi	c-v0.1.2	released	x86_64-unknown-linux-gnu	ricemath-aero-basic-capi-0.1.2-x86_64-unknown-linux-gnu.tar.gz	a097388c9f6b744d45fe75754cce346a577e56c2cf4d7a2bdbff9b4c7baee2fc
-ricemath-beams	ricemath_beams_capi	c-v0.1.2	not released
+ricemath-beams	ricemath_beams_capi	c-v0.1.2	released	aarch64-apple-darwin	ricemath-beams-capi-0.1.2-aarch64-apple-darwin.tar.gz	c5cc415b8496927431600e232fc9591881ec76b14edddfc005ecb0f4f0d5a5c4
+ricemath-beams	ricemath_beams_capi	c-v0.1.2	released	aarch64-unknown-linux-gnu	ricemath-beams-capi-0.1.2-aarch64-unknown-linux-gnu.tar.gz	77e02ca7a4a553f8b5a46d09ffaf87d5bac4f8fe16b29b538edf7aa3d48663ed
+ricemath-beams	ricemath_beams_capi	c-v0.1.2	released	x86_64-apple-darwin	ricemath-beams-capi-0.1.2-x86_64-apple-darwin.tar.gz	96d7317b3c37163b7a6539cc9717144d3f57bf277caecbdf7ab5ab9937ef14ca
+ricemath-beams	ricemath_beams_capi	c-v0.1.2	released	x86_64-unknown-linux-gnu	ricemath-beams-capi-0.1.2-x86_64-unknown-linux-gnu.tar.gz	fcb7ba9d47cea89889f9a7d41779078ab7230269186c5ed9823281d8ed0ccd25
+ricemath-beams	ricemath_beams_capi	c-v0.1.2	released	x86_64-pc-windows-msvc	ricemath-beams-capi-0.1.2-x86_64-pc-windows-msvc.zip	8b61818416d07aefd7df139e8a0f69940305d2a29a72e8a1ee85d32196ec7f54
 ricemath-cheb	ricemath_cheb_capi	c-v0.1.2	released	aarch64-apple-darwin	ricemath-cheb-capi-0.1.2-aarch64-apple-darwin.tar.gz	a2f1e115eb2e34eb16cf6e69950b2899cd54b4a2ece9b163e7fa920d14e078f6
 ricemath-cheb	ricemath_cheb_capi	c-v0.1.2	released	aarch64-unknown-linux-gnu	ricemath-cheb-capi-0.1.2-aarch64-unknown-linux-gnu.tar.gz	97c48218794d3c4a61ac2cc06f87e6015284ca8ce6b6c4491f6c051ea767c3b7
 ricemath-cheb	ricemath_cheb_capi	c-v0.1.2	released	x86_64-apple-darwin	ricemath-cheb-capi-0.1.2-x86_64-apple-darwin.tar.gz	51d31fafbd852c3d5b784add5d622f27ac3f3062264c2d88e4b485f869f43379

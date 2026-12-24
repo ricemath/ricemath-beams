@@ -199,15 +199,8 @@ subtest 'manifest file' => sub {
     my %by;
     push @{ $by{ $_->{library} } }, $_ for @rows;
     is( scalar( keys %by ), 10, 'ten libraries listed' );
-    my ($beams) = @{ $by{'ricemath-beams'} };
-    my @released = grep { $_ ne 'ricemath-beams' || $beams->{status} eq 'released' } sort keys %by;
-    is( scalar @released, 9 + ( $beams->{status} eq 'released' ? 1 : 0 ), 'released libraries' );
-    if ( $beams->{status} ne 'released' ) {
-        is( $beams->{status}, 'not released', 'beams is not released' );
-        is( $beams->{sha256}, undef,          'beams has no hash' );
-    }
+    is( scalar( grep { $_->[0]{status} eq "released" } values %by ), 10, "released libraries" );
     for my $lib ( sort keys %by ) {
-        next if $lib eq 'ricemath-beams' && $beams->{status} ne 'released';
         my @r = @{ $by{$lib} };
         is( scalar @r, 5, "five archives of $lib" );
         is( [ sort map { $_->{target} } @r ],
