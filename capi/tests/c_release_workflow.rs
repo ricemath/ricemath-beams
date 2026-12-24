@@ -3,12 +3,13 @@
 use std::{fs, path::Path};
 
 const RELEASE_GUARD: &str = "github.event_name == 'push' && (startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/c-v'))";
-const TARGETS: [&str; 5] = [
+const TARGETS: [&str; 6] = [
     "x86_64-unknown-linux-gnu",
     "aarch64-unknown-linux-gnu",
     "x86_64-apple-darwin",
     "aarch64-apple-darwin",
     "x86_64-pc-windows-msvc",
+    "aarch64-pc-windows-msvc",
 ];
 
 fn workflow() -> String {
@@ -66,7 +67,7 @@ fn valid_workflow(text: &str) -> bool {
 }
 
 #[test]
-fn given_workflow_when_checked_then_only_tag_pushes_release_pinned_five_target_archives() {
+fn given_workflow_when_checked_then_only_tag_pushes_release_pinned_ten_archives() {
     assert!(valid_workflow(&workflow()));
 }
 
@@ -111,6 +112,65 @@ fn given_c_docs_when_read_then_prebuilt_names_targets_and_verification_are_prese
     .into_iter()
     .chain(TARGETS)
     {
+        assert!(docs.contains(required), "missing {required}");
+    }
+}
+
+fn matrix_entries(text: &str) -> Vec<(String, String)> {
+    let build = text.split("\n  release:\n").next().unwrap_or_default();
+    let mut entries = Vec::new();
+    let mut target = String::new();
+    for line in build.lines().map(str::trim) {
+        if let Some(value) = line.strip_prefix("- target: ") {
+            target = value.to_string();
+        } else if let Some(value) = line.strip_prefix("level: ") {
+            entries.push((target.clone(), value.to_string()));
+        }
+    }
+    entries
+}
+
+#[test]
+fn given_workflow_when_matrix_read_then_it_has_ten_entries_with_levels() {
+    let text = workflow();
+    let entries = matrix_entries(&text);
+    assert_eq!(entries.len(), 10);
+    for target in TARGETS {
+        assert!(entries.contains(&(target.to_string(), "baseline".to_string())));
+    }
+    for target in ["x86_64-unknown-linux-gnu", "x86_64-pc-windows-msvc"] {
+        for level in ["x86-64-v3", "x86-64-v4"] {
+            assert!(entries.contains(&(target.to_string(), level.to_string())));
+        }
+    }
+    assert!(text.contains("os: windows-11-arm"));
+    assert!(text.contains("-arch=$arch -host_arch=$arch"));
+    assert!(text.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(!text.contains("-arch=x64"));
+}
+
+#[test]
+fn given_workflow_when_read_then_levels_use_no_fma_replay_and_count_ten() {
+    let text = workflow();
+    assert!(text.contains(r#"RUSTFLAGS="-C target-cpu=${LEVEL} -C target-feature=-fma""#));
+    assert!(!text.contains("target-cpu=native"));
+    assert!(text.contains("built and not run"));
+    assert!(text.contains("tests/c-archives/cpu.rs"));
+    assert!(text.contains("python/tests/test_replay.py"));
+    assert!(text.contains("RICEMATH_BEAMS_LIB"));
+    assert!(text.contains(r#"test "${#archives[@]}" -eq 10"#));
+    assert!(!text.contains("-eq 5"));
+    assert!(text.contains("${package}-${LEVEL}"));
+}
+
+#[test]
+fn given_c_docs_when_read_then_archive_table_lists_normal_first_and_levels() {
+    let docs = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../docs/c-api.md"))
+        .unwrap_or_default();
+    let normal = docs.find("| Baseline (recommended)").unwrap_or(usize::MAX);
+    let v3 = docs.find("| `ricemath-beams-capi-<version>-<target>-x86-64-v3`").unwrap_or(0);
+    assert!(normal < v3);
+    for required in ["x86-64-v4", "ld-linux-x86-64.so.2 --help", "aarch64-pc-windows-msvc"] {
         assert!(docs.contains(required), "missing {required}");
     }
 }

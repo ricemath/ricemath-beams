@@ -48,11 +48,35 @@ It contains `include/ricemath_beams.h`, the libraries in `lib/`, and `LICENSE-MI
 | `x86_64-apple-darwin` | `libricemath_beams_capi.dylib` | `libricemath_beams_capi.a` |
 | `aarch64-apple-darwin` | `libricemath_beams_capi.dylib` | `libricemath_beams_capi.a` |
 | `x86_64-pc-windows-msvc` | `ricemath_beams_capi.dll` | `ricemath_beams_capi.dll.lib` (import) and `ricemath_beams_capi.lib` (static, if built) |
+| `aarch64-pc-windows-msvc` | `ricemath_beams_capi.dll` | `ricemath_beams_capi.dll.lib` (import) and `ricemath_beams_capi.lib` (static, if built) |
 
 The Linux archives are built on Ubuntu 24.04.
 Use a compatible system with glibc 2.39 or later.
 The Windows archives use the MSVC ABI.
 Keep the DLL on the program search path when you use its import library.
+
+### Archives for a processor level
+
+The normal archive is the baseline build. Use it unless you know the processor level.
+The level archives are for x86-64 Linux and Windows only. Their names end with `-<level>`, for example
+`ricemath-beams-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3.tar.gz`.
+Every level build turns off fused multiply-add. A replay of the fixture results gives the same bits as the baseline build.
+
+| Archive | Level | Use |
+|---|---|---|
+| Baseline (recommended): `ricemath-beams-capi-<version>-<target>` | Baseline of the target | Any processor of the target. Six targets. |
+| `ricemath-beams-capi-<version>-<target>-x86-64-v3` | x86-64-v3 | Processors with AVX2, BMI2 and FMA. Linux and Windows x86-64. |
+| `ricemath-beams-capi-<version>-<target>-x86-64-v4` | x86-64-v4 | Processors with AVX-512 (F, BW, CD, DQ, VL). Linux and Windows x86-64. |
+
+To see the level of a Linux processor, run:
+
+```sh
+/lib64/ld-linux-x86-64.so.2 --help
+```
+
+The list at the end shows lines such as `x86-64-v3 (supported, searched)`.
+A program stops on a processor below the level of its archive. Use the baseline archive when you are not sure.
+If a release runner has no AVX-512, the x86-64-v4 archive is built and not run. The release text then says `built and not run`.
 
 Download `SHA256SUMS.txt` and the archives from the same release into one folder.
 Verify the files before you extract them:
@@ -61,7 +85,7 @@ Verify the files before you extract them:
 sha256sum -c SHA256SUMS.txt
 ```
 
-This command checks all five archives.
+This command checks all ten archives.
 If you download only one archive, select its line first:
 
 ```sh
