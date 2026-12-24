@@ -198,7 +198,7 @@ subtest 'manifest file' => sub {
     my @rows = Alien::RiceMath::Install->read_manifest("$Bin/../share/manifest.tsv");
     my %by;
     push @{ $by{ $_->{library} } }, $_ for @rows;
-    is( scalar( keys %by ), 10, 'ten libraries listed' );
+    is( scalar( keys %by ),                                          10, 'ten libraries listed' );
     is( scalar( grep { $_->[0]{status} eq "released" } values %by ), 10, "released libraries" );
     for my $lib ( sort keys %by ) {
         my @r = @{ $by{$lib} };
