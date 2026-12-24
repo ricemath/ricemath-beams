@@ -21,7 +21,7 @@ copy "rm-functions.cpy".
 01 file-name pic x(64).
 01 file-status pic xx.
 01 f32-mode binary-long value 0.
-01 columns.
+01 row-columns.
   02 column-text pic x(4096) occurs 7.
 01 ctor-text pic x(4096).
 01 call-text pic x(4096).
@@ -69,7 +69,7 @@ copy "rm-functions.cpy".
 01 loads-count binary-long.
 01 q binary-long.
 01 j binary-long.
-01 pos binary-long.
+01 at-pos binary-long.
 01 count-rows binary-long value 0.
 01 count-errors binary-long value 0.
 01 count-skipped binary-long value 0.
@@ -107,7 +107,7 @@ replay-file.
     end-perform
     close reference-file.
 reference-row.
-    initialize columns
+    initialize row-columns
     unstring reference-line delimited by x"09" into
         column-text(1) column-text(2) column-text(3) column-text(4)
         column-text(5) column-text(6) column-text(7) end-unstring
@@ -159,56 +159,56 @@ engine-row.
     move 0 to base
     move 0 to lb-supports
     if function-name = "loaded_beam_supports"
-        move ctor-val(1) to lb-supports
+        compute lb-supports = ctor-val(1) end-compute
         move 1 to base
     end-if
-    move ctor-val(base + 1) to lb-length
+    compute lb-length = ctor-val(base + 1) end-compute
     compute loads-count = function integer(ctor-val(base + 2)) end-compute
-    move loads-count to lb-count
+    compute lb-count = loads-count end-compute
     perform varying q from 1 by 1 until q > loads-count
-        compute pos = base + 3 + 5 * (q - 1) end-compute
-        move ctor-val(pos) to fn-load-kind(q)
+        compute at-pos = base + 3 + 5 * (q - 1) end-compute
+        compute fn-load-kind(q) = ctor-val(at-pos) end-compute
         perform varying j from 1 by 1 until j > 4
-            move ctor-val(pos + j) to fn-load-arg(q, j)
+            compute fn-load-arg(q, j) = ctor-val(at-pos + j) end-compute
         end-perform
     end-perform
     set lb-loads to address of rm-fn-loads
-    move call-val(1) to rm-fn-x
-    move call-val(2) to rm-fn-e
-    move call-val(3) to rm-fn-i
+    compute rm-fn-x = call-val(1) end-compute
+    compute rm-fn-e = call-val(2) end-compute
+    compute rm-fn-i = call-val(3) end-compute
     if what-name = "extremes"
-        move call-val(1) to rm-fn-e
-        move call-val(2) to rm-fn-i
+        compute rm-fn-e = call-val(1) end-compute
+        compute rm-fn-i = call-val(2) end-compute
     end-if
     if f32-mode = 1
-        move lb-length to lb4-length
-        move lb-supports to lb4-supports
-        move lb-count to lb4-count
+        compute lb4-length = lb-length end-compute
+        compute lb4-supports = lb-supports end-compute
+        compute lb4-count = lb-count end-compute
         set lb4-loads to address of rm-fn-loads-f32
         perform varying q from 1 by 1 until q > loads-count
-            move fn-load-kind(q) to fn4-load-kind(q)
+            compute fn4-load-kind(q) = fn-load-kind(q) end-compute
             perform varying j from 1 by 1 until j > 4
-                move fn-load-arg(q, j) to fn4-load-arg(q, j)
+                compute fn4-load-arg(q, j) = fn-load-arg(q, j) end-compute
             end-perform
         end-perform
-        move rm-fn-x to rm-fn-x-f32
-        move rm-fn-e to rm-fn-e-f32
-        move rm-fn-i to rm-fn-i-f32
+        compute rm-fn-x-f32 = rm-fn-x end-compute
+        compute rm-fn-e-f32 = rm-fn-e end-compute
+        compute rm-fn-i-f32 = rm-fn-i end-compute
     end-if
     if what-name = "at"
         if f32-mode = 0 perform rm-beams-loaded-at
         else perform rm-beams-loaded-at-f32 end-if
         move 4 to got-count
         if f32-mode = 0
-            move resp-shear to got-val(1)
-            move resp-moment to got-val(2)
-            move resp-slope to got-val(3)
-            move resp-defl to got-val(4)
+            compute got-val(1) = resp-shear end-compute
+            compute got-val(2) = resp-moment end-compute
+            compute got-val(3) = resp-slope end-compute
+            compute got-val(4) = resp-defl end-compute
         else
-            move resp4-shear to got-val(1)
-            move resp4-moment to got-val(2)
-            move resp4-slope to got-val(3)
-            move resp4-defl to got-val(4)
+            compute got-val(1) = resp4-shear end-compute
+            compute got-val(2) = resp4-moment end-compute
+            compute got-val(3) = resp4-slope end-compute
+            compute got-val(4) = resp4-defl end-compute
         end-if
     else
         if what-name = "extremes"
@@ -216,30 +216,30 @@ engine-row.
             else perform rm-beams-loaded-extremes-f32 end-if
             move 4 to got-count
             if f32-mode = 0
-                move ext-moment-value to got-val(1)
-                move ext-moment-x to got-val(2)
-                move ext-defl-value to got-val(3)
-                move ext-defl-x to got-val(4)
+                compute got-val(1) = ext-moment-value end-compute
+                compute got-val(2) = ext-moment-x end-compute
+                compute got-val(3) = ext-defl-value end-compute
+                compute got-val(4) = ext-defl-x end-compute
             else
-                move ext4-moment-value to got-val(1)
-                move ext4-moment-x to got-val(2)
-                move ext4-defl-value to got-val(3)
-                move ext4-defl-x to got-val(4)
+                compute got-val(1) = ext4-moment-value end-compute
+                compute got-val(2) = ext4-moment-x end-compute
+                compute got-val(3) = ext4-defl-value end-compute
+                compute got-val(4) = ext4-defl-x end-compute
             end-if
         else
             if f32-mode = 0 perform rm-beams-loaded-reactions
             else perform rm-beams-loaded-reactions-f32 end-if
             move 4 to got-count
             if f32-mode = 0
-                move react-force-a to got-val(1)
-                move react-force-b to got-val(2)
-                move react-moment-a to got-val(3)
-                move react-moment-b to got-val(4)
+                compute got-val(1) = react-force-a end-compute
+                compute got-val(2) = react-force-b end-compute
+                compute got-val(3) = react-moment-a end-compute
+                compute got-val(4) = react-moment-b end-compute
             else
-                move react4-force-a to got-val(1)
-                move react4-force-b to got-val(2)
-                move react4-moment-a to got-val(3)
-                move react4-moment-b to got-val(4)
+                compute got-val(1) = react4-force-a end-compute
+                compute got-val(2) = react4-force-b end-compute
+                compute got-val(3) = react4-moment-a end-compute
+                compute got-val(4) = react4-moment-b end-compute
             end-if
         end-if
     end-if
@@ -251,36 +251,36 @@ moving-row.
         rm-fn-spacings rm-fn-axles-f32 rm-fn-spacings-f32
     move 0 to base
     if function-name = "moving_max_moment_at" move 1 to base end-if
-    move ctor-val(1) to rm-fn-length
-    if base = 1 move ctor-val(2) to rm-fn-section end-if
+    compute rm-fn-length = ctor-val(1) end-compute
+    if base = 1 compute rm-fn-section = ctor-val(2) end-compute end-if
     compute rm-fn-axle-count = function integer(ctor-val(base + 2)) end-compute
     compute rm-fn-spacing-count = function integer(ctor-val(base + 3)) end-compute
     perform varying q from 1 by 1 until q > rm-fn-axle-count
-        move ctor-val(base + 3 + q) to fn-axle(q)
+        compute fn-axle(q) = ctor-val(base + 3 + q) end-compute
     end-perform
     perform varying q from 1 by 1 until q > rm-fn-spacing-count
-        move ctor-val(base + 3 + rm-fn-axle-count + q) to fn-spacing(q)
+        compute fn-spacing(q) = ctor-val(base + 3 + rm-fn-axle-count + q) end-compute
     end-perform
     if f32-mode = 0
         if base = 1 perform rm-beams-moving-max-moment-at
         else perform rm-beams-moving-max-moment end-if
-        move mv-value to got-val(1)
-        move mv-section to got-val(2)
-        move mv-front to got-val(3)
+        compute got-val(1) = mv-value end-compute
+        compute got-val(2) = mv-section end-compute
+        compute got-val(3) = mv-front end-compute
     else
-        move rm-fn-length to rm-fn-length-f32
-        move rm-fn-section to rm-fn-section-f32
+        compute rm-fn-length-f32 = rm-fn-length end-compute
+        compute rm-fn-section-f32 = rm-fn-section end-compute
         perform varying q from 1 by 1 until q > rm-fn-axle-count
-            move fn-axle(q) to fn4-axle(q)
+            compute fn4-axle(q) = fn-axle(q) end-compute
         end-perform
         perform varying q from 1 by 1 until q > rm-fn-spacing-count
-            move fn-spacing(q) to fn4-spacing(q)
+            compute fn4-spacing(q) = fn-spacing(q) end-compute
         end-perform
         if base = 1 perform rm-beams-moving-max-moment-at-f32
         else perform rm-beams-moving-max-moment-f32 end-if
-        move mv4-value to got-val(1)
-        move mv4-section to got-val(2)
-        move mv4-front to got-val(3)
+        compute got-val(1) = mv4-value end-compute
+        compute got-val(2) = mv4-section end-compute
+        compute got-val(3) = mv4-front end-compute
     end-if
     move 3 to got-count
     perform compare-row.
@@ -291,37 +291,37 @@ continuous-row.
         rm-beams-response rm-beams-response-f32
     compute rm-fn-span-count = function integer(ctor-val(1)) end-compute
     perform varying q from 1 by 1 until q > rm-fn-span-count
-        compute pos = 1 + 4 * (q - 1) end-compute
-        move ctor-val(pos + 1) to fn-span-length(q)
-        move ctor-val(pos + 2) to fn-span-w(q)
-        move ctor-val(pos + 3) to fn-span-p(q)
-        move ctor-val(pos + 4) to fn-span-a(q)
-        move fn-span-length(q) to fn4-span-length(q)
-        move fn-span-w(q) to fn4-span-w(q)
-        move fn-span-p(q) to fn4-span-p(q)
-        move fn-span-a(q) to fn4-span-a(q)
+        compute at-pos = 1 + 4 * (q - 1) end-compute
+        compute fn-span-length(q) = ctor-val(at-pos + 1) end-compute
+        compute fn-span-w(q) = ctor-val(at-pos + 2) end-compute
+        compute fn-span-p(q) = ctor-val(at-pos + 3) end-compute
+        compute fn-span-a(q) = ctor-val(at-pos + 4) end-compute
+        compute fn4-span-length(q) = fn-span-length(q) end-compute
+        compute fn4-span-w(q) = fn-span-w(q) end-compute
+        compute fn4-span-p(q) = fn-span-p(q) end-compute
+        compute fn4-span-a(q) = fn-span-a(q) end-compute
     end-perform
     if seen-index = 7
-        compute pos = 2 + 4 * rm-fn-span-count end-compute
-        compute rm-fn-span-index = function integer(ctor-val(pos)) end-compute
-        move ctor-val(pos + 1) to rm-fn-x
-        move ctor-val(pos + 2) to rm-fn-e
-        move ctor-val(pos + 3) to rm-fn-i
-        move rm-fn-x to rm-fn-x-f32
-        move rm-fn-e to rm-fn-e-f32
-        move rm-fn-i to rm-fn-i-f32
+        compute at-pos = 2 + 4 * rm-fn-span-count end-compute
+        compute rm-fn-span-index = function integer(ctor-val(at-pos)) end-compute
+        compute rm-fn-x = ctor-val(at-pos + 1) end-compute
+        compute rm-fn-e = ctor-val(at-pos + 2) end-compute
+        compute rm-fn-i = ctor-val(at-pos + 3) end-compute
+        compute rm-fn-x-f32 = rm-fn-x end-compute
+        compute rm-fn-e-f32 = rm-fn-e end-compute
+        compute rm-fn-i-f32 = rm-fn-i end-compute
         if f32-mode = 0
             perform rm-beams-continuous-at
-            move resp-shear to got-val(1)
-            move resp-moment to got-val(2)
-            move resp-slope to got-val(3)
-            move resp-defl to got-val(4)
+            compute got-val(1) = resp-shear end-compute
+            compute got-val(2) = resp-moment end-compute
+            compute got-val(3) = resp-slope end-compute
+            compute got-val(4) = resp-defl end-compute
         else
             perform rm-beams-continuous-at-f32
-            move resp4-shear to got-val(1)
-            move resp4-moment to got-val(2)
-            move resp4-slope to got-val(3)
-            move resp4-defl to got-val(4)
+            compute got-val(1) = resp4-shear end-compute
+            compute got-val(2) = resp4-moment end-compute
+            compute got-val(3) = resp4-slope end-compute
+            compute got-val(4) = resp4-defl end-compute
         end-if
         move 4 to got-count
     else
@@ -332,17 +332,17 @@ continuous-row.
         end-if
         compute got-count = 4 * rm-fn-span-count end-compute
         perform varying q from 1 by 1 until q > rm-fn-span-count
-            compute pos = 4 * (q - 1) end-compute
+            compute at-pos = 4 * (q - 1) end-compute
             if f32-mode = 0
-                move fn-end-moment-left(q) to got-val(pos + 1)
-                move fn-end-moment-right(q) to got-val(pos + 2)
-                move fn-end-shear-left(q) to got-val(pos + 3)
-                move fn-end-shear-right(q) to got-val(pos + 4)
+                compute got-val(at-pos + 1) = fn-end-moment-left(q) end-compute
+                compute got-val(at-pos + 2) = fn-end-moment-right(q) end-compute
+                compute got-val(at-pos + 3) = fn-end-shear-left(q) end-compute
+                compute got-val(at-pos + 4) = fn-end-shear-right(q) end-compute
             else
-                move fn4-end-moment-left(q) to got-val(pos + 1)
-                move fn4-end-moment-right(q) to got-val(pos + 2)
-                move fn4-end-shear-left(q) to got-val(pos + 3)
-                move fn4-end-shear-right(q) to got-val(pos + 4)
+                compute got-val(at-pos + 1) = fn4-end-moment-left(q) end-compute
+                compute got-val(at-pos + 2) = fn4-end-moment-right(q) end-compute
+                compute got-val(at-pos + 3) = fn4-end-shear-left(q) end-compute
+                compute got-val(at-pos + 4) = fn4-end-shear-right(q) end-compute
             end-if
         end-perform
     end-if
@@ -391,7 +391,7 @@ parse-list.
         else
             move work-token to input-number
             perform parse-number
-            move parsed-number to work-val(work-count)
+            compute work-val(work-count) = parsed-number end-compute
         end-if
     end-perform.
 parse-number.
