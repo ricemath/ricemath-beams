@@ -1,0 +1,1 @@
+- plan: edit c-release.yml (matrix, arch, level, replay, cpu check, release count), add tests/c-archives/cpu.rs, workflow test, docs, changelog
