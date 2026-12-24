@@ -44,7 +44,8 @@ static unsigned seen[sizeof rows / sizeof rows[0]];
 static unsigned failures, freed;
 static int reject_registration, reject_name, reject_callback;
 static XCHAR module_name[] = {11, 'h','a','r','n','e','s','s','.','x','l','l'};
-static void check(int ok) { if (!ok) { ++failures; } }
+static void check_at(int ok, int line) { if (!ok) { ++failures; (void)fprintf(stderr, "check failed at line %d\n", line); } }
+#define check(ok) check_at((ok), __LINE__)
 static int equal(const XLOPER12 *value, const char *text) {
     size_t n = strlen(text);
     if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != n) { return 0; }
