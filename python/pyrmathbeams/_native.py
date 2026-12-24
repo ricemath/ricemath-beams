@@ -83,10 +83,13 @@ influence_reaction_a ff f
 influence_reaction_b ff f
 influence_shear fff f
 influence_moment fff f
+influence_deflection fffff f
+influence_slope fffff f
 moving_max_moment_at ffpnpn MovingMoment
 moving_max_moment fpnpn MovingMoment
 continuous_span_ends sn SpanEnds
 continuous_at snnfff Response
+continuous_extremes snff Extremes
 stiffness_solve tnun SpanSolution
 stiffness_at tnunnf Response
 reactions b Reactions
