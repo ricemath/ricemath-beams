@@ -497,11 +497,11 @@ error: invalid_input: load_x: must be finite and inside the beam'
   [ "$(printf '%s\n' "$out" | tail -n 3)" = "$want" ] || fail "Fortran example output differs from the README"
 )
 
-step "COBOL: uncertain oracle replay and note-aware example"
+step "COBOL: uncertain oracle replay, table-function replay and note-aware example"
 mkdir -p target/cobol
-for source in tests/uncertain_reference example/uncertain; do
+for source in tests/uncertain_reference tests/functions_reference example/uncertain; do
   name=$(basename "$source")
-  cobc -x -free -Wall -Wextra -Werror -I cobol/copy "cobol/$source.cob" \
+  cobc -x -free -Wall -Wextra -Werror -I cobol/copy "cobol/$source.cob" cobol/tests/parse.c \
     -L "$PWD/target/release" -lricemath_beams_capi -o "target/cobol/$name"
   LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "target/cobol/$name"
 done
