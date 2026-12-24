@@ -387,7 +387,7 @@ static void test_stiffness(HMODULE dll) {
     for (size_t r = 0; r < row_count; ++r) {
         char *f[4] = {NULL};
         if (lines[r][0] != 'C') { continue; }
-        check(stiffness_split(lines[r], f));
+        if (!stiffness_split(lines[r], f) || f[1] == NULL || f[2] == NULL || f[3] == NULL) { check(0); continue; }
         stiffness_case(dll, f[1], f[2], f[3], lines, row_count); ++cases;
     }
     check(cases == 6);
