@@ -33,6 +33,8 @@ _Static_assert(offsetof(XLOPER12, val.array.rows) == 8 && offsetof(XLOPER12, val
 #define TYPE_ENDS "QQ$"
 #define TYPE_CONT_AT "QQBBBB$"
 #define TYPE_CONT_EXT "QQBB$"
+#define TYPE_STIFF "QQQ$"
+#define TYPE_STIFF_AT "QQQBB$"
 #define UDF(name, id, shape, help) {"xll_" #name, "BEAMS." #id, TYPE_##shape, help},
 static const struct { const char *proc, *name, *type, *help; } rows[] = {
 #include "udf_list.h"
@@ -121,11 +123,13 @@ static void check_result(int32_t code, const XLOPER12 *got, double expected) {
 #define TEST_ENDS(name)
 #define TEST_CONT_AT(name)
 #define TEST_CONT_EXT(name)
+#define TEST_STIFF(name)
+#define TEST_STIFF_AT(name)
 #define UDF(name, id, shape, help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
 /* Replay helpers (inlined so the harness builds as one translation unit). */
-enum Shape { TWO, THREE, FIVE, MOVING_AT, MOVING, SEARCH, ENDS, CONT_AT, CONT_EXT, U_TWO, U_THREE, U_FIVE };
+enum Shape { TWO, THREE, FIVE, MOVING_AT, MOVING, SEARCH, ENDS, CONT_AT, CONT_EXT, U_TWO, U_THREE, U_FIVE, STIFF, STIFF_AT };
 #define UDF(name, id, shape, help) {#name, shape},
 static const struct { const char *name; enum Shape shape; } replay_rows[] = {
 #include "udf_list.h"
@@ -293,13 +297,82 @@ static void test_extra(HMODULE dll) {
 static void coverage(void) {
     const char *required[] = {"influence_reaction_a", "influence_reaction_b", "influence_shear", "influence_moment",
         "influence_deflection", "influence_slope", "moving_max_moment_at", "moving_max_moment", "search_extremes",
-        "continuous_span_ends", "continuous_at", "continuous_extremes"};
+        "continuous_span_ends", "continuous_at", "continuous_extremes", "stiffness_solve", "stiffness_at"};
     for (size_t j = 0; j < sizeof required / sizeof required[0]; ++j) {
         size_t row = 0; while (row < sizeof replay_rows / sizeof replay_rows[0] && strcmp(required[j], replay_rows[row].name) != 0) { ++row; }
         if (row == sizeof replay_rows / sizeof replay_rows[0]) { (void)fprintf(stderr, "Missing UDF row: rm_beams_%s\n", required[j]); check(0); }
     }
 }
 #include "uncertain.h"
+/* Stiffness reference rows of tests/data/stiffness.tsv, read in place: C lines give supports and spans, V lines the values. */
+static size_t stiffness_cells(char *spans_text, double *cells) {
+    size_t n = 0; char *span_save = NULL;
+    for (char *span = strtok_r(spans_text, ";", &span_save); span != NULL && n + 4 < 256; span = strtok_r(NULL, ";", &span_save)) {
+        char *parts[4] = {span, NULL, NULL, NULL};
+        for (size_t j = 1; j < 4; ++j) { parts[j] = strchr(parts[j - 1], ':'); if (parts[j] == NULL) { return 0; } *parts[j]++ = '\0'; }
+        size_t head = n; n += 4; size_t loads = 0; char *load_save = NULL;
+        for (char *load = strtok_r(parts[3], "|", &load_save); load != NULL && n + 5 <= 256; load = strtok_r(NULL, "|", &load_save)) {
+            char *field_save = NULL; char *kind = strtok_r(load, ",", &field_save);
+            cells[n++] = kind[0] == 'P' ? 0 : kind[0] == 'C' ? 1 : 2;
+            for (size_t j = 0; j < 4; ++j) { char *v = strtok_r(NULL, ",", &field_save); cells[n++] = v == NULL ? 0 : strtod(v, NULL); }
+            ++loads;
+        }
+        cells[head] = strtod(parts[0], NULL); cells[head + 1] = strtod(parts[1], NULL);
+        cells[head + 2] = strtod(parts[2], NULL); cells[head + 3] = (double)loads;
+    }
+    return n;
+}
+static void stiffness_case(HMODULE dll, FILE *input, char *name, char *supports_text, char *spans_text) {
+    static XLOPER12 cells_a[256]; static XLOPER12 cells_b[17];
+    double data[256] = {0}; double codes[17] = {0}; size_t nodes = 0;
+    const size_t n = stiffness_cells(spans_text, data);
+    for (; supports_text[nodes] != '\0' && nodes < 17; ++nodes) { codes[nodes] = supports_text[nodes] == 'F' ? 0 : supports_text[nodes] == 'P' ? 1 : 2; }
+    XLOPER12 spans = multi(cells_a, data, n); XLOPER12 supports = multi(cells_b, codes, nodes);
+    FARPROC address = symbol(dll, "xll_stiffness_at"); XLOPER12 *(*fn)(XLOPER12 *, XLOPER12 *, double, double);
+    memcpy((void *)&fn, (const void *)&address, sizeof fn); if (fn == NULL || n == 0) { check(0); return; }
+    double scale[4] = {0}; char line[4096]; const long start = ftell(input);
+    for (int pass = 0; pass < 2; ++pass) {
+        (void)fseek(input, start, SEEK_SET);
+        for (long at = ftell(input); fgets(line, sizeof line, input) != NULL; at = ftell(input)) {
+            char *f[8] = {line}; size_t j = 1;
+            for (; j < 8; ++j) { f[j] = strchr(f[j - 1], '\t'); if (f[j] == NULL) { break; } *f[j]++ = '\0'; }
+            if (j < 8 || f[0][0] != 'V' || strcmp(f[1], name) != 0) { if (f[0][0] == 'C') { (void)fseek(input, at, SEEK_SET); break; } continue; }
+            double want[4]; for (size_t k = 0; k < 4; ++k) { want[k] = strtod(f[4 + k], NULL); }
+            if (pass == 0) { for (size_t k = 0; k < 4; ++k) { scale[k] = fmax(scale[k], fabs(want[k])); } continue; }
+            const XLOPER12 *got = fn(&spans, &supports, strtod(f[2], NULL), strtod(f[3], NULL));
+            int ok = got != NULL && got->xltype == xltypeMulti && got->val.array.columns == 4;
+            for (size_t k = 0; ok && k < 4; ++k) { ok = fabs(got->val.array.lparray[k].val.num - want[k]) <= 1e-12 * scale[k]; }
+            if (!ok) { (void)fprintf(stderr, "Stiffness differs: %s span %s x %s\n", name, f[2], f[3]); }
+            check(ok);
+        }
+    }
+}
+static void test_stiffness(HMODULE dll) {
+    FILE *input = fopen("tests/data/stiffness.tsv", "r"); if (input == NULL) { check(0); return; }
+    char line[4096]; unsigned cases = 0;
+    while (fgets(line, sizeof line, input) != NULL) {
+        if (line[0] != 'C') { continue; }
+        char *f[4] = {line}; size_t j = 1;
+        for (; j < 4; ++j) { f[j] = strchr(f[j - 1], '\t'); if (f[j] == NULL) { break; } *f[j]++ = '\0'; }
+        if (j < 4) { check(0); continue; }
+        f[3][strcspn(f[3], "\r\n")] = '\0'; char copy[4096]; (void)snprintf(copy, sizeof copy, "%s", f[3]);
+        stiffness_case(dll, input, f[1], f[2], copy); ++cases;
+    }
+    check(fclose(input) == 0); check(cases == 6);
+    /* bit equality with the C library for a solve, then invalid inputs */
+    const double spans_data[] = {4, 2, 3, 1, 0, 1.5, 7, 0, 0, 5, 2, 3, 0}; const double codes[] = {2, 1, 0};
+    static XLOPER12 ca[16]; static XLOPER12 cb[3]; XLOPER12 spans = multi(ca, spans_data, 13); XLOPER12 supports = multi(cb, codes, 3);
+    const rm_beams_load load = {0, {1.5, 7, 0, 0}};
+    const rm_beams_stiffness_span core[] = {{4, 2, 3, &load, 1}, {5, 2, 3, NULL, 0}}; const uint32_t nodes[] = {2, 1, 0};
+    rm_beams_span_solution out[2] = {0}; double expected[16] = {0};
+    const int32_t code = rm_beams_stiffness_solve(core, 2, nodes, 3, out, NULL); memcpy(expected, out, sizeof out);
+    FARPROC address = symbol(dll, "xll_stiffness_solve"); XLOPER12 *(*solve)(XLOPER12 *, XLOPER12 *);
+    memcpy((void *)&solve, (const void *)&address, sizeof solve);
+    if (solve != NULL) { check(code == 0 && replay_equal(solve(&spans, &supports), code, expected, 16)); }
+    double bad[] = {3, 1, 0}; static XLOPER12 cc[3]; XLOPER12 bad_supports = multi(cc, bad, 3);
+    const XLOPER12 *got = solve == NULL ? NULL : solve(&spans, &bad_supports);
+    check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum);
+}
 
 int main(int argc, char **argv) {
     coverage(); test_replay_fields();
@@ -325,13 +398,15 @@ int main(int argc, char **argv) {
 #define RUN_ENDS(name)
 #define RUN_CONT_AT(name)
 #define RUN_CONT_EXT(name)
+#define RUN_STIFF(name)
+#define RUN_STIFF_AT(name)
 #define UDF(name, id, shape, help) RUN_##shape(name)
 #include "udf_list.h"
 #undef UDF
     test_uncertain(dll);
     test_replay_shapes(dll);
     check(docs_check(dll));
-    test_extra(dll); replay(dll, argv[2]);
+    test_extra(dll); test_stiffness(dll); replay(dll, argv[2]);
     reject_registration = 1; check(open_fn() == 0); check(freed == 2);
     reject_registration = 0; reject_callback = 1; check(open_fn() == 0); check(freed == 3);
     reject_callback = 0; reject_name = 1; check(open_fn() == 0); check(freed == 3);
