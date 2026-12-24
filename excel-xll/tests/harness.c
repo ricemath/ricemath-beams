@@ -359,7 +359,7 @@ static void test_stiffness(HMODULE dll) {
         f[3][strcspn(f[3], "\r\n")] = '\0'; char copy[4096]; (void)snprintf(copy, sizeof copy, "%s", f[3]);
         stiffness_case(dll, input, f[1], f[2], copy); ++cases;
     }
-    check(fclose(input) == 0); check(cases == 6);
+    check(fclose(input) == 0); if (cases != 6) { (void)fprintf(stderr, "cases %u\n", cases); } check(cases == 6);
     /* bit equality with the C library for a solve, then invalid inputs */
     const double spans_data[] = {4, 2, 3, 1, 0, 1.5, 7, 0, 0, 5, 2, 3, 0}; const double codes[] = {2, 1, 0};
     static XLOPER12 ca[16]; static XLOPER12 cb[3]; XLOPER12 spans = multi(ca, spans_data, 13); XLOPER12 supports = multi(cb, codes, 3);
