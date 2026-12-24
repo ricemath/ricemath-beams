@@ -43,7 +43,7 @@
            end-call.
        rm-beams-moving-max-moment.
            call static "rm_beams_moving_max_moment" using
-               by value lb-length
+               by value rm-fn-length
                by reference rm-fn-axles
                by value rm-fn-axle-count
                by reference rm-fn-spacings
@@ -53,7 +53,7 @@
            end-call.
        rm-beams-moving-max-moment-at.
            call static "rm_beams_moving_max_moment_at" using
-               by value lb-length rm-fn-section
+               by value rm-fn-length rm-fn-section
                by reference rm-fn-axles
                by value rm-fn-axle-count
                by reference rm-fn-spacings
@@ -63,7 +63,7 @@
            end-call.
        rm-beams-moving-max-moment-f32.
            call static "rm_beams_moving_max_moment_f32" using
-               by value lb4-length
+               by value rm-fn-length-f32
                by reference rm-fn-axles-f32
                by value rm-fn-axle-count
                by reference rm-fn-spacings-f32
@@ -73,7 +73,7 @@
            end-call.
        rm-beams-moving-max-moment-at-f32.
            call static "rm_beams_moving_max_moment_at_f32" using
-               by value lb4-length rm-fn-section-f32
+               by value rm-fn-length-f32 rm-fn-section-f32
                by reference rm-fn-axles-f32
                by value rm-fn-axle-count
                by reference rm-fn-spacings-f32
@@ -85,7 +85,7 @@
            call static "rm_beams_continuous_span_ends" using
                by reference rm-fn-spans
                by value rm-fn-span-count
-               by reference rm-beams-span-ends rm-beams-error-detail
+               by reference rm-fn-span-ends rm-beams-error-detail
                returning rm-fn-status
            end-call.
        rm-beams-continuous-at.
@@ -100,7 +100,7 @@
            call static "rm_beams_continuous_span_ends_f32" using
                by reference rm-fn-spans-f32
                by value rm-fn-span-count
-               by reference rm-beams-span-ends-f32 rm-beams-error-detail
+               by reference rm-fn-span-ends-f32 rm-beams-error-detail
                returning rm-fn-status
            end-call.
        rm-beams-continuous-at-f32.

@@ -49,3 +49,11 @@
              10 fn-end-moment-right usage comp-2.
              10 fn-end-shear-left usage comp-2.
              10 fn-end-shear-right usage comp-2.
+       01 rm-fn-span-ends-f32.
+          05 fn4-ends occurs 16.
+             10 fn4-end-moment-left usage comp-1.
+             10 fn4-end-moment-right usage comp-1.
+             10 fn4-end-shear-left usage comp-1.
+             10 fn4-end-shear-right usage comp-1.
+       01 rm-fn-length usage comp-2.
+       01 rm-fn-length-f32 usage comp-1.
