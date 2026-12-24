@@ -88,6 +88,9 @@ The package has no units. Use one set of units for all inputs. Positive forces a
 - [`moving_max_moment`](#moving_max_moment): Answers: what is the largest bending moment anywhere in the beam when a train of wheel loads drives over it, and where is it?
 - [`continuous_span_ends`](#continuous_span_ends): Answers: what bending moments and shear forces act at the supports of a beam that lies over three or more supports?
 - [`continuous_at`](#continuous_at): Answers: what are shear, moment, slope and deflection at one place of a beam over several supports?
+- [`influence_deflection`](#influence_deflection): Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place?
+- [`influence_slope`](#influence_slope): Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place?
+- [`continuous_extremes`](#continuous_extremes): Answers: where are the largest bending moment and the largest deflection in each span of a beam over several supports?
 - [`search_extremes`](#search_extremes): Answers: where is the bending moment largest, and where does the beam bend most?
 - [`stiffness_solve`](#stiffness_solve): Answers: what are the forces, moments, deflections and slopes at the ends of each span of a beam over several supports, with different stiffness and loads in each span?
 - [`stiffness_at`](#stiffness_at): Answers: what are shear, moment, slope and deflection at one place of such a beam?
@@ -363,6 +366,111 @@ Response(shear=-1.5, moment=3.0, slope=5.952380952380951e-05, deflection=-0.0002
 
 - **Method:** It solves the three-moment equation for all spans, then adds the effect of the loads on the chosen span.
 
+### `influence_deflection`
+
+- **In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
+
+- **Call:** `influence_deflection(span: float, section: float, load_x: float, e: float, i: float) -> float`. The single precision form is `influence_deflection_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | `float` | length | Length of the simple span. | Above 0, finite. |
+| `section` | `float` | length | The place that you look at, from the left support. | From 0 up to `span`. |
+| `load_x` | `float` | length | Where the unit force is, from the left support. | From 0 up to `span`. |
+| `e` | `float` | force / length² | Modulus of elasticity. | Above 0, finite. |
+| `i` | `float` | length⁴ | Second moment of area. | Above 0, finite. |
+
+- **Result:** `float`, in length per force: the deflection at the section for one unit force (down is negative).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): `span`, `e` or `i` is 0 or less or not finite, or a position is outside the span or not finite. Correct the value.
+  - `NoValueError` (an `ArithmeticError`): a result is not finite. Use smaller or more reasonable numbers.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+print(beams.influence_deflection(10.0, 5.0, 5.0, 1.0, 1.0))
+```
+
+It prints:
+
+```text
+-20.833333333333332
+```
+
+- **Method:** The point-load equations of the simple span (Maxwell's reciprocity gives the same value when `section` and `load_x` swap). A measured number (an object with `nominal` and `std_dev`) in any argument gives a result with uncertainty, as for the other influence functions.
+
+### `influence_slope`
+
+- **In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
+
+- **Call:** `influence_slope(span: float, section: float, load_x: float, e: float, i: float) -> float`. The single precision form is `influence_slope_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | `float` | length | Length of the simple span. | Above 0, finite. |
+| `section` | `float` | length | The place that you look at, from the left support. | From 0 up to `span`. |
+| `load_x` | `float` | length | Where the unit force is, from the left support. | From 0 up to `span`. |
+| `e` | `float` | force / length² | Modulus of elasticity. | Above 0, finite. |
+| `i` | `float` | length⁴ | Second moment of area. | Above 0, finite. |
+
+- **Result:** `float`, in 1 per force: the slope at the section for one unit force.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): `span`, `e` or `i` is 0 or less or not finite, or a position is outside the span or not finite. Correct the value.
+  - `NoValueError` (an `ArithmeticError`): a result is not finite. Use smaller or more reasonable numbers.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+print(beams.influence_slope(10.0, 0.0, 5.0, 1.0, 1.0))
+```
+
+It prints:
+
+```text
+-6.25
+```
+
+- **Method:** The point-load equations of the simple span. A measured number (an object with `nominal` and `std_dev`) in any argument gives a result with uncertainty, as for the other influence functions.
+
+### `continuous_extremes`
+
+- **In plain words:** Answers: where are the largest bending moment and the largest deflection in each span of a beam over several supports?
+
+- **Call:** `continuous_extremes(spans: Sequence[SpanLoad | Sequence[float]], e: float, i: float) -> tuple[Extremes, ...]`. The single precision form is `continuous_extremes_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `spans` | sequence of `SpanLoad` or of 4-item sequences | see meaning | The spans, as for `continuous_span_ends`. | At most 16 spans, at least one. |
+| `e` | `float` | force / length² | Modulus of elasticity. | Above 0, finite. |
+| `i` | `float` | length⁴ | Second moment of area. | Above 0, finite. |
+
+- **Result:** A `tuple` with one `Extremes` for each span. An `Extremes` has the fields `moment_value`, `moment_x`, `deflection_value` and `deflection_x`. The `x` values are from the left end of that span.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): the spans are not valid (as for `continuous_span_ends`), or `e` or `i` is not above 0 or not finite. Correct the value.
+  - `NoValueError` (an `ArithmeticError`): a result is not finite.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+for item in beams.continuous_extremes([(4.0, 3.0, 0.0, 0.0), (4.0, 3.0, 0.0, 0.0)], 1.0, 1.0):
+    print(item)
+```
+
+It prints:
+
+```text
+Extremes(moment_value=-6.0, moment_x=4.0, deflection_value=-4.159581393276461, deflection_x=1.6861406616345067)
+Extremes(moment_value=-6.0, moment_x=0.0, deflection_value=-4.159581393276463, deflection_x=2.313859338365493)
+```
+
+- **Method:** It solves the three-moment equation for all spans, then finds the extremes of each span from the closed form.
+
 ### `search_extremes`
 
 - **In plain words:** Answers: where is the bending moment largest, and where does the beam bend most? Use it for a beam type that has no exact answer.
@@ -509,8 +617,6 @@ The [validation report](https://github.com/ricemath/ricemath-beams/blob/main/doc
 Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
 
 The batch functions are in the Rust library only.
-
-Not in this language: influence_deflection, influence_slope
 
 ## Numbers with uncertainty
 

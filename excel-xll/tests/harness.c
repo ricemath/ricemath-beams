@@ -33,6 +33,8 @@ _Static_assert(offsetof(XLOPER12, val.array.rows) == 8 && offsetof(XLOPER12, val
 #define TYPE_ENDS "QQ$"
 #define TYPE_CONT_AT "QQBBBB$"
 #define TYPE_CONT_EXT "QQBB$"
+#define TYPE_STIFF "QQQ$"
+#define TYPE_STIFF_AT "QQQBB$"
 #define UDF(name, id, shape, help) {"xll_" #name, "BEAMS." #id, TYPE_##shape, help},
 static const struct { const char *proc, *name, *type, *help; } rows[] = {
 #include "udf_list.h"
@@ -42,7 +44,8 @@ static unsigned seen[sizeof rows / sizeof rows[0]];
 static unsigned failures, freed;
 static int reject_registration, reject_name, reject_callback;
 static XCHAR module_name[] = {11, 'h','a','r','n','e','s','s','.','x','l','l'};
-static void check(int ok) { if (!ok) { ++failures; } }
+static void check_at(int ok, int line) { if (!ok) { ++failures; (void)fprintf(stderr, "check failed at line %d\n", line); } }
+#define check(ok) check_at((ok), __LINE__)
 static int equal(const XLOPER12 *value, const char *text) {
     size_t n = strlen(text);
     if (value->xltype != xltypeStr || value->val.str == NULL || value->val.str[0] != n) { return 0; }
@@ -121,11 +124,13 @@ static void check_result(int32_t code, const XLOPER12 *got, double expected) {
 #define TEST_ENDS(name)
 #define TEST_CONT_AT(name)
 #define TEST_CONT_EXT(name)
+#define TEST_STIFF(name)
+#define TEST_STIFF_AT(name)
 #define UDF(name, id, shape, help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
 /* Replay helpers (inlined so the harness builds as one translation unit). */
-enum Shape { TWO, THREE, FIVE, MOVING_AT, MOVING, SEARCH, ENDS, CONT_AT, CONT_EXT, U_TWO, U_THREE, U_FIVE };
+enum Shape { TWO, THREE, FIVE, MOVING_AT, MOVING, SEARCH, ENDS, CONT_AT, CONT_EXT, U_TWO, U_THREE, U_FIVE, STIFF, STIFF_AT };
 #define UDF(name, id, shape, help) {#name, shape},
 static const struct { const char *name; enum Shape shape; } replay_rows[] = {
 #include "udf_list.h"
@@ -293,13 +298,113 @@ static void test_extra(HMODULE dll) {
 static void coverage(void) {
     const char *required[] = {"influence_reaction_a", "influence_reaction_b", "influence_shear", "influence_moment",
         "influence_deflection", "influence_slope", "moving_max_moment_at", "moving_max_moment", "search_extremes",
-        "continuous_span_ends", "continuous_at", "continuous_extremes"};
+        "continuous_span_ends", "continuous_at", "continuous_extremes", "stiffness_solve", "stiffness_at"};
     for (size_t j = 0; j < sizeof required / sizeof required[0]; ++j) {
         size_t row = 0; while (row < sizeof replay_rows / sizeof replay_rows[0] && strcmp(required[j], replay_rows[row].name) != 0) { ++row; }
         if (row == sizeof replay_rows / sizeof replay_rows[0]) { (void)fprintf(stderr, "Missing UDF row: rm_beams_%s\n", required[j]); check(0); }
     }
 }
 #include "uncertain.h"
+/* Stiffness reference lines of tests/data/stiffness.tsv, read in place: C lines give supports and spans, V lines the values. */
+#define STIFF_ROWS 128
+#define STIFF_WIDTH 256
+static double stiffness_kind(char letter) {
+    if (letter == 'P') { return 0; }
+    return letter == 'C' ? 1 : 2;
+}
+static double stiffness_node(char letter) {
+    if (letter == 'F') { return 0; }
+    return letter == 'P' ? 1 : 2;
+}
+static size_t stiffness_load(char *text, double *cells) {
+    char *save = NULL; const char *kind = strtok_r(text, ",", &save);
+    if (kind == NULL) { return 0; }
+    cells[0] = stiffness_kind(kind[0]);
+    for (size_t j = 1; j < 5; ++j) { const char *value = strtok_r(NULL, ",", &save); cells[j] = value == NULL ? 0 : strtod(value, NULL); }
+    return 5;
+}
+static size_t stiffness_span(char *text, double *cells) {
+    char *parts[4] = {text, NULL, NULL, NULL};
+    for (size_t j = 1; j < 4; ++j) { parts[j] = strchr(parts[j - 1], ':'); if (parts[j] == NULL) { return 0; } *parts[j]++ = '\0'; }
+    size_t n = 4; double loads = 0; char *save = NULL;
+    for (char *load = strtok_r(parts[3], "|", &save); load != NULL; load = strtok_r(NULL, "|", &save)) { n += stiffness_load(load, cells + n); ++loads; }
+    cells[0] = strtod(parts[0], NULL); cells[1] = strtod(parts[1], NULL); cells[2] = strtod(parts[2], NULL); cells[3] = loads;
+    return n;
+}
+static size_t stiffness_cells(char *text, double *cells) {
+    size_t n = 0; char *save = NULL;
+    for (char *span = strtok_r(text, ";", &save); span != NULL; span = strtok_r(NULL, ";", &save)) { n += stiffness_span(span, cells + n); }
+    return n;
+}
+/* The scale of each quantity is its largest reference value in the case. */
+static int stiffness_row(XLOPER12 *(*fn)(XLOPER12 *, XLOPER12 *, double, double), XLOPER12 *spans, XLOPER12 *supports,
+                         const char *line, const double *scale) {
+    char copy[STIFF_WIDTH]; char *f[8] = {copy}; (void)snprintf(copy, sizeof copy, "%.255s", line);
+    for (size_t j = 1; j < 8; ++j) { f[j] = strchr(f[j - 1], '\t'); if (f[j] == NULL) { return 0; } *f[j]++ = '\0'; }
+    const XLOPER12 *got = fn(spans, supports, strtod(f[2], NULL), strtod(f[3], NULL));
+    if (got == NULL || got->xltype != xltypeMulti || got->val.array.columns != 4) { return 0; }
+    for (size_t k = 0; k < 4; ++k) {
+        if (fabs(got->val.array.lparray[k].val.num - strtod(f[4 + k], NULL)) > 1e-12 * scale[k]) { return 0; }
+    }
+    return 1;
+}
+static void stiffness_scale(const char *line, double *scale) {
+    const char *at = line;
+    for (size_t j = 0; j < 4 && at != NULL; ++j) { at = strchr(at, '\t'); if (at != NULL) { ++at; } }
+    for (size_t k = 0; k < 4 && at != NULL; ++k) { scale[k] = fmax(scale[k], fabs(strtod(at, NULL))); at = strchr(at, '\t'); if (at != NULL) { ++at; } }
+}
+static void stiffness_case(HMODULE dll, const char *name, const char *supports_text, char *spans_text, char (*lines)[STIFF_WIDTH], size_t row_count) {
+    static XLOPER12 cells_a[256]; static XLOPER12 cells_b[17];
+    double data[256] = {0}; double codes[17] = {0}; size_t nodes = 0; const size_t length = strlen(supports_text);
+    const size_t n = stiffness_cells(spans_text, data);
+    for (; nodes < length && nodes < 17; ++nodes) { codes[nodes] = stiffness_node(supports_text[nodes]); }
+    XLOPER12 spans = multi(cells_a, data, n); XLOPER12 supports = multi(cells_b, codes, nodes);
+    FARPROC address = symbol(dll, "xll_stiffness_at"); XLOPER12 *(*fn)(XLOPER12 *, XLOPER12 *, double, double);
+    memcpy((void *)&fn, (const void *)&address, sizeof fn); if (fn == NULL || n == 0) { check(0); return; }
+    double scale[4] = {0}; char key[STIFF_WIDTH]; (void)snprintf(key, sizeof key, "V\t%s\t", name);
+    for (size_t r = 0; r < row_count; ++r) { if (strncmp(lines[r], key, strlen(key)) == 0) { stiffness_scale(lines[r], scale); } }
+    for (size_t r = 0; r < row_count; ++r) {
+        if (strncmp(lines[r], key, strlen(key)) != 0) { continue; }
+        const int ok = stiffness_row(fn, &spans, &supports, lines[r], scale);
+        if (!ok) { (void)fprintf(stderr, "Stiffness differs: %s\n", lines[r]); }
+        check(ok);
+    }
+}
+static size_t stiffness_read(char (*lines)[STIFF_WIDTH]) {
+    FILE *input = fopen("tests/data/stiffness.tsv", "rb"); size_t count = 0;
+    if (input == NULL) { check(0); return 0; }
+    while (count < STIFF_ROWS && fgets(lines[count], STIFF_WIDTH, input) != NULL) { if (lines[count][0] == 'V' || lines[count][0] == 'C') { ++count; } }
+    check(ferror(input) == 0 && feof(input) != 0); check(fclose(input) == 0);
+    return count;
+}
+static int stiffness_split(char *line, char **f) {
+    f[0] = line;
+    for (size_t j = 1; j < 4; ++j) { f[j] = strchr(f[j - 1], '\t'); if (f[j] == NULL) { return 0; } *f[j]++ = '\0'; }
+    f[3][strcspn(f[3], "\r\n")] = '\0'; return 1;
+}
+static void test_stiffness(HMODULE dll) {
+    static char lines[STIFF_ROWS][STIFF_WIDTH]; const size_t row_count = stiffness_read(lines); unsigned cases = 0;
+    for (size_t r = 0; r < row_count; ++r) {
+        char *f[4] = {NULL};
+        if (lines[r][0] != 'C') { continue; }
+        if (!stiffness_split(lines[r], f) || f[1] == NULL || f[2] == NULL || f[3] == NULL) { check(0); continue; }
+        stiffness_case(dll, f[1], f[2], f[3], lines, row_count); ++cases;
+    }
+    check(cases == 6);
+    /* bit equality with the C library for a solve, then invalid inputs */
+    const double spans_data[] = {4, 2, 3, 1, 0, 1.5, 7, 0, 0, 5, 2, 3, 0}; const double codes[] = {2, 1, 0};
+    static XLOPER12 ca[16]; static XLOPER12 cb[3]; XLOPER12 spans = multi(ca, spans_data, 13); XLOPER12 supports = multi(cb, codes, 3);
+    const rm_beams_load load = {0, {1.5, 7, 0, 0}};
+    const rm_beams_stiffness_span core[] = {{4, 2, 3, &load, 1}, {5, 2, 3, NULL, 0}}; const uint32_t nodes[] = {2, 1, 0};
+    rm_beams_span_solution out[2] = {0}; double expected[16] = {0};
+    const int32_t code = rm_beams_stiffness_solve(core, 2, nodes, 3, out, NULL); memcpy(expected, out, sizeof out);
+    FARPROC address = symbol(dll, "xll_stiffness_solve"); XLOPER12 *(*solve)(XLOPER12 *, XLOPER12 *);
+    memcpy((void *)&solve, (const void *)&address, sizeof solve);
+    if (solve != NULL) { check(code == 0 && replay_equal(solve(&spans, &supports), code, expected, 16)); }
+    const double bad[] = {3, 1, 0}; static XLOPER12 cc[3]; XLOPER12 bad_supports = multi(cc, bad, 3);
+    const XLOPER12 *got = solve == NULL ? NULL : solve(&spans, &bad_supports);
+    check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum);
+}
 
 int main(int argc, char **argv) {
     coverage(); test_replay_fields();
@@ -325,13 +430,15 @@ int main(int argc, char **argv) {
 #define RUN_ENDS(name)
 #define RUN_CONT_AT(name)
 #define RUN_CONT_EXT(name)
+#define RUN_STIFF(name)
+#define RUN_STIFF_AT(name)
 #define UDF(name, id, shape, help) RUN_##shape(name)
 #include "udf_list.h"
 #undef UDF
     test_uncertain(dll);
     test_replay_shapes(dll);
     check(docs_check(dll));
-    test_extra(dll); replay(dll, argv[2]);
+    test_extra(dll); test_stiffness(dll); replay(dll, argv[2]);
     reject_registration = 1; check(open_fn() == 0); check(freed == 2);
     reject_registration = 0; reject_callback = 1; check(open_fn() == 0); check(freed == 3);
     reject_callback = 0; reject_name = 1; check(open_fn() == 0); check(freed == 3);

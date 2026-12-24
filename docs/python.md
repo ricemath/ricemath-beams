@@ -84,11 +84,14 @@ its arguments, so a caller may change them after the call.
 | `influence_reaction_b`, `influence_reaction_b_f32` | `rm_beams_influence_reaction_b` | `float` |
 | `influence_shear`, `influence_shear_f32` | `rm_beams_influence_shear` | `float` |
 | `influence_moment`, `influence_moment_f32` | `rm_beams_influence_moment` | `float` |
+| `influence_deflection`, `influence_deflection_f32` | `rm_beams_influence_deflection` | `float` |
+| `influence_slope`, `influence_slope_f32` | `rm_beams_influence_slope` | `float` |
 | `moving_max_moment_at`, `moving_max_moment_at_f32` | `rm_beams_moving_max_moment_at` | `MovingMoment` |
 | `moving_max_moment`, `moving_max_moment_f32` | `rm_beams_moving_max_moment` | `MovingMoment` |
 | `search_extremes`, `search_extremes_f32` | `rm_beams_search_extremes` | `Extremes` |
 | `continuous_span_ends`, `continuous_span_ends_f32` | `rm_beams_continuous_span_ends` | tuple of `SpanEnds` |
 | `continuous_at`, `continuous_at_f32` | `rm_beams_continuous_at` | `Response` |
+| `continuous_extremes`, `continuous_extremes_f32` | `rm_beams_continuous_extremes` | tuple of `Extremes` |
 | `stiffness_solve`, `stiffness_solve_f32` | `rm_beams_stiffness_solve` | tuple of `SpanSolution` |
 | `stiffness_at`, `stiffness_at_f32` | `rm_beams_stiffness_at` | `Response` |
 
