@@ -15,6 +15,9 @@
 
 ## Unreleased
 
+- The sdist job of `wheels.yml` runs the import check with `../sdist-venv/bin/python` from `sdist-run`, so the job no longer stops there.
+  A test in `tests/python_extra_packages.rs` checks this path in both workflow files.
+
 - C ABI `_propagate` writes the full partial derivative to `out_grad` also for an input with std_dev 0;
   values and std_dev are unchanged. Tests compare with the gradient column of the reference table.
 
