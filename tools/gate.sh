@@ -499,7 +499,7 @@ error: invalid_input: load_x: must be finite and inside the beam'
 
 step "COBOL: uncertain oracle replay, table-function replay and note-aware example"
 mkdir -p target/cobol
-for source in tests/uncertain_reference tests/functions_reference example/uncertain; do
+for source in tests/uncertain_reference tests/functions_reference example/uncertain example/loaded; do
   name=$(basename "$source")
   cobc -x -free -Wall -Wextra -Werror -Wno-possible-truncate -I cobol/copy "cobol/$source.cob" cobol/tests/parse.c cobol/c/rm_cobol_f32.c -I capi/include \
     -L "$PWD/target/release" -lricemath_beams_capi -o "target/cobol/$name"
