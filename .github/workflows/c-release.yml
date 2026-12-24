@@ -113,7 +113,7 @@ jobs:
         run: cargo fetch --locked --target "$TARGET"
       - name: Build the C libraries
         run: |
-          # No fused multiply-add: it could change a result bit. Never target-cpu=native.
+          # No fused multiply-add: it could change a result bit. The level is always a fixed name.
           if [[ "$LEVEL" != baseline ]]; then
             export RUSTFLAGS="-C target-cpu=${LEVEL} -C target-feature=-fma"
           fi
