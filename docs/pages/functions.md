@@ -982,6 +982,17 @@ an unavailable output (kind 2) has a jump and must not be read. Other outputs
 remain available. `cobol/example/uncertain.cob` shows and tests how to read the
 text and name the input. Errors name their reason in `rm-beams-error-detail`.
 
+## COBOL
+
+The COBOL page is [cobol/README.md](../../cobol/README.md). COBOL has paragraphs for
+`loaded_reactions`, `loaded_at`, `loaded_extremes`, `moving_max_moment`,
+`moving_max_moment_at`, `continuous_span_ends` and `continuous_at`, in double and
+single precision. The paragraphs are in `cobol/copy/rm-functions-calls.cpy`. A call
+that fails gives a status other than 0 in `rm-fn-status` and names the input in
+`rm-field`. COBOL does not offer `length`, the batch calls, `search_extremes`,
+`continuous_extremes`, `stiffness_solve` and `stiffness_at`: they are for Rust, or
+have no paragraph yet. For one example with its real output, see the COBOL page.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
