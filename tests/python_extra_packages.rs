@@ -62,6 +62,32 @@ fn both_workflows_have_sdist_and_free_threaded_jobs() {
     );
 }
 
+/// Given the sdist job, when a command runs after `cd sdist-run`, then each call of
+/// `sdist-venv/bin/python` uses the `../` path, because the venv is one folder above.
+#[test]
+fn sdist_commands_after_cd_use_parent_venv_path() {
+    for file in [
+        ".github/workflows/wheels.yml",
+        ".github/workflows/platform-wheels.yml",
+    ] {
+        let t = read(file);
+        let s = job(&t, "sdist");
+        let after = s
+            .split_once("cd sdist-run")
+            .unwrap_or_else(|| panic!("{file}: no cd sdist-run"))
+            .1;
+        let mut seen = 0;
+        for (i, _) in after.match_indices("sdist-venv/bin/python") {
+            seen += 1;
+            assert!(
+                after[..i].ends_with("../"),
+                "{file}: sdist-venv/bin/python after cd sdist-run without ../"
+            );
+        }
+        assert!(seen >= 2, "{file}: expected at least two venv calls, got {seen}");
+    }
+}
+
 #[test]
 fn publish_job_is_unchanged() {
     let w = read(".github/workflows/wheels.yml");
