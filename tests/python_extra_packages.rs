@@ -84,7 +84,10 @@ fn sdist_commands_after_cd_use_parent_venv_path() {
                 "{file}: sdist-venv/bin/python after cd sdist-run without ../"
             );
         }
-        assert!(seen >= 2, "{file}: expected at least two venv calls, got {seen}");
+        assert!(
+            seen >= 2,
+            "{file}: expected at least two venv calls, got {seen}"
+        );
     }
 }
 
