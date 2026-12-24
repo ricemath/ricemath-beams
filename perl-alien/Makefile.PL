@@ -7,7 +7,9 @@ use lib 'lib';
 use Alien::RiceMath::Install ();
 
 # No archive for this platform: say so and end with 0, with no Makefile (CPAN Testers rule).
-if ( !length( $ENV{ALIEN_RICEMATH_ARCHIVES} // q{} ) && !eval { Alien::RiceMath::Install->platform; 1 } ) {
+if (   !length( $ENV{ALIEN_RICEMATH_ARCHIVES} // q{} )
+    && !eval { Alien::RiceMath::Install->platform; 1 } )
+{
     print "OS unsupported: no ricemath C library archive for $^O\n";
     exit 0;
 }

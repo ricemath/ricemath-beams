@@ -211,8 +211,7 @@ subtest 'manifest file' => sub {
         my @r = @{ $by{$lib} };
         is( scalar @r, 5, "five archives of $lib" );
         is( [ sort map { $_->{target} } @r ],
-            [
-                sort qw(aarch64-apple-darwin aarch64-unknown-linux-gnu x86_64-apple-darwin
+            [   sort qw(aarch64-apple-darwin aarch64-unknown-linux-gnu x86_64-apple-darwin
                     x86_64-pc-windows-msvc x86_64-unknown-linux-gnu)
             ],
             "five targets of $lib"
@@ -234,11 +233,15 @@ subtest 'Makefile.PL prerequisites and unsupported platform' => sub {
     like( $mk, qr/'Net::SSLeay'\s*=>\s*'1[.]49'/xms,     'Net::SSLeay 1.49 is a prerequisite' );
     my $dir = tempdir( CLEANUP => 1 );
     make_path("$dir/lib/Alien/RiceMath");
-    spew( "$dir/Makefile.PL", $mk );
+    spew( "$dir/Makefile.PL",                   $mk );
     spew( "$dir/lib/Alien/RiceMath/Install.pm", slurp("$Bin/../lib/Alien/RiceMath/Install.pm") );
-    my $fake = q{BEGIN { require POSIX; no warnings q{redefine}; *POSIX::uname = sub { return ( q{Plan9}, q{h}, q{r}, q{v}, q{vax} ) } }};
+    my $fake
+        = q{BEGIN { require POSIX; no warnings q{redefine}; *POSIX::uname = sub { return ( q{Plan9}, q{h}, q{r}, q{v}, q{vax} ) } }};
     local $ENV{ALIEN_RICEMATH_ARCHIVES} = q{};
-    my $out = qx{cd "$dir" && "$^X" -e '$fake; do q{./Makefile.PL}; exit 0' 2>&1};
+    my $pid = open my $fh, '-|', $^X, '-e', "$fake; chdir q{$dir}; do q{./Makefile.PL}; exit 0"
+        or croak "Cannot run perl: $!";
+    my $out = do { local $/ = undef; <$fh> };
+    close $fh;
     my $code = $? >> 8;
     is( $code, 0, 'exit code 0' );
     like( $out, qr/OS\sunsupported.*$^O/xms, 'says OS unsupported with the platform name' );
