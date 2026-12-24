@@ -23,6 +23,9 @@ FUNCTIONS = [
     "stiffness_solve",
     "stiffness_at",
     "search_extremes",
+    "influence_deflection",
+    "influence_slope",
+    "continuous_extremes",
 ]
 FORMS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 PAIRS = re.findall(
