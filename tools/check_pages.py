@@ -63,6 +63,7 @@ PAGES = [
     "go/README.md",
     "r/README.md",
     "fortran/README.md",
+    "cobol/README.md",
     "docs/*.md",
     "docs/pages/*.md",
 ]

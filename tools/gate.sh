@@ -505,6 +505,11 @@ for source in tests/uncertain_reference tests/functions_reference example/uncert
     -L "$PWD/target/release" -lricemath_beams_capi -o "target/cobol/$name"
   LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "target/cobol/$name"
 done
+want='reaction at the left end:       6.67 kN
+reaction at the right end:      3.33 kN
+moment at 3 m:                 10.00 kN m
+error: length: must be finite and greater than 0'
+[ "$(LD_LIBRARY_PATH="$PWD/target/release${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" target/cobol/loaded)" = "$want" ] || fail "COBOL example output differs from the README"
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config tools/lint/ruff.toml python
