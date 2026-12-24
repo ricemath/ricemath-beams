@@ -1,1 +1,2 @@
 - plan: edit c-release.yml (matrix, arch, level, replay, cpu check, release count), add tests/c-archives/cpu.rs, workflow test, docs, changelog
+- found stray /tmp script applied wrong lib names; reverting workflow and redoing with own script
