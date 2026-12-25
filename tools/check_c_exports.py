@@ -57,6 +57,11 @@ def file_level_statements(text):
         if ch == ";" and brace == 0 and paren == 0:
             statements.append("".join(current))
             current = []
+        elif ch == "}" and brace == 0 and paren == 0:
+            # End of a function body or struct body: the statement ends here.
+            current.append(ch)
+            statements.append("".join(current))
+            current = []
         else:
             current.append(ch)
     return statements
