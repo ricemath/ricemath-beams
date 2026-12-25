@@ -330,26 +330,27 @@ sub _loaded {
     my ( $beam, @rest ) = @values;
     croak 'beam must be a hash reference' if ref $beam ne 'HASH';
     my $supports = $beam->{supports} // 'simple_simple';
-    if ( exists $support_codes{$supports} ) { $supports = $support_codes{$supports}; }
-    elsif ( $supports !~ /\A[0-3]\z/xms ) { croak "unknown supports: $supports"; }
-    my $loads = _loads_buffer( $precision, $beam->{loads} );
+    if    ( exists $support_codes{$supports} ) { $supports = $support_codes{$supports}; }
+    elsif ( $supports !~ /\A[0-3]\z/xms )      { croak "unknown supports: $supports"; }
+    my $loads      = _loads_buffer( $precision, $beam->{loads} );
     my ($loads_at) = scalar_to_buffer($loads);
     my $count      = scalar @{ $beam->{loads} };
     my $length     = $beam->{length};
     croak 'beam needs a length' if !defined $length;
-    my $record
+    my $beam_bytes
         = $precision eq 'float'
         ? pack( 'f<L<Q<Q<',   $length, $supports, $loads_at, $count )
         : pack( 'd<L<x4Q<Q<', $length, $supports, $loads_at, $count );
-    my ($record_at) = scalar_to_buffer($record);
-    my $result = { reactions => 'Reactions', at => 'Response', extremes => 'Extremes' }->{$verb};
-    my $ffi    = Math::RiceMath::Beams::FFI->instance;
-    my $size   = $ffi->sizeof("${result}_$precision");
-    my $buffer = "\0" x $size;
+    my ($record_at) = scalar_to_buffer($beam_bytes);
+    my $result   = { reactions => 'Reactions', at => 'Response', extremes => 'Extremes' }->{$verb};
+    my $ffi      = Math::RiceMath::Beams::FFI->instance;
+    my $size     = $ffi->sizeof("${result}_$precision");
+    my $buffer   = "\0" x $size;
     my ($out_at) = scalar_to_buffer($buffer);
-    my $symbol = "rm_beams_loaded_$verb" . ( $precision eq 'float' ? '_f32' : q{} );
+    my $symbol   = "rm_beams_loaded_$verb" . ( $precision eq 'float' ? '_f32' : q{} );
     my $function
-        = $ffi->function( $symbol, [ 'opaque', ($precision) x $extra, 'opaque', 'Detail' ], 'sint32' );
+        = $ffi->function( $symbol, [ 'opaque', ($precision) x $extra, 'opaque', 'Detail' ],
+        'sint32' );
     my $detail = Math::RiceMath::Beams::FFI::Detail->new;
     my $status = $function->call( $record_at, @rest, $out_at, $detail );
     croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
