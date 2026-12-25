@@ -22,3 +22,4 @@ r/src/*.dll
 *.o
 *.ali
 *.bexch
+swift/.build/
