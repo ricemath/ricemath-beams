@@ -9,13 +9,13 @@ ENV DEBIAN_FRONTEND=noninteractive \
     PERL5LIB=/opt/perl5/lib/perl5 \
     PERL_LOCAL_LIB_ROOT=/opt/perl5 \
     RICEMATH_JS_TOOLS=/opt/js-tools \
-    PATH=/opt/cargo/bin:/usr/local/go/bin:/opt/go/bin:/opt/js-tools/node_modules/.bin:/opt/node/bin:/opt/venv/bin:/opt/perl5/bin:/opt/alr/bin:/opt/fpm:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+    PATH=/opt/cargo/bin:/usr/local/go/bin:/opt/go/bin:/opt/js-tools/node_modules/.bin:/opt/node/bin:/opt/venv/bin:/opt/perl5/bin:/opt/alr/bin:/opt/fpm:/opt/kotlinc/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git curl ca-certificates unzip xz-utils make file python3 python3-venv python3-dev \
     gcc g++ gfortran clang clang-tidy cppcheck gnucobol gnat gprbuild libaunit-dev \
     openjdk-25-jdk maven dotnet-sdk-10.0 r-base-dev octave octave-dev mingw-w64 wine \
-    qemu-user gcc-aarch64-linux-gnu libc6-dev-arm64-cross libffi-dev libxml2-utils perl cpanminus \
+    qemu-user gcc-aarch64-linux-gnu libc6-dev-arm64-cross libffi-dev libxml2-utils perl cpanminus swiftlang php-cli \
     && rm -rf /var/lib/apt/lists/*
 
 COPY versions.env /opt/versions.env
@@ -69,6 +69,13 @@ RUN . /opt/versions.env && set -eu \
     && alr --non-interactive toolchain --select gnat_native gprbuild \
     && alr --non-interactive install gnatprove gnatformat_bin --prefix=/opt/alr \
     && chmod -R a+rX /opt/alire /opt/alr
+
+# Kotlin compiler: checked against its sha256, unpacked to /opt/kotlinc (lib/ stays beside bin/).
+RUN . /opt/versions.env && set -eu \
+    && curl -fsSL -o /tmp/kotlinc.zip "https://github.com/JetBrains/kotlin/releases/download/v${KOTLIN_VERSION}/kotlin-compiler-${KOTLIN_VERSION}.zip" \
+    && echo "${KOTLIN_SHA256}  /tmp/kotlinc.zip" | sha256sum -c - \
+    && unzip -q /tmp/kotlinc.zip -d /opt && rm /tmp/kotlinc.zip \
+    && chmod -R a+rX /opt/kotlinc
 
 # No first-use downloads: the gates run offline.
 ENV DOTNET_NOLOGO=1 DOTNET_SKIP_FIRST_TIME_EXPERIENCE=1 DOTNET_CLI_TELEMETRY_OPTOUT=1 COREPACK_ENABLE_DOWNLOAD_PROMPT=0

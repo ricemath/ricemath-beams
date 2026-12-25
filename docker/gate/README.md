@@ -2,6 +2,8 @@
 
 This image holds the tools that `tools/gate.sh` needs. It has public tools only. It has no ricemath library source.
 
+The image has Kotlin (`kotlinc`), Swift (`swift`) and PHP with the FFI extension (`php`, with `php-ffi`), besides the other tools.
+
 ## Build
 
 From the repository root:
