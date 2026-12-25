@@ -1,6 +1,6 @@
 # ricemath-beams for Java
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-beams/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-beams/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-beams/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-beams/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-beams/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran](https://github.com/ricemath/ricemath-beams/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-beams/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-beams/blob/main/cobol/README.md)
 
 A beam is a long, stiff bar that carries weight, like a joist under a floor or a shelf on a wall. When a weight sits on a beam, the beam bends a little. This library tells you how much it bends and how hard the beam and its supports work. You give it the length of the beam, how it is held and what weight it carries. It gives back numbers that you can check against a limit. Engineers, builders, students and design programs use it. For example, give it a 4 metre beam on two supports with a weight of 10 kilonewtons in the middle (a kilonewton is a force of about 100 kilograms of weight). It answers that each support carries 5 kilonewtons.
 
@@ -10,7 +10,18 @@ no JNI code and no other Java package.
 
 ## Install
 
-Add one dependency. The jar includes the C library; there is no native library to install.
+The package is not on Maven Central yet. Until then, build it from the source. Run these commands from the root of a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-beams-capi
+mkdir -p target/java-main
+javac --release 22 -d target/java-main java/src/main/java/com/ricemath/beams/*.java
+jar --create --file target/ricemath-beams.jar -C target/java-main .
+```
+
+The jar from these steps has no C library inside. Start Java with the system property `ricemath.beams.lib` set to the full path of the C library, for example `-Dricemath.beams.lib=$PWD/target/release/libricemath_beams_capi.so` (the file is `.dylib` on macOS and `ricemath_beams_capi.dll` on Windows). The steps for the example below use this property.
+
+When the package is on Maven Central, this command installs it:
 
 Maven:
 
@@ -28,7 +39,9 @@ Gradle:
 implementation("com.ricemath:ricemath-beams:0.1.2")
 ```
 
-The jar supports these platforms:
+The jar from Maven Central includes the C library; there is no native library to install.
+
+A jar from Maven Central supports these platforms:
 
 | System | CPU | Jar directory |
 |---|---|---|
@@ -79,7 +92,7 @@ Compile and run it on Linux:
 
 ```sh
 javac --release 22 -cp target/ricemath-beams.jar Example.java
-java --enable-native-access=ALL-UNNAMED -cp target/ricemath-beams.jar:. Example
+java --enable-native-access=ALL-UNNAMED -Dricemath.beams.lib=$PWD/target/release/libricemath_beams_capi.so -cp target/ricemath-beams.jar:. Example
 ```
 
 Output:
