@@ -373,6 +373,123 @@
       }
     },
     {
+      "id": "LOADED_REACTIONS",
+      "name": "LOADED_REACTIONS",
+      "description": "Support forces and end moments of one beam with several loads.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Span length, finite and greater than zero, in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "supports",
+          "description": "Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple (fixed end at the left).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loads",
+          "description": "Range with one row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LOADED_AT",
+      "name": "LOADED_AT",
+      "description": "Shear, moment, slope and deflection at a place of one beam with several loads.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Span length, finite and greater than zero, in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "supports",
+          "description": "Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple (fixed end at the left).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loads",
+          "description": "Range with one row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Position from the left end, in [0, length], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Modulus of elasticity, finite and greater than zero, in force per area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area, finite and greater than zero, in length to the fourth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LOADED_EXTREMES",
+      "name": "LOADED_EXTREMES",
+      "description": "Largest moment and deflection of one beam with several loads.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Span length, finite and greater than zero, in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "supports",
+          "description": "Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple (fixed end at the left).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loads",
+          "description": "Range with one row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "Modulus of elasticity, finite and greater than zero, in force per area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area, finite and greater than zero, in length to the fourth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "STIFFNESS_SOLVE",
       "name": "STIFFNESS_SOLVE",
       "description": "End forces, end moments, deflections and slopes of each span of a continuous beam by the stiffness method.",

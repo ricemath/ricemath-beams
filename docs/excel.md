@@ -121,6 +121,9 @@ Examples use metres and kilonewtons. Steel has `e = 210e6` kN/m²; `i = 8e-5` m�
 | [BEAMS.CONTINUOUS_SPAN_ENDS](#continuous_span_ends) | `spans` (1–16 rows, length/w/p/a below) | `continuous::continuous_span_ends` | One row per span: left/right moment (F·L), left/right shear (F) |
 | [BEAMS.CONTINUOUS_AT](#continuous_at) | `spans` (1–16 rows), `span` (whole index, 0 to row count − 1), `x` (L, [0, selected length]), `e` (F/L², > 0), `i` (L⁴, > 0) | `continuous::continuous_at` | One row: shear (F), moment (F·L), slope (rad), deflection (L) |
 | [BEAMS.CONTINUOUS_EXTREMES](#continuous_extremes) | `spans` (1–16 rows), `e` (F/L², > 0), `i` (L⁴, > 0) | `continuous::continuous_extremes` | One row per span: moment (F·L), local x (L), deflection (L), local x (L) |
+| [BEAMS.LOADED_REACTIONS](#loaded_reactions) | `length` (L, > 0), `supports` (0 to 3), `loads` (rows of kind and values) | `LoadedBeam::reactions` | One row: force A, force B, moment A, moment B |
+| [BEAMS.LOADED_AT](#loaded_at) | `length`, `supports`, `loads`, `x` (L), `e` (F/L², > 0), `i` (L⁴, > 0) | `LoadedBeam::at` | One row: shear, moment, slope, deflection |
+| [BEAMS.LOADED_EXTREMES](#loaded_extremes) | `length`, `supports`, `loads`, `e`, `i` | `search_extremes` on a `LoadedBeam` | One row: moment, its position, deflection, its position |
 | [BEAMS.STIFFNESS_SOLVE](#stiffness_solve) | `spans` (1–16 rows), `supports`, `loads` | `stiffness::stiffness_solve` | One row per span: force A, force B, moment A, moment B, deflection A, slope A, deflection B, slope B |
 | [BEAMS.STIFFNESS_AT](#stiffness_at) | `spans`, `supports`, `loads`, `span`, `x` | `stiffness::stiffness_at` | One row: shear, moment, slope, deflection |
 
@@ -470,6 +473,101 @@ All entries are finite. Use 1 to 16 spans and the same e and i in all spans. End
 ```
 
 **Method:** Solves the three-moment equation for all spans, then adds the effect of the loads on the chosen span.
+
+### `LOADED_REACTIONS`
+
+**In plain words:** Answers: what are the support forces and end moments of one beam with several loads?
+
+**Call:** `=BEAMS.LOADED_REACTIONS(length, supports, loads)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | number or one numeric cell | L | Span length | Finite and greater than 0 |
+| `supports` | number or one numeric cell | none | Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple | Integer; 0 to 3; the fixed end is at the left |
+| `loads` | numeric range | mixed | One row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1 and w2 | At least one row; all entries finite |
+
+**Result:** One row of four numeric cells: force A (F), force B (F), moment A (F·L), moment B (F·L). Values keep their signs. Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: an input is outside its limits, or a result overflows. Correct that input. `#VALUE!`: other call failures; check the argument count and range shape.
+
+**Example:**
+
+```text
+=BEAMS.LOADED_REACTIONS(6,0,{0,2,10,0,0})
+```
+<!-- result of the formula above -->
+```text
+6.66666666667, 3.33333333333, 0.00000000000, 0.00000000000
+```
+
+**Method:** Adds the effect of each load on the chosen support type (the `reactions` function for one load).
+
+### `LOADED_AT`
+
+**In plain words:** Answers: what are shear, moment, slope and deflection at one place of one beam with several loads?
+
+**Call:** `=BEAMS.LOADED_AT(length, supports, loads, x, e, i)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | number or one numeric cell | L | Span length | Finite and greater than 0 |
+| `supports` | number or one numeric cell | none | Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple | Integer; 0 to 3; the fixed end is at the left |
+| `loads` | numeric range | mixed | One row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1 and w2 | At least one row; all entries finite |
+| `x` | number or one numeric cell | L | Position from the left end | Finite; 0 to length |
+| `e` | number or one numeric cell | F/L² | Modulus of elasticity | Finite and greater than 0 |
+| `i` | number or one numeric cell | L⁴ | Second moment of area | Finite and greater than 0 |
+
+**Result:** One row of four numeric cells: shear (F), moment (F·L), slope (radians), deflection (L, upward). Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: an input is outside its limits, or a result overflows. Correct that input. `#VALUE!`: other call failures; check the argument count and range shape.
+
+**Example:**
+
+```text
+=BEAMS.LOADED_AT(6,0,{0,2,10,0,0},3,210e6,8e-5)
+```
+<!-- result of the formula above -->
+```text
+-3.33333333333, 10.0000000000, 0.000165343915344, -0.00228174603175
+```
+
+**Method:** Adds the effect of each load at the chosen place (the `at` function for one load).
+
+### `LOADED_EXTREMES`
+
+**In plain words:** Answers: where are the largest bending moment and bend of one beam with several loads?
+
+**Call:** `=BEAMS.LOADED_EXTREMES(length, supports, loads, e, i)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | number or one numeric cell | L | Span length | Finite and greater than 0 |
+| `supports` | number or one numeric cell | none | Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple | Integer; 0 to 3; the fixed end is at the left |
+| `loads` | numeric range | mixed | One row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1 and w2 | At least one row; all entries finite |
+| `e` | number or one numeric cell | F/L² | Modulus of elasticity | Finite and greater than 0 |
+| `i` | number or one numeric cell | L⁴ | Second moment of area | Finite and greater than 0 |
+
+**Result:** One row of four numeric cells: moment (F·L), moment position (L), deflection (L, upward), deflection position (L). Values keep their signs. Ties use the smaller position. Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: an input is outside its limits, or a result overflows. Correct that input. `#VALUE!`: other call failures; check the argument count and range shape.
+
+**Example:**
+
+```text
+=BEAMS.LOADED_EXTREMES(6,0,{0,2,10,0,0},210e6,8e-5)
+```
+<!-- result of the formula above -->
+```text
+13.3333333333, 2.00000000000, -0.00230404678921, 2.73401367629
+```
+
+**Method:** Searches the summed result of all loads for the largest values (the `extremes` function for one load).
 
 ### `CONTINUOUS_EXTREMES`
 
