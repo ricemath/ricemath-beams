@@ -1,4 +1,0 @@
-- start: add tools/check_c_exports.py + unittest + gate step; check header vs nm exports.
-- wrote tools/check_c_exports.py; building capi release lib to run check
-- unittest + gate step added; running tests then gate
-- unittest 8/8 OK, check exit 0 (no header diffs to fix). running gate
