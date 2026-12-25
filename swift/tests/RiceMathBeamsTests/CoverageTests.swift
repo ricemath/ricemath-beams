@@ -69,7 +69,9 @@ final class CoverageTests: XCTestCase {
 
     func testPageIsNotUnderConstruction() throws {
         let construction = try readText("docs/pages/under-construction.md")
-        XCTAssertFalse(construction.contains("Swift"), "Swift is still under construction")
+        XCTAssertFalse(construction.contains("<a id=\"swift\">"), "Swift is still under construction")
+        XCTAssertFalse(construction.contains("Swift (under construction)"), "Swift is still under construction")
+        XCTAssertFalse(try readText("README.md").contains("Swift (under construction)"))
         XCTAssertTrue(try readText("swift/README.md").contains("## Release notes"))
     }
 }
