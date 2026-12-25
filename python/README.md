@@ -76,6 +76,8 @@ It prints:
 error: invalid_input: load_x: must be finite and inside the beam
 ```
 
+Try it in a notebook: [first steps notebook](https://colab.research.google.com/github/ricemath/ricemath-beams/blob/main/notebooks/first_steps.ipynb)
+
 ## Functions
 
 The package has no units. Use one set of units for all inputs. Positive forces act downward. Positive applied couples act clockwise. A positive bending moment sags. A positive deflection is upward.

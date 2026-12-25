@@ -19,15 +19,15 @@ NOTEBOOK = ROOT / "notebooks" / "first_steps.ipynb"
 NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
 REL = 1e-12
 
-# (variable in the notebook namespace, attribute or None, expected, absolute tolerance, source)
+# (expression in the notebook namespace, expected, absolute tolerance, source)
 GUIDE = [
-    ("extremes", "moment_value", 45.0, 1e-12, "README quick start: moment 45 kN·m"),
-    ("extremes", "deflection_value", -0.01004, 5e-6, "README quick start: deflection -0.01004 m"),
-    ("ends", "moment_right", -6.0, 1e-12, "continuous guide: moment_right + 6.0"),
-    ("ends", "shear_left", 4.5, 1e-12, "continuous guide: shear_left 4.5 kN"),
-    ("middle", "moment", -6.0, 1e-12, "continuous guide: continuous_at moment -6.0"),
-    ("anywhere", "value", 40.5, 1e-9, "moving-load guide: 40.5 kN·m"),
-    ("at_mid", "value", 40.0, 1e-9, "moving-load guide: 40.0 kN·m"),
+    ("extremes.moment_value", 45.0, 1e-12, "README quick start: moment 45 kN·m"),
+    ("extremes.deflection_value", -0.01004, 5e-6, "README quick start: deflection -0.01004 m"),
+    ("ends[0].moment_right", -6.0, 1e-12, "continuous guide: moment_right + 6.0"),
+    ("ends[0].shear_left", 4.5, 1e-12, "continuous guide: shear_left 4.5 kN"),
+    ("middle.moment", -6.0, 1e-12, "continuous guide: continuous_at moment -6.0"),
+    ("anywhere.value", 40.5, 1e-9, "moving-load guide: 40.5 kN·m"),
+    ("at_mid.value", 40.0, 1e-9, "moving-load guide: 40.0 kN·m"),
 ]
 
 
@@ -85,11 +85,12 @@ def check(path):
             reason = same_text(stored, fresh)
             if reason:
                 faults.append(f"cell {number} ({label}): {reason}")
-    for variable, attribute, expected, tolerance, source in GUIDE:
-        if variable not in namespace:
-            faults.append(f"guide check: {variable} is not defined ({source})")
+    for expression, expected, tolerance, source in GUIDE:
+        try:
+            got = eval(expression, {"__builtins__": {}}, namespace)
+        except Exception as error:  # reported with the guide value
+            faults.append(f"guide check {source}: {expression} raised {type(error).__name__}")
             continue
-        got = getattr(namespace[variable], attribute)
         if not math.isclose(got, expected, rel_tol=0.0, abs_tol=tolerance):
             faults.append(f"guide check {source}: got {got!r}, expected {expected!r}")
     return faults

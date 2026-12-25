@@ -529,6 +529,10 @@ cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example fixture
 cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example stiffness_results > target/python/stiffness_results.json
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" RICEMATH_BEAMS_RESULTS="$PWD/target/python/fixture_results.tsv" RICEMATH_BEAMS_STIFFNESS="$PWD/target/python/stiffness_results.json" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "notebook: notebooks/first_steps.ipynb is the generated notebook; its outputs agree with the package"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" python3 tools/gen_notebook.py --check
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" python3 tools/check_notebook.py
+
 step "Python: pyo3 package build, clippy and tests (python/pyo3)"
 PYO3_ARGS=(--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-build)
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check

@@ -1,5 +1,6 @@
 # Changelog
 
+- Notebook: `notebooks/first_steps.ipynb` is made from `notebooks/first_steps.md` by `tools/gen_notebook.py`; `tools/check_notebook.py` runs it with the gate package. Python README links it.
 - Gate image: Kotlin 2.5.0 (`kotlinc`), Swift (`swift`) and PHP with FFI (`php`, checked by `check-tools.sh`) are added.
 - Gate image: workflow `gate-image` and `docker/gate/` build the shared tool image; `tests/gate_image_files.rs` checks its files.
 - Ada: gate test `tools/check_ada_uncertain_coverage.py` fails when a C function with an uncertainty form has none in ada/ and no reason in its list. The beam-kind functions (reactions, at, extremes) are listed: Ada has no plain beam-kind call to overload.
