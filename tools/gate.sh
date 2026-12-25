@@ -343,6 +343,31 @@ java -XX:ActiveProcessorCount=2 --enable-native-access=ALL-UNNAMED "-Dricemath.b
 diff -u target/kotlin/example/expected.txt target/kotlin/example/output.txt
 printf 'Kotlin page: complete example output agrees\n'
 
+step "PHP: tool check, declarations, syntax, header coverage, replay, errors, loader, page and its example"
+command -v php >/dev/null 2>&1 || { echo "ERROR: required tool php is not installed"; exit 1; }
+php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || fail "PHP 8.2 or later is required"
+php -r 'exit(extension_loaded("ffi") ? 0 : 1);' || fail "the PHP extension ffi is not loaded"
+php_check=$(grep -m1 '^command -v php ' tools/gate.sh)
+php_missing=$(env PATH=/nonexistent /bin/bash -c "$php_check" 2>&1 || true)
+case "$php_missing" in *"required tool php"*) ;; *) fail "a PATH without php must stop with an error that names php" ;; esac
+python3 -I tools/gen_php.py --check
+for f in php/src/*.php php/tests/*.php; do php -l "$f" >/dev/null; done
+mkdir -p target/php/example
+php_run() {
+  RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" php -d ffi.enable=1 "$@"
+}
+php_run php/tests/coverage.php
+php_run php/tests/replay.php target/java/fixture_results.tsv
+php_run php/tests/errors.php
+php_run php/tests/loader.php
+php_run php/tests/page.php
+awk '/^```php$/ {block=1; next} block && /^```$/ {exit} block {print}' php/README.md > target/php/example/example.php
+awk '/^```text$/ {block=1; next} block && /^```$/ {exit} block {print}' php/README.md > target/php/example/expected.txt
+[ -s target/php/example/example.php ] && [ -s target/php/example/expected.txt ] || fail "the PHP page has no example or no output"
+php_run target/php/example/example.php > target/php/example/output.txt
+diff -u target/php/example/expected.txt target/php/example/output.txt
+printf 'PHP page: complete example output agrees\n'
+
 step "C#: build with no package source, format check, header coverage, replay, errors, loader and four threads"
 command -v dotnet >/dev/null 2>&1 || fail "required tool dotnet is not installed"
 mkdir -p target/csharp

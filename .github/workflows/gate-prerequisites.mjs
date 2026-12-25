@@ -170,7 +170,7 @@ const installedBy = {
   tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
   eslint: 'eslint@', prettier: 'prettier@',
   cobc: 'gnucobol', gfortran: 'gfortran', fpm: 'FPM_VERSION=',
-  kotlinc: 'KOTLIN_VERSION=',
+  kotlinc: 'KOTLIN_VERSION=', php: 'php-cli',
   'qemu-aarch64': 'qemu-user', 'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu',
 };
 function gateNeeds(gate) {
