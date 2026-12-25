@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gen_notebook import ROOT, run_source  # noqa: E402
+from gen_notebook import ROOT, run_source
 
 NOTEBOOK = ROOT / "notebooks" / "first_steps.ipynb"
 NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
@@ -76,7 +76,7 @@ def check(path):
         source = "".join(cell["source"])
         try:
             printed, value = run_source(source, namespace)
-        except Exception as error:  # reported with the cell number
+        except Exception as error:  # noqa: BLE001 -- any error in a cell is reported with its cell number
             faults.append(f"cell {number}: raised {type(error).__name__}: {error}")
             continue
         stored_printed, stored_value = stored_text(cell)
@@ -88,7 +88,7 @@ def check(path):
     for expression, expected, tolerance, source in GUIDE:
         try:
             got = eval(expression, {"__builtins__": {}}, namespace)
-        except Exception as error:  # reported with the guide value
+        except Exception as error:  # noqa: BLE001 -- any error in a guide expression is reported with its source
             faults.append(f"guide check {source}: {expression} raised {type(error).__name__}")
             continue
         if not math.isclose(got, expected, rel_tol=0.0, abs_tol=tolerance):

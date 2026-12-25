@@ -59,10 +59,13 @@ def run_source(source, namespace):
     tree = ast.parse("\n".join(lines))
     last = None
     if tree.body and isinstance(tree.body[-1], ast.Expr):
-        last = ast.Expression(tree.body.pop().value)
+        final = tree.body.pop()
+        if isinstance(final, ast.Expr):
+            last = ast.Expression(final.value)
     buffer = io.StringIO()
     with contextlib.redirect_stdout(buffer):
-        exec(compile(tree, "<cell>", "exec"), namespace)
+        # exec runs the author's own notebook cells, as the notebook itself would; this is the point of the tool.
+        exec(compile(tree, "<cell>", "exec"), namespace)  # noqa: S102
         value = None
         if last is not None:
             value = eval(compile(last, "<cell>", "eval"), namespace)
@@ -76,7 +79,7 @@ def split_lines(text):
 
 def cell_id(index, kind, source):
     """A stable id from the position and the content, so a rerun gives the same bytes."""
-    return hashlib.sha256(f"{index}:{kind}:{source}".encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(f"{index}:{kind}:{source}".encode()).hexdigest()[:16]
 
 
 def build(text):
