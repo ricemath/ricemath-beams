@@ -39,6 +39,7 @@ WORD = {
     "none": "not read; the name is given for the reader",
 }
 BIB = "docs/bibliography"
+COMPLETE: dict[str, bool] = {}
 MARK_A, MARK_B = "<!-- bibliography:start -->", "<!-- bibliography:end -->"
 
 PUB = re.compile(r"^(\s*)pub (?:const )?fn (\w+)")

@@ -329,7 +329,7 @@ fn solution<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/stiffness.md#stiffness_solve`.
-/// Source: derived in this repository, see the method section.
+/// Source: not complete yet; the function is in docs/missing-citations.txt.
 pub fn stiffness_solve<T: Float, const N: usize>(
     spans: &[StiffnessSpan<'_, T>; N],
     supports: &[NodeSupport],
@@ -385,7 +385,7 @@ pub fn stiffness_solve<T: Float, const N: usize>(
 /// # References
 ///
 /// Method: `docs/methods/stiffness.md#stiffness_at`.
-/// Source: derived in this repository, see the method section.
+/// Source: not complete yet; the function is in docs/missing-citations.txt.
 pub fn stiffness_at<T: Float, const N: usize>(
     spans: &[StiffnessSpan<'_, T>; N],
     supports: &[NodeSupport],

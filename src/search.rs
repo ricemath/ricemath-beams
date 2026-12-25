@@ -98,7 +98,7 @@ impl<T: Float> Best<T> {
 /// # References
 ///
 /// Method: `docs/methods/search.md#search_extremes`.
-/// Source: derived in this repository, see the method section.
+/// Source: not complete yet; the function is in docs/missing-citations.txt.
 pub fn search_extremes<T: Float, B: Beam<T>>(
     beam: &B,
     e: T,

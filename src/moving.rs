@@ -94,7 +94,7 @@ fn checked<T: Float>(m: MovingMoment<T>) -> Result<MovingMoment<T>, Error> {
 /// # References
 ///
 /// Method: `docs/methods/moving.md#moving_max_moment_at`.
-/// Source: derived in this repository, see the method section.
+/// Source: not complete yet; the function is in docs/missing-citations.txt.
 pub fn moving_max_moment_at<T: Float>(
     span: T,
     section: T,
@@ -167,7 +167,7 @@ pub fn moving_max_moment_at<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/moving.md#moving_max_moment`.
-/// Source: derived in this repository, see the method section.
+/// Source: not complete yet; the function is in docs/missing-citations.txt.
 pub fn moving_max_moment<T: Float>(
     span: T,
     axles: &[T],

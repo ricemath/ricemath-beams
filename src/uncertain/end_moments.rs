@@ -31,7 +31,7 @@ impl<T: Float> SimpleEndMoments<T> {
     /// # References
     ///
     /// Method: `docs/methods/uncertain.md#simpleendmomentsnew_u`.
-    /// Source: derived in this repository, see the method section.
+    /// Source: not complete yet; the function is in docs/missing-citations.txt.
     pub fn new_u(
         span: Measured<T>,
         ma: Measured<T>,
@@ -60,7 +60,7 @@ impl<T: Float> SimpleEndMoments<T> {
     /// # References
     ///
     /// Method: `docs/methods/uncertain.md#simpleendmomentsreactions_propagate`.
-    /// Source: derived in this repository, see the method section.
+    /// Source: not complete yet; the function is in docs/missing-citations.txt.
     pub fn reactions_propagate(
         values: [T; 3],
         std_dev: [T; 3],
@@ -92,7 +92,7 @@ impl<T: Float> SimpleEndMoments<T> {
     /// # References
     ///
     /// Method: `docs/methods/uncertain.md#simpleendmomentsat_propagate`.
-    /// Source: derived in this repository, see the method section.
+    /// Source: not complete yet; the function is in docs/missing-citations.txt.
     pub fn at_propagate(
         values: [T; 6],
         std_dev: [T; 6],
@@ -130,7 +130,7 @@ impl<T: Float> MeasuredSimpleEndMoments<T> {
     /// # References
     ///
     /// Method: `docs/methods/uncertain.md#measuredsimpleendmomentsreactions_u`.
-    /// Source: derived in this repository, see the method section.
+    /// Source: not complete yet; the function is in docs/missing-citations.txt.
     pub fn reactions_u(&self) -> Result<UncertainReactions<T, 3>, UncertainError> {
         SimpleEndMoments::reactions_propagate(
             self.inputs.map(|m| m.value),
@@ -156,7 +156,7 @@ impl<T: Float> MeasuredSimpleEndMoments<T> {
     /// # References
     ///
     /// Method: `docs/methods/uncertain.md#measuredsimpleendmomentsat_u`.
-    /// Source: derived in this repository, see the method section.
+    /// Source: not complete yet; the function is in docs/missing-citations.txt.
     pub fn at_u(
         &self,
         x: Measured<T>,

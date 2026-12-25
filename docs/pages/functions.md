@@ -606,7 +606,7 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Uncertainty:** `influence_deflection_u` or `influence_deflection_propagate`; `near_limit` names span, position, E and I bounds within two standard deviations. No interior corner or jump makes this output unavailable.
 
-**Sources:** Method: `docs/methods/influence.md#influence_deflection`. Source: derived in this repository, see the method section.
+**Sources:** Method: `docs/methods/influence.md#influence_deflection`. Source: not complete yet; the function is in docs/missing-citations.txt.
 
 ### influence_slope
 
@@ -622,7 +622,7 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Uncertainty:** `influence_slope_u` or `influence_slope_propagate`; `near_limit` names span, position, E and I bounds within two standard deviations. No interior corner or jump makes this output unavailable.
 
-**Sources:** Method: `docs/methods/influence.md#influence_slope`. Source: derived in this repository, see the method section.
+**Sources:** Method: `docs/methods/influence.md#influence_slope`. Source: not complete yet; the function is in docs/missing-citations.txt.
 
 ### influence_reaction_a_batch
 
@@ -776,7 +776,7 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
 
-**Sources:** Method: `docs/methods/moving.md#moving_max_moment_at`. Source: derived in this repository, see the method section.
+**Sources:** Method: `docs/methods/moving.md#moving_max_moment_at`. Source: not complete yet; the function is in docs/missing-citations.txt.
 
 ### moving_max_moment
 
@@ -799,7 +799,7 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
 
-**Sources:** Method: `docs/methods/moving.md#moving_max_moment`. Source: derived in this repository, see the method section.
+**Sources:** Method: `docs/methods/moving.md#moving_max_moment`. Source: not complete yet; the function is in docs/missing-citations.txt.
 
 ### continuous_span_ends
 
@@ -872,7 +872,7 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
 
-**Sources:** Method: `docs/methods/search.md#search_extremes`. Source: derived in this repository, see the method section.
+**Sources:** Method: `docs/methods/search.md#search_extremes`. Source: not complete yet; the function is in docs/missing-citations.txt.
 
 ## Reading the results of a beam
 

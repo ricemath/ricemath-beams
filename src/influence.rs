@@ -212,7 +212,7 @@ pub fn influence_moment<T: Float>(span: T, section: T, load_x: T) -> Result<T, E
 /// # References
 ///
 /// Method: `docs/methods/influence.md#influence_deflection`.
-/// Source: derived in this repository, see the method section.
+/// Source: not complete yet; the function is in docs/missing-citations.txt.
 pub fn influence_deflection<T: Float>(
     span: T,
     section: T,
@@ -246,7 +246,7 @@ pub fn influence_deflection<T: Float>(
 /// # References
 ///
 /// Method: `docs/methods/influence.md#influence_slope`.
-/// Source: derived in this repository, see the method section.
+/// Source: not complete yet; the function is in docs/missing-citations.txt.
 pub fn influence_slope<T: Float>(span: T, section: T, load_x: T, e: T, i: T) -> Result<T, Error> {
     let (alpha, beta, xi, _) = ratios(span, section, load_x, e, i)?;
     let shape = alpha * (beta * (T::ONE + alpha) - T::from_f64(3.0) * xi * xi) / T::from_f64(6.0);

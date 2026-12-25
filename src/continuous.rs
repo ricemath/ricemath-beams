@@ -298,7 +298,7 @@ impl<T: Float> Beam<T> for SpanBeam<T> {
 /// # References
 ///
 /// Method: `docs/methods/continuous.md#continuous_extremes`.
-/// Source: derived in this repository, see the method section.
+/// Source: not complete yet; the function is in docs/missing-citations.txt.
 pub fn continuous_extremes<T: Float, const N: usize>(
     spans: &[SpanLoad<T>; N],
     e: T,
