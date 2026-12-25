@@ -251,6 +251,7 @@ sub _call {
 sub _loads_buffer {
     my ( $precision, $loads ) = @_;
     croak 'loads must be an array reference' if ref $loads ne 'ARRAY';
+    Math::RiceMath::Beams::FFI->instance;    # defines the record classes
     my $class  = "Math::RiceMath::Beams::FFI::Beam_$precision";
     my $buffer = q{};
     for my $load ( @{$loads} ) {
