@@ -228,7 +228,9 @@ fn rustup_toolchain_matches_versions_env() {
     let rust = env_value(&read("docker/gate/versions.env"), "RUST_VERSION");
     assert_eq!(rust, "1.100.1");
     let df = read("docker/gate/Dockerfile");
-    assert!(df.lines().any(|l| l == format!("ENV RUSTUP_TOOLCHAIN={rust}")));
+    assert!(df
+        .lines()
+        .any(|l| l == format!("ENV RUSTUP_TOOLCHAIN={rust}")));
 }
 
 #[test]
@@ -268,7 +270,12 @@ fn check_tools_names_testthat_pytest_rust_and_target() {
     let out = run_check_tools(&dir);
     assert_eq!(out.status.code(), Some(1));
     let missing = missing_names(&String::from_utf8_lossy(&out.stderr));
-    for t in ["testthat", "pytest", "rust-version", "thumbv7em-none-eabihf"] {
+    for t in [
+        "testthat",
+        "pytest",
+        "rust-version",
+        "thumbv7em-none-eabihf",
+    ] {
         assert!(missing.iter().any(|m| m == t), "{t} not named: {missing:?}");
     }
 }
@@ -279,5 +286,7 @@ fn fault_rust_version_mismatch_is_found() {
     let env = "RUST_VERSION=1.100.1\n";
     let df = "ENV RUSTUP_TOOLCHAIN=stable\n";
     let want = env_value(env, "RUST_VERSION");
-    assert!(!df.lines().any(|l| l == format!("ENV RUSTUP_TOOLCHAIN={want}")));
+    assert!(!df
+        .lines()
+        .any(|l| l == format!("ENV RUSTUP_TOOLCHAIN={want}")));
 }
