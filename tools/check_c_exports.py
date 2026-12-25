@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the C header and the exported rm_ functions of the C library are the same set.
 
 Usage: python3 -I tools/check_c_exports.py <static-library> <header> [<header> ...]
