@@ -179,12 +179,3 @@ func rmCallArray<T>(
     if code != 0 { throw BeamsError(code: code, detail: detail) }
     return Array(out.prefix(count))
 }
-
-func rmCallOut<T>(
-    _ zero: T,
-    _ body: (UnsafeMutablePointer<rm_beams_error_detail>) -> Int32
-) throws {
-    var detail = rm_beams_error_detail()
-    let code = withUnsafeMutablePointer(to: &detail) { d in body(d) }
-    if code != 0 { throw BeamsError(code: code, detail: detail) }
-}
