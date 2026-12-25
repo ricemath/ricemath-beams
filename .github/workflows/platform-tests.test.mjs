@@ -256,7 +256,11 @@ function checkMaven(text) {
   assert.match(publish, /Missing Maven Central secret/);
   assert.match(publish, /already on Maven Central/);
   assert.match(publish, /api\/v1\/publisher\/upload/);
-  const targets = [...read('c-release.yml').matchAll(/- target: (\S+)/g)].map((m) => m[1]);
+  // Maven jars cover the baseline C targets; the Windows ARM64 and processor-level archives are C-only.
+  const targets = read('c-release.yml').split(/^ +- target: /m).slice(1)
+    .filter((entry) => /level: baseline/.test(entry.split('\n').slice(0, 6).join('\n')))
+    .map((entry) => entry.split('\n')[0].trim())
+    .filter((target) => target !== 'aarch64-pc-windows-msvc');
   assert.deepEqual([...text.matchAll(/- target: (\S+)/g)].map((m) => m[1]), targets);
   assert.match(text, /needs: assemble/);
   assert.match(text, /com\.ricemath\.beams\.ReplayTest/);
