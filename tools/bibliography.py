@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check or write the bibliography of the public functions (see docs/bibliography/README.md).
 
     python3 -I tools/bibliography.py --check [--root DIR] [--scope a.rs,b.rs]
@@ -102,7 +101,7 @@ def sections(root: Path, rel: str) -> dict[str, str]:
     out: dict[str, str] = {}
     if not f.exists():
         return out
-    parts = re.split(r"^## (.+)$", f.read_text(), flags=re.M)
+    parts = re.split(r"^## (.+)$", f.read_text(), flags=re.MULTILINE)
     for h, body in zip(parts[1::2], parts[2::2]):
         out[slug(h.strip())] = body
     return out
@@ -116,6 +115,44 @@ def lookup(funcs: dict, name: str):
     return None
 
 
+def ref_faults(name: str, r: dict, works: dict) -> tuple[list[str], bool]:
+    """Return (faults, counts as a source) for one ref."""
+    w, read = r.get("work"), r.get("read")
+    if w not in works:
+        return [f"{name}: ref names work {w!r}, which is not in works.toml"], False
+    if read not in READS:
+        return [f"{name}: ref {w}: read must be direct, via or none"], False
+    faults: list[str] = []
+    if r.get("role") not in ROLES:
+        faults.append(f"{name}: ref {w}: role must be one of {sorted(ROLES)}")
+    if read == "via" and r.get("via") not in works:
+        faults.append(f"{name}: ref {w}: read is via; write via = the key of the work that was read")
+    loc = str(r.get("locator", "")).strip()
+    good = False
+    if read in ("direct", "via"):
+        if not loc or loc == "missing":
+            faults.append(f"{name}: ref {w}: a {read} ref needs a locator (page, section or equation)")
+        else:
+            good = r.get("role") != "see-also"
+    elif loc != "missing":
+        faults.append(f'{name}: ref {w}: read none needs locator = "missing"')
+    return faults, good
+
+
+def same_as(root, name, e, works, funcs, memo) -> tuple[list[str], bool]:
+    of = e.get("of")
+    target = lookup(funcs, of) if of else None
+    if target is None:
+        return [f"{name}: same-as needs `of` = a function that has an entry"], False
+    faults = [f"{name}: a same-as entry has no refs"] if e.get("refs") else []
+    if name in memo:
+        return faults, False
+    memo[name] = False
+    _, done = entry_faults(root, of, target, works, funcs, memo)
+    memo.pop(name)
+    return faults, done
+
+
 def entry_faults(root, name, e, works, funcs, memo) -> tuple[list[str], bool]:
     """Return (faults, complete) for one entry."""
     faults: list[str] = []
@@ -123,17 +160,7 @@ def entry_faults(root, name, e, works, funcs, memo) -> tuple[list[str], bool]:
     if kind not in KINDS:
         return [f"{name}: kind must be one of {sorted(KINDS)}"], False
     if kind == "same-as":
-        of = e.get("of")
-        if not of or lookup(funcs, of) is None:
-            return [f"{name}: same-as needs `of` = a function that has an entry"], False
-        if e.get("refs"):
-            faults.append(f"{name}: a same-as entry has no refs")
-        if name in memo:
-            return faults, False
-        memo[name] = False
-        sub, done = entry_faults(root, of, lookup(funcs, of), works, funcs, memo)
-        memo.pop(name)
-        return faults, done
+        return same_as(root, name, e, works, funcs, memo)
     method = e.get("method", "")
     body = None
     if not re.fullmatch(r"docs/methods/[\w-]+\.md#\S+", method):
@@ -145,29 +172,13 @@ def entry_faults(root, name, e, works, funcs, memo) -> tuple[list[str], bool]:
             faults.append(f"{name}: heading {anchor} is missing in {path}; write the section")
     good = False
     for r in e.get("refs", []):
-        w, read = r.get("work"), r.get("read")
-        if w not in works:
-            faults.append(f"{name}: ref names work {w!r}, which is not in works.toml")
-            continue
-        if read not in READS:
-            faults.append(f"{name}: ref {w}: read must be direct, via or none")
-            continue
-        if r.get("role") not in ROLES:
-            faults.append(f"{name}: ref {w}: role must be one of {sorted(ROLES)}")
-        if read == "via" and r.get("via") not in works:
-            faults.append(f"{name}: ref {w}: read is via; write via = the key of the work that was read")
-        loc = str(r.get("locator", "")).strip()
-        if read in ("direct", "via"):
-            if not loc or loc == "missing":
-                faults.append(f"{name}: ref {w}: a {read} ref needs a locator (page, section or equation)")
-            elif r.get("role") != "see-also":
-                good = True
-        elif loc != "missing":
-            faults.append(f'{name}: ref {w}: read none needs locator = "missing"')
+        sub, ok = ref_faults(name, r, works)
+        faults += sub
+        good = good or ok
     complete = good
     if kind in ("derived", "definition"):
         word = "Derivation" if kind == "derived" else "Definition"
-        complete = bool(body and re.search(rf"^#+ {word}\b", body, flags=re.M))
+        complete = bool(body and re.search(rf"^#+ {word}\b", body, flags=re.MULTILINE))
     return faults, complete
 
 
@@ -212,12 +223,17 @@ def all_state(root: Path, scope: list[str]):
         sub, done = entry_faults(root, name, e, works, funcs, {})
         faults += sub
         complete[name] = done
-    for name, e in funcs.items():
-        probe = name[:-1] + "x" if name.endswith("::*") else name
+    for name in funcs:
         base = name.split("::")[0] + "::"
         if not (name in found or (name.endswith("::*") and any(k.startswith(base) for k in found))):
             faults.append(f"{name}: the entry names no public function in src/; remove it")
-        del probe
+    faults += gap_faults(gaps, first, found, complete)
+    faults += check_specs(root, works, funcs)
+    return found, works, funcs, gaps, complete, faults
+
+
+def gap_faults(gaps: dict, first: set, found: dict, complete: dict) -> list[str]:
+    faults: list[str] = []
     for name, reason in gaps.items():
         if name not in found:
             faults.append(f"{name}: in the gap list but no such public function in src/; remove the line")
@@ -227,10 +243,7 @@ def all_state(root: Path, scope: list[str]):
             faults.append(f"{name}: not in {BIB}/first-gaps.txt; the gap list may only get shorter")
         if not reason.strip():
             faults.append(f"{name}: write a reason after the TAB in docs/missing-citations.txt")
-    for name in first:
-        pass
-    faults += check_specs(root, works, funcs)
-    return found, works, funcs, gaps, complete, faults
+    return faults
 
 
 def bib_text(works: dict) -> str:
@@ -333,7 +346,7 @@ def readme_text(text: str, found: dict, complete: dict) -> str:
             f"complete; {n - ok} are in the gap list. See [the bibliography]"
             f"(docs/pages/bibliography.md) and [docs/missing-citations.txt](docs/missing-citations.txt).\n{MARK_B}")
     if MARK_A in text:
-        return re.sub(re.escape(MARK_A) + r".*?" + re.escape(MARK_B), lambda _: line, text, flags=re.S)
+        return re.sub(re.escape(MARK_A) + r".*?" + re.escape(MARK_B), lambda _: line, text, flags=re.DOTALL)
     return text.replace("\n## Numbers with an uncertainty", f"\n{line}\n\n## Numbers with an uncertainty", 1)
 
 
