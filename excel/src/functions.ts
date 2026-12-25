@@ -221,6 +221,79 @@ export function continuous_extremes(spans: Range, e: number, i: number): number[
   return all.map((v) => [v.moment.value, v.moment.x, v.deflection.value, v.deflection.x]);
 }
 
+const supportNames = ["simple-simple", "fixed-free", "fixed-fixed", "fixed-simple"] as const;
+
+/** Read the loads of one span: one row for each load, kind (0 point, 1 couple, 2 distributed) then its values. */
+function toLoads(loads: Range): LoadSpec[] {
+  return loads.map((row) => {
+    const [kind = NaN, a = NaN, b = NaN, c = NaN, d = NaN] = cells([row], "loads");
+    const name = tableName(["point", "couple", "distributed"], kind, "load kind");
+    if (name === "point") return { kind: "point", a, p: b };
+    if (name === "couple") return { kind: "couple", a, m: b };
+    return { kind: "distributed", a1: a, a2: b, w1: c, w2: d };
+  });
+}
+
+/**
+ * Support forces and end moments of one beam with several loads.
+ * @customfunction LOADED_REACTIONS
+ * @param length Span length, finite and greater than zero, in length units.
+ * @param supports Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple (fixed end at the left).
+ * @param loads Range with one row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2.
+ * @returns One row: force A, force B, moment A, moment B (force, force times length).
+ */
+export function loaded_reactions(length: number, supports: number, loads: Range): number[][] {
+  const name = tableName(supportNames, supports, "supports") as (typeof supportNames)[number];
+  const r = call(() => engine().f64.loadedReactions(length, name, toLoads(loads)));
+  return [[r.forceA, r.forceB, r.momentA, r.momentB]];
+}
+
+/**
+ * Shear, moment, slope and deflection at a place of one beam with several loads.
+ * @customfunction LOADED_AT
+ * @param length Span length, finite and greater than zero, in length units.
+ * @param supports Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple (fixed end at the left).
+ * @param loads Range with one row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2.
+ * @param x Position from the left end, in [0, length], in length units.
+ * @param e Modulus of elasticity, finite and greater than zero, in force per area.
+ * @param i Second moment of area, finite and greater than zero, in length to the fourth.
+ * @returns One row: shear, moment, slope, deflection.
+ */
+export function loaded_at(
+  length: number,
+  supports: number,
+  loads: Range,
+  x: number,
+  e: number,
+  i: number,
+): number[][] {
+  const name = tableName(supportNames, supports, "supports") as (typeof supportNames)[number];
+  const r = call(() => engine().f64.loadedAt(length, name, toLoads(loads), x, e, i));
+  return [[r.shear, r.moment, r.slope, r.deflection]];
+}
+
+/**
+ * Largest moment and deflection of one beam with several loads.
+ * @customfunction LOADED_EXTREMES
+ * @param length Span length, finite and greater than zero, in length units.
+ * @param supports Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple (fixed end at the left).
+ * @param loads Range with one row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2.
+ * @param e Modulus of elasticity, finite and greater than zero, in force per area.
+ * @param i Second moment of area, finite and greater than zero, in length to the fourth.
+ * @returns One row: moment, its position, deflection, its position (force times length, length).
+ */
+export function loaded_extremes(
+  length: number,
+  supports: number,
+  loads: Range,
+  e: number,
+  i: number,
+): number[][] {
+  const name = tableName(supportNames, supports, "supports") as (typeof supportNames)[number];
+  const r = call(() => engine().f64.loadedExtremes(length, name, toLoads(loads), e, i));
+  return [[r.moment.value, r.moment.x, r.deflection.value, r.deflection.x]];
+}
+
 /** Build the spans of the stiffness method from a range of length, e, i and a range of load rows. */
 function toStiffness(spans: Range, loads: Range): StiffnessSpan[] {
   const rows = spans.map((row) => {

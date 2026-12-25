@@ -58,8 +58,10 @@ const bound: Record<string, Adapter> = {
 // Members of the wrapper's f64 side that have no custom function in this row: the generic
 // dispatchers over a beam type name or a load list. Every other member needs one.
 const generic = new Set(["call", "reactions", "at", "extremes"]);
-const loadedPrefix = "loaded";
 const customOf: Record<string, string> = {
+  loadedReactions: "loaded_reactions",
+  loadedAt: "loaded_at",
+  loadedExtremes: "loaded_extremes",
   influenceReactionA: "influence_reaction_a",
   influenceReactionB: "influence_reaction_b",
   influenceShear: "influence_shear",
@@ -77,7 +79,7 @@ const customOf: Record<string, string> = {
 await test("every bound member of the f64 wrapper has a custom function", (): void => {
   const exports = f as Record<string, unknown>;
   for (const member of Object.keys(engine().f64)) {
-    if (generic.has(member) || member.startsWith(loadedPrefix)) continue;
+    if (generic.has(member)) continue;
     const name = customOf[member];
     assert.ok(name, `wrapper member ${member} has no custom function`);
     assert.equal(
@@ -157,4 +159,28 @@ await test("fixture rows of the new functions agree within k eps scale", (): voi
   }
   assert.ok(checked > 100, `${String(checked)} rows`);
   console.log(`checked ${String(checked)} fixture rows of tests/data`);
+});
+
+// Given the C header, when each loaded_ function is looked up, then the add-in has a custom function.
+// Exceptions: none.
+await test("every loaded_ function of the C header is a custom function", async (): Promise<void> => {
+  const header = await readFile(
+    new URL("../../capi/include/ricemath_beams.h", import.meta.url).pathname,
+    "utf8",
+  );
+  const names = [...header.matchAll(/int32_t rm_beams_(loaded_[a-z]+)\(/g)].map((m) => m[1] ?? "");
+  assert.ok(names.length >= 3);
+  const exports = f as Record<string, unknown>;
+  for (const name of names) assert.equal(typeof exports[name], "function", `missing ${name}`);
+});
+
+// Given a loaded beam, when the custom function runs, then it equals the wrapper; a bad length is an error.
+await test("loaded functions equal the wrapper and refuse a bad length", (): void => {
+  const loads = [[0, 2, 10, 0, 0]];
+  const wrapper = engine().f64.loadedReactions(6, "simple-simple", [{ kind: "point", a: 2, p: 10 }]);
+  const row = f.loaded_reactions(6, 0, loads)[0] ?? [];
+  assert.deepEqual(row, [wrapper.forceA, wrapper.forceB, wrapper.momentA, wrapper.momentB]);
+  assert.equal(f.loaded_at(6, 0, loads, 3, 1, 1)[0]?.length, 4);
+  assert.equal(f.loaded_extremes(6, 0, loads, 1, 1)[0]?.length, 4);
+  assert.throws(() => f.loaded_reactions(-1, 0, loads), { code: "#NUM!" });
 });
