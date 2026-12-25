@@ -143,7 +143,7 @@ def fail(message):
 
 
 def allowed(path):
-    if path in ROOT_FILES or path.startswith(("src/", "tests/", "examples/")):
+    if path in ROOT_FILES or path.startswith(("src/", "tests/", "examples/", "benches/")):
         return True
     return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
 
