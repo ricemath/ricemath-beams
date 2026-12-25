@@ -348,8 +348,21 @@ export async function load(source) {
       ...Array.from(spans, ({ length, w, p, a }) => [length, w, p, a]).flat(),
     ];
 
-    /* The plain methods are widened to the overloaded type by `overload` below. */
-    const api = /** @type {import("./beams.js").Functions} */ (/** @type {unknown} */ ({
+    /**
+     * The plain (number only) form of each method; `overload` widens it below.
+     * @type {Omit<import("./beams.js").Functions, "reactions" | "at" | "extremes" | "influenceReactionA" | "influenceReactionB" | "influenceShear" | "influenceMoment" | "influenceDeflection" | "influenceSlope"> & {
+     *   reactions(kind: string, args: ArrayLike<number>): import("./beams.js").Reactions;
+     *   at(kind: string, args: ArrayLike<number>, x: number, e: number, i: number): import("./beams.js").Response;
+     *   extremes(kind: string, args: ArrayLike<number>, e: number, i: number): import("./beams.js").Extremes;
+     *   influenceReactionA(span: number, loadX: number): number;
+     *   influenceReactionB(span: number, loadX: number): number;
+     *   influenceShear(span: number, section: number, loadX: number): number;
+     *   influenceMoment(span: number, section: number, loadX: number): number;
+     *   influenceDeflection(span: number, section: number, loadX: number, e: number, i: number): number;
+     *   influenceSlope(span: number, section: number, loadX: number, e: number, i: number): number;
+     * }}
+     */
+    const plainApi = {
       call,
       reactions: (kind, args) => reactionsOf(kindCall(kind, "reactions", args)),
       at: (kind, args, x, e, i) =>
@@ -404,7 +417,8 @@ export async function load(source) {
       },
       continuousAt: (spans, span, x, e, i) =>
         responseOf(value("continuous_at", [...spanValues(spans), span, x, e, i])),
-    }));
+    };
+    const api = /** @type {import("./beams.js").Functions} */ (/** @type {unknown} */ (plainApi));
     for (const [method, name] of [["influenceReactionA", "influence_reaction_a"], ["influenceReactionB", "influence_reaction_b"], ["influenceShear", "influence_shear"], ["influenceMoment", "influence_moment"], ["influenceDeflection", "influence_deflection"], ["influenceSlope", "influence_slope"]]) {
       const key = /** @type {"influenceReactionA"} */ (method);
       api[key] = overload(api[key], args => uncertain(name, 4, /** @type {import("./beams.js").Measured[]} */ (args), ["value"]), args => args.every(x => typeof x === "number"));
