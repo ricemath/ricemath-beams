@@ -62,26 +62,31 @@ def self_test() -> None:
     files = sorted(target_paths(manifest))
     with_benches = packed_by_include(include, files)
     if compare(manifest_text, with_benches):
-        raise SystemExit("check_package_files self-test: real include list fails")
+        message = "check_package_files self-test: real include list fails"
+        raise SystemExit(message)
     copy = [item for item in include if item != "/benches/**"]
     if len(copy) == len(include):
-        raise SystemExit("check_package_files self-test: /benches/** not in include list")
+        message = "check_package_files self-test: /benches/** not in include list"
+        raise SystemExit(message)
     errors = compare(manifest_text, packed_by_include(copy, files))
     if not any("benches/" in error for error in errors):
-        raise SystemExit("check_package_files self-test: list without /benches/** passed")
+        message = "check_package_files self-test: list without /benches/** passed"
+        raise SystemExit(message)
     print("check_package_files self-test: ok")
 
 
 def cargo_packed() -> list[str]:
     """Return the paths that cargo package --list prints."""
-    result = subprocess.run(["cargo", "package", "--list", "--allow-dirty", "--offline"],
-                            capture_output=True, text=True, check=False, cwd=ROOT)
+    command = ["cargo", "package", "--list", "--allow-dirty", "--offline"]
+    result = subprocess.run(command, capture_output=True, text=True, check=False, cwd=ROOT)
     if result.returncode != 0:
-        raise SystemExit("check_package_files: cargo package --list failed: " + result.stderr.strip())
+        message = "check_package_files: cargo package --list failed: " + result.stderr.strip()
+        raise SystemExit(message)
     return [line.strip() for line in result.stdout.splitlines() if line.strip()]
 
 
 def main() -> int:
+    """Run the self-test, or compare the manifest with the cargo package file list."""
     if "--self-test" in sys.argv[1:]:
         self_test()
         return 0
