@@ -143,7 +143,7 @@ def fail(message):
 
 
 def allowed(path):
-    if path in ROOT_FILES or path.startswith(("src/", "tests/", "examples/")):
+    if path in ROOT_FILES or path.startswith(("src/", "tests/", "examples/", "benches/")):
         return True
     return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
 
@@ -177,6 +177,10 @@ if size > LIMIT:
     fail("archive is " + str(size) + " bytes, more than " + str(LIMIT))
 print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) + " bytes")
 PY_PACKAGE
+
+step "crates.io package: every bench, test and example of Cargo.toml is packed"
+python3 -I tools/check_package_files.py --self-test
+python3 -I tools/check_package_files.py
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
