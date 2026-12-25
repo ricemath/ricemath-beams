@@ -20,7 +20,7 @@ PREFIX = "rm_"
 
 
 def strip_comments(text):
-    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.S)
+    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
     text = re.sub(r"//[^\n]*", " ", text)
     # The C++ linkage block opens a brace that the statement splitter must not count.
     text = re.sub(r'extern\s*"C"\s*\{', " ", text)

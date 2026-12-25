@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Unit tests for the header reader of tools/check_c_exports.py (standard library only).
 
 Run: python3 -I tools/test_check_c_exports.py
@@ -78,6 +77,7 @@ class HeaderReaderTest(unittest.TestCase):
                 [sys.executable, "-I", os.path.join(HERE, "check_c_exports.py"), library, copy],
                 capture_output=True,
                 text=True,
+                check=False,
             )
         self.assertEqual(result.returncode, 1, result.stdout + result.stderr)
         self.assertIn("exported, not in the header: rm_beams_at", result.stdout)
