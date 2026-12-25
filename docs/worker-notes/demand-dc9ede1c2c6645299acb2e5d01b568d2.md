@@ -1,4 +1,0 @@
-- Plan: fix docker/gate Dockerfile, versions.env, check-tools.sh per task items 1-5; fix tests/gate_image_files.rs (review failed on its assertions).
-- Read current files first, then edit, then run cargo test on tests/gate_image_files.rs.
-- Files already edited; review failure is rustfmt diff. Running rustfmt on tests/gate_image_files.rs then cargo test.
-- Tests pass 16/16 after rustfmt. Committing. Full gate not run (time limit).
