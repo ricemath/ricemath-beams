@@ -177,6 +177,33 @@ An Error is a value; it does not raise an exception.
 **Errors:** As Stiffness_Solve, then Invalid_Input names span or x.
 **Example:** `ST.Stiffness_At (Spans, [ST.Pinned, ST.Pinned], 0, 2.0)`.
 
+### Loaded_Reactions
+
+**In plain words:** Gives the support forces and end moments of one beam with several loads.
+
+**Call:** `BM.Loaded_Reactions (Length : Real; Supports : BM.T.Supports; Loads : BM.Load_Array) return BM.Reactions_Result`. **Units:** forces: force; moments: force * length. BM is an instance of Ricemath_Beams.Superposition.
+**Result and limits:** Value is Reactions. Length is above 0. Each load lies inside the beam. A fixed end is at the left.
+**Errors:** Invalid_Input names length or loads; No_Value means that a result is not finite.
+**Example:** `BM.Loaded_Reactions (6.0, BM.T.Simple_Simple, [(BM.T.Point, 2.0, 10.0)])`.
+
+### Loaded_At
+
+**In plain words:** Answers: what are shear, moment, slope and deflection at one place of a beam with several loads?
+
+**Call:** `BM.Loaded_At (Length : Real; Supports : BM.T.Supports; Loads : BM.Load_Array; X, E, I : Real) return BM.S.Response_Result`. **Units:** shear: force; moment: force * length; slope: radians; deflection: length.
+**Result and limits:** Value is a Response. X is from the left end.
+**Errors:** As Loaded_Reactions, then Invalid_Input names x, e or i.
+**Example:** `BM.Loaded_At (6.0, BM.T.Simple_Simple, Loads, 3.0, 2.1E8, 8.0E-5)`.
+
+### Loaded_Extremes
+
+**In plain words:** Finds the largest moment and the largest deflection of a beam with several loads.
+
+**Call:** `BM.Loaded_Extremes (Length : Real; Supports : BM.T.Supports; Loads : BM.Load_Array; E, I : Real) return BM.S.Result`. **Units:** as Loaded_At.
+**Result and limits:** The package Search finds the values, and each couple position is a search point.
+**Errors:** As Loaded_Reactions, then Invalid_Input names e or i.
+**Example:** `BM.Loaded_Extremes (6.0, BM.T.Simple_Simple, Loads, 2.1E8, 8.0E-5)`.
+
 ### Span_Reactions
 
 **In plain words:** Gives the support forces for one span with an even load, one point force and known end moments.

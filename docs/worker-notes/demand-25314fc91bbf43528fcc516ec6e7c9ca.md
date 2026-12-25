@@ -4,3 +4,4 @@ perl done (committed, untestable: no FFI::Platypus). next: perl tests, then ada
 ada: Rust LoadedBeam port needed (no beam types in ada). reading superposition.rs
 ada: writing ricemath_beams-superposition.ads/.adb + test; then excel, xll
 ada pkg built ok; writing ada/tests/superposition_tests.adb
+ada: loaded beams test passes; doc test needs Loaded_* in docs/ada.md. next docs, excel, xll
