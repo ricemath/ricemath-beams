@@ -102,7 +102,7 @@ def declared_names(header_text: str) -> set[str]:
     return names
 
 
-def exported_names(library: Path, darwin: bool) -> set[str]:
+def exported_names(library: Path, *, darwin: bool) -> set[str]:
     """Return the defined T symbols of the library whose names start with rm_."""
     try:
         result = subprocess.run(
@@ -128,12 +128,12 @@ def exported_names(library: Path, darwin: bool) -> set[str]:
 
 
 def main(argv: list[str]) -> int:
-    """Compare the exports of the library with the declarations of the headers; return the exit code."""
+    """Compare the library exports with the header declarations; return the exit code."""
     if len(argv) < 2:
         print("usage: check_c_exports.py <library> <header> [<header> ...]")
         return 1
     library = Path(argv[0])
-    exports = exported_names(library, sys.platform == "darwin")
+    exports = exported_names(library, darwin=sys.platform == "darwin")
     header_names: set[str] = set()
     for path in argv[1:]:
         header_names |= declared_names(Path(path).read_text(encoding="utf-8"))

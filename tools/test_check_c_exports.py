@@ -19,7 +19,8 @@ HEADER = HERE.parent / "capi" / "include" / "ricemath_beams.h"
 def load_checker() -> ModuleType:
     """Load tools/check_c_exports.py as a module without changing sys.path."""
     spec = importlib.util.spec_from_file_location("check_c_exports", HERE / "check_c_exports.py")
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -48,7 +49,11 @@ class HeaderReaderTests(unittest.TestCase):
 
     def test_macro_is_not_declared(self) -> None:
         """A function-like macro with an rm_ name is not a declaration."""
-        text = "#define rm_limit(x) ((x) + 1)\n#define rm_long(a) \\\n    ((a))\nint rm_real(int x);\n"
+        text = (
+            "#define rm_limit(x) ((x) + 1)\n"
+            "#define rm_long(a) \\\n    ((a))\n"
+            "int rm_real(int x);\n"
+        )
         assert check.declared_names(text) == {"rm_real"}
 
     def test_typedef_and_static_inline_are_not_declared(self) -> None:
