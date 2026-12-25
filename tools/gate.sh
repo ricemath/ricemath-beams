@@ -365,6 +365,10 @@ dotnet build csharp/package-test/RiceMath.Beams.PackageTests.csproj -c Release -
 env -u RICEMATH_BEAMS_LIB dotnet target/csharp/bin/RiceMath.Beams.PackageTests/Release/RiceMath.Beams.PackageTests.dll \
   target/csharp/fixture_results.tsv capi/include/ricemath_beams.h csharp/README.md tests/data/uncertain_reference.tsv
 
+step "Ada: each C function with an uncertainty form has one in ada/"
+python3 -I tools/check_ada_uncertain_coverage.py --selftest
+python3 -I tools/check_ada_uncertain_coverage.py
+
 step "C library: header equals exports"
 python3 -I tools/test_check_c_exports.py
 python3 -I tools/check_c_exports.py target/release/libricemath_beams_capi.a capi/include/ricemath_beams.h capi/include/ricemath_beams_uncertain.h
