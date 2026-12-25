@@ -20,8 +20,6 @@ What is new for a user of each release. The date is the day that the release wen
 - Python: a source package, and wheels for free-threaded Python 3.13t and 3.14t. A Pyodide wheel is
   not built yet; the reason is in the Python notes.
 
-## Unreleased
-
 - COBOL: a user page, `cobol/README.md`, with the paragraphs for loaded, moving load and continuous beam functions.
 
 - The sdist job of `wheels.yml` runs the import check with `../sdist-venv/bin/python` from `sdist-run`, so the job no longer stops there.
@@ -54,7 +52,14 @@ What is new for a user of each release. The date is the day that the release wen
 - C library (`capi/`): a static and a shared library with the header `capi/include/ricemath_beams.h`. Every public function is there in `f64` and `f32`. Build it from a checkout of this repository.
 - Go module (`go/`): the same beam functions in Go. Build it from a checkout, as `docs/go.md` shows. `go get` does not work yet.
 - Perl (`perl/`), MATLAB and Octave (`matlab/`) and Excel (`excel/`): the same beam functions through the C library or the WebAssembly module. Build them from a checkout.
-- Plain-language pages for every function, in `docs/pages/functions.md`, and one page for each language that is still under construction.
+
+## Rust `ricemath-beams` 0.1.2 and Python `pyrmathbeams` 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section with a description in plain words, its inputs with units and limits, its result, its errors and an example.
+- No change to the functions or their results.
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-24
+- Go 0.1.2: 2026-12-17
+- C library archives 0.1.2: 2026-12-24
 
 ## JavaScript and TypeScript `@ricemath/beams` 0.1.1 (2026-12-10)
 
