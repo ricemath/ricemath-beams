@@ -54,7 +54,7 @@ def missing(header_text: str, ada_texts: list) -> list:
 def selftest() -> None:
     header = Path(HEADER).read_text()
     ada = [p.read_text() for p in sorted(Path(ADA_DIR).glob("*.ads"))]
-    assert missing(header, ada) == [], missing(header, ada)
+    assert not missing(header, ada), missing(header, ada)
     broken = [t.replace("function Influence_Slope\n     (Span, Section, Load_X, E, I : Measured;",
                         "function Influence_Slope\n     (Span, Section, Load_X, E, I : Real;") for t in ada]
     assert missing(header, broken) == ["influence_slope"], missing(header, broken)
