@@ -8,22 +8,7 @@ A beam is a long, stiff bar that carries weight, like a joist under a floor or a
 
 ## Install
 
-Install `Math::RiceMath::Beams` from [CPAN](https://metacpan.org/pod/Math::RiceMath::Beams):
-
-```sh
-cpanm Math::RiceMath::Beams
-```
-
-`cpanm` installs the C library through `Alien::RiceMath`. To use another copy, download the prebuilt C library from the [release page](https://github.com/ricemath/ricemath-beams/releases). Set `RICEMATH_BEAMS_LIB` to its full path. You can also install the C library on your system and make it available to the loader.
-
-- Perl version: 5.20 or later.
-- Platforms: Linux and macOS. On macOS the library suffix is `.dylib`.
-- Needs: Alien::RiceMath and FFI::Platypus 2.00 or later.
-- The module calls the shared C library, which calls the Rust core. The Perl code has no beam formulas of its own. The module tarball does not hold the C library.
-
-To build the module from a checkout instead, follow these steps.
-
-From the repository root:
+The package is not on CPAN yet. Until then, build it from the source. From the repository root:
 
 ```sh
 cargo build --offline --locked --release -j 2 -p ricemath-beams-capi
@@ -31,6 +16,19 @@ export PERL5LIB="$PWD/perl/lib${PERL5LIB:+:$PERL5LIB}"
 export RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so"
 perl perl/examples/example.pl
 ```
+
+When the package is on CPAN, this command installs it:
+
+```sh
+cpanm Math::RiceMath::Beams
+```
+
+`cpanm` then installs the C library through `Alien::RiceMath`. To use another copy, download the prebuilt C library from the [release page](https://github.com/ricemath/ricemath-beams/releases). Set `RICEMATH_BEAMS_LIB` to its full path. You can also install the C library on your system and make it available to the loader.
+
+- Perl version: 5.20 or later.
+- Platforms: Linux and macOS. On macOS the library suffix is `.dylib`.
+- Needs: Alien::RiceMath and FFI::Platypus 2.00 or later.
+- The module calls the shared C library, which calls the Rust core. The Perl code has no beam formulas of its own. The module tarball does not hold the C library.
 
 - `RICEMATH_BEAMS_LIB` is the absolute path of the shared library. Set it when you use an installed copy or another build. Without it, the loader looks for the release library of the repository.
 - A missing library raises `Math::RiceMath::Beams::Error::LibraryNotFound`. Its message names the path that was tried.
@@ -630,7 +628,7 @@ The batch functions are in the Rust library only.
 
 Newest first. Only changes that a Perl user can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-beams/blob/main/CHANGELOG.md).
 
-- **Released:** `Math::RiceMath::Beams` has the influence, moving-load, extreme-value and continuous-beam functions, each in `f64` and `f32`, through the C library. Install it with `cpanm Math::RiceMath::Beams`, or build it from a checkout, as the Install section shows.
+- **Released:** `Math::RiceMath::Beams` has the influence, moving-load, extreme-value and continuous-beam functions, each in `f64` and `f32`, through the C library. The package is not on CPAN yet. Build it from the source, as the Install section shows.
 
 ## Help
 

@@ -20,8 +20,8 @@ pip install pyrmathbeams
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS, Windows | wheel for Python 3.11 and later | yes |
-| Any (source) | source package (`.tar.gz`), built with Rust and maturin | yes |
-| Free-threaded Python 3.13t and 3.14t | wheel on Linux x86_64, macOS arm64, Windows x86_64 | built by hand or for a major release |
+| Any (source) | source package (`.tar.gz`), built with Rust and maturin | not on PyPI yet |
+| Free-threaded Python 3.13t and 3.14t | wheel on Linux x86_64, macOS arm64, Windows x86_64 | not on PyPI yet |
 | Pyodide | none yet | not built, see [Python notes](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-notes.md) |
 
 - Pyodide: no wheel is published yet, so `micropip.install("pyrmathbeams")` does not work there. Use

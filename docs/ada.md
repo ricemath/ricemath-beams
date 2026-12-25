@@ -9,20 +9,20 @@ and a search for the largest moment and deflection.
 
 ## Install
 
-Use an Ada 2022 compiler and Alire. When the crate is available in your Alire index:
+Use an Ada 2022 compiler and Alire. The crate is not in the Alire index yet, so use a copy of this repository. Make a copy first:
 
 ```sh
-alr with ricemath_beams
+git clone https://github.com/ricemath/ricemath-beams
 ```
 
-For a local clone, run this from your own Alire project:
+Then run this from your own Alire project. The crate name in `ada/alire.toml` is `ricemath_beams`:
 
 ```sh
 alr with ricemath_beams --use=/path/to/ricemath-beams/ada
 alr build
 ```
 
-Add `with "ricemath_beams";` to your project file. You can also build a clone
+Add `with "ricemath_beams";` to your project file. You can also build the copy
 with `gprbuild -p -j2 -P ada/ricemath_beams.gpr` from its root.
 The library needs no C or Rust library at run time.
 

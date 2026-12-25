@@ -10,11 +10,24 @@ Source and issues: https://github.com/ricemath/ricemath-beams/tree/main/csharp
 
 ## Install
 
-Add the package. It holds the C library, so you install nothing else:
+The package is not on NuGet yet. Until then, build it from the source. Run these commands from the root of a copy of this repository:
+
+```sh
+cargo build --release -p ricemath-beams-capi
+dotnet build csharp/src/RiceMath.Beams.csproj
+dotnet add reference /path/to/ricemath-beams/csharp/src/RiceMath.Beams.csproj
+export RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so"
+```
+
+Run `dotnet add reference` in the folder of your own project. The environment variable `RICEMATH_BEAMS_LIB` names the full path of the C library (`libricemath_beams_capi.dylib` on macOS, `ricemath_beams_capi.dll` on Windows).
+
+When the package is on NuGet, this command installs it:
 
 ```text
 dotnet add package RiceMath.Beams
 ```
+
+The package holds the C library, so you then install nothing else.
 
 The package has the C library in `runtimes/<rid>/native/` for these platforms: `linux-x64`, `linux-arm64`, `osx-x64`, `osx-arm64`, `win-x64` and `win-arm64`. No platform is left out.
 
