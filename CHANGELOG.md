@@ -16,6 +16,8 @@
 
 ## Unreleased
 
+- COBOL: a user page, `cobol/README.md`, with the paragraphs for loaded, moving load and continuous beam functions.
+
 - The sdist job of `wheels.yml` runs the import check with `../sdist-venv/bin/python` from `sdist-run`, so the job no longer stops there.
   A test in `tests/python_extra_packages.rs` checks this path in both workflow files.
 
