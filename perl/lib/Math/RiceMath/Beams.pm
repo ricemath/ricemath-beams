@@ -488,7 +488,7 @@ The C library validates the beam, positions and stiffness. The C<_f32> variants 
 
 =head2 loaded_reactions
 
-    my $r = loaded_reactions( { length => 8, supports => 'simple_simple', loads => [ { kind => 0, args => [ 10, 3 ] } ] } );
+    my $r = loaded_reactions( { length => 8, supports => 'simple_simple', loads => [ { kind => 0, args => [ 3, 10 ] } ] } );
 
 Gives the support reactions of a beam with several loads. The beam is a hash with C<length>, C<supports>
 (C<simple_simple>, C<fixed_free>, C<fixed_fixed>, C<fixed_simple>, or the code 0 to 3) and C<loads>. Each load

@@ -32,9 +32,9 @@ SKIP: {
     my $loaded = {
         length   => 8,
         supports => 'simple_simple',
-        loads    => [ { kind => 0, args => [ 10, 3 ] } ]
+        loads    => [ { kind => 0, args => [ 3, 10 ] } ]
     };
-    my $plain = { kind => 0, args => [ 8, 10, 3, 0 ] };
+    my $plain = { kind => 0, args => [ 8, 3, 10, 0 ] };
     my $a     = Math::RiceMath::Beams::loaded_reactions($loaded);
     my $b     = Math::RiceMath::Beams::reactions($plain);
     is( $a, $b, 'loaded_reactions equals reactions' );

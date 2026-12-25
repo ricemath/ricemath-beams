@@ -577,7 +577,7 @@ moment 3.000000
 
 **In plain words:** Answer the questions of `reactions`, `at` and `extremes` for one beam with several loads.
 
-**Call:** `loaded_reactions($beam)`, `loaded_at($beam, $x, $e, $i)` and `loaded_extremes($beam, $e, $i)`. Each has an `_f32` form.
+**Call:** `loaded_reactions($beam)`, `loaded_at($beam, $x, $e, $i)` and `loaded_extremes($beam, $e, $i)`. Each has an `_f32` form: `loaded_reactions_f32`, `loaded_at_f32` and `loaded_extremes_f32`.
 
 `$beam` is a hash with `length` (above 0), `supports` (`simple_simple`, `fixed_free`, `fixed_fixed`, `fixed_simple`, or 0 to 3) and `loads`, a list of hashes with `kind` (0 point, 1 couple, 2 distributed) and `args` (at most 4 numbers: a and p; a and m; or a1, a2, w1, w2).
 
