@@ -35,6 +35,10 @@ _Static_assert(offsetof(XLOPER12, val.array.rows) == 8 && offsetof(XLOPER12, val
 #define TYPE_CONT_EXT "QQBB$"
 #define TYPE_STIFF "QQQ$"
 #define TYPE_STIFF_AT "QQQBB$"
+#define TYPE_LOADED_REACT "QBBQ$"
+#define TYPE_LOADED_AT "QBBQBBB$"
+#define TYPE_LOADED_EXT "QBBQBB$"
+#define TYPE_BEAM_REACT "QQ$"
 #define UDF(name, id, shape, help) {"xll_" #name, "BEAMS." #id, TYPE_##shape, help},
 static const struct { const char *proc, *name, *type, *help; } rows[] = {
 #include "udf_list.h"
@@ -126,11 +130,15 @@ static void check_result(int32_t code, const XLOPER12 *got, double expected) {
 #define TEST_CONT_EXT(name)
 #define TEST_STIFF(name)
 #define TEST_STIFF_AT(name)
+#define TEST_LOADED_REACT(name)
+#define TEST_LOADED_AT(name)
+#define TEST_LOADED_EXT(name)
+#define TEST_BEAM_REACT(name)
 #define UDF(name, id, shape, help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
 /* Replay helpers (inlined so the harness builds as one translation unit). */
-enum Shape { TWO, THREE, FIVE, MOVING_AT, MOVING, SEARCH, ENDS, CONT_AT, CONT_EXT, U_TWO, U_THREE, U_FIVE, STIFF, STIFF_AT };
+enum Shape { TWO, THREE, FIVE, MOVING_AT, MOVING, SEARCH, ENDS, CONT_AT, CONT_EXT, U_TWO, U_THREE, U_FIVE, STIFF, STIFF_AT, LOADED_REACT, LOADED_AT, LOADED_EXT, BEAM_REACT };
 #define UDF(name, id, shape, help) {#name, shape},
 static const struct { const char *name; enum Shape shape; } replay_rows[] = {
 #include "udf_list.h"
@@ -166,6 +174,17 @@ static XLOPER12 *invoke_continuous(FARPROC address, enum Shape shape, const doub
     if (shape == CONT_EXT) { CALL((XLOPER12 *, double, double), (&spans, a[k], a[k + 1])); }
     CALL((XLOPER12 *, double, double, double, double), (&spans, a[k], a[k + 1], a[k + 2], a[k + 3]));
 }
+/* Loaded beam layout: length, supports, load count, five cells for each load, then the tail (x, e, i; e, i; nothing). */
+static XLOPER12 *invoke_loaded(FARPROC address, enum Shape shape, const double *a, size_t n) {
+    static XLOPER12 cells[256]; static XLOPER12 loads;
+    if (n < 3 || !(a[2] >= 0 && a[2] <= 50) || a[2] != (double)(size_t)a[2]) { return NULL; }
+    const size_t count = 5 * (size_t)a[2]; const size_t tail = shape == LOADED_AT ? 3u : shape == LOADED_EXT ? 2u : 0u;
+    if (n != 3 + count + tail) { return NULL; }
+    loads = multi(cells, a + 3, count);
+    if (shape == LOADED_REACT) { CALL((double, double, XLOPER12 *), (a[0], a[1], &loads)); }
+    if (shape == LOADED_EXT) { CALL((double, double, XLOPER12 *, double, double), (a[0], a[1], &loads, a[3 + count], a[4 + count])); }
+    CALL((double, double, XLOPER12 *, double, double, double), (a[0], a[1], &loads, a[3 + count], a[4 + count], a[5 + count]));
+}
 static XLOPER12 *invoke(HMODULE dll, const char *name, enum Shape shape, const double *a, size_t n) {
     char proc[96]; (void)snprintf(proc, sizeof proc, "xll_%s", name);
     FARPROC address = symbol(dll, proc); if (address == NULL) { return NULL; }
@@ -175,6 +194,13 @@ static XLOPER12 *invoke(HMODULE dll, const char *name, enum Shape shape, const d
     if (shape == TWO) { CALL((double, double), (a[0], a[1])); }
     if (shape == THREE) { CALL((double, double, double), (a[0], a[1], a[2])); }
     if (shape == FIVE) { CALL((double, double, double, double, double), (a[0], a[1], a[2], a[3], a[4])); }
+    if (shape >= LOADED_REACT && shape <= LOADED_EXT) { return invoke_loaded(address, shape, a, n); }
+    if (shape == BEAM_REACT) {
+        static XLOPER12 cells[5]; static XLOPER12 beam;
+        if (n != 5) { return NULL; }
+        beam = multi(cells, a, 5);
+        CALL((XLOPER12 *), (&beam));
+    }
     if (shape == MOVING || shape == MOVING_AT) { return invoke_train(address, shape, a, n); }
     if (shape == SEARCH) {
         static XLOPER12 cells[2][256]; static XLOPER12 v[2];
@@ -291,6 +317,25 @@ static void test_extra(HMODULE dll) {
     const double continuous_ext[] = {2, 5, 2, 1, 2, 4, 1, 0, 0, 200, 4}; rm_beams_extremes_t ext[2] = {0};
     code = rm_beams_continuous_extremes(spans, 2, 200, 4, ext, NULL);
     memcpy(expected, ext, sizeof ext); check(replay_equal(invoke(dll, "continuous_extremes", CONT_EXT, continuous_ext, 11), code, expected, 8));
+    /* Loaded beams and reactions: the UDF gives the C result bits, and an invalid input gives #NUM!. */
+    const double loaded_args[] = {6, 0, 2, 0, 2, 10, 0, 0, 2, 1, 4, 3, 0, 0};
+    const rm_beams_load pair[] = {{0, {2, 10, 0, 0}}, {2, {1, 4, 3, 0}}};
+    const rm_beams_loaded_beam loaded = {6, 0, pair, 2}; rm_beams_reactions_t lr = {0}; rm_beams_response lat = {0}; rm_beams_extremes_t lex = {0};
+    code = rm_beams_loaded_reactions(&loaded, &lr, NULL); memcpy(expected, &lr, sizeof lr);
+    check(replay_equal(invoke(dll, "loaded_reactions", LOADED_REACT, loaded_args, 13), code, expected, 4));
+    double loaded_at_args[16]; memcpy(loaded_at_args, loaded_args, sizeof loaded_args);
+    loaded_at_args[13] = 3; loaded_at_args[14] = 200; loaded_at_args[15] = 4;
+    code = rm_beams_loaded_at(&loaded, 3, 200, 4, &lat, NULL); memcpy(expected, &lat, sizeof lat);
+    check(replay_equal(invoke(dll, "loaded_at", LOADED_AT, loaded_at_args, 16), code, expected, 4));
+    double loaded_ext_args[15]; memcpy(loaded_ext_args, loaded_args, sizeof loaded_args);
+    loaded_ext_args[13] = 200; loaded_ext_args[14] = 4;
+    code = rm_beams_loaded_extremes(&loaded, 200, 4, &lex, NULL); memcpy(expected, &lex, sizeof lex);
+    check(replay_equal(invoke(dll, "loaded_extremes", LOADED_EXT, loaded_ext_args, 15), code, expected, 4));
+    double bad_loaded[13]; memcpy(bad_loaded, loaded_args, sizeof bad_loaded); bad_loaded[0] = -1;
+    check(replay_equal(invoke(dll, "loaded_reactions", LOADED_REACT, bad_loaded, 13), RM_BEAMS_INVALID_INPUT, expected, 0));
+    const double plain_beam[] = {0, 10, 3, 0, 0}; const rm_beams_beam plain = {0, {10, 3, 0, 0}}; rm_beams_reactions_t pr = {0};
+    code = rm_beams_reactions(&plain, &pr, NULL); memcpy(expected, &pr, sizeof pr);
+    check(replay_equal(invoke(dll, "reactions", BEAM_REACT, plain_beam, 5), code, expected, 4));
     influence[3] = 0; check(replay_equal(invoke(dll, "influence_deflection", FIVE, influence, 5), RM_BEAMS_INVALID_INPUT, expected, 0));
     search[0] = 0.5; check(replay_equal(invoke(dll, "search_extremes", SEARCH, search, 8), RM_BEAMS_INVALID_INPUT, expected, 0));
     continuous[9] = NAN; check(replay_equal(invoke(dll, "continuous_at", CONT_AT, continuous, 13), RM_BEAMS_INVALID_INPUT, expected, 0));
@@ -298,7 +343,8 @@ static void test_extra(HMODULE dll) {
 static void coverage(void) {
     const char *required[] = {"influence_reaction_a", "influence_reaction_b", "influence_shear", "influence_moment",
         "influence_deflection", "influence_slope", "moving_max_moment_at", "moving_max_moment", "search_extremes",
-        "continuous_span_ends", "continuous_at", "continuous_extremes", "stiffness_solve", "stiffness_at"};
+        "continuous_span_ends", "continuous_at", "continuous_extremes", "stiffness_solve", "stiffness_at",
+        "reactions", "loaded_reactions", "loaded_at", "loaded_extremes"};
     for (size_t j = 0; j < sizeof required / sizeof required[0]; ++j) {
         size_t row = 0; while (row < sizeof replay_rows / sizeof replay_rows[0] && strcmp(required[j], replay_rows[row].name) != 0) { ++row; }
         if (row == sizeof replay_rows / sizeof replay_rows[0]) { (void)fprintf(stderr, "Missing UDF row: rm_beams_%s\n", required[j]); check(0); }

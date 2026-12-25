@@ -154,6 +154,40 @@ static int32_t stiffness_input(XLOPER12 *spans_in, XLOPER12 *supports_in, rm_bea
     XLOPER12 *xll_##name(XLOPER12 *spans, XLOPER12 *supports, double span, double x) { STIFF_INPUT rm_beams_response out = {0}; \
         size_t index = 0; if (code == 0 && !count_value(span, 15, &index)) { code = RM_BEAMS_INVALID_INPUT; } \
         if (code == 0) { code = rm_beams_##name(data, n, codes, nodes, index, x, &out, NULL); } return array_result(code, &out, 4); }
+/* Loads of one span: one row of five cells (kind, four arguments) for each load; supports 0 to 3. */
+static int32_t loaded_input(double supports, XLOPER12 *loads_in, rm_beams_load *loads, size_t *n, uint32_t *support) {
+    double data[STIFF_LOADS * 5]; size_t count = 0; size_t code_value = 0; *n = 0; *support = 0;
+    const int32_t code = numbers(loads_in, data, STIFF_LOADS * 5, &count);
+    if (code != 0) { return code; }
+    if (count % 5 != 0 || !count_value(supports, 3, &code_value)) { return RM_BEAMS_INVALID_INPUT; }
+    for (size_t j = 0; j < count / 5; ++j) {
+        size_t kind = 0;
+        if (!count_value(data[5 * j], 2, &kind)) { return RM_BEAMS_INVALID_INPUT; }
+        loads[j] = (rm_beams_load){(uint32_t)kind, {data[5 * j + 1], data[5 * j + 2], data[5 * j + 3], data[5 * j + 4]}};
+    }
+    *n = count / 5; *support = (uint32_t)code_value; return 0;
+}
+#define LOADED_INPUT rm_beams_load loads[STIFF_LOADS]; size_t n = 0; uint32_t support = 0; \
+    int32_t code = loaded_input(supports, loads_in, loads, &n, &support); const rm_beams_loaded_beam beam = {length, support, loads, n};
+#define LOADED_REACT(name) \
+    __declspec(dllexport) XLOPER12 *xll_##name(double length, double supports, XLOPER12 *loads_in); \
+    XLOPER12 *xll_##name(double length, double supports, XLOPER12 *loads_in) { LOADED_INPUT rm_beams_reactions_t out = {0}; \
+        if (code == 0) { code = rm_beams_##name(&beam, &out, NULL); } return array_result(code, &out, 4); }
+#define LOADED_AT(name) \
+    __declspec(dllexport) XLOPER12 *xll_##name(double length, double supports, XLOPER12 *loads_in, double x, double e, double i); \
+    XLOPER12 *xll_##name(double length, double supports, XLOPER12 *loads_in, double x, double e, double i) { LOADED_INPUT rm_beams_response out = {0}; \
+        if (code == 0) { code = rm_beams_##name(&beam, x, e, i, &out, NULL); } return array_result(code, &out, 4); }
+#define LOADED_EXT(name) \
+    __declspec(dllexport) XLOPER12 *xll_##name(double length, double supports, XLOPER12 *loads_in, double e, double i); \
+    XLOPER12 *xll_##name(double length, double supports, XLOPER12 *loads_in, double e, double i) { LOADED_INPUT rm_beams_extremes_t out = {0}; \
+        if (code == 0) { code = rm_beams_##name(&beam, e, i, &out, NULL); } return array_result(code, &out, 4); }
+#define BEAM_REACT(name) \
+    __declspec(dllexport) XLOPER12 *xll_##name(XLOPER12 *beam); \
+    XLOPER12 *xll_##name(XLOPER12 *beam) { \
+        double b[5]; size_t nb = 0; rm_beams_reactions_t out = {0}; int32_t code = numbers(beam, b, 5, &nb); \
+        if (code == 0 && (nb != 5 || !(b[0] >= 0 && b[0] <= 16) || b[0] != (double)(uint32_t)b[0])) { code = RM_BEAMS_INVALID_INPUT; } \
+        if (code == 0) { const rm_beams_beam value = {(uint32_t)b[0], {b[1], b[2], b[3], b[4]}}; \
+            code = rm_beams_##name(&value, &out, NULL); } return array_result(code, &out, 4); }
 static int near_input(const rm_measured *inputs, size_t j) {
     const double v = inputs[j].value; const double u = inputs[j].std_dev;
     if (j == 0 || j >= 3) { return u > 0 && v <= 2 * u; }
@@ -281,6 +315,14 @@ static int deviation(XLOPER12 *cell, double *value) {
 #define TYPE_CONT_AT "QQBBBB$"
 #define TYPE_CONT_EXT "QQBB$"
 #define TYPE_STIFF "QQQ$"
+#define TYPE_LOADED_REACT "QBBQ$"
+#define TYPE_LOADED_AT "QBBQBBB$"
+#define TYPE_LOADED_EXT "QBBQBB$"
+#define TYPE_BEAM_REACT "QQ$"
+#define ARGS_LOADED_REACT "length,supports,loads"
+#define ARGS_LOADED_AT "length,supports,loads,x,e,i"
+#define ARGS_LOADED_EXT "length,supports,loads,e,i"
+#define ARGS_BEAM_REACT "beam"
 #define TYPE_STIFF_AT "QQQBB$"
 #define ARGS_STIFF "spans,supports"
 #define ARGS_STIFF_AT "spans,supports,span,x"
