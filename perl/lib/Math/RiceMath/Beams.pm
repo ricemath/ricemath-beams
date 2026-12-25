@@ -319,6 +319,56 @@ sub _stiffness {
     return $at ? $out[0] : \@out;
 }
 
+# Support codes of a loaded beam (C constants RM_BEAMS_SIMPLE_SIMPLE and the next three).
+my %support_codes = ( simple_simple => 0, fixed_free => 1, fixed_fixed => 2, fixed_simple => 3 );
+
+# Loaded beam: a hash with length, supports (name or code) and loads. $verb picks the C call.
+sub _loaded {
+    my ( $verb, $precision, @values ) = @_;
+    my $extra = { reactions => 0, at => 3, extremes => 2 }->{$verb};
+    croak "loaded_$verb expects " . ( 1 + $extra ) . ' arguments' if @values != 1 + $extra;
+    my ( $beam, @rest ) = @values;
+    croak 'beam must be a hash reference' if ref $beam ne 'HASH';
+    my $supports = $beam->{supports} // 'simple_simple';
+    if ( exists $support_codes{$supports} ) { $supports = $support_codes{$supports}; }
+    elsif ( $supports !~ /\A[0-3]\z/xms ) { croak "unknown supports: $supports"; }
+    my $loads = _loads_buffer( $precision, $beam->{loads} );
+    my ($loads_at) = scalar_to_buffer($loads);
+    my $count      = scalar @{ $beam->{loads} };
+    my $length     = $beam->{length};
+    croak 'beam needs a length' if !defined $length;
+    my $record
+        = $precision eq 'float'
+        ? pack( 'f<L<Q<Q<',   $length, $supports, $loads_at, $count )
+        : pack( 'd<L<x4Q<Q<', $length, $supports, $loads_at, $count );
+    my ($record_at) = scalar_to_buffer($record);
+    my $result = { reactions => 'Reactions', at => 'Response', extremes => 'Extremes' }->{$verb};
+    my $ffi    = Math::RiceMath::Beams::FFI->instance;
+    my $size   = $ffi->sizeof("${result}_$precision");
+    my $buffer = "\0" x $size;
+    my ($out_at) = scalar_to_buffer($buffer);
+    my $symbol = "rm_beams_loaded_$verb" . ( $precision eq 'float' ? '_f32' : q{} );
+    my $function
+        = $ffi->function( $symbol, [ 'opaque', ($precision) x $extra, 'opaque', 'Detail' ], 'sint32' );
+    my $detail = Math::RiceMath::Beams::FFI::Detail->new;
+    my $status = $function->call( $record_at, @rest, $out_at, $detail );
+    croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
+    my %fields;
+    @fields{ @{ Math::RiceMath::Beams::FFI->fields($result) } } = unpack _format($precision) . '*',
+        $buffer;
+    return \%fields;
+}
+
+for my $precision (qw(double float)) {
+    for my $verb (qw(reactions at extremes)) {
+        my $name = "loaded_$verb" . ( $precision eq 'float' ? '_f32' : q{} );
+        push @EXPORT_OK, $name;
+        ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Public functions are installed by name.
+        no strict 'refs';
+        *{$name} = sub { return _loaded( $verb, $precision, @_ ); };
+    }
+}
+
 for my $precision (qw(double float)) {
     my $suffix = $precision eq 'float' ? '_f32' : q{};
     for my $at ( 0, 1 ) {
@@ -433,6 +483,39 @@ C<extremes($beam, $e, $i)> returns the moment and deflection extremes and positi
 
 C<extremes($beam, $e, $i)> returns moment_value, moment_x, deflection_value and deflection_x.
 The C library validates the beam, positions and stiffness. The C<_f32> variants use float.
+
+=head2 loaded_reactions
+
+    my $r = loaded_reactions( { length => 8, supports => 'simple_simple', loads => [ { kind => 0, args => [ 10, 3 ] } ] } );
+
+Gives the support reactions of a beam with several loads. The beam is a hash with C<length>, C<supports>
+(C<simple_simple>, C<fixed_free>, C<fixed_fixed>, C<fixed_simple>, or the code 0 to 3) and C<loads>. Each load
+is a hash with C<kind> and C<args> (at most 4 numbers). The result has C<force_a>, C<force_b>, C<moment_a> and
+C<moment_b>. An invalid input throws L<Math::RiceMath::Beams::Error>.
+
+=head2 loaded_reactions_f32
+
+Single precision form of C<loaded_reactions>.
+
+=head2 loaded_at
+
+    my $s = loaded_at( $beam, $x, $e, $i );
+
+Gives C<shear>, C<moment>, C<slope> and C<deflection> at position C<$x> of a loaded beam.
+
+=head2 loaded_at_f32
+
+Single precision form of C<loaded_at>.
+
+=head2 loaded_extremes
+
+    my $m = loaded_extremes( $beam, $e, $i );
+
+Gives C<moment_value>, C<moment_x>, C<deflection_value> and C<deflection_x> of a loaded beam.
+
+=head2 loaded_extremes_f32
+
+Single precision form of C<loaded_extremes>.
 
 =head2 influence_reaction_a
 
