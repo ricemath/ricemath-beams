@@ -43,10 +43,16 @@ check perlcritic --version
 check perltidy --version
 check mh_lint --version
 check mh_style --version
+check kotlinc -version
+check swift --version
+check php --version
 check wine --version
 check qemu-aarch64 --version
 check aarch64-linux-gnu-gcc --version
 check x86_64-w64-mingw32-gcc --version
+if ! php -r 'exit(extension_loaded("ffi") && version_compare(PHP_VERSION, "8.2.0", ">=") ? 0 : 1);' >/dev/null 2>&1; then
+  missing="$missing php-ffi"
+fi
 if [ -n "$missing" ]; then
   echo "MISSING TOOLS:$missing" >&2
   exit 1
