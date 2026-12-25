@@ -77,8 +77,10 @@ def self_test() -> None:
 
 def cargo_packed() -> list[str]:
     """Return the paths that cargo package --list prints."""
-    command = ["cargo", "package", "--list", "--allow-dirty", "--offline"]
-    result = subprocess.run(command, capture_output=True, text=True, check=False, cwd=ROOT)
+    result = subprocess.run(
+        ["/usr/bin/env", "cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False, cwd=ROOT,
+    )
     if result.returncode != 0:
         message = "check_package_files: cargo package --list failed: " + result.stderr.strip()
         raise SystemExit(message)
