@@ -313,6 +313,32 @@ step "Java: strict Java 22 compilation, documentation, header coverage, replay, 
 bash java/run-tests.sh
 mkdir -p target/capi
 
+step "Kotlin: tool check, Java sources, strict compilation, header coverage, replay, errors, page and its example"
+command -v kotlinc >/dev/null 2>&1 || { echo "ERROR: required tool kotlinc is not installed"; exit 1; }
+kotlin_lib="$(dirname "$(readlink -f "$(command -v kotlinc)")")/../lib"
+[ -f "$kotlin_lib/kotlin-stdlib.jar" ] || fail "kotlin-stdlib.jar is not in $kotlin_lib"
+kotlin_stdlib="$kotlin_lib/kotlin-stdlib.jar"
+mkdir -p target/kotlin/java target/kotlin/classes target/kotlin/classes-test target/kotlin/example
+javac -J-XX:ActiveProcessorCount=2 --release 22 -d target/kotlin/java java/src/main/java/com/ricemath/beams/*.java
+kotlinc -Werror -jvm-target 22 -cp target/kotlin/java -d target/kotlin/classes kotlin/src/main/kotlin/com/ricemath/beams/kotlin/*.kt
+kotlinc -Werror -jvm-target 22 -cp target/kotlin/java:target/kotlin/classes -d target/kotlin/classes-test kotlin/src/test/kotlin/*.kt
+kotlin_run() {
+  java -XX:ActiveProcessorCount=2 --enable-native-access=ALL-UNNAMED "-Dricemath.beams.lib=$PWD/target/release/libricemath_beams_capi.so" \
+    -cp "target/kotlin/classes-test:target/kotlin/classes:target/kotlin/java:$kotlin_stdlib" "$@"
+}
+kotlin_run TestMainKt coverage
+kotlin_run TestMainKt replay target/java/fixture_results.tsv
+kotlin_run TestMainKt errors
+kotlin_run TestMainKt page
+awk '/^```kotlin$/ {block=1; next} block && /^```$/ {exit} block {print}' kotlin/README.md > target/kotlin/example/Example.kt
+awk '/^```text$/ {block=1; next} block && /^```$/ {exit} block {print}' kotlin/README.md > target/kotlin/example/expected.txt
+[ -s target/kotlin/example/Example.kt ] && [ -s target/kotlin/example/expected.txt ] || fail "the Kotlin page has no example or no output"
+kotlinc -Werror -jvm-target 22 -cp target/kotlin/java:target/kotlin/classes -d target/kotlin/example/classes target/kotlin/example/Example.kt
+java -XX:ActiveProcessorCount=2 --enable-native-access=ALL-UNNAMED "-Dricemath.beams.lib=$PWD/target/release/libricemath_beams_capi.so" \
+  -cp "target/kotlin/example/classes:target/kotlin/classes:target/kotlin/java:$kotlin_stdlib" ExampleKt > target/kotlin/example/output.txt
+diff -u target/kotlin/example/expected.txt target/kotlin/example/output.txt
+printf 'Kotlin page: complete example output agrees\n'
+
 step "C#: build with no package source, format check, header coverage, replay, errors, loader and four threads"
 command -v dotnet >/dev/null 2>&1 || fail "required tool dotnet is not installed"
 mkdir -p target/csharp
