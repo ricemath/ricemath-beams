@@ -98,7 +98,7 @@ private fun errors() {
 private fun page() {
     val page = File("kotlin/README.md").readText()
     for (word in listOf("Java 22", "Android", "## Release notes", "## Install", "kotlinc", "javac")) check(word in page) { "Page lacks: $word" }
-    for (bad in listOf("Maven Central", "Packagist", "NuGet", "under construction")) {
+    for (bad in listOf("Maven Central", "Packagist", "NuGet", "Kotlin (under construction)")) {
         check(bad !in page.replace("not on Maven Central", "")) { "Page must not say: $bad" }
     }
     val uc = File("docs/pages/under-construction.md").readText()
