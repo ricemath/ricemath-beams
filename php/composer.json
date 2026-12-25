@@ -1,0 +1,13 @@
+{
+    "name": "ricemath/beams",
+    "description": "Beam reactions, shear, moment, slope and deflection for PHP, over the ricemath-beams C library.",
+    "type": "library",
+    "license": ["MIT", "Apache-2.0"],
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "classmap": ["src/"]
+    }
+}
