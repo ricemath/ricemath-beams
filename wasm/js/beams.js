@@ -348,8 +348,8 @@ export async function load(source) {
       ...Array.from(spans, ({ length, w, p, a }) => [length, w, p, a]).flat(),
     ];
 
-    /** @type {import("./beams.js").Functions} */
-    const api = {
+    /* The plain methods are widened to the overloaded type by `overload` below. */
+    const api = /** @type {import("./beams.js").Functions} */ (/** @type {unknown} */ ({
       call,
       reactions: (kind, args) => reactionsOf(kindCall(kind, "reactions", args)),
       at: (kind, args, x, e, i) =>
@@ -404,7 +404,7 @@ export async function load(source) {
       },
       continuousAt: (spans, span, x, e, i) =>
         responseOf(value("continuous_at", [...spanValues(spans), span, x, e, i])),
-    };
+    }));
     for (const [method, name] of [["influenceReactionA", "influence_reaction_a"], ["influenceReactionB", "influence_reaction_b"], ["influenceShear", "influence_shear"], ["influenceMoment", "influence_moment"], ["influenceDeflection", "influence_deflection"], ["influenceSlope", "influence_slope"]]) {
       const key = /** @type {"influenceReactionA"} */ (method);
       api[key] = overload(api[key], args => uncertain(name, 4, /** @type {import("./beams.js").Measured[]} */ (args), ["value"]), args => args.every(x => typeof x === "number"));
