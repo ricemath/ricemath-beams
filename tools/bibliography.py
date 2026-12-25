@@ -252,8 +252,7 @@ def bib_text(works: dict) -> str:
         w = works[key]
         typ = {"paper": "article", "book": "book", "report": "techreport", "standard": "misc",
                "dataset": "misc", "web": "misc", "code": "misc"}.get(w.get("kind"), "misc")
-        out.append(f"@{typ}{{{key},")
-        out.append("  author = {" + " and ".join(w.get("authors", [])) + "},")
+        out.extend((f"@{typ}{{{key},", "  author = {" + " and ".join(w.get("authors", [])) + "},"))
         for k, b in (("title", "title"), ("year", "year"), ("container", "journal"), ("volume", "volume"),
                      ("issue", "number"), ("pages", "pages"), ("publisher", "publisher"),
                      ("edition", "edition"), ("doi", "doi"), ("url", "url")):
@@ -280,7 +279,7 @@ def page_text(works: dict, funcs: dict) -> str:
         out += [f"## {key}", "", f"{', '.join(w.get('authors', []))} ({w.get('year', '?')}). {w.get('title', '')}.",
                 f"Checked: {w.get('checked', 'no')}.", ""]
         for name, r in use.get(key, []):
-            out.append(f"- `{name}`: {r.get('role')}, locator {r.get('locator')}: {WORD[r.get('read')]}.")
+            out.append(f"- `{name}`: {r.get('role')}, locator {r.get('locator')}: {WORD.get(r.get('read'), '')}.")
         if not use.get(key):
             out.append("- No function uses this work yet.")
         out.append("")
@@ -294,7 +293,7 @@ def ref_lines(name: str, e: dict, works: dict) -> list[str]:
     for r in e.get("refs", []):
         w = works.get(r.get("work"), {})
         out.append(f"Source `{r['work']}` ({', '.join(w.get('authors', []))}, {w.get('year', '?')}), "
-                   f"locator {r.get('locator')}: {WORD[r.get('read')]}.")
+                   f"locator {r.get('locator')}: {WORD.get(r.get('read'), '')}.")
     if not e.get("refs"):
         if COMPLETE.get(name):
             out.append("Source: derived in this repository, see the method section.")
@@ -315,7 +314,7 @@ def render_src(lines: list[str], edits: dict[int, list[str]]) -> list[str]:
             start -= 1
         if start == end:
             continue
-        pad = re.match(r"\s*", lines[end - 1]).group(0)
+        pad = lines[end - 1][: len(lines[end - 1]) - len(lines[end - 1].lstrip())]
         block = lines[start:end]
         for j, b in enumerate(block):
             if b.strip() == "/// # References":
@@ -332,8 +331,8 @@ def functions_md(text: str, found: dict, funcs: dict, works: dict) -> str:
     for c in chunks:
         m = re.match(r"### (\w+)\n", c)
         c = re.sub(r"(?m)^\*\*Sources:\*\* .*\n\n?", "", c)
-        if m and m.group(1) in found and lookup(funcs, m.group(1)):
-            e = lookup(funcs, m.group(1))
+        e = lookup(funcs, m.group(1)) if m and m.group(1) in found else None
+        if m and e:
             line = "**Sources:** " + " ".join(ref_lines(m.group(1), e, works))
             c = c.rstrip("\n") + "\n\n" + line + "\n\n"
         out.append(c)

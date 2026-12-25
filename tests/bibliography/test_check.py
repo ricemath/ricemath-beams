@@ -38,8 +38,11 @@ def run(files: dict[str, str]):
         # Keep the written files, but apply the overrides again where they were generated.
         for rel, text in files.items():
             (root / rel).write_text(text)
-        r = subprocess.run([*cmd, "--check"], capture_output=True, text=True)
+        r = subprocess.run([*cmd, "--check"], capture_output=True, text=True, check=False)
         return r.returncode, r.stdout
+
+
+__all__ = ["Check"]
 
 
 class Check(unittest.TestCase):
