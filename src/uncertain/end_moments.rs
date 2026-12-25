@@ -27,6 +27,11 @@ impl<T: Float> SimpleEndMoments<T> {
     /// ```
     /// # See also
     /// The plain constructor `new` and `reactions_propagate`.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#simpleendmomentsnew_u`.
+    /// Source: not complete yet; the function is in docs/missing-citations.txt.
     pub fn new_u(
         span: Measured<T>,
         ma: Measured<T>,
@@ -51,6 +56,11 @@ impl<T: Float> SimpleEndMoments<T> {
     /// ```
     /// # See also
     /// `new_u` for the measured argument form.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#simpleendmomentsreactions_propagate`.
+    /// Source: not complete yet; the function is in docs/missing-citations.txt.
     pub fn reactions_propagate(
         values: [T; 3],
         std_dev: [T; 3],
@@ -78,6 +88,11 @@ impl<T: Float> SimpleEndMoments<T> {
     /// ```
     /// # See also
     /// `new_u` and the measured beam's `at_u`.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#simpleendmomentsat_propagate`.
+    /// Source: not complete yet; the function is in docs/missing-citations.txt.
     pub fn at_propagate(
         values: [T; 6],
         std_dev: [T; 6],
@@ -111,6 +126,11 @@ impl<T: Float> MeasuredSimpleEndMoments<T> {
     /// ```
     /// # See also
     /// The plain type's `reactions_propagate`.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measuredsimpleendmomentsreactions_u`.
+    /// Source: not complete yet; the function is in docs/missing-citations.txt.
     pub fn reactions_u(&self) -> Result<UncertainReactions<T, 3>, UncertainError> {
         SimpleEndMoments::reactions_propagate(
             self.inputs.map(|m| m.value),
@@ -132,6 +152,11 @@ impl<T: Float> MeasuredSimpleEndMoments<T> {
     /// ```
     /// # See also
     /// The plain type's `at_propagate` for correlated inputs.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measuredsimpleendmomentsat_u`.
+    /// Source: not complete yet; the function is in docs/missing-citations.txt.
     pub fn at_u(
         &self,
         x: Measured<T>,

@@ -69,6 +69,10 @@ step "user pages: plain words, Languages line, footer"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "bibliography: every public function shows its sources and its method (standard-library check)"
+python3 -I tests/bibliography/test_check.py
+python3 -I tools/bibliography.py --check
+
 step "uncertainty documentation: plain-first criteria and complete function coverage"
 node --test tests/uncertainty_docs.mjs
 

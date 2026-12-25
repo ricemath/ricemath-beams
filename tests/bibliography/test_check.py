@@ -1,0 +1,110 @@
+"""Each failure of tools/bibliography.py --check, proved on a small sample tree.
+
+Run: python3 -I tests/bibliography/test_check.py   (standard library only, well under 1 second)
+"""
+
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+TOOL = Path(__file__).resolve().parents[2] / "tools" / "bibliography.py"
+SRC = "/// Doc.\npub fn foo() {}\n\n/// Doc.\npub fn bar() {}\n"
+WORKS = '[w1]\nkind = "paper"\nauthors = ["A"]\ntitle = "T"\nyear = 1900\nchecked = "no"\n'
+METHOD = "# M\n\n## foo\n\n### Definition\n\nIt returns nothing.\n\n## bar\n\n### Definition\n\nIt returns nothing.\n"
+FUNCS = '[foo]\nkind = "definition"\nmethod = "docs/methods/a.md#foo"\n\n[bar]\nkind = "definition"\nmethod = "docs/methods/a.md#bar"\n'
+
+
+def run(files: dict[str, str]):
+    """Make the sample tree, write the generated files, apply `files` on top, then check."""
+    with tempfile.TemporaryDirectory() as d:
+        root = Path(d)
+        base = {
+            "src/a.rs": SRC,
+            "docs/bibliography/works.toml": WORKS,
+            "docs/bibliography/functions.toml": FUNCS,
+            "docs/methods/a.md": METHOD,
+            "docs/missing-citations.txt": "",
+            "docs/bibliography/first-gaps.txt": "",
+        }
+        base.update(files)
+        for rel, text in base.items():
+            p = root / rel
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(text)
+        cmd = [sys.executable, "-I", str(TOOL), "--root", d, "--scope", "src/a.rs"]
+        subprocess.run([*cmd, "--write"], check=True)
+        # Keep the written files, but apply the overrides again where they were generated.
+        for rel, text in files.items():
+            (root / rel).write_text(text)
+        r = subprocess.run([*cmd, "--check"], capture_output=True, text=True, check=False)
+        return r.returncode, r.stdout
+
+
+__all__ = ["Check"]
+
+
+class Check(unittest.TestCase):
+    def test_sample_is_green(self):
+        code, out = run({})
+        self.assertEqual(code, 0, out)
+
+    def test_function_without_entry_fails_and_names_it(self):
+        code, out = run({"docs/bibliography/functions.toml": FUNCS.split("[bar]")[0]})
+        self.assertEqual(code, 1)
+        self.assertIn("bar: no entry", out)
+
+    def test_complete_function_in_gap_list_fails(self):
+        code, out = run({"docs/missing-citations.txt": "foo\twhy\n", "docs/bibliography/first-gaps.txt": "foo\n"})
+        self.assertEqual(code, 1)
+        self.assertIn("foo: is complete", out)
+
+    def test_gap_name_not_in_first_gaps_fails(self):
+        funcs = FUNCS.split("[bar]")[0]
+        code, out = run({"docs/bibliography/functions.toml": funcs, "docs/missing-citations.txt": "bar\twhy\n"})
+        self.assertEqual(code, 1)
+        self.assertIn("bar: not in docs/bibliography/first-gaps.txt", out)
+
+    def test_name_not_in_src_fails(self):
+        code, out = run({"docs/bibliography/functions.toml": FUNCS + '\n[ghost]\nkind = "definition"\nmethod = "docs/methods/a.md#foo"\n'})
+        self.assertEqual(code, 1)
+        self.assertIn("ghost: the entry names no public function", out)
+
+    def test_ref_names_no_work_fails(self):
+        f = FUNCS.replace('kind = "definition"\nmethod = "docs/methods/a.md#foo"', 'kind = "textbook"\nmethod = "docs/methods/a.md#foo"\nrefs = [{ work = "nope", locator = "p 1", read = "direct", role = "formula" }]')
+        code, out = run({"docs/bibliography/functions.toml": f})
+        self.assertEqual(code, 1)
+        self.assertIn("work 'nope'", out)
+
+    def test_via_missing_fails(self):
+        f = FUNCS.replace('kind = "definition"\nmethod = "docs/methods/a.md#foo"', 'kind = "textbook"\nmethod = "docs/methods/a.md#foo"\nrefs = [{ work = "w1", locator = "p 1", read = "via", role = "formula" }]')
+        code, out = run({"docs/bibliography/functions.toml": f})
+        self.assertEqual(code, 1)
+        self.assertIn("write via", out)
+
+    def test_heading_missing_fails(self):
+        code, out = run({"docs/methods/a.md": "# M\n\n## foo\n\n### Definition\n\nx\n"})
+        self.assertEqual(code, 1)
+        self.assertIn("heading bar is missing", out)
+
+    def test_direct_ref_without_locator_fails(self):
+        f = FUNCS.replace('kind = "definition"\nmethod = "docs/methods/a.md#foo"', 'kind = "textbook"\nmethod = "docs/methods/a.md#foo"\nrefs = [{ work = "w1", locator = "missing", read = "direct", role = "formula" }]')
+        code, out = run({"docs/bibliography/functions.toml": f})
+        self.assertEqual(code, 1)
+        self.assertIn("needs a locator", out)
+
+    def test_written_file_that_differs_fails(self):
+        code, out = run({"src/a.rs": SRC + "// edited by hand\n"})
+        self.assertEqual(code, 1)
+        self.assertIn("differs from what --write gives", out)
+
+    def test_spec_read_more_than_register_fails(self):
+        spec = "citations:\n  - source: x\n    work: w1\n    locator: p 1\n    read: direct\n"
+        code, out = run({"spec/s.yaml": spec})
+        self.assertEqual(code, 1)
+        self.assertIn("more than the register says", out)
+
+
+if __name__ == "__main__":
+    unittest.main()
