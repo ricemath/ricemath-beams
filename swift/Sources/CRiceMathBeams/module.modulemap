@@ -1,0 +1,6 @@
+module CRiceMathBeams [system] {
+    header "../../../capi/include/ricemath_beams.h"
+    header "../../../capi/include/ricemath_beams_uncertain.h"
+    link "ricemath_beams_capi"
+    export *
+}
