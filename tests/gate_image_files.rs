@@ -149,3 +149,67 @@ fn fault_unpinned_uses_is_found() {
         0
     );
 }
+
+/// A fresh empty folder under the target directory, so no real tool can be found through PATH.
+fn empty_tool_dir(name: &str) -> std::path::PathBuf {
+    let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(name);
+    let _ = fs::remove_dir_all(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    dir
+}
+
+fn run_check_tools(path: &std::path::Path) -> std::process::Output {
+    let script = format!("{}/docker/gate/check-tools.sh", env!("CARGO_MANIFEST_DIR"));
+    std::process::Command::new("/bin/sh")
+        .arg(script)
+        .env("PATH", path)
+        .output()
+        .expect("run check-tools.sh")
+}
+
+/// Names after "MISSING TOOLS:" in the stderr of check-tools.sh.
+fn missing_names(stderr: &str) -> Vec<String> {
+    stderr
+        .lines()
+        .find_map(|l| l.strip_prefix("MISSING TOOLS:"))
+        .map(|rest| rest.split_whitespace().map(str::to_string).collect())
+        .unwrap_or_default()
+}
+
+#[test]
+fn versions_env_has_kotlin_and_dockerfile_checks_it() {
+    let env = read("docker/gate/versions.env");
+    assert!(env.lines().any(|l| l.starts_with("KOTLIN_VERSION=2.5.0")));
+    assert!(env.lines().any(|l| l.starts_with("KOTLIN_SHA256=eed3e0c9")));
+    let df = read("docker/gate/Dockerfile");
+    assert!(df.contains("${KOTLIN_VERSION}") && df.contains("${KOTLIN_SHA256}"));
+    assert!(df.contains("sha256sum -c"));
+    assert!(df.contains("/opt/kotlinc/bin"));
+    assert!(df.contains("swiftlang") && df.contains("php-cli"));
+}
+
+#[test]
+fn check_tools_with_empty_path_names_kotlinc_swift_and_php() {
+    let dir = empty_tool_dir("empty-tools");
+    let out = run_check_tools(&dir);
+    assert_eq!(out.status.code(), Some(1));
+    let missing = missing_names(&String::from_utf8_lossy(&out.stderr));
+    for t in ["kotlinc", "swift", "php", "php-ffi"] {
+        assert!(missing.iter().any(|m| m == t), "{t} not named: {missing:?}");
+    }
+}
+
+#[cfg(unix)]
+#[test]
+fn php_without_ffi_is_named_as_php_ffi() {
+    use std::os::unix::fs::PermissionsExt;
+    let dir = empty_tool_dir("php-no-ffi");
+    // Stub php: every call exits 1, so the FFI check fails.
+    let php = dir.join("php");
+    fs::write(&php, "#!/bin/sh\nexit 1\n").unwrap();
+    fs::set_permissions(&php, fs::Permissions::from_mode(0o755)).unwrap();
+    let out = run_check_tools(&dir);
+    assert_eq!(out.status.code(), Some(1));
+    let missing = missing_names(&String::from_utf8_lossy(&out.stderr));
+    assert!(missing.iter().any(|m| m == "php-ffi"), "{missing:?}");
+}
