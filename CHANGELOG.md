@@ -1,5 +1,6 @@
 # Changelog
 
+- Kotlin: package `com.ricemath.beams.kotlin` over the Java package, with named and default arguments, tests for the C headers, the replay data, errors and the page in the gate, and the page `kotlin/README.md`.
 - Ada: gate test `tools/check_ada_uncertain_coverage.py` fails when a C function with an uncertainty form has none in ada/ and no reason in its list. The beam-kind functions (reactions, at, extremes) are listed: Ada has no plain beam-kind call to overload.
 - C archives: a build for Windows on ARM64, and x86-64-v3 and x86-64-v4 builds (no FMA) for Linux and Windows x86-64; ten archives in all.
 - Excel XLL: `BEAMS.STIFFNESS_SOLVE` and `BEAMS.STIFFNESS_AT`, tested against tests/data/stiffness.tsv.
