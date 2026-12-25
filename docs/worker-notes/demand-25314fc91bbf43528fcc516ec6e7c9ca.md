@@ -8,3 +8,5 @@ ada: loaded beams test passes; doc test needs Loaded_* in docs/ada.md. next docs
 ada done. next excel (wasm has loadedAt etc)
 ada docs done (doc test needs gate-made example file). excel: adding to functions.ts
 excel code+tests committed; next excel docs, xll
+xll: reading xll.c (turn ~44), need loaded_x3, reactions, extremes_U
+xll: adding plain reactions+loaded_* only; _U forms likely left PARTIAL (turn 47)

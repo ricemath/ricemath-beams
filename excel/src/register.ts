@@ -29,6 +29,9 @@ export const registrations = {
   CONTINUOUS_SPAN_ENDS: functions.continuous_span_ends,
   CONTINUOUS_AT: functions.continuous_at,
   CONTINUOUS_EXTREMES: functions.continuous_extremes,
+  LOADED_REACTIONS: functions.loaded_reactions,
+  LOADED_AT: functions.loaded_at,
+  LOADED_EXTREMES: functions.loaded_extremes,
   STIFFNESS_SOLVE: functions.stiffness_solve,
   STIFFNESS_AT: functions.stiffness_at,
 };
