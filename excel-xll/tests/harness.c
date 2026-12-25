@@ -178,7 +178,10 @@ static XLOPER12 *invoke_continuous(FARPROC address, enum Shape shape, const doub
 static XLOPER12 *invoke_loaded(FARPROC address, enum Shape shape, const double *a, size_t n) {
     static XLOPER12 cells[256]; static XLOPER12 loads;
     if (n < 3 || !(a[2] >= 0 && a[2] <= 50) || a[2] != (double)(size_t)a[2]) { return NULL; }
-    const size_t count = 5 * (size_t)a[2]; const size_t tail = shape == LOADED_AT ? 3u : shape == LOADED_EXT ? 2u : 0u;
+    const size_t count = 5 * (size_t)a[2];
+    size_t tail = 0;
+    if (shape == LOADED_AT) { tail = 3; }
+    if (shape == LOADED_EXT) { tail = 2; }
     if (n != 3 + count + tail) { return NULL; }
     loads = multi(cells, a + 3, count);
     if (shape == LOADED_REACT) { CALL((double, double, XLOPER12 *), (a[0], a[1], &loads)); }

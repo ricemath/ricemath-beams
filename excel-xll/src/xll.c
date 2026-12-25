@@ -157,7 +157,7 @@ static int32_t stiffness_input(XLOPER12 *spans_in, XLOPER12 *supports_in, rm_bea
 /* Loads of one span: one row of five cells (kind, four arguments) for each load; supports 0 to 3. */
 static int32_t loaded_input(double supports, XLOPER12 *loads_in, rm_beams_load *loads, size_t *n, uint32_t *support) {
     double data[STIFF_LOADS * 5]; size_t count = 0; size_t code_value = 0; *n = 0; *support = 0;
-    const int32_t code = numbers(loads_in, data, STIFF_LOADS * 5, &count);
+    const int32_t code = numbers(loads_in, data, (size_t)STIFF_LOADS * 5U, &count);
     if (code != 0) { return code; }
     if (count % 5 != 0 || !count_value(supports, 3, &code_value)) { return RM_BEAMS_INVALID_INPUT; }
     for (size_t j = 0; j < count / 5; ++j) {
