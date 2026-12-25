@@ -1,6 +1,7 @@
 # Changelog
 
 - Ada, Excel (Office.js), Perl and Excel XLL: `loaded_reactions`, `loaded_at` and `loaded_extremes`; XLL `reactions`; the XLL `_U` forms of `reactions` and `extremes` are open.
+- Gate image: Kotlin 2.5.0 (`kotlinc`), Swift (`swift`) and PHP with FFI (`php`, checked by `check-tools.sh`) are added.
 - Gate image: workflow `gate-image` and `docker/gate/` build the shared tool image; `tests/gate_image_files.rs` checks its files.
 - Ada: gate test `tools/check_ada_uncertain_coverage.py` fails when a C function with an uncertainty form has none in ada/ and no reason in its list. The beam-kind functions (reactions, at, extremes) are listed: Ada has no plain beam-kind call to overload.
 - C archives: a build for Windows on ARM64, and x86-64-v3 and x86-64-v4 builds (no FMA) for Linux and Windows x86-64; ten archives in all.
