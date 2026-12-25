@@ -79,6 +79,7 @@ rules I1 to I7, rows).
 14. The Ada crate `ada/` (`ricemath_beams`, Ada 2022, Alire) ports the public API over `type Real is digits <>`; an error is a value, not an exception; Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`), add at most 6 new files, keep the Ada steps of `tools/gate.sh` green (the gate holds all Ada steps; Ada rows do not edit it), and write a lint exception only as `pragma Warnings (Off, "<text>", Reason => "<reason>");` or `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>");`.
 
 15. The Java package `java/` binds the C library with the Java 22 Foreign Function and Memory API, no JNI or third-party dependency. Java rows edit only `java/`, their gate steps, this file-set item and the user pages they name. Java tests are plain main programs, run with native access enabled; strict javac and javadoc checks are required. The binding row may add at most 30 files.
+16. The Kotlin package `kotlin/` (`com.ricemath.beams.kotlin`) is a thin layer over the Java package: no calculation and no own native call. Kotlin rows edit only `kotlin/`, their gate step, `docs/language-coverage.md` and the user pages they name. The tests are one `TestMain.kt` main program that takes the test name. A missing `kotlinc` is a gate error, not a skip.
 
 ## 6. Where things are
 
@@ -93,6 +94,7 @@ rules I1 to I7, rows).
 | `tools/oracle/` | The fixture generator: `gen_fixtures.py`, the checked forms `formulas.py`, the exact solver `exact.py` |
 | `spec/` | One spec per public item |
 | `docs/` | Generated reports and the release checklist (made by rows) |
+| `kotlin/` | The Kotlin package over `java/`, its `TestMain.kt` and its user page |
 
 ## C library error details
 
