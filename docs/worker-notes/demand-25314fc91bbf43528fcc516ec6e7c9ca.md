@@ -10,3 +10,4 @@ ada docs done (doc test needs gate-made example file). excel: adding to function
 excel code+tests committed; next excel docs, xll
 xll: reading xll.c (turn ~44), need loaded_x3, reactions, extremes_U
 xll: adding plain reactions+loaded_* only; _U forms likely left PARTIAL (turn 47)
+xll plain fns committed, syntax ok; next docs+changelog, _U PARTIAL

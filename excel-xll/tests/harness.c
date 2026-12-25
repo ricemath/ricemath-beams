@@ -478,6 +478,10 @@ int main(int argc, char **argv) {
 #define RUN_CONT_EXT(name)
 #define RUN_STIFF(name)
 #define RUN_STIFF_AT(name)
+#define RUN_LOADED_REACT(name)
+#define RUN_LOADED_AT(name)
+#define RUN_LOADED_EXT(name)
+#define RUN_BEAM_REACT(name)
 #define UDF(name, id, shape, help) RUN_##shape(name)
 #include "udf_list.h"
 #undef UDF
