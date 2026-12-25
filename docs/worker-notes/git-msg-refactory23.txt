@@ -1,0 +1,5 @@
+BEAMS-REFACTORY-23: clear ruff S603 in check_c_exports.py
+
+The 37 tsc sites in wasm/js/beams.js are already clean on the base (tsc prints no error), so they stay as they are.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>

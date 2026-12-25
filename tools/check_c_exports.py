@@ -108,7 +108,7 @@ def exported_names(library: Path, *, darwin: bool) -> set[str]:
     try:
         result = subprocess.run(
             ["/bin/sh", "-c", 'exec nm -g --defined-only -- "$RM_LIBRARY"'],
-            env={**os.environ, "RM_LIBRARY": str(library)},
+            env=os.environ | {"RM_LIBRARY": str(library)},
             check=True,
             capture_output=True,
             text=True,
