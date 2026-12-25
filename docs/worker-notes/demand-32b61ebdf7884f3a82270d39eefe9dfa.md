@@ -1,0 +1,2 @@
+- start: add tools/check_c_exports.py + unittest + gate step; check header vs nm exports.
+- wrote tools/check_c_exports.py; building capi release lib to run check
