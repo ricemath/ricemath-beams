@@ -1,5 +1,9 @@
 # Changelog
 
+What is new for a user of each release. The date is the day that the release went to its registry.
+
+## Unreleased
+
 - Gate image: Kotlin 2.5.0 (`kotlinc`), Swift (`swift`) and PHP with FFI (`php`, checked by `check-tools.sh`) are added.
 - Gate image: workflow `gate-image` and `docker/gate/` build the shared tool image; `tests/gate_image_files.rs` checks its files.
 - Ada: gate test `tools/check_ada_uncertain_coverage.py` fails when a C function with an uncertainty form has none in ada/ and no reason in its list. The beam-kind functions (reactions, at, extremes) are listed: Ada has no plain beam-kind call to overload.
@@ -16,8 +20,6 @@
   overloads in Fortran, with COBOL `-U` propagate calls, notes and oracle replay tests.
 - Python: a source package, and wheels for free-threaded Python 3.13t and 3.14t. A Pyodide wheel is
   not built yet; the reason is in the Python notes.
-
-## Unreleased
 
 - COBOL: a user page, `cobol/README.md`, with the paragraphs for loaded, moving load and continuous beam functions.
 
@@ -46,17 +48,19 @@
   propagation, input-limit warnings, and point-load seam handling. Eight remaining beam
   types are not yet supported by the uncertainty pilot.
 
-
-What is new for a user of each release. The date is the day that the release went to its registry.
-
-## Unreleased
-
 - ARM64 uses NEON for influence batch functions with the `simd` feature. Each lane keeps the scalar result bits.
 
 - C library (`capi/`): a static and a shared library with the header `capi/include/ricemath_beams.h`. Every public function is there in `f64` and `f32`. Build it from a checkout of this repository.
 - Go module (`go/`): the same beam functions in Go. Build it from a checkout, as `docs/go.md` shows. `go get` does not work yet.
 - Perl (`perl/`), MATLAB and Octave (`matlab/`) and Excel (`excel/`): the same beam functions through the C library or the WebAssembly module. Build them from a checkout.
-- Plain-language pages for every function, in `docs/pages/functions.md`, and one page for each language that is still under construction.
+
+## Rust `ricemath-beams` 0.1.2 and Python `pyrmathbeams` 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section with a description in plain words, its inputs with units and limits, its result, its errors and an example.
+- No change to the functions or their results.
+- JavaScript and TypeScript (npm) 0.1.2: 2026-12-24
+- Go 0.1.2: 2026-12-17
+- C library archives 0.1.2: 2026-12-24
 
 ## JavaScript and TypeScript `@ricemath/beams` 0.1.1 (2026-12-10)
 
