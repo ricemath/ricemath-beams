@@ -4,6 +4,7 @@
 Run: python3 -I tools/test_check_c_exports.py
 """
 
+import importlib
 import os
 import subprocess
 import sys
@@ -13,7 +14,7 @@ import unittest
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-import check_c_exports as checker  # noqa: E402
+checker = importlib.import_module("check_c_exports")
 
 REPO = os.path.dirname(HERE)
 
