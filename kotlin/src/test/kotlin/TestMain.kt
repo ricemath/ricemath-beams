@@ -79,8 +79,8 @@ private fun replay(path: String) {
 
 /** Given inputs that the library rejects, the Kotlin error has the kind and the fields and the process goes on. */
 private fun errors() {
-    val bad = runCatching { influenceReactionA(4.0, -1.0) }.exceptionOrNull()
-    check(bad is BeamsException) { "Expected BeamsException, got $bad" }
+    val raised = runCatching { influenceReactionA(4.0, -1.0) }.exceptionOrNull()
+    val bad = raised as? BeamsException ?: throw AssertionError("Expected BeamsException, got $raised")
     check(bad.errorKind == ErrorKind.INVALID_INPUT && bad.field.isNotEmpty() && bad.reason.isNotEmpty()) { "Error fields: $bad" }
     val std = runCatching { measured(1.0, -1.0) }.exceptionOrNull()
     check(std is BeamsException && std.field == "std_dev") { "Expected std_dev error, got $std" }
@@ -119,10 +119,10 @@ fun main(args: Array<String>) {
     }
 }
 
-private fun flat(r: Reactions) = doubleArrayOf(r.forceA().toDouble(), r.forceB().toDouble(), r.momentA().toDouble(), r.momentB().toDouble())
-private fun flat(r: Response) = doubleArrayOf(r.shear().toDouble(), r.moment().toDouble(), r.slope().toDouble(), r.deflection().toDouble())
-private fun flat(r: Extremes) = doubleArrayOf(r.momentValue().toDouble(), r.momentX().toDouble(), r.deflectionValue().toDouble(), r.deflectionX().toDouble())
-private fun flat(r: SpanEnds) = doubleArrayOf(r.momentLeft().toDouble(), r.momentRight().toDouble(), r.shearLeft().toDouble(), r.shearRight().toDouble())
+private fun flat(r: Reactions) = doubleArrayOf(r.forceA(), r.forceB(), r.momentA(), r.momentB())
+private fun flat(r: Response) = doubleArrayOf(r.shear(), r.moment(), r.slope(), r.deflection())
+private fun flat(r: Extremes) = doubleArrayOf(r.momentValue(), r.momentX(), r.deflectionValue(), r.deflectionX())
+private fun flat(r: SpanEnds) = doubleArrayOf(r.momentLeft(), r.momentRight(), r.shearLeft(), r.shearRight())
 
 private fun replay(fn: String, what: String, a: DoubleArray): DoubleArray {
     fun n(k: Int): Double = a[k]
@@ -168,7 +168,7 @@ private fun replay(fn: String, what: String, a: DoubleArray): DoubleArray {
             "influence_slope" -> influenceSlope(n(0), n(1), n(2), n(3), n(4))
             else -> throw AssertionError("Unmapped replay: $fn")
         }
-        return doubleArrayOf(v.toDouble())
+        return doubleArrayOf(v)
     }
     if (fn.startsWith("moving_")) {
         val at = fn.endsWith("_at")
@@ -178,7 +178,7 @@ private fun replay(fn: String, what: String, a: DoubleArray): DoubleArray {
         val axles = slice(lead + 2, lead + 2 + count)
         val gaps = slice(lead + 2 + count, lead + 2 + count + spacings)
         val r = if (at) movingMaxMomentAt(n(0), n(1), axles, gaps) else movingMaxMoment(n(0), axles, gaps)
-        return doubleArrayOf(r.value().toDouble(), r.section().toDouble(), r.front().toDouble())
+        return doubleArrayOf(r.value(), r.section(), r.front())
     }
     if (fn.startsWith("continuous_")) {
         val count = a[0].toInt()
