@@ -9,7 +9,9 @@ rules I1 to I7, rows).
    oracle). To add a code source: check its licence, then add a row to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, run or copy:** the source of any other beam, frame or finite element
    library (`pycba` and all other GPL, AGPL or LGPL code included), Numerical Recipes (any edition, book code
-   or text), the source of Boost. No design code text (Eurocode, AISC, ACI and others). Textbooks may be read.
+   or text), the source of Boost. No design code text (Eurocode, AISC, ACI and others).
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
+   A function whose only named source is a paid standard stays in the gap list with the reason "only a paid standard; closed by the owner's decision of 2026-12-25". Write "the formula is published in ...", never that a paper makes a work public domain.
 3. Write the Rust code new from the checked form of the spec (`tools/oracle/formulas.py` holds each form).
 4. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
    dev-dependency and no other ricemath crate without the owner's approval. Tests may call `libm`.
@@ -57,6 +59,10 @@ rules I1 to I7, rows).
    (taken from another source, named in `via`) or `none` (no source text was read).
 2. Never write an equation number, page, section, DOI or locator that you did not read. A missing locator is
    written `missing`. A textbook that was not read is cited `read: none`.
+
+3. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in
+   `docs/methods/`, or with a line in `docs/missing-citations.txt`. `python3 -I tools/bibliography.py --check`
+   (in the gate) fails otherwise. Form: `docs/bibliography/README.md`.
 
 ## 5. Quality rules
 
