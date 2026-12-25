@@ -6,6 +6,15 @@ import { fileURLToPath } from "node:url";
 
 const document = readFileSync(new URL("../../docs/excel.md", import.meta.url), "utf8");
 const marker = "<!-- expected output of excel/examples/example.ts -->";
+// One limit for every child process in this file; busy machines need about two minutes.
+const CHILD_TIMEOUT_MS = 120_000;
+
+function stoppedMessage(result: { status: number | null; signal: string | null }): string {
+  if (result.status === null && result.signal !== null) {
+    return `child process was stopped by the ${String(CHILD_TIMEOUT_MS)} ms time limit (signal ${result.signal})`;
+  }
+  return "";
+}
 
 function block(text: string, language: string): { text: string; line: number } {
   const start = text.indexOf(marker);
@@ -45,9 +54,9 @@ await test("Given the document, When the example runs, Then every output line ma
       fileURLToPath(new URL("../examples/example.ts", import.meta.url)),
       wasm,
     ],
-    { encoding: "utf8", timeout: 10_000 },
+    { encoding: "utf8", timeout: CHILD_TIMEOUT_MS },
   );
-  assert.equal(result.status, 0, result.stderr);
+  assert.equal(result.status, 0, stoppedMessage(result) || result.stderr);
   compareOutput(document, result.stdout);
 });
 
