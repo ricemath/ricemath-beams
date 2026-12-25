@@ -146,7 +146,7 @@ const installedBy = {
   perltidy: 'Perl::Tidy@', podchecker: provided, prove: provided, python3: provided, ruff: 'ruff==',
   tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
   eslint: 'eslint@', prettier: 'prettier@',
-  cobc: 'gnucobol', gfortran: 'gfortran', fpm: 'FPM_VERSION=',
+  kotlinc: 'kotlin', cobc: 'gnucobol', gfortran: 'gfortran', fpm: 'FPM_VERSION=',
   'qemu-aarch64': 'qemu-user', 'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu',
 };
 function gateNeeds(gate) {
