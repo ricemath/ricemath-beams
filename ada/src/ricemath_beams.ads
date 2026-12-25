@@ -117,6 +117,10 @@ private
       Nonfinite_Result : aliased constant String :=
         "a result is not finite in the type";
       Supports         : aliased constant String := "supports";
+      Length           : aliased constant String := "length";
+      Loads            : aliased constant String := "loads";
+      Load_Order       : aliased constant String :=
+        "a2 must be greater than a1";
       Bad_Load         : aliased constant String := "a load is not valid";
       Mechanism        : aliased constant String :=
         "the beam is a mechanism: fix one node or support two nodes";

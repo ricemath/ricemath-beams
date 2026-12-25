@@ -1,6 +1,6 @@
 # Ada library ricemath_beams
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-beams/blob/main/java/README.md) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin](https://github.com/ricemath/ricemath-beams/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-beams/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-beams/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-beams/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-beams/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-beams/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-beams/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-beams/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb) | [COBOL](https://github.com/ricemath/ricemath-beams/blob/main/cobol/README.md)
 
 This library tells you how a beam bends and how hard its supports work.
 It uses Euler-Bernoulli theory with constant stiffness in each span.
@@ -9,20 +9,20 @@ and a search for the largest moment and deflection.
 
 ## Install
 
-Use an Ada 2022 compiler and Alire. When the crate is available in your Alire index:
+Use an Ada 2022 compiler and Alire. The crate is not in the Alire index yet, so use a copy of this repository. Make a copy first:
 
 ```sh
-alr with ricemath_beams
+git clone https://github.com/ricemath/ricemath-beams
 ```
 
-For a local clone, run this from your own Alire project:
+Then run this from your own Alire project. The crate name in `ada/alire.toml` is `ricemath_beams`:
 
 ```sh
 alr with ricemath_beams --use=/path/to/ricemath-beams/ada
 alr build
 ```
 
-Add `with "ricemath_beams";` to your project file. You can also build a clone
+Add `with "ricemath_beams";` to your project file. You can also build the copy
 with `gprbuild -p -j2 -P ada/ricemath_beams.gpr` from its root.
 The library needs no C or Rust library at run time.
 
@@ -176,6 +176,33 @@ An Error is a value; it does not raise an exception.
 **Result and limits:** Value is a Response. Index is the zero-based span; X is local to it.
 **Errors:** As Stiffness_Solve, then Invalid_Input names span or x.
 **Example:** `ST.Stiffness_At (Spans, [ST.Pinned, ST.Pinned], 0, 2.0)`.
+
+### Loaded_Reactions
+
+**In plain words:** Gives the support forces and end moments of one beam with several loads.
+
+**Call:** `BM.Loaded_Reactions (Length : Real; Supports : BM.T.Supports; Loads : BM.Load_Array) return BM.Reactions_Result`. **Units:** forces: force; moments: force * length. BM is an instance of Ricemath_Beams.Superposition.
+**Result and limits:** Value is Reactions. Length is above 0. Each load lies inside the beam. A fixed end is at the left.
+**Errors:** Invalid_Input names length or loads; No_Value means that a result is not finite.
+**Example:** `BM.Loaded_Reactions (6.0, BM.T.Simple_Simple, [(BM.T.Point, 2.0, 10.0)])`.
+
+### Loaded_At
+
+**In plain words:** Answers: what are shear, moment, slope and deflection at one place of a beam with several loads?
+
+**Call:** `BM.Loaded_At (Length : Real; Supports : BM.T.Supports; Loads : BM.Load_Array; X, E, I : Real) return BM.S.Response_Result`. **Units:** shear: force; moment: force * length; slope: radians; deflection: length.
+**Result and limits:** Value is a Response. X is from the left end.
+**Errors:** As Loaded_Reactions, then Invalid_Input names x, e or i.
+**Example:** `BM.Loaded_At (6.0, BM.T.Simple_Simple, Loads, 3.0, 2.1E8, 8.0E-5)`.
+
+### Loaded_Extremes
+
+**In plain words:** Finds the largest moment and the largest deflection of a beam with several loads.
+
+**Call:** `BM.Loaded_Extremes (Length : Real; Supports : BM.T.Supports; Loads : BM.Load_Array; E, I : Real) return BM.S.Result`. **Units:** as Loaded_At.
+**Result and limits:** The package Search finds the values, and each couple position is a search point.
+**Errors:** As Loaded_Reactions, then Invalid_Input names e or i.
+**Example:** `BM.Loaded_Extremes (6.0, BM.T.Simple_Simple, Loads, 2.1E8, 8.0E-5)`.
 
 ### Span_Reactions
 

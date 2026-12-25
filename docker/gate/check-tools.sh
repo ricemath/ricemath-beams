@@ -53,6 +53,41 @@ check x86_64-w64-mingw32-gcc --version
 if ! php -r 'exit(extension_loaded("ffi") && version_compare(PHP_VERSION, "8.2.0", ">=") ? 0 : 1);' >/dev/null 2>&1; then
   missing="$missing php-ffi"
 fi
+# R must load testthat (the R step of the gates).
+if command -v Rscript >/dev/null 2>&1; then
+  Rscript -e 'library(testthat)' >/dev/null 2>&1 || missing="$missing testthat"
+else
+  missing="$missing testthat"
+fi
+# A venv made with --system-site-packages from python3 must run pytest (the Python step of the gates).
+if command -v python3 >/dev/null 2>&1; then
+  tmp=$(mktemp -d 2>/dev/null) || tmp=""
+  if [ -z "$tmp" ] || ! { python3 -m venv --system-site-packages "$tmp/env" >/dev/null 2>&1 \
+      && "$tmp/env/bin/python" -m pytest --version >/dev/null 2>&1; }; then
+    missing="$missing pytest"
+  fi
+  [ -n "$tmp" ] && rm -rf "$tmp"
+else
+  missing="$missing pytest"
+fi
+# Rust: rustc and RUSTUP_TOOLCHAIN must both have the version named in versions.env.
+ENV_FILE="${VERSIONS_ENV:-/opt/versions.env}"
+rust_want=""
+if [ -r "$ENV_FILE" ]; then
+  rust_want=$(sed -n 's/^RUST_VERSION=//p' "$ENV_FILE")
+fi
+rust_have=""
+if command -v rustc >/dev/null 2>&1; then
+  set -- $(rustc --version 2>/dev/null)
+  rust_have="$2"
+fi
+if [ -z "$rust_want" ] || [ "$rust_have" != "$rust_want" ] || [ "${RUSTUP_TOOLCHAIN:-}" != "$rust_want" ]; then
+  missing="$missing rust-version"
+fi
+# The cross target of the Rust steps.
+if ! { command -v rustup >/dev/null 2>&1 && rustup target list --installed 2>/dev/null | grep -qx thumbv7em-none-eabihf; }; then
+  missing="$missing thumbv7em-none-eabihf"
+fi
 if [ -n "$missing" ]; then
   echo "MISSING TOOLS:$missing" >&2
   exit 1

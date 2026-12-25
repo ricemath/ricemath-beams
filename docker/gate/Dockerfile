@@ -14,7 +14,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git curl ca-certificates unzip xz-utils make file python3 python3-venv python3-dev \
     gcc g++ gfortran clang clang-tidy cppcheck gnucobol gnat gprbuild libaunit-dev \
-    openjdk-25-jdk maven dotnet-sdk-10.0 r-base-dev octave octave-dev mingw-w64 wine \
+    openjdk-25-jdk maven dotnet-sdk-10.0 r-base-dev r-cran-testthat octave octave-dev mingw-w64 wine \
     qemu-user gcc-aarch64-linux-gnu libc6-dev-arm64-cross libffi-dev libxml2-utils perl cpanminus swiftlang php-cli \
     && rm -rf /var/lib/apt/lists/*
 
@@ -27,6 +27,10 @@ RUN . /opt/versions.env && set -eu \
     && /opt/cargo/bin/rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown aarch64-unknown-linux-gnu x86_64-pc-windows-gnu \
     && /opt/cargo/bin/rustup toolchain install "$RUST_MIN_VERSION" --profile minimal \
     && chmod -R a+rX /opt/rustup /opt/cargo
+
+# Pin rustup to the version of versions.env (ENV cannot read that file: check-tools.sh compares the two).
+# Without this a library that pins "stable" makes rustup download a newer Rust without the cross targets.
+ENV RUSTUP_TOOLCHAIN=1.100.1
 
 # Go and Go tools.
 RUN . /opt/versions.env && set -eu \
@@ -51,6 +55,12 @@ RUN . /opt/versions.env && set -eu \
     && /opt/venv/bin/pip install --no-cache-dir "ruff==${RUFF_VERSION}" "maturin==${MATURIN_VERSION}" \
        "PyYAML==${PYYAML_VERSION}" "pytest==${PYTEST_VERSION}" "pygments==${PYGMENTS_VERSION}" \
        "mpmath==${MPMATH_VERSION}" "numpy==${NUMPY_VERSION}" "miss_hit==${MISS_HIT_VERSION}"
+
+# The gates make "python3 -m venv --system-site-packages", which sees /usr/bin/python3 and not /opt/venv.
+# A .pth file in the system purelib path makes the packages of /opt/venv visible to it.
+RUN S=$(/usr/bin/python3 -c "import sysconfig;print(sysconfig.get_path('purelib', 'posix_local'))") \
+    && mkdir -p "$S" \
+    && /opt/venv/bin/python -c "import sysconfig;print(sysconfig.get_path('purelib'))" > "$S/gate-tools.pth"
 
 # Perl modules under /opt/perl5.
 RUN . /opt/versions.env && set -eu \
