@@ -32,6 +32,9 @@ fn languages_and_description_before_install() {
     assert!(README.contains(
         "[Kotlin](https://github.com/ricemath/ricemath-beams/blob/main/kotlin/README.md)"
     ));
+    assert!(README
+        .contains("[PHP](https://github.com/ricemath/ricemath-beams/blob/main/php/README.md)"));
+    assert!(!README.contains("PHP (under construction)"));
     assert!(README.contains("This crate calculates the shear force"));
 }
 
