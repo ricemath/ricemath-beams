@@ -1,4 +1,0 @@
-- started: add Kotlin/Swift/PHP-FFI to gate image; edit versions.env, Dockerfile, check-tools.sh, tests/gate_image_files.rs
-- 13:34 read files; editing Dockerfile/versions/check-tools/test now
-- 13:34 edits done in Dockerfile, versions.env, check-tools.sh, README, CHANGELOG; next: test in tests/gate_image_files.rs
-- 13:34 cargo test --test gate_image_files: 11 passed. committing. last line: done, gate not run (session limit)
