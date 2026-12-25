@@ -1,3 +1,4 @@
+- Package: Cargo.toml `include` lists `/benches/**`, so the crate holds its bench files; `tools/check_package_files.py` fails the gate when a bench, test or example of the manifest is not packed.
 # Changelog
 
 What is new for a user of each release. The date is the day that the release went to its registry.
