@@ -28,7 +28,7 @@ LANGS = [
     ("C# and .NET", "csharp/README.md"),
     ("Excel", "docs/excel.md"),
     ("PHP", "php/README.md"),
-    ("Swift (under construction)", UC + "swift"),
+    ("Swift", "swift/README.md"),
     ("Visual Basic (under construction)", UC + "vb"),
     ("COBOL", "cobol/README.md"),
 ]
@@ -61,6 +61,7 @@ PAGES = [
     "java/README.md",
     "kotlin/README.md",
     "php/README.md",
+    "swift/README.md",
     "csharp/README.md",
     "wasm/js/README.md",
     "go/README.md",

@@ -60,6 +60,12 @@ await test("Given the language pages, When read from top to bottom, Then setup c
   assert.ok(
     languages.includes("[PHP](https://github.com/ricemath/ricemath-beams/blob/main/php/README.md)"),
   );
+  assert.ok(
+    languages.includes(
+      "[Swift](https://github.com/ricemath/ricemath-beams/blob/main/swift/README.md)",
+    ),
+  );
+  assert.ok(!languages.includes("Swift (under construction)"));
   const footer = source.slice(source.lastIndexOf("\n---\n")).trim();
   for (const file of ["matlab.md", "excel.md"]) {
     const page = readFileSync(new URL(`../../docs/${file}`, import.meta.url), "utf8");
