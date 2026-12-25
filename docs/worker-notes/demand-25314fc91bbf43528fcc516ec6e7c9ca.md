@@ -11,3 +11,5 @@ excel code+tests committed; next excel docs, xll
 xll: reading xll.c (turn ~44), need loaded_x3, reactions, extremes_U
 xll: adding plain reactions+loaded_* only; _U forms likely left PARTIAL (turn 47)
 xll plain fns committed, syntax ok; next docs+changelog, _U PARTIAL
+docs done; checking page tools, then final
+final: perl/ada/excel/xll plain done; xll reactions_U and extremes_U open; gate not run
