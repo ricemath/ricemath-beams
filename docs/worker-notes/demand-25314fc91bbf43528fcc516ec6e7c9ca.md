@@ -2,3 +2,4 @@ Plan: read AGENTS.md, check missing fns per language (ada, excel, perl, excel-xl
 read perl module; adding loaded_* to Beams.pm
 perl done (committed, untestable: no FFI::Platypus). next: perl tests, then ada
 ada: Rust LoadedBeam port needed (no beam types in ada). reading superposition.rs
+ada: writing ricemath_beams-superposition.ads/.adb + test; then excel, xll
