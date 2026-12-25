@@ -37,9 +37,11 @@ fn languages_and_description_before_install() {
             .contains("[PHP](https://github.com/ricemath/ricemath-beams/blob/main/php/README.md)")
     );
     assert!(!README.contains("PHP (under construction)"));
-    assert!(README.contains(
-        "[Swift](https://github.com/ricemath/ricemath-beams/blob/main/swift/README.md)"
-    ));
+    assert!(
+        README.contains(
+            "[Swift](https://github.com/ricemath/ricemath-beams/blob/main/swift/README.md)"
+        )
+    );
     assert!(!README.contains("Swift (under construction)"));
     assert!(README.contains("This crate calculates the shear force"));
 }

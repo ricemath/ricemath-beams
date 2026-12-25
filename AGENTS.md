@@ -81,6 +81,7 @@ rules I1 to I7, rows).
 15. The Java package `java/` binds the C library with the Java 22 Foreign Function and Memory API, no JNI or third-party dependency. Java rows edit only `java/`, their gate steps, this file-set item and the user pages they name. Java tests are plain main programs, run with native access enabled; strict javac and javadoc checks are required. The binding row may add at most 30 files.
 16. The Kotlin package `kotlin/` (`com.ricemath.beams.kotlin`) is a thin layer over the Java package: no calculation and no own native call. Kotlin rows edit only `kotlin/`, their gate step, `docs/language-coverage.md` and the user pages they name. The tests are one `TestMain.kt` main program that takes the test name. A missing `kotlinc` is a gate error, not a skip.
 17. The PHP package `php/` (`ricemath/beams`, namespace `RiceMath\Beams`) calls the C library through the PHP FFI. `php/src/declarations.h` is made by `tools/gen_php.py` from the two C headers; the gate runs it with `--check`. PHP rows edit only `php/`, `tools/gen_php.py`, their gate step, `docs/language-coverage.md` and the user pages they name. The tests are plain programs in `php/tests/` with exit code 1 on a failure. A missing `php` is a gate error, not a skip.
+18. The Swift package `swift/` (`RiceMathBeams`, tools version 6.0, language mode 6, no dependency, no `unsafeFlags`) is a thin layer over the C library through the system library target `CRiceMathBeams`. Swift rows edit only `swift/`, their gate step, `docs/language-coverage.md`, the pages that show the Languages line and `tools/check_pages.py`, add at most 6 new files, and keep the Swift step of `tools/gate.sh` green. The build folder `swift/.build/` is never committed.
 
 ## 6. Where things are
 
@@ -97,6 +98,7 @@ rules I1 to I7, rows).
 | `docs/` | Generated reports and the release checklist (made by rows) |
 | `kotlin/` | The Kotlin package over `java/`, its `TestMain.kt` and its user page |
 | `php/` | The PHP package over the C library (FFI), its `php/tests/` programs and its user page |
+| `swift/` | The Swift package over the C library, its XCTest target in `swift/tests/RiceMathBeamsTests/` and its user page |
 
 ## C library error details
 

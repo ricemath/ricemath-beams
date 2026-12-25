@@ -368,6 +368,25 @@ php_run target/php/example/example.php > target/php/example/output.txt
 diff -u target/php/example/expected.txt target/php/example/output.txt
 printf 'PHP page: complete example output agrees\n'
 
+step "Swift: tool check, strict package tests, header coverage, replay, errors, four threads, page and its example"
+command -v swift >/dev/null 2>&1 || { echo "ERROR: required tool swift is not installed"; exit 1; }
+swift_check=$(grep -m1 '^command -v swift ' tools/gate.sh)
+swift_missing=$(env PATH=/nonexistent /bin/bash -c "$swift_check" 2>&1 || true)
+case "$swift_missing" in *"required tool swift"*) ;; *) fail "a PATH without swift must stop with an error that names swift" ;; esac
+mkdir -p target/swift/example
+swift_flags=(-Xswiftc -warnings-as-errors -Xlinker -L -Xlinker "$PWD/target/release" -Xlinker -rpath -Xlinker "$PWD/target/release")
+swift test --package-path swift --scratch-path "$PWD/target/swift" "${swift_flags[@]}" > target/swift/test.log 2>&1 || { cat target/swift/test.log; fail "the Swift tests failed"; }
+grep -E '^Swift (header coverage|replay):' target/swift/test.log
+if grep -Eqi 'skipped' target/swift/test.log; then fail "the Swift tests skipped a test"; fi
+grep -Eq 'Executed [1-9][0-9]* tests?, with 0 failures' target/swift/test.log || fail "the Swift tests executed no test"
+awk '/^## Complete example/ {sec=1} sec && /^```swift$/ {block=1; next} block && /^```$/ {exit} block {print}' swift/README.md > target/swift/example/example.swift
+awk '/^## Complete example/ {sec=1} sec && /^```text$/ {block=1; next} block && /^```$/ {exit} block {print}' swift/README.md > target/swift/example/expected.txt
+[ -s target/swift/example/example.swift ] && [ -s target/swift/example/expected.txt ] || fail "the Swift page has no example or no output"
+diff -u swift/Sources/RiceMathBeamsExample/main.swift target/swift/example/example.swift
+swift run --package-path swift --scratch-path "$PWD/target/swift" "${swift_flags[@]}" RiceMathBeamsExample > target/swift/example/output.txt
+diff -u target/swift/example/expected.txt target/swift/example/output.txt
+printf 'Swift page: complete example program and output agree\n'
+
 step "C#: build with no package source, format check, header coverage, replay, errors, loader and four threads"
 command -v dotnet >/dev/null 2>&1 || fail "required tool dotnet is not installed"
 mkdir -p target/csharp
