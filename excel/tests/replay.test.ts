@@ -163,16 +163,21 @@ await test("fixture rows of the new functions agree within k eps scale", (): voi
 
 // Given the C header, when each loaded_ function is looked up, then the add-in has a custom function.
 // Exceptions: none.
-await test("every loaded_ function of the C header is a custom function", async (): Promise<void> => {
-  const header = await readFile(
-    new URL("../../capi/include/ricemath_beams.h", import.meta.url).pathname,
-    "utf8",
-  );
-  const names = [...header.matchAll(/int32_t rm_beams_(loaded_[a-z]+)\(/g)].map((m) => m[1] ?? "");
-  assert.ok(names.length >= 3);
-  const exports = f as Record<string, unknown>;
-  for (const name of names) assert.equal(typeof exports[name], "function", `missing ${name}`);
-});
+await test(
+  "every loaded_ function of the C header is a custom function",
+  async (): Promise<void> => {
+    const header = await readFile(
+      new URL("../../capi/include/ricemath_beams.h", import.meta.url).pathname,
+      "utf8",
+    );
+    const names = [...header.matchAll(/int32_t rm_beams_(loaded_[a-z]+)\(/g)].map(
+      (m) => m[1] ?? "",
+    );
+    assert.ok(names.length >= 3);
+    const exports = f as Record<string, unknown>;
+    for (const name of names) assert.equal(typeof exports[name], "function", `missing ${name}`);
+  },
+);
 
 // Given a loaded beam, when the custom function runs, then it equals the wrapper; a bad length is an error.
 await test("loaded functions equal the wrapper and refuse a bad length", (): void => {
