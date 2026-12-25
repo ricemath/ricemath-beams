@@ -34,10 +34,8 @@ package Ricemath_Beams.Superposition is
 
    --  Errors: as Loaded_Reactions, then Invalid_Input "x", "e", "i"; No_Value.
    function Loaded_At
-     (Length : Real;
-      Supports : T.Supports;
-      Loads    : Load_Array;
-      X, E, I  : Real) return S.Response_Result;
+     (Length : Real; Supports : T.Supports; Loads : Load_Array; X, E, I : Real)
+      return S.Response_Result;
 
    --  The largest moment and deflection, found by the bounded search of the
    --  package Search; each couple position is a search point. Errors: as

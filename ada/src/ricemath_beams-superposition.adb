@@ -134,18 +134,18 @@ package body Ricemath_Beams.Superposition is
    is
    begin
       Fault := Invalid (N.Length'Access, N.Positive_Value'Access);
-      Bad   := not (F.Is_Finite (Length) and then Length > 0.0);
+      Bad := not (F.Is_Finite (Length) and then Length > 0.0);
       if Bad then
          return;
       end if;
       for Item of Loads loop
          if not Load_Ok (Item, Length) then
             Fault := Invalid (N.Loads'Access, N.Position'Access);
-            Bad   := True;
+            Bad := True;
             return;
          elsif Item.Kind = T.Distributed and then Item.A2 <= Item.A1 then
             Fault := Invalid (N.Loads'Access, N.Load_Order'Access);
-            Bad   := True;
+            Bad := True;
             return;
          end if;
       end loop;
@@ -193,10 +193,8 @@ package body Ricemath_Beams.Superposition is
    end Loaded_Reactions;
 
    function Loaded_At
-     (Length   : Real;
-      Supports : T.Supports;
-      Loads    : Load_Array;
-      X, E, I  : Real) return S.Response_Result
+     (Length : Real; Supports : T.Supports; Loads : Load_Array; X, E, I : Real)
+      return S.Response_Result
    is
       Fault : Error;
       Bad   : Boolean;
@@ -222,7 +220,8 @@ package body Ricemath_Beams.Superposition is
             Slope      =>
               (Begin_At.Slope + Ma * X + Ra * X * X / 2.0 - Total (2)) / E / I,
             Deflection =>
-              (Begin_At.Slope * X
+              (Begin_At.Slope
+               * X
                + Ma * X * X / 2.0
                + Ra * X * X * X / 6.0
                - Total (3))
@@ -242,8 +241,8 @@ package body Ricemath_Beams.Superposition is
      (Length : Real; Supports : T.Supports; Loads : Load_Array; E, I : Real)
       return S.Result
    is
-      Fault  : Error;
-      Bad    : Boolean;
+      Fault        : Error;
+      Bad          : Boolean;
       Couple_Count : Natural := 0;
    begin
       Validate (Length, Loads, Fault, Bad);
