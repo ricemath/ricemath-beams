@@ -177,7 +177,9 @@ await test("every loaded_ function of the C header is a custom function", async 
 // Given a loaded beam, when the custom function runs, then it equals the wrapper; a bad length is an error.
 await test("loaded functions equal the wrapper and refuse a bad length", (): void => {
   const loads = [[0, 2, 10, 0, 0]];
-  const wrapper = engine().f64.loadedReactions(6, "simple-simple", [{ kind: "point", a: 2, p: 10 }]);
+  const wrapper = engine().f64.loadedReactions(6, "simple-simple", [
+    { kind: "point", a: 2, p: 10 },
+  ]);
   const row = f.loaded_reactions(6, 0, loads)[0] ?? [];
   assert.deepEqual(row, [wrapper.forceA, wrapper.forceB, wrapper.momentA, wrapper.momentB]);
   assert.equal(f.loaded_at(6, 0, loads, 3, 1, 1)[0]?.length, 4);
