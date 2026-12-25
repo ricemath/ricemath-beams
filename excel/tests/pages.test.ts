@@ -58,9 +58,7 @@ await test("Given the language pages, When read from top to bottom, Then setup c
     ),
   );
   assert.ok(
-    languages.includes(
-      "[PHP](https://github.com/ricemath/ricemath-beams/blob/main/php/README.md)",
-    ),
+    languages.includes("[PHP](https://github.com/ricemath/ricemath-beams/blob/main/php/README.md)"),
   );
   const footer = source.slice(source.lastIndexOf("\n---\n")).trim();
   for (const file of ["matlab.md", "excel.md"]) {
