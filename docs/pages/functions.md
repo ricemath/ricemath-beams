@@ -983,6 +983,10 @@ remain available. `cobol/example/uncertain.cob` shows and tests how to read the
 text and name the input. Errors name their reason in `rm-beams-error-detail`.
 
 
+## Stiffness method in the Excel XLL
+
+The Excel XLL adds `BEAMS.STIFFNESS_SOLVE` and `BEAMS.STIFFNESS_AT` (Rust `stiffness::stiffness_solve` and `stiffness::stiffness_at`). Both take 1 to 16 spans, each as length (L), e (F/L²), i (L⁴), a load count and five cells per load (kind 0 point, 1 couple, 2 distributed; four arguments), and one node code per node (0 free, 1 pinned, 2 fixed). `STIFFNESS_SOLVE` returns 8 cells per span: end forces (F), end moments (F L), end deflections (L) and slopes (rad). `STIFFNESS_AT` takes a zero-based span and x (L), and returns shear (F), moment (F L), slope (rad) and upward deflection (L). A bad input gives `#NUM!`. There are no `_f32` or uncertain forms in the XLL; the reason is that the XLL uses `double` only. See [the XLL page](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel-xll.md).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

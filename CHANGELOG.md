@@ -1,6 +1,8 @@
 # Changelog
 
 - C archives: a build for Windows on ARM64, and x86-64-v3 and x86-64-v4 builds (no FMA) for Linux and Windows x86-64; ten archives in all.
+- Excel XLL: `BEAMS.STIFFNESS_SOLVE` and `BEAMS.STIFFNESS_AT`, tested against tests/data/stiffness.tsv.
+- Python: `influence_deflection`, `influence_slope` and `continuous_extremes` (with `_f32` forms), tested against tests/data.
 - Perl: Alien::RiceMath manifest holds the five ricemath-beams archives of c-v0.1.2, so ten libraries are released.
 - Perl: Alien::RiceMath installs nine C libraries (manifest hashes of eight more); Makefile.PL names IO::Socket::SSL 1.42 and
   Net::SSLeay 1.49 and ends with 0 on an unsupported platform.

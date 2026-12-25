@@ -6,7 +6,7 @@ The [Excel user guide](https://github.com/ricemath/ricemath-beams/blob/main/docs
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not published.
 It is not signed and will never be code-signed (owner decision D55).
-The current checkout registers the twelve functions below.
+The current checkout registers the fourteen functions below.
 
 ## Which route
 
@@ -41,6 +41,8 @@ positive moment is sagging. At the force position, shear takes the right-side va
 | `BEAMS.CONTINUOUS_SPAN_ENDS` | spans (length (L), w (F/L), p (F), a (L), repeated) | `rm_beams_continuous_span_ends` | Per span: left/right moments (F L), left/right shears (F) |
 | `BEAMS.CONTINUOUS_AT` | spans (as above), span (zero-based index), x (L), e (F/L²), i (L⁴) | `rm_beams_continuous_at` | shear (F), moment (F L), slope (rad), upward deflection (L) |
 | `BEAMS.CONTINUOUS_EXTREMES` | spans (as above), e (F/L²), i (L⁴) | `rm_beams_continuous_extremes` | Per span: moment (F L), position (L), upward deflection (L), position (L) |
+| `BEAMS.STIFFNESS_SOLVE` | spans (length (L), e (F/L²), i (L⁴), load count, then per load: kind, four arguments), supports (node codes) | `rm_beams_stiffness_solve` | Per span: force A, force B (F), moment A, moment B (F L), deflection A (L), slope A (rad), deflection B (L), slope B (rad) |
+| `BEAMS.STIFFNESS_AT` | spans and supports (as above), span (zero-based index), x (L) | `rm_beams_stiffness_at` | shear (F), moment (F L), slope (rad), upward deflection (L) |
 
 For a load F, multiply a reaction, shear or moment influence result by F to obtain
 force or moment. Multiply deflection or slope influence by F to obtain displacement
@@ -63,7 +65,13 @@ Beam kind numbers for `SEARCH_EXTREMES` are: 0 SimplePoint, 1 SimpleUniform,
 9 CantileverPartialUniform, 10 CantileverTriangular, 11 FixedPoint, 12 FixedUniform,
 13 ProppedPoint, 14 ProppedUniform, 15 OverhangPoint and 16 OverhangUniform.
 The [C API beam table](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md#beam-kinds) gives the constructor arguments and units.
-No load-kind or support enum is an XLL input.
+No load-kind or support enum is an XLL input for the beam kinds above.
+
+The stiffness functions take 1 to 16 spans in one range. Each span is its length, e, i and the number of loads, followed by five cells per load: the kind and four arguments.
+Load kinds are 0 point (args: a, p), 1 couple (a, m) and 2 distributed (a1, a2, w1, w2); unused arguments are 0.
+`supports` has one node code per node (spans + 1): 0 free, 1 pinned, 2 fixed. A span range holds at most 512 cells and 100 loads.
+Results are one row: `STIFFNESS_SOLVE` gives 8 cells per span, `STIFFNESS_AT` gives 4 cells. A bad kind, node code, load count or span index gives `#NUM!`.
+Example: `=BEAMS.STIFFNESS_AT({4,1,1,1,2,0,4,3,3; ...}, {1,1}, 0, 2)` returns shear, moment, slope and deflection at x = 2 in span 0. The reference rows of `tests/data/stiffness.tsv` are checked by the harness at a relative tolerance of 1e-12 of the largest reference value. The `_f32` and uncertainty forms are not offered: the XLL uses `double` only.
 
 ## Errors
 

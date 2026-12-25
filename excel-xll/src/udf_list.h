@@ -10,6 +10,8 @@ UDF(search_extremes, SEARCH_EXTREMES, SEARCH, "Signed moment (force*length), pos
 UDF(continuous_span_ends, CONTINUOUS_SPAN_ENDS, ENDS, "Per span: left/right sagging moments (force*length), left/right shears (force). Spans: length,w(force/length),p(force),a(length).")
 UDF(continuous_at, CONTINUOUS_AT, CONT_AT, "Shear (force), sagging moment (force*length), slope (radians), upward deflection (length). Spans: length,w,p,a; span: zero-based index; x: length; e: force/area; i: length^4.")
 UDF(continuous_extremes, CONTINUOUS_EXTREMES, CONT_EXT, "Per span: signed moment (force*length), position (length), upward deflection (length), position. Spans: length,w,p,a; e: force/area; i: length^4.")
+UDF(stiffness_solve, STIFFNESS_SOLVE, STIFF, "Per span: end forces, end moments (force, force*length), then end deflections (length) and slopes (rad). Spans: length,e,i,load count,loads (kind,4 args); supports: 0 free, 1 pinned, 2 fixed.")
+UDF(stiffness_at, STIFFNESS_AT, STIFF_AT, "Shear (force), sagging moment (force*length), slope (radians), upward deflection (length). Spans and supports as STIFFNESS_SOLVE; span: zero-based index; x: length.")
 UDF(influence_reaction_a_u, INFLUENCE_REACTION_A_U, U_TWO, "Influence value, standard deviation and note; nominal inputs then their standard deviations. Empty deviation cells mean zero.")
 UDF(influence_reaction_b_u, INFLUENCE_REACTION_B_U, U_TWO, "Influence value, standard deviation and note; nominal inputs then their standard deviations. Empty deviation cells mean zero.")
 UDF(influence_shear_u, INFLUENCE_SHEAR_U, U_THREE, "Influence value, standard deviation and note; nominal inputs then their standard deviations. Empty deviation cells mean zero.")

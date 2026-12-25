@@ -110,6 +110,50 @@ static int32_t spans_input(XLOPER12 *input, rm_beams_span_load *spans, size_t *n
         if (code == 0 && (!(span >= 0 && span <= 16) || span != (double)(size_t)span)) { code = RM_BEAMS_INVALID_INPUT; } \
         if (code == 0) { code = rm_beams_##name(data, n, (size_t)span, x, e, i, &out, NULL); } return array_result(code, &out, 4); }
 static void string_value(XLOPER12 *out, XCHAR *buffer, const char *text);
+/* Stiffness spans: per span length, e, i, load count, then five cells per load (kind, four arguments). */
+#define STIFF_CELLS 512
+#define STIFF_LOADS 100
+static int count_value(double v, size_t max, size_t *out) {
+    if (!(v >= 0 && v <= (double)max) || v != (double)(size_t)v) { return 0; }
+    *out = (size_t)v; return 1;
+}
+static int32_t stiffness_input(XLOPER12 *spans_in, XLOPER12 *supports_in, rm_beams_stiffness_span *spans,
+                               rm_beams_load *loads, size_t *n, uint32_t *codes, size_t *node_count) {
+    double data[STIFF_CELLS]; double nodes[17]; size_t count = 0; size_t used = 0; size_t nn = 0; *n = 0; *node_count = 0;
+    int32_t code = numbers(spans_in, data, STIFF_CELLS, &count);
+    if (code == 0) { code = numbers(supports_in, nodes, 17, &nn); }
+    if (code != 0) { return code; }
+    for (size_t pos = 0; pos < count;) {
+        size_t loads_here = 0;
+        if (*n == 16 || count - pos < 4 || !count_value(data[pos + 3], STIFF_LOADS, &loads_here) ||
+            loads_here > (count - pos - 4) / 5 || used + loads_here > STIFF_LOADS) { return RM_BEAMS_INVALID_INPUT; }
+        spans[*n] = (rm_beams_stiffness_span){data[pos], data[pos + 1], data[pos + 2], &loads[used], loads_here};
+        pos += 4;
+        for (size_t k = 0; k < loads_here; ++k, pos += 5) {
+            size_t kind = 0;
+            if (!count_value(data[pos], 2, &kind)) { return RM_BEAMS_INVALID_INPUT; }
+            loads[used++] = (rm_beams_load){(uint32_t)kind, {data[pos + 1], data[pos + 2], data[pos + 3], data[pos + 4]}};
+        }
+        ++*n;
+    }
+    for (size_t j = 0; j < nn; ++j) {
+        size_t node = 0;
+        if (!count_value(nodes[j], 2, &node)) { return RM_BEAMS_INVALID_INPUT; }
+        codes[j] = (uint32_t)node;
+    }
+    *node_count = nn; return 0;
+}
+#define STIFF_INPUT rm_beams_stiffness_span data[16]; rm_beams_load loads[STIFF_LOADS]; uint32_t codes[17]; size_t n = 0; size_t nodes = 0; \
+    int32_t code = stiffness_input(spans, supports, data, loads, &n, codes, &nodes);
+#define STIFF(name) \
+    __declspec(dllexport) XLOPER12 *xll_##name(XLOPER12 *spans, XLOPER12 *supports); \
+    XLOPER12 *xll_##name(XLOPER12 *spans, XLOPER12 *supports) { STIFF_INPUT rm_beams_span_solution out[16] = {0}; \
+        if (code == 0) { code = rm_beams_##name(data, n, codes, nodes, out, NULL); } return array_result(code, out, 8*n); }
+#define STIFF_AT(name) \
+    __declspec(dllexport) XLOPER12 *xll_##name(XLOPER12 *spans, XLOPER12 *supports, double span, double x); \
+    XLOPER12 *xll_##name(XLOPER12 *spans, XLOPER12 *supports, double span, double x) { STIFF_INPUT rm_beams_response out = {0}; \
+        size_t index = 0; if (code == 0 && !count_value(span, 15, &index)) { code = RM_BEAMS_INVALID_INPUT; } \
+        if (code == 0) { code = rm_beams_##name(data, n, codes, nodes, index, x, &out, NULL); } return array_result(code, &out, 4); }
 static int near_input(const rm_measured *inputs, size_t j) {
     const double v = inputs[j].value; const double u = inputs[j].std_dev;
     if (j == 0 || j >= 3) { return u > 0 && v <= 2 * u; }
@@ -236,6 +280,10 @@ static int deviation(XLOPER12 *cell, double *value) {
 #define TYPE_ENDS "QQ$"
 #define TYPE_CONT_AT "QQBBBB$"
 #define TYPE_CONT_EXT "QQBB$"
+#define TYPE_STIFF "QQQ$"
+#define TYPE_STIFF_AT "QQQBB$"
+#define ARGS_STIFF "spans,supports"
+#define ARGS_STIFF_AT "spans,supports,span,x"
 #define ARGS_FIVE "span,section,load_x,e,i"
 #define ARGS_MOVING_AT "span,section,axles,spacings"
 #define ARGS_MOVING "span,axles,spacings"

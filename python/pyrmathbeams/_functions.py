@@ -35,16 +35,20 @@ FUNCTIONS = {
     "influence_reaction_b": "span load_x",
     "influence_shear": "span section load_x",
     "influence_moment": "span section load_x",
+    "influence_deflection": "span section load_x e i",
+    "influence_slope": "span section load_x e i",
     "moving_max_moment_at": "span section axles spacings",
     "moving_max_moment": "span axles spacings",
     "search_extremes": "beam e i couples",
     "continuous_span_ends": "spans",
     "continuous_at": "spans span x e i",
+    "continuous_extremes": "spans e i",
     "stiffness_solve": "spans supports",
     "stiffness_at": "spans supports span x",
 }
 OUTPUTS = {"continuous_span_ends": "SpanEnds", "continuous_at": "Response"}
 OUTPUTS |= {"search_extremes": "Extremes", "stiffness_at": "Response"}
+OUTPUTS["continuous_extremes"] = "Extremes"
 OUTPUTS["stiffness_solve"] = "SpanSolution"
 SEQUENCES = {"beam", "spans", "axles", "spacings", "couples", "supports"}
 
@@ -103,7 +107,7 @@ def factory(name: str, suffix: str = "") -> Callable[..., Any]:
                     native.extend((array, len(array)))
                 else:
                     native.append(value)
-            many = name in ("continuous_span_ends", "stiffness_solve")
+            many = name in ("continuous_span_ends", "continuous_extremes", "stiffness_solve")
             output: Any = scalar() if name.startswith("influence") else types[output_name]()
             if many:
                 output = (types[output_name] * len(native[0]))()
