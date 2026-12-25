@@ -3,7 +3,8 @@
 Usage: python3 -I tools/check_ada_uncertain_coverage.py [--selftest]
 
 A function has an uncertainty form in C when the uncertain header declares rm_beams_<name>_u or
-rm_beams_<name>_propagate (the _f32 form counts with its f64 form). It has one in Ada when a function
+rm_beams_<name>_propagate (the _f32 form counts with its f64 form).
+It has one in Ada when a function
 <Name> in ada/src/*.ads takes Measured parameters. EXEMPT lists the functions that cannot have one,
 each with its reason. Standard library only.
 """
@@ -16,11 +17,11 @@ HEADER = "capi/include/ricemath_beams_uncertain.h"
 ADA_DIR = "ada/src"
 
 # name -> reason. A reason must say why the form cannot exist, not that it is not written yet.
-EXEMPT = {
-    "reactions": "takes a beam kind (rm_beams_beam_u); the Ada library has no plain function for a beam kind, so there is no plain call to overload",
-    "at": "takes a beam kind (rm_beams_beam_u); the Ada library has no plain function for a beam kind, so there is no plain call to overload",
-    "extremes": "takes a beam kind (rm_beams_beam_u); the Ada library has no plain function for a beam kind, so there is no plain call to overload",
-}
+_BEAM_KIND = (
+    "takes a beam kind (rm_beams_beam_u); the Ada library has no plain function "
+    "for a beam kind, so there is no plain call to overload"
+)
+EXEMPT = {"reactions": _BEAM_KIND, "at": _BEAM_KIND, "extremes": _BEAM_KIND}
 
 FORM = re.compile(r"\brm_beams_(\w+?)(?:_f32)?_(?:u|propagate)\s*\(")
 
@@ -34,8 +35,8 @@ def c_functions(text: str) -> set:
 def ada_functions(texts: list) -> set:
     """Return the lower-case names of Ada functions that have a Measured overload."""
     found = set()
-    for text in texts:
-        text = re.sub(r"--[^\n]*", "", text)
+    for raw in texts:
+        text = re.sub(r"--[^\n]*", "", raw)
         for stmt in text.split(";"):
             m = re.search(r"\bfunction\s+(\w+)\s*\(([^)]*)", stmt, flags=re.DOTALL)
             if m and re.search(r":\s*Measured\b", m.group(2)):
@@ -52,18 +53,23 @@ def missing(header_text: str, ada_texts: list) -> list:
 
 
 def selftest() -> None:
+    """Check the header and ada/ agree, and that removing one Ada form is detected."""
     header = Path(HEADER).read_text()
     ada = [p.read_text() for p in sorted(Path(ADA_DIR).glob("*.ads"))]
     assert not missing(header, ada), missing(header, ada)
-    broken = [t.replace("function Influence_Slope\n     (Span, Section, Load_X, E, I : Measured;",
-                        "function Influence_Slope\n     (Span, Section, Load_X, E, I : Real;") for t in ada]
+    old = "function Influence_Slope\n     (Span, Section, Load_X, E, I : Measured;"
+    new = "function Influence_Slope\n     (Span, Section, Load_X, E, I : Real;"
+    broken = [t.replace(old, new) for t in ada]
     assert missing(header, broken) == ["influence_slope"], missing(header, broken)
-    assert "influence_slope" in c_functions(header) and "reactions" in c_functions(header)
-    cut = header.replace("rm_beams_influence_slope_f32_u(", "rm_x(").replace("rm_beams_influence_slope_u(", "rm_x(")
+    assert "influence_slope" in c_functions(header)
+    assert "reactions" in c_functions(header)
+    cut = header.replace("rm_beams_influence_slope_f32_u(", "rm_x(")
+    cut = cut.replace("rm_beams_influence_slope_u(", "rm_x(")
     assert "influence_slope" in c_functions(cut)  # the propagate form still counts
 
 
 def main() -> int:
+    """Run the check, or the selftest with --selftest."""
     if "--selftest" in sys.argv:
         selftest()
         print("ada uncertainty coverage selftest: ok")
@@ -74,7 +80,7 @@ def main() -> int:
         print(f"FAIL: {name} has an uncertainty form in C and none in ada/")
     if gaps:
         return 1
-    print("ada uncertainty coverage: every C function with an uncertainty form has one in ada/ or a reason")
+    print("ada uncertainty coverage: every C function with a form has one in ada/ or a reason")
     return 0
 
 
