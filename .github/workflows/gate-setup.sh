@@ -3,7 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 sudo apt-get update
-sudo apt-get install -y gnucobol build-essential qemu-user gcc-aarch64-linux-gnu clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave r-base r-cran-testthat cpanminus wine wine64 gfortran kotlin
+sudo apt-get install -y gnucobol build-essential qemu-user gcc-aarch64-linux-gnu clang-tidy cppcheck gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl libtest2-suite-perl octave r-base r-cran-testthat cpanminus wine wine64 gfortran
 FPM_VERSION=0.12.0
 mkdir -p "$HOME/.local/bin"
 curl -fsSL -o "$HOME/.local/bin/fpm" "https://github.com/fortran-lang/fpm/releases/download/v${FPM_VERSION}/fpm-${FPM_VERSION}-linux-x86_64-gcc-12"
