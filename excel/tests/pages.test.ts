@@ -52,6 +52,7 @@ await test("Given the language pages, When read from top to bottom, Then setup c
     .split("\n")
     .find((line: string): boolean => line.startsWith("**Languages:**"));
   assert.ok(languages);
+  assert.ok(languages.includes("[Kotlin](https://github.com/ricemath/ricemath-beams/blob/main/kotlin/README.md)"));
   const footer = source.slice(source.lastIndexOf("\n---\n")).trim();
   for (const file of ["matlab.md", "excel.md"]) {
     const page = readFileSync(new URL(`../../docs/${file}`, import.meta.url), "utf8");

@@ -29,6 +29,7 @@ fn languages_and_description_before_install() {
         .find("A beam is a long, stiff bar")
         .expect("plain description");
     assert!(languages < description && description < install);
+    assert!(README.contains("[Kotlin](https://github.com/ricemath/ricemath-beams/blob/main/kotlin/README.md)"));
     assert!(README.contains("This crate calculates the shear force"));
 }
 
