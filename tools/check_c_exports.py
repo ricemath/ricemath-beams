@@ -14,34 +14,37 @@ Standard library only.
 import re
 import subprocess
 import sys
+from pathlib import Path
 
 PREFIX = "rm_"
+NAME_BEFORE_PAREN = re.compile(r"\b(" + PREFIX + r"\w*)$")
 
 
-def strip_comments(text):
+def strip_comments(text: str) -> str:
+    """Remove block and line comments and the C++ linkage brace."""
     text = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
     text = re.sub(r"//[^\n]*", " ", text)
     # The C++ linkage block opens a brace that the statement splitter must not count.
-    text = re.sub(r'extern\s*"C"\s*\{', " ", text)
-    return text
+    return re.sub(r'extern\s*"C"\s*\{', " ", text)
 
 
-def strip_preprocessor(text):
+def strip_preprocessor(text: str) -> str:
+    """Blank out preprocessor lines, including their continuation lines."""
     out = []
     continued = False
     for line in text.split("\n"):
         if continued or line.lstrip().startswith("#"):
             continued = line.rstrip().endswith("\\")
             out.append("")
-            continue
-        out.append(line)
+        else:
+            out.append(line)
     return "\n".join(out)
 
 
-def file_level_statements(text):
-    """Split text into statements ending at ';' outside any braces or parentheses."""
-    statements = []
-    current = []
+def file_level_statements(text: str) -> list[str]:
+    """Split text into statements ending at ';' or '}' outside any braces or parentheses."""
+    statements: list[str] = []
+    current: list[str] = []
     brace = 0
     paren = 0
     for ch in text:
@@ -53,54 +56,57 @@ def file_level_statements(text):
             paren += 1
         elif ch == ")":
             paren = max(0, paren - 1)
-        if ch == ";" and brace == 0 and paren == 0:
+        current.append(ch)
+        if brace == 0 and paren == 0 and ch in ";}":
             statements.append("".join(current))
             current = []
-        elif ch == "}" and brace == 0 and paren == 0:
-            # End of a function body or struct body: the statement ends here.
-            current.append(ch)
-            statements.append("".join(current))
-            current = []
-        else:
-            current.append(ch)
     return statements
 
 
-def declared_names(header_text):
-    text = strip_preprocessor(strip_comments(header_text))
-    names = set()
-    for statement in file_level_statements(text):
-        words = statement.split()
-        if not words:
-            continue
-        if words[0] == "typedef" or re.search(r"\b(static|inline)\b", statement):
-            continue
-        # Names at file level: depth zero for braces and parentheses.
-        brace = 0
-        paren = 0
-        depth_zero = []
-        for i, ch in enumerate(statement):
-            if ch == "{":
-                brace += 1
-            elif ch == "}":
-                brace = max(0, brace - 1)
-            elif ch == "(":
-                if brace == 0 and paren == 0:
-                    before = statement[:i].rstrip()
-                    match = re.search(r"\b(" + PREFIX + r"\w*)$", before)
-                    if match:
-                        depth_zero.append(match.group(1))
-                paren += 1
-            elif ch == ")":
-                paren = max(0, paren - 1)
-        names.update(depth_zero)
+def is_declaration(statement: str) -> bool:
+    """Return True for a statement that can declare a function (not typedef, not static inline)."""
+    words = statement.split()
+    if not words or words[0] == "typedef":
+        return False
+    return re.search(r"\b(static|inline)\b", statement) is None
+
+
+def names_before_paren(statement: str) -> list[str]:
+    """Return the rm_ names directly before a parenthesis at file level of one statement."""
+    names: list[str] = []
+    brace = 0
+    paren = 0
+    for i, ch in enumerate(statement):
+        if ch == "{":
+            brace += 1
+        elif ch == "}":
+            brace = max(0, brace - 1)
+        elif ch == "(":
+            if brace == 0 and paren == 0:
+                match = NAME_BEFORE_PAREN.search(statement[:i].rstrip())
+                if match:
+                    names.append(match.group(1))
+            paren += 1
+        elif ch == ")":
+            paren = max(0, paren - 1)
     return names
 
 
-def exported_names(library, darwin):
+def declared_names(header_text: str) -> set[str]:
+    """Return the rm_ names declared at file level in the text of one header."""
+    text = strip_preprocessor(strip_comments(header_text))
+    names: set[str] = set()
+    for statement in file_level_statements(text):
+        if is_declaration(statement):
+            names.update(names_before_paren(statement))
+    return names
+
+
+def exported_names(library: Path, darwin: bool) -> set[str]:
+    """Return the defined T symbols of the library whose names start with rm_."""
     try:
         result = subprocess.run(
-            ["nm", "-g", "--defined-only", library],
+            ["/usr/bin/env", "nm", "-g", "--defined-only", str(library)],
             check=True,
             capture_output=True,
             text=True,
@@ -108,7 +114,7 @@ def exported_names(library, darwin):
     except (FileNotFoundError, subprocess.CalledProcessError) as error:
         print("nm failed: " + str(error))
         sys.exit(1)
-    names = set()
+    names: set[str] = set()
     for line in result.stdout.splitlines():
         fields = line.split()
         if len(fields) != 3 or fields[1] != "T":
@@ -121,19 +127,18 @@ def exported_names(library, darwin):
     return names
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Compare the exports of the library with the declarations of the headers; return the exit code."""
     if len(argv) < 2:
         print("usage: check_c_exports.py <library> <header> [<header> ...]")
         return 1
-    library = argv[0]
-    darwin = sys.platform == "darwin"
-    exports = exported_names(library, darwin)
-    header_names = set()
+    library = Path(argv[0])
+    exports = exported_names(library, sys.platform == "darwin")
+    header_names: set[str] = set()
     for path in argv[1:]:
-        with open(path, encoding="utf-8") as handle:
-            header_names |= declared_names(handle.read())
+        header_names |= declared_names(Path(path).read_text(encoding="utf-8"))
     if not exports:
-        print("no exported rm_ function in " + library)
+        print("no exported rm_ function in " + str(library))
         return 1
     if not header_names:
         print("no rm_ declaration in the headers")
