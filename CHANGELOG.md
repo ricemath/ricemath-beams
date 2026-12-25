@@ -4,6 +4,7 @@ What is new for a user of each release. The date is the day that the release wen
 
 ## Unreleased
 
+- Gate image: `r-cran-testthat` installed; `RUSTUP_TOOLCHAIN` pinned to the Rust of versions.env; `/opt/venv` packages visible to `/usr/bin/python3` through a `.pth` file; JavaScript tools at ESLint 9.39.5, typescript-eslint 8.74.0, Prettier 3.10.2, @types/node 22.20.7. `check-tools.sh` checks R testthat, pytest in a system-site venv, the Rust version and the thumbv7em target. The image was not built in this run.
 - Gate image: Kotlin 2.5.0 (`kotlinc`), Swift (`swift`) and PHP with FFI (`php`, checked by `check-tools.sh`) are added.
 - Gate image: workflow `gate-image` and `docker/gate/` build the shared tool image; `tests/gate_image_files.rs` checks its files.
 - Ada: gate test `tools/check_ada_uncertain_coverage.py` fails when a C function with an uncertainty form has none in ada/ and no reason in its list. The beam-kind functions (reactions, at, extremes) are listed: Ada has no plain beam-kind call to overload.
