@@ -321,7 +321,12 @@ continuous-row.
             move resp4-shear to got-val(1)
             move resp4-moment to got-val(2)
             move resp4-slope to got-val(3)
-            move resp4-defl to got-val(4)
+            *> a negative zero in a float must not reach the compare as a large number
+            if resp4-defl = 0
+                move 0 to got-val(4)
+            else
+                move resp4-defl to got-val(4)
+            end-if
         end-if
         move 4 to got-count
     else
