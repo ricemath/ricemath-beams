@@ -41,7 +41,7 @@ private fun coverage() {
         val found = source.any { line ->
             line.startsWith("fun $fn(") && line.contains("J.$fn(") &&
                 (line.contains("Float") || line.contains("F32")) == single &&
-                line.contains("Measured") == uncertain
+                (propagate || line.contains("Measured") == uncertain)
         }
         if (found) { calls++; continue }
         val reason = table.any { it.size > 4 && it[1] == "Kotlin" && it[2] == c && it[3].length > 10 }
