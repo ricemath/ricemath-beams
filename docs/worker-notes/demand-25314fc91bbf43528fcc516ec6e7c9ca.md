@@ -5,3 +5,5 @@ ada: Rust LoadedBeam port needed (no beam types in ada). reading superposition.r
 ada: writing ricemath_beams-superposition.ads/.adb + test; then excel, xll
 ada pkg built ok; writing ada/tests/superposition_tests.adb
 ada: loaded beams test passes; doc test needs Loaded_* in docs/ada.md. next docs, excel, xll
+ada done. next excel (wasm has loadedAt etc)
+ada docs done (doc test needs gate-made example file). excel: adding to functions.ts
