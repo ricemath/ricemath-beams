@@ -1,0 +1,15 @@
+# Given the examples of r/README.md, when they run, then they give the printed numbers.
+test_that("the README examples give the printed numbers", {
+  expect_equal(unname(reactions(simple_point(4, 2, 10))[c("force_a", "force_b")]), c(5, 5))
+  expect_equal(influence_reaction_b(10, 4), 0.4)
+  expect_equal(influence_moment(6, 3, 2), 1)
+  expect_equal(influence_shear(6, 3, 1), -1 / 6, tolerance = 1e-7)
+  m <- moving_max_moment(6, 10, numeric(0))
+  expect_equal(unname(m[["value"]]), 15)
+  expect_equal(unname(moving_max_moment_at(6, 3, c(10, 10), 1.5)[["value"]]), 22.5)
+  sp <- data.frame(length = c(6, 6), w = c(10, 10), p = c(0, 0), a = c(0, 0))
+  expect_equal(unname(continuous_span_ends(sp)[1, "moment_right"]), -45)
+  expect_equal(continuous_at(sp, 0, 3, 200e9, 8e-5)[["moment"]], 22.5, tolerance = 1e-8)
+  s <- search_extremes(simple_partial_uniform(6, 1, 3, 10), 200e9, 8e-5)
+  expect_equal(s[["moment_value"]], 22.22222, tolerance = 1e-6)
+})
