@@ -575,6 +575,24 @@ moment 3.000000
 - **Single precision:** call `stiffness_at_f32` with the same arguments.
 - **Method:** The direct stiffness method of an Euler-Bernoulli beam.
 
+### `loaded_reactions`, `loaded_at` and `loaded_extremes`
+
+**In plain words:** Answer the questions of `reactions`, `at` and `extremes` for one beam with several loads.
+
+**Call:** `loaded_reactions($beam)`, `loaded_at($beam, $x, $e, $i)` and `loaded_extremes($beam, $e, $i)`. Each has an `_f32` form.
+
+`$beam` is a hash with `length` (above 0), `supports` (`simple_simple`, `fixed_free`, `fixed_fixed`, `fixed_simple`, or 0 to 3) and `loads`, a list of hashes with `kind` (0 point, 1 couple, 2 distributed) and `args` (at most 4 numbers: a and p; a and m; or a1, a2, w1, w2).
+
+**Result:** A hash. Reactions: `force_a`, `force_b`, `moment_a`, `moment_b`. At: `shear`, `moment`, `slope`, `deflection`. Extremes: `moment_value`, `moment_x`, `deflection_value`, `deflection_x`.
+
+**Errors:** An invalid input throws `Math::RiceMath::Beams::Error`.
+
+**Example:**
+
+```perl
+my $r = loaded_reactions( { length => 6, loads => [ { kind => 0, args => [ 2, 10 ] } ] } );
+```
+
 ## Errors
 
 A failed call throws an object. Its class is under `Math::RiceMath::Beams::Error`. The object turns into a message when printed.

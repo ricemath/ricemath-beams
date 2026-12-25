@@ -43,6 +43,10 @@ positive moment is sagging. At the force position, shear takes the right-side va
 | `BEAMS.CONTINUOUS_EXTREMES` | spans (as above), e (F/L²), i (L⁴) | `rm_beams_continuous_extremes` | Per span: moment (F L), position (L), upward deflection (L), position (L) |
 | `BEAMS.STIFFNESS_SOLVE` | spans (length (L), e (F/L²), i (L⁴), load count, then per load: kind, four arguments), supports (node codes) | `rm_beams_stiffness_solve` | Per span: force A, force B (F), moment A, moment B (F L), deflection A (L), slope A (rad), deflection B (L), slope B (rad) |
 | `BEAMS.STIFFNESS_AT` | spans and supports (as above), span (zero-based index), x (L) | `rm_beams_stiffness_at` | shear (F), moment (F L), slope (rad), upward deflection (L) |
+| `BEAMS.REACTIONS` | beam (kind, args[4]) | `rm_beams_reactions` | force A (F), force B (F), moment A (F L), moment B (F L) |
+| `BEAMS.LOADED_REACTIONS` | length (L), supports (0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple), loads (kind and four arguments for each load) | `rm_beams_loaded_reactions` | force A (F), force B (F), moment A (F L), moment B (F L) |
+| `BEAMS.LOADED_AT` | length, supports, loads (as above), x (L), e (F/L²), i (L⁴) | `rm_beams_loaded_at` | shear (F), moment (F L), slope (rad), upward deflection (L) |
+| `BEAMS.LOADED_EXTREMES` | length, supports, loads (as above), e (F/L²), i (L⁴) | `rm_beams_loaded_extremes` | moment (F L), position (L), upward deflection (L), position (L) |
 
 For a load F, multiply a reaction, shear or moment influence result by F to obtain
 force or moment. Multiply deflection or slope influence by F to obtain displacement
@@ -237,3 +241,7 @@ SimpleUniform, SimpleTriangular, SimpleEndMoments, CantileverPoint,
 CantileverUniform, CantileverEndCouple, CantileverTriangular, FixedUniform and
 ProppedUniform. Moving loads, search, continuous and stiffness functions have
 no core uncertain API and retain their existing worksheet forms.
+
+## Open items
+
+The forms with an uncertainty `BEAMS.REACTIONS_U` and `BEAMS.EXTREMES_U` are not written yet. The C library has `rm_beams_reactions_u` and `rm_beams_extremes_u`. The task that adds them also adds the shape for beam inputs with a standard deviation for each input.

@@ -1005,3 +1005,7 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 <!-- user-page -->
 
+
+## Loaded beams in Ada, Excel, Perl and the Excel XLL
+
+`LoadedBeam` has three calls in the C library: `loaded_reactions`, `loaded_at` and `loaded_extremes`. Ada has them in the package `Ricemath_Beams.Superposition` (`Loaded_Reactions`, `Loaded_At`, `Loaded_Extremes`). Excel (Office.js) has `BEAMS.LOADED_REACTIONS`, `BEAMS.LOADED_AT` and `BEAMS.LOADED_EXTREMES`. Perl has `loaded_reactions`, `loaded_at` and `loaded_extremes`, each with an `_f32` form. The Excel XLL has the same three names and `BEAMS.REACTIONS`. The XLL forms with an uncertainty for `reactions` and `extremes` are not written yet.
