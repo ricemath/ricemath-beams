@@ -279,7 +279,7 @@ def page_text(works: dict, funcs: dict) -> str:
         out += [f"## {key}", "", f"{', '.join(w.get('authors', []))} ({w.get('year', '?')}). {w.get('title', '')}.",
                 f"Checked: {w.get('checked', 'no')}.", ""]
         for name, r in use.get(key, []):
-            out.append(f"- `{name}`: {r.get('role')}, locator {r.get('locator')}: {WORD.get(r.get('read'), '')}.")
+            out.append(f"- `{name}`: {r.get('role')}, locator {r.get('locator')}: {WORD.get(str(r.get('read')), '')}.")
         if not use.get(key):
             out.append("- No function uses this work yet.")
         out.append("")
@@ -293,7 +293,7 @@ def ref_lines(name: str, e: dict, works: dict) -> list[str]:
     for r in e.get("refs", []):
         w = works.get(r.get("work"), {})
         out.append(f"Source `{r['work']}` ({', '.join(w.get('authors', []))}, {w.get('year', '?')}), "
-                   f"locator {r.get('locator')}: {WORD.get(r.get('read'), '')}.")
+                   f"locator {r.get('locator')}: {WORD.get(str(r.get('read')), '')}.")
     if not e.get("refs"):
         if COMPLETE.get(name):
             out.append("Source: derived in this repository, see the method section.")
