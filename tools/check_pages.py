@@ -191,7 +191,11 @@ def self_test() -> int:
         ("banned in technical notes", good + f"\n{TECH}\n\nSee PLAN.md\n", ""),
         ("not named", good.replace(notin, "x"), "other"),
         ("backtick snake header", good.replace("### RafterLength", "### `rafter_length`"), ""),
-        ("not named, section only for one", good.replace(notin, "Not in this language: nothing"), "other"),
+        (
+            "not named, section only for one",
+            good.replace(notin, "Not in this language: nothing"),
+            "other",
+        ),
     ]
     bad = 0
     for label, text, want in cases:
