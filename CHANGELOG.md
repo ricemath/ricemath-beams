@@ -1,3 +1,4 @@
+- Package: Cargo.toml `include` lists `/benches/**`, so the crate holds its bench files; `tools/check_package_files.py` fails the gate when a bench, test or example of the manifest is not packed.
 # Changelog
 
 - Gate image: workflow `gate-image` and `docker/gate/` build the shared tool image; `tests/gate_image_files.rs` checks its files.

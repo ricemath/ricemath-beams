@@ -11,18 +11,18 @@ import tomllib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-SECTIONS = ("bench", "test", "example")
+FOLDERS = {"bench": "benches", "test": "tests", "example": "examples"}
 
 
 def target_paths(manifest: dict) -> list[str]:
     """Return the file path of each named [[bench]], [[test]] and [[example]] entry."""
     paths = []
-    for section in SECTIONS:
+    for section, folder in FOLDERS.items():
         for entry in manifest.get(section, []):
             name = entry.get("name")
             if not name:
                 continue
-            paths.append(entry.get("path", f"{section}s/{name}.rs"))
+            paths.append(entry.get("path", f"{folder}/{name}.rs"))
     return paths
 
 
@@ -58,7 +58,7 @@ def self_test() -> None:
     """Check that the real include list packs the benches, and that a list without them fails."""
     manifest_text = (ROOT / "Cargo.toml").read_text(encoding="utf-8")
     manifest = tomllib.loads(manifest_text)
-    include = list(manifest["include"])
+    include = list(manifest["package"]["include"])
     files = sorted(target_paths(manifest))
     with_benches = packed_by_include(include, files)
     if compare(manifest_text, with_benches):

@@ -1,2 +1,4 @@
 - Plan: add /benches/** to Cargo.toml include; add tools/check_package_files.py (tomllib, self-test); call from tools/gate.sh; CHANGELOG line.
 - Found: gate.sh package step allowed() rejects benches/ -> add prefix. Writing tools/check_package_files.py now.
+- Done: Cargo.toml include, gate.sh allowed()+new step, CHANGELOG line. Next: bash -n gate.sh, run check tool, commit.
+- Checks pass (self-test ok, real list ok). Committing.
