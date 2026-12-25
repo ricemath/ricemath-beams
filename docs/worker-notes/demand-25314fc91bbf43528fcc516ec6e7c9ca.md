@@ -7,3 +7,4 @@ ada pkg built ok; writing ada/tests/superposition_tests.adb
 ada: loaded beams test passes; doc test needs Loaded_* in docs/ada.md. next docs, excel, xll
 ada done. next excel (wasm has loadedAt etc)
 ada docs done (doc test needs gate-made example file). excel: adding to functions.ts
+excel code+tests committed; next excel docs, xll
