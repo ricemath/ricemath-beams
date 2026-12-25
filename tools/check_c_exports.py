@@ -11,6 +11,7 @@ Prints each name in one list only and exits 1. Exits 1 also when a list is empty
 Standard library only.
 """
 
+import os
 import re
 import subprocess
 import sys
@@ -106,7 +107,8 @@ def exported_names(library: Path, *, darwin: bool) -> set[str]:
     """Return the defined T symbols of the library whose names start with rm_."""
     try:
         result = subprocess.run(
-            ["/usr/bin/env", "nm", "-g", "--defined-only", str(library)],
+            ["/bin/sh", "-c", 'exec nm -g --defined-only -- "$RM_LIBRARY"'],
+            env=os.environ | {"RM_LIBRARY": str(library)},
             check=True,
             capture_output=True,
             text=True,
