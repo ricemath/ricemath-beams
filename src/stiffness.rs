@@ -325,6 +325,11 @@ fn solution<T: Float>(
 /// # See also
 /// - [`stiffness_at`]: shear, moment, slope and deflection at a position.
 /// - [`crate::continuous_span_ends`]: the three-moment equation for simple supports.
+///
+/// # References
+///
+/// Method: `docs/methods/stiffness.md#stiffness_solve`.
+/// Source: derived in this repository, see the method section.
 pub fn stiffness_solve<T: Float, const N: usize>(
     spans: &[StiffnessSpan<'_, T>; N],
     supports: &[NodeSupport],
@@ -376,6 +381,11 @@ pub fn stiffness_solve<T: Float, const N: usize>(
 /// # See also
 /// - [`stiffness_solve`]: the end values of all spans.
 /// - [`crate::continuous_at`]: the three-moment equation for simple supports.
+///
+/// # References
+///
+/// Method: `docs/methods/stiffness.md#stiffness_at`.
+/// Source: derived in this repository, see the method section.
 pub fn stiffness_at<T: Float, const N: usize>(
     spans: &[StiffnessSpan<'_, T>; N],
     supports: &[NodeSupport],

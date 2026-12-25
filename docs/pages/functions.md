@@ -518,6 +518,8 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Uncertainty:** `influence_reaction_a_u` (independent) or `influence_reaction_a_propagate` (correlated); `near_limit` warns at span and position bounds; no interior corner or jump makes an output unavailable.
 
+**Sources:** Method: `docs/methods/influence.md#influence_reaction_a`. Source: derived in this repository, see the method section.
+
 ### influence_reaction_b
 
 **In plain words:** Answers: how much of a moving weight does the right support carry? You get a number for each place of the weight. Multiply it by the weight.
@@ -537,6 +539,8 @@ The names below are the Rust names of the crate root. The other language pages u
 **Method:** Uses the statics of a simple span: the two supports share the force by the distance to the force.
 
 **Uncertainty:** `influence_reaction_b_u` (independent) or `influence_reaction_b_propagate` (correlated); `near_limit` warns at span and position bounds; no interior corner or jump makes an output unavailable.
+
+**Sources:** Method: `docs/methods/influence.md#influence_reaction_b`. Source: derived in this repository, see the method section.
 
 ### influence_shear
 
@@ -559,6 +563,8 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Uncertainty:** `influence_shear_u` (independent) or `influence_shear_propagate` (correlated); `near_limit` warns at span and position bounds; `load_x = section` is a jump, so the scalar output is unavailable (an error).
 
+**Sources:** Method: `docs/methods/influence.md#influence_shear`. Source: derived in this repository, see the method section.
+
 ### influence_moment
 
 **In plain words:** Answers: how much bending moment does a moving weight cause at one chosen section of the beam? Multiply the result by the weight.
@@ -580,6 +586,8 @@ The names below are the Rust names of the crate root. The other language pages u
 
 **Uncertainty:** `influence_moment_u` (independent) or `influence_moment_propagate` (correlated); `near_limit` warns at span and position bounds; `load_x = section` is a corner warning with the larger standard deviation; no value jump there makes the output unavailable.
 
+**Sources:** Method: `docs/methods/influence.md#influence_moment`. Source: derived in this repository, see the method section.
+
 ## Batch functions (Rust library only)
 
 The batch functions are in the Rust library only. They give many results in one call, with the same bits as the scalar function.
@@ -598,6 +606,8 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Uncertainty:** `influence_deflection_u` or `influence_deflection_propagate`; `near_limit` names span, position, E and I bounds within two standard deviations. No interior corner or jump makes this output unavailable.
 
+**Sources:** Method: `docs/methods/influence.md#influence_deflection`. Source: derived in this repository, see the method section.
+
 ### influence_slope
 
 **In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
@@ -611,6 +621,8 @@ The batch functions are in the Rust library only. They give many results in one 
 **Method:** Uses the point-load beam equations.
 
 **Uncertainty:** `influence_slope_u` or `influence_slope_propagate`; `near_limit` names span, position, E and I bounds within two standard deviations. No interior corner or jump makes this output unavailable.
+
+**Sources:** Method: `docs/methods/influence.md#influence_slope`. Source: derived in this repository, see the method section.
 
 ### influence_reaction_a_batch
 
@@ -633,6 +645,8 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Uncertainty:** Takes plain numbers only; no uncertain batch form is available.
 
+**Sources:** Same method as `influence_reaction_a`.
+
 ### influence_reaction_b_batch
 
 **In plain words:** Answers: what share of a moving weight does the right support carry, for many positions in one call?
@@ -654,6 +668,8 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Uncertainty:** Takes plain numbers only; no uncertain batch form is available.
 
+**Sources:** Same method as `influence_reaction_b`.
+
 ### influence_shear_batch
 
 **In plain words:** Answers: what shear does a moving weight cause at one section, for many inputs in one call?
@@ -674,6 +690,8 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Uncertainty:** Takes plain numbers only; no uncertain batch form is available.
 
+**Sources:** Same method as `influence_shear`.
+
 ### influence_moment_batch
 
 **In plain words:** Answers: what bending moment does a moving weight cause at one section, for many inputs in one call?
@@ -693,6 +711,8 @@ The batch functions are in the Rust library only. They give many results in one 
 **Method:** Calls the scalar function for each lane, in chunks of 64.
 
 **Uncertainty:** Takes plain numbers only; no uncertain batch form is available.
+
+**Sources:** Same method as `influence_moment`.
 
 ### BatchError
 
@@ -730,6 +750,8 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
 
+**Sources:** Method: `docs/methods/batch.md#batch_kernel`. Source: derived in this repository, see the method section.
+
 ## Moving loads and continuous beams
 
 ### moving_max_moment_at
@@ -754,6 +776,8 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
 
+**Sources:** Method: `docs/methods/moving.md#moving_max_moment_at`. Source: derived in this repository, see the method section.
+
 ### moving_max_moment
 
 **In plain words:** Answers: what is the largest bending moment anywhere in the beam when a train of wheel loads drives over it, and where is it? The answer is not always at the middle.
@@ -775,6 +799,8 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
 
+**Sources:** Method: `docs/methods/moving.md#moving_max_moment`. Source: derived in this repository, see the method section.
+
 ### continuous_span_ends
 
 **In plain words:** Answers: what bending moments and shear forces act at the supports of a beam that lies over three or more supports? Use it for a floor beam that rests on several walls.
@@ -794,6 +820,8 @@ The batch functions are in the Rust library only. They give many results in one 
 **Method:** Uses the three-moment equation: a set of equations that links the moments at neighbouring supports.
 
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
+
+**Sources:** Method: `docs/methods/continuous.md#continuous_span_ends`. Source `clapeyron1857` (Clapeyron, Benoit Paul Emile, 1857), locator missing: not read; the name is given for the reader.
 
 ### continuous_at
 
@@ -818,6 +846,8 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
 
+**Sources:** Method: `docs/methods/continuous.md#continuous_at`. Source `clapeyron1857` (Clapeyron, Benoit Paul Emile, 1857), locator missing: not read; the name is given for the reader.
+
 ## Finding the largest values
 
 ### search_extremes
@@ -841,6 +871,8 @@ The batch functions are in the Rust library only. They give many results in one 
 **Method:** Looks at many points of the beam and refines the best ones. It can miss two peaks very close together.
 
 **Uncertainty:** Takes plain numbers only in this Rust API; there is no uncertain form for this function.
+
+**Sources:** Method: `docs/methods/search.md#search_extremes`. Source: derived in this repository, see the method section.
 
 ## Reading the results of a beam
 

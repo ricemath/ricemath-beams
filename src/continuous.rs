@@ -80,6 +80,11 @@ fn check_spans<T: Float, const N: usize>(spans: &[SpanLoad<T>; N]) -> Result<(),
 /// # See also
 /// - [`continuous_at`]: shear, moment, slope and deflection at a position.
 /// - [`SimpleEndMoments`]: one span with known end moments.
+///
+/// # References
+///
+/// Method: `docs/methods/continuous.md#continuous_span_ends`.
+/// Source `clapeyron1857` (Clapeyron, Benoit Paul Emile, 1857), locator missing: not read; the name is given for the reader.
 pub fn continuous_span_ends<T: Float, const N: usize>(
     spans: &[SpanLoad<T>; N],
 ) -> Result<[SpanEnds<T>; N], Error> {
@@ -182,6 +187,11 @@ pub fn continuous_span_ends<T: Float, const N: usize>(
 /// # See also
 /// - [`continuous_span_ends`]: end moments and shears of all spans.
 /// - [`SimpleUniform`]: a single span without continuity.
+///
+/// # References
+///
+/// Method: `docs/methods/continuous.md#continuous_at`.
+/// Source `clapeyron1857` (Clapeyron, Benoit Paul Emile, 1857), locator missing: not read; the name is given for the reader.
 pub fn continuous_at<T: Float, const N: usize>(
     spans: &[SpanLoad<T>; N],
     span: usize,
@@ -284,6 +294,11 @@ impl<T: Float> Beam<T> for SpanBeam<T> {
 /// # See also
 /// - [`continuous_at`]: the state at one position.
 /// - [`continuous_span_ends`]: end moments and shears of all spans.
+///
+/// # References
+///
+/// Method: `docs/methods/continuous.md#continuous_extremes`.
+/// Source: derived in this repository, see the method section.
 pub fn continuous_extremes<T: Float, const N: usize>(
     spans: &[SpanLoad<T>; N],
     e: T,

@@ -282,7 +282,10 @@ def ref_lines(name: str, e: dict, works: dict) -> list[str]:
         out.append(f"Source `{r['work']}` ({', '.join(w.get('authors', []))}, {w.get('year', '?')}), "
                    f"locator {r.get('locator')}: {WORD[r.get('read')]}.")
     if not e.get("refs"):
-        out.append("Source: derived in this repository, see the method section.")
+        if COMPLETE.get(name):
+            out.append("Source: derived in this repository, see the method section.")
+        else:
+            out.append("Source: not complete yet; the function is in docs/missing-citations.txt.")
     return out
 
 
@@ -334,6 +337,8 @@ def readme_text(text: str, found: dict, complete: dict) -> str:
 
 
 def generated(root: Path, scope: list[str], found, works, funcs, complete) -> dict[str, str]:
+    COMPLETE.clear()
+    COMPLETE.update(complete)
     files = {f"{BIB}/works.bib": bib_text(works), "docs/pages/bibliography.md": page_text(works, funcs)}
     edits: dict[str, dict[int, list[str]]] = {}
     for name, (rel, i) in found.items():

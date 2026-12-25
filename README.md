@@ -1649,6 +1649,10 @@ Give span, section, load position, E and I in that order. Span, E and I must be 
 
 Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
 
+<!-- bibliography:start -->
+Sources and methods: 22 of the 43 public functions of the checked modules are complete; 21 are in the gap list. See [the bibliography](docs/pages/bibliography.md) and [docs/missing-citations.txt](docs/missing-citations.txt).
+<!-- bibliography:end -->
+
 ## Numbers with an uncertainty
 
 Plain calls keep the same signature, type, result bits and speed; there is no new argument or required dependency.

@@ -90,6 +90,11 @@ fn checked<T: Float>(m: MovingMoment<T>) -> Result<MovingMoment<T>, Error> {
 /// # See also
 /// - [`moving_max_moment`]: absolute largest moment of the span.
 /// - [`influence_moment`](crate::influence_moment): one unit force at a given position.
+///
+/// # References
+///
+/// Method: `docs/methods/moving.md#moving_max_moment_at`.
+/// Source: derived in this repository, see the method section.
 pub fn moving_max_moment_at<T: Float>(
     span: T,
     section: T,
@@ -158,6 +163,11 @@ pub fn moving_max_moment_at<T: Float>(
 /// # See also
 /// - [`moving_max_moment_at`]: largest moment at one section.
 /// - [`influence_moment`](crate::influence_moment): the influence ordinate used for each axle.
+///
+/// # References
+///
+/// Method: `docs/methods/moving.md#moving_max_moment`.
+/// Source: derived in this repository, see the method section.
 pub fn moving_max_moment<T: Float>(
     span: T,
     axles: &[T],

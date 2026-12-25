@@ -61,6 +61,10 @@ impl<'a, T: Float> LoadedBeam<'a, T> {
     /// [`Self::new`] for other support pairs;
     /// [`crate::SimplePoint::new`] for one concentrated force;
     /// [`crate::search_extremes`] for bounded extreme values.
+    ///
+    /// # References
+    ///
+    /// Same method as `LoadedBeam::new`.
     pub fn simple(length: T, loads: &'a [Load<T>]) -> Result<Self, Error> {
         Self::new(length, Supports::SimpleSimple, loads)
     }
@@ -101,6 +105,11 @@ impl<'a, T: Float> LoadedBeam<'a, T> {
     /// [`Self::simple`] for two simple supports;
     /// [`crate::CantileverPoint::new`] for one force on a fixed-free span;
     /// [`crate::search_extremes`] for bounded extreme values.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/superposition.md#loadedbeamnew`.
+    /// Source `macaulay1919` (Macaulay, W. H., 1919), locator missing: not read; the name is given for the reader.
     pub fn new(length: T, supports: Supports, loads: &'a [Load<T>]) -> Result<Self, Error> {
         Self::check_loads(length, loads)?;
         Ok(Self {

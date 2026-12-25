@@ -31,6 +31,11 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Self::exact`] for an input without uncertainty.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measurednew`.
+    /// Source: derived in this repository, see the method section.
     pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
         check_std_dev(std_dev)?;
         if !value.is_finite() {
@@ -52,6 +57,11 @@ impl<T: Float> Measured<T> {
     /// ```
     /// # See also
     /// [`Self::new`] for a measured input.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#measuredexact`.
+    /// Source: derived in this repository, see the method section.
     #[must_use]
     pub fn exact(value: T) -> Self {
         Self {
@@ -129,6 +139,11 @@ impl Warning {
     /// ```
     /// # See also
     /// [`Uncertain::warning`].
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/uncertain.md#warningcontains`.
+    /// Source: derived in this repository, see the method section.
     #[must_use]
     pub fn contains(&self, input: &str) -> bool {
         self.names.iter().flatten().any(|name| *name == input)
