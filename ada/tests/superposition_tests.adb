@@ -22,8 +22,7 @@ is
          when No_Value        => "NoValue");
 
    --  Loads of a row: n, then kind and four numbers for each load.
-   function Loads_Of
-     (V : Values.Vector; First : Positive) return B.Load_Array
+   function Loads_Of (V : Values.Vector; First : Positive) return B.Load_Array
    is
       Count : constant Natural := Natural (V.Element (First));
       Out_L : B.Load_Array (1 .. Count);
@@ -35,8 +34,10 @@ is
          begin
             Out_L (K) :=
               (case Kind is
-                 when 0      => (B.T.Point, V.Element (Base + 1), V.Element (Base + 2)),
-                 when 1      => (B.T.Couple, V.Element (Base + 1), V.Element (Base + 2)),
+                 when 0      =>
+                   (B.T.Point, V.Element (Base + 1), V.Element (Base + 2)),
+                 when 1      =>
+                   (B.T.Couple, V.Element (Base + 1), V.Element (Base + 2)),
                  when others =>
                    (B.T.Distributed,
                     V.Element (Base + 1),
@@ -66,7 +67,8 @@ begin
                   then B.T.Supports'Val (Natural (R.Ctor.Element (1)))
                   else B.T.Simple_Simple);
                Length   : constant Long_Float := R.Ctor.Element (First);
-               Loads    : constant B.Load_Array := Loads_Of (R.Ctor, First + 1);
+               Loads    : constant B.Load_Array :=
+                 Loads_Of (R.Ctor, First + 1);
                Got      : Values.Vector;
                Fault    : Error := Invalid (null, null);
                Failed   : Boolean := False;
@@ -90,52 +92,57 @@ begin
                      if Failed then
                         Fault := Res.Fault;
                      else
-                                                Got.Append(Res.Value.Force_A);
-                        Got.Append(Res.Value.Force_B);
-                        Got.Append(Res.Value.Moment_A);
-                        Got.Append(Res.Value.Moment_B);
+                        Got.Append (Res.Value.Force_A);
+                        Got.Append (Res.Value.Force_B);
+                        Got.Append (Res.Value.Moment_A);
+                        Got.Append (Res.Value.Moment_B);
                      end if;
                   end;
                elsif What = "at" then
                   declare
                      Res : constant B.S.Response_Result :=
                        B.Loaded_At
-                         (Length, Supports, Loads,
-                          R.Call.Element (1), R.Call.Element (2), R.Call.Element (3));
+                         (Length,
+                          Supports,
+                          Loads,
+                          R.Call.Element (1),
+                          R.Call.Element (2),
+                          R.Call.Element (3));
                   begin
                      Failed := not Res.Success;
                      if Failed then
                         Fault := Res.Fault;
                      else
-                                                Got.Append(Res.Value.Shear);
-                        Got.Append(Res.Value.Moment);
-                        Got.Append(Res.Value.Slope);
-                        Got.Append(Res.Value.Deflection);
+                        Got.Append (Res.Value.Shear);
+                        Got.Append (Res.Value.Moment);
+                        Got.Append (Res.Value.Slope);
+                        Got.Append (Res.Value.Deflection);
                      end if;
                   end;
                else
                   declare
                      Res : constant B.S.Result :=
                        B.Loaded_Extremes
-                         (Length, Supports, Loads, R.Call.Element (1), R.Call.Element (2));
+                         (Length,
+                          Supports,
+                          Loads,
+                          R.Call.Element (1),
+                          R.Call.Element (2));
                   begin
                      Failed := not Res.Success;
                      if Failed then
                         Fault := Res.Fault;
                      else
-                                                Got.Append(Res.Value.Moment.Value);
-                        Got.Append(Res.Value.Moment.X);
-                        Got.Append(Res.Value.Deflection.Value);
-                        Got.Append(Res.Value.Deflection.X);
+                        Got.Append (Res.Value.Moment.Value);
+                        Got.Append (Res.Value.Moment.X);
+                        Got.Append (Res.Value.Deflection.Value);
+                        Got.Append (Res.Value.Deflection.X);
                      end if;
                   end;
                end if;
                Check
                  (Replay
-                    (R,
-                     Got,
-                     (if Failed then Tag (Fault) else ""),
-                     2.0**(-52)),
+                    (R, Got, (if Failed then Tag (Fault) else ""), 2.0**(-52)),
                   Name & " " & What & " line" & R.Line'Image);
                Counts := Counts + 1;
                if Failed then
@@ -153,6 +160,8 @@ begin
       R : constant B.Reactions_Result :=
         B.Loaded_Reactions (-1.0, B.T.Simple_Simple, []);
    begin
-      Check (not R.Success and then Tag (R.Fault) = "InvalidInput:length", "length");
+      Check
+        (not R.Success and then Tag (R.Fault) = "InvalidInput:length",
+         "length");
    end;
 end Superposition_Tests;
