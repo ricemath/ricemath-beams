@@ -195,6 +195,7 @@ It never returns a numeric status code. The two precisions share a method name.
 - `double influenceReactionA(double span, double loadX)`
 - `double influenceReactionB(double span, double loadX)`
 - `double influenceShear(double span, double section, double loadX)`
+- `BeamCheck beamCheck(double length, int beamCase, double a, double load, double e, double i, double extremeFibre)`: reactions, largest shear, extreme moment and deflection, stress and span ratio in one record; it has no single precision form. A caller with measured inputs uses the measured beam types.
 - `double influenceMoment(double span, double section, double loadX)`
 - `float influenceReactionA(float span, float loadX)`
 - `float influenceReactionB(float span, float loadX)`

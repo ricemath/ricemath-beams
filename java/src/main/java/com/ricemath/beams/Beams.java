@@ -820,6 +820,46 @@ public final class Beams {
         }
     }
 
+    /** The whole check of one beam; the result is a calculation, not a design check.
+     * @param reactions the four support reactions: force A, force B, moment A, moment B
+     * @param largestShear the largest absolute shear
+     * @param moment the moment with the largest absolute value
+     * @param momentX the place of that moment
+     * @param deflection the deflection with the largest absolute value
+     * @param deflectionX the place of that deflection
+     * @param stress the largest bending stress, as an absolute value
+     * @param spanRatio length divided by the absolute deflection, or NaN when the deflection is 0
+     * @param hasSpanRatio true when spanRatio is present
+     */
+    public record BeamCheck(double[] reactions, double largestShear, double moment, double momentX,
+            double deflection, double deflectionX, double stress, double spanRatio, boolean hasSpanRatio) { }
+
+    /** Calls beam_check: reactions, shear, moment, deflection, stress and span ratio in one call.
+     * @param length length input; see the Java user page for units
+     * @param beamCase case code 0 to 7: simple, cantilever, fixed, propped, each with a point force then a uniform load
+     * @param a position of a point force (not used by a uniform case)
+     * @param load the point force or the uniform load
+     * @param e modulus of elasticity
+     * @param i second moment of area
+     * @param extremeFibre distance from the neutral axis to the outer edge
+     * @return the whole check
+     * @throws BeamsException if C rejects an input or cannot compute a finite result
+     */
+    public static BeamCheck beamCheck(double length, int beamCase, double a, double load, double e, double i,
+            double extremeFibre) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(96, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = (Integer) invoke("beam_check", ValueLayout.JAVA_INT, length, beamCase, a, load, e, i,
+                extremeFibre, out, detail);
+            if (code != 0) throw new BeamsException(detail);
+            double[] v = new double[11];
+            for (int k = 0; k < 11; k++) v[k] = get(out, k * 8L, false);
+            return new BeamCheck(Arrays.copyOf(v, 4), v[4], v[5], v[6], v[7], v[8], v[9], v[10],
+                out.get(ValueLayout.JAVA_INT, 88) != 0);
+        }
+    }
+
     /** Calls influence_moment in caller units.
      * @param span span input; see the Java user page for units
      * @param section section input; see the Java user page for units

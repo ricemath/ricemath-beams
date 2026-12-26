@@ -118,6 +118,7 @@ A call that the library rejects throws `BeamsException`. Its `Kind` is an `Error
 
 These functions of the C header are not methods, because the exception carries their information:
 
+- `rm_beams_beam_check` is not a method: It gives a record of several results; the single functions that it joins are in this language.
 - `rm_beams_error_kind` is not a method: `BeamsException.Kind` gives the error kind.
 - `rm_beams_error_kind_name` is not a method: `ErrorKind` has the name of each kind.
 - `rm_beams_status_name` is not a method: `ErrorKind` has the name of each kind.
