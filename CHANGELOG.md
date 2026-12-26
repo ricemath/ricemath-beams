@@ -5,6 +5,7 @@ What is new for a user of each release. The date is the day that the release wen
 
 ## Unreleased
 
+- Gate: the Ada coding rules check (`gnatcheck`) now finds the tool in `$HOME/.local/opt/gnatcheck/gate-bin`, fails the gate on each non-zero exit and prints its findings; `ada/gnatcheck.rules` is written as `+RMetrics_Cyclomatic_Complexity:20`. `Search_Extremes` and `Propagate` are divided into private helpers, with no change of result.
 - CI: the gate workflow runs on push only to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches no longer start a gate run per push, and a newer push cancels an older run except for tags and release branches.
 - Notebook: `notebooks/first_steps.ipynb` is made from `notebooks/first_steps.md` by `tools/gen_notebook.py`; `tools/check_notebook.py` runs it with the gate package. Python README links it.
 - Gate prerequisites: every child process of the check now has a one-minute time limit (was 3 to 10 seconds), so a busy computer no longer fails the check with ETIMEDOUT; a process stopped by the limit reports the limit and the command.
