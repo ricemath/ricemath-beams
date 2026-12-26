@@ -220,33 +220,8 @@ package body Ricemath_Beams.Influence is
       Gradient  : Gradient_Vector := [others => 0.0];
       Deviation : Real;
       --  Error text uses static library storage, never a local aliased string.
-   begin
-      for Input of Inputs loop
-         if not F.Is_Finite (Input.Std_Dev) or else Input.Std_Dev < 0.0 then
-            return (False, Invalid (Std_Text'Access, Bad_Uncertainty'Access));
-         end if;
-      end loop;
-      for Coefficient of Correlation loop
-         if not F.Is_Finite (Coefficient) then
-            return (False, Invalid (Corr_Text'Access, Bad_Uncertainty'Access));
-         end if;
-      end loop;
-      if (if Real'Size > 32
-          then C_Reaction_A_D'Address
-          else C_Reaction_A_S'Address)
-        = System.Null_Address
-      then
-         return (False, No_Value_Error (C_Required_Text'Access));
-      end if;
-      if not Nominal.Success then
-         return (False, Nominal.Fault);
-      end if;
-      if (Correlation'Length (1) /= 0 or else Correlation'Length (2) /= 0)
-        and then (Correlation'Length (1) /= Count
-                  or else Correlation'Length (2) /= Count)
-      then
-         return (False, Invalid (Corr_Text'Access, Bad_Uncertainty'Access));
-      end if;
+      procedure Call_C is
+      begin
       --  BEGIN GENERATED ADA_BINDING_3
       if Real'Size > 32 then
          declare
@@ -342,6 +317,35 @@ package body Ricemath_Beams.Influence is
          end;
          --  END GENERATED ADA_BINDING_3
       end if;
+      end Call_C;
+   begin
+      for Input of Inputs loop
+         if not F.Is_Finite (Input.Std_Dev) or else Input.Std_Dev < 0.0 then
+            return (False, Invalid (Std_Text'Access, Bad_Uncertainty'Access));
+         end if;
+      end loop;
+      for Coefficient of Correlation loop
+         if not F.Is_Finite (Coefficient) then
+            return (False, Invalid (Corr_Text'Access, Bad_Uncertainty'Access));
+         end if;
+      end loop;
+      if (if Real'Size > 32
+          then C_Reaction_A_D'Address
+          else C_Reaction_A_S'Address)
+        = System.Null_Address
+      then
+         return (False, No_Value_Error (C_Required_Text'Access));
+      end if;
+      if not Nominal.Success then
+         return (False, Nominal.Fault);
+      end if;
+      if (Correlation'Length (1) /= 0 or else Correlation'Length (2) /= 0)
+        and then (Correlation'Length (1) /= Count
+                  or else Correlation'Length (2) /= Count)
+      then
+         return (False, Invalid (Corr_Text'Access, Bad_Uncertainty'Access));
+      end if;
+      Call_C;
       if Status /= 0 then
          if Status mod 256 = 1 then
             return
