@@ -30,6 +30,7 @@ internal static partial class Program
             Replay.RunFile(args[0], 4);
             Errors();
             Stiffness();
+            WholeCheck();
             Threads();
             LoaderMessage();
             Console.WriteLine("C# tests: all passed");
@@ -120,6 +121,19 @@ internal static partial class Program
         }
 
         throw new InvalidOperationException("no " + typeof(T).Name);
+    }
+
+    // Given the worked examples, when BeamCheck is called, then the fields agree; an invalid input names its field.
+    private static void WholeCheck()
+    {
+        var simple = BeamMath.BeamCheck(6.0, BeamCase.SimpleUniform, 0.0, 10000.0, 210e9, 8.356e-5, 0.15);
+        Require(Math.Abs(simple.ForceA - 30000.0) < 1e-6 && Math.Abs(simple.MomentValue - 45000.0) < 1e-6, "simple span " + simple);
+        Require(Math.Abs((simple.SpanRatio ?? 0.0) - 623.914666667) < 1e-6, "span ratio " + simple);
+        var single = BeamMath.BeamCheck(6.0f, BeamCase.SimpleUniform, 0.0f, 10000.0f, 210e9f, 8.356e-5f, 0.15f);
+        Require(Math.Abs(single.ForceA - 30000.0f) < 1.0f, "single precision " + single);
+        var error = Assert<BeamsException>(() => BeamMath.BeamCheck(6.0, BeamCase.SimpleUniform, 0.0, 10000.0, 210e9, 8.356e-5, -0.15));
+        Require(error.Field == "extreme_fibre", "field " + error.Field);
+        Console.WriteLine("C# whole check: examples and error field agree");
     }
 
     // A call with loads inside nested arrays: a simple span with one point load gives equal reactions.
