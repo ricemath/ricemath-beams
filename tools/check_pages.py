@@ -11,7 +11,6 @@ import sys
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-beams/blob/main/"
-UC = "docs/pages/under-construction.md#"
 LANGS = [
     ("Rust", "README.md"),
     ("Go", "go/README.md"),
