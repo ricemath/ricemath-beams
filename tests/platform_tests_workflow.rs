@@ -25,11 +25,11 @@ fn given_emulated_job_when_read_then_binfmt_install_comes_before_the_tests() {
     let install = job
         .find("docker run --privileged --rm tonistiigi/binfmt --install all")
         .expect("binfmt install step");
-    let test = job
+    let tests_step = job
         .find("cross test --release --locked")
         .expect("cross test step");
     assert!(
-        install < test,
+        install < tests_step,
         "the emulator must be registered before the tests"
     );
 }
@@ -44,8 +44,11 @@ fn given_s390x_and_powerpc_when_read_then_a_version_of_at_least_8_is_required() 
     ));
     assert!(job.contains("-lt 8"));
     let check = job.find("--version").unwrap();
-    let test = job.find("cross test --release --locked").unwrap();
-    assert!(check < test, "the version check must come before the tests");
+    let tests_step = job.find("cross test --release --locked").unwrap();
+    assert!(
+        check < tests_step,
+        "the version check must come before the tests"
+    );
 }
 
 /// The Alpine find step of release-ci.yml: from `pkg_root=` to the line that rejects a count other than one.
