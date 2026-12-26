@@ -5,6 +5,7 @@ import ctypes as c
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import IntEnum
+from typing import NotRequired, TypedDict, Unpack
 
 from ._errors import check
 from ._native import LIB, TYPES, Detail
@@ -48,21 +49,24 @@ class BeamCheck:
     span_ratio: float | None
 
 
+class _Inputs(TypedDict):
+    """The keyword arguments of `beam_check`; `a` and `load` default to 0.0."""
+
+    length: float
+    case: int
+    e: float
+    i: float
+    extreme_fibre: float
+    a: NotRequired[float]
+    load: NotRequired[float]
+
+
 def _factory(suffix: str) -> Callable[..., BeamCheck]:
     """Bind the C function of one precision."""
     function = getattr(LIB, "rm_beams_beam_check" + suffix)
     record = TYPES[suffix]["BeamCheck"]
 
-    def beam_check(
-        *,
-        length: float,
-        case: int,
-        e: float,
-        i: float,
-        extreme_fibre: float,
-        a: float = 0.0,
-        load: float = 0.0,
-    ) -> BeamCheck:
+    def beam_check(**inputs: Unpack[_Inputs]) -> BeamCheck:
         """Reactions, largest shear, extreme moment and deflection, stress and span ratio.
 
         `length` in m, `a` (the place of a point force, from the left end) in m, `load` in N for
@@ -73,9 +77,24 @@ def _factory(suffix: str) -> Callable[..., BeamCheck]:
         Example: `beam_check(length=2.0, case=BeamCase.CANTILEVER_POINT, a=2.0, load=5000.0,
         e=11e9, i=6.66666666667e-5, extreme_fibre=0.1)` has `moment_a == -10000.0`.
         """
+        unknown = set(inputs) - _Inputs.__annotations__.keys()
+        if unknown:
+            message = f"beam_check() got an unexpected keyword argument {sorted(unknown)[0]!r}"
+            raise TypeError(message)
         out, detail = record(), Detail()
+        a, load = inputs.get("a", 0.0), inputs.get("load", 0.0)
         check(
-            function(length, case, a, load, e, i, extreme_fibre, c.byref(out), c.byref(detail)),
+            function(
+                inputs["length"],
+                inputs["case"],
+                a,
+                load,
+                inputs["e"],
+                inputs["i"],
+                inputs["extreme_fibre"],
+                c.byref(out),
+                c.byref(detail),
+            ),
             detail,
         )
         values = {f: getattr(out, f) for f in record_fields}

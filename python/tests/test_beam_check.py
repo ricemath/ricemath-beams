@@ -11,13 +11,18 @@ from pyrmathbeams._native import LIB, TYPES, Detail
 
 
 def near(got: float, want: float) -> None:
+    """Check the relative tolerance of 1e-9."""
     assert math.isclose(got, want, rel_tol=1e-9)
 
 
 def test_simple_uniform_example() -> None:
     """Given a simple span with a uniform load, when called, then the record agrees."""
     r = beams.beam_check(
-        length=6.0, case=beams.BeamCase.SIMPLE_UNIFORM, load=10000.0, e=210e9, i=8.356e-5,
+        length=6.0,
+        case=beams.BeamCase.SIMPLE_UNIFORM,
+        load=10000.0,
+        e=210e9,
+        i=8.356e-5,
         extreme_fibre=0.15,
     )
     near(r.force_a, 30000.0)
@@ -37,8 +42,13 @@ def test_simple_uniform_example() -> None:
 def test_cantilever_point_example() -> None:
     """Given a cantilever with an end point load, when called, then the record agrees."""
     r = beams.beam_check(
-        length=2.0, case=beams.BeamCase.CANTILEVER_POINT, a=2.0, load=5000.0, e=11e9,
-        i=0.1 * 0.2**3 / 12, extreme_fibre=0.1,
+        length=2.0,
+        case=beams.BeamCase.CANTILEVER_POINT,
+        a=2.0,
+        load=5000.0,
+        e=11e9,
+        i=0.1 * 0.2**3 / 12,
+        extreme_fibre=0.1,
     )
     near(r.force_a, 5000.0)
     near(r.moment_a, -10000.0)
@@ -58,9 +68,7 @@ def test_same_bits_as_the_c_record(suffix: str) -> None:
     code = "f" if suffix else "d"
     out, detail = TYPES[suffix]["BeamCheck"](), Detail()
     args = (6.0, 3, 0.0, 1500.0, 210e9, 8.356e-5, 0.15)
-    status = getattr(LIB, "rm_beams_beam_check" + suffix)(
-        *args, c.byref(out), c.byref(detail)
-    )
+    status = getattr(LIB, "rm_beams_beam_check" + suffix)(*args, c.byref(out), c.byref(detail))
     assert status == 0
     got = getattr(beams, "beam_check" + suffix)(
         length=args[0], case=args[1], load=args[3], e=args[4], i=args[5], extreme_fibre=args[6]
@@ -71,12 +79,23 @@ def test_same_bits_as_the_c_record(suffix: str) -> None:
 
 @pytest.mark.parametrize(
     ("name", "bad"),
-    [("length", math.nan), ("e", math.inf), ("i", -1.0), ("extreme_fibre", 0.0), ("load", math.nan)],
+    [
+        ("length", math.nan),
+        ("e", math.inf),
+        ("i", -1.0),
+        ("extreme_fibre", 0.0),
+        ("load", math.nan),
+    ],
 )
 def test_bad_input_names_the_argument(name: str, bad: float) -> None:
     """Given a bad input, when called, then the error names the argument."""
     kwargs = {
-        "length": 6.0, "case": 1, "load": 1000.0, "e": 210e9, "i": 8.356e-5, "extreme_fibre": 0.15,
+        "length": 6.0,
+        "case": 1,
+        "load": 1000.0,
+        "e": 210e9,
+        "i": 8.356e-5,
+        "extreme_fibre": 0.15,
     }
     kwargs[name] = bad
     with pytest.raises(beams.InvalidInputError) as raised:

@@ -908,11 +908,25 @@ mod tests {
                 for (code, case) in cases {
                     let want = beam_check::<$t>(4.0, case, 2.0, 3.0, 0.5).unwrap();
                     let mut out = Vec::new();
-                    call::<$t>(33, WHAT_VALUE, &[4.0, code, 1.5, 7.0, 2.0, 3.0, 0.5], &mut out).unwrap();
+                    call::<$t>(
+                        33,
+                        WHAT_VALUE,
+                        &[4.0, code, 1.5, 7.0, 2.0, 3.0, 0.5],
+                        &mut out,
+                    )
+                    .unwrap();
                     let (r, x) = (want.reactions, want.extremes);
                     let expect = [
-                        r.force_a, r.force_b, r.moment_a, r.moment_b, want.largest_shear,
-                        x.moment.value, x.moment.x, x.deflection.value, x.deflection.x, want.stress,
+                        r.force_a,
+                        r.force_b,
+                        r.moment_a,
+                        r.moment_b,
+                        want.largest_shear,
+                        x.moment.value,
+                        x.moment.x,
+                        x.deflection.value,
+                        x.deflection.x,
+                        want.stress,
                         want.span_ratio.unwrap(),
                     ];
                     assert_eq!(out.len(), 11);
@@ -921,10 +935,26 @@ mod tests {
                     }
                 }
                 let mut out = Vec::new();
-                let bad = call::<$t>(33, WHAT_VALUE, &[4.0, 99.0, 1.5, 7.0, 2.0, 3.0, 0.5], &mut out);
-                assert!(matches!(bad, Err(Fault::Core(Error::InvalidInput { name: "case", .. }))));
-                let bad = call::<$t>(33, WHAT_VALUE, &[f64::NAN, 1.0, 0.0, 7.0, 2.0, 3.0, 0.5], &mut out);
-                assert!(matches!(bad, Err(Fault::Core(Error::InvalidInput { name: "length", .. }))));
+                let bad = call::<$t>(
+                    33,
+                    WHAT_VALUE,
+                    &[4.0, 99.0, 1.5, 7.0, 2.0, 3.0, 0.5],
+                    &mut out,
+                );
+                assert!(matches!(
+                    bad,
+                    Err(Fault::Core(Error::InvalidInput { name: "case", .. }))
+                ));
+                let bad = call::<$t>(
+                    33,
+                    WHAT_VALUE,
+                    &[f64::NAN, 1.0, 0.0, 7.0, 2.0, 3.0, 0.5],
+                    &mut out,
+                );
+                assert!(matches!(
+                    bad,
+                    Err(Fault::Core(Error::InvalidInput { name: "length", .. }))
+                ));
                 assert!(call::<$t>(33, WHAT_VALUE, &[4.0, 1.0], &mut out).is_err());
             }
         };
