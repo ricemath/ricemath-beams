@@ -4,3 +4,5 @@ Reproduce the failing test, fix its cause, and run affected gate steps.
 The full gate is reserved for the factory because this session has a 40-minute limit.
 Found the new wasm beamCheck member; Excel coverage assumes every named wasm method has a custom function.
 CodeGraph has no indexed symbols; inspected the named test directly. Building local wasm and native replay results to reproduce the reported failure.
+Reproduced the exact failure: wrapper member beamCheck has no custom function. Added a named coverage exception because the whole-beam binding scope is C, wasm and Python.
+All 26 Excel tests pass, including the reported coverage test; replay checked 395 native result rows and 108 fixture rows. Running Excel type, lint, metadata, manifest and build checks.

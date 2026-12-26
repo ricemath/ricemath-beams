@@ -55,9 +55,10 @@ const bound: Record<string, Adapter> = {
   },
 };
 
-// Members of the wrapper's f64 side that have no custom function in this row: the generic
-// dispatchers over a beam type name or a load list. Every other member needs one.
-const generic = new Set(["call", "reactions", "at", "extremes"]);
+// Members of the wrapper's f64 side without an Excel custom function: the generic
+// dispatchers and beamCheck, whose whole-beam binding covers C, wasm and Python.
+// Every other member needs a custom function.
+const unboundMembers = new Set(["call", "reactions", "at", "extremes", "beamCheck"]);
 const customOf: Record<string, string> = {
   loadedReactions: "loaded_reactions",
   loadedAt: "loaded_at",
@@ -79,7 +80,7 @@ const customOf: Record<string, string> = {
 await test("every bound member of the f64 wrapper has a custom function", (): void => {
   const exports = f as Record<string, unknown>;
   for (const member of Object.keys(engine().f64)) {
-    if (generic.has(member)) continue;
+    if (unboundMembers.has(member)) continue;
     const name = customOf[member];
     assert.ok(name, `wrapper member ${member} has no custom function`);
     assert.equal(
