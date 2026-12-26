@@ -65,7 +65,7 @@ def run_source(source, namespace):
     buffer = io.StringIO()
     with contextlib.redirect_stdout(buffer):
         # exec runs the author's own notebook cells, as the notebook itself would; this is the point of the tool.
-        exec(compile(tree, "<cell>", "exec"), namespace)  # noqa: S102
+        exec(compile(tree, "<cell>", "exec"), namespace)
         value = None
         if last is not None:
             value = eval(compile(last, "<cell>", "eval"), namespace)

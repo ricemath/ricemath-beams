@@ -3,3 +3,5 @@ extend = "ruff.toml"
 [lint.extend-per-file-ignores]
 "tests/bibliography/test_check.py" = ["ANN201", "ANN202", "D101", "D102", "E501", "PLC0207", "PT009", "S603"]
 "tools/bibliography.py" = ["ANN001", "ANN201", "B905", "D103", "D401", "E501", "PLC0207", "PLR0913", "PLR0917", "PLW2901"]
+"tools/check_notebook.py" = ["ANN001", "ANN201", "B905", "BLE001", "E501", "S307"]
+"tools/gen_notebook.py" = ["ANN001", "ANN201", "D103", "D401", "E501", "S102", "S307"]

@@ -76,7 +76,7 @@ def check(path):
         source = "".join(cell["source"])
         try:
             printed, value = run_source(source, namespace)
-        except Exception as error:  # noqa: BLE001 -- any error in a cell is reported with its cell number
+        except Exception as error:
             faults.append(f"cell {number}: raised {type(error).__name__}: {error}")
             continue
         stored_printed, stored_value = stored_text(cell)
@@ -88,7 +88,7 @@ def check(path):
     for expression, expected, tolerance, source in GUIDE:
         try:
             got = eval(expression, {"__builtins__": {}}, namespace)
-        except Exception as error:  # noqa: BLE001 -- any error in a guide expression is reported with its source
+        except Exception as error:
             faults.append(f"guide check {source}: {expression} raised {type(error).__name__}")
             continue
         if not math.isclose(got, expected, rel_tol=0.0, abs_tol=tolerance):
