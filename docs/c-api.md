@@ -1553,6 +1553,51 @@ printf("%d %.15g %.15g %.15g %.15g\n", (int)s, x.moment_value, x.moment_x, x.def
 
 - **Method:** Uses the exact textbook equations for the peak of that beam type. Types without this method use `search_extremes`.
 
+### `beam_check` (`RM_BEAMS_CASE_*`)
+
+- **In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+- **Call:**
+
+```c
+int32_t rm_beams_beam_check(double length, int32_t case_, double a, double load, double e, double i, double extreme_fibre, rm_beams_beam_check_t *out, rm_beams_error_detail *detail);
+/* no single precision form */
+```
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | `double` | length | The span. | Above 0, finite. |
+| `case_` | `int32_t` | none | `RM_BEAMS_CASE_SIMPLE_POINT` (0), `_SIMPLE_UNIFORM` (1), `_CANTILEVER_POINT` (2), `_CANTILEVER_UNIFORM` (3), `_FIXED_POINT` (4), `_FIXED_UNIFORM` (5), `_PROPPED_POINT` (6), `_PROPPED_UNIFORM` (7). | One of these constants. |
+| `a` | `double` | length | Where the force acts, from the left end. A uniform case does not use it. | From 0 up to `length` for a point case. |
+| `load` | `double` | force, or force per length | The point force or the uniform load. Downward is positive. | Finite. |
+| `e` | `double` | force per area | Modulus of elasticity. | Above 0, finite. |
+| `i` | `double` | length to the 4th power | Second moment of area. | Above 0, finite. |
+| `extreme_fibre` | `double` | length | Distance from the neutral axis to the outer edge. | Above 0, finite. |
+| `out` | `rm_beams_beam_check_t *` | none | Where the function writes the result. | Not null. Must not overlap an input. |
+| `detail` | `rm_beams_error_detail *` | none | Where the function writes the error detail. | May be null. |
+
+A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them; this function takes plain numbers.
+
+- **Result:** `rm_beams_beam_check_t`: `force_a`, `force_b`, `moment_a`, `moment_b`, `largest_shear`, `moment_value`, `moment_x`, `deflection_value`, `deflection_x`, `stress`, `span_ratio` (NaN when absent) and `has_span_ratio` (`int32_t`, 1 when `span_ratio` is present). It is a calculation, not a design check.
+
+- **Errors:** Code 1 when an input is not finite or is outside its limits, or `case_` is not 0 to 7; the detail names the argument (`load` for the force or the uniform load). Code 3 when a result is not finite. Code 4 for a null `out`.
+
+- **Example:**
+
+```c
+rm_beams_beam_check_t c;
+int32_t s = rm_beams_beam_check(6.0, RM_BEAMS_CASE_SIMPLE_UNIFORM, 0.0, 10000.0, 210e9, 8.356e-5, 0.15, &c, NULL);
+printf("%d %.15g %.15g %.15g %.15g %d\n", (int)s, c.force_a, c.moment_value, c.stress, c.span_ratio, (int)c.has_span_ratio);
+```
+
+```text
+0 30000 45000 80780277.6448061 623.914666666667 1
+```
+
+- **Method:** Builds the beam of the case, reads the reactions and the extremes, then forms the stress as the largest moment times `extreme_fibre` divided by `i`.
+
 ## Errors
 
 | Kind | Constant | Meaning |

@@ -5,6 +5,7 @@ What is new for a user of each release. The date is the day that the release wen
 
 ## Unreleased
 
+- C, WebAssembly and Python: `rm_beams_beam_check`, `beamCheck` and `beam_check` give the whole check of one beam in one record (no f32 form); Java has `beamCheck`, and the C#, Kotlin, PHP and Swift pages name why it is not a method there.
 - Rust: `whole_task::beam_check` gives the reactions, the largest shear, the extreme moment and deflection, the largest bending stress and the span ratio of one beam of eight standard cases in one record (`BeamCheck`). It is a calculation, not a design check. It is in the module `whole_task`, not in the crate root, and the other languages do not have it yet.
 
 - Package: the gate and `release-ci.yml` run `cargo test` in the unpacked crate package; tests that read repository files or start other programs (`benchmarks_doc`, `gate_image_files`, `python_extra_packages`, `platform_wheels_kinds`, `tests/uncertainty_docs.mjs`, `tests/bibliography`, `tests/sverif/`, `tests/c-archives/`) are left out of `include` and still run in `tools/gate.sh`.
