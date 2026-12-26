@@ -1,0 +1,3 @@
+- Plan: make capi/tests/uncertain_replay.rs and other C-char sites build on aarch64 by using c.to_ne_bytes()[0] to read and c_char::from_ne_bytes to write.
+- Run cargo check --target aarch64 repeatedly until exit 0, then run x86 tests and tools/gate.sh.
+- Fixed uncertain_replay.rs:317 with to_ne_bytes; rechecking aarch64.
