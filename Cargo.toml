@@ -16,6 +16,9 @@ include = [
     # Left out: tests that check the repository, not the crate (see docs/release-checklist-0.1.md).
     "!/tests/doc_examples.rs", "!/tests/oracle_density.rs", "!/tests/sverif.rs",
     "!/tests/plain_api_unchanged.rs", "!/tests/data/plain_api.txt",
+    "!/tests/benchmarks_doc.rs", "!/tests/gate_image_files.rs", "!/tests/python_extra_packages.rs",
+    "!/tests/platform_wheels_kinds.rs", "!/tests/uncertainty_docs.mjs", "!/tests/bibliography/**",
+    "!/tests/sverif/**", "!/tests/c-archives/**",
 ]
 
 [features]
