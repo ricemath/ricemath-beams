@@ -5,6 +5,7 @@ What is new for a user of each release. The date is the day that the release wen
 
 ## Unreleased
 
+- CI: the gate workflow runs on push only to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches no longer start a gate run per push, and a newer push cancels an older run except for tags and release branches.
 - Notebook: `notebooks/first_steps.ipynb` is made from `notebooks/first_steps.md` by `tools/gen_notebook.py`; `tools/check_notebook.py` runs it with the gate package. Python README links it.
 - Gate prerequisites: every child process of the check now has a one-minute time limit (was 3 to 10 seconds), so a busy computer no longer fails the check with ETIMEDOUT; a process stopped by the limit reports the limit and the command.
 - Gate image: `r-cran-testthat` installed; `RUSTUP_TOOLCHAIN` pinned to the Rust of versions.env; `/opt/venv` packages visible to `/usr/bin/python3` through a `.pth` file; JavaScript tools at ESLint 9.39.5, typescript-eslint 8.74.0, Prettier 3.10.2, @types/node 22.20.7. `check-tools.sh` checks R testthat, pytest in a system-site venv, the Rust version and the thumbv7em target. The image was not built in this run.

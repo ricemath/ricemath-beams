@@ -1,0 +1,2 @@
+- Plan: replace on-line in .github/workflows/ci.yml with branch-filtered on/concurrency block; update CHANGELOG Unreleased; fix any test/tool reading old line.
+- Done: ci.yml edited, CHANGELOG line added, gate-prerequisites.mjs assert updated; node --test gate-prerequisites.mjs 92/92 pass. Committed. Not running full gate (time).
