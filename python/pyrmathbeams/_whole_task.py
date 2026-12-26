@@ -4,12 +4,13 @@
 import ctypes as c
 from dataclasses import dataclass
 from enum import IntEnum
+from typing import Any
 
 from ._errors import check
 from ._functions import RESULTS
 from ._native import BEAM_CHECK, LIB, Detail
 
-Reactions = RESULTS["Reactions"]
+Reactions: Any = RESULTS["Reactions"]
 
 
 class BeamCase(IntEnum):
@@ -38,7 +39,7 @@ class BeamCheck:
     0.15 m gives `reactions.force_a` 30000.0 N, `moment` 45000.0 N m and `stress` 80780277.6 Pa.
     """
 
-    reactions: Reactions
+    reactions: Any
     largest_shear: float
     moment: float
     moment_x: float

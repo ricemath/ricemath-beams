@@ -59,6 +59,7 @@ def test_bits_are_those_of_the_c_function() -> None:
     r = beams.beam_check(**SIMPLE)
     assert bits(r.stress) == bits(out.stress)
     assert bits(r.deflection) == bits(out.deflection_value)
+    assert r.span_ratio is not None
     assert bits(r.span_ratio) == bits(out.span_ratio)
     assert bits(r.reactions.force_a) == bits(out.force_a)
 
@@ -87,3 +88,18 @@ def test_invalid_input_names_the_argument(field: str, value: float, name: str) -
     with pytest.raises(beams.InvalidInputError) as caught:
         beams.beam_check(**{**SIMPLE, field: value})
     assert caught.value.name == name
+
+
+def test_case_constants_match_the_c_values() -> None:
+    """Given the eight cases, when listed, then each has the C constant value 0 to 7."""
+    names = [
+        beams.BeamCase.SIMPLE_POINT,
+        beams.BeamCase.SIMPLE_UNIFORM,
+        beams.BeamCase.CANTILEVER_POINT,
+        beams.BeamCase.CANTILEVER_UNIFORM,
+        beams.BeamCase.FIXED_POINT,
+        beams.BeamCase.FIXED_UNIFORM,
+        beams.BeamCase.PROPPED_POINT,
+        beams.BeamCase.PROPPED_UNIFORM,
+    ]
+    assert [int(n) for n in names] == list(range(8))
