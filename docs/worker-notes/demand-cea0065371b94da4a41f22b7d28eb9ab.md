@@ -2,3 +2,5 @@ Investigate the Excel replay failure reported at replay.test.ts:79.
 Read project rules and inspect the current checkout and CodeGraph index.
 Reproduce the failing test, fix its cause, and run affected gate steps.
 The full gate is reserved for the factory because this session has a 40-minute limit.
+Found the new wasm beamCheck member; Excel coverage assumes every named wasm method has a custom function.
+CodeGraph has no indexed symbols; inspected the named test directly. Building local wasm and native replay results to reproduce the reported failure.
