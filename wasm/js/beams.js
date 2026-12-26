@@ -47,6 +47,8 @@ const WHATS = ["new", "reactions", "at", "extremes", "value"];
 const SUPPORTS = ["simple-simple", "fixed-free", "fixed-fixed", "fixed-simple"];
 const LOADS = ["point", "couple", "distributed"];
 const NODES = ["free", "pinned", "fixed"];
+// The index of a name is the case code of `beam_check`.
+const BEAM_CASES = ["simple-point", "simple-uniform", "cantilever-point", "cantilever-uniform", "fixed-point", "fixed-uniform", "propped-point", "propped-uniform"];
 
 /**
  * Bytes up to the first 0 byte, as text.
@@ -360,6 +362,7 @@ export async function load(source) {
      *   influenceMoment(span: number, section: number, loadX: number): number;
      *   influenceDeflection(span: number, section: number, loadX: number, e: number, i: number): number;
      *   influenceSlope(span: number, section: number, loadX: number, e: number, i: number): number;
+     *   beamCheck(input: import("./beams.js").BeamCheckInput): import("./beams.js").BeamCheck;
      * }}
      */
     const plainApi = {
@@ -417,6 +420,20 @@ export async function load(source) {
       },
       continuousAt: (spans, span, x, e, i) =>
         responseOf(value("continuous_at", [...spanValues(spans), span, x, e, i])),
+      beamCheck: ({ length, case: beamCase, a = 0, load, e, i, extremeFibre }) => {
+        const [forceA, forceB, momentA, momentB, largestShear, moment, momentX, deflection, deflectionX, stress, ratio] =
+          value("beam_check", [length, codeOf(BEAM_CASES, beamCase, "beam case"), a, load, e, i, extremeFibre]);
+        return {
+          reactions: { forceA, forceB, momentA, momentB },
+          largestShear,
+          moment,
+          momentX,
+          deflection,
+          deflectionX,
+          stress,
+          spanRatio: Number.isNaN(ratio) ? null : ratio,
+        };
+      },
     };
     const api = /** @type {import("./beams.js").Functions} */ (/** @type {unknown} */ (plainApi));
     for (const [method, name] of [["influenceReactionA", "influence_reaction_a"], ["influenceReactionB", "influence_reaction_b"], ["influenceShear", "influence_shear"], ["influenceMoment", "influence_moment"], ["influenceDeflection", "influence_deflection"], ["influenceSlope", "influence_slope"]]) {

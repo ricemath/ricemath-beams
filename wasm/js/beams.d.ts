@@ -90,7 +90,13 @@ export interface UncertainResult extends UncertainValue { warnings: string[]; un
 export interface UncertainReactions { forceA: UncertainValue | null; forceB: UncertainValue | null; momentA: UncertainValue | null; momentB: UncertainValue | null; warnings: string[]; unavailable: Record<string, string> }
 export interface UncertainResponse { shear: UncertainValue | null; moment: UncertainValue | null; slope: UncertainValue | null; deflection: UncertainValue | null; warnings: string[]; unavailable: Record<string, string> }
 export interface UncertainExtremes { moment: {value: UncertainValue | null; x: UncertainValue | null}; deflection: {value: UncertainValue | null; x: UncertainValue | null}; warnings: string[]; unavailable: Record<string, string> }
+export type BeamCaseName = "simple-point" | "simple-uniform" | "cantilever-point" | "cantilever-uniform" | "fixed-point" | "fixed-uniform" | "propped-point" | "propped-uniform";
+/** Inputs of `beamCheck` in one set of units, for example m, N and Pa. `a` is the force position (point cases only); `load` is the force or the load for each unit of length. */
+export interface BeamCheckInput { length: number; case: BeamCaseName; a?: number; load: number; e: number; i: number; extremeFibre: number }
+/** The whole check of one beam: a calculation, not a design check. `spanRatio` is `null` when the deflection is 0. */
+export interface BeamCheck { reactions: Reactions; largestShear: number; moment: number; momentX: number; deflection: number; deflectionX: number; stress: number; spanRatio: number | null }
 export interface Functions {
+  beamCheck(input: BeamCheckInput): BeamCheck;
   call(name: string, what: What, args: ArrayLike<number>): Float64Array;
   reactions(kind: string, args: ArrayLike<number>): Reactions;
   reactions(kind: string, args: ArrayLike<number | Measured>): UncertainReactions;
