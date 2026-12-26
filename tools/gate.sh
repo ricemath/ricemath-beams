@@ -236,8 +236,9 @@ try:
         os.chmod(path, 0o755)
     env = dict(os.environ)
     env["PATH"] = bindir
-    env["CARGO_TARGET_DIR"] = os.path.join(root, "target", "package-test")
-    result = subprocess.run(["cargo", "test", "--offline"], cwd=dirs[0], env=env,
+    # Tests embed CARGO_MANIFEST_DIR, so their binaries must not outlive this extraction.
+    env["CARGO_TARGET_DIR"] = os.path.join(work, "target")
+    result = subprocess.run(["cargo", "test", "--offline", "-j", "2"], cwd=dirs[0], env=env,
                             capture_output=True, text=True, check=False)
     if result.returncode != 0:
         print(result.stdout)
@@ -579,6 +580,7 @@ cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example fixture
 node wasm/tests/replay.mjs target/wasm/ricemath_beams_wasm.wasm < target/wasm/fixture_results.tsv
 node --test wasm/tests/readme.mjs
 cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example stiffness_results | node wasm/tests/stiffness.mjs target/wasm/ricemath_beams_wasm.wasm
+cargo run --offline --locked $J --quiet -p ricemath-beams-wasm --example beam_check_results | node wasm/tests/beam_check.mjs target/wasm/ricemath_beams_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_beams_wasm.wasm > target/wasm/example.actual

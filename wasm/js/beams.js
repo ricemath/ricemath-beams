@@ -44,6 +44,7 @@ export class BeamsError extends Error {
 
 // The index of a name in these lists is its code in the module.
 const WHATS = ["new", "reactions", "at", "extremes", "value"];
+const CHECK_SUPPORTS = ["simple", "cantilever", "fixed", "propped"];
 const SUPPORTS = ["simple-simple", "fixed-free", "fixed-fixed", "fixed-simple"];
 const LOADS = ["point", "couple", "distributed"];
 const NODES = ["free", "pinned", "fixed"];
@@ -400,6 +401,33 @@ export async function load(source) {
             .../** @type {ArrayLike<number> & Iterable<number>} */ (couples),
           ]),
         ),
+      beamCheck: (input) => {
+        const { length, support, load, e, i, extremeFibre } = input;
+        if (load === null || typeof load !== "object") throw badCall("unknown load");
+        const uniform = "w" in load;
+        const code = 2 * codeOf(CHECK_SUPPORTS, support, "check support") + (uniform ? 1 : 0);
+        const values = value("beam_check", [
+          length,
+          code,
+          uniform ? 0 : /** @type {{a: number}} */ (load).a,
+          uniform ? /** @type {{w: number}} */ (load).w : /** @type {{p: number}} */ (load).p,
+          e,
+          i,
+          extremeFibre,
+        ]);
+        const [forceA, forceB, momentA, momentB, largestShear, moment, momentX, deflection, deflectionX, stress, ratio] = values;
+        return {
+          forceA,
+          forceB,
+          momentA,
+          momentB,
+          largestShear,
+          moment: { value: moment, x: momentX },
+          deflection: { value: deflection, x: deflectionX },
+          stress,
+          spanRatio: Number.isNaN(ratio) ? null : ratio,
+        };
+      },
       movingMaxMomentAt: (span, section, axles, spacings) =>
         movingOf(value("moving_max_moment_at", [span, section, ...train(axles, spacings)])),
       movingMaxMoment: (span, axles, spacings) =>

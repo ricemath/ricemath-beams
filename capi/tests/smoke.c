@@ -255,6 +255,41 @@ static void stiffness_checks(const char *group)
     CHECK(s.deflection_b < -7.999 && s.deflection_b > -8.001);
 }
 
+/* The whole beam check: the two worked examples, a refused input and a null pointer. */
+static int near(double got, double want)
+{
+    return fabs(got - want) <= 1e-9 * fabs(want);
+}
+
+static void whole_beam_checks(const char *group)
+{
+    rm_beams_beam_check_t c;
+    rm_beams_beam_check_f32_t cf;
+    rm_beams_error_detail d;
+    int32_t code;
+    CHECK(rm_beams_beam_check(6.0, RM_BEAMS_CASE_SIMPLE_UNIFORM, 0.0, 10000.0, 210e9, 8.356e-5, 0.15, &c, NULL) == RM_BEAMS_OK);
+    CHECK(near(c.force_a, 30000.0) && near(c.force_b, 30000.0) && near(c.largest_shear, 30000.0));
+    CHECK(near(c.moment_value, 45000.0) && near(c.moment_x, 3.0));
+    CHECK(near(c.deflection_value, -0.00961669971962) && near(c.deflection_x, 3.0));
+    CHECK(near(c.stress, 80780277.6448) && near(c.span_ratio, 623.914666667) && c.has_span_ratio == 1);
+    CHECK(rm_beams_beam_check(2.0, RM_BEAMS_CASE_CANTILEVER_POINT, 2.0, 5000.0, 11e9, 0.1 * 0.2 * 0.2 * 0.2 / 12.0, 0.1, &c, NULL) == RM_BEAMS_OK);
+    CHECK(near(c.force_a, 5000.0) && near(c.moment_a, -10000.0) && near(c.moment_value, -10000.0) && c.moment_x == 0.0);
+    CHECK(near(c.deflection_value, -0.0181818181818) && near(c.deflection_x, 2.0));
+    CHECK(near(c.stress, 15000000.0) && near(c.span_ratio, 110.0));
+    CHECK(rm_beams_beam_check_f32(2.0f, RM_BEAMS_CASE_CANTILEVER_POINT, 2.0f, 5000.0f, 11e9f, 6.6666667e-5f, 0.1f, &cf, NULL) == RM_BEAMS_OK);
+    CHECK(cf.has_span_ratio == 1 && fabsf(cf.force_a - 5000.0f) < 1.0f);
+    /* A negative length names the argument at position 0. */
+    code = rm_beams_beam_check(-1.0, RM_BEAMS_CASE_SIMPLE_UNIFORM, 0.0, 1.0, 1.0, 1.0, 1.0, &c, &d);
+    CHECK(code == RM_BEAMS_INVALID_INPUT + 256 * 1 && strcmp(d.field, "length") == 0);
+    code = rm_beams_beam_check(1.0, RM_BEAMS_CASE_SIMPLE_UNIFORM, 0.0, 1.0, 1.0, 1.0, NAN, &c, &d);
+    CHECK(code == RM_BEAMS_INVALID_INPUT + 256 * 7 && strcmp(d.field, "extreme_fibre") == 0);
+    code = rm_beams_beam_check(1.0, 99, 0.0, 1.0, 1.0, 1.0, 1.0, &c, &d);
+    CHECK(code == RM_BEAMS_INVALID_INPUT + 256 * 2 && strcmp(d.field, "case_kind") == 0);
+    code = rm_beams_beam_check(1.0, RM_BEAMS_CASE_SIMPLE_POINT, 0.5, INFINITY, 1.0, 1.0, 1.0, &c, &d);
+    CHECK(code == RM_BEAMS_INVALID_INPUT + 256 * 4 && strcmp(d.field, "p") == 0);
+    CHECK(rm_beams_beam_check(1.0, RM_BEAMS_CASE_SIMPLE_UNIFORM, 0.0, 1.0, 1.0, 1.0, 1.0, NULL, &d) == RM_BEAMS_NULL_POINTER + 256 * 8);
+}
+
 int main(void)
 {
     layout_checks("layout");
@@ -265,6 +300,7 @@ int main(void)
         name_checks("names");
         detail_checks("details");
         stiffness_checks("stiffness");
+        whole_beam_checks("whole_beam");
     }
     printf("%d checks, %d failed\n", checks, failures);
     return failures == 0 ? 0 : 1;

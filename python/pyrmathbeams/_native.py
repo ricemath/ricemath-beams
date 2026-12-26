@@ -63,6 +63,16 @@ for suffix, scalar in (("", c.c_double), ("_f32", c.c_float)):
             ("count", c.c_size_t),
         ],
     )
+    check_fields = "force_a force_b moment_a moment_b largest_shear moment_value moment_x"
+    check_fields += " deflection_value deflection_x stress span_ratio"
+    types["BeamCheck"] = record(
+        "BeamCheck" + suffix,
+        [*((f, scalar) for f in check_fields.split()), ("has_span_ratio", c.c_int32)],
+    )
+    PROTOTYPES["beam_check" + suffix] = (
+        c.c_int32,
+        [scalar, c.c_int32, *(scalar,) * 5, c.POINTER(types["BeamCheck"]), c.POINTER(Detail)],
+    )
     TYPES[suffix] = types
     pointer, count = c.POINTER(scalar), c.c_size_t
     kinds = {

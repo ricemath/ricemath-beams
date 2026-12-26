@@ -587,10 +587,29 @@ in C#, for example `moving_max_moment` is `BeamMath.MovingMaxMoment`.
 
 **Method:** Uses the exact textbook equations for the peak of that beam type. Types without this method use `SearchExtremes`.
 
-Not in this language: BatchError, batch_kernel, influence_moment_batch, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, length, beam_check
+Not in this language: BatchError, batch_kernel, influence_moment_batch, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, length
 
 These Rust-only items have no function in the C header. For batch work, call
 an influence method for each item. The total beam length is supplied by the caller.
+
+### BeamCheck
+
+**In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+**Inputs:**
+- `length`: length of the beam. Above 0, finite.
+- `kind`: a `BeamCase`: `SimplePoint`, `SimpleUniform`, `CantileverPoint`, `CantileverUniform`, `FixedPoint`, `FixedUniform`, `ProppedPoint` or `ProppedUniform`.
+- `a`: where the force acts, from 0 up to `length`. Ignored for a uniform case.
+- `load`: the force `p` of a point case or the load `w` of a uniform case. Positive means down.
+- `e`: modulus of elasticity. Above 0, finite.
+- `i`: second moment of area. Above 0, finite.
+- `extremeFibre`: distance from the neutral axis to the outer edge. Above 0, finite.
+
+**Result:** A `BeamCheckResult` (`BeamCheckResultF32` for `float`): `ForceA`, `ForceB`, `MomentA`, `MomentB`, `LargestShear`, `MomentValue`, `MomentX`, `DeflectionValue`, `DeflectionX`, `Stress` and `SpanRatio`, which is `null` when the deflection is 0.
+
+**It fails when:** It throws `BeamsException` when an input is not finite or is outside its limits (the error names the argument in `Field`), or a result is not finite.
+
+**Method:** Joins the single functions of this library; no formula is written twice. Plain numbers only. A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them.
 
 ### InfluenceDeflection
 

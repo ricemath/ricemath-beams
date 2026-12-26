@@ -75,11 +75,12 @@ These are the functions. `f64` and `f32` have the same members. Click a name to 
 - Moving loads: [`movingMaxMomentAt`](#movingmaxmomentat), [`movingMaxMoment`](#movingmaxmoment).
 - Continuous beams: [`continuousSpanEnds`](#continuousspanends), [`continuousAt`](#continuousat), [`continuousExtremes`](#continuousextremes).
 - General stiffness method: [`stiffnessSolve`](#stiffnesssolve), [`stiffnessAt`](#stiffnessat).
+- Whole check of one beam: [`beamCheck`](#beamcheck).
 - Raw call: [`call`](#call).
 
 `load()` returns `version`, `exports`, `functionNames`, `kinds`, `f64`, `f32` and `stiffness`. The package also exports `STATUS` and `BeamsError`.
 
-Not in this language: length, beam_check
+Not in this language: length
 
 ### `simple_point`
 
@@ -1370,6 +1371,35 @@ console.log(Array.from(result));
 ### `stiffnessAt`
 
 `beams.stiffness.f64.stiffnessAt(spans, supports, span, x)` (also `.f32`) gives shear, moment, slope and deflection at `x` in span number `span`, from 0.
+
+### `beamCheck`
+
+- **In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+- **Call:** `beams.f64.beamCheck({ length, support, load, e, i, extremeFibre })`. Use `beams.f32` for single precision.
+
+- **Inputs:** One object. `length`: length of the beam, above 0, finite. `support`: `"simple"`, `"cantilever"`, `"fixed"` or `"propped"`. `load`: `{ a, p }` for a point force (`a` from 0 up to `length`) or `{ w }` for a uniform load; positive means down. `e`: modulus of elasticity, above 0. `i`: second moment of area, above 0. `extremeFibre`: distance from the neutral axis to the outer edge, above 0.
+
+- **Result:** A plain object `{ forceA, forceB, momentA, momentB, largestShear, moment: { value, x }, deflection: { value, x }, stress, spanRatio }`. `spanRatio` is `null` when the deflection is 0. A downward load gives a negative deflection.
+
+- **Errors:** It throws `BeamsError` that names the argument when an input is not finite or is outside its limits (the error names the argument: `length`, `a`, `p` or `w`, `e`, `i`, `extreme_fibre`), or a result is not finite.
+
+- **Uncertainty:** Plain numbers only. A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/beams";
+const beams = await load();
+const r = beams.f64.beamCheck({ length: 6, support: "simple", load: { w: 10000 }, e: 210e9, i: 8.356e-5, extremeFibre: 0.15 });
+console.log(r.forceA, r.largestShear, r.moment.value, r.moment.x);
+```
+
+```text
+30000 30000 45000 3
+```
+
+- **Method:** Joins the single functions of this library; no formula is written twice.
 
 ## Errors
 

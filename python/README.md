@@ -95,6 +95,7 @@ The package has no units. Use one set of units for all inputs. Positive forces a
 - [`continuous_extremes`](#continuous_extremes): Answers: where are the largest bending moment and the largest deflection in each span of a beam over several supports?
 - [`search_extremes`](#search_extremes): Answers: where is the bending moment largest, and where does the beam bend most?
 - [`stiffness_solve`](#stiffness_solve): Answers: what are the forces, moments, deflections and slopes at the ends of each span of a beam over several supports, with different stiffness and loads in each span?
+- [`beam_check`](#beam_check): Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions..
 - [`stiffness_at`](#stiffness_at): Answers: what are shear, moment, slope and deflection at one place of such a beam?
 
 Each function also has a single precision form with the suffix `_f32`.
@@ -552,7 +553,46 @@ Response(shear=-5.0, moment=5.0, slope=0.0, deflection=-0.00019841269841269839)
 ```
 - **Method:** The direct stiffness method for Euler-Bernoulli spans.
 
-Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes, beam_check
+### `beam_check`
+
+- **In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+- **Call:** `beam_check(length: float, case: BeamCase, e: float, i: float, extreme_fibre: float, **load: float) -> BeamCheck`. The single precision form is `beam_check_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | `float` | length | Length of the beam. | Above 0, finite. |
+| `case` | `BeamCase` | none | One of `SIMPLE_POINT`, `SIMPLE_UNIFORM`, `CANTILEVER_POINT`, `CANTILEVER_UNIFORM`, `FIXED_POINT`, `FIXED_UNIFORM`, `PROPPED_POINT`, `PROPPED_UNIFORM`. | A member of `BeamCase`. |
+| `e` | `float` | force per area | Modulus of elasticity. | Above 0, finite. |
+| `i` | `float` | length to the fourth power | Second moment of area. | Above 0, finite. |
+| `extreme_fibre` | `float` | length | Distance from the neutral axis to the outer edge. | Above 0, finite. |
+| `a`, `p` | `float` | length, force | Keywords of a point case: where the force acts and the force. Positive means down. | `a` from 0 up to `length`. |
+| `w` | `float` | force per length | Keyword of a uniform case. Positive means down. | Any finite number. |
+
+- **Result:** `BeamCheck`: `reactions` (a `Reactions`), `largest_shear`, `extremes` (an `Extremes`), `stress` and `span_ratio`. `span_ratio` is `None` when the deflection is 0. A downward load gives a negative deflection.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is not finite or is outside its limits (the error names the argument: `length`, `a`, `p` or `w`, `e`, `i`, `extreme_fibre`). Its `name` names the argument.
+  - `NoValueError` (an `ArithmeticError`): a result is not finite.
+  - `TypeError`: the keywords do not fit the case.
+- **Uncertainty:** Plain numbers only. A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+check = beams.beam_check(6.0, beams.BeamCase.SIMPLE_UNIFORM, 210e9, 8.356e-5, 0.15, w=10000.0)
+print(check.reactions.force_a, check.largest_shear, check.extremes.moment_value)
+print(check.stress, check.span_ratio)
+```
+It prints:
+```text
+30000.0 30000.0 45000.0
+80780277.64480612 623.9146666666666
+```
+- **Method:** Joins the single functions of this library; no formula is written twice.
+
+Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
 
 The beam kinds of `search_extremes` are the 17 names of `BeamKind`: `SIMPLE_POINT`, `SIMPLE_UNIFORM`, `SIMPLE_PARTIAL_UNIFORM`, `SIMPLE_TRIANGULAR`, `SIMPLE_COUPLE`, `SIMPLE_END_MOMENTS`, `CANTILEVER_POINT`, `CANTILEVER_UNIFORM`, `CANTILEVER_END_COUPLE`, `CANTILEVER_PARTIAL_UNIFORM`, `CANTILEVER_TRIANGULAR`, `FIXED_POINT`, `FIXED_UNIFORM`, `PROPPED_POINT`, `PROPPED_UNIFORM`, `OVERHANG_POINT` and `OVERHANG_UNIFORM`.
 

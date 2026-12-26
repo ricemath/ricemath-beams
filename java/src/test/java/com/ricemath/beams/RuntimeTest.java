@@ -36,6 +36,19 @@ public final class RuntimeTest {
         }
         require(Beams.influenceReactionA(1.0, 0.0) == 1.0, "Process continues after errors");
     }
+    private static void wholeCheck() {
+        var c = Beams.beamCheck(6.0, Beams.CASE_SIMPLE_UNIFORM, 0.0, 10000.0, 210e9, 8.356e-5, 0.15);
+        require(Math.abs(c.forceA() - 30000.0) < 1e-6 && Math.abs(c.momentValue() - 45000.0) < 1e-6, c.toString());
+        require(c.spanRatio().isPresent() && Math.abs(c.spanRatio().getAsDouble() - 623.914666667) < 1e-6, c.toString());
+        var f = Beams.beamCheck(2.0f, Beams.CASE_CANTILEVER_POINT, 2.0f, 5000.0f, 11e9f, 6.6666667e-5f, 0.1f);
+        require(Math.abs(f.momentA() + 10000.0f) < 1.0f, f.toString());
+        try {
+            Beams.beamCheck(6.0, Beams.CASE_SIMPLE_UNIFORM, 0.0, 10000.0, 210e9, 8.356e-5, -0.15);
+            throw new AssertionError("Invalid input accepted");
+        } catch (BeamsException ex) {
+            require(ex.detail().field().equals("extreme_fibre"), ex.toString());
+        }
+    }
     private static String sample(int n) {
         var beam = new Beams.Beam(1, 6 + n, 10, 0, 0);
         var single = new Beams.BeamF32(1, 6 + n, 10, 0, 0);
@@ -52,6 +65,7 @@ public final class RuntimeTest {
      */
     public static void main(String[] args) throws Exception {
         errors();
+        wholeCheck();
         var loads = new Beams.Load[] {new Beams.Load(0, 1, 7, 0, 0)};
         var beam = new Beams.LoadedBeam(6, 0, loads);
         loads[0] = null;

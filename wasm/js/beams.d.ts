@@ -34,6 +34,35 @@ export declare function load(source?: BufferSource | WebAssembly.Module): Promis
 
 export type What = "new" | "reactions" | "at" | "extremes" | "value";
 
+/** One support layout for `beamCheck`. */
+export type CheckSupport = "simple" | "cantilever" | "fixed" | "propped";
+
+/** The load of `beamCheck`: a point force `p` at `a`, or a uniform load `w`. */
+export type CheckLoad = { a: number; p: number } | { w: number };
+
+/** The inputs of `beamCheck` (one set of units, for example m, N, Pa). */
+export interface BeamCheckInput {
+  length: number;
+  support: CheckSupport;
+  load: CheckLoad;
+  e: number;
+  i: number;
+  extremeFibre: number;
+}
+
+/** The record of `beamCheck`; `spanRatio` is `null` when the deflection is 0. */
+export interface BeamCheck {
+  forceA: number;
+  forceB: number;
+  momentA: number;
+  momentB: number;
+  largestShear: number;
+  moment: { value: number; x: number };
+  deflection: { value: number; x: number };
+  stress: number;
+  spanRatio: number | null;
+}
+
 export type SupportName = "simple-simple" | "fixed-free" | "fixed-fixed" | "fixed-simple";
 
 export type LoadSpec =
@@ -113,6 +142,11 @@ export interface Functions {
   influenceDeflection(span: number | Measured, section: number | Measured, loadX: number | Measured, e: number | Measured, i: number | Measured): UncertainResult;
   influenceSlope(span: number, section: number, loadX: number, e: number, i: number): number;
   influenceSlope(span: number | Measured, section: number | Measured, loadX: number | Measured, e: number | Measured, i: number | Measured): UncertainResult;
+  /**
+   * Reactions, largest shear, extreme moment and deflection, largest bending stress and span ratio
+   * of one beam in one call. Plain numbers only: use the measured beam types for measured inputs.
+   */
+  beamCheck(input: BeamCheckInput): BeamCheck;
   searchExtremes(kind: string, args: ArrayLike<number>, e: number, i: number, couples: ArrayLike<number>): Extremes;
   continuousExtremes(spans: SpanLoad[], e: number, i: number): Extremes[];
   movingMaxMomentAt(span: number, section: number, axles: ArrayLike<number>, spacings: ArrayLike<number>): MovingMoment;
