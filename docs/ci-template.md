@@ -31,6 +31,7 @@ The replay example writes `fixture_results.tsv`.
 
 ## Fixed rules
 
+- Test the core crate from the unpacked `.crate` package on every system (jobs `native`, `musl` and `emulated`); `.github/cross.toml` sets the QEMU runner for `emulated`.
 - Pin each action to a full commit id.
 - Use portable compiler options.
 - Use current macOS runners: `macos-15-intel` and `macos-15`.

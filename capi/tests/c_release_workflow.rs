@@ -180,3 +180,58 @@ fn given_c_docs_when_read_then_archive_table_lists_normal_first_and_levels() {
         assert!(docs.contains(required), "missing {required}");
     }
 }
+
+fn release_ci() -> String {
+    fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/release-ci.yml"),
+    )
+    .unwrap_or_default()
+}
+
+fn job<'a>(text: &'a str, name: &str) -> &'a str {
+    let head = format!("\n  {name}:\n");
+    // A missing job gives an empty text, so each check on it fails.
+    let Some(start) = text.find(&head) else {
+        return "";
+    };
+    let rest = &text[start + head.len()..];
+    let end = rest
+        .find("\n  emulated:\n")
+        .filter(|_| name != "emulated")
+        .unwrap_or(rest.len());
+    let end = rest
+        .find("\n  musl:\n")
+        .filter(|_| name == "native")
+        .unwrap_or(end);
+    &rest[..end]
+}
+
+#[test]
+fn release_ci_tests_the_unpacked_package_in_each_job() {
+    let text = release_ci();
+    for name in ["native", "musl", "emulated"] {
+        let body = job(&text, name);
+        assert!(
+            body.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}"
+        );
+        assert!(body.contains("tar -xzf"), "{name}");
+        assert!(body.contains("${LIB_CRATE}-*"), "{name}");
+    }
+}
+
+#[test]
+fn release_ci_native_and_alpine_check_for_exactly_one_crate_file() {
+    let text = release_ci();
+    for name in ["native", "musl"] {
+        assert!(
+            job(&text, name).contains("expected exactly one .crate file"),
+            "{name}"
+        );
+    }
+}
+
+#[test]
+fn release_ci_windows_path_goes_through_cygpath() {
+    assert!(job(&release_ci(), "native").contains("cygpath -u"));
+}
