@@ -190,9 +190,10 @@ fn release_ci() -> String {
 
 fn job<'a>(text: &'a str, name: &str) -> &'a str {
     let head = format!("\n  {name}:\n");
-    let start = text
-        .find(&head)
-        .unwrap_or_else(|| panic!("job {name} missing"));
+    // A missing job gives an empty text, so each check on it fails.
+    let Some(start) = text.find(&head) else {
+        return "";
+    };
     let rest = &text[start + head.len()..];
     let end = rest
         .find("\n  emulated:\n")
