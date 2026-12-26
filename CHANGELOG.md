@@ -5,6 +5,9 @@ What is new for a user of each release. The date is the day that the release wen
 
 ## Unreleased
 
+- Rust API change, for release 0.2.0: `uncertain::Measured` is now the type of the shared ricemath number crate (`ricemath_core::measured::Measured`, dependency alias `num_core`), so a measured value goes between ricemath libraries with no conversion. Its fields are private: read them with `value()` and `std_dev()`. `Measured::new` gives the shared error and does not check the value; each `_u` function checks that the value is finite and gives the same `UncertainError` as before. `From<ricemath_core::measured::UncertainError>` is added for `UncertainError`, and `uncertain::Fraction` is exported for `Measured::from_fraction`. `Uncertain`, `Warning` and `UncertainError` stay local. No result, warning or error text changes; the C, wasm and Python packages do not change.
+- Gate: `tools/check_core_snapshot.py` checks `vendor/generated/num-core/` against its SNAPSHOT file, with a self test.
+
 - CI: the gate workflow runs on push only to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches no longer start a gate run per push, and a newer push cancels an older run except for tags and release branches.
 - Notebook: `notebooks/first_steps.ipynb` is made from `notebooks/first_steps.md` by `tools/gen_notebook.py`; `tools/check_notebook.py` runs it with the gate package. Python README links it.
 - Gate prerequisites: every child process of the check now has a one-minute time limit (was 3 to 10 seconds), so a busy computer no longer fails the check with ETIMEDOUT; a process stopped by the limit reports the limit and the command.
