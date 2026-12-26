@@ -54,9 +54,9 @@ fn simple_uniform_example_and_bits() {
     close(o.largest_shear, 30000.0);
     close(o.moment_value, 45000.0);
     close(o.moment_x, 3.0);
-    close(o.deflection_value, -0.00961669971962);
-    close(o.stress, 80780277.6448);
-    close(o.span_ratio, 623.914666667);
+    close(o.deflection_value, -0.009_616_699_719_62);
+    close(o.stress, 80_780_277.644_8);
+    close(o.span_ratio, 623.914_666_667);
 }
 
 // Given the cantilever example, when C calls it, then the fields match the task values and the Rust bits.
@@ -86,9 +86,9 @@ fn cantilever_point_example_and_bits() {
     close(o.force_a, 5000.0);
     close(o.moment_a, -10000.0);
     close(o.moment_value, -10000.0);
-    close(o.deflection_value, -0.0181818181818);
+    close(o.deflection_value, -0.018_181_818_181_8);
     close(o.deflection_x, 2.0);
-    close(o.stress, 15000000.0);
+    close(o.stress, 15_000_000.0);
     close(o.span_ratio, 110.0);
 }
 

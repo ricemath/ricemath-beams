@@ -153,7 +153,7 @@ pub fn call<T: Float>(
         _ => beam_type::<T>(function, what, args, out),
     }
 }
-/// `beam_check`: length, case code (0 to 7), a, load, e, i, extreme_fibre; gives 11 values (span_ratio is NaN when absent).
+/// `beam_check`: length, case code (0 to 7), a, load, e, i, `extreme_fibre`; gives 11 values (`span_ratio` is NaN when absent).
 fn whole_beam_check<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     use ricemath_beams::whole_task::{BeamCase as C, beam_check};
     let mut rest = args;
@@ -928,7 +928,7 @@ mod tests {
         assert_eq!(out[5].to_bits(), r.extremes.moment.value.to_bits());
         assert_eq!(out[9].to_bits(), r.stress.to_bits());
         assert_eq!(out[10].to_bits(), r.span_ratio.unwrap().to_bits());
-        assert!(((out[7] / -0.00961669971962) - 1.0).abs() < 1e-9);
+        assert!(((out[7] / -0.009_616_699_719_62) - 1.0).abs() < 1e-9);
         let i = 0.1 * 0.2_f64.powi(3) / 12.0;
         call::<f64>(
             33,
@@ -937,7 +937,7 @@ mod tests {
             &mut out,
         )
         .unwrap();
-        assert!(((out[10] / 110.0) - 1.0).abs() < 1e-9 && out[4] == 5000.0);
+        assert!(((out[10] / 110.0) - 1.0).abs() < 1e-9 && (out[4] - 5000.0).abs() < 1e-9);
         for (args, name) in [
             (vec![f64::NAN, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0], "length"),
             (vec![6.0, 9.0, 0.0, 1.0, 1.0, 1.0, 1.0], "case"),
