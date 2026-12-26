@@ -100,6 +100,7 @@ await test("Given metadata, When reading the document, Then every Excel id is na
   ]) {
     assert.ok(document.includes(`## ${section}\n`), section);
   }
-  assert.match(document, /owner steps/i);
+  assert.match(document, /Do these steps by hand on your computer/);
+  assert.doesNotMatch(document, /owner steps/i);
   assert.doesNotMatch(document, /\bTODO\b/);
 });
