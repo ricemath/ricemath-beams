@@ -79,7 +79,11 @@ def _factory(suffix: str) -> Callable[..., BeamCheck]:
         """
         unknown = set(inputs) - _Inputs.__annotations__.keys()
         if unknown:
-            message = f"beam_check() got an unexpected keyword argument {sorted(unknown)[0]!r}"
+            message = f"beam_check() got an unexpected keyword argument {min(unknown)!r}"
+            raise TypeError(message)
+        missing = _Inputs.__required_keys__ - set(inputs)
+        if missing:
+            message = f"beam_check() missing required keyword argument {min(missing)!r}"
             raise TypeError(message)
         out, detail = record(), Detail()
         a, load = inputs.get("a", 0.0), inputs.get("load", 0.0)
