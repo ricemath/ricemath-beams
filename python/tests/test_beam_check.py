@@ -3,7 +3,6 @@
 
 import json
 import math
-import shutil
 import struct
 import subprocess
 from pathlib import Path
@@ -80,7 +79,8 @@ def test_same_bits_as_rust() -> None:
     """Given each worked example, when called, then the numbers have the bits of the Rust result."""
     done = subprocess.run(
         [
-            shutil.which("cargo") or "cargo",
+            "/usr/bin/env",
+            "cargo",
             "run",
             "--offline",
             "--locked",
