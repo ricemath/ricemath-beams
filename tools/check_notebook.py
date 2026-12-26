@@ -15,6 +15,20 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gen_notebook import ROOT, run_source
 
+# The error types a cell or a guide check can raise on its own; anything else is a bug in this tool.
+CHECK_ERRORS = (
+    ArithmeticError,
+    AttributeError,
+    ImportError,
+    LookupError,
+    NameError,
+    OSError,
+    RuntimeError,
+    SyntaxError,
+    TypeError,
+    ValueError,
+)
+
 NOTEBOOK = ROOT / "notebooks" / "first_steps.ipynb"
 NUMBER = re.compile(r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?")
 REL = 1e-12
@@ -76,7 +90,7 @@ def check(path):
         source = "".join(cell["source"])
         try:
             printed, value = run_source(source, namespace)
-        except Exception as error:
+        except CHECK_ERRORS as error:
             faults.append(f"cell {number}: raised {type(error).__name__}: {error}")
             continue
         stored_printed, stored_value = stored_text(cell)
@@ -90,7 +104,7 @@ def check(path):
     for expression, expected, tolerance, source in GUIDE:
         try:
             got = eval(expression, {"__builtins__": {}}, namespace)
-        except Exception as error:
+        except CHECK_ERRORS as error:
             faults.append(f"guide check {source}: {expression} raised {type(error).__name__}")
             continue
         if not math.isclose(got, expected, rel_tol=0.0, abs_tol=tolerance):
