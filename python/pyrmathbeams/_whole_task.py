@@ -9,7 +9,6 @@ from ._errors import check
 from ._functions import RESULTS
 from ._native import BEAM_CHECK, LIB, Detail
 
-
 Reactions = RESULTS["Reactions"]
 
 
