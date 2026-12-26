@@ -95,6 +95,7 @@ pub mod simple_moments;
 pub mod stiffness;
 pub mod superposition;
 pub mod uncertain;
+pub mod whole_task;
 
 pub use float::Float;
 pub use input::Error;
