@@ -17,6 +17,7 @@ java_call() {
   java -XX:ActiveProcessorCount=2 --enable-native-access=ALL-UNNAMED "-Dricemath.beams.lib=$PWD/target/release/libricemath_beams_capi.so" -cp target/java-main:target/java "$@"
 }
 java_call com.ricemath.beams.CoverageTest
+java_call com.ricemath.beams.BeamCheckTest
 java_call com.ricemath.beams.ReplayTest target/java/fixture_results.tsv
 java_call com.ricemath.beams.AdditionalTest target/java/reference.tsv target/java/stiffness_results.json
 java_call com.ricemath.beams.RuntimeTest
