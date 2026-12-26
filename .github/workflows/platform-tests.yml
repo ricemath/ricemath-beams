@@ -140,7 +140,7 @@ jobs:
       - name: Register QEMU emulators
         run: docker run --privileged --rm tonistiigi/binfmt --install all
       - name: Check emulator version for s390x and powerpc64le
-        if: matrix.target == 's390x-unknown-linux-gnu' || matrix.target == 'powerpc64le-unknown-linux-gnu'
+        if: startsWith(matrix.target, 's390x') || startsWith(matrix.target, 'powerpc64le')
         shell: bash
         run: |
           printed="$(docker run --rm --privileged tonistiigi/binfmt --version 2>&1 || true)"

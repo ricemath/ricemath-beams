@@ -39,8 +39,9 @@ fn given_s390x_and_powerpc_when_read_then_a_version_of_at_least_8_is_required() 
     let text = repo_file(".github/workflows/platform-tests.yml");
     let job = emulated_job(&text);
     assert!(job.contains("docker run --rm --privileged tonistiigi/binfmt --version"));
-    assert!(job
-        .contains("s390x-unknown-linux-gnu' || matrix.target == 'powerpc64le-unknown-linux-gnu'"));
+    assert!(job.contains(
+        "startsWith(matrix.target, 's390x') || startsWith(matrix.target, 'powerpc64le')"
+    ));
     assert!(job.contains("-lt 8"));
     let check = job.find("--version").unwrap();
     let test = job.find("cross test --release --locked").unwrap();
