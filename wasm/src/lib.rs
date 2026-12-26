@@ -888,4 +888,47 @@ mod tests {
             assert!(args_ptr(16_777_217).is_null()); same(&size_of::<RmBeamsError>(), &128);
         }
     }
+
+    // Given the worked cases and bad inputs, when the module calls function 33, then the numbers
+    // have the bits of the Rust function and the errors name the argument.
+    macro_rules! whole_beam_bits {
+        ($name:ident, $t:ty) => {
+            #[test]
+            fn $name() {
+                let cases = [
+                    (0.0, BeamCase::SimplePoint { a: 1.5, p: 7.0 }),
+                    (1.0, BeamCase::SimpleUniform { w: 7.0 }),
+                    (2.0, BeamCase::CantileverPoint { a: 1.5, p: 7.0 }),
+                    (3.0, BeamCase::CantileverUniform { w: 7.0 }),
+                    (4.0, BeamCase::FixedPoint { a: 1.5, p: 7.0 }),
+                    (5.0, BeamCase::FixedUniform { w: 7.0 }),
+                    (6.0, BeamCase::ProppedPoint { a: 1.5, p: 7.0 }),
+                    (7.0, BeamCase::ProppedUniform { w: 7.0 }),
+                ];
+                for (code, case) in cases {
+                    let want = beam_check::<$t>(4.0, case, 2.0, 3.0, 0.5).unwrap();
+                    let mut out = Vec::new();
+                    call::<$t>(33, WHAT_VALUE, &[4.0, code, 1.5, 7.0, 2.0, 3.0, 0.5], &mut out).unwrap();
+                    let (r, x) = (want.reactions, want.extremes);
+                    let expect = [
+                        r.force_a, r.force_b, r.moment_a, r.moment_b, want.largest_shear,
+                        x.moment.value, x.moment.x, x.deflection.value, x.deflection.x, want.stress,
+                        want.span_ratio.unwrap(),
+                    ];
+                    assert_eq!(out.len(), 11);
+                    for (g, w) in out.iter().zip(expect) {
+                        assert_eq!(g.to_bits(), w.to_f64().to_bits());
+                    }
+                }
+                let mut out = Vec::new();
+                let bad = call::<$t>(33, WHAT_VALUE, &[4.0, 99.0, 1.5, 7.0, 2.0, 3.0, 0.5], &mut out);
+                assert!(matches!(bad, Err(Fault::Core(Error::InvalidInput { name: "case", .. }))));
+                let bad = call::<$t>(33, WHAT_VALUE, &[f64::NAN, 1.0, 0.0, 7.0, 2.0, 3.0, 0.5], &mut out);
+                assert!(matches!(bad, Err(Fault::Core(Error::InvalidInput { name: "length", .. }))));
+                assert!(call::<$t>(33, WHAT_VALUE, &[4.0, 1.0], &mut out).is_err());
+            }
+        };
+    }
+    whole_beam_bits!(whole_beam_bits_f64, f64);
+    whole_beam_bits!(whole_beam_bits_f32, f32);
 }
