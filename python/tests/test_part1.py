@@ -72,7 +72,9 @@ def test_package_contract() -> None:
         verify(name in functions or name in classes)
         if name in functions:
             parameters = list(inspect.signature(getattr(beams, name)).parameters)
-            verify(parameters == [a.arg for a in functions[name].args.args])
+            arguments = functions[name].args
+            names = [a.arg for a in arguments.posonlyargs + arguments.args + arguments.kwonlyargs]
+            verify(parameters == names)
     verify(f'version = "{beams.__version__}"' in (ROOT / "Cargo.toml").read_text())
 
 

@@ -26,6 +26,7 @@ FUNCTIONS = [
     "influence_deflection",
     "influence_slope",
     "continuous_extremes",
+    "beam_check",
 ]
 FORMS = ("In plain words", "Call", "Inputs", "Result", "Errors", "Example", "Method")
 PAIRS = re.findall(

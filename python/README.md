@@ -96,6 +96,7 @@ The package has no units. Use one set of units for all inputs. Positive forces a
 - [`search_extremes`](#search_extremes): Answers: where is the bending moment largest, and where does the beam bend most?
 - [`stiffness_solve`](#stiffness_solve): Answers: what are the forces, moments, deflections and slopes at the ends of each span of a beam over several supports, with different stiffness and loads in each span?
 - [`stiffness_at`](#stiffness_at): Answers: what are shear, moment, slope and deflection at one place of such a beam?
+- [`beam_check`](#beam_check): Answers: what do the supports carry, and where and how large are the shear, moment, deflection and bending stress of a beam, in one call?
 
 Each function also has a single precision form with the suffix `_f32`.
 
@@ -552,6 +553,34 @@ Response(shear=-5.0, moment=5.0, slope=0.0, deflection=-0.00019841269841269839)
 ```
 - **Method:** The direct stiffness method for Euler-Bernoulli spans.
 
+### `beam_check`
+
+- **In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+- **Call:** `beam_check(*, length, case, e, i, extreme_fibre, a=0.0, load=0.0) -> BeamCheck`, with keyword arguments only. The single precision form is `beam_check_f32`, with the same arguments. `case` is a `BeamCase`.
+- **Inputs:** `length` in m; `case`, a `BeamCase` (`SIMPLE_POINT`, `SIMPLE_UNIFORM`, `CANTILEVER_POINT`, `CANTILEVER_UNIFORM`, `FIXED_POINT`, `FIXED_UNIFORM`, `PROPPED_POINT` or `PROPPED_UNIFORM`); `a` in m (point cases only); `load` in N for a point case or N/m for a uniform case, downward positive; `e` in Pa; `i` in m4; `extreme_fibre` in m.
+- **Result:** A frozen `BeamCheck` with `force_a`, `force_b`, `moment_a`, `moment_b`, `largest_shear`, `moment_value`, `moment_x`, `deflection_value`, `deflection_x`, `stress` and `span_ratio` (`None` when the deflection is 0).
+- **Errors:** It fails when an argument is outside its limits: `InvalidInputError` (a `ValueError`) whose `name` is the bad argument (`length`, `case`, `a`, `load`, `e`, `i` or `extreme_fibre`), or `NoValueError` (an `ArithmeticError`) when a result is not finite. A missing or unknown keyword raises `TypeError`.
+- **Example:**
+```python
+import pyrmathbeams as beams
+
+check = beams.beam_check(
+    length=6.0,
+    case=beams.BeamCase.SIMPLE_UNIFORM,
+    load=10000.0,
+    e=210e9,
+    i=8.356e-5,
+    extreme_fibre=0.15,
+)
+print(check.force_a, check.moment_value, check.moment_x)
+```
+It prints:
+```text
+30000.0 45000.0 3.0
+```
+- **Method:** Joins the existing functions; no formula is written twice. A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them; this function takes plain numbers.
+
 Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
 
 The beam kinds of `search_extremes` are the 17 names of `BeamKind`: `SIMPLE_POINT`, `SIMPLE_UNIFORM`, `SIMPLE_PARTIAL_UNIFORM`, `SIMPLE_TRIANGULAR`, `SIMPLE_COUPLE`, `SIMPLE_END_MOMENTS`, `CANTILEVER_POINT`, `CANTILEVER_UNIFORM`, `CANTILEVER_END_COUPLE`, `CANTILEVER_PARTIAL_UNIFORM`, `CANTILEVER_TRIANGULAR`, `FIXED_POINT`, `FIXED_UNIFORM`, `PROPPED_POINT`, `PROPPED_UNIFORM`, `OVERHANG_POINT` and `OVERHANG_UNIFORM`.
@@ -615,22 +644,6 @@ For the way that the package loads its library, see [the Python guide](https://g
 ## Accuracy
 
 The [validation report](https://github.com/ricemath/ricemath-beams/blob/main/docs/validation-report.json) records 27 groups of checks of the Rust core. They have 5,489 double precision rows and 5,374 single precision rows, with 396 error rows for each type. The report compares the closed forms with a reference calculation of 80 digits. The largest error is 1.135 for double precision and 1.123 for single precision, in units of machine epsilon times the size of the values. These values are measured on the checks. They are not bounds for all inputs.
-
-### `beam_check`
-
-**In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
-
-**Call:** `beam_check(*, length, case, e, i, extreme_fibre, a=0.0, load=0.0)` and `beam_check_f32`, with keyword arguments only. `case` is a `BeamCase`.
-
-**Inputs:** `length` in m; `case`, a `BeamCase` (`SIMPLE_POINT`, `SIMPLE_UNIFORM`, `CANTILEVER_POINT`, `CANTILEVER_UNIFORM`, `FIXED_POINT`, `FIXED_UNIFORM`, `PROPPED_POINT` or `PROPPED_UNIFORM`); `a` in m (point cases only); `load` in N for a point case or N/m for a uniform case, downward positive; `e` in Pa; `i` in m4; `extreme_fibre` in m.
-
-**Result:** A frozen `BeamCheck` with `force_a`, `force_b`, `moment_a`, `moment_b`, `largest_shear`, `moment_value`, `moment_x`, `deflection_value`, `deflection_x`, `stress` and `span_ratio` (`None` when the deflection is 0).
-
-**Example:** `beam_check(length=6.0, case=BeamCase.SIMPLE_UNIFORM, load=10000.0, e=210e9, i=8.356e-5, extreme_fibre=0.15)` gives `force_a` 30000.0, `moment_value` 45000.0 at `moment_x` 3.0, `deflection_value` -0.00961669971962 and `stress` 80780277.6448.
-
-**It fails when:** It raises `InvalidInputError` whose `name` is the bad argument (`length`, `case`, `a`, `load`, `e`, `i` or `extreme_fibre`), or `NoValueError` when a result is not finite.
-
-**Method:** Joins the existing functions; no formula is written twice. A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them; this function takes plain numbers.
 
 Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
 

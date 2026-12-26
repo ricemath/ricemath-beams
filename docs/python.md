@@ -94,12 +94,15 @@ its arguments, so a caller may change them after the call.
 | `continuous_extremes`, `continuous_extremes_f32` | `rm_beams_continuous_extremes` | tuple of `Extremes` |
 | `stiffness_solve`, `stiffness_solve_f32` | `rm_beams_stiffness_solve` | tuple of `SpanSolution` |
 | `stiffness_at`, `stiffness_at_f32` | `rm_beams_stiffness_at` | `Response` |
+| `beam_check`, `beam_check_f32` | `rm_beams_beam_check` | `BeamCheck` |
 
 Other public names:
 
 | Name | Meaning |
 |---|---|
 | `BeamKind` | `IntEnum` of the 17 beam kinds, for the `beam` argument `(kind, values)` of `search_extremes` |
+| `BeamCase` | `IntEnum` of the 8 cases of `beam_check`: `SIMPLE_POINT` to `PROPPED_UNIFORM` |
+| `BeamCheck` | Frozen dataclass: reactions, largest shear, moment, deflection, stress and `span_ratio` (`None` when absent) |
 | `Extremes`, `MovingMoment`, `Reactions`, `Response`, `SpanEnds` | Frozen dataclasses of floats; the fields are those of the C structs |
 | `SpanLoad` | Frozen dataclass `length w p a` for one span of `continuous_span_ends` and `continuous_at` |
 | `StiffnessSpan` | Frozen dataclass `length e i loads` for one span of the stiffness functions; a load is `(LoadKind, value, ...)` |

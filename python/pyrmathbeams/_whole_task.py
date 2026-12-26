@@ -2,6 +2,7 @@
 """The whole check of one beam in one call, through the C library."""
 
 import ctypes as c
+import inspect
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import IntEnum
@@ -105,6 +106,18 @@ def _factory(suffix: str) -> Callable[..., BeamCheck]:
         values["span_ratio"] = values["span_ratio"] if out.has_span_ratio else None
         return BeamCheck(**values)
 
+    beam_check.__signature__ = inspect.Signature(  # type: ignore[attr-defined]
+        [
+            inspect.Parameter(
+                name,
+                inspect.Parameter.KEYWORD_ONLY,
+                default=inspect.Parameter.empty if name in _Inputs.__required_keys__ else 0.0,
+                annotation=float,
+            )
+            for name in _Inputs.__annotations__
+        ],
+        return_annotation=BeamCheck,
+    )
     record_fields = [name for name, _ in record._fields_ if name != "has_span_ratio"]
     return beam_check
 
