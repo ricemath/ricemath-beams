@@ -186,6 +186,65 @@ if size > LIMIT:
 print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) + " bytes")
 PY_PACKAGE
 
+step "crates.io package: tests run from the unpacked package with no python3, node or git"
+python3 -I - "$PWD" <<'PY_UNPACKED'
+import glob
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+root = sys.argv[1]
+def fail(message):
+    raise SystemExit("gate: ERROR: unpacked package: " + message)
+
+for old in glob.glob(os.path.join(root, "target", "package", "ricemath-beams-*.crate")):
+    os.remove(old)
+run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--offline"], cwd=root,
+                     capture_output=True, text=True, check=False)
+if run.returncode != 0:
+    fail("cargo package failed: " + run.stdout + run.stderr)
+crates = glob.glob(os.path.join(root, "target", "package", "ricemath-beams-*.crate"))
+if len(crates) != 1:
+    fail("expected exactly one .crate file, found " + str(len(crates)))
+work = tempfile.mkdtemp(prefix="gate-unpacked-")
+try:
+    with tarfile.open(crates[0], "r:gz") as tar:
+        tar.extractall(work)
+    dirs = glob.glob(os.path.join(work, "ricemath-beams-*"))
+    if len(dirs) != 1:
+        fail("the .crate file does not hold one folder")
+    bindir = os.path.join(work, "bin")
+    os.mkdir(bindir)
+    for name in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(name)
+        if found:
+            os.symlink(found, os.path.join(bindir, name))
+    for name in ("python3", "node", "git"):
+        path = os.path.join(bindir, name)
+        with open(path, "w") as handle:
+            handle.write("#!/bin/sh\necho 'gate: " + name + " is not available in the package test' >&2\nexit 127\n")
+        os.chmod(path, 0o755)
+    env = dict(os.environ)
+    env["PATH"] = bindir
+    env["CARGO_TARGET_DIR"] = os.path.join(root, "target", "package-test")
+    result = subprocess.run(["cargo", "test", "--offline"], cwd=dirs[0], env=env,
+                            capture_output=True, text=True, check=False)
+    if result.returncode != 0:
+        print(result.stdout)
+        print(result.stderr)
+        fail("cargo test failed in the unpacked package, exit status " + str(result.returncode))
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", result.stdout))
+    print("unpacked package: " + str(total) + " tests passed")
+    if total == 0:
+        fail("no test ran")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PY_UNPACKED
+
 step "crates.io package: every bench, test and example of Cargo.toml is packed"
 python3 -I tools/check_package_files.py --self-test
 python3 -I tools/check_package_files.py
