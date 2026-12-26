@@ -238,7 +238,7 @@ try:
     env["PATH"] = bindir
     # Tests embed CARGO_MANIFEST_DIR, so their binaries must not outlive this extraction.
     env["CARGO_TARGET_DIR"] = os.path.join(work, "target")
-    result = subprocess.run(["cargo", "test", "--offline"], cwd=dirs[0], env=env,
+    result = subprocess.run(["cargo", "test", "--offline", "-j", "2"], cwd=dirs[0], env=env,
                             capture_output=True, text=True, check=False)
     if result.returncode != 0:
         print(result.stdout)
