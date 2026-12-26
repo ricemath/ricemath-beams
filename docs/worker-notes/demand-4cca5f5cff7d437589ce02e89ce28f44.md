@@ -31,3 +31,4 @@ Start: fix bibliography gate failures (Measured::new/exact entries, README regen
 - 2026-12-26T13:28:32Z launcher: no commit for 61 s; 1919 s elapsed. Files changed so far: docs/worker-notes/demand-4cca5f5cff7d437589ce02e89ce28f44.md.
 - 2026-12-26T13:29:33Z launcher: no commit for 60 s; 1980 s elapsed. Files changed so far: docs/worker-notes/demand-4cca5f5cff7d437589ce02e89ce28f44.md.
 - 2026-12-26T13:30:33Z launcher: no commit for 60 s; 2041 s elapsed. Files changed so far: docs/worker-notes/demand-4cca5f5cff7d437589ce02e89ce28f44.md.
+Gate ran: GATE GREEN, exit 0; bibliography check already ok at base head. No source change needed.
