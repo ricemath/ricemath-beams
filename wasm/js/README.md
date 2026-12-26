@@ -74,6 +74,7 @@ These are the functions. `f64` and `f32` have the same members. Click a name to 
 - Influence lines: [`influenceReactionA`](#influencereactiona), [`influenceReactionB`](#influencereactionb), [`influenceShear`](#influenceshear), [`influenceMoment`](#influencemoment), [`influenceDeflection`](#influencedeflection), [`influenceSlope`](#influenceslope).
 - Moving loads: [`movingMaxMomentAt`](#movingmaxmomentat), [`movingMaxMoment`](#movingmaxmoment).
 - Continuous beams: [`continuousSpanEnds`](#continuousspanends), [`continuousAt`](#continuousat), [`continuousExtremes`](#continuousextremes).
+- The whole check of one beam: [`beamCheck`](#beamcheck).
 - General stiffness method: [`stiffnessSolve`](#stiffnesssolve), [`stiffnessAt`](#stiffnessat).
 - Raw call: [`call`](#call).
 
@@ -1328,6 +1329,46 @@ console.log(JSON.stringify(beams.f64.continuousExtremes(spans, 210e6, 8e-5)));
 ```
 
 - **Method:** Solves the three-moment equation, then looks for the peaks inside each span.
+
+### `beamCheck`
+
+- **In plain words:** Answers: what are the reactions, the largest shear, the extreme moment and deflection, the largest bending stress and the span ratio of one beam with one load? One call gives the whole record.
+
+- **Call:** `beams.f64.beamCheck({ length, case, a, load, e, i, extremeFibre })`. Use `beams.f32` for single precision.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | `number` | length | The span. | Above 0, finite. |
+| `case` | `string` | none | `"simple-point"`, `"simple-uniform"`, `"cantilever-point"`, `"cantilever-uniform"`, `"fixed-point"`, `"fixed-uniform"`, `"propped-point"` or `"propped-uniform"`. | One of these names. |
+| `a` | `number` | length | Where the force acts, from the left end. Not used by a uniform case. | From 0 up to `length` for a point case. |
+| `load` | `number` | force, or force per length | The point force `p`, or the uniform load `w`. Downward is positive. | Finite. |
+| `e` | `number` | force per area | Modulus of elasticity. | Above 0, finite. |
+| `i` | `number` | length to the fourth power | Second moment of area. | Above 0, finite. |
+| `extremeFibre` | `number` | length | The distance from the neutral axis to the outer edge. | Above 0, finite. |
+
+A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them; this function takes plain numbers.
+
+- **Result:** `{ reactions: { forceA, forceB, momentA, momentB }, largestShear, moment, momentX, deflection, deflectionX, stress, spanRatio }`. `spanRatio` is `null` when the deflection is 0. The result is a calculation, not a design check.
+
+- **Errors:** It throws `BeamsError` with `code` `invalid_input` and `input` naming the argument (`length`, `case`, `a`, `load`, `e`, `i` or `extreme_fibre`) when an input is not finite or is outside its limits.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/beams";
+
+const beams = await load();
+const check = beams.f64.beamCheck({ length: 6, case: "simple-uniform", load: 10000, e: 210e9, i: 8.356e-5, extremeFibre: 0.15 });
+console.log(JSON.stringify(check));
+```
+
+```text
+{"reactions":{"forceA":30000,"forceB":30000,"momentA":0,"momentB":0},"largestShear":30000,"moment":45000,"momentX":3,"deflection":-0.009616699719619778,"deflectionX":3,"stress":80780277.64480612,"spanRatio":623.9146666666666}
+```
+
+- **Method:** Builds the beam of the case, reads the reactions and the extremes, then forms the stress as the largest moment times `extremeFibre` divided by `i`.
 
 ### `call`
 
