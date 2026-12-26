@@ -107,7 +107,7 @@ Import each function by name, as in `use Math::RiceMath::Beams qw(influence_mome
 | [`continuous_extremes`](#continuous_extremes) | what is the largest bending moment, and the largest bend, in each span of a beam over several supports, and where are they? |
 | [`search_extremes`](#search_extremes) | where is the bending moment largest, and where does the beam bend most? |
 
-Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
+Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes, beam_check
 
 The line above names the beam types and the reading methods of the Rust crate. In Perl, name a beam type with `kind` and `args` in `search_extremes`.
 

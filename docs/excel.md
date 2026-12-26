@@ -709,7 +709,7 @@ Office returns a row per continuous span; XLL returns a single row with each fou
 A single-axle train needs an empty spacing list. The worksheet signatures have no documented blank-cell representation for that list.
 For a reproducible worksheet example, use two axles and one spacing.
 
-Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
+Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes, beam_check
 
 These formulas use numeric beam records. The names in the exclusion list above are not worksheet functions.
 

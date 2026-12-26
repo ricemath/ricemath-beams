@@ -516,7 +516,7 @@ The beam kinds are chosen by number, in the record `rm-beams-beam`: the books `r
 
 **Result:** `out` is an `rm-beams-response`: shear, moment, slope and deflection.
 
-Not in this language: length, search_extremes, continuous_extremes, stiffness_solve, stiffness_at, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
+Not in this language: length, search_extremes, continuous_extremes, stiffness_solve, stiffness_at, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel, beam_check
 
 `length` is the field you set yourself. The four batch calls, `BatchError` and `batch_kernel` are for Rust. `search_extremes`, `continuous_extremes`, `stiffness_solve` and `stiffness_at` have no COBOL paragraph yet; call the C function with `call static` and the records of `rm-types.cpy`.
 

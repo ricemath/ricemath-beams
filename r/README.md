@@ -496,7 +496,7 @@ Each section gives the words of the main page, the call, the inputs, the result 
 
 **Errors:** It stops with an R error when `e` or `i` is not above 0 or not finite; or a result is not finite.
 
-Not in this language: `influence_reaction_a_batch`, `influence_reaction_b_batch`, `influence_shear_batch`, `influence_moment_batch`, `BatchError`, `batch_kernel`, `length`.
+Not in this language: `influence_reaction_a_batch`, `influence_reaction_b_batch`, `influence_shear_batch`, `influence_moment_batch`, `BatchError`, `batch_kernel`, `length`., beam_check
 
 ## Examples
 

@@ -1160,7 +1160,7 @@ The reference data holds 5,489 rows for `float64` and 5,374 rows for `float32`, 
 The largest error is 1.135 for `float64` and 1.123 for `float32`, in units of machine epsilon times the size of the result. These values were measured on that data. They are not global limits.
 The Go `math` functions are not the `libm` functions of the Rust crate, so a result can differ from the Rust result in the last bits.
 
-Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
+Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel, beam_check
 
 The batch functions are in the Rust library only.
 

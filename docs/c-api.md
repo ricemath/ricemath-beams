@@ -211,7 +211,7 @@ Every function takes the output pointer `out`, then the optional error pointer `
 - [`at`](#at)
 - [`extremes`](#extremes)
 
-Not in this language: length
+Not in this language: length, beam_check
 
 `rm_beams_beam` holds `kind` and `args[4]`. `args` are the arguments of the beam type, in order; unused items are ignored. You make a beam by filling the struct. Each beam kind has its own section below. `rm_beams_kind_name(kind)` gives the name of a kind as a static string (null for an unknown kind).
 
