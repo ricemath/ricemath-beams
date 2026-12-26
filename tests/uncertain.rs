@@ -6,14 +6,14 @@ use ricemath_beams::uncertain::{Measured, UncertainError};
 fn measured_checks_standard_deviations() {
     for bad in [-1.0, f64::NAN, f64::INFINITY, f64::NEG_INFINITY] {
         assert!(matches!(
-            Measured::new(1.0, bad),
+            Measured::new(1.0, bad).map_err(UncertainError::from),
             Err(UncertainError::InvalidInput {
                 name: "std_dev",
                 ..
             })
         ));
     }
-    assert_eq!(Measured::exact(3.0).std_dev, 0.0);
+    assert_eq!(Measured::exact(3.0).std_dev(), 0.0);
 }
 
 #[test]
@@ -174,19 +174,21 @@ fn reject_bad_correlations_and_recheck_public_measured_fields() {
         ),
         Err(UncertainError::Correlation { .. })
     ));
+    // The shared type cannot hold a bad standard deviation, so `new` refuses it. A value that is
+    // not finite goes through `new`; the `_u` function refuses it with the present error.
     for bad in [-1.0, f64::INFINITY, f64::NAN] {
         assert!(matches!(
-            influence_reaction_a_u(
-                Measured {
-                    value: 4.0,
-                    std_dev: bad
-                },
-                Measured::exact(1.0)
-            ),
+            Measured::new(4.0, bad).map_err(UncertainError::from),
             Err(UncertainError::InvalidInput {
                 name: "std_dev",
                 ..
             })
+        ));
+    }
+    for bad in [f64::INFINITY, f64::NAN, f64::NEG_INFINITY] {
+        assert!(matches!(
+            influence_reaction_a_u(Measured::new(bad, 0.1).unwrap(), Measured::exact(1.0)),
+            Err(UncertainError::InvalidInput { name: "value", .. })
         ));
     }
     // Rank-one correlation is valid, including exact cancellation.

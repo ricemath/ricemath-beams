@@ -49,6 +49,10 @@ step "workflow actions are pinned by full commit hash"
 node .github/workflows/gate-prerequisites.mjs --check-workflows
 
 
+step "shared number crate: vendor/generated/num-core matches its SNAPSHOT"
+python3 -I tools/check_core_snapshot.py --self-test
+python3 -I tools/check_core_snapshot.py
+
 step "action pins: no workflow names the missing pypa/gh-action-pypi-publish commit; every uses pin is a full hash"
 python3 -I tools/check_action_pins.py --self-test
 python3 -I tools/check_action_pins.py

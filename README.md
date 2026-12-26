@@ -1650,7 +1650,7 @@ Give span, section, load position, E and I in that order. Span, E and I must be 
 Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
 
 <!-- bibliography:start -->
-Sources and methods: 22 of the 43 public functions of the checked modules are complete; 21 are in the gap list. See [the bibliography](docs/pages/bibliography.md) and [docs/missing-citations.txt](docs/missing-citations.txt).
+Sources and methods: 20 of the 41 public functions of the checked modules are complete; 21 are in the gap list. See [the bibliography](docs/pages/bibliography.md) and [docs/missing-citations.txt](docs/missing-citations.txt).
 <!-- bibliography:end -->
 
 ## Numbers with an uncertainty
@@ -1660,6 +1660,7 @@ Use a measured number only when you want to carry an input standard deviation th
 Plain: `SimplePoint::new(4.0_f64, 2.0, 8.0)?`.
 Uncertain: `SimplePoint::new_u(Measured::exact(4.0_f64), Measured::exact(2.0), Measured::new(8.0, 0.4)?)?`.
 Import `ricemath_beams::uncertain::Measured`; call `reactions_u` or `at_u` and inspect each warning and unavailable field.
+`Measured` is the type of the shared ricemath number crate, so the same value goes into the `_u` functions of the other ricemath libraries with no conversion. Read it with `value()` and `std_dev()`. `Measured::new` does not check the value; each `_u` function checks that the value is finite. `Measured::from_fraction` makes an input with no uncertainty from an exact fraction.
 See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for complete examples, correlated inputs and limits.
 
 ## Release notes

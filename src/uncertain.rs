@@ -2,71 +2,54 @@
 //!
 //! Nominal values use the plain functions. Derivatives and covariance arithmetic use
 //! `f64`, including for `f32` callers. No allocation or process-wide state is used.
+//!
+//! [`Measured`] is the type of the shared number crate, so a measured value can go from one
+//! ricemath library to another with no conversion. The shared constructor accepts every value
+//! that is not an invalid standard deviation: each function here that takes a [`Measured`]
+//! checks that the value is finite.
 
 use core::fmt::{self, Display};
 use core::ops::{Add, Div, Mul, Neg, Sub};
 
 use crate::{Error, Float};
 
-/// A nominal number and its standard deviation, in the same units.
-#[derive(Clone, Copy, Debug, PartialEq)]
-pub struct Measured<T> {
-    /// Nominal input.
-    pub value: T,
-    /// Nonnegative finite standard deviation; zero means exact.
-    pub std_dev: T,
-}
+pub use num_core::Fraction;
+pub use num_core::measured::Measured;
 
-impl<T: Float> Measured<T> {
-    /// Checks a finite nominal value and a nonnegative finite standard deviation.
-    /// # Usage
-    /// Use one measured number for each argument of an uncertain call.
-    /// # Errors
-    /// Invalid standard deviations name `std_dev`; nonfinite nominal values name `value`.
-    /// # Examples
-    /// ```
-    /// use ricemath_beams::uncertain::Measured;
-    /// assert_eq!(Measured::new(2.0_f64, 0.1)?.value, 2.0);
-    /// # Ok::<(), ricemath_beams::uncertain::UncertainError>(())
-    /// ```
-    /// # See also
-    /// [`Self::exact`] for an input without uncertainty.
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md#measurednew`.
-    /// Source: derived in this repository, see the method section.
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        check_std_dev(std_dev)?;
-        if !value.is_finite() {
+/// Checks that the nominal value of each input is finite.
+///
+/// The shared [`Measured::new`] does not check the value, so each function that takes a
+/// [`Measured`] calls this first.
+pub(crate) fn check_finite<T: Float>(inputs: &[Measured<T>]) -> Result<(), UncertainError> {
+    for m in inputs {
+        if !m.value().is_finite() {
             return Err(UncertainError::InvalidInput {
                 name: "value",
                 reason: "must be finite",
             });
         }
-        Ok(Self { value, std_dev })
     }
+    Ok(())
+}
 
-    /// Marks an input as exact; the receiving function checks its nominal range.
-    /// # Usage
-    /// Use for known constants in an uncertain call.
-    /// # Examples
-    /// ```
-    /// use ricemath_beams::uncertain::Measured;
-    /// assert_eq!(Measured::exact(2.0_f32).std_dev, 0.0);
-    /// ```
-    /// # See also
-    /// [`Self::new`] for a measured input.
-    ///
-    /// # References
-    ///
-    /// Method: `docs/methods/uncertain.md#measuredexact`.
-    /// Source: derived in this repository, see the method section.
-    #[must_use]
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
+impl From<num_core::measured::UncertainError> for UncertainError {
+    fn from(error: num_core::measured::UncertainError) -> Self {
+        match error {
+            num_core::measured::UncertainError::BadStdDev { input } => Self::InvalidInput {
+                name: if input.is_empty() { "std_dev" } else { input },
+                reason: "must be finite and nonnegative",
+            },
+            num_core::measured::UncertainError::BadCorrelation { reason } => {
+                Self::Correlation { reason }
+            }
+            num_core::measured::UncertainError::Unavailable(u) => Self::InvalidInput {
+                name: "output",
+                reason: u.reason,
+            },
+            _ => Self::InvalidInput {
+                name: "input",
+                reason: "is not valid",
+            },
         }
     }
 }

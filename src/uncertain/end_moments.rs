@@ -1,7 +1,7 @@
 //! Adapter for the simple span with prescribed end moments (no interior branch, no closed-form extremes).
 use super::{
-    Context, Measured, UncertainError, UncertainReactions, UncertainResponse, finish_reactions,
-    finish_response,
+    Context, Measured, UncertainError, UncertainReactions, UncertainResponse, check_finite,
+    finish_reactions, finish_response,
 };
 use crate::{Beam, Float, SimpleEndMoments};
 
@@ -37,9 +37,10 @@ impl<T: Float> SimpleEndMoments<T> {
         ma: Measured<T>,
         mb: Measured<T>,
     ) -> Result<MeasuredSimpleEndMoments<T>, UncertainError> {
-        Self::new(span.value, ma.value, mb.value)?;
         let inputs = [span, ma, mb];
-        Context::new(inputs.map(|m| m.value), inputs.map(|m| m.std_dev), None)?;
+        check_finite(&inputs)?;
+        Self::new(span.value(), ma.value(), mb.value())?;
+        Context::new(inputs.map(|m| m.value()), inputs.map(|m| m.std_dev()), None)?;
         Ok(MeasuredSimpleEndMoments { inputs })
     }
     /// Propagates reactions; arrays are span, ma, mb.
@@ -133,8 +134,8 @@ impl<T: Float> MeasuredSimpleEndMoments<T> {
     /// Source: not complete yet; the function is in docs/missing-citations.txt.
     pub fn reactions_u(&self) -> Result<UncertainReactions<T, 3>, UncertainError> {
         SimpleEndMoments::reactions_propagate(
-            self.inputs.map(|m| m.value),
-            self.inputs.map(|m| m.std_dev),
+            self.inputs.map(|m| m.value()),
+            self.inputs.map(|m| m.std_dev()),
             None,
         )
     }
@@ -165,6 +166,7 @@ impl<T: Float> MeasuredSimpleEndMoments<T> {
     ) -> Result<UncertainResponse<T, 6>, UncertainError> {
         let [l, ma, mb] = self.inputs;
         let inputs = [l, ma, mb, x, e, i];
-        SimpleEndMoments::at_propagate(inputs.map(|m| m.value), inputs.map(|m| m.std_dev), None)
+        check_finite(&inputs)?;
+        SimpleEndMoments::at_propagate(inputs.map(|m| m.value()), inputs.map(|m| m.std_dev()), None)
     }
 }

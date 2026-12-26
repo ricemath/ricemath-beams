@@ -960,6 +960,7 @@ The batch functions are in the Rust library only. They give many results in one 
 Keep the plain call when the inputs are exact. To include [measurement uncertainty](https://en.wikipedia.org/wiki/Measurement_uncertainty), use
 `Measured::new(value, std_dev)` for each input and the `_u` form of the call.
 `Measured::exact(value)` marks a known constant. Check each output's warning.
+`Measured` is the type of the shared ricemath number crate, so the ricemath libraries share it. Read it with `value()` and `std_dev()`.
 
 ```rust
 use ricemath_beams::{influence::influence_reaction_a_u, uncertain::Measured};

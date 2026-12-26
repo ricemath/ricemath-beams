@@ -283,7 +283,7 @@ mod uncertainty {
         influence_shear, influence_slope,
     };
     use crate::float::Float;
-    use crate::uncertain::{Context, Jet, Measured, Uncertain, UncertainError};
+    use crate::uncertain::{Context, Jet, Measured, Uncertain, UncertainError, check_finite};
 
     #[derive(Clone, Copy)]
     enum InfluenceQuantity {
@@ -407,9 +407,10 @@ mod uncertainty {
         span: Measured<T>,
         load_x: Measured<T>,
     ) -> Result<Uncertain<T, 2>, UncertainError> {
+        check_finite(&[span, load_x])?;
         influence_reaction_a_propagate(
-            [span.value, load_x.value],
-            [span.std_dev, load_x.std_dev],
+            [span.value(), load_x.value()],
+            [span.std_dev(), load_x.std_dev()],
             None,
         )
     }
@@ -475,9 +476,10 @@ mod uncertainty {
         span: Measured<T>,
         load_x: Measured<T>,
     ) -> Result<Uncertain<T, 2>, UncertainError> {
+        check_finite(&[span, load_x])?;
         influence_reaction_b_propagate(
-            [span.value, load_x.value],
-            [span.std_dev, load_x.std_dev],
+            [span.value(), load_x.value()],
+            [span.std_dev(), load_x.std_dev()],
             None,
         )
     }
@@ -544,9 +546,10 @@ mod uncertainty {
         section: Measured<T>,
         load_x: Measured<T>,
     ) -> Result<Uncertain<T, 3>, UncertainError> {
+        check_finite(&[span, section, load_x])?;
         influence_shear_propagate(
-            [span.value, section.value, load_x.value],
-            [span.std_dev, section.std_dev, load_x.std_dev],
+            [span.value(), section.value(), load_x.value()],
+            [span.std_dev(), section.std_dev(), load_x.std_dev()],
             None,
         )
     }
@@ -608,9 +611,10 @@ mod uncertainty {
         section: Measured<T>,
         load_x: Measured<T>,
     ) -> Result<Uncertain<T, 3>, UncertainError> {
+        check_finite(&[span, section, load_x])?;
         influence_moment_propagate(
-            [span.value, section.value, load_x.value],
-            [span.std_dev, section.std_dev, load_x.std_dev],
+            [span.value(), section.value(), load_x.value()],
+            [span.std_dev(), section.std_dev(), load_x.std_dev()],
             None,
         )
     }
@@ -674,14 +678,21 @@ mod uncertainty {
         e: Measured<T>,
         i: Measured<T>,
     ) -> Result<Uncertain<T, 5>, UncertainError> {
+        check_finite(&[span, section, load_x, e, i])?;
         influence_deflection_propagate(
-            [span.value, section.value, load_x.value, e.value, i.value],
             [
-                span.std_dev,
-                section.std_dev,
-                load_x.std_dev,
-                e.std_dev,
-                i.std_dev,
+                span.value(),
+                section.value(),
+                load_x.value(),
+                e.value(),
+                i.value(),
+            ],
+            [
+                span.std_dev(),
+                section.std_dev(),
+                load_x.std_dev(),
+                e.std_dev(),
+                i.std_dev(),
             ],
             None,
         )
@@ -749,14 +760,21 @@ mod uncertainty {
         e: Measured<T>,
         i: Measured<T>,
     ) -> Result<Uncertain<T, 5>, UncertainError> {
+        check_finite(&[span, section, load_x, e, i])?;
         influence_slope_propagate(
-            [span.value, section.value, load_x.value, e.value, i.value],
             [
-                span.std_dev,
-                section.std_dev,
-                load_x.std_dev,
-                e.std_dev,
-                i.std_dev,
+                span.value(),
+                section.value(),
+                load_x.value(),
+                e.value(),
+                i.value(),
+            ],
+            [
+                span.std_dev(),
+                section.std_dev(),
+                load_x.std_dev(),
+                e.std_dev(),
+                i.std_dev(),
             ],
             None,
         )
