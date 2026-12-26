@@ -92,6 +92,16 @@ typedef struct rm_beams_error_detail {
 #define RM_BEAMS_LOAD_COUPLE 1
 #define RM_BEAMS_LOAD_DISTRIBUTED 2
 
+/* Cases of rm_beams_beam_check: one load on one of four supports. a is used by the point cases only. */
+#define RM_BEAMS_CASE_SIMPLE_POINT 0
+#define RM_BEAMS_CASE_SIMPLE_UNIFORM 1
+#define RM_BEAMS_CASE_CANTILEVER_POINT 2
+#define RM_BEAMS_CASE_CANTILEVER_UNIFORM 3
+#define RM_BEAMS_CASE_FIXED_POINT 4
+#define RM_BEAMS_CASE_FIXED_UNIFORM 5
+#define RM_BEAMS_CASE_PROPPED_POINT 6
+#define RM_BEAMS_CASE_PROPPED_UNIFORM 7
+
 #define RM_BEAMS_SIMPLE_SIMPLE 0
 #define RM_BEAMS_FIXED_FREE 1
 #define RM_BEAMS_FIXED_FIXED 2
@@ -114,6 +124,10 @@ typedef struct rm_beams_response_f32 { float shear, moment, slope, deflection; }
 
 typedef struct rm_beams_extremes { double moment_value, moment_x, deflection_value, deflection_x; } rm_beams_extremes_t;
 typedef struct rm_beams_extremes_f32 { float moment_value, moment_x, deflection_value, deflection_x; } rm_beams_extremes_f32_t;
+
+/* Result of rm_beams_beam_check. span_ratio is NaN and has_span_ratio is 0 when the deflection is 0. */
+typedef struct rm_beams_beam_check_record { double force_a, force_b, moment_a, moment_b, largest_shear, moment_value, moment_x, deflection_value, deflection_x, stress, span_ratio; int32_t has_span_ratio; } rm_beams_beam_check_t;
+typedef struct rm_beams_beam_check_record_f32 { float force_a, force_b, moment_a, moment_b, largest_shear, moment_value, moment_x, deflection_value, deflection_x, stress, span_ratio; int32_t has_span_ratio; } rm_beams_beam_check_f32_t;
 
 typedef struct rm_beams_load { uint32_t kind; double args[4]; } rm_beams_load;
 typedef struct rm_beams_load_f32 { uint32_t kind; float args[4]; } rm_beams_load_f32;
@@ -203,6 +217,10 @@ int32_t rm_beams_continuous_extremes(const rm_beams_span_load *spans, size_t n, 
 int32_t rm_beams_influence_deflection_f32(float span, float section, float load_x, float e, float i, float *out, rm_beams_error_detail *detail);
 int32_t rm_beams_influence_slope_f32(float span, float section, float load_x, float e, float i, float *out, rm_beams_error_detail *detail);
 int32_t rm_beams_continuous_extremes_f32(const rm_beams_span_load_f32 *spans, size_t n, float e, float i, rm_beams_extremes_f32_t *out, rm_beams_error_detail *detail);
+
+/* Whole beam check: reactions, largest shear, extremes, stress and span ratio in one call. */
+int32_t rm_beams_beam_check(double length, int32_t case_kind, double a, double load, double e, double i, double extreme_fibre, rm_beams_beam_check_t *out, rm_beams_error_detail *detail);
+int32_t rm_beams_beam_check_f32(float length, int32_t case_kind, float a, float load, float e, float i, float extreme_fibre, rm_beams_beam_check_f32_t *out, rm_beams_error_detail *detail);
 
 /* Records and names. */
 int32_t rm_beams_error_kind(int32_t code);
