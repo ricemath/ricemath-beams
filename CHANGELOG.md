@@ -5,6 +5,8 @@ What is new for a user of each release. The date is the day that the release wen
 
 ## Unreleased
 
+- Rust: `whole_task::beam_check` gives the reactions, the largest shear, the extreme moment and deflection, the largest bending stress and the span ratio of one beam of eight standard cases in one record (`BeamCheck`). It is a calculation, not a design check. It is in the module `whole_task`, not in the crate root, and the other languages do not have it yet.
+
 - Package: the gate and `release-ci.yml` run `cargo test` in the unpacked crate package; tests that read repository files or start other programs (`benchmarks_doc`, `gate_image_files`, `python_extra_packages`, `platform_wheels_kinds`, `tests/uncertainty_docs.mjs`, `tests/bibliography`, `tests/sverif/`, `tests/c-archives/`) are left out of `include` and still run in `tools/gate.sh`.
 - Rust API change, for release 0.2.0: `uncertain::Measured` is now the type of the shared ricemath number crate (`ricemath_core::measured::Measured`, dependency alias `num_core`), so a measured value goes between ricemath libraries with no conversion. Its fields are private: read them with `value()` and `std_dev()`. `Measured::new` gives the shared error and does not check the value; each `_u` function checks that the value is finite and gives the same `UncertainError` as before. `From<ricemath_core::measured::UncertainError>` is added for `UncertainError`, and `uncertain::Fraction` is exported for `Measured::from_fraction`. `Uncertain`, `Warning` and `UncertainError` stay local. No result, warning or error text changes; the C, wasm and Python packages do not change.
 - Gate: `tools/check_core_snapshot.py` checks `vendor/generated/num-core/` against its SNAPSHOT file, with a self test.
