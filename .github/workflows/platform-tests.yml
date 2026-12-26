@@ -137,6 +137,20 @@ jobs:
         with:
           tool: cross
       - run: cargo fetch --locked
+      - name: Register QEMU emulators
+        run: docker run --privileged --rm tonistiigi/binfmt --install all
+      - name: Check emulator version for s390x and powerpc64le
+        if: startsWith(matrix.target, 's390x') || startsWith(matrix.target, 'powerpc64le')
+        shell: bash
+        run: |
+          printed="$(docker run --rm --privileged tonistiigi/binfmt --version 2>&1 || true)"
+          printf '%s\n' "$printed"
+          version="$(printf '%s\n' "$printed" | grep -oE '[0-9]+\.[0-9]+(\.[0-9]+)?' | head -n 1 || true)"
+          if [ -z "$version" ]; then echo "no emulator version found for $TARGET"; exit 1; fi
+          major="${version%%.*}"
+          if [ "$major" -lt 8 ]; then echo "emulator major version $major is below 8 for $TARGET"; exit 1; fi
+        env:
+          TARGET: ${{ matrix.target }}
       - name: Test root package under cross and QEMU
         shell: bash
         env:
