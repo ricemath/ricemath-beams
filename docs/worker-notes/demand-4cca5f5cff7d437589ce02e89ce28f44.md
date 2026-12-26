@@ -1,2 +1,3 @@
 Start: fix bibliography gate failures (Measured::new/exact entries, README regen).
 - 2026-12-26T12:58:03Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-4cca5f5cff7d437589ce02e89ce28f44.md.
+- 2026-12-26T12:59:04Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-4cca5f5cff7d437589ce02e89ce28f44.md.
