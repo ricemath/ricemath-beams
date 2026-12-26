@@ -27,10 +27,10 @@ fn simple_uniform_example() {
     close(c.largest_shear, 30000.0);
     close(c.extremes.moment.value, 45000.0);
     close(c.extremes.moment.x, 3.0);
-    close(c.extremes.deflection.value, -0.00961669971962);
+    close(c.extremes.deflection.value, -0.009_616_699_719_62);
     close(c.extremes.deflection.x, 3.0);
-    close(c.stress, 80780277.6448);
-    close(c.span_ratio.unwrap(), 623.914666667);
+    close(c.stress, 80_780_277.644_8);
+    close(c.span_ratio.unwrap(), 623.914_666_667);
 }
 
 #[test]
@@ -49,9 +49,9 @@ fn cantilever_point_example() {
     close(c.largest_shear, 5000.0);
     close(c.extremes.moment.value, -10000.0);
     assert_eq!(c.extremes.moment.x, 0.0);
-    close(c.extremes.deflection.value, -0.0181818181818);
+    close(c.extremes.deflection.value, -0.018_181_818_181_8);
     close(c.extremes.deflection.x, 2.0);
-    close(c.stress, 15000000.0);
+    close(c.stress, 15_000_000.0);
     close(c.span_ratio.unwrap(), 110.0);
 }
 
