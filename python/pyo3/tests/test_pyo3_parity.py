@@ -18,6 +18,8 @@ ROOT = Path(__file__).resolve().parents[3]
 # them from this set.
 PENDING = {"search_extremes", "continuous_extremes", "influence_deflection", "influence_slope"}
 PENDING |= {n + "_f32" for n in PENDING}
+# beam_check has one f64 form only and is written in Python over the C library: no pyo3 form.
+PENDING.add("beam_check")
 SPANS = ((4.0, 1.0, 0.0, 0.0), (5.0, 2.0, 3.0, 2.0), (3.0, 0.0, 1.0, 1.0))
 MANY = [(1.0, 1.0, 0.0, 0.0)] * 17
 NAMES = [n for n in pyrmathbeams.__all__ if n.islower() and callable(getattr(pyrmathbeams, n))]
@@ -71,7 +73,7 @@ def same(name: str, *args: object) -> tuple[str, object]:
 def test_every_public_name_exists_in_both_and_float_forms_match() -> None:
     """Given both layers, then each public name and each f64 and f32 form exists in both."""
     module = native()
-    verify(len(NAMES) == 28)
+    verify(len(NAMES) == 29)
     verify(all(hasattr(module, n) != (n in PENDING) for n in NAMES))
     ours = {n for n in dir(module) if n.split("_f32")[0] in pyrmathbeams.__all__ and n.islower()}
     verify(ours == set(DONE) and all(n + "_f32" in ours for n in DONE if "_f32" not in n))
