@@ -154,14 +154,6 @@ method = "docs/methods/superposition.md#loadedbeamnew"
 note = "Singularity functions (Macaulay). The constructor only checks; the engine is in reactions and at."
 refs = [{ work = "macaulay1919", locator = "missing", read = "none", role = "algorithm" }]
 
-["Measured::new"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measurednew"
-
-["Measured::exact"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measuredexact"
-
 ["Warning::contains"]
 kind = "definition"
 method = "docs/methods/uncertain.md#warningcontains"
