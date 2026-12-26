@@ -22,6 +22,7 @@ from ._functions import RESULTS, BeamKind, LoadKind, NodeSupport, StiffnessSpan
 from ._functions import pair as _ctypes_pair
 from ._native import LIB, LibraryNotFoundError
 from ._uncertain import NearLimitWarning, fallback
+from ._whole_task import BeamCase, BeamCheck, beam_check
 
 _pyo3: ModuleType | None
 try:
@@ -99,6 +100,8 @@ search_extremes, search_extremes_f32 = pair("search_extremes")
 stiffness_at, stiffness_at_f32 = pair("stiffness_at")
 stiffness_solve, stiffness_solve_f32 = pair("stiffness_solve")
 __all__ = [
+    "BeamCase",
+    "BeamCheck",
     "BeamKind",
     "BeamsError",
     "Extremes",
@@ -119,6 +122,7 @@ __all__ = [
     "SpanSolution",
     "StiffnessSpan",
     "UnknownError",
+    "beam_check",
     "continuous_at",
     "continuous_at_f32",
     "continuous_extremes",

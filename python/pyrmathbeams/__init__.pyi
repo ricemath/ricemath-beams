@@ -321,3 +321,35 @@ def stiffness_solve_f32(
 def stiffness_at_f32(
     spans: Sequence[StiffnessSpan], supports: Sequence[int], span: int, x: float
 ) -> Response: ...
+
+class BeamCase(IntEnum):
+    SIMPLE_POINT = 0
+    SIMPLE_UNIFORM = 1
+    CANTILEVER_POINT = 2
+    CANTILEVER_UNIFORM = 3
+    FIXED_POINT = 4
+    FIXED_UNIFORM = 5
+    PROPPED_POINT = 6
+    PROPPED_UNIFORM = 7
+
+@dataclass(frozen=True)
+class BeamCheck:
+    reactions: Reactions
+    largest_shear: float
+    moment: float
+    moment_x: float
+    deflection: float
+    deflection_x: float
+    stress: float
+    span_ratio: float | None
+
+def beam_check(
+    *,
+    length: float,
+    case: BeamCase | int,
+    a: float = 0.0,
+    load: float,
+    e: float,
+    i: float,
+    extreme_fibre: float,
+) -> BeamCheck: ...

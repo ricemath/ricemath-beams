@@ -103,6 +103,20 @@ search_extremes bffpn Extremes"""
             c.c_int32,
             [*(kinds[a] for a in args), c.POINTER(result), c.POINTER(Detail)],
         )
+BEAM_CHECK = record(
+    "BeamCheck",
+    [
+        *((n, c.c_double) for n in "force_a force_b moment_a moment_b largest_shear".split()),
+        *((n, c.c_double) for n in "moment_value moment_x deflection_value deflection_x".split()),
+        ("stress", c.c_double),
+        ("span_ratio", c.c_double),
+        ("has_span_ratio", c.c_int32),
+    ],
+)
+PROTOTYPES["beam_check"] = (
+    c.c_int32,
+    [c.c_double, c.c_int32, *(c.c_double,) * 5, c.POINTER(BEAM_CHECK), c.POINTER(Detail)],
+)
 PROTOTYPES.update(
     {
         name: (c.c_char_p, [kind])
