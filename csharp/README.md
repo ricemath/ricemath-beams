@@ -587,7 +587,21 @@ in C#, for example `moving_max_moment` is `BeamMath.MovingMaxMoment`.
 
 **Method:** Uses the exact textbook equations for the peak of that beam type. Types without this method use `SearchExtremes`.
 
-Not in this language: BatchError, batch_kernel, influence_moment_batch, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, length, beam_check
+### beam_check
+
+**In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+**Call:** `BeamMath.BeamCheck(length, caseKind, a, load, e, i, extremeFibre)` with `double` or `float` arguments (the C names are `rm_beams_beam_check` and `rm_beams_beam_check_f32`).
+
+**Inputs:** `length` in m; `caseKind`, 0 to 7 (`RM_BEAMS_CASE_SIMPLE_POINT` to `RM_BEAMS_CASE_PROPPED_UNIFORM`); `a` in m (point cases only); `load` in N or N/m, downward positive; `e` in Pa; `i` in m4; `extremeFibre` in m.
+
+**Result:** A `BeamCheckResult` (`BeamCheckResultF32` for `float`) with the reactions, `LargestShear`, `MomentValue`, `MomentX`, `DeflectionValue`, `DeflectionX`, `Stress` and `SpanRatio` (`null` when the deflection is 0).
+
+**It fails when:** It throws `BeamsException` that names the first bad argument, or when a result is not finite.
+
+**Method:** Joins the existing functions; no formula is written twice. A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them; this function takes plain numbers.
+
+Not in this language: BatchError, batch_kernel, influence_moment_batch, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, length
 
 These Rust-only items have no function in the C header. For batch work, call
 an influence method for each item. The total beam length is supplied by the caller.

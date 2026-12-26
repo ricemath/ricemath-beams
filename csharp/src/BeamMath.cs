@@ -138,6 +138,24 @@ public static unsafe partial class BeamMath
         return result;
     }
 
+    /// <summary>The whole check of one beam: reactions, largest shear, extremes, stress and span ratio. <paramref name="caseKind"/> is 0 to 7 (RM_BEAMS_CASE_*); <paramref name="a"/> is used by the point cases only.</summary>
+    public static BeamCheckResult BeamCheck(double length, int caseKind, double a, double load, double e, double i, double extremeFibre)
+    {
+        NBeamCheck r = default;
+        NDetail d = default;
+        Check(Native.rm_beams_beam_check(length, caseKind, a, load, e, i, extremeFibre, &r, &d), d);
+        return new BeamCheckResult(r.ForceA, r.ForceB, r.MomentA, r.MomentB, r.LargestShear, r.MomentValue, r.MomentX, r.DeflectionValue, r.DeflectionX, r.Stress, r.HasSpanRatio != 0 ? r.SpanRatio : null);
+    }
+
+    /// <summary>The single precision form of BeamCheck.</summary>
+    public static BeamCheckResultF32 BeamCheck(float length, int caseKind, float a, float load, float e, float i, float extremeFibre)
+    {
+        NBeamCheckF32 r = default;
+        NDetail d = default;
+        Check(Native.rm_beams_beam_check_f32(length, caseKind, a, load, e, i, extremeFibre, &r, &d), d);
+        return new BeamCheckResultF32(r.ForceA, r.ForceB, r.MomentA, r.MomentB, r.LargestShear, r.MomentValue, r.MomentX, r.DeflectionValue, r.DeflectionX, r.Stress, r.HasSpanRatio != 0 ? r.SpanRatio : null);
+    }
+
     /// <summary>An influence-line value.</summary>
     public static double InfluenceDeflection(double span, double section, double loadX, double e, double i)
     {

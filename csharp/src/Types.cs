@@ -141,3 +141,25 @@ public readonly record struct SpanSolutionF32(float ForceA, float ForceB, float 
 /// <summary>One span of the stiffness method with its loads.</summary>
 public readonly record struct StiffnessSpanF32(float Length, float E, float I, LoadF32[] Loads);
 
+
+/// <summary>The C record of the whole-beam check (double).</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal struct NBeamCheck
+{
+    public double ForceA, ForceB, MomentA, MomentB, LargestShear, MomentValue, MomentX, DeflectionValue, DeflectionX, Stress, SpanRatio;
+    public int HasSpanRatio;
+}
+
+/// <summary>The C record of the whole-beam check (float).</summary>
+[StructLayout(LayoutKind.Sequential)]
+internal struct NBeamCheckF32
+{
+    public float ForceA, ForceB, MomentA, MomentB, LargestShear, MomentValue, MomentX, DeflectionValue, DeflectionX, Stress, SpanRatio;
+    public int HasSpanRatio;
+}
+
+/// <summary>Reactions, largest shear, extreme moment and deflection, stress and span ratio of one beam; SpanRatio is null when the deflection is 0.</summary>
+public readonly record struct BeamCheckResult(double ForceA, double ForceB, double MomentA, double MomentB, double LargestShear, double MomentValue, double MomentX, double DeflectionValue, double DeflectionX, double Stress, double? SpanRatio);
+
+/// <summary>The single precision form of <see cref="BeamCheckResult"/>.</summary>
+public readonly record struct BeamCheckResultF32(float ForceA, float ForceB, float MomentA, float MomentB, float LargestShear, float MomentValue, float MomentX, float DeflectionValue, float DeflectionX, float Stress, float? SpanRatio);

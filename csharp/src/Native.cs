@@ -208,6 +208,14 @@ internal static unsafe partial class Native
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int rm_beams_continuous_at_f32(SpanLoadF32* spans, nuint n, nuint span, float x, float e, float i, BeamResponseF32* output, NDetail* detail);
 
+    [LibraryImport(Library, EntryPoint = "rm_beams_beam_check")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_beams_beam_check(double length, int case_kind, double a, double load, double e, double i, double extreme_fibre, NBeamCheck* output, NDetail* detail);
+
+    [LibraryImport(Library, EntryPoint = "rm_beams_beam_check_f32")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    internal static partial int rm_beams_beam_check_f32(float length, int case_kind, float a, float load, float e, float i, float extreme_fibre, NBeamCheckF32* output, NDetail* detail);
+
     [LibraryImport(Library, EntryPoint = "rm_beams_influence_deflection")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     internal static partial int rm_beams_influence_deflection(double span, double section, double load_x, double e, double i, double* output, NDetail* detail);
