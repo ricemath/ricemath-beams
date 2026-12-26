@@ -1,0 +1,30 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: beam_check_record
+module: whole_task
+status: implemented
+row: BEAMS-WHOLE-BEAM-CHECK-1-RS
+item: "pub struct BeamCheck<"
+signature: "pub struct BeamCheck<T>"
+summary: "The record that beam_check returns: a calculation, not a design check."
+case: "one beam of the eight cases of BeamCase; units of one set chosen by the caller"
+args: "length, case, e, i, extreme_fibre"
+fixture: simple_uniform
+formula: "no new formula: the record joins the reactions, the extremes (closed form, or search_extremes for ProppedPoint), the largest shear from the reactions and the load, stress = |moment| extreme_fibre / i and span_ratio = length / |deflection|; docs/methods/whole_task.md"
+rules: "length, the case inputs, e, i, extreme_fibre in argument order (I1 to I4); NoValue (I7)"
+extremes: "closed form, search for ProppedPoint"
+k_min: 16
+citations:
+  - source: "Euler-Bernoulli beam theory as the standard textbooks of the mechanics of materials give it (bending stress = M c / I). No textbook was read for this crate."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the two worked examples of the task text, calculated apart from this crate, relative tolerance 1e-9"
+    test: tests/whole_task.rs
+  - route: S
+    what: "each field is equal, bit for bit, to the direct call of the function that makes it (eight cases); the called functions have their own S route"
+    test: tests/whole_task.rs
+  - route: P
+    what: "every argument with a limit gives InvalidInput with its name for NaN, infinity and out of range; an overflow gives NoValue; a zero deflection gives no span ratio"
+    test: tests/whole_task.rs
+types: [f32, f64]

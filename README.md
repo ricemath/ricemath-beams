@@ -125,6 +125,7 @@ Each task has a guide page. See also the [guide index](https://github.com/ricema
 - [`continuous_span_ends`](#continuous_span_ends): returns Array of `SpanEnds`: moments (F·L), shears (F); inputs spans: length/a (L), w (F/L), p (F). Clapeyron equation on simple supports; outer moments zero.
 - [`continuous_at`](#continuous_at): returns `Response`: shear (F), moment (F·L), slope (rad), deflection (L); inputs spans as above, span index (dimensionless), x (L), e (F/L²), i (L⁴). x is local to the selected span; constant stiffness.
 - [`search_extremes`](#search_extremes): returns `Extremes`: moment (F·L), deflection (L), positions (L); inputs beam, e (F/L²), i (L⁴), couples (L). Bounded search; give each applied couple position.
+- [`whole_task::beam_check`](#beam_check): returns `BeamCheck`: reactions, largest shear (F), extremes (F·L, L), stress (F/L²), span ratio; inputs length (L), case, e (F/L²), i (L⁴), extreme_fibre (L). Rust only for now; not in the crate root.
 
 The root also exports these beam constructors. Each one returns a checked beam. Use the methods below on it.
 
@@ -1419,6 +1420,62 @@ Extremes { moment: Extreme { value: 45.000000, x: 3.000000 }, deflection: Extrem
 
 - **Method:** Looks at many points of the beam and refines the best ones. It can miss two peaks very close together.
 
+### `beam_check`
+
+- **In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+- **Call:**
+
+```rust,ignore
+pub fn beam_check<T: Float>(
+    length: T,
+    case: BeamCase<T>,
+    e: T,
+    i: T,
+    extreme_fibre: T,
+) -> Result<BeamCheck<T>, Error>
+```
+
+Use `ricemath_beams::whole_task::{beam_check, BeamCase}`; the crate root does not export them. The crate has no units: use one set, for example N, m and Pa.
+
+- **Inputs:**
+
+  - `length` (`T`, unit L): length of the beam. Limits: Above 0, finite.
+  - `case` (`BeamCase<T>`, no unit): `SimplePoint {a, p}`, `SimpleUniform {w}`, `CantileverPoint {a, p}`, `CantileverUniform {w}`, `FixedPoint {a, p}`, `FixedUniform {w}`, `ProppedPoint {a, p}` or `ProppedUniform {w}`. Limits: as the type of the same name.
+  - `e` (`T`, unit F/L²): modulus of elasticity. Limits: Above 0, finite.
+  - `i` (`T`, unit L⁴): second moment of area. Limits: Above 0, finite.
+  - `extreme_fibre` (`T`, unit L): distance from the neutral axis to the outer edge. Limits: Above 0, finite.
+
+- **Result:** A `BeamCheck`: `reactions`, `largest_shear`, `extremes`, `stress` (largest bending stress, absolute value) and `span_ratio` (`None` when the deflection is 0). It is a calculation, not a design check: it has no permitted stress and no safety factor.
+
+- **Errors:**
+
+- `Error::InvalidInput { name, reason }`: an input is not valid; `name` is the first bad argument in argument order.
+- `Error::NoValue { reason }`: a result is not finite in `f32` or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_beams::whole_task::{BeamCase, beam_check};
+let c = beam_check(
+    6.0_f64,
+    BeamCase::SimpleUniform { w: 10000.0 },
+    210e9,
+    8.356e-5,
+    0.15,
+)?;
+println!(
+    "{} {:.4} {:.1}",
+    c.reactions.force_a, c.extremes.deflection.value, c.stress
+);
+```
+
+```text
+30000 -0.0096 80780277.6
+```
+
+- **Method:** Joins the existing functions; no formula is written twice.
+
 **Reading the results of a beam**
 
 ### `length`
@@ -1650,7 +1707,7 @@ Give span, section, load position, E and I in that order. Span, E and I must be 
 Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
 
 <!-- bibliography:start -->
-Sources and methods: 20 of the 41 public functions of the checked modules are complete; 21 are in the gap list. See [the bibliography](docs/pages/bibliography.md) and [docs/missing-citations.txt](docs/missing-citations.txt).
+Sources and methods: 20 of the 42 public functions of the checked modules are complete; 22 are in the gap list. See [the bibliography](docs/pages/bibliography.md) and [docs/missing-citations.txt](docs/missing-citations.txt).
 <!-- bibliography:end -->
 
 ## Numbers with an uncertainty

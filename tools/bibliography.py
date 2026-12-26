@@ -27,6 +27,7 @@ SCOPE = [
     "src/superposition.rs",
     "src/uncertain.rs",
     "src/uncertain/end_moments.rs",
+    "src/whole_task.rs",
 ]
 KINDS = {"published", "textbook", "derived", "definition", "algorithm", "constants", "same-as"}
 READS = {"direct", "via", "none"}

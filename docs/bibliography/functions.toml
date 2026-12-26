@@ -182,3 +182,8 @@ note = "Calls reactions_propagate with no correlation."
 kind = "algorithm"
 method = "docs/methods/uncertain.md#measuredsimpleendmomentsat_u"
 note = "Calls at_propagate with no correlation."
+
+[beam_check]
+kind = "derived"
+method = "docs/methods/whole_task.md#beam_check"
+note = "Joins reactions, extremes and the bending stress M c / I of textbook beam theory. No textbook was read."

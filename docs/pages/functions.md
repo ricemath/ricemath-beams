@@ -874,6 +874,37 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Sources:** Method: `docs/methods/search.md#search_extremes`. Source: not complete yet; the function is in docs/missing-citations.txt.
 
+## The whole check of one beam in one call
+
+### beam_check
+
+**Status:** In Rust now (`ricemath_beams::whole_task::beam_check`). It is not in the crate root, and the other languages do not have it yet.
+
+**In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+**More detail:** The function builds the beam of the case with the type of the same name, reads the reactions, and takes the largest moment and deflection from `extremes` (from `search_extremes` for the propped beam with a point force). The largest shear is the larger of `|V|` at `x = 0` and just before `x = length`. The stress is `|moment| * extreme_fibre / i`. The span ratio is `length / |deflection|`. The record is a calculation, not a design check: it has no permitted stress and no safety factor.
+
+**How it fits:** For one value or one position use [reactions](#reactions), [extremes](#extremes) or [at](#at). For a measured input use `SimplePoint::new_u`, `reactions_u` and `extremes_u` of the measured beam types (see [Uncertainty in Rust](#uncertainty-in-rust)); there is no `beam_check_u`, because the position of the extreme value can change with the inputs.
+
+**Inputs:** The crate has no units: use one set, for example N, m and Pa.
+- `length`: length of the beam, in m. Above 0, finite.
+- `case`: one of `SimplePoint {a, p}`, `SimpleUniform {w}`, `CantileverPoint {a, p}`, `CantileverUniform {w}`, `FixedPoint {a, p}`, `FixedUniform {w}`, `ProppedPoint {a, p}`, `ProppedUniform {w}`. `a` in m from the left end, `p` in N and `w` in N/m, downward positive.
+- `e`: modulus of elasticity, in Pa. Above 0, finite.
+- `i`: second moment of area, in m4. Above 0, finite.
+- `extreme_fibre`: distance from the neutral axis to the outer edge, in m. Above 0, finite.
+
+**Result:** A `BeamCheck`: `reactions`, `largest_shear`, `extremes` (moment and deflection, each with value and `x`), `stress` and `span_ratio` (`None` when the deflection is 0). A downward load gives a negative deflection.
+
+**Example:** A simple span of 6 m with 10000 N/m, `e` 210e9 Pa, `i` 8.356e-5 m4, `extreme_fibre` 0.15 m gives support forces of 30000 N, a largest shear of 30000 N, a moment of 45000 N m at `x` 3, a deflection of -0.0096167 m at `x` 3, a stress of 80780277.6 Pa and a span ratio of 623.9.
+
+**It fails when:** It gives `InvalidInput` with the name of the first bad argument (`length`, the case inputs, `e`, `i`, `extreme_fibre`), or `NoValue` when a result is not finite.
+
+**Method:** Joins the existing functions; no formula is written twice.
+
+**Uncertainty:** Takes plain numbers only.
+
+**Sources:** Method: `docs/methods/whole_task.md#beam_check`. Source: not complete yet; the function is in docs/missing-citations.txt.
+
 ## Reading the results of a beam
 
 ### length

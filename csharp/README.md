@@ -587,7 +587,7 @@ in C#, for example `moving_max_moment` is `BeamMath.MovingMaxMoment`.
 
 **Method:** Uses the exact textbook equations for the peak of that beam type. Types without this method use `SearchExtremes`.
 
-Not in this language: BatchError, batch_kernel, influence_moment_batch, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, length 
+Not in this language: BatchError, batch_kernel, influence_moment_batch, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, length, beam_check
 
 These Rust-only items have no function in the C header. For batch work, call
 an influence method for each item. The total beam length is supplied by the caller.

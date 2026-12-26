@@ -79,7 +79,7 @@ These are the functions. `f64` and `f32` have the same members. Click a name to 
 
 `load()` returns `version`, `exports`, `functionNames`, `kinds`, `f64`, `f32` and `stiffness`. The package also exports `STATUS` and `BeamsError`.
 
-Not in this language: length
+Not in this language: length, beam_check
 
 ### `simple_point`
 
