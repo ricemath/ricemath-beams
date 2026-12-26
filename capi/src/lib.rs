@@ -3,6 +3,7 @@ use core::{ffi::c_char, panic::AssertUnwindSafe};
 use ricemath_beams::stiffness::{
     NodeSupport, SpanSolution, StiffnessSpan, stiffness_at, stiffness_solve,
 };
+use ricemath_beams::whole_task::{BeamCase, beam_check};
 use ricemath_beams::{
     Beam, CantileverEndCouple, CantileverPartialUniform, CantileverPoint, CantileverTriangular,
     CantileverUniform, ClosedFormExtremes, Error, Extremes, FixedPoint, FixedUniform, Float,
@@ -15,7 +16,6 @@ use ricemath_beams::{
     continuous_span_ends, influence_moment, influence_reaction_a, influence_reaction_b,
     influence_shear, moving_max_moment, moving_max_moment_at,
 };
-use ricemath_beams::whole_task::{BeamCase, beam_check};
 use std::panic::catch_unwind;
 macro_rules! constants {
     (statuses; $($name:ident = $value:literal, $text:literal;)*) => {
@@ -737,7 +737,8 @@ fn beam_check_record<T: Float>(
     (length, case, a, load): (T, i32, T, T),
     (e, i, extreme_fibre): (T, T, T),
 ) -> Result<RmBeamsBeamCheck<T>, Error> {
-    let c = beam_check(length, beam_case(case, a, load)?, e, i, extreme_fibre).map_err(load_name)?;
+    let c =
+        beam_check(length, beam_case(case, a, load)?, e, i, extreme_fibre).map_err(load_name)?;
     Ok(RmBeamsBeamCheck {
         force_a: c.reactions.force_a,
         force_b: c.reactions.force_b,
