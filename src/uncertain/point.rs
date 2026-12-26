@@ -1,7 +1,8 @@
 //! Point-load adapters with explicit enumeration of the two section formulas.
 use super::{
     Context, Jet, Measured, Unavailable, Uncertain, UncertainError, UncertainExtremes,
-    UncertainReactions, UncertainResponse, check_finite, finish_extremes, finish_reactions, finish_response,
+    UncertainReactions, UncertainResponse, check_finite, finish_extremes, finish_reactions,
+    finish_response,
 };
 use crate::{Beam, ClosedFormExtremes, Float, Response};
 
@@ -337,7 +338,11 @@ macro_rules! measured_point {
                 let [l, a, p] = self.inputs;
                 let inputs = [l, a, p, x, e, i];
                 check_finite(&inputs)?;
-                crate::$beam::at_propagate(inputs.map(|m| m.value()), inputs.map(|m| m.std_dev()), None)
+                crate::$beam::at_propagate(
+                    inputs.map(|m| m.value()),
+                    inputs.map(|m| m.std_dev()),
+                    None,
+                )
             }
             /// Returns extreme values and positions with measured e and i.
             /// # Usage

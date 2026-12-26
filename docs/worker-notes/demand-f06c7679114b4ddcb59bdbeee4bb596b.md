@@ -3,3 +3,4 @@ Plan: replace local `Measured` in src/uncertain.rs with `num_core::measured::Mea
 2. Local Float gets MeasuredFloat supertrait; add From<shared error> for local error; value()/std_dev() reads.
 3. tools/check_core_snapshot.py and gate step; tests/shared_measured.rs; docs.
 - run start: read measured.rs, uncertain.rs; vendor snapshot present.
+- edited src/uncertain*.rs, float.rs, Cargo; next influence.rs, build, tests, tools, docs

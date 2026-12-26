@@ -1,7 +1,7 @@
 //! Adapter for the simple span with prescribed end moments (no interior branch, no closed-form extremes).
 use super::{
-    Context, Measured, UncertainError, UncertainReactions, check_finite, UncertainResponse, finish_reactions,
-    finish_response,
+    Context, Measured, UncertainError, UncertainReactions, UncertainResponse, check_finite,
+    finish_reactions, finish_response,
 };
 use crate::{Beam, Float, SimpleEndMoments};
 

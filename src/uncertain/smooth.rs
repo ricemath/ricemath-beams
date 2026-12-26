@@ -1,7 +1,7 @@
 //! Adapters for beam formulas with no interior branch or candidate switch.
 use super::{
-    Context, Measured, UncertainError, check_finite, UncertainExtremes, UncertainReactions, UncertainResponse,
-    finish_extremes, finish_reactions, finish_response,
+    Context, Measured, UncertainError, UncertainExtremes, UncertainReactions, UncertainResponse,
+    check_finite, finish_extremes, finish_reactions, finish_response,
 };
 use crate::{Beam, ClosedFormExtremes, Float};
 
@@ -188,7 +188,11 @@ macro_rules! measured_smooth {
                 let [l, w] = self.inputs;
                 let inputs = [l, w, x, e, i];
                 check_finite(&inputs)?;
-                crate::$beam::at_propagate(inputs.map(|m| m.value()), inputs.map(|m| m.std_dev()), None)
+                crate::$beam::at_propagate(
+                    inputs.map(|m| m.value()),
+                    inputs.map(|m| m.std_dev()),
+                    None,
+                )
             }
             /// Propagates extreme values and positions with measured e and i.
             /// # Usage
