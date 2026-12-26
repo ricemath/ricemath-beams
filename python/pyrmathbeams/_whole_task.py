@@ -2,6 +2,7 @@
 """The whole check of one beam in one call: reactions, shear, moment, deflection and stress."""
 
 import ctypes as c
+import inspect
 from dataclasses import dataclass
 from enum import IntEnum
 from typing import Any
@@ -49,15 +50,24 @@ class BeamCheck:
     span_ratio: float | None
 
 
-def beam_check(
-    length: float,
-    case: BeamCase | int,
-    load: float,
-    e: float,
-    i: float,
-    extreme_fibre: float,
-    a: float = 0.0,
-) -> BeamCheck:
+_PARAMETERS = [
+    inspect.Parameter(
+        name, inspect.Parameter.POSITIONAL_OR_KEYWORD, annotation=note, default=default
+    )
+    for name, note, default in (
+        ("length", float, inspect.Parameter.empty),
+        ("case", BeamCase | int, inspect.Parameter.empty),
+        ("load", float, inspect.Parameter.empty),
+        ("e", float, inspect.Parameter.empty),
+        ("i", float, inspect.Parameter.empty),
+        ("extreme_fibre", float, inspect.Parameter.empty),
+        ("a", float, 0.0),
+    )
+]
+_SIGNATURE = inspect.Signature(_PARAMETERS, return_annotation=BeamCheck)
+
+
+def beam_check(*args: float, **inputs: float) -> BeamCheck:
     """Return the reactions, largest shear, extreme moment and deflection, stress and span ratio.
 
     Pass `length`, `case`, `load`, `e`, `i` and `extreme_fibre` (all required) and `a` (optional,
@@ -77,15 +87,18 @@ def beam_check(
     Example: `beam_check(length=6.0, case=BeamCase.SIMPLE_UNIFORM, load=10000.0, e=210e9,
     i=8.356e-5, extreme_fibre=0.15).moment` is `45000.0`.
     """
+    bound = _SIGNATURE.bind(*args, **inputs)  # the seven names, in the order of the stub
+    bound.apply_defaults()
+    given = bound.arguments
     out, detail = BEAM_CHECK(), Detail()
     status = LIB.rm_beams_beam_check(
-        length,
-        int(case),
-        a,
-        load,
-        e,
-        i,
-        extreme_fibre,
+        given["length"],
+        int(given["case"]),
+        given["a"],
+        given["load"],
+        given["e"],
+        given["i"],
+        given["extreme_fibre"],
         c.byref(out),
         c.byref(detail),
     )
@@ -100,3 +113,6 @@ def beam_check(
         out.stress,
         out.span_ratio if out.has_span_ratio else None,
     )
+
+
+beam_check.__signature__ = _SIGNATURE  # type: ignore[attr-defined]
