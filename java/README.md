@@ -204,6 +204,8 @@ It never returns a numeric status code. The two precisions share a method name.
 - `Response stiffnessAt(StiffnessSpan[] spans, int[] supports, long span, double x)`
 - `SpanSolutionF32[] stiffnessSolve(StiffnessSpanF32[] spans, int[] supports)`
 - `ResponseF32 stiffnessAt(StiffnessSpanF32[] spans, int[] supports, long span, float x)`
+- `BeamCheck beamCheck(double length, int caseKind, double a, double load, double e, double i, double extremeFibre)`
+- `BeamCheckF32 beamCheck(float length, int caseKind, float a, float load, float e, float i, float extremeFibre)`
 - `MovingMoment movingMaxMomentAt(double span, double section, double[] axles, double[] spacings)`
 - `MovingMoment movingMaxMoment(double span, double[] axles, double[] spacings)`
 - `MovingMomentF32 movingMaxMomentAt(float span, float section, float[] axles, float[] spacings)`
@@ -702,10 +704,29 @@ in Java, for example `moving_max_moment` is `movingMaxMoment`.
 
 **Method:** Uses the exact textbook equations for the peak of that beam type. Types without this method use `search_extremes`.
 
-Not in this language: BatchError, batch_kernel, influence_moment_batch, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, length, beam_check
+Not in this language: BatchError, batch_kernel, influence_moment_batch, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, length
 
 These Rust-only items have no function in the C header. For batch work, call
 an influence method for each item. The total beam length is supplied by the caller.
+
+### beam_check
+
+**In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+**Inputs:**
+- `length`: length of the beam. Above 0, finite.
+- `caseKind`: one of `Beams.CASE_SIMPLE_POINT`, `CASE_SIMPLE_UNIFORM`, `CASE_CANTILEVER_POINT`, `CASE_CANTILEVER_UNIFORM`, `CASE_FIXED_POINT`, `CASE_FIXED_UNIFORM`, `CASE_PROPPED_POINT`, `CASE_PROPPED_UNIFORM`.
+- `a`: where the force acts, from 0 up to `length`. Ignored for a uniform case.
+- `load`: the force `p` of a point case or the load `w` of a uniform case. Positive means down. Finite.
+- `e`: modulus of elasticity. Above 0, finite.
+- `i`: second moment of area. Above 0, finite.
+- `extremeFibre`: distance from the neutral axis to the outer edge. Above 0, finite.
+
+**Result:** A `BeamCheck` (or `BeamCheckF32`): `forceA`, `forceB`, `momentA`, `momentB`, `largestShear`, `momentValue`, `momentX`, `deflectionValue`, `deflectionX`, `stress` and `spanRatio`, an `OptionalDouble` that is empty when the deflection is 0.
+
+**It fails when:** It gives a `BeamsException` that names the argument when an input is not finite or is outside its limits (the error names the argument: `length`, `a`, `p` or `w`, `e`, `i`, `extreme_fibre`), or a result is not finite.
+
+**Method:** Joins the single functions of this library; no formula is written twice. Plain numbers only. A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them.
 
 ### influenceDeflection
 

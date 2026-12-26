@@ -207,11 +207,12 @@ Every function takes the output pointer `out`, then the optional error pointer `
 - [`continuous_at`](#continuous_at)
 - [`continuous_extremes`](#continuous_extremes)
 - [`search_extremes`](#search_extremes)
+- [`beam_check`](#beam_check)
 - [`reactions`](#reactions)
 - [`at`](#at)
 - [`extremes`](#extremes)
 
-Not in this language: length, beam_check
+Not in this language: length
 
 `rm_beams_beam` holds `kind` and `args[4]`. `args` are the arguments of the beam type, in order; unused items are ignored. You make a beam by filling the struct. Each beam kind has its own section below. `rm_beams_kind_name(kind)` gives the name of a kind as a static string (null for an unknown kind).
 
@@ -1552,6 +1553,39 @@ printf("%d %.15g %.15g %.15g %.15g\n", (int)s, x.moment_value, x.moment_x, x.def
 ```
 
 - **Method:** Uses the exact textbook equations for the peak of that beam type. Types without this method use `search_extremes`.
+
+### `beam_check`
+
+- **In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+- **Call:** `rm_beams_beam_check(length, case_kind, a, load, e, i, extreme_fibre, &out, &detail)`; the single precision form is `rm_beams_beam_check_f32`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | `double` | length | Length of the beam. | Above 0, finite. |
+| `case_kind` | `int32_t` | none | One of `RM_BEAMS_CASE_SIMPLE_POINT`, `RM_BEAMS_CASE_SIMPLE_UNIFORM`, `RM_BEAMS_CASE_CANTILEVER_POINT`, `RM_BEAMS_CASE_CANTILEVER_UNIFORM`, `RM_BEAMS_CASE_FIXED_POINT`, `RM_BEAMS_CASE_FIXED_UNIFORM`, `RM_BEAMS_CASE_PROPPED_POINT`, `RM_BEAMS_CASE_PROPPED_UNIFORM`. | A constant of the list. |
+| `a` | `double` | length | Where the force acts, from the left end. Ignored for a uniform case. | From 0 up to `length`, finite. |
+| `load` | `double` | force, or force per length | The force `p` of a point case, or the load `w` of a uniform case. Positive means down. | Any finite number. |
+| `e` | `double` | force per area | Modulus of elasticity. | Above 0, finite. |
+| `i` | `double` | length to the fourth power | Second moment of area. | Above 0, finite. |
+| `extreme_fibre` | `double` | length | Distance from the neutral axis to the outer edge. | Above 0, finite. |
+| `out` | `rm_beams_beam_check_t *` | none | Where the record goes. | Not null. |
+| `detail` | `rm_beams_error_detail *` | none | Where the error detail goes. | Null, or a valid pointer. |
+
+- **Result:** `rm_beams_beam_check_t`: `force_a`, `force_b`, `moment_a`, `moment_b`, `largest_shear`, `moment_value`, `moment_x`, `deflection_value`, `deflection_x`, `stress`, `span_ratio` and the flag `has_span_ratio`. `span_ratio` is NaN and `has_span_ratio` is 0 when the deflection is 0. A downward load gives a negative deflection.
+- **Errors:** The code is not 0 when an input is not finite or is outside its limits (the error names the argument: `length`, `a`, `p` or `w`, `e`, `i`, `extreme_fibre`), or a result is not finite. A null `out` gives `RM_BEAMS_NULL_POINTER`.
+- **Uncertainty:** Plain numbers only. A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them.
+- **Example:**
+
+```c
+rm_beams_beam_check_t r;
+int32_t s = rm_beams_beam_check(6.0, RM_BEAMS_CASE_SIMPLE_UNIFORM, 0.0, 10000.0, 210e9, 8.356e-5, 0.15, &r, NULL);
+printf("%d %.9g %.9g %.9g %d\n", (int)s, r.force_a, r.moment_value, r.largest_shear, r.has_span_ratio);
+```
+
+- **Method:** Joins the single functions of this library; no formula is written twice.
 
 ## Errors
 

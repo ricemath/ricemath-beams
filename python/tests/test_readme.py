@@ -22,6 +22,7 @@ FUNCTIONS = [
     "continuous_at",
     "stiffness_solve",
     "stiffness_at",
+    "beam_check",
     "search_extremes",
     "influence_deflection",
     "influence_slope",
