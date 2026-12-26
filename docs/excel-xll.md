@@ -2,11 +2,44 @@
 
 The [Excel user guide](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) explains every function, its inputs, results and errors.
 
-## Status
+## Install
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not published.
-It is not signed and will never be code-signed (owner decision D55).
-The current checkout registers the fourteen functions below.
+It is not signed and is never code-signed.
+It registers the fourteen functions below.
+
+## Build
+
+Run from the repository root on a host with mingw-w64 (`x86_64-w64-mingw32-gcc`),
+the Rust target `x86_64-pc-windows-gnu`, and Wine. The build commands are:
+
+```sh
+cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-beams-capi
+mkdir -p target/xll
+XLL_CC=x86_64-w64-mingw32-gcc
+XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
+NATIVE=$(cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-beams-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
+NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
+nice -n 10 "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c target/x86_64-pc-windows-gnu/release/libricemath_beams_capi.a $NATIVE -o target/xll/ricemath_beams.xll
+nice -n 10 "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c target/x86_64-pc-windows-gnu/release/libricemath_beams_capi.a $NATIVE -o target/xll/harness.exe
+```
+
+## Install and unblock
+
+1. Obtain the built `ricemath_beams.xll` and copy it to a trusted local folder.
+2. Before adding a downloaded file, right-click the copied XLL in Windows Explorer,
+   select **Properties**, tick **Unblock**, and select **Apply**, then **OK**.
+   Unblock appears only when Windows has marked the file as downloaded.
+3. In 64-bit Excel for Windows, open **File > Options > Add-ins**. In **Manage**,
+   select **Excel Add-ins**, select **Go**, then **Browse** to the copied XLL.
+   Enable its checkbox and select **OK**.
+4. Enter a formula from the example below. Unload the Office.js route first if it
+   registers the same names.
+
+The add-in is never signed. Windows SmartScreen or Excel may warn about an
+unsigned add-in. Unblock does not sign the file or establish its trustworthiness;
+use only a build that you trust. Organisation policy can still block loading,
+and these steps do not override that policy.
 
 ## Which route
 
@@ -92,50 +125,6 @@ Excel performs argument conversion before calling a numeric UDF and can also ret
 its own cell errors. The UDFs do not expose the optional C error-detail struct.
 A zero span is an example of `#NUM!`.
 
-## Build
-
-Run from the repository root on a host with mingw-w64 (`x86_64-w64-mingw32-gcc`),
-the Rust target `x86_64-pc-windows-gnu`, and Wine. The complete project check is:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The XLL steps build the C static library offline with two cargo jobs, cross-build
-`target/xll/ricemath_beams.xll` and `target/xll/harness.exe`, lint both translation
-units, then run the harness. The final line must be `GATE GREEN`; the gate requires all declared tools and targets.
-There is no signing step and no certificate placeholder.
-
-The equivalent focused build commands, from the same folder, are:
-
-```sh
-cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-beams-capi
-mkdir -p target/xll
-XLL_CC=x86_64-w64-mingw32-gcc
-XLL_FLAGS="-std=c11 -O2 -Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow -Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2 -Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer -Icapi/include -Iexcel-xll/src"
-NATIVE=$(cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-beams-capi --crate-type staticlib -- --print native-static-libs 2>&1 | sed -n 's/.*native-static-libs: //p')
-NATIVE=${NATIVE:--lkernel32 -ladvapi32 -lntdll -luserenv -lws2_32 -lbcrypt}
-nice -n 10 "$XLL_CC" $XLL_FLAGS -static-libgcc -shared excel-xll/src/xll.c target/x86_64-pc-windows-gnu/release/libricemath_beams_capi.a $NATIVE -o target/xll/ricemath_beams.xll
-nice -n 10 "$XLL_CC" $XLL_FLAGS -static-libgcc excel-xll/tests/harness.c target/x86_64-pc-windows-gnu/release/libricemath_beams_capi.a $NATIVE -o target/xll/harness.exe
-```
-
-## Install and unblock (owner steps)
-
-1. Obtain the built `ricemath_beams.xll` and copy it to a trusted local folder.
-2. Before adding a downloaded file, right-click the copied XLL in Windows Explorer,
-   select **Properties**, tick **Unblock**, and select **Apply**, then **OK**.
-   Unblock appears only when Windows has marked the file as downloaded.
-3. In 64-bit Excel for Windows, open **File > Options > Add-ins**. In **Manage**,
-   select **Excel Add-ins**, select **Go**, then **Browse** to the copied XLL.
-   Enable its checkbox and select **OK**.
-4. Enter a formula from the example below. Unload the Office.js route first if it
-   registers the same names.
-
-The add-in is never signed (D55). Windows SmartScreen or Excel may warn about an
-unsigned add-in. Unblock does not sign the file or establish its trustworthiness;
-use only the owner's trusted build. Organisation policy can still block loading,
-and these steps do not override that policy.
-
 ## The declarations
 
 `excel-xll/src/xll_abi.h` contains the project's own minimal Excel C API declaration
@@ -149,39 +138,6 @@ column offsets to 8 and 12, callback numbers (`xlfRegister = 149`, `xlFree = 163
 `xlGetName = 16393`, `xlCoerce = 16386`) and cell error numbers. `xltypeNum = 1`,
 `xltypeStr = 2`, `xltypeErr = 16` and `xlretSuccess = 0` identify the scalar values
 and callback success used here. These checks are specific to the Windows x64 ABI.
-
-## Lint and tests
-
-GCC uses C11 and the full warning/analyser flags in the build block above, including
-`-Werror` and `-fanalyzer`. The gate runs clang-tidy with `excel-xll/.clang-tidy`,
-a Windows GNU target, and the MinGW system headers. It runs cppcheck with
-`--platform=win64 --enable=warning,style,performance,portability --error-exitcode=1
---inline-suppr --std=c11 --quiet -D_WIN64`, and both project include directories.
-A lint exception must use `// NOLINT(<check>): <reason>` or
-`// cppcheck-suppress <id> ; <reason>`.
-
-The gate's harness command is:
-
-```sh
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_beams.xll target/xll/fixture_results.tsv tests/fixtures
-```
-
-The prefix stays in `target/xll/wine`; the DLL overrides disable Mono and HTML
-components. The gate generates `target/xll/fixture_results.tsv` first. The current
-harness checks the registered functions with its numeric and invalid-input
-cases against the C API with bit equality. It also consumes the results file and
-replays the registered f64 fixture rows with bit equality, reporting unregistered
-f64 rows separately. The XLL accepts f64 inputs, so f32 rows are not replayed.
-It also checks registration, callbacks and ABI facts without requiring Excel.
-This does not replace an owner installation check in Excel.
-
-`excel-xll/tests/docs.h` is included in `harness.c`, so it is compiled, linked and
-linted by the existing gate commands. It requires a table row for every registered
-Excel name and compares the example below against calls to the exported XLL UDFs.
-The first differing line is printed with its expected and documented values.
-The check also mutates each example line and the closing fence in memory to verify
-that changes fail comparison. It reads `docs/excel-xll.md` relative to the repository
-root; a missing document fails the check.
 
 ## Example
 
@@ -244,4 +200,50 @@ no core uncertain API and retain their existing worksheet forms.
 
 ## Open items
 
-The forms with an uncertainty `BEAMS.REACTIONS_U` and `BEAMS.EXTREMES_U` are not written yet. The C library has `rm_beams_reactions_u` and `rm_beams_extremes_u`. The task that adds them also adds the shape for beam inputs with a standard deviation for each input.
+The forms with an uncertainty `BEAMS.REACTIONS_U` and `BEAMS.EXTREMES_U` are not written yet. The C library has `rm_beams_reactions_u` and `rm_beams_extremes_u`. The same work also adds the shape for beam inputs with a standard deviation for each input.
+
+## Technical notes
+
+The complete project check is:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The XLL steps build the C static library offline with two cargo jobs, cross-build
+`target/xll/ricemath_beams.xll` and `target/xll/harness.exe`, lint both translation
+units, then run the harness. The final line must be `GATE GREEN`; the gate requires all declared tools and targets.
+There is no signing step and no certificate placeholder.
+
+### Lint and tests
+
+GCC uses C11 and the full warning/analyser flags in the build block above, including
+`-Werror` and `-fanalyzer`. The gate runs clang-tidy with `excel-xll/.clang-tidy`,
+a Windows GNU target, and the MinGW system headers. It runs cppcheck with
+`--platform=win64 --enable=warning,style,performance,portability --error-exitcode=1
+--inline-suppr --std=c11 --quiet -D_WIN64`, and both project include directories.
+A lint exception must use `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>`.
+
+The gate's harness command is:
+
+```sh
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_beams.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The prefix stays in `target/xll/wine`; the DLL overrides disable Mono and HTML
+components. The gate generates `target/xll/fixture_results.tsv` first. The current
+harness checks the registered functions with its numeric and invalid-input
+cases against the C API with bit equality. It also consumes the results file and
+replays the registered f64 fixture rows with bit equality, reporting unregistered
+f64 rows separately. The XLL accepts f64 inputs, so f32 rows are not replayed.
+It also checks registration, callbacks and ABI facts without requiring Excel.
+This does not replace an installation check in Excel.
+
+`excel-xll/tests/docs.h` is included in `harness.c`, so it is compiled, linked and
+linted by the existing gate commands. It requires a table row for every registered
+Excel name and compares the example below against calls to the exported XLL UDFs.
+The first differing line is printed with its expected and documented values.
+The check also mutates each example line and the closing fence in memory to verify
+that changes fail comparison. It reads `docs/excel-xll.md` relative to the repository
+root; a missing document fails the check.
