@@ -18,7 +18,7 @@ Once the add-in is loaded, type a formula with the `BEAMS.` prefix in a cell.
 
 ### Office add-in build and sideload
 
-These are **owner steps**; the gate does not sideload. Use an Excel host supporting custom functions and shared runtime.
+Do these steps by hand on your computer. Use an Excel host supporting custom functions and shared runtime.
 The URLs `https://localhost:3000/...` are placeholders for local HTTPS hosting.
 The repository provides no deployed service, HTTPS server or certificate.
 
@@ -42,8 +42,8 @@ The repository provides no deployed service, HTTPS server or certificate.
    `target/excel/dist/excel/manifest.xml`, and try the numeric formulas below.
    The exact upload entry depends on the host and its add-in policy.
 5. The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml`
-   is an owner check with separately installed tooling. The gate runs only the
-   repository's offline manifest check. Live Excel, HTTPS trust, and online
+   is a check that you can run with separately installed tooling. The
+   repository has an offline manifest check. Live Excel, HTTPS trust, and online
    validation are not covered by Node tests.
 
 Build tools: use Cargo, Node 22, and TypeScript with erasable syntax and relative import-extension rewriting.

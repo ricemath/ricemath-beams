@@ -98,7 +98,7 @@ Use the extracted `include/` and `lib/` paths in your compiler command.
 
 ## Quick start
 
-The program below is `capi/examples/example.c`. It gets reactions, extreme values, values at a place, a beam with many loads, a moving train and a continuous beam. At the end it makes an error on purpose and reads the status code and the error detail. The gate builds it with the static and the shared library, runs both, and compares each output with the block after it.
+The program below is `capi/examples/example.c`. It gets reactions, extreme values, values at a place, a beam with many loads, a moving train and a continuous beam. At the end it makes an error on purpose and reads the status code and the error detail. It is built with the static and the shared library, runs both, and compares each output with the block after it.
 
 ```c
 /* Example of docs/c-api.md: the gate builds it and compares its output with the document. */
