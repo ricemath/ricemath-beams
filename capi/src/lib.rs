@@ -15,6 +15,7 @@ use ricemath_beams::{
     continuous_span_ends, influence_moment, influence_reaction_a, influence_reaction_b,
     influence_shear, moving_max_moment, moving_max_moment_at,
 };
+use ricemath_beams::whole_task::BeamCase;
 use std::panic::catch_unwind;
 macro_rules! constants {
     (statuses; $($name:ident = $value:literal, $text:literal;)*) => {
@@ -738,6 +739,82 @@ additional_exports!(
     rm_beams_influence_slope_f32,
     rm_beams_continuous_extremes_f32
 );
+constants!(i32;
+    RM_BEAMS_CASE_SIMPLE_POINT = 0; RM_BEAMS_CASE_SIMPLE_UNIFORM = 1;
+    RM_BEAMS_CASE_CANTILEVER_POINT = 2; RM_BEAMS_CASE_CANTILEVER_UNIFORM = 3;
+    RM_BEAMS_CASE_FIXED_POINT = 4; RM_BEAMS_CASE_FIXED_UNIFORM = 5;
+    RM_BEAMS_CASE_PROPPED_POINT = 6; RM_BEAMS_CASE_PROPPED_UNIFORM = 7;
+);
+record!([Default] RmBeamsBeamCheck<T> {
+    force_a: T, force_b: T, moment_a: T, moment_b: T, largest_shear: T,
+    moment_value: T, moment_x: T, deflection_value: T, deflection_x: T,
+    stress: T, span_ratio: T, has_span_ratio: i32
+});
+/// Make the case of the whole-beam check from its C code; `a` is the position of a point force and
+/// `load` is the force `p` or the uniform load `w`.
+fn beam_case_from_code<T: Float>(code: i32, a: T, load: T) -> Result<BeamCase<T>, Error> {
+    Ok(match code {
+        RM_BEAMS_CASE_SIMPLE_POINT => BeamCase::SimplePoint { a, p: load },
+        RM_BEAMS_CASE_SIMPLE_UNIFORM => BeamCase::SimpleUniform { w: load },
+        RM_BEAMS_CASE_CANTILEVER_POINT => BeamCase::CantileverPoint { a, p: load },
+        RM_BEAMS_CASE_CANTILEVER_UNIFORM => BeamCase::CantileverUniform { w: load },
+        RM_BEAMS_CASE_FIXED_POINT => BeamCase::FixedPoint { a, p: load },
+        RM_BEAMS_CASE_FIXED_UNIFORM => BeamCase::FixedUniform { w: load },
+        RM_BEAMS_CASE_PROPPED_POINT => BeamCase::ProppedPoint { a, p: load },
+        RM_BEAMS_CASE_PROPPED_UNIFORM => BeamCase::ProppedUniform { w: load },
+        _ => {
+            return Err(Error::InvalidInput {
+                name: "case_kind",
+                reason: "is not a known case",
+            });
+        }
+    })
+}
+/// The load of the C boundary is one argument named `load`: the core names `p` and `w` map to it.
+fn load_name(err: Error) -> Error {
+    match err {
+        Error::InvalidInput {
+            name: "p" | "w",
+            reason,
+        } => Error::InvalidInput {
+            name: "load",
+            reason,
+        },
+        other => other,
+    }
+}
+fn beam_check_dyn<T: Float>(
+    length: T,
+    (case_kind, a, load): (i32, T, T),
+    (e, i, extreme_fibre): (T, T, T),
+) -> Result<RmBeamsBeamCheck<T>, Error> {
+    let case = beam_case_from_code(case_kind, a, load)?;
+    let c = ricemath_beams::whole_task::beam_check(length, case, e, i, extreme_fibre)
+        .map_err(load_name)?;
+    Ok(RmBeamsBeamCheck {
+        force_a: c.reactions.force_a,
+        force_b: c.reactions.force_b,
+        moment_a: c.reactions.moment_a,
+        moment_b: c.reactions.moment_b,
+        largest_shear: c.largest_shear,
+        moment_value: c.extremes.moment.value,
+        moment_x: c.extremes.moment.x,
+        deflection_value: c.extremes.deflection.value,
+        deflection_x: c.extremes.deflection.x,
+        stress: c.stress,
+        span_ratio: c.span_ratio.unwrap_or(T::NAN),
+        has_span_ratio: i32::from(c.span_ratio.is_some()),
+    })
+}
+macro_rules! whole_task_exports {
+    ($t:ty, $name:ident) => {
+        boundary!($name, (length: $t, case_kind: i32, a: $t, load: $t, e: $t, i: $t, extreme_fibre: $t), RmBeamsBeamCheck<$t>, "`out` points to one record.", out, {
+            Ok(beam_check_dyn(length, (case_kind, a, load), (e, i, extreme_fibre))?)
+        });
+    };
+}
+whole_task_exports!(f64, rm_beams_beam_check);
+whole_task_exports!(f32, rm_beams_beam_check_f32);
 #[cfg(test)]
 mod tests {
     use super::*;
