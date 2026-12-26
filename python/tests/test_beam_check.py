@@ -3,6 +3,7 @@
 
 import json
 import math
+import shutil
 import struct
 import subprocess
 from pathlib import Path
@@ -77,9 +78,18 @@ def flat(c: beams.BeamCheck) -> list[float]:
 
 def test_same_bits_as_rust() -> None:
     """Given each worked example, when called, then the numbers have the bits of the Rust result."""
-    cmd = ["cargo", "run", "--offline", "--locked", "--quiet", "-p", "ricemath-beams-wasm"]
     done = subprocess.run(
-        [*cmd, "--example", "beam_check_results"],
+        [
+            shutil.which("cargo") or "cargo",
+            "run",
+            "--offline",
+            "--locked",
+            "--quiet",
+            "-p",
+            "ricemath-beams-wasm",
+            "--example",
+            "beam_check_results",
+        ],
         cwd=ROOT,
         capture_output=True,
         text=True,

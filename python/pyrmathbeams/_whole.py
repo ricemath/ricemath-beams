@@ -32,7 +32,7 @@ class BeamCheck:
     Attributes:
         reactions: The support forces (positive up) and the fixed-end moments.
         largest_shear: The largest absolute shear force, in N.
-        extremes: The moment and the deflection with the largest absolute value, with their positions.
+        extremes: The moment and the deflection of largest absolute value, with their positions.
         stress: The largest bending stress as an absolute value, `|moment| * extreme_fibre / i`.
         span_ratio: `length / |deflection|`; `None` when the deflection is 0.
 
@@ -40,6 +40,7 @@ class BeamCheck:
         >>> c = beam_check(6.0, BeamCase.SIMPLE_UNIFORM, 210e9, 8.356e-5, 0.15, w=10000.0)
         >>> c.reactions.force_a, c.extremes.moment_value
         (30000.0, 45000.0)
+
     """
 
     reactions: Any
@@ -79,6 +80,7 @@ def _factory(suffix: str) -> Callable[..., BeamCheck]:
         Example:
             >>> beam_check(6.0, BeamCase.SIMPLE_UNIFORM, 210e9, 8.356e-5, 0.15, w=10000.0).stress
             80780277.64...
+
         """
         case = BeamCase(case)
         names = {"w"} if case % 2 else {"a", "p"}
@@ -89,7 +91,7 @@ def _factory(suffix: str) -> Callable[..., BeamCheck]:
         out = record()
         detail = Detail()
         status = function(
-            length, int(case), point, load, e, i, extreme_fibre, c.byref(out), c.byref(detail)
+            length, int(case), point, force, e, i, extreme_fibre, c.byref(out), c.byref(detail)
         )
         check(status, detail)
         values = [getattr(out, f) for f in ("force_a", "force_b", "moment_a", "moment_b")]

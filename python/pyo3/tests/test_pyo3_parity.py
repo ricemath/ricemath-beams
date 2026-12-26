@@ -14,7 +14,8 @@ from test_pyo3_errors import native, verify
 
 ROOT = Path(__file__).resolve().parents[3]
 # The ctypes functions of the source modules search, continuous extremes and influence deflection
-# and slope, and the whole beam check, are not in the pyo3 module yet: a dependent continuation row adds them and removes
+# and slope, and the whole beam check, are not in the pyo3 module yet: a dependent continuation
+# row adds them and removes
 # them from this set.
 PENDING = {"search_extremes", "continuous_extremes", "influence_deflection", "influence_slope"}
 PENDING.add("beam_check")
