@@ -176,7 +176,7 @@ fn closed<T: Float, B: ClosedFormExtremes<T>>(
 /// # References
 ///
 /// Method: `docs/methods/whole_task.md#beam_check`.
-/// Source: not complete yet; locator missing.
+/// Source: not complete yet; the function is in docs/missing-citations.txt.
 pub fn beam_check<T: Float>(
     length: T,
     case: BeamCase<T>,

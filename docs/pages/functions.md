@@ -903,6 +903,8 @@ The batch functions are in the Rust library only. They give many results in one 
 
 **Uncertainty:** Takes plain numbers only.
 
+**Sources:** Method: `docs/methods/whole_task.md#beam_check`. Source: not complete yet; the function is in docs/missing-citations.txt.
+
 ## Reading the results of a beam
 
 ### length

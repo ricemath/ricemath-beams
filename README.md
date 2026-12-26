@@ -1698,7 +1698,7 @@ Give span, section, load position, E and I in that order. Span, E and I must be 
 Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
 
 <!-- bibliography:start -->
-Sources and methods: 20 of the 41 public functions of the checked modules are complete; 21 are in the gap list. See [the bibliography](docs/pages/bibliography.md) and [docs/missing-citations.txt](docs/missing-citations.txt).
+Sources and methods: 20 of the 42 public functions of the checked modules are complete; 22 are in the gap list. See [the bibliography](docs/pages/bibliography.md) and [docs/missing-citations.txt](docs/missing-citations.txt).
 <!-- bibliography:end -->
 
 ## Numbers with an uncertainty

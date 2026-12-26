@@ -496,8 +496,30 @@ fn readme_example_28() -> Result<String, ricemath_beams::Error> {
     Ok(take_printed())
 }
 
-/// README example `length`.
+/// README example `beam_check`.
 fn readme_example_29() -> Result<String, ricemath_beams::Error> {
+    macro_rules! println {
+        ($($t:tt)*) => {
+            capture(&format!($($t)*))
+        };
+    }
+    use ricemath_beams::whole_task::{BeamCase, beam_check};
+    let c = beam_check(
+        6.0_f64,
+        BeamCase::SimpleUniform { w: 10000.0 },
+        210e9,
+        8.356e-5,
+        0.15,
+    )?;
+    println!(
+        "{} {:.4} {:.1}",
+        c.reactions.force_a, c.extremes.deflection.value, c.stress
+    );
+    Ok(take_printed())
+}
+
+/// README example `length`.
+fn readme_example_30() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
             capture(&format!($($t)*))
@@ -510,7 +532,7 @@ fn readme_example_29() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `reactions`.
-fn readme_example_30() -> Result<String, ricemath_beams::Error> {
+fn readme_example_31() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
             capture(&format!($($t)*))
@@ -523,7 +545,7 @@ fn readme_example_30() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `at`.
-fn readme_example_31() -> Result<String, ricemath_beams::Error> {
+fn readme_example_32() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
             capture(&format!($($t)*))
@@ -537,7 +559,7 @@ fn readme_example_31() -> Result<String, ricemath_beams::Error> {
 }
 
 /// README example `extremes`.
-fn readme_example_32() -> Result<String, ricemath_beams::Error> {
+fn readme_example_33() -> Result<String, ricemath_beams::Error> {
     macro_rules! println {
         ($($t:tt)*) => {
             capture(&format!($($t)*))
@@ -554,7 +576,7 @@ fn readme_example_32() -> Result<String, ricemath_beams::Error> {
 fn readme_examples_print_their_output() -> Result<(), Box<dyn core::error::Error>> {
     let readme = include_str!("../README.md");
     let source = include_str!("doc_examples.rs");
-    let runs: [fn() -> Result<String, ricemath_beams::Error>; 33] = [
+    let runs: [fn() -> Result<String, ricemath_beams::Error>; 34] = [
         readme_example_0,
         readme_example_1,
         readme_example_2,
@@ -588,6 +610,7 @@ fn readme_examples_print_their_output() -> Result<(), Box<dyn core::error::Error
         readme_example_30,
         readme_example_31,
         readme_example_32,
+        readme_example_33,
     ];
     let mut printed = Vec::new();
     let mut expected_all = Vec::new();
