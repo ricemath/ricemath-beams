@@ -71,6 +71,51 @@ class Response:
     slope: float
     deflection: float
 
+class BeamCase(IntEnum):
+    SIMPLE_POINT = 0
+    SIMPLE_UNIFORM = 1
+    CANTILEVER_POINT = 2
+    CANTILEVER_UNIFORM = 3
+    FIXED_POINT = 4
+    FIXED_UNIFORM = 5
+    PROPPED_POINT = 6
+    PROPPED_UNIFORM = 7
+
+@dataclass(frozen=True)
+class BeamCheck:
+    force_a: float
+    force_b: float
+    moment_a: float
+    moment_b: float
+    largest_shear: float
+    moment_value: float
+    moment_x: float
+    deflection_value: float
+    deflection_x: float
+    stress: float
+    span_ratio: float | None
+
+def beam_check(
+    *,
+    length: float,
+    case: int,
+    e: float,
+    i: float,
+    extreme_fibre: float,
+    a: float = 0.0,
+    load: float = 0.0,
+) -> BeamCheck: ...
+def beam_check_f32(
+    *,
+    length: float,
+    case: int,
+    e: float,
+    i: float,
+    extreme_fibre: float,
+    a: float = 0.0,
+    load: float = 0.0,
+) -> BeamCheck: ...
+
 @dataclass(frozen=True)
 class Extremes:
     moment_value: float

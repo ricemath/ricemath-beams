@@ -38,12 +38,20 @@ FIELDS = {
     "SpanEnds": "moment_left moment_right shear_left shear_right",
     "SpanSolution": "force_a force_b moment_a moment_b deflection_a slope_a deflection_b slope_b",
 }
+CHECK_FIELDS = (
+    "force_a force_b moment_a moment_b largest_shear moment_value moment_x "
+    "deflection_value deflection_x stress span_ratio"
+).split()
 TYPES, PROTOTYPES = {}, {}
 for suffix, scalar in (("", c.c_double), ("_f32", c.c_float)):
     types = {
         name: record(name + suffix, [(f, scalar) for f in fields.split()])
         for name, fields in FIELDS.items()
     }
+    types["BeamCheck"] = record(
+        "BeamCheck" + suffix,
+        [*[(f, scalar) for f in CHECK_FIELDS], ("has_span_ratio", c.c_int32)],
+    )
     types["Beam"] = record("Beam" + suffix, [("kind", c.c_uint32), ("args", scalar * 4)])
     types["Load"] = record("Load" + suffix, [("kind", c.c_uint32), ("args", scalar * 4)])
     types["LoadedBeam"] = record(
@@ -96,6 +104,17 @@ reactions b Reactions
 at bfff Response
 extremes bff Extremes
 search_extremes bffpn Extremes"""
+    PROTOTYPES["beam_check" + suffix] = (
+        c.c_int32,
+        [
+            scalar,
+            c.c_int32,
+            *[scalar] * 4,
+            scalar,
+            c.POINTER(types["BeamCheck"]),
+            c.POINTER(Detail),
+        ],
+    )
     for row in table.splitlines():
         name, args, output = row.split()
         result = scalar if output == "f" else types[output]
