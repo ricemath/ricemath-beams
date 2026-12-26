@@ -443,6 +443,29 @@ dotnet build csharp/package-test/RiceMath.Beams.PackageTests.csproj -c Release -
 env -u RICEMATH_BEAMS_LIB dotnet target/csharp/bin/RiceMath.Beams.PackageTests/Release/RiceMath.Beams.PackageTests.dll \
   target/csharp/fixture_results.tsv capi/include/ricemath_beams.h csharp/README.md tests/data/uncertain_reference.tsv
 
+step "Visual Basic: tool check, strict build with no package source, tests over the C# assembly, page and its example"
+command -v dotnet >/dev/null 2>&1 || { echo "ERROR: required tool dotnet is not installed"; exit 1; }
+vb_check=$(grep -m1 '^command -v dotnet .*echo "ERROR' tools/gate.sh)
+vb_missing=$(env PATH=/nonexistent /bin/bash -c "$vb_check" 2>&1 || true)
+case "$vb_missing" in *"required tool dotnet"*) ;; *) fail "a PATH without dotnet must stop with an error that names dotnet" ;; esac
+mkdir -p target/vb/nosrc target/vb/example
+for vb_project in vb/example/Example.vbproj vb/tests/RiceMath.Beams.Vb.Tests.vbproj; do
+  dotnet restore "$vb_project" -p:RestoreSources="$PWD/target/vb/nosrc" --nologo -v q
+  dotnet build "$vb_project" -c Release --nologo -v q -warnaserror --no-restore
+done
+export RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so"
+dotnet target/vb/bin/RiceMath.Beams.Vb.Tests/Release/RiceMath.Beams.Vb.Tests.dll \
+  target/java/fixture_results.tsv capi/include vb/README.md tests/data/uncertain_reference.tsv
+awk '/^```vb$/ {block=1; next} block && /^```$/ {exit} block {print}' vb/README.md > target/vb/example/Program.vb
+awk '/^```text$/ {block=1; next} block && /^```$/ {exit} block {print}' vb/README.md > target/vb/example/expected.txt
+[ -s target/vb/example/Program.vb ] && [ -s target/vb/example/expected.txt ] || fail "the Visual Basic page has no example or no output"
+diff -u vb/example/Program.vb target/vb/example/Program.vb
+dotnet target/vb/bin/Example/Release/Example.dll > target/vb/example/output.txt
+diff -u target/vb/example/expected.txt target/vb/example/output.txt
+unset RICEMATH_BEAMS_LIB
+if grep -rn "Visual Basic (under construction)" --include=*.md --exclude-dir=target --exclude-dir=.git . >/dev/null 2>&1; then fail "a page calls Visual Basic under construction"; fi
+printf 'Visual Basic page: complete example program and output agree\n'
+
 step "Ada: each C function with an uncertainty form has one in ada/"
 python3 -I tools/check_ada_uncertain_coverage.py --selftest
 python3 -I tools/check_ada_uncertain_coverage.py

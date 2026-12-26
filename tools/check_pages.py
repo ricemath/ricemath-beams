@@ -11,7 +11,6 @@ import sys
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-beams/blob/main/"
-UC = "docs/pages/under-construction.md#"
 LANGS = [
     ("Rust", "README.md"),
     ("Go", "go/README.md"),
@@ -29,7 +28,7 @@ LANGS = [
     ("Excel", "docs/excel.md"),
     ("PHP", "php/README.md"),
     ("Swift", "swift/README.md"),
-    ("Visual Basic (under construction)", UC + "vb"),
+    ("Visual Basic", "vb/README.md"),
     ("COBOL", "cobol/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({BASE}{p})" for n, p in LANGS)
@@ -62,6 +61,7 @@ PAGES = [
     "kotlin/README.md",
     "php/README.md",
     "swift/README.md",
+    "vb/README.md",
     "csharp/README.md",
     "wasm/js/README.md",
     "go/README.md",

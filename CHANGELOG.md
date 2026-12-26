@@ -12,6 +12,7 @@ What is new for a user of each release. The date is the day that the release wen
 - Ada, Excel (Office.js), Perl and Excel XLL: `loaded_reactions`, `loaded_at` and `loaded_extremes`; XLL `reactions`; the XLL `_U` forms of `reactions` and `extremes` are open.
 - Kotlin: package `com.ricemath.beams.kotlin` over the Java package, with named and default arguments, tests for the C headers, the replay data, errors and the page in the gate, and the page `kotlin/README.md`.
 - PHP: package `ricemath/beams` (`RiceMath\Beams`) over the C library with the PHP FFI, `tools/gen_php.py` for the C declarations, tests for the C headers, the replay data, errors, the loader and the page in the gate, and the page `php/README.md`.
+- Visual Basic: example, test program and page `vb/README.md` for VB.NET over the C# assembly, with the test and the page example in the gate.
 - Swift: package `RiceMathBeams` over the C library for Swift 6 on Linux, with tests for the C headers, the replay data, errors, four threads and the page in the gate, and the page `swift/README.md`.
 - Gate image: Kotlin 2.5.0 (`kotlinc`), Swift (`swift`) and PHP with FFI (`php`, checked by `check-tools.sh`) are added.
 - Gate image: workflow `gate-image` and `docker/gate/` build the shared tool image; `tests/gate_image_files.rs` checks its files.
