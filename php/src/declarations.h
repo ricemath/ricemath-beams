@@ -22,6 +22,8 @@ typedef struct rm_beams_stiffness_span { double length, e, i; const rm_beams_loa
 typedef struct rm_beams_stiffness_span_f32 { float length, e, i; const rm_beams_load_f32 *loads; size_t count; } rm_beams_stiffness_span_f32;
 typedef struct rm_beams_span_solution { double force_a, force_b, moment_a, moment_b, deflection_a, slope_a, deflection_b, slope_b; } rm_beams_span_solution;
 typedef struct rm_beams_span_solution_f32 { float force_a, force_b, moment_a, moment_b, deflection_a, slope_a, deflection_b, slope_b; } rm_beams_span_solution_f32;
+typedef struct rm_beams_beam_check_record { double force_a, force_b, moment_a, moment_b, largest_shear, moment_value, moment_x, deflection_value, deflection_x, stress, span_ratio; int32_t has_span_ratio; } rm_beams_beam_check_t;
+typedef struct rm_beams_beam_check_record_f32 { float force_a, force_b, moment_a, moment_b, largest_shear, moment_value, moment_x, deflection_value, deflection_x, stress, span_ratio; int32_t has_span_ratio; } rm_beams_beam_check_f32_t;
 int32_t rm_beams_reactions(const rm_beams_beam *beam, rm_beams_reactions_t *out, rm_beams_error_detail *detail);
 int32_t rm_beams_at(const rm_beams_beam *beam, double x, double e, double i, rm_beams_response *out, rm_beams_error_detail *detail);
 int32_t rm_beams_extremes(const rm_beams_beam *beam, double e, double i, rm_beams_extremes_t *out, rm_beams_error_detail *detail);
@@ -62,6 +64,8 @@ int32_t rm_beams_continuous_extremes(const rm_beams_span_load *spans, size_t n, 
 int32_t rm_beams_influence_deflection_f32(float span, float section, float load_x, float e, float i, float *out, rm_beams_error_detail *detail);
 int32_t rm_beams_influence_slope_f32(float span, float section, float load_x, float e, float i, float *out, rm_beams_error_detail *detail);
 int32_t rm_beams_continuous_extremes_f32(const rm_beams_span_load_f32 *spans, size_t n, float e, float i, rm_beams_extremes_f32_t *out, rm_beams_error_detail *detail);
+int32_t rm_beams_beam_check(double length, int32_t case_kind, double a, double load, double e, double i, double extreme_fibre, rm_beams_beam_check_t *out, rm_beams_error_detail *detail);
+int32_t rm_beams_beam_check_f32(float length, int32_t case_kind, float a, float load, float e, float i, float extreme_fibre, rm_beams_beam_check_f32_t *out, rm_beams_error_detail *detail);
 int32_t rm_beams_error_kind(int32_t code);
 const char *rm_beams_error_kind_name(int32_t code);
 const char *rm_beams_status_name(int32_t status);
