@@ -174,6 +174,46 @@ def moving_max_moment_at(
     spacings: Seq,
 ) -> MovingMoment: ...
 def moving_max_moment(span: float, axles: Seq, spacings: Seq) -> MovingMoment: ...
+class BeamCase(IntEnum):
+    SIMPLE_POINT = 0
+    SIMPLE_UNIFORM = 1
+    CANTILEVER_POINT = 2
+    CANTILEVER_UNIFORM = 3
+    FIXED_POINT = 4
+    FIXED_UNIFORM = 5
+    PROPPED_POINT = 6
+    PROPPED_UNIFORM = 7
+
+@dataclass(frozen=True)
+class BeamCheck:
+    reactions: Reactions
+    largest_shear: float
+    extremes: Extremes
+    stress: float
+    span_ratio: float | None
+
+def beam_check(
+    length: float,
+    case: BeamCase,
+    e: float,
+    i: float,
+    extreme_fibre: float,
+    *,
+    a: float | None = None,
+    p: float | None = None,
+    w: float | None = None,
+) -> BeamCheck: ...
+def beam_check_f32(
+    length: float,
+    case: BeamCase,
+    e: float,
+    i: float,
+    extreme_fibre: float,
+    *,
+    a: float | None = None,
+    p: float | None = None,
+    w: float | None = None,
+) -> BeamCheck: ...
 @overload
 def search_extremes(beam: Beam, e: float, i: float, couples: Seq) -> Extremes: ...
 @overload
