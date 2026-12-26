@@ -38,10 +38,19 @@ FIELDS = {
     "SpanEnds": "moment_left moment_right shear_left shear_right",
     "SpanSolution": "force_a force_b moment_a moment_b deflection_a slope_a deflection_b slope_b",
 }
-CHECK_FIELDS = (
-    "force_a force_b moment_a moment_b largest_shear moment_value moment_x "
-    "deflection_value deflection_x stress span_ratio"
-).split()
+CHECK_FIELDS = [
+    "force_a",
+    "force_b",
+    "moment_a",
+    "moment_b",
+    "largest_shear",
+    "moment_value",
+    "moment_x",
+    "deflection_value",
+    "deflection_x",
+    "stress",
+    "span_ratio",
+]
 TYPES, PROTOTYPES = {}, {}
 for suffix, scalar in (("", c.c_double), ("_f32", c.c_float)):
     types = {
