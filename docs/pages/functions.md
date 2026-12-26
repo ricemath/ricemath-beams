@@ -878,7 +878,9 @@ The batch functions are in the Rust library only. They give many results in one 
 
 ### beam_check
 
-**Status:** In Rust now (`ricemath_beams::whole_task::beam_check`). It is not in the crate root, and the other languages do not have it yet.
+**Status:** In Rust (`ricemath_beams::whole_task::beam_check`; it is not in the crate root), C (`rm_beams_beam_check`), WebAssembly and TypeScript (`beamCheck`) and Python (`beam_check`). The other languages that read the C header list it in `docs/language-coverage.md`.
+
+**In C, WebAssembly and Python:** The case is an `int32_t` constant `RM_BEAMS_CASE_*` in C, a name such as `"simple-uniform"` in WebAssembly and a `BeamCase` in Python, with the inputs `a` and `load` (the force `p` or the uniform load `w`). A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them; these three take plain numbers. An absent span ratio is NaN with `has_span_ratio` 0 in C, `null` in WebAssembly and `None` in Python.
 
 **In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
 

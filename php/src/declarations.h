@@ -30,6 +30,8 @@ int32_t rm_beams_reactions_f32(const rm_beams_beam_f32 *beam, rm_beams_reactions
 int32_t rm_beams_at_f32(const rm_beams_beam_f32 *beam, float x, float e, float i, rm_beams_response_f32 *out, rm_beams_error_detail *detail);
 int32_t rm_beams_extremes_f32(const rm_beams_beam_f32 *beam, float e, float i, rm_beams_extremes_f32_t *out, rm_beams_error_detail *detail);
 int32_t rm_beams_search_extremes_f32(const rm_beams_beam_f32 *beam, float e, float i, const float *couples, size_t count, rm_beams_extremes_f32_t *out, rm_beams_error_detail *detail);
+typedef struct rm_beams_beam_check { double force_a, force_b, moment_a, moment_b, largest_shear, moment_value, moment_x, deflection_value, deflection_x, stress, span_ratio; int32_t has_span_ratio; } rm_beams_beam_check_t;
+int32_t rm_beams_beam_check(double length, int32_t case_, double a, double load, double e, double i, double extreme_fibre, rm_beams_beam_check_t *out, rm_beams_error_detail *detail);
 int32_t rm_beams_loaded_reactions(const rm_beams_loaded_beam *beam, rm_beams_reactions_t *out, rm_beams_error_detail *detail);
 int32_t rm_beams_loaded_at(const rm_beams_loaded_beam *beam, double x, double e, double i, rm_beams_response *out, rm_beams_error_detail *detail);
 int32_t rm_beams_loaded_extremes(const rm_beams_loaded_beam *beam, double e, double i, rm_beams_extremes_t *out, rm_beams_error_detail *detail);

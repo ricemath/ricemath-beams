@@ -1332,7 +1332,7 @@ console.log(JSON.stringify(beams.f64.continuousExtremes(spans, 210e6, 8e-5)));
 
 ### `beamCheck`
 
-- **In plain words:** Answers: what are the reactions, the largest shear, the extreme moment and deflection, the largest bending stress and the span ratio of one beam with one load? One call gives the whole record.
+- **In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
 
 - **Call:** `beams.f64.beamCheck({ length, case, a, load, e, i, extremeFibre })`. Use `beams.f32` for single precision.
 

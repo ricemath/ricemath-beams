@@ -10,6 +10,7 @@ A row has the language, the C function and the reason.
 |---|---|---|
 | Kotlin | rm_beams_at_f32_propagate | The Java package has no single precision form of an uncertain call; the result stays in double precision, so Kotlin uses the double form. |
 | Kotlin | rm_beams_at_f32_u | The Java package has no single precision form of an uncertain call; the result stays in double precision, so Kotlin uses the double form. |
+| Kotlin | rm_beams_beam_check | It gives a record of several results; the single functions that it joins are in this language. |
 | Kotlin | rm_beams_extremes_f32_propagate | The Java package has no single precision form of an uncertain call; the result stays in double precision, so Kotlin uses the double form. |
 | Kotlin | rm_beams_extremes_f32_u | The Java package has no single precision form of an uncertain call; the result stays in double precision, so Kotlin uses the double form. |
 | Kotlin | rm_beams_influence_deflection_f32_propagate | The Java package has no single precision form of an uncertain call; the result stays in double precision, so Kotlin uses the double form. |
@@ -29,6 +30,7 @@ A row has the language, the C function and the reason.
 | Kotlin | rm_beams_reactions_f32_u | The Java package has no single precision form of an uncertain call; the result stays in double precision, so Kotlin uses the double form. |
 | PHP | rm_beams_at_f32_propagate | The PHP package has no single precision form of an uncertain call; the result stays in double precision, so PHP uses the double form. |
 | PHP | rm_beams_at_f32_u | The PHP package has no single precision form of an uncertain call; the result stays in double precision, so PHP uses the double form. |
+| PHP | rm_beams_beam_check | It gives a record of several results; the single functions that it joins are in this language. |
 | PHP | rm_beams_extremes_f32_propagate | The PHP package has no single precision form of an uncertain call; the result stays in double precision, so PHP uses the double form. |
 | PHP | rm_beams_extremes_f32_u | The PHP package has no single precision form of an uncertain call; the result stays in double precision, so PHP uses the double form. |
 | PHP | rm_beams_influence_deflection_f32_propagate | The PHP package has no single precision form of an uncertain call; the result stays in double precision, so PHP uses the double form. |
@@ -47,6 +49,7 @@ A row has the language, the C function and the reason.
 | PHP | rm_beams_reactions_f32_u | The PHP package has no single precision form of an uncertain call; the result stays in double precision, so PHP uses the double form. |
 | Swift | rm_beams_at_f32_propagate | The Swift package has no single precision form of an uncertain call; the result stays in double precision, so Swift uses the double form. |
 | Swift | rm_beams_at_f32_u | The Swift package has no single precision form of an uncertain call; the result stays in double precision, so Swift uses the double form. |
+| Swift | rm_beams_beam_check | It gives a record of several results; the single functions that it joins are in this language. |
 | Swift | rm_beams_extremes_f32_propagate | The Swift package has no single precision form of an uncertain call; the result stays in double precision, so Swift uses the double form. |
 | Swift | rm_beams_extremes_f32_u | The Swift package has no single precision form of an uncertain call; the result stays in double precision, so Swift uses the double form. |
 | Swift | rm_beams_influence_deflection_f32_propagate | The Swift package has no single precision form of an uncertain call; the result stays in double precision, so Swift uses the double form. |

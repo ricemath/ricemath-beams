@@ -96,7 +96,7 @@ The package has no units. Use one set of units for all inputs. Positive forces a
 - [`search_extremes`](#search_extremes): Answers: where is the bending moment largest, and where does the beam bend most?
 - [`stiffness_solve`](#stiffness_solve): Answers: what are the forces, moments, deflections and slopes at the ends of each span of a beam over several supports, with different stiffness and loads in each span?
 - [`stiffness_at`](#stiffness_at): Answers: what are shear, moment, slope and deflection at one place of such a beam?
-- [`beam_check`](#beam_check): Answers: what are the reactions, the largest shear, the extreme moment and deflection, the largest bending stress and the span ratio of one beam with one load?
+- [`beam_check`](#beam_check): Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
 
 Each function also has a single precision form with the suffix `_f32`.
 
@@ -559,7 +559,7 @@ The beam kinds of `search_extremes` are the 17 names of `BeamKind`: `SIMPLE_POIN
 
 ### `beam_check`
 
-- **In plain words:** Answers: what are the reactions, the largest shear, the extreme moment and deflection, the largest bending stress and the span ratio of one beam with one load? One call gives the whole record.
+- **In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
 
 - **Call:** `beam_check(*, length: float, case: BeamCase | int, a: float = 0.0, load: float, e: float, i: float, extreme_fibre: float) -> BeamCheck`. It has no `_f32` form.
 - **Inputs:**
