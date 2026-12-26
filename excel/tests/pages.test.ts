@@ -66,6 +66,10 @@ await test("Given the language pages, When read from top to bottom, Then setup c
     ),
   );
   assert.ok(!languages.includes("Swift (under construction)"));
+  assert.ok(
+    languages.includes("[Visual Basic](https://github.com/ricemath/ricemath-beams/blob/main/vb/README.md)"),
+  );
+  assert.ok(!languages.includes("Visual Basic (under construction)"));
   const footer = source.slice(source.lastIndexOf("\n---\n")).trim();
   for (const file of ["matlab.md", "excel.md"]) {
     const page = readFileSync(new URL(`../../docs/${file}`, import.meta.url), "utf8");

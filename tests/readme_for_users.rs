@@ -43,6 +43,10 @@ fn languages_and_description_before_install() {
         )
     );
     assert!(!README.contains("Swift (under construction)"));
+    assert!(README.contains(
+        "[Visual Basic](https://github.com/ricemath/ricemath-beams/blob/main/vb/README.md)"
+    ));
+    assert!(!README.contains("Visual Basic (under construction)"));
     assert!(README.contains("This crate calculates the shear force"));
 }
 
