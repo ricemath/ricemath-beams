@@ -66,7 +66,7 @@ def test_bits_are_those_of_the_c_function() -> None:
 
 def test_absent_span_ratio_is_none_and_record_is_frozen() -> None:
     """Given no load, when called, then span_ratio is None and the record cannot change."""
-    r = beams.beam_check(**{**SIMPLE, "load": 0.0})
+    r = beams.beam_check(**(SIMPLE | {"load": 0.0}))
     assert r.span_ratio is None
     with pytest.raises(dataclasses.FrozenInstanceError):
         r.stress = 1.0  # type: ignore[misc]
@@ -86,7 +86,7 @@ def test_absent_span_ratio_is_none_and_record_is_frozen() -> None:
 def test_invalid_input_names_the_argument(field: str, value: float, name: str) -> None:
     """Given an invalid input, when called, then InvalidInputError names the argument."""
     with pytest.raises(beams.InvalidInputError) as caught:
-        beams.beam_check(**{**SIMPLE, field: value})
+        beams.beam_check(**(SIMPLE | {field: value}))
     assert caught.value.name == name
 
 
