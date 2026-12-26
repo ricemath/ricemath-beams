@@ -94,6 +94,7 @@ its arguments, so a caller may change them after the call.
 | `continuous_extremes`, `continuous_extremes_f32` | `rm_beams_continuous_extremes` | tuple of `Extremes` |
 | `stiffness_solve`, `stiffness_solve_f32` | `rm_beams_stiffness_solve` | tuple of `SpanSolution` |
 | `stiffness_at`, `stiffness_at_f32` | `rm_beams_stiffness_at` | `Response` |
+| `beam_check` (no f32 form; keyword arguments) | `rm_beams_beam_check` | `BeamCheck` |
 
 Other public names:
 
@@ -104,6 +105,8 @@ Other public names:
 | `SpanLoad` | Frozen dataclass `length w p a` for one span of `continuous_span_ends` and `continuous_at` |
 | `StiffnessSpan` | Frozen dataclass `length e i loads` for one span of the stiffness functions; a load is `(LoadKind, value, ...)` |
 | `SpanSolution` | Result record of `stiffness_solve`: end forces, moments, deflections and slopes of one span |
+| `BeamCase` | `IntEnum` of the eight cases of `beam_check`: `SIMPLE_POINT`, `SIMPLE_UNIFORM`, `CANTILEVER_POINT`, `CANTILEVER_UNIFORM`, `FIXED_POINT`, `FIXED_UNIFORM`, `PROPPED_POINT`, `PROPPED_UNIFORM` |
+| `BeamCheck` | Frozen dataclass: `reactions`, `largest_shear`, `moment`, `moment_x`, `deflection`, `deflection_x`, `stress`, `span_ratio` (`None` when absent). A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them |
 | `LoadKind` | `IntEnum` `POINT`, `COUPLE`, `DISTRIBUTED` |
 | `NodeSupport` | `IntEnum` `FREE`, `PINNED`, `FIXED`, one per node |
 | `BeamsError` | Base class of every error of the C library |

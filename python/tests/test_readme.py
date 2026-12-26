@@ -22,6 +22,7 @@ FUNCTIONS = [
     "continuous_at",
     "stiffness_solve",
     "stiffness_at",
+    "beam_check",
     "search_extremes",
     "influence_deflection",
     "influence_slope",
@@ -97,7 +98,8 @@ def test_each_function_has_a_full_section() -> None:
         for label in FORMS:
             if f"**{label}:**" not in body:
                 pytest.fail(f"{name} has no {label}")
-        if f"{name}_f32" not in body or f"](#{name})" not in README:
+        twin = name == "beam_check" or f"{name}_f32" in body  # beam_check has no f32 twin
+        if not twin or f"](#{name})" not in README:
             pytest.fail(f"{name}: no _f32 form named or no index link")
 
 
