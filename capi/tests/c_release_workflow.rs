@@ -190,10 +190,18 @@ fn release_ci() -> String {
 
 fn job<'a>(text: &'a str, name: &str) -> &'a str {
     let head = format!("\n  {name}:\n");
-    let start = text.find(&head).unwrap_or_else(|| panic!("job {name} missing"));
+    let start = text
+        .find(&head)
+        .unwrap_or_else(|| panic!("job {name} missing"));
     let rest = &text[start + head.len()..];
-    let end = rest.find("\n  emulated:\n").filter(|_| name != "emulated").unwrap_or(rest.len());
-    let end = rest.find("\n  musl:\n").filter(|_| name == "native").unwrap_or(end);
+    let end = rest
+        .find("\n  emulated:\n")
+        .filter(|_| name != "emulated")
+        .unwrap_or(rest.len());
+    let end = rest
+        .find("\n  musl:\n")
+        .filter(|_| name == "native")
+        .unwrap_or(end);
     &rest[..end]
 }
 
@@ -202,7 +210,10 @@ fn release_ci_tests_the_unpacked_package_in_each_job() {
     let text = release_ci();
     for name in ["native", "musl", "emulated"] {
         let body = job(&text, name);
-        assert!(body.contains("cargo package --no-verify --allow-dirty --locked"), "{name}");
+        assert!(
+            body.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}"
+        );
         assert!(body.contains("tar -xzf"), "{name}");
         assert!(body.contains("${LIB_CRATE}-*"), "{name}");
     }
@@ -212,7 +223,10 @@ fn release_ci_tests_the_unpacked_package_in_each_job() {
 fn release_ci_native_and_alpine_check_for_exactly_one_crate_file() {
     let text = release_ci();
     for name in ["native", "musl"] {
-        assert!(job(&text, name).contains("expected exactly one .crate file"), "{name}");
+        assert!(
+            job(&text, name).contains("expected exactly one .crate file"),
+            "{name}"
+        );
     }
 }
 
