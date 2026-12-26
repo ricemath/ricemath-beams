@@ -770,27 +770,13 @@ fn beam_case_from_code<T: Float>(code: i32, a: T, load: T) -> Result<BeamCase<T>
         }
     })
 }
-/// The load of the C boundary is one argument named `load`: the core names `p` and `w` map to it.
-fn load_name(err: Error) -> Error {
-    match err {
-        Error::InvalidInput {
-            name: "p" | "w",
-            reason,
-        } => Error::InvalidInput {
-            name: "load",
-            reason,
-        },
-        other => other,
-    }
-}
 fn beam_check_dyn<T: Float>(
     length: T,
     (case_kind, a, load): (i32, T, T),
     (e, i, extreme_fibre): (T, T, T),
 ) -> Result<RmBeamsBeamCheck<T>, Error> {
     let case = beam_case_from_code(case_kind, a, load)?;
-    let c = ricemath_beams::whole_task::beam_check(length, case, e, i, extreme_fibre)
-        .map_err(load_name)?;
+    let c = ricemath_beams::whole_task::beam_check(length, case, e, i, extreme_fibre)?;
     Ok(RmBeamsBeamCheck {
         force_a: c.reactions.force_a,
         force_b: c.reactions.force_b,
@@ -808,9 +794,50 @@ fn beam_check_dyn<T: Float>(
 }
 macro_rules! whole_task_exports {
     ($t:ty, $name:ident) => {
-        boundary!($name, (length: $t, case_kind: i32, a: $t, load: $t, e: $t, i: $t, extreme_fibre: $t), RmBeamsBeamCheck<$t>, "`out` points to one record.", out, {
-            Ok(beam_check_dyn(length, (case_kind, a, load), (e, i, extreme_fibre))?)
-        });
+        /// Check one beam in one call: reactions, largest shear, extremes, stress and span ratio.
+        /// # Safety
+        /// `out` must be writable and must not overlap an input; it points to one record.
+        /// `detail` is null or aligned and valid for one struct write, without overlap with another argument.
+        /// Use one detail struct per call in progress; overlap is not checked.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            length: $t,
+            case_kind: i32,
+            a: $t,
+            load: $t,
+            e: $t,
+            i: $t,
+            extreme_fibre: $t,
+            out: *mut RmBeamsBeamCheck<$t>,
+            detail: *mut RmBeamsErrorDetail,
+        ) -> i32 {
+            let call = |_: &()| {
+                Ok(beam_check_dyn(
+                    length,
+                    (case_kind, a, load),
+                    (e, i, extreme_fibre),
+                )?)
+            };
+            let names = [
+                "length",
+                "case_kind",
+                "a",
+                "load",
+                "e",
+                "i",
+                "extreme_fibre",
+                "out",
+            ];
+            // SAFETY: the caller supplies a valid separate output; invoke checks it for null.
+            let mut result = unsafe { invoke(&(), out, &names, call) };
+            if let Err(fault) = &mut result {
+                // The core names `p` and `w` stay in the detail; the code names the C argument `load`.
+                if matches!(fault.field, "p" | "w") {
+                    fault.code = error_code(fault.code & 255, Some("load"), &names);
+                }
+            }
+            finish(result, detail)
+        }
     };
 }
 whole_task_exports!(f64, rm_beams_beam_check);

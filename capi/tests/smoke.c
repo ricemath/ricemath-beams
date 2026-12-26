@@ -286,7 +286,7 @@ static void whole_beam_checks(const char *group)
     code = rm_beams_beam_check(1.0, 99, 0.0, 1.0, 1.0, 1.0, 1.0, &c, &d);
     CHECK(code == RM_BEAMS_INVALID_INPUT + 256 * 2 && strcmp(d.field, "case_kind") == 0);
     code = rm_beams_beam_check(1.0, RM_BEAMS_CASE_SIMPLE_POINT, 0.5, INFINITY, 1.0, 1.0, 1.0, &c, &d);
-    CHECK(code == RM_BEAMS_INVALID_INPUT + 256 * 4 && strcmp(d.field, "load") == 0);
+    CHECK(code == RM_BEAMS_INVALID_INPUT + 256 * 4 && strcmp(d.field, "p") == 0);
     CHECK(rm_beams_beam_check(1.0, RM_BEAMS_CASE_SIMPLE_UNIFORM, 0.0, 1.0, 1.0, 1.0, 1.0, NULL, &d) == RM_BEAMS_NULL_POINTER + 256 * 8);
 }
 
