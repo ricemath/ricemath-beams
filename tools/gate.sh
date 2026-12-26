@@ -208,7 +208,8 @@ run = subprocess.run(["cargo", "package", "--no-verify", "--allow-dirty", "--off
 if run.returncode != 0:
     # Until ricemath-core 0.1.3 is on crates.io, cargo cannot resolve the packed manifest offline
     # (the path patch is not part of a package). Remove this branch when it is published.
-    if "failed to select a version for the requirement `ricemath-core" in run.stderr:
+    if ("failed to select a version for the requirement `ricemath-core" in run.stderr
+            or "no matching package named `ricemath-core` found" in run.stderr):
         print("gate: unpacked package test SKIPPED: ricemath-core 0.1.3 is not on crates.io yet")
         raise SystemExit(0)
     fail("cargo package failed: " + run.stdout + run.stderr)
