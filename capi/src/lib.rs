@@ -15,6 +15,7 @@ use ricemath_beams::{
     continuous_span_ends, influence_moment, influence_reaction_a, influence_reaction_b,
     influence_shear, moving_max_moment, moving_max_moment_at,
 };
+use ricemath_beams::whole_task::{BeamCase, beam_check};
 use std::panic::catch_unwind;
 macro_rules! constants {
     (statuses; $($name:ident = $value:literal, $text:literal;)*) => {
@@ -51,6 +52,11 @@ record!([Default] RmBeamsBeam<T> { kind: u32, args: [T; 4] });
 record!([Default] RmBeamsReactions<T> { force_a: T, force_b: T, moment_a: T, moment_b: T });
 record!([Default] RmBeamsResponse<T> { shear: T, moment: T, slope: T, deflection: T });
 record!([Default] RmBeamsExtremes<T> { moment_value: T, moment_x: T, deflection_value: T, deflection_x: T });
+record!([Default] RmBeamsBeamCheck<T> { force_a: T, force_b: T, moment_a: T, moment_b: T, largest_shear: T,
+    moment_value: T, moment_x: T, deflection_value: T, deflection_x: T, stress: T, span_ratio: T, has_span_ratio: i32 });
+constants!(i32; RM_BEAMS_CASE_SIMPLE_POINT = 0; RM_BEAMS_CASE_SIMPLE_UNIFORM = 1; RM_BEAMS_CASE_CANTILEVER_POINT = 2;
+    RM_BEAMS_CASE_CANTILEVER_UNIFORM = 3; RM_BEAMS_CASE_FIXED_POINT = 4; RM_BEAMS_CASE_FIXED_UNIFORM = 5;
+    RM_BEAMS_CASE_PROPPED_POINT = 6; RM_BEAMS_CASE_PROPPED_UNIFORM = 7;);
 constants!(u32;
     RM_BEAMS_DETAIL_EXPECTED = 1; RM_BEAMS_DETAIL_FOUND = 2; RM_BEAMS_DETAIL_INDEX = 4;
     RM_BEAMS_DETAIL_EXPECTED_VALUE = 8; RM_BEAMS_DETAIL_FOUND_VALUE = 16;
@@ -695,6 +701,68 @@ pub extern "C" fn rm_beams_version() -> *const c_char {
     };
     VERSION.as_ptr().cast()
 }
+/// Build the case of the whole-beam check from the C constant, the position and the load.
+fn beam_case<T: Float>(case: i32, a: T, load: T) -> Result<BeamCase<T>, Error> {
+    Ok(match case {
+        0 => BeamCase::SimplePoint { a, p: load },
+        1 => BeamCase::SimpleUniform { w: load },
+        2 => BeamCase::CantileverPoint { a, p: load },
+        3 => BeamCase::CantileverUniform { w: load },
+        4 => BeamCase::FixedPoint { a, p: load },
+        5 => BeamCase::FixedUniform { w: load },
+        6 => BeamCase::ProppedPoint { a, p: load },
+        7 => BeamCase::ProppedUniform { w: load },
+        _ => {
+            return Err(Error::InvalidInput {
+                name: "case",
+                reason: "is not one of the cases 0 to 7",
+            });
+        }
+    })
+}
+/// The C argument `load` is the point force `p` or the uniform load `w` of the Rust case.
+fn load_name(err: Error) -> Error {
+    match err {
+        Error::InvalidInput {
+            name: "p" | "w",
+            reason,
+        } => Error::InvalidInput {
+            name: "load",
+            reason,
+        },
+        other => other,
+    }
+}
+fn beam_check_record<T: Float>(
+    (length, case, a, load): (T, i32, T, T),
+    (e, i, extreme_fibre): (T, T, T),
+) -> Result<RmBeamsBeamCheck<T>, Error> {
+    let c = beam_check(length, beam_case(case, a, load)?, e, i, extreme_fibre).map_err(load_name)?;
+    Ok(RmBeamsBeamCheck {
+        force_a: c.reactions.force_a,
+        force_b: c.reactions.force_b,
+        moment_a: c.reactions.moment_a,
+        moment_b: c.reactions.moment_b,
+        largest_shear: c.largest_shear,
+        moment_value: c.extremes.moment.value,
+        moment_x: c.extremes.moment.x,
+        deflection_value: c.extremes.deflection.value,
+        deflection_x: c.extremes.deflection.x,
+        stress: c.stress,
+        span_ratio: c.span_ratio.unwrap_or_else(|| T::from_f64(f64::NAN)),
+        has_span_ratio: i32::from(c.span_ratio.is_some()),
+    })
+}
+macro_rules! whole_task_exports {
+    ($t:ty, $name:ident) => {
+        boundary!($name, (length: $t, case: i32, a: $t, load: $t, e: $t, i: $t, extreme_fibre: $t), RmBeamsBeamCheck<$t>,
+            "`out` points to one record.", out, {
+            Ok(beam_check_record((length, case, a, load), (e, i, extreme_fibre))?)
+        });
+    };
+}
+whole_task_exports!(f64, rm_beams_beam_check);
+whole_task_exports!(f32, rm_beams_beam_check_f32);
 // Additional core functions retain the existing export order.
 macro_rules! additional_exports {
     ($t:ty, $def:ident, $slope:ident, $ext:ident) => {
