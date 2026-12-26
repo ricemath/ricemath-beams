@@ -4,3 +4,4 @@ Plan: replace local `Measured` in src/uncertain.rs with `num_core::measured::Mea
 3. tools/check_core_snapshot.py and gate step; tests/shared_measured.rs; docs.
 - run start: read measured.rs, uncertain.rs; vendor snapshot present.
 - edited src/uncertain*.rs, float.rs, Cargo; next influence.rs, build, tests, tools, docs
+- code done+tests pass; tools/check_core_snapshot.py + gate step added; next: package check, AGENTS.md, docs, doc example scratch builds
