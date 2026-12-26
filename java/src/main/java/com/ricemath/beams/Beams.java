@@ -1206,4 +1206,106 @@ public final class Beams {
         MemorySegment address = (MemorySegment) invoke(name, ValueLayout.ADDRESS, args);
         return address.reinterpret(256).getString(0);
     }
+    /** Case of {@link #beamCheck}: simple span with a point load at a. */
+    public static final int CASE_SIMPLE_POINT = 0;
+    /** Case of {@link #beamCheck}: simple span with a uniform load. */
+    public static final int CASE_SIMPLE_UNIFORM = 1;
+    /** Case of {@link #beamCheck}: cantilever with a point load at a. */
+    public static final int CASE_CANTILEVER_POINT = 2;
+    /** Case of {@link #beamCheck}: cantilever with a uniform load. */
+    public static final int CASE_CANTILEVER_UNIFORM = 3;
+    /** Case of {@link #beamCheck}: fixed-fixed span with a point load at a. */
+    public static final int CASE_FIXED_POINT = 4;
+    /** Case of {@link #beamCheck}: fixed-fixed span with a uniform load. */
+    public static final int CASE_FIXED_UNIFORM = 5;
+    /** Case of {@link #beamCheck}: propped cantilever with a point load at a. */
+    public static final int CASE_PROPPED_POINT = 6;
+    /** Case of {@link #beamCheck}: propped cantilever with a uniform load. */
+    public static final int CASE_PROPPED_UNIFORM = 7;
+
+    /** The whole check of one beam, in caller units.
+     * @param forceA force at support A
+     * @param forceB force at support B
+     * @param momentA moment at support A
+     * @param momentB moment at support B
+     * @param largestShear largest shear force
+     * @param momentValue largest bending moment
+     * @param momentX position of the largest bending moment
+     * @param deflectionValue largest deflection
+     * @param deflectionX position of the largest deflection
+     * @param stress largest bending stress
+     * @param spanRatio span divided by the largest deflection; empty when the deflection is 0
+     */
+    public record BeamCheck(double forceA, double forceB, double momentA, double momentB, double largestShear,
+            double momentValue, double momentX, double deflectionValue, double deflectionX, double stress,
+            java.util.OptionalDouble spanRatio) {
+    }
+
+    /** The whole check of one beam, single precision.
+     * @param forceA force at support A
+     * @param forceB force at support B
+     * @param momentA moment at support A
+     * @param momentB moment at support B
+     * @param largestShear largest shear force
+     * @param momentValue largest bending moment
+     * @param momentX position of the largest bending moment
+     * @param deflectionValue largest deflection
+     * @param deflectionX position of the largest deflection
+     * @param stress largest bending stress
+     * @param spanRatio span divided by the largest deflection; empty when the deflection is 0
+     */
+    public record BeamCheckF32(float forceA, float forceB, float momentA, float momentB, float largestShear,
+            float momentValue, float momentX, float deflectionValue, float deflectionX, float stress,
+            java.util.OptionalDouble spanRatio) {
+    }
+
+    /** Checks one beam: reactions, largest shear, extremes, stress and span ratio in one call.
+     * @param length span length
+     * @param caseKind one of the CASE_ constants
+     * @param a force position (ignored for a uniform case)
+     * @param load point force p, or uniform load w
+     * @param e modulus of elasticity
+     * @param i second moment of area
+     * @param extremeFibre distance from the neutral axis to the outer fibre
+     * @return the whole check
+     * @throws BeamsException if C rejects an input or cannot compute a finite result
+     */
+    public static BeamCheck beamCheck(double length, int caseKind, double a, double load, double e, double i, double extremeFibre) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(96, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = (Integer) invoke("beam_check", ValueLayout.JAVA_INT, length, caseKind, a, load, e, i, extremeFibre, out, detail);
+            if (code != 0) throw new BeamsException(detail);
+            double[] v = new double[11];
+            for (int k = 0; k < 11; k++) v[k] = out.get(ValueLayout.JAVA_DOUBLE, k * 8L);
+            boolean has = out.get(ValueLayout.JAVA_INT, 88) != 0;
+            return new BeamCheck(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9],
+                has ? java.util.OptionalDouble.of(v[10]) : java.util.OptionalDouble.empty());
+        }
+    }
+
+    /** Checks one beam in single precision.
+     * @param length span length
+     * @param caseKind one of the CASE_ constants
+     * @param a force position (ignored for a uniform case)
+     * @param load point force p, or uniform load w
+     * @param e modulus of elasticity
+     * @param i second moment of area
+     * @param extremeFibre distance from the neutral axis to the outer fibre
+     * @return the whole check
+     * @throws BeamsException if C rejects an input or cannot compute a finite result
+     */
+    public static BeamCheckF32 beamCheck(float length, int caseKind, float a, float load, float e, float i, float extremeFibre) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(48, 4);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = (Integer) invoke("beam_check_f32", ValueLayout.JAVA_INT, length, caseKind, a, load, e, i, extremeFibre, out, detail);
+            if (code != 0) throw new BeamsException(detail);
+            float[] v = new float[11];
+            for (int k = 0; k < 11; k++) v[k] = out.get(ValueLayout.JAVA_FLOAT, k * 4L);
+            boolean has = out.get(ValueLayout.JAVA_INT, 44) != 0;
+            return new BeamCheckF32(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9],
+                has ? java.util.OptionalDouble.of(v[10]) : java.util.OptionalDouble.empty());
+        }
+    }
 }
