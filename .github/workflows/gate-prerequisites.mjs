@@ -312,7 +312,7 @@ if (process.argv[2] !== '--check-workflows') {
   test('given the gate workflow, when read, then push and pull requests run the pinned gate steps', () => {
     const workflow = readFileSync(join(here, 'ci.yml'), 'utf8');
     assert.match(workflow, /^name: gate$/m);
-    assert.match(workflow, /^on: \[push, pull_request\]$/m);
+    assert.match(workflow, /^on:\n {2}push:\n {4}branches: \[main, 'dev-\*', 'release\/\*\*'\]\n {4}tags: \['\*\*'\]\n {2}pull_request:\nconcurrency:\n {2}group: gate-\$\{\{ github\.ref \}\}\n {2}cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
     assert.match(workflow, /permissions:\n  contents: read/);
     assert.match(workflow, /runs-on: ubuntu-24\.04/);
     assert.match(workflow, /run: rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt[\s\S]*run: rustup default 1\.100\.1/);
