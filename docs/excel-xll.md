@@ -204,7 +204,13 @@ The forms with an uncertainty `BEAMS.REACTIONS_U` and `BEAMS.EXTREMES_U` are not
 
 ## Technical notes
 
-The complete project check is `nice -n 10 tools/gate.sh`. The XLL steps build the C static library offline with two cargo jobs, cross-build
+The complete project check is:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The XLL steps build the C static library offline with two cargo jobs, cross-build
 `target/xll/ricemath_beams.xll` and `target/xll/harness.exe`, lint both translation
 units, then run the harness. The final line must be `GATE GREEN`; the gate requires all declared tools and targets.
 There is no signing step and no certificate placeholder.
