@@ -79,7 +79,7 @@ These are the functions. `f64` and `f32` have the same members. Click a name to 
 
 `load()` returns `version`, `exports`, `functionNames`, `kinds`, `f64`, `f32` and `stiffness`. The package also exports `STATUS` and `BeamsError`.
 
-Not in this language: length, beam_check
+Not in this language: length
 
 ### `simple_point`
 
@@ -1400,6 +1400,22 @@ An internal Rust panic is a `WebAssembly.RuntimeError` (a trap).
 ## Accuracy
 
 Every function gives the same bits as the Rust library. The package test compares each result of every test case with a native Rust run, for f64 and for f32, and checks that the expected errors are thrown. The Rust library was compared with an 80-digit reference calculation and with exact rational statics. The report with the largest error of each function is at [docs/validation-report.json](https://github.com/ricemath/ricemath-beams/blob/main/docs/validation-report.json). The largest error in the report is 1.135 for f64 and 1.123 for f32. The unit is the rounding step of the number type times the size of the result.
+
+### `beam_check`
+
+**In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+**Call:** `beams.f64.beamCheck({ length, support, load, e, i, extremeFibre })`. Use `beams.f32` for single precision.
+
+**Inputs:** One object. `length` in m; `support`, one of `"simple"`, `"cantilever"`, `"fixed"` or `"propped"`; `load`, `{ kind: "point", a, p }` (`a` in m from the left end, `p` in N) or `{ kind: "uniform", w }` (`w` in N/m), downward positive; `e` in Pa; `i` in m4; `extremeFibre` in m.
+
+**Result:** A plain object `{ forceA, forceB, momentA, momentB, largestShear, moment: { value, x }, deflection: { value, x }, stress, spanRatio }`. `spanRatio` is `null` when the deflection is 0.
+
+**Example:** A simple span of 6 m with 10000 N/m, `e` 210e9 Pa, `i` 8.356e-5 m4 and `extremeFibre` 0.15 m gives `forceA` 30000, `moment.value` 45000 at `moment.x` 3, `deflection.value` -0.00961669971962 and `stress` 80780277.6448.
+
+**It fails when:** It throws `BeamsError` (status 1) with `input` set to the name of the first bad argument (`length`, `a`, `p`, `w`, `case`, `e`, `i` or `extreme_fibre`), or status 3 when a result is not finite.
+
+**Method:** Joins the existing functions; no formula is written twice. A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them; this function takes plain numbers.
 
 Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
 

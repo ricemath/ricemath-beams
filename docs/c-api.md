@@ -211,7 +211,7 @@ Every function takes the output pointer `out`, then the optional error pointer `
 - [`at`](#at)
 - [`extremes`](#extremes)
 
-Not in this language: length, beam_check
+Not in this language: length
 
 `rm_beams_beam` holds `kind` and `args[4]`. `args` are the arguments of the beam type, in order; unused items are ignored. You make a beam by filling the struct. Each beam kind has its own section below. `rm_beams_kind_name(kind)` gives the name of a kind as a static string (null for an unknown kind).
 
@@ -1662,6 +1662,22 @@ These sign rules (S1 to S7) hold for every function:
 ## Accuracy
 
 Every function gives the same bits as the Rust library. The test of this library runs each case through the C functions and compares the result with a native Rust run, for f64 and for f32. The Rust library was compared with an 80-digit reference calculation and with exact rational statics. The report with the largest error of each function is at [docs/validation-report.json](https://github.com/ricemath/ricemath-beams/blob/main/docs/validation-report.json). The largest error in the report is 1.135 for f64 and 1.123 for f32. The unit is the rounding step of the number type times the size of the result.
+
+### `beam_check`
+
+**In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+**Call:** `rm_beams_beam_check(length, case_kind, a, load, e, i, extreme_fibre, &out, &detail)` and `rm_beams_beam_check_f32`. The record is `rm_beams_beam_check_t` (`rm_beams_beam_check_f32_t`).
+
+**Inputs:** `length` in m; `case_kind`, an `int32_t` constant `RM_BEAMS_CASE_SIMPLE_POINT` (0), `RM_BEAMS_CASE_SIMPLE_UNIFORM` (1), `RM_BEAMS_CASE_CANTILEVER_POINT` (2), `RM_BEAMS_CASE_CANTILEVER_UNIFORM` (3), `RM_BEAMS_CASE_FIXED_POINT` (4), `RM_BEAMS_CASE_FIXED_UNIFORM` (5), `RM_BEAMS_CASE_PROPPED_POINT` (6) or `RM_BEAMS_CASE_PROPPED_UNIFORM` (7); `a` in m (point cases only; it is ignored for a uniform case); `load` in N for a point case or N/m for a uniform case, downward positive; `e` in Pa; `i` in m4; `extreme_fibre` in m. The units are one set; the library has no units.
+
+**Result:** `force_a`, `force_b`, `moment_a`, `moment_b`, `largest_shear`, `moment_value`, `moment_x`, `deflection_value`, `deflection_x`, `stress`, `span_ratio` and the `int32_t` flag `has_span_ratio`. When the deflection is 0, `span_ratio` is NaN and `has_span_ratio` is 0.
+
+**Example:** A simple span of 6 m with `load` 10000 N/m, `e` 210e9 Pa, `i` 8.356e-5 m4 and `extreme_fibre` 0.15 m gives `force_a` and `force_b` 30000, `largest_shear` 30000, `moment_value` 45000 at `moment_x` 3, `deflection_value` -0.00961669971962 at `deflection_x` 3, `stress` 80780277.6448 and `span_ratio` 623.914666667.
+
+**It fails when:** The status is `RM_BEAMS_INVALID_INPUT` with the argument number and the name in the detail (`length`, `case`, `a`, `load`, `e`, `i` or `extreme_fibre`), `RM_BEAMS_NO_VALUE` when a result is not finite, or `RM_BEAMS_NULL_POINTER` when `out` is null.
+
+**Method:** Joins the existing functions; no formula is written twice. A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them; this function takes plain numbers.
 
 Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
 

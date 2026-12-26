@@ -878,7 +878,7 @@ The batch functions are in the Rust library only. They give many results in one 
 
 ### beam_check
 
-**Status:** In Rust now (`ricemath_beams::whole_task::beam_check`). It is not in the crate root, and the other languages do not have it yet.
+**Status:** In Rust (`ricemath_beams::whole_task::beam_check`, not in the crate root), in C (`rm_beams_beam_check`), in WebAssembly (`beamCheck`) and in Python (`beam_check`). The other languages that read the C header do not have it: it gives a record of several results, and the single functions that it joins are in those languages. C, WebAssembly and Python take plain numbers; a caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them.
 
 **In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
 
