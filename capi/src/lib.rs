@@ -802,7 +802,7 @@ fn beam_check_dyn<T: Float>(
         deflection_value: c.extremes.deflection.value,
         deflection_x: c.extremes.deflection.x,
         stress: c.stress,
-        span_ratio: c.span_ratio.unwrap_or(T::NAN),
+        span_ratio: c.span_ratio.unwrap_or_else(|| T::from_f64(f64::NAN)),
         has_span_ratio: i32::from(c.span_ratio.is_some()),
     })
 }
