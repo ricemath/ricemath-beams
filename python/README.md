@@ -96,6 +96,7 @@ The package has no units. Use one set of units for all inputs. Positive forces a
 - [`search_extremes`](#search_extremes): Answers: where is the bending moment largest, and where does the beam bend most?
 - [`stiffness_solve`](#stiffness_solve): Answers: what are the forces, moments, deflections and slopes at the ends of each span of a beam over several supports, with different stiffness and loads in each span?
 - [`stiffness_at`](#stiffness_at): Answers: what are shear, moment, slope and deflection at one place of such a beam?
+- [`beam_check`](#beam_check): Answers: what are the reactions, the largest shear, the extreme moment and deflection, the largest bending stress and the span ratio of one beam with one load?
 
 Each function also has a single precision form with the suffix `_f32`.
 
@@ -555,6 +556,46 @@ Response(shear=-5.0, moment=5.0, slope=0.0, deflection=-0.00019841269841269839)
 Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes, beam_check
 
 The beam kinds of `search_extremes` are the 17 names of `BeamKind`: `SIMPLE_POINT`, `SIMPLE_UNIFORM`, `SIMPLE_PARTIAL_UNIFORM`, `SIMPLE_TRIANGULAR`, `SIMPLE_COUPLE`, `SIMPLE_END_MOMENTS`, `CANTILEVER_POINT`, `CANTILEVER_UNIFORM`, `CANTILEVER_END_COUPLE`, `CANTILEVER_PARTIAL_UNIFORM`, `CANTILEVER_TRIANGULAR`, `FIXED_POINT`, `FIXED_UNIFORM`, `PROPPED_POINT`, `PROPPED_UNIFORM`, `OVERHANG_POINT` and `OVERHANG_UNIFORM`.
+
+### `beam_check`
+
+- **In plain words:** Answers: what are the reactions, the largest shear, the extreme moment and deflection, the largest bending stress and the span ratio of one beam with one load? One call gives the whole record.
+
+- **Call:** `beam_check(*, length: float, case: BeamCase | int, a: float = 0.0, load: float, e: float, i: float, extreme_fibre: float) -> BeamCheck`. It has no `_f32` form.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | `float` | length | The span. | Above 0, finite. |
+| `case` | `BeamCase` | none | `SIMPLE_POINT`, `SIMPLE_UNIFORM`, `CANTILEVER_POINT`, `CANTILEVER_UNIFORM`, `FIXED_POINT`, `FIXED_UNIFORM`, `PROPPED_POINT` or `PROPPED_UNIFORM`. | One of these values. |
+| `a` | `float` | length | Where the force acts, from the left end. A uniform case does not use it. | From 0 up to `length` for a point case. |
+| `load` | `float` | force, or force / length | The point force or the uniform load. Downward is positive. | Finite. |
+| `e` | `float` | force / length² | Modulus of elasticity. | Above 0, finite. |
+| `i` | `float` | length⁴ | Second moment of area. | Above 0, finite. |
+| `extreme_fibre` | `float` | length | Distance from the neutral axis to the outer edge. | Above 0, finite. |
+
+A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them; this function takes plain numbers.
+
+- **Result:** a frozen `BeamCheck` with `reactions` (`force_a`, `force_b`, `moment_a`, `moment_b`), `largest_shear`, `moment`, `moment_x`, `deflection`, `deflection_x`, `stress` and `span_ratio` (`None` when the deflection is 0). It is a calculation, not a design check.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is not finite or is outside its limits; `name` is the argument.
+  - `NoValueError` (an `ArithmeticError`): a result is not finite.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+r = beams.beam_check(length=6.0, case=beams.BeamCase.SIMPLE_UNIFORM, load=10000.0, e=210e9, i=8.356e-5, extreme_fibre=0.15)
+print(r.moment, r.stress)
+```
+
+It prints:
+
+```text
+45000.0 80780277.64480612
+```
+
+- **Method:** Builds the beam of the case, reads the reactions and the extremes, then forms the stress as the largest moment times `extreme_fibre` divided by `i`.
 
 ## Errors
 
