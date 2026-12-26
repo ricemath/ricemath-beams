@@ -16,7 +16,9 @@ ROOT = Path(__file__).resolve().parents[3]
 # The ctypes functions of the source modules search, continuous extremes and influence deflection
 # and slope are not in the pyo3 module yet: a dependent continuation row adds them and removes
 # them from this set.
+# The whole-beam check `beam_check` is in the same state: ctypes only.
 PENDING = {"search_extremes", "continuous_extremes", "influence_deflection", "influence_slope"}
+PENDING.add("beam_check")
 PENDING |= {n + "_f32" for n in PENDING}
 SPANS = ((4.0, 1.0, 0.0, 0.0), (5.0, 2.0, 3.0, 2.0), (3.0, 0.0, 1.0, 1.0))
 MANY = [(1.0, 1.0, 0.0, 0.0)] * 17
