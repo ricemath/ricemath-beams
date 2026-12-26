@@ -24,7 +24,18 @@ alr build
 
 Add `with "ricemath_beams";` to your project file. You can also build the copy
 with `gprbuild -p -j2 -P ada/ricemath_beams.gpr` from its root.
-The library needs no C or Rust library at run time.
+The plain calls are native Ada: the packages `Ricemath_Beams.Floats`, `Ricemath_Beams.Search`,
+`Ricemath_Beams.Continuous`, `Ricemath_Beams.Stiffness`, `Ricemath_Beams.Superposition` and
+`Ricemath_Beams.Moving`, and the plain calls of `Ricemath_Beams.Influence`, need no C library.
+The measured (uncertainty) overloads of `Ricemath_Beams.Influence` call the C library through the
+private package `Ricemath_Beams.Uncertain_C`, so a program that uses them needs the C library.
+Link it with this line (the `_capi` library is built from `capi/`):
+
+```sh
+gprbuild -P your_project.gpr -largs -Wl,--no-as-needed -L/path/to/library -lricemath_beams_capi
+```
+
+A program that uses only plain calls needs no C library at all.
 
 ## Types, units and signs
 
