@@ -1,6 +1,6 @@
 //! Adapter for the simple span with prescribed end moments (no interior branch, no closed-form extremes).
 use super::{
-    Context, Measured, UncertainError, UncertainReactions, UncertainResponse, finish_reactions,
+    Context, Measured, UncertainError, UncertainReactions, check_finite, UncertainResponse, finish_reactions,
     finish_response,
 };
 use crate::{Beam, Float, SimpleEndMoments};
@@ -37,8 +37,9 @@ impl<T: Float> SimpleEndMoments<T> {
         ma: Measured<T>,
         mb: Measured<T>,
     ) -> Result<MeasuredSimpleEndMoments<T>, UncertainError> {
-        Self::new(span.value, ma.value, mb.value)?;
         let inputs = [span, ma, mb];
+        check_finite(&inputs)?;
+        Self::new(span.value(), ma.value(), mb.value())?;
         Context::new(inputs.map(|m| m.value()), inputs.map(|m| m.std_dev()), None)?;
         Ok(MeasuredSimpleEndMoments { inputs })
     }
@@ -165,6 +166,7 @@ impl<T: Float> MeasuredSimpleEndMoments<T> {
     ) -> Result<UncertainResponse<T, 6>, UncertainError> {
         let [l, ma, mb] = self.inputs;
         let inputs = [l, ma, mb, x, e, i];
+        check_finite(&inputs)?;
         SimpleEndMoments::at_propagate(inputs.map(|m| m.value()), inputs.map(|m| m.std_dev()), None)
     }
 }

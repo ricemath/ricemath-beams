@@ -1,6 +1,6 @@
 //! Adapters for beam formulas with no interior branch or candidate switch.
 use super::{
-    Context, Measured, UncertainError, UncertainExtremes, UncertainReactions, UncertainResponse,
+    Context, Measured, UncertainError, check_finite, UncertainExtremes, UncertainReactions, UncertainResponse,
     finish_extremes, finish_reactions, finish_response,
 };
 use crate::{Beam, ClosedFormExtremes, Float};
@@ -32,10 +32,11 @@ macro_rules! measured_smooth {
                 $length: Measured<T>,
                 $load: Measured<T>,
             ) -> Result<$measured<T>, UncertainError> {
-                Self::new($length.value, $load.value)?;
+                check_finite(&[$length, $load])?;
+                Self::new($length.value(), $load.value())?;
                 Context::new(
-                    [$length.value, $load.value],
-                    [$length.std_dev, $load.std_dev],
+                    [$length.value(), $load.value()],
+                    [$length.std_dev(), $load.std_dev()],
                     None,
                 )?;
                 Ok($measured {
@@ -186,6 +187,7 @@ macro_rules! measured_smooth {
             ) -> Result<UncertainResponse<T, 5>, UncertainError> {
                 let [l, w] = self.inputs;
                 let inputs = [l, w, x, e, i];
+                check_finite(&inputs)?;
                 crate::$beam::at_propagate(inputs.map(|m| m.value()), inputs.map(|m| m.std_dev()), None)
             }
             /// Propagates extreme values and positions with measured e and i.
@@ -210,6 +212,7 @@ macro_rules! measured_smooth {
             ) -> Result<UncertainExtremes<T, 4>, UncertainError> {
                 let [l, w] = self.inputs;
                 let inputs = [l, w, e, i];
+                check_finite(&inputs)?;
                 crate::$beam::extremes_propagate(
                     inputs.map(|m| m.value()),
                     inputs.map(|m| m.std_dev()),
