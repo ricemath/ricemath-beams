@@ -99,14 +99,18 @@ def build(text):
             stdout, value = run_source(source, namespace)
             outputs = []
             if stdout:
-                outputs.append({"name": "stdout", "output_type": "stream", "text": split_lines(stdout)})
+                outputs.append(
+                    {"name": "stdout", "output_type": "stream", "text": split_lines(stdout)}
+                )
             if value is not None:
-                outputs.append({
-                    "data": {"text/plain": split_lines(value)},
-                    "execution_count": count,
-                    "metadata": {},
-                    "output_type": "execute_result",
-                })
+                outputs.append(
+                    {
+                        "data": {"text/plain": split_lines(value)},
+                        "execution_count": count,
+                        "metadata": {},
+                        "output_type": "execute_result",
+                    }
+                )
             cell["execution_count"] = count
             cell["outputs"] = outputs
         cells.append(cell)
@@ -131,8 +135,11 @@ def main(argv):
     if "--check" in argv:
         stored = TARGET.read_text(encoding="utf-8") if TARGET.exists() else ""
         if stored != rendered:
-            print("gen_notebook: ERROR: notebooks/first_steps.ipynb is not the generated notebook;"
-                  " run python3 tools/gen_notebook.py", file=sys.stderr)
+            print(
+                "gen_notebook: ERROR: notebooks/first_steps.ipynb is not the generated notebook;"
+                " run python3 tools/gen_notebook.py",
+                file=sys.stderr,
+            )
             return 1
         print("gen_notebook: notebook matches its source")
         return 0

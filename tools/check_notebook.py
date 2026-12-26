@@ -80,8 +80,10 @@ def check(path):
             faults.append(f"cell {number}: raised {type(error).__name__}: {error}")
             continue
         stored_printed, stored_value = stored_text(cell)
-        for label, stored, fresh in (("printed", stored_printed, printed),
-                                     ("value", stored_value, "" if value is None else value)):
+        for label, stored, fresh in (
+            ("printed", stored_printed, printed),
+            ("value", stored_value, "" if value is None else value),
+        ):
             reason = same_text(stored, fresh)
             if reason:
                 faults.append(f"cell {number} ({label}): {reason}")
