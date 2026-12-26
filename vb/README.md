@@ -26,12 +26,28 @@ Run `dotnet add reference` in the folder of your own VB.NET project. The referen
 Save this as `Program.vb` of a console project with the project reference, and run it.
 
 ```vb
-{EXAMPLE}```
+Imports RiceMath.Beams
+
+Module Program
+    Sub Main()
+        Dim beam As New Beam(BeamKind.SimplePoint, 4.0, 2.0, 10.0, 0.0)
+        Dim result As BeamReactions = BeamMath.Reactions(beam)
+        Console.WriteLine("left " & result.ForceA.ToString(Globalization.CultureInfo.InvariantCulture) & " kN, right " & result.ForceB.ToString(Globalization.CultureInfo.InvariantCulture) & " kN")
+        Try
+            BeamMath.InfluenceReactionA(4.0, -1.0)
+        Catch ex As BeamsException
+            Console.WriteLine(ex.Kind.ToString() & ": " & ex.Field & ": " & ex.Reason)
+        End Try
+    End Sub
+End Module
+```
 
 Output:
 
 ```text
-{OUTPUT}```
+left 5 kN, right 5 kN
+InvalidInput: load_x: must be finite and inside the beam
+```
 
 ## How to read an error
 
