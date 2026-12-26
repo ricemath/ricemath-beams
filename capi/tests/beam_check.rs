@@ -31,10 +31,10 @@ fn worked_examples() {
     near(out.largest_shear, 30000.0);
     near(out.moment_value, 45000.0);
     near(out.moment_x, 3.0);
-    near(out.deflection_value, -0.00961669971962);
+    near(out.deflection_value, -0.009_616_699_719_62);
     near(out.deflection_x, 3.0);
-    near(out.stress, 80780277.6448);
-    near(out.span_ratio, 623.914666667);
+    near(out.stress, 80_780_277.644_8);
+    near(out.span_ratio, 623.914_666_667);
     assert_eq!(out.has_span_ratio, 1);
 
     let i = 0.1 * 0.2_f64.powi(3) / 12.0;
@@ -57,9 +57,9 @@ fn worked_examples() {
     near(out.moment_a, -10000.0);
     near(out.moment_value, -10000.0);
     assert_eq!(out.moment_x, 0.0);
-    near(out.deflection_value, -0.0181818181818);
+    near(out.deflection_value, -0.018_181_818_181_8);
     near(out.deflection_x, 2.0);
-    near(out.stress, 15000000.0);
+    near(out.stress, 15_000_000.0);
     near(out.span_ratio, 110.0);
 }
 
@@ -166,21 +166,31 @@ fn field(d: &RmBeamsErrorDetail) -> String {
         .take_while(|c| **c != 0)
         .map(|c| c.to_ne_bytes()[0])
         .collect();
-    String::from_utf8(bytes).unwrap()
+    String::from_utf8_lossy(&bytes).into_owned()
 }
 
 #[test]
 fn invalid_inputs_name_the_argument() {
-    let ok = (6.0, 1, 0.0, 10000.0, 210e9, 8.356e-5, 0.15);
-    let bad: [(f64, i32, f64, f64, f64, f64, f64, &str, i32); 6] = [
-        (f64::NAN, ok.1, ok.2, ok.3, ok.4, ok.5, ok.6, "length", 1),
-        (ok.0, 99, ok.2, ok.3, ok.4, ok.5, ok.6, "case", 2),
-        (ok.0, ok.1, ok.2, f64::INFINITY, ok.4, ok.5, ok.6, "load", 4),
-        (ok.0, ok.1, ok.2, ok.3, f64::NAN, ok.5, ok.6, "e", 5),
-        (ok.0, ok.1, ok.2, ok.3, ok.4, -1.0, ok.6, "i", 6),
-        (ok.0, ok.1, ok.2, ok.3, ok.4, ok.5, 0.0, "extreme_fibre", 7),
+    // Each row: the changed argument as (length, case, a, load, e, i, extreme_fibre), its name, its position.
+    type Args = (f64, i32, f64, f64, f64, f64, f64);
+    let ok: Args = (6.0, 1, 0.0, 10000.0, 210e9, 8.356e-5, 0.15);
+    let bad: [(Args, &str, i32); 6] = [
+        ((f64::NAN, ok.1, ok.2, ok.3, ok.4, ok.5, ok.6), "length", 1),
+        ((ok.0, 99, ok.2, ok.3, ok.4, ok.5, ok.6), "case", 2),
+        (
+            (ok.0, ok.1, ok.2, f64::INFINITY, ok.4, ok.5, ok.6),
+            "load",
+            4,
+        ),
+        ((ok.0, ok.1, ok.2, ok.3, f64::NAN, ok.5, ok.6), "e", 5),
+        ((ok.0, ok.1, ok.2, ok.3, ok.4, -1.0, ok.6), "i", 6),
+        (
+            (ok.0, ok.1, ok.2, ok.3, ok.4, ok.5, 0.0),
+            "extreme_fibre",
+            7,
+        ),
     ];
-    for (l, k, a, w, e, i, f, name, position) in bad {
+    for ((l, k, a, w, e, i, f), name, position) in bad {
         let mut out = RmBeamsBeamCheck::<f64>::default();
         let mut d = RmBeamsErrorDetail {
             code: 0,
