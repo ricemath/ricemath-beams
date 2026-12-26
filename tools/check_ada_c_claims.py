@@ -95,4 +95,4 @@ def selftest() -> int:
 if __name__ == "__main__":
     if "--selftest" in sys.argv:
         sys.exit(selftest())
-    sys.exit(run(Path(".")))
+    sys.exit(run(Path()))
