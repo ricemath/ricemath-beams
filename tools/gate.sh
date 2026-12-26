@@ -463,7 +463,7 @@ diff -u vb/example/Program.vb target/vb/example/Program.vb
 dotnet target/vb/bin/Example/Release/Example.dll > target/vb/example/output.txt
 diff -u target/vb/example/expected.txt target/vb/example/output.txt
 unset RICEMATH_BEAMS_LIB
-if grep -rn "Visual Basic (under construction)" --include=*.md . >/dev/null 2>&1; then fail "a page calls Visual Basic under construction"; fi
+if grep -rn "Visual Basic (under construction)" --include=*.md --exclude-dir=target --exclude-dir=.git . >/dev/null 2>&1; then fail "a page calls Visual Basic under construction"; fi
 printf 'Visual Basic page: complete example program and output agree\n'
 
 step "Ada: each C function with an uncertainty form has one in ada/"
