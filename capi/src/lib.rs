@@ -747,7 +747,11 @@ constants!(i32;
 record!([Default] RmBeamsBeamCheck { force_a: f64, force_b: f64, moment_a: f64, moment_b: f64, largest_shear: f64,
     moment_value: f64, moment_x: f64, deflection_value: f64, deflection_x: f64, stress: f64, span_ratio: f64,
     has_span_ratio: i32 });
-fn beam_case_from_code(code: i32, a: f64, load: f64) -> Result<ricemath_beams::whole_task::BeamCase<f64>, Error> {
+fn beam_case_from_code(
+    code: i32,
+    a: f64,
+    load: f64,
+) -> Result<ricemath_beams::whole_task::BeamCase<f64>, Error> {
     use ricemath_beams::whole_task::BeamCase as C;
     match code {
         0 => Ok(C::SimplePoint { a, p: load }),
@@ -758,13 +762,22 @@ fn beam_case_from_code(code: i32, a: f64, load: f64) -> Result<ricemath_beams::w
         5 => Ok(C::FixedUniform { w: load }),
         6 => Ok(C::ProppedPoint { a, p: load }),
         7 => Ok(C::ProppedUniform { w: load }),
-        _ => Err(Error::InvalidInput { name: "case", reason: "is not a beam case (0 to 7)" }),
+        _ => Err(Error::InvalidInput {
+            name: "case",
+            reason: "is not a beam case (0 to 7)",
+        }),
     }
 }
 /// The core names `p` and `w` are the C argument `load`.
 fn load_name(e: Error) -> Error {
     match e {
-        Error::InvalidInput { name: "p" | "w", reason } => Error::InvalidInput { name: "load", reason },
+        Error::InvalidInput {
+            name: "p" | "w",
+            reason,
+        } => Error::InvalidInput {
+            name: "load",
+            reason,
+        },
         other => other,
     }
 }

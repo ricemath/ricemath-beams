@@ -160,7 +160,11 @@ fn whole_beam_check<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fa
     let length = float::<T>(&mut rest)?;
     let code = whole(&mut rest)?;
     let (a, load) = (float::<T>(&mut rest)?, float::<T>(&mut rest)?);
-    let (e, i, fibre) = (float::<T>(&mut rest)?, float::<T>(&mut rest)?, float::<T>(&mut rest)?);
+    let (e, i, fibre) = (
+        float::<T>(&mut rest)?,
+        float::<T>(&mut rest)?,
+        float::<T>(&mut rest)?,
+    );
     end(rest)?;
     let case = match code {
         0 => C::SimplePoint { a, p: load },
@@ -179,7 +183,13 @@ fn whole_beam_check<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fa
         }
     };
     let c = beam_check(length, case, e, i, fibre).map_err(|e| match e {
-        Error::InvalidInput { name: "p" | "w", reason } => Error::InvalidInput { name: "load", reason },
+        Error::InvalidInput {
+            name: "p" | "w",
+            reason,
+        } => Error::InvalidInput {
+            name: "load",
+            reason,
+        },
         other => other,
     })?;
     let (r, x) = (c.reactions, c.extremes);
@@ -898,8 +908,21 @@ mod tests {
     fn beam_check_matches_core_bits_and_names_arguments() {
         use ricemath_beams::whole_task::{BeamCase, beam_check};
         let mut out = Vec::new();
-        call::<f64>(33, WHAT_VALUE, &[6.0, 1.0, 0.0, 10000.0, 210e9, 8.356e-5, 0.15], &mut out).unwrap();
-        let r = beam_check(6.0_f64, BeamCase::SimpleUniform { w: 10000.0 }, 210e9, 8.356e-5, 0.15).unwrap();
+        call::<f64>(
+            33,
+            WHAT_VALUE,
+            &[6.0, 1.0, 0.0, 10000.0, 210e9, 8.356e-5, 0.15],
+            &mut out,
+        )
+        .unwrap();
+        let r = beam_check(
+            6.0_f64,
+            BeamCase::SimpleUniform { w: 10000.0 },
+            210e9,
+            8.356e-5,
+            0.15,
+        )
+        .unwrap();
         assert_eq!(out.len(), 11);
         assert_eq!(out[0].to_bits(), r.reactions.force_a.to_bits());
         assert_eq!(out[5].to_bits(), r.extremes.moment.value.to_bits());
@@ -907,7 +930,13 @@ mod tests {
         assert_eq!(out[10].to_bits(), r.span_ratio.unwrap().to_bits());
         assert!(((out[7] / -0.00961669971962) - 1.0).abs() < 1e-9);
         let i = 0.1 * 0.2_f64.powi(3) / 12.0;
-        call::<f64>(33, WHAT_VALUE, &[2.0, 2.0, 2.0, 5000.0, 11e9, i, 0.1], &mut out).unwrap();
+        call::<f64>(
+            33,
+            WHAT_VALUE,
+            &[2.0, 2.0, 2.0, 5000.0, 11e9, i, 0.1],
+            &mut out,
+        )
+        .unwrap();
         assert!(((out[10] / 110.0) - 1.0).abs() < 1e-9 && out[4] == 5000.0);
         for (args, name) in [
             (vec![f64::NAN, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0], "length"),
