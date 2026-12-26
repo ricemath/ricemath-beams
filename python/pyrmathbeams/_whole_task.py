@@ -6,8 +6,11 @@ from dataclasses import dataclass
 from enum import IntEnum
 
 from ._errors import check
-from ._functions import Reactions
+from ._functions import RESULTS
 from ._native import BEAM_CHECK, LIB, Detail
+
+
+Reactions = RESULTS["Reactions"]
 
 
 class BeamCase(IntEnum):
