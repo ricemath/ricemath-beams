@@ -106,8 +106,15 @@ search_extremes bffpn Extremes"""
 BEAM_CHECK = record(
     "BeamCheck",
     [
-        *((n, c.c_double) for n in ["force_a", "force_b", "moment_a", "moment_b", "largest_shear"]),
-        *((n, c.c_double) for n in ["moment_value", "moment_x", "deflection_value", "deflection_x"]),
+        ("force_a", c.c_double),
+        ("force_b", c.c_double),
+        ("moment_a", c.c_double),
+        ("moment_b", c.c_double),
+        ("largest_shear", c.c_double),
+        ("moment_value", c.c_double),
+        ("moment_x", c.c_double),
+        ("deflection_value", c.c_double),
+        ("deflection_x", c.c_double),
         ("stress", c.c_double),
         ("span_ratio", c.c_double),
         ("has_span_ratio", c.c_int32),
