@@ -738,6 +738,46 @@ additional_exports!(
     rm_beams_influence_slope_f32,
     rm_beams_continuous_extremes_f32
 );
+constants!(i32;
+    RM_BEAMS_CASE_SIMPLE_POINT = 0; RM_BEAMS_CASE_SIMPLE_UNIFORM = 1;
+    RM_BEAMS_CASE_CANTILEVER_POINT = 2; RM_BEAMS_CASE_CANTILEVER_UNIFORM = 3;
+    RM_BEAMS_CASE_FIXED_POINT = 4; RM_BEAMS_CASE_FIXED_UNIFORM = 5;
+    RM_BEAMS_CASE_PROPPED_POINT = 6; RM_BEAMS_CASE_PROPPED_UNIFORM = 7;
+);
+record!([Default] RmBeamsBeamCheck { force_a: f64, force_b: f64, moment_a: f64, moment_b: f64, largest_shear: f64,
+    moment_value: f64, moment_x: f64, deflection_value: f64, deflection_x: f64, stress: f64, span_ratio: f64,
+    has_span_ratio: i32 });
+fn beam_case_from_code(code: i32, a: f64, load: f64) -> Result<ricemath_beams::whole_task::BeamCase<f64>, Error> {
+    use ricemath_beams::whole_task::BeamCase as C;
+    match code {
+        0 => Ok(C::SimplePoint { a, p: load }),
+        1 => Ok(C::SimpleUniform { w: load }),
+        2 => Ok(C::CantileverPoint { a, p: load }),
+        3 => Ok(C::CantileverUniform { w: load }),
+        4 => Ok(C::FixedPoint { a, p: load }),
+        5 => Ok(C::FixedUniform { w: load }),
+        6 => Ok(C::ProppedPoint { a, p: load }),
+        7 => Ok(C::ProppedUniform { w: load }),
+        _ => Err(Error::InvalidInput { name: "case", reason: "is not a beam case (0 to 7)" }),
+    }
+}
+/// The core names `p` and `w` are the C argument `load`.
+fn load_name(e: Error) -> Error {
+    match e {
+        Error::InvalidInput { name: "p" | "w", reason } => Error::InvalidInput { name: "load", reason },
+        other => other,
+    }
+}
+boundary!(rm_beams_beam_check, (length: f64, case: i32, a: f64, load: f64, e: f64, i: f64, extreme_fibre: f64), RmBeamsBeamCheck,
+    "`out` points to one item.", out, {
+    let case = beam_case_from_code(case, a, load)?;
+    let c = ricemath_beams::whole_task::beam_check(length, case, e, i, extreme_fibre).map_err(load_name)?;
+    let (r, x) = (c.reactions, c.extremes);
+    Ok(RmBeamsBeamCheck { force_a: r.force_a, force_b: r.force_b, moment_a: r.moment_a, moment_b: r.moment_b,
+        largest_shear: c.largest_shear, moment_value: x.moment.value, moment_x: x.moment.x,
+        deflection_value: x.deflection.value, deflection_x: x.deflection.x, stress: c.stress,
+        span_ratio: c.span_ratio.unwrap_or(f64::NAN), has_span_ratio: i32::from(c.span_ratio.is_some()) })
+});
 #[cfg(test)]
 mod tests {
     use super::*;
