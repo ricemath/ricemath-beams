@@ -25,3 +25,4 @@
 - 2026-12-26T12:27:04Z launcher: no commit for 60 s; 1528 s elapsed. Files changed so far: capi/tests/uncertain_replay.rs, docs/worker-notes/demand-843ece4c313940e8ad500fe4ac4ad5fe.md.
 - 2026-12-26T12:28:05Z launcher: no commit for 60 s; 1589 s elapsed. Files changed so far: capi/tests/uncertain_replay.rs, docs/worker-notes/demand-843ece4c313940e8ad500fe4ac4ad5fe.md.
 - 2026-12-26T12:29:06Z launcher: no commit for 60 s; 1650 s elapsed. Files changed so far: capi/tests/uncertain_replay.rs, docs/worker-notes/demand-843ece4c313940e8ad500fe4ac4ad5fe.md.
+- aarch64 check exit 0. Gate run was killed at the 15 min background limit before GATE GREEN; not verified.
