@@ -49,7 +49,7 @@ class BeamCheck:
     span_ratio: float | None
 
 
-def beam_check(  # noqa: PLR0913 - the seven inputs of the C function
+def beam_check(  # noqa: PLR0913, PLR0917 - the seven inputs of the C function
     length: float,
     case: BeamCase | int,
     load: float,
