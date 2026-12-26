@@ -585,7 +585,14 @@ A caller with measured inputs uses the measured beam types (`new_u`, `reactions_
 ```python
 import pyrmathbeams as beams
 
-r = beams.beam_check(length=6.0, case=beams.BeamCase.SIMPLE_UNIFORM, load=10000.0, e=210e9, i=8.356e-5, extreme_fibre=0.15)
+r = beams.beam_check(
+    length=6.0,
+    case=beams.BeamCase.SIMPLE_UNIFORM,
+    load=10000.0,
+    e=210e9,
+    i=8.356e-5,
+    extreme_fibre=0.15,
+)
 print(r.moment, r.stress)
 ```
 
