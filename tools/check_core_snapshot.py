@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check the checked copy of the shared number crate against its SNAPSHOT file.
 
 Usage: python3 -I tools/check_core_snapshot.py [folder]
@@ -27,12 +26,8 @@ def sha256_of(path):
     return digest.hexdigest()
 
 
-def check(folder):
-    """Return a list of problem texts; an empty list means the folder matches SNAPSHOT."""
-    folder = Path(folder)
-    snapshot = folder / "SNAPSHOT"
-    if snapshot.is_symlink() or not snapshot.is_file():
-        return [f"{snapshot}: SNAPSHOT is missing or linked"]
+def parse_snapshot(snapshot):
+    """Return (listed, problems) from the SNAPSHOT file."""
     problems = []
     listed = {}
     for number, line in enumerate(snapshot.read_text(encoding="utf-8").splitlines(), 1):
@@ -45,24 +40,87 @@ def check(folder):
         listed[parts[2]] = parts[1]
     if not listed:
         problems.append("SNAPSHOT lists no file")
+    return listed, problems
+
+
+def file_problem(folder, base, name, want):
+    """Return the problem text of one listed file, or None."""
+    path = folder / name
+    if os.path.islink(path) or os.path.commonpath([base, os.path.realpath(path)]) != base:
+        return f"{name}: linked file"
+    if not path.is_file():
+        return f"{name}: missing file"
+    if sha256_of(path) != want:
+        return f"{name}: changed file"
+    return None
+
+
+def extra_problem(path, name, listed):
+    """Return the problem text of one unlisted entry, or None."""
+    if name in listed:
+        return None
+    if os.path.islink(path):
+        return f"{name}: linked file"
+    if path.is_file() and name != "SNAPSHOT":
+        return f"{name}: extra file"
+    return None
+
+
+def check(folder):
+    """Return a list of problem texts; an empty list means the folder matches SNAPSHOT."""
+    folder = Path(folder)
+    snapshot = folder / "SNAPSHOT"
+    if snapshot.is_symlink() or not snapshot.is_file():
+        return [f"{snapshot}: SNAPSHOT is missing or linked"]
+    listed, problems = parse_snapshot(snapshot)
     base = os.path.realpath(folder)
-    for name, want in sorted(listed.items()):
-        path = folder / name
-        if os.path.islink(path) or os.path.commonpath([base, os.path.realpath(path)]) != base:
-            problems.append(f"{name}: linked file")
-        elif not path.is_file():
-            problems.append(f"{name}: missing file")
-        elif sha256_of(path) != want:
-            problems.append(f"{name}: changed file")
+    found = [file_problem(folder, base, n, w) for n, w in sorted(listed.items())]
     for current, directories, files in os.walk(folder):
         for entry in directories + files:
             path = Path(current) / entry
-            name = path.relative_to(folder).as_posix()
-            if os.path.islink(path) and name not in listed:
-                problems.append(f"{name}: linked file")
-            elif path.is_file() and name not in listed and name != "SNAPSHOT":
-                problems.append(f"{name}: extra file")
-    return problems
+            found.append(extra_problem(path, path.relative_to(folder).as_posix(), listed))
+    return problems + [text for text in found if text]
+
+
+def change(copy):
+    with open(copy / "src" / "measured.rs", "ab") as handle:
+        handle.write(b"\n")
+
+
+def remove(copy):
+    (copy / "src" / "rules.rs").unlink()
+
+
+def add(copy):
+    (copy / "src" / "extra.rs").write_text("// extra\n", encoding="utf-8")
+
+
+def link(copy):
+    target = copy / "src" / "lib.rs"
+    target.unlink()
+    target.symlink_to(copy / "src" / "rules.rs")
+
+
+CASES = [
+    ("changed", change, "src/measured.rs: changed file"),
+    ("missing", remove, "src/rules.rs: missing file"),
+    ("extra", add, "src/extra.rs: extra file"),
+    ("linked", link, "src/lib.rs: linked file"),
+]
+
+
+def run_case(scratch, label, mutate, text):
+    """Return a failure text, or None when the mutated copy gives the expected problem."""
+    copy = scratch / label
+    shutil.copytree(DEFAULT, copy)
+    if mutate:
+        mutate(copy)
+    problems = check(copy)
+    if mutate is None:
+        return f"clean copy gives problems: {problems}" if problems else None
+    if not any(text in problem for problem in problems):
+        return f"{label}: expected `{text}`, got {problems}"
+    return None
 
 
 def self_test():
@@ -71,43 +129,9 @@ def self_test():
         shutil.rmtree(scratch)
     scratch.mkdir(parents=True)
     try:
-        failures = []
-
-        def fresh(label):
-            copy = scratch / label
-            shutil.copytree(DEFAULT, copy)
-            return copy
-
-        def expect(label, mutate, text):
-            copy = fresh(label)
-            mutate(copy)
-            problems = check(copy)
-            if not any(text in problem for problem in problems):
-                failures.append(f"{label}: expected `{text}`, got {problems}")
-
-        clean = fresh("clean")
-        if check(clean):
-            failures.append(f"clean copy gives problems: {check(clean)}")
-
-        def change(copy):
-            with open(copy / "src" / "measured.rs", "ab") as handle:
-                handle.write(b"\n")
-
-        def remove(copy):
-            (copy / "src" / "rules.rs").unlink()
-
-        def add(copy):
-            (copy / "src" / "extra.rs").write_text("// extra\n", encoding="utf-8")
-
-        def link(copy):
-            target = copy / "src" / "lib.rs"
-            target.unlink()
-            target.symlink_to(copy / "src" / "rules.rs")
-
-        expect("changed", change, "src/measured.rs: changed file")
-        expect("missing", remove, "src/rules.rs: missing file")
-        expect("extra", add, "src/extra.rs: extra file")
-        expect("linked", link, "src/lib.rs: linked file")
+        results = [run_case(scratch, "clean", None, "")]
+        results += [run_case(scratch, *case) for case in CASES]
+        failures = [text for text in results if text]
         if failures:
             for failure in failures:
                 print(f"check_core_snapshot self-test: {failure}", file=sys.stderr)
