@@ -60,18 +60,16 @@ def _factory(suffix: str) -> Callable[..., BeamCheck]:
         e: float,
         i: float,
         extreme_fibre: float,
-        *,
-        a: float | None = None,
-        p: float | None = None,
-        w: float | None = None,
+        **load: float,
     ) -> BeamCheck:
         """Reactions, largest shear, extreme moment and deflection, stress and span ratio.
 
-        Use one set of units, for example N, m and Pa. `length` in m; `case` is a `BeamCase`; a point
-        case takes the position `a` in m and the force `p` in N, a uniform case takes `w` in N/m
-        (downward positive); `e` in Pa; `i` in m^4; `extreme_fibre`, the distance from the neutral axis
-        to the outer edge, in m. A caller with measured inputs uses the measured beam types
-        (`new_u`, `reactions_u`, `extremes_u`) where the language has them.
+        Use one set of units, for example N, m and Pa. `length` in m; `case` is a `BeamCase`;
+        `e` in Pa; `i` in m^4; `extreme_fibre`, the distance from the neutral axis to the outer
+        edge, in m. The load is given by keyword: a point case takes the position `a` in m and
+        the force `p` in N, a uniform case takes `w` in N/m (downward positive). A caller with
+        measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`)
+        where the language has them.
 
         Raises:
             InvalidInputError: an input is not finite or outside its range; `name` names it.
@@ -83,20 +81,22 @@ def _factory(suffix: str) -> Callable[..., BeamCheck]:
             80780277.64...
         """
         case = BeamCase(case)
-        if case % 2:
-            if w is None or a is not None or p is not None:
-                raise TypeError("a uniform case takes w and no a or p")
-            point, load = 0.0, w
-        else:
-            if a is None or p is None or w is not None:
-                raise TypeError("a point case takes a and p and no w")
-            point, load = a, p
+        names = {"w"} if case % 2 else {"a", "p"}
+        if set(load) != names:
+            message = "a uniform case takes w" if case % 2 else "a point case takes a and p"
+            raise TypeError(message)
+        point, force = (0.0, load["w"]) if case % 2 else (load["a"], load["p"])
         out = record()
         detail = Detail()
-        status = function(length, int(case), point, load, e, i, extreme_fibre, c.byref(out), c.byref(detail))
+        status = function(
+            length, int(case), point, load, e, i, extreme_fibre, c.byref(out), c.byref(detail)
+        )
         check(status, detail)
         values = [getattr(out, f) for f in ("force_a", "force_b", "moment_a", "moment_b")]
-        extremes = [getattr(out, f) for f in ("moment_value", "moment_x", "deflection_value", "deflection_x")]
+        extremes = [
+            getattr(out, f)
+            for f in ("moment_value", "moment_x", "deflection_value", "deflection_x")
+        ]
         return BeamCheck(
             RESULTS["Reactions"](*values),
             out.largest_shear,

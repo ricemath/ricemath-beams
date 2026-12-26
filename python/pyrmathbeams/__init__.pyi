@@ -174,6 +174,7 @@ def moving_max_moment_at(
     spacings: Seq,
 ) -> MovingMoment: ...
 def moving_max_moment(span: float, axles: Seq, spacings: Seq) -> MovingMoment: ...
+
 class BeamCase(IntEnum):
     SIMPLE_POINT = 0
     SIMPLE_UNIFORM = 1
