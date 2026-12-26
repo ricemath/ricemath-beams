@@ -1,2 +1,3 @@
 Start: fix bibliography gate failure (entries Measured::new/exact, README differs).
 Removed 2 stale bibliography entries, ran --write; running gate.
+- 2026-12-26T10:50:47Z launcher: no commit for 60 s; 174 s elapsed. Files changed so far: README.md, docs/bibliography/functions.toml, docs/worker-notes/demand-c29db1fe9bf44680901b735d68ef8aaa.md, tools/lint/ruff-baseline.toml.
