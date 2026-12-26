@@ -8,6 +8,7 @@ use core::{
 };
 use ricemath_beams::influence::{influence_deflection, influence_slope};
 use ricemath_beams::stiffness::StiffnessSpan;
+use ricemath_beams::whole_task::{BeamCase, beam_check};
 use ricemath_beams::{
     Beam, Error, Extremes, Float, LoadedBeam, SpanEnds, SpanLoad, influence_moment,
     influence_reaction_a, influence_reaction_b, influence_shear, moving_max_moment,
@@ -64,7 +65,7 @@ pub fn error_record(e: &Error) -> RmBeamsError {
 }
 
 /// Fixture function names, indexed by their stable function number.
-pub const FUNCTION_NAMES: [&CStr; 33] = [
+pub const FUNCTION_NAMES: [&CStr; 34] = [
     c"simple_point",
     c"simple_uniform",
     c"simple_partial_uniform",
@@ -98,6 +99,7 @@ pub const FUNCTION_NAMES: [&CStr; 33] = [
     c"continuous_extremes",
     c"stiffness_solve",
     c"stiffness_at",
+    c"beam_check",
 ];
 /// Construct and validate a beam, returning no values.
 pub const WHAT_NEW: u32 = 0;
@@ -146,8 +148,8 @@ pub fn call<T: Float>(
     }
     match function {
         17 | 18 => loaded::<T>(function == 18, what, args, out),
-        19..=32 if what == WHAT_VALUE => value::<T>(function, args, out),
-        19..=30 => Err(Fault::BadCall("unsupported operation")),
+        19..=33 if what == WHAT_VALUE => value::<T>(function, args, out),
+        19..=30 | 33 => Err(Fault::BadCall("unsupported operation")),
         _ => beam_type::<T>(function, what, args, out),
     }
 }
@@ -279,10 +281,53 @@ fn value<T: Float>(function: u32, mut args: &[f64], out: &mut Vec<f64>) -> Resul
         }
         29 => searched::<T>(args)?,
         31 | 32 => stiffness::<T>(function, args)?,
+        33 => whole_beam::<T>(args)?,
         _ => continuous::<T>(function, args)?,
     };
     out.extend(result.into_iter().map(T::to_f64));
     Ok(())
+}
+/// `beam_check`: length, case code (0 to 7), a, load (`p` or `w`), e, i, extreme fibre. The result has
+/// the four reactions, the largest shear, the moment and its x, the deflection and its x, the stress
+/// and the span ratio (NaN when absent).
+fn whole_beam<T: Float>(args: &mut &[f64]) -> Result<Vec<T>, Fault> {
+    let length = float::<T>(args)?;
+    let case = whole(args)?;
+    let [a, load, e, i, fibre] = [(); 5].map(|()| float::<T>(args));
+    let (a, load, e, i, fibre) = (a?, load?, e?, i?, fibre?);
+    end(args)?;
+    let case = match case {
+        0 => BeamCase::SimplePoint { a, p: load },
+        1 => BeamCase::SimpleUniform { w: load },
+        2 => BeamCase::CantileverPoint { a, p: load },
+        3 => BeamCase::CantileverUniform { w: load },
+        4 => BeamCase::FixedPoint { a, p: load },
+        5 => BeamCase::FixedUniform { w: load },
+        6 => BeamCase::ProppedPoint { a, p: load },
+        7 => BeamCase::ProppedUniform { w: load },
+        _ => {
+            return Err(Error::InvalidInput {
+                name: "case",
+                reason: "is not one of the cases 0 to 7",
+            }
+            .into());
+        }
+    };
+    let c = beam_check(length, case, e, i, fibre)?;
+    let (r, x) = (c.reactions, c.extremes);
+    Ok(vec![
+        r.force_a,
+        r.force_b,
+        r.moment_a,
+        r.moment_b,
+        c.largest_shear,
+        x.moment.value,
+        x.moment.x,
+        x.deflection.value,
+        x.deflection.x,
+        c.stress,
+        c.span_ratio.unwrap_or_else(|| T::from_f64(f64::NAN)),
+    ])
 }
 /// `search_extremes` on a beam type: the type number, its values, `e`, `i`, the couple count and the couples.
 fn searched<T: Float>(args: &mut &[f64]) -> Result<Vec<T>, Fault> {
@@ -547,7 +592,7 @@ exports! {
     /// Address of the calling thread's last error record.
     fn rm_beams_wasm_error_ptr() -> u32 { STATE.with(|s| address(&raw const s.borrow().error)) }
     /// Number of named functions, including reserved functions.
-    fn rm_beams_wasm_function_count() -> u32 { 33 }
+    fn rm_beams_wasm_function_count() -> u32 { 34 }
     /// Address of a nul-terminated function name, or zero for an unknown number.
     fn rm_beams_wasm_function_name(function: u32) -> u32 { FUNCTION_NAMES.get(function as usize).map_or(0, |s| address(s.as_ptr())) }
     /// Address of the nul-terminated status name.
@@ -833,8 +878,8 @@ mod tests {
             let source = include_str!("../../tests/fixtures.rs");
             let names: Vec<_> = source.split("const FUNCTIONS").nth(1).unwrap().split('"').skip(1).step_by(2).take(27).collect();
             same(&FUNCTION_NAMES.map(|s| s.to_str().unwrap())[..27], names.as_slice());
-            same(&rm_beams_wasm_function_count(), &33); same(&rm_beams_wasm_function_name(33), &0);
-            for (k, name) in (0..33).zip(FUNCTION_NAMES) { same(&rm_beams_wasm_function_name(k), &address(name.as_ptr())); }
+            same(&rm_beams_wasm_function_count(), &34); same(&rm_beams_wasm_function_name(34), &0);
+            for (k, name) in (0..34).zip(FUNCTION_NAMES) { same(&rm_beams_wasm_function_name(k), &address(name.as_ptr())); }
             same(&rm_beams_wasm_status_name(100), &address(c"bad_call".as_ptr()));
             same(&rm_beams_wasm_status_name(0), &address(rm_beams_status_name(0)));
             same(&rm_beams_wasm_version(), &address(rm_beams_version())); same(VERSION, env!("CARGO_PKG_VERSION"));

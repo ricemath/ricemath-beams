@@ -84,6 +84,23 @@ export interface SpanEnds {
   shearRight: number;
 }
 
+export type CheckSupport = "simple" | "cantilever" | "fixed" | "propped";
+export type CheckLoad = { kind: "point"; a: number; p: number } | { kind: "uniform"; w: number };
+/** The inputs of beamCheck: lengths in m, loads in N or N/m, `e` in Pa, `i` in m^4, `extremeFibre` in m. */
+export interface BeamCheckInput { length: number; support: CheckSupport; load: CheckLoad; e: number; i: number; extremeFibre: number }
+/** The result of beamCheck; `spanRatio` is `null` when the deflection is 0. */
+export interface BeamCheck {
+  forceA: number;
+  forceB: number;
+  momentA: number;
+  momentB: number;
+  largestShear: number;
+  moment: { value: number; x: number };
+  deflection: { value: number; x: number };
+  stress: number;
+  spanRatio: number | null;
+}
+
 export interface Measured { value: number; stdDev: number }
 export interface UncertainValue extends Measured { gradient: number[] }
 export interface UncertainResult extends UncertainValue { warnings: string[]; unavailable: Record<string, string> }
@@ -119,6 +136,7 @@ export interface Functions {
   movingMaxMoment(span: number, axles: ArrayLike<number>, spacings: ArrayLike<number>): MovingMoment;
   continuousSpanEnds(spans: SpanLoad[]): SpanEnds[];
   continuousAt(spans: SpanLoad[], span: number, x: number, e: number, i: number): Response;
+  beamCheck(input: BeamCheckInput): BeamCheck;
 }
 
 export interface StiffnessFunctions {

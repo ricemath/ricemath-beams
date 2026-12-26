@@ -307,6 +307,21 @@ export async function load(source) {
       moment: { value: moment, x: momentX },
       deflection: { value: deflection, x: deflectionX },
     });
+    /**
+     * The record of beam_check; an absent span ratio comes as NaN and is null here.
+     * @param {Float64Array} values
+     */
+    const checkOf = ([forceA, forceB, momentA, momentB, largestShear, moment, momentX, deflection, deflectionX, stress, spanRatio]) => ({
+      forceA,
+      forceB,
+      momentA,
+      momentB,
+      largestShear,
+      moment: { value: moment, x: momentX },
+      deflection: { value: deflection, x: deflectionX },
+      stress,
+      spanRatio: Number.isNaN(spanRatio) ? null : spanRatio,
+    });
     /** @param {Float64Array} values */
     const movingOf = ([value, section, front]) => ({ value, section, front });
 
@@ -417,6 +432,16 @@ export async function load(source) {
       },
       continuousAt: (spans, span, x, e, i) =>
         responseOf(value("continuous_at", [...spanValues(spans), span, x, e, i])),
+      beamCheck: ({ length, support, load, e, i, extremeFibre }) => {
+        const index = ["simple", "cantilever", "fixed", "propped"].indexOf(support);
+        const point = load !== null && typeof load === "object" && load.kind === "point";
+        const uniform = load !== null && typeof load === "object" && load.kind === "uniform";
+        // A wrong name gives a case number that the module refuses with the name "case".
+        const code = index < 0 || !(point || uniform) ? 99 : 2 * index + (uniform ? 1 : 0);
+        const a = point ? /** @type {{a: number}} */ (load).a : 0;
+        const size = point ? /** @type {{p: number}} */ (load).p : uniform ? /** @type {{w: number}} */ (load).w : 0;
+        return checkOf(value("beam_check", [length, code, a, size, e, i, extremeFibre]));
+      },
     };
     const api = /** @type {import("./beams.js").Functions} */ (/** @type {unknown} */ (plainApi));
     for (const [method, name] of [["influenceReactionA", "influence_reaction_a"], ["influenceReactionB", "influence_reaction_b"], ["influenceShear", "influence_shear"], ["influenceMoment", "influence_moment"], ["influenceDeflection", "influence_deflection"], ["influenceSlope", "influence_slope"]]) {
