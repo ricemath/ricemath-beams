@@ -195,7 +195,7 @@ fn whole_beam_check<T: Float>(args: &[f64], out: &mut Vec<f64>) -> Result<(), Fa
             x.deflection.value,
             x.deflection.x,
             c.stress,
-            c.span_ratio.unwrap_or(T::NAN),
+            c.span_ratio.unwrap_or(T::from_f64(f64::NAN)),
         ]
         .map(T::to_f64),
     );
@@ -892,5 +892,34 @@ mod tests {
             STATE.with(|s| { same(&s.borrow().args, &vec![0.0; 6]); same(&s.borrow().args.as_ptr(), &p.cast_const()); });
             assert!(args_ptr(16_777_217).is_null()); same(&size_of::<RmBeamsError>(), &128);
         }
+    }
+    // Given the worked examples, when the module calls beam_check, then the numbers have the Rust bits; bad input names its argument.
+    #[test]
+    fn beam_check_matches_core_bits_and_names_arguments() {
+        use ricemath_beams::whole_task::{BeamCase, beam_check};
+        let mut out = Vec::new();
+        call::<f64>(33, WHAT_VALUE, &[6.0, 1.0, 0.0, 10000.0, 210e9, 8.356e-5, 0.15], &mut out).unwrap();
+        let r = beam_check(6.0_f64, BeamCase::SimpleUniform { w: 10000.0 }, 210e9, 8.356e-5, 0.15).unwrap();
+        assert_eq!(out.len(), 11);
+        assert_eq!(out[0].to_bits(), r.reactions.force_a.to_bits());
+        assert_eq!(out[5].to_bits(), r.extremes.moment.value.to_bits());
+        assert_eq!(out[9].to_bits(), r.stress.to_bits());
+        assert_eq!(out[10].to_bits(), r.span_ratio.unwrap().to_bits());
+        assert!(((out[7] / -0.00961669971962) - 1.0).abs() < 1e-9);
+        let i = 0.1 * 0.2_f64.powi(3) / 12.0;
+        call::<f64>(33, WHAT_VALUE, &[2.0, 2.0, 2.0, 5000.0, 11e9, i, 0.1], &mut out).unwrap();
+        assert!(((out[10] / 110.0) - 1.0).abs() < 1e-9 && out[4] == 5000.0);
+        for (args, name) in [
+            (vec![f64::NAN, 1.0, 0.0, 1.0, 1.0, 1.0, 1.0], "length"),
+            (vec![6.0, 9.0, 0.0, 1.0, 1.0, 1.0, 1.0], "case"),
+            (vec![6.0, 1.0, 0.0, f64::INFINITY, 1.0, 1.0, 1.0], "load"),
+            (vec![6.0, 1.0, 0.0, 1.0, 1.0, 1.0, 0.0], "extreme_fibre"),
+        ] {
+            match call::<f64>(33, WHAT_VALUE, &args, &mut out) {
+                Err(Fault::Core(Error::InvalidInput { name: got, .. })) => assert_eq!(got, name),
+                other => panic!("{other:?}"),
+            }
+        }
+        assert!(call::<f64>(33, WHAT_VALUE, &[1.0], &mut out).is_err());
     }
 }
