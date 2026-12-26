@@ -1,0 +1,1 @@
+Plan: edit .github/workflows/platform-tests.yml (Alpine set +f before star lines; binfmt install + version check steps), add a Rust test in tests/ that runs the Alpine find-package sh snippet on 0/1/2 .crate files and checks step order, then run that test.
