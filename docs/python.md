@@ -101,6 +101,9 @@ Other public names:
 |---|---|
 | `BeamKind` | `IntEnum` of the 17 beam kinds, for the `beam` argument `(kind, values)` of `search_extremes` |
 | `Extremes`, `MovingMoment`, `Reactions`, `Response`, `SpanEnds` | Frozen dataclasses of floats; the fields are those of the C structs |
+| `BeamCase` | `IntEnum` of the cases of `beam_check` |
+| `BeamCheck` | Frozen dataclass: `reactions`, `largest_shear`, `extremes`, `stress`, `span_ratio` |
+| `beam_check`, `beam_check_f32` | Whole-beam check (`rm_beams_beam_check`); the load is by keyword: `a` and `p`, or `w` |
 | `SpanLoad` | Frozen dataclass `length w p a` for one span of `continuous_span_ends` and `continuous_at` |
 | `StiffnessSpan` | Frozen dataclass `length e i loads` for one span of the stiffness functions; a load is `(LoadKind, value, ...)` |
 | `SpanSolution` | Result record of `stiffness_solve`: end forces, moments, deflections and slopes of one span |

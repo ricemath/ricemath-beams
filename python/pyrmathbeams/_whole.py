@@ -2,6 +2,7 @@
 """The whole check of one beam in one call: reactions, shear, moment, deflection and stress."""
 
 import ctypes as c
+import inspect
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import IntEnum
@@ -108,6 +109,10 @@ def _factory(suffix: str) -> Callable[..., BeamCheck]:
         )
 
     beam_check.__name__ = "beam_check" + suffix
+    # The load is by keyword (a, p or w); the visible signature lists the five fixed arguments.
+    full = inspect.signature(beam_check)
+    keep = [q for q in full.parameters.values() if q.kind is not q.VAR_KEYWORD]
+    beam_check.__signature__ = full.replace(parameters=keep)  # type: ignore[attr-defined]
     return beam_check
 
 
