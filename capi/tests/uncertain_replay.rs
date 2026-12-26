@@ -314,7 +314,7 @@ mod t {
                     .get(..7)
                     .unwrap()
                     .iter()
-                    .map(|c| char::from(c.cast_unsigned()))
+                    .map(|c| char::from(c.to_ne_bytes()[0]))
                     .collect::<String>(),
                 "std_dev"
             );
