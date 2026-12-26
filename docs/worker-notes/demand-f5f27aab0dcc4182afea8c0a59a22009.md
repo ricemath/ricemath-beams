@@ -1,0 +1,2 @@
+Start: investigate python/tests/test_part1.py::test_package_contract failure; fix source.
+Edited beam_check to explicit signature (stub, py, README); next run tests

@@ -561,7 +561,7 @@ The beam kinds of `search_extremes` are the 17 names of `BeamKind`: `SIMPLE_POIN
 
 - **In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
 
-- **Call:** `beam_check(*, length: float, case: BeamCase | int, a: float = 0.0, load: float, e: float, i: float, extreme_fibre: float) -> BeamCheck`. It has no `_f32` form.
+- **Call:** `beam_check(length: float, case: BeamCase | int, load: float, e: float, i: float, extreme_fibre: float, a: float = 0.0) -> BeamCheck`. It has no `_f32` form.
 - **Inputs:**
 
 | Name | Type | Unit | Meaning | Limits |

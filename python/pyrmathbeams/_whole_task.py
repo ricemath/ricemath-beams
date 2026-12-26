@@ -49,11 +49,19 @@ class BeamCheck:
     span_ratio: float | None
 
 
-def beam_check(case: BeamCase | int, **inputs: float) -> BeamCheck:
+def beam_check(  # noqa: PLR0913 - the seven inputs of the C function
+    length: float,
+    case: BeamCase | int,
+    load: float,
+    e: float,
+    i: float,
+    extreme_fibre: float,
+    a: float = 0.0,
+) -> BeamCheck:
     """Return the reactions, largest shear, extreme moment and deflection, stress and span ratio.
 
-    Pass `case` and these keyword inputs: `length`, `load`, `e`, `i`, `extreme_fibre` (all
-    required) and `a` (optional, default 0.0). A missing or unknown name raises `TypeError`.
+    Pass `length`, `case`, `load`, `e`, `i` and `extreme_fibre` (all required) and `a` (optional,
+    default 0.0). Keyword calls are the clearest. A missing or unknown name raises `TypeError`.
 
     Use one set of units for all inputs, for example N, m and Pa: `length` in m, `a` (the place of
     a point force, ignored by a uniform case) in m, `load` in N (point cases) or N/m (uniform
@@ -69,21 +77,15 @@ def beam_check(case: BeamCase | int, **inputs: float) -> BeamCheck:
     Example: `beam_check(length=6.0, case=BeamCase.SIMPLE_UNIFORM, load=10000.0, e=210e9,
     i=8.356e-5, extreme_fibre=0.15).moment` is `45000.0`.
     """
-    names = {"length", "a", "load", "e", "i", "extreme_fibre"}
-    unknown = set(inputs) - names
-    missing = names - {"a"} - set(inputs)
-    if unknown or missing:
-        msg = f"beam_check: unknown {sorted(unknown)}, missing {sorted(missing)}"
-        raise TypeError(msg)
     out, detail = BEAM_CHECK(), Detail()
     status = LIB.rm_beams_beam_check(
-        inputs["length"],
+        length,
         int(case),
-        inputs.get("a", 0.0),
-        inputs["load"],
-        inputs["e"],
-        inputs["i"],
-        inputs["extreme_fibre"],
+        a,
+        load,
+        e,
+        i,
+        extreme_fibre,
         c.byref(out),
         c.byref(detail),
     )

@@ -344,12 +344,11 @@ class BeamCheck:
     span_ratio: float | None
 
 def beam_check(
-    *,
     length: float,
     case: BeamCase | int,
-    a: float = 0.0,
     load: float,
     e: float,
     i: float,
     extreme_fibre: float,
+    a: float = 0.0,
 ) -> BeamCheck: ...
