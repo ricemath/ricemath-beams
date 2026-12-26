@@ -41,15 +41,14 @@ def page_errors(page: str, text: str, packages: list) -> list:
     if packages and page == ADA_PAGE:
         if "C library" not in text:
             errors.append("does not name the C library")
-        for name in packages:
-            if name not in text:
-                errors.append("does not name the package " + name)
+        errors.extend("does not name the package " + name for name in packages if name not in text)
         if LINK not in text:
             errors.append("gives no link line with " + LINK)
     return errors
 
 
 def run(root: Path) -> int:
+    """Check every page; return 1 when a page is wrong, 0 otherwise."""
     sources = {p.name: p.read_text(encoding="utf-8") for p in (root / ADA_SRC).glob("*.ads")}
     packages = c_packages(sources)
     failed = False
@@ -70,6 +69,7 @@ def run(root: Path) -> int:
 
 
 def selftest() -> int:
+    """Check the checker on a true page and on false pages; return 0 when all agree."""
     packages = ["Ricemath_Beams.Uncertain_C"]
     good = (
         "The Ricemath_Beams.Uncertain_C package needs the C library. Link with "

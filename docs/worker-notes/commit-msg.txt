@@ -1,0 +1,8 @@
+BEAMS-ADA-PAGE-SAYS-WHAT-NEEDS-THE-C-LIBRARY: fix strict Ruff findings in the Ada claims checker
+
+The checker tools/check_ada_c_claims.py had three strict Ruff findings
+(PERF401, D103 x2) that made the lint baseline check fail. Use extend with a
+generator, and add docstrings. Behaviour is unchanged: the selftest passes and
+the Ada page check still names Ricemath_Beams.Uncertain_C with the link line.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
