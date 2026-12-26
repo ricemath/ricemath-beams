@@ -5,6 +5,7 @@ import ctypes as c
 import os
 import sys
 from pathlib import Path
+from typing import Any
 
 
 class LibraryNotFoundError(OSError):
@@ -38,7 +39,8 @@ FIELDS = {
     "SpanEnds": "moment_left moment_right shear_left shear_right",
     "SpanSolution": "force_a force_b moment_a moment_b deflection_a slope_a deflection_b slope_b",
 }
-TYPES, PROTOTYPES = {}, {}
+TYPES: dict[str, Any] = {}
+PROTOTYPES: dict[str, tuple[Any, list[Any]]] = {}  # name: (result type, argument types)
 for suffix, scalar in (("", c.c_double), ("_f32", c.c_float)):
     types = {
         name: record(name + suffix, [(f, scalar) for f in fields.split()])
