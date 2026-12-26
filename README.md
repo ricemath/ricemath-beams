@@ -1457,8 +1457,17 @@ Use `ricemath_beams::whole_task::{beam_check, BeamCase}`; the crate root does no
 
 ```rust
 use ricemath_beams::whole_task::{BeamCase, beam_check};
-let c = beam_check(6.0_f64, BeamCase::SimpleUniform { w: 10000.0 }, 210e9, 8.356e-5, 0.15)?;
-println!("{} {:.4} {:.1}", c.reactions.force_a, c.extremes.deflection.value, c.stress);
+let c = beam_check(
+    6.0_f64,
+    BeamCase::SimpleUniform { w: 10000.0 },
+    210e9,
+    8.356e-5,
+    0.15,
+)?;
+println!(
+    "{} {:.4} {:.1}",
+    c.reactions.force_a, c.extremes.deflection.value, c.stress
+);
 ```
 
 ```text
