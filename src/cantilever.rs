@@ -53,6 +53,11 @@ impl<T: Float> CantileverPoint<T> {
     /// - [`CantileverUniform::new`]: uniform load on the full length.
     /// - [`CantileverPartialUniform::new`](crate::CantileverPartialUniform::new): load on a part.
     /// - [`LoadedBeam::new`](crate::LoadedBeam::new): several loads by superposition.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/cantilever.md#cantileverpointnew`.
+    /// Source: derived in this repository, see the method section.
     pub fn new(length: T, a: T, p: T) -> Result<Self, Error> {
         check_positive("length", length)?;
         check_position("a", a, length)?;
@@ -167,6 +172,11 @@ impl<T: Float> CantileverUniform<T> {
     /// # See also
     /// - [`CantileverPoint::new`]: one point force.
     /// - [`CantileverTriangular::new`](crate::CantileverTriangular::new): load falling to zero.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/cantilever.md#cantileveruniformnew`.
+    /// Source: derived in this repository, see the method section.
     pub fn new(length: T, w: T) -> Result<Self, Error> {
         check_positive("length", length)?;
         check_finite("w", w)?;

@@ -59,6 +59,11 @@ impl core::error::Error for BatchError {}
 /// ```
 /// assert!(["scalar", "avx2", "neon"].contains(&ricemath_beams::batch_kernel()));
 /// ```
+///
+/// # References
+///
+/// Method: `docs/methods/batch.md#batch_kernel`.
+/// Source: derived in this repository, see the method section.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     kernel::name()
@@ -96,6 +101,10 @@ fn same(name: &'static str, expected: usize, found: usize) -> Result<(), BatchEr
 /// assert_eq!(out, [Ok(0.5), Ok(0.75)]);
 /// # Ok::<(), ricemath_beams::BatchError>(())
 /// ```
+///
+/// # References
+///
+/// Same method as `influence_reaction_a`.
 pub fn influence_reaction_a_batch<T: Float>(
     span: &[T],
     load_x: &[T],
@@ -128,6 +137,10 @@ pub fn influence_reaction_a_batch<T: Float>(
 /// assert_eq!(out, [Ok(0.5), Ok(0.25)]);
 /// # Ok::<(), ricemath_beams::BatchError>(())
 /// ```
+///
+/// # References
+///
+/// Same method as `influence_reaction_b`.
 pub fn influence_reaction_b_batch<T: Float>(
     span: &[T],
     load_x: &[T],
@@ -159,6 +172,10 @@ pub fn influence_reaction_b_batch<T: Float>(
 /// assert_eq!(out, [Ok(0.5)]);
 /// # Ok::<(), ricemath_beams::BatchError>(())
 /// ```
+///
+/// # References
+///
+/// Same method as `influence_shear`.
 pub fn influence_shear_batch<T: Float>(
     span: &[T],
     section: &[T],
@@ -192,6 +209,10 @@ pub fn influence_shear_batch<T: Float>(
 /// assert_eq!(out, [Ok(1.0)]);
 /// # Ok::<(), ricemath_beams::BatchError>(())
 /// ```
+///
+/// # References
+///
+/// Same method as `influence_moment`.
 pub fn influence_moment_batch<T: Float>(
     span: &[T],
     section: &[T],
