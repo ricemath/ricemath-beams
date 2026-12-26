@@ -87,7 +87,10 @@ pub struct BeamCheck<T> {
 
 fn rename(err: Error) -> Error {
     match err {
-        Error::InvalidInput { name: "span", reason } => Error::InvalidInput {
+        Error::InvalidInput {
+            name: "span",
+            reason,
+        } => Error::InvalidInput {
             name: "length",
             reason,
         },
@@ -189,15 +192,14 @@ pub fn beam_check<T: Float>(
         BeamCase::CantileverPoint { a, p } => {
             (p, Built::CantileverPoint(CantileverPoint::new(l, a, p)))
         }
-        BeamCase::CantileverUniform { w } => {
-            (w * l, Built::CantileverUniform(CantileverUniform::new(l, w)))
-        }
+        BeamCase::CantileverUniform { w } => (
+            w * l,
+            Built::CantileverUniform(CantileverUniform::new(l, w)),
+        ),
         BeamCase::FixedPoint { a, p } => (p, Built::FixedPoint(FixedPoint::new(l, a, p))),
         BeamCase::FixedUniform { w } => (w * l, Built::FixedUniform(FixedUniform::new(l, w))),
         BeamCase::ProppedPoint { a, p } => (p, Built::ProppedPoint(ProppedPoint::new(l, a, p))),
-        BeamCase::ProppedUniform { w } => {
-            (w * l, Built::ProppedUniform(ProppedUniform::new(l, w)))
-        }
+        BeamCase::ProppedUniform { w } => (w * l, Built::ProppedUniform(ProppedUniform::new(l, w))),
     };
     let built = built.ok().map_err(rename)?;
     check_stiffness(e, i)?;
