@@ -220,6 +220,104 @@ package body Ricemath_Beams.Influence is
       Gradient  : Gradient_Vector := [others => 0.0];
       Deviation : Real;
       --  Error text uses static library storage, never a local aliased string.
+      procedure Call_C is
+      begin
+         --  BEGIN GENERATED ADA_BINDING_3
+         if Real'Size > 32 then
+            declare
+               V, U   : aliased Values_D (1 .. Count);
+               Corr   : aliased Values_D (1 .. Count * Count);
+               Ov, Ou : aliased Values_D (1 .. 1);
+               Grad   : aliased Values_D (1 .. Count);
+               Calls  : constant array (Kind) of C_Function :=
+                 [C_Reaction_A_D'Access,
+                  C_Reaction_B_D'Access,
+                  C_Shear_D'Access,
+                  C_Moment_D'Access,
+                  C_Deflection_D'Access,
+                  C_Slope_D'Access];
+            begin
+               for J in 1 .. Count loop
+                  V (J) := Interfaces.C.double (Inputs (J).Value);
+                  U (J) := Interfaces.C.double (Inputs (J).Std_Dev);
+                  Args (J) := Inputs (J).Value;
+                  for K in 1 .. Count loop
+                     Corr ((J - 1) * Count + K) :=
+                       (if Correlation'Length (1) = 0
+                        then (if J = K then 1.0 else 0.0)
+                        else
+                          Interfaces.C.double
+                            (Correlation
+                               (Correlation'First (1) + J - 1,
+                                Correlation'First (2) + K - 1)));
+                  end loop;
+               end loop;
+               Status :=
+                 Calls (Op)
+                   (V'Address,
+                    U'Address,
+                    Corr'Address,
+                    Ov'Address,
+                    Ou'Address,
+                    Note'Address,
+                    Grad'Address,
+                    Fault'Address);
+               if Status = 0 then
+                  Deviation := Real (Ou (1));
+                  for J in 1 .. Count loop
+                     Gradient (J) := Real (Grad (J));
+                  end loop;
+               end if;
+            end;
+         else
+            declare
+               V, U   : aliased Values_S (1 .. Count);
+               Corr   : aliased Values_S (1 .. Count * Count);
+               Ov, Ou : aliased Values_S (1 .. 1);
+               Grad   : aliased Values_S (1 .. Count);
+               Calls  : constant array (Kind) of C_Function :=
+                 [C_Reaction_A_S'Access,
+                  C_Reaction_B_S'Access,
+                  C_Shear_S'Access,
+                  C_Moment_S'Access,
+                  C_Deflection_S'Access,
+                  C_Slope_S'Access];
+            begin
+               for J in 1 .. Count loop
+                  V (J) := Interfaces.C.C_float (Inputs (J).Value);
+                  U (J) := Interfaces.C.C_float (Inputs (J).Std_Dev);
+                  Args (J) := Inputs (J).Value;
+                  for K in 1 .. Count loop
+                     Corr ((J - 1) * Count + K) :=
+                       (if Correlation'Length (1) = 0
+                        then (if J = K then 1.0 else 0.0)
+                        else
+                          Interfaces.C.C_float
+                            (Correlation
+                               (Correlation'First (1) + J - 1,
+                                Correlation'First (2) + K - 1)));
+                  end loop;
+               end loop;
+               Status :=
+                 Calls (Op)
+                   (V'Address,
+                    U'Address,
+                    Corr'Address,
+                    Ov'Address,
+                    Ou'Address,
+                    Note'Address,
+                    Grad'Address,
+                    Fault'Address);
+               if Status = 0 then
+                  Deviation := Real (Ou (1));
+                  for J in 1 .. Count loop
+                     Gradient (J) := Real (Grad (J));
+                  end loop;
+               end if;
+            end;
+            --  END GENERATED ADA_BINDING_3
+         end if;
+      end Call_C;
    begin
       for Input of Inputs loop
          if not F.Is_Finite (Input.Std_Dev) or else Input.Std_Dev < 0.0 then
@@ -247,101 +345,7 @@ package body Ricemath_Beams.Influence is
       then
          return (False, Invalid (Corr_Text'Access, Bad_Uncertainty'Access));
       end if;
-      --  BEGIN GENERATED ADA_BINDING_3
-      if Real'Size > 32 then
-         declare
-            V, U   : aliased Values_D (1 .. Count);
-            Corr   : aliased Values_D (1 .. Count * Count);
-            Ov, Ou : aliased Values_D (1 .. 1);
-            Grad   : aliased Values_D (1 .. Count);
-            Calls  : constant array (Kind) of C_Function :=
-              [C_Reaction_A_D'Access,
-               C_Reaction_B_D'Access,
-               C_Shear_D'Access,
-               C_Moment_D'Access,
-               C_Deflection_D'Access,
-               C_Slope_D'Access];
-         begin
-            for J in 1 .. Count loop
-               V (J) := Interfaces.C.double (Inputs (J).Value);
-               U (J) := Interfaces.C.double (Inputs (J).Std_Dev);
-               Args (J) := Inputs (J).Value;
-               for K in 1 .. Count loop
-                  Corr ((J - 1) * Count + K) :=
-                    (if Correlation'Length (1) = 0
-                     then (if J = K then 1.0 else 0.0)
-                     else
-                       Interfaces.C.double
-                         (Correlation
-                            (Correlation'First (1) + J - 1,
-                             Correlation'First (2) + K - 1)));
-               end loop;
-            end loop;
-            Status :=
-              Calls (Op)
-                (V'Address,
-                 U'Address,
-                 Corr'Address,
-                 Ov'Address,
-                 Ou'Address,
-                 Note'Address,
-                 Grad'Address,
-                 Fault'Address);
-            if Status = 0 then
-               Deviation := Real (Ou (1));
-               for J in 1 .. Count loop
-                  Gradient (J) := Real (Grad (J));
-               end loop;
-            end if;
-         end;
-      else
-         declare
-            V, U   : aliased Values_S (1 .. Count);
-            Corr   : aliased Values_S (1 .. Count * Count);
-            Ov, Ou : aliased Values_S (1 .. 1);
-            Grad   : aliased Values_S (1 .. Count);
-            Calls  : constant array (Kind) of C_Function :=
-              [C_Reaction_A_S'Access,
-               C_Reaction_B_S'Access,
-               C_Shear_S'Access,
-               C_Moment_S'Access,
-               C_Deflection_S'Access,
-               C_Slope_S'Access];
-         begin
-            for J in 1 .. Count loop
-               V (J) := Interfaces.C.C_float (Inputs (J).Value);
-               U (J) := Interfaces.C.C_float (Inputs (J).Std_Dev);
-               Args (J) := Inputs (J).Value;
-               for K in 1 .. Count loop
-                  Corr ((J - 1) * Count + K) :=
-                    (if Correlation'Length (1) = 0
-                     then (if J = K then 1.0 else 0.0)
-                     else
-                       Interfaces.C.C_float
-                         (Correlation
-                            (Correlation'First (1) + J - 1,
-                             Correlation'First (2) + K - 1)));
-               end loop;
-            end loop;
-            Status :=
-              Calls (Op)
-                (V'Address,
-                 U'Address,
-                 Corr'Address,
-                 Ov'Address,
-                 Ou'Address,
-                 Note'Address,
-                 Grad'Address,
-                 Fault'Address);
-            if Status = 0 then
-               Deviation := Real (Ou (1));
-               for J in 1 .. Count loop
-                  Gradient (J) := Real (Grad (J));
-               end loop;
-            end if;
-         end;
-         --  END GENERATED ADA_BINDING_3
-      end if;
+      Call_C;
       if Status /= 0 then
          if Status mod 256 = 1 then
             return

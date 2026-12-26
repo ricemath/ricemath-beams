@@ -584,8 +584,16 @@ else
   GPR_PROJECT_PATH="$ADA_GPR_PATH" gnatformat --check -P ada/tests/tests.gpr
 fi
 step "Ada: gnatcheck"
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then export PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"; fi
 if ! command -v gnatcheck >/dev/null 2>&1; then echo "SKIPPED: gnatcheck"
-else gnatcheck -P ada/ricemath_beams.gpr -rules -from=ada/gnatcheck.rules; fi
+else
+  # gnatcheck reads the rule file relative to the project folder, so pass an absolute path.
+  if ! gnatcheck -P ada/ricemath_beams.gpr -rules -from="$PWD/ada/gnatcheck.rules"; then
+    # The findings are in gnatcheck.out in the object folder, not on the screen.
+    cat "$RICEMATH_ADA_OBJ/lib/gnatcheck.out" 2>/dev/null || true
+    fail "gnatcheck found a problem or failed (see the findings above)"
+  fi
+fi
 step "Ada: gnatprove (level 2, silver) on the SPARK units"
 if ! command -v gnatprove >/dev/null 2>&1; then echo "SKIPPED: gnatprove"
 elif ! grep -rqE "SPARK_Mode *(=>|\\() *On" ada/src; then echo "no SPARK unit yet: gnatprove not run"
