@@ -51,9 +51,9 @@ local checkout; use your installed module's `load` in an application.
 
 ### Rust
 
-<!-- run: rust -->
 In Rust, `Measured` is the type of the shared ricemath number crate: the same value goes into the `_u` functions of the other ricemath libraries with no conversion. Read it with `value()` and `std_dev()`. `Measured::new` refuses a bad standard deviation; each `_u` function refuses a value that is not finite.
 
+<!-- run: rust -->
 ```rust
 use ricemath_beams::{Beam, SimplePoint, uncertain::Measured};
 fn main() {
