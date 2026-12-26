@@ -39,6 +39,11 @@ use crate::input::{Error, check_position, check_positive, value};
 /// # See also
 /// - [`influence_reaction_b`]: the other support.
 /// - [`influence_shear`]: shear at a section.
+///
+/// # References
+///
+/// Method: `docs/methods/influence.md#influence_reaction_a`.
+/// Source: derived in this repository, see the method section.
 pub fn influence_reaction_a<T: Float>(span: T, load_x: T) -> Result<T, Error> {
     check_positive("span", span)?;
     check_position("load_x", load_x, span)?;
@@ -76,6 +81,11 @@ pub fn influence_reaction_a<T: Float>(span: T, load_x: T) -> Result<T, Error> {
 /// # See also
 /// - [`influence_reaction_a`]: the other support.
 /// - [`influence_moment`]: moment at a section.
+///
+/// # References
+///
+/// Method: `docs/methods/influence.md#influence_reaction_b`.
+/// Source: derived in this repository, see the method section.
 pub fn influence_reaction_b<T: Float>(span: T, load_x: T) -> Result<T, Error> {
     check_positive("span", span)?;
     check_position("load_x", load_x, span)?;
@@ -114,6 +124,11 @@ pub fn influence_reaction_b<T: Float>(span: T, load_x: T) -> Result<T, Error> {
 /// # See also
 /// - [`influence_moment`]: moment at the same section.
 /// - [`influence_reaction_a`]: support force.
+///
+/// # References
+///
+/// Method: `docs/methods/influence.md#influence_shear`.
+/// Source: derived in this repository, see the method section.
 pub fn influence_shear<T: Float>(span: T, section: T, load_x: T) -> Result<T, Error> {
     check_positive("span", span)?;
     check_position("section", section, span)?;
@@ -160,6 +175,11 @@ pub fn influence_shear<T: Float>(span: T, section: T, load_x: T) -> Result<T, Er
 /// - [`influence_shear`]: shear at the same section.
 /// - [`moving_max_moment_at`](crate::moving_max_moment_at): axle train, largest at a section.
 /// - [`SimplePoint`](crate::SimplePoint): the full response to a point force.
+///
+/// # References
+///
+/// Method: `docs/methods/influence.md#influence_moment`.
+/// Source: derived in this repository, see the method section.
 pub fn influence_moment<T: Float>(span: T, section: T, load_x: T) -> Result<T, Error> {
     check_positive("span", span)?;
     check_position("section", section, span)?;
@@ -188,6 +208,11 @@ pub fn influence_moment<T: Float>(span: T, section: T, load_x: T) -> Result<T, E
 /// ```
 /// # See also
 /// [`influence_slope`] for the derivative with respect to the section position.
+///
+/// # References
+///
+/// Method: `docs/methods/influence.md#influence_deflection`.
+/// Source: not complete yet; the function is in docs/missing-citations.txt.
 pub fn influence_deflection<T: Float>(
     span: T,
     section: T,
@@ -217,6 +242,11 @@ pub fn influence_deflection<T: Float>(
 /// ```
 /// # See also
 /// [`influence_deflection`] for displacement; [`influence_moment`] for bending moment.
+///
+/// # References
+///
+/// Method: `docs/methods/influence.md#influence_slope`.
+/// Source: not complete yet; the function is in docs/missing-citations.txt.
 pub fn influence_slope<T: Float>(span: T, section: T, load_x: T, e: T, i: T) -> Result<T, Error> {
     let (alpha, beta, xi, _) = ratios(span, section, load_x, e, i)?;
     let shape = alpha * (beta * (T::ONE + alpha) - T::from_f64(3.0) * xi * xi) / T::from_f64(6.0);
@@ -369,6 +399,10 @@ mod uncertainty {
     /// ```
     /// # See also
     /// [`influence_reaction_a_propagate`] for correlated inputs and derivatives.
+    ///
+    /// # References
+    ///
+    /// Same method as `influence_reaction_a`.
     pub fn influence_reaction_a_u<T: Float>(
         span: Measured<T>,
         load_x: Measured<T>,
@@ -396,6 +430,10 @@ mod uncertainty {
     /// ```
     /// # See also
     /// [`influence_reaction_a_u`] for measured arguments.
+    ///
+    /// # References
+    ///
+    /// Same method as `influence_reaction_a`.
     pub fn influence_reaction_a_propagate<T: Float>(
         values: [T; 2],
         std_dev: [T; 2],
@@ -429,6 +467,10 @@ mod uncertainty {
     /// ```
     /// # See also
     /// [`influence_reaction_b_propagate`] for correlated inputs and derivatives.
+    ///
+    /// # References
+    ///
+    /// Same method as `influence_reaction_b`.
     pub fn influence_reaction_b_u<T: Float>(
         span: Measured<T>,
         load_x: Measured<T>,
@@ -456,6 +498,10 @@ mod uncertainty {
     /// ```
     /// # See also
     /// [`influence_reaction_b_u`] for measured arguments.
+    ///
+    /// # References
+    ///
+    /// Same method as `influence_reaction_b`.
     pub fn influence_reaction_b_propagate<T: Float>(
         values: [T; 2],
         std_dev: [T; 2],
@@ -489,6 +535,10 @@ mod uncertainty {
     /// ```
     /// # See also
     /// [`influence_shear_propagate`] for correlated inputs and derivatives.
+    ///
+    /// # References
+    ///
+    /// Same method as `influence_shear`.
     pub fn influence_shear_u<T: Float>(
         span: Measured<T>,
         section: Measured<T>,
@@ -517,6 +567,10 @@ mod uncertainty {
     /// ```
     /// # See also
     /// [`influence_shear_u`] for measured arguments.
+    ///
+    /// # References
+    ///
+    /// Same method as `influence_shear`.
     pub fn influence_shear_propagate<T: Float>(
         values: [T; 3],
         std_dev: [T; 3],
@@ -545,6 +599,10 @@ mod uncertainty {
     /// ```
     /// # See also
     /// [`influence_moment_propagate`] for correlated inputs and derivatives.
+    ///
+    /// # References
+    ///
+    /// Same method as `influence_moment`.
     pub fn influence_moment_u<T: Float>(
         span: Measured<T>,
         section: Measured<T>,
@@ -573,6 +631,10 @@ mod uncertainty {
     /// ```
     /// # See also
     /// [`influence_moment_u`] for measured arguments.
+    ///
+    /// # References
+    ///
+    /// Same method as `influence_moment`.
     pub fn influence_moment_propagate<T: Float>(
         values: [T; 3],
         std_dev: [T; 3],
@@ -601,6 +663,10 @@ mod uncertainty {
     /// ```
     /// # See also
     /// [`influence_deflection_propagate`] for correlated inputs and derivatives.
+    ///
+    /// # References
+    ///
+    /// Same method as `influence_deflection`.
     pub fn influence_deflection_u<T: Float>(
         span: Measured<T>,
         section: Measured<T>,
@@ -637,6 +703,10 @@ mod uncertainty {
     /// ```
     /// # See also
     /// [`influence_deflection_u`] for measured arguments.
+    ///
+    /// # References
+    ///
+    /// Same method as `influence_deflection`.
     pub fn influence_deflection_propagate<T: Float>(
         values: [T; 5],
         std_dev: [T; 5],
@@ -668,6 +738,10 @@ mod uncertainty {
     /// ```
     /// # See also
     /// [`influence_slope_propagate`] for correlated inputs and derivatives.
+    ///
+    /// # References
+    ///
+    /// Same method as `influence_slope`.
     pub fn influence_slope_u<T: Float>(
         span: Measured<T>,
         section: Measured<T>,
@@ -704,6 +778,10 @@ mod uncertainty {
     /// ```
     /// # See also
     /// [`influence_slope_u`] for measured arguments.
+    ///
+    /// # References
+    ///
+    /// Same method as `influence_slope`.
     pub fn influence_slope_propagate<T: Float>(
         values: [T; 5],
         std_dev: [T; 5],

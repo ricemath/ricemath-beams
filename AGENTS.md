@@ -9,7 +9,9 @@ rules I1 to I7, rows).
    oracle). To add a code source: check its licence, then add a row to `PROVENANCE.md` first.
 2. **Source denylist. Do not read, run or copy:** the source of any other beam, frame or finite element
    library (`pycba` and all other GPL, AGPL or LGPL code included), Numerical Recipes (any edition, book code
-   or text), the source of Boost. No design code text (Eurocode, AISC, ACI and others). Textbooks may be read.
+   or text), the source of Boost. No design code text (Eurocode, AISC, ACI and others).
+   Owner decision of 2026-12-25. Use only public academic papers, government publications, and open source works whose licence fits MIT OR Apache-2.0. Do not read or use a paid standard (ISO, IEC, ASTM and others), a draft or a copy of one, or code with a licence that conflicts with MIT or Apache-2.0. Trace each formula and number to a source that was read; a number from memory is not a source. A free paper gives us the formula, not the right to copy its text, tables or figures.
+   A function whose only named source is a paid standard stays in the gap list with the reason "only a paid standard; closed by the owner's decision of 2026-12-25". Write "the formula is published in ...", never that a paper makes a work public domain.
 3. Write the Rust code new from the checked form of the spec (`tools/oracle/formulas.py` holds each form).
 4. Dependencies of the library: `libm` only (owner decision 2026-11-28). No other dependency, no
    dev-dependency and no other ricemath crate without the owner's approval. Tests may call `libm`.
@@ -58,6 +60,10 @@ rules I1 to I7, rows).
 2. Never write an equation number, page, section, DOI or locator that you did not read. A missing locator is
    written `missing`. A textbook that was not read is cited `read: none`.
 
+3. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in
+   `docs/methods/`, or with a line in `docs/missing-citations.txt`. `python3 -I tools/bibliography.py --check`
+   (in the gate) fails otherwise. Form: `docs/bibliography/README.md`.
+
 ## 5. Quality rules
 
 1. Rust API Guidelines, `rustfmt`, `clippy` with warnings as errors, standard names and layout.
@@ -79,6 +85,8 @@ rules I1 to I7, rows).
 14. The Ada crate `ada/` (`ricemath_beams`, Ada 2022, Alire) ports the public API over `type Real is digits <>`; an error is a value, not an exception; Ada rows edit only `ada/` (the document row also `docs/ada.md` and `README.md`), add at most 6 new files, keep the Ada steps of `tools/gate.sh` green (the gate holds all Ada steps; Ada rows do not edit it), and write a lint exception only as `pragma Warnings (Off, "<text>", Reason => "<reason>");` or `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<reason>");`.
 
 15. The Java package `java/` binds the C library with the Java 22 Foreign Function and Memory API, no JNI or third-party dependency. Java rows edit only `java/`, their gate steps, this file-set item and the user pages they name. Java tests are plain main programs, run with native access enabled; strict javac and javadoc checks are required. The binding row may add at most 30 files.
+16. The Kotlin package `kotlin/` (`com.ricemath.beams.kotlin`) is a thin layer over the Java package: no calculation and no own native call. Kotlin rows edit only `kotlin/`, their gate step, `docs/language-coverage.md` and the user pages they name. The tests are one `TestMain.kt` main program that takes the test name. A missing `kotlinc` is a gate error, not a skip.
+17. The PHP package `php/` (`ricemath/beams`, namespace `RiceMath\Beams`) calls the C library through the PHP FFI. `php/src/declarations.h` is made by `tools/gen_php.py` from the two C headers; the gate runs it with `--check`. PHP rows edit only `php/`, `tools/gen_php.py`, their gate step, `docs/language-coverage.md` and the user pages they name. The tests are plain programs in `php/tests/` with exit code 1 on a failure. A missing `php` is a gate error, not a skip.
 
 ## 6. Where things are
 
@@ -93,6 +101,8 @@ rules I1 to I7, rows).
 | `tools/oracle/` | The fixture generator: `gen_fixtures.py`, the checked forms `formulas.py`, the exact solver `exact.py` |
 | `spec/` | One spec per public item |
 | `docs/` | Generated reports and the release checklist (made by rows) |
+| `kotlin/` | The Kotlin package over `java/`, its `TestMain.kt` and its user page |
+| `php/` | The PHP package over the C library (FFI), its `php/tests/` programs and its user page |
 
 ## C library error details
 

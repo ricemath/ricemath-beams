@@ -21,15 +21,16 @@ LANGS = [
     ("R", "r/README.md"),
     ("Perl", "docs/perl.md"),
     ("Java", "java/README.md"),
-    ("Ada (under construction)", UC + "ada"),
-    ("Kotlin (under construction)", UC + "kotlin"),
+    ("Ada", "docs/ada.md"),
+    ("Kotlin", "kotlin/README.md"),
     ("Fortran", "fortran/README.md"),
     ("MATLAB and Octave", "docs/matlab.md"),
     ("C# and .NET", "csharp/README.md"),
     ("Excel", "docs/excel.md"),
-    ("PHP (under construction)", UC + "php"),
+    ("PHP", "php/README.md"),
     ("Swift (under construction)", UC + "swift"),
     ("Visual Basic (under construction)", UC + "vb"),
+    ("COBOL", "cobol/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({BASE}{p})" for n, p in LANGS)
 FOOTER = (
@@ -58,6 +59,8 @@ PAGES = [
     "README.md",
     "python/README.md",
     "java/README.md",
+    "kotlin/README.md",
+    "php/README.md",
     "csharp/README.md",
     "wasm/js/README.md",
     "go/README.md",
@@ -67,6 +70,7 @@ PAGES = [
     "docs/*.md",
     "docs/pages/*.md",
 ]
+REQUIRED = ["docs/pages/functions.md", "python/README.md", "r/README.md"]
 SOURCE_PAGES = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 
 
@@ -163,6 +167,7 @@ def run(root: Path) -> int:
             faults += [
                 (rel, f) for f in check_page(text, src, funcs, is_source=rel in SOURCE_PAGES)
             ]
+    faults += [(r, "the user-page line is missing") for r in REQUIRED if r not in seen]
     for rel, f in faults:
         print(f"check_pages: {rel}: {f}")
     return 1 if faults else 0
@@ -187,6 +192,12 @@ def self_test() -> int:
         ("banned text", good + "\nSee PLAN.md\n", "banned text: PLAN.md"),
         ("banned in technical notes", good + f"\n{TECH}\n\nSee PLAN.md\n", ""),
         ("not named", good.replace(notin, "x"), "other"),
+        ("backtick snake header", good.replace("### RafterLength", "### `rafter_length`"), ""),
+        (
+            "not named, section only for one",
+            good.replace(notin, "Not in this language: nothing"),
+            "other",
+        ),
     ]
     bad = 0
     for label, text, want in cases:

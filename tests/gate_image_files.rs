@@ -30,7 +30,9 @@ fn hard_versions(dockerfile: &str) -> Vec<String> {
     let mut found = Vec::new();
     for line in dockerfile.lines() {
         let t = line.trim_start();
-        if t.starts_with('#') || t.starts_with("FROM ") {
+        // The ENV RUSTUP_TOOLCHAIN line is the one version the Dockerfile may hold; the
+        // rustup_toolchain_matches_versions_env test checks it against versions.env.
+        if t.starts_with('#') || t.starts_with("FROM ") || t.starts_with("ENV RUSTUP_TOOLCHAIN=") {
             continue;
         }
         let b: Vec<char> = line.chars().collect();
@@ -212,4 +214,81 @@ fn php_without_ffi_is_named_as_php_ffi() {
     assert_eq!(out.status.code(), Some(1));
     let missing = missing_names(&String::from_utf8_lossy(&out.stderr));
     assert!(missing.iter().any(|m| m == "php-ffi"), "{missing:?}");
+}
+
+fn env_value(env: &str, name: &str) -> String {
+    env.lines()
+        .find_map(|l| l.strip_prefix(&format!("{name}=")))
+        .unwrap_or_else(|| panic!("{name} missing in versions.env"))
+        .to_string()
+}
+
+#[test]
+fn rustup_toolchain_matches_versions_env() {
+    let rust = env_value(&read("docker/gate/versions.env"), "RUST_VERSION");
+    assert_eq!(rust, "1.100.1");
+    let df = read("docker/gate/Dockerfile");
+    assert!(
+        df.lines()
+            .any(|l| l == format!("ENV RUSTUP_TOOLCHAIN={rust}"))
+    );
+}
+
+#[test]
+fn js_tool_versions_are_the_build_machine_versions() {
+    let env = read("docker/gate/versions.env");
+    assert_eq!(env_value(&env, "ESLINT_VERSION"), "9.39.5");
+    assert_eq!(env_value(&env, "TYPESCRIPT_ESLINT_VERSION"), "8.74.0");
+    assert_eq!(env_value(&env, "PRETTIER_VERSION"), "3.10.2");
+    assert_eq!(env_value(&env, "TYPES_NODE_VERSION"), "22.20.7");
+    assert_eq!(env_value(&env, "TYPESCRIPT_VERSION"), "5.9.3");
+    // No lock file with checksums exists in docker/gate/.
+    let dir = format!("{}/docker/gate", env!("CARGO_MANIFEST_DIR"));
+    for e in fs::read_dir(dir).unwrap() {
+        let n = e.unwrap().file_name().to_string_lossy().to_string();
+        assert!(!n.contains("lock"), "lock file {n} in docker/gate");
+    }
+}
+
+#[test]
+fn dockerfile_installs_testthat_and_system_site_pth() {
+    let df = read("docker/gate/Dockerfile");
+    assert!(df.contains("r-cran-testthat"));
+    assert!(df.contains("gate-tools.pth"));
+    assert!(df.contains("sysconfig.get_path('purelib', 'posix_local')"));
+    assert!(df.contains("/opt/venv/bin/python -c"));
+}
+
+#[test]
+fn check_tools_names_testthat_pytest_rust_and_target() {
+    let script = read("docker/gate/check-tools.sh");
+    assert!(script.contains("library(testthat)"));
+    assert!(script.contains("--system-site-packages"));
+    assert!(script.contains("-m pytest --version"));
+    assert!(script.contains("thumbv7em-none-eabihf"));
+    assert!(script.contains("rustc --version"));
+    let dir = empty_tool_dir("no-r-no-python");
+    let out = run_check_tools(&dir);
+    assert_eq!(out.status.code(), Some(1));
+    let missing = missing_names(&String::from_utf8_lossy(&out.stderr));
+    for t in [
+        "testthat",
+        "pytest",
+        "rust-version",
+        "thumbv7em-none-eabihf",
+    ] {
+        assert!(missing.iter().any(|m| m == t), "{t} not named: {missing:?}");
+    }
+}
+
+#[test]
+fn fault_rust_version_mismatch_is_found() {
+    // A Dockerfile whose RUSTUP_TOOLCHAIN differs from versions.env is not accepted.
+    let env = "RUST_VERSION=1.100.1\n";
+    let df = "ENV RUSTUP_TOOLCHAIN=stable\n";
+    let want = env_value(env, "RUST_VERSION");
+    assert!(
+        !df.lines()
+            .any(|l| l == format!("ENV RUSTUP_TOOLCHAIN={want}"))
+    );
 }

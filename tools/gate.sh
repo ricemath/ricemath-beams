@@ -69,6 +69,10 @@ step "user pages: plain words, Languages line, footer"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "bibliography: every public function shows its sources and its method (standard-library check)"
+python3 -I tests/bibliography/test_check.py
+python3 -I tools/bibliography.py --check
+
 step "uncertainty documentation: plain-first criteria and complete function coverage"
 node --test tests/uncertainty_docs.mjs
 
@@ -143,7 +147,7 @@ def fail(message):
 
 
 def allowed(path):
-    if path in ROOT_FILES or path.startswith(("src/", "tests/", "examples/")):
+    if path in ROOT_FILES or path.startswith(("src/", "tests/", "examples/", "benches/")):
         return True
     return any(path == extra or (extra.endswith("/") and path.startswith(extra)) for extra in EXTRA)
 
@@ -177,6 +181,10 @@ if size > LIMIT:
     fail("archive is " + str(size) + " bytes, more than " + str(LIMIT))
 print("crates.io package: " + str(len(paths)) + " files, archive " + str(size) + " bytes")
 PY_PACKAGE
+
+step "crates.io package: every bench, test and example of Cargo.toml is packed"
+python3 -I tools/check_package_files.py --self-test
+python3 -I tools/check_package_files.py
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
@@ -312,6 +320,57 @@ PY_JAVA_POM
 step "Java: strict Java 22 compilation, documentation, header coverage, replay, errors, loader and four threads"
 bash java/run-tests.sh
 mkdir -p target/capi
+
+step "Kotlin: tool check, Java sources, strict compilation, header coverage, replay, errors, page and its example"
+command -v kotlinc >/dev/null 2>&1 || { echo "ERROR: required tool kotlinc is not installed"; exit 1; }
+kotlin_lib="$(dirname "$(readlink -f "$(command -v kotlinc)")")/../lib"
+[ -f "$kotlin_lib/kotlin-stdlib.jar" ] || fail "kotlin-stdlib.jar is not in $kotlin_lib"
+kotlin_stdlib="$kotlin_lib/kotlin-stdlib.jar"
+mkdir -p target/kotlin/java target/kotlin/classes target/kotlin/classes-test target/kotlin/example
+javac -J-XX:ActiveProcessorCount=2 --release 22 -d target/kotlin/java java/src/main/java/com/ricemath/beams/*.java
+kotlinc -Werror -jvm-target 22 -cp target/kotlin/java -d target/kotlin/classes kotlin/src/main/kotlin/com/ricemath/beams/kotlin/*.kt
+kotlinc -Werror -jvm-target 22 -cp target/kotlin/java:target/kotlin/classes -d target/kotlin/classes-test kotlin/src/test/kotlin/*.kt
+kotlin_run() {
+  java -XX:ActiveProcessorCount=2 --enable-native-access=ALL-UNNAMED "-Dricemath.beams.lib=$PWD/target/release/libricemath_beams_capi.so" \
+    -cp "target/kotlin/classes-test:target/kotlin/classes:target/kotlin/java:$kotlin_stdlib" "$@"
+}
+kotlin_run TestMainKt coverage
+kotlin_run TestMainKt replay target/java/fixture_results.tsv
+kotlin_run TestMainKt errors
+kotlin_run TestMainKt page
+awk '/^```kotlin$/ {block=1; next} block && /^```$/ {exit} block {print}' kotlin/README.md > target/kotlin/example/Example.kt
+awk '/^```text$/ {block=1; next} block && /^```$/ {exit} block {print}' kotlin/README.md > target/kotlin/example/expected.txt
+[ -s target/kotlin/example/Example.kt ] && [ -s target/kotlin/example/expected.txt ] || fail "the Kotlin page has no example or no output"
+kotlinc -Werror -jvm-target 22 -cp target/kotlin/java:target/kotlin/classes -d target/kotlin/example/classes target/kotlin/example/Example.kt
+java -XX:ActiveProcessorCount=2 --enable-native-access=ALL-UNNAMED "-Dricemath.beams.lib=$PWD/target/release/libricemath_beams_capi.so" \
+  -cp "target/kotlin/example/classes:target/kotlin/classes:target/kotlin/java:$kotlin_stdlib" ExampleKt > target/kotlin/example/output.txt
+diff -u target/kotlin/example/expected.txt target/kotlin/example/output.txt
+printf 'Kotlin page: complete example output agrees\n'
+
+step "PHP: tool check, declarations, syntax, header coverage, replay, errors, loader, page and its example"
+command -v php >/dev/null 2>&1 || { echo "ERROR: required tool php is not installed"; exit 1; }
+php -r 'exit(PHP_VERSION_ID >= 80200 ? 0 : 1);' || fail "PHP 8.2 or later is required"
+php -r 'exit(extension_loaded("ffi") ? 0 : 1);' || fail "the PHP extension ffi is not loaded"
+php_check=$(grep -m1 '^command -v php ' tools/gate.sh)
+php_missing=$(env PATH=/nonexistent /bin/bash -c "$php_check" 2>&1 || true)
+case "$php_missing" in *"required tool php"*) ;; *) fail "a PATH without php must stop with an error that names php" ;; esac
+python3 -I tools/gen_php.py --check
+for f in php/src/*.php php/tests/*.php; do php -l "$f" >/dev/null; done
+mkdir -p target/php/example
+php_run() {
+  RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" php -d ffi.enable=1 "$@"
+}
+php_run php/tests/coverage.php
+php_run php/tests/replay.php target/java/fixture_results.tsv
+php_run php/tests/errors.php
+php_run php/tests/loader.php
+php_run php/tests/page.php
+awk '/^```php$/ {block=1; next} block && /^```$/ {exit} block {print}' php/README.md > target/php/example/example.php
+awk '/^```text$/ {block=1; next} block && /^```$/ {exit} block {print}' php/README.md > target/php/example/expected.txt
+[ -s target/php/example/example.php ] && [ -s target/php/example/expected.txt ] || fail "the PHP page has no example or no output"
+php_run target/php/example/example.php > target/php/example/output.txt
+diff -u target/php/example/expected.txt target/php/example/output.txt
+printf 'PHP page: complete example output agrees\n'
 
 step "C#: build with no package source, format check, header coverage, replay, errors, loader and four threads"
 command -v dotnet >/dev/null 2>&1 || fail "required tool dotnet is not installed"

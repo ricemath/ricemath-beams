@@ -94,6 +94,11 @@ impl<T: Float> Best<T> {
 /// [`crate::ClosedFormExtremes::extremes`] for exact-form extreme values;
 /// [`Beam::at`] for response at one position;
 /// [`crate::LoadedBeam::new`] for combined loads and named supports.
+///
+/// # References
+///
+/// Method: `docs/methods/search.md#search_extremes`.
+/// Source: not complete yet; the function is in docs/missing-citations.txt.
 pub fn search_extremes<T: Float, B: Beam<T>>(
     beam: &B,
     e: T,

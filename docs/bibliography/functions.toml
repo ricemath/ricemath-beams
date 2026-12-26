@@ -1,0 +1,192 @@
+# One table for each public function of the checked modules. Form: docs/bibliography/README.md.
+
+[batch_kernel]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+
+[influence_reaction_a_batch]
+kind = "same-as"
+of = "influence_reaction_a"
+
+[influence_reaction_b_batch]
+kind = "same-as"
+of = "influence_reaction_b"
+
+[influence_shear_batch]
+kind = "same-as"
+of = "influence_shear"
+
+[influence_moment_batch]
+kind = "same-as"
+of = "influence_moment"
+
+["CantileverPoint::new"]
+kind = "definition"
+method = "docs/methods/cantilever.md#cantileverpointnew"
+
+["CantileverUniform::new"]
+kind = "definition"
+method = "docs/methods/cantilever.md#cantileveruniformnew"
+
+[continuous_span_ends]
+kind = "textbook"
+method = "docs/methods/continuous.md#continuous_span_ends"
+note = "Three-moment equation (Clapeyron). The spec says no text was read; the work is named for the reader."
+refs = [{ work = "clapeyron1857", locator = "missing", read = "none", role = "formula" }]
+
+[continuous_at]
+kind = "textbook"
+method = "docs/methods/continuous.md#continuous_at"
+note = "Sum of three simple-span results with the end moments of continuous_span_ends."
+refs = [{ work = "clapeyron1857", locator = "missing", read = "none", role = "formula" }]
+
+[continuous_extremes]
+kind = "algorithm"
+method = "docs/methods/continuous.md#continuous_extremes"
+note = "Calls search_extremes for each span."
+
+[influence_reaction_a]
+kind = "derived"
+method = "docs/methods/influence.md#influence_reaction_a"
+
+[influence_reaction_b]
+kind = "derived"
+method = "docs/methods/influence.md#influence_reaction_b"
+
+[influence_shear]
+kind = "derived"
+method = "docs/methods/influence.md#influence_shear"
+
+[influence_moment]
+kind = "derived"
+method = "docs/methods/influence.md#influence_moment"
+
+[influence_deflection]
+kind = "derived"
+method = "docs/methods/influence.md#influence_deflection"
+note = "Derived for this crate and checked by route S; the derivation is not written out yet, so it stays in the gap list."
+
+[influence_slope]
+kind = "derived"
+method = "docs/methods/influence.md#influence_slope"
+note = "Derived for this crate and checked by route S; the derivation is not written out yet, so it stays in the gap list."
+
+[influence_reaction_a_u]
+kind = "same-as"
+of = "influence_reaction_a"
+
+[influence_reaction_a_propagate]
+kind = "same-as"
+of = "influence_reaction_a"
+
+[influence_reaction_b_u]
+kind = "same-as"
+of = "influence_reaction_b"
+
+[influence_reaction_b_propagate]
+kind = "same-as"
+of = "influence_reaction_b"
+
+[influence_shear_u]
+kind = "same-as"
+of = "influence_shear"
+
+[influence_shear_propagate]
+kind = "same-as"
+of = "influence_shear"
+
+[influence_moment_u]
+kind = "same-as"
+of = "influence_moment"
+
+[influence_moment_propagate]
+kind = "same-as"
+of = "influence_moment"
+
+[influence_deflection_u]
+kind = "same-as"
+of = "influence_deflection"
+
+[influence_deflection_propagate]
+kind = "same-as"
+of = "influence_deflection"
+
+[influence_slope_u]
+kind = "same-as"
+of = "influence_slope"
+
+[influence_slope_propagate]
+kind = "same-as"
+of = "influence_slope"
+
+[moving_max_moment_at]
+kind = "derived"
+method = "docs/methods/moving.md#moving_max_moment_at"
+note = "The candidate positions are an idea of the code; no full derivation yet."
+
+[moving_max_moment]
+kind = "derived"
+method = "docs/methods/moving.md#moving_max_moment"
+note = "The candidate positions are an idea of the code; no full derivation yet."
+
+[search_extremes]
+kind = "algorithm"
+method = "docs/methods/search.md#search_extremes"
+note = "Bracketing search with bisection, design point B8 of PLAN.md."
+
+[stiffness_solve]
+kind = "textbook"
+method = "docs/methods/stiffness.md#stiffness_solve"
+note = "Direct stiffness method. No work is named: none was read."
+
+[stiffness_at]
+kind = "textbook"
+method = "docs/methods/stiffness.md#stiffness_at"
+note = "Direct stiffness method. No work is named: none was read."
+
+["LoadedBeam::simple"]
+kind = "same-as"
+of = "LoadedBeam::new"
+
+["LoadedBeam::new"]
+kind = "textbook"
+method = "docs/methods/superposition.md#loadedbeamnew"
+note = "Singularity functions (Macaulay). The constructor only checks; the engine is in reactions and at."
+refs = [{ work = "macaulay1919", locator = "missing", read = "none", role = "algorithm" }]
+
+["Measured::new"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measurednew"
+
+["Measured::exact"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measuredexact"
+
+["Warning::contains"]
+kind = "definition"
+method = "docs/methods/uncertain.md#warningcontains"
+
+["SimpleEndMoments::new_u"]
+kind = "algorithm"
+method = "docs/methods/uncertain.md#simpleendmomentsnew_u"
+note = "First-order propagation with jets; no work named."
+
+["SimpleEndMoments::reactions_propagate"]
+kind = "algorithm"
+method = "docs/methods/uncertain.md#simpleendmomentsreactions_propagate"
+note = "First-order propagation with jets; no work named."
+
+["SimpleEndMoments::at_propagate"]
+kind = "algorithm"
+method = "docs/methods/uncertain.md#simpleendmomentsat_propagate"
+note = "First-order propagation with jets; no work named."
+
+["MeasuredSimpleEndMoments::reactions_u"]
+kind = "algorithm"
+method = "docs/methods/uncertain.md#measuredsimpleendmomentsreactions_u"
+note = "Calls reactions_propagate with no correlation."
+
+["MeasuredSimpleEndMoments::at_u"]
+kind = "algorithm"
+method = "docs/methods/uncertain.md#measuredsimpleendmomentsat_u"
+note = "Calls at_propagate with no correlation."

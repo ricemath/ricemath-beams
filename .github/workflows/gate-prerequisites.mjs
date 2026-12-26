@@ -11,6 +11,29 @@ const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-w
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
 
+// One time limit for every child process of this check. A busy computer can need more than
+// seconds to start a process, so the limit is one minute. A child stopped by the limit fails
+// with a message that names the limit and the command.
+const CHILD_TIMEOUT_MS = 60000;
+function spawnChild(file, args, options = {}, limit = CHILD_TIMEOUT_MS) {
+  const result = spawnSync(file, args, { ...options, timeout: limit });
+  if (result.error?.code === 'ETIMEDOUT' || (result.status === null && result.signal)) {
+    throw new Error(`time limit of ${limit} ms reached running ${[file, ...args].join(' ')}`);
+  }
+  return result;
+}
+
+// Named test of the limit itself: a child that outlives a 200 ms limit must be reported with the limit and the command.
+test('given a child that outlives its limit, when run, then the message names the limit and the command', () => {
+  assert.throws(() => spawnChild(process.execPath, ['-e', 'setTimeout(() => {}, 10000)'], { encoding: 'utf8' }, 200),
+    /time limit of 200 ms reached running .*node/);
+});
+test('no child process of this check has a time limit under 60000 ms', () => {
+  const source = readFileSync(fileURLToPath(import.meta.url), 'utf8');
+  for (const [, limit] of source.matchAll(/timeout: (\d+)/g)) assert.ok(Number(limit) >= 60000, `timeout ${limit} ms`);
+  assert.equal(CHILD_TIMEOUT_MS, 60000);
+});
+
 function checkWorkflows(directory) {
   let files;
   try { files = readdirSync(directory); }
@@ -56,8 +79,8 @@ if (process.argv[2] === '--check-workflows') {
       for (const name of ['@types/node', 'typescript-eslint']) {
         if (name !== jsPackage) mkdirSync(join(prefix, 'node_modules', name), { recursive: true });
       }
-      const result = spawnSync('/bin/bash', [join(root, 'tools/gate.sh')], {
-        cwd: root, encoding: 'utf8', timeout: 5000,
+      const result = spawnChild('/bin/bash', [join(root, 'tools/gate.sh')], {
+        cwd: root, encoding: 'utf8', timeout: CHILD_TIMEOUT_MS,
         env: { HOME: home, PATH: bin, RICEMATH_JS_TOOLS: prefix, PERL5LIB: '' },
       });
       assert.equal(result.status, 1, result.stdout + result.stderr);
@@ -96,7 +119,7 @@ if (process.argv[2] === '--check-workflows') {
   ]) {
     test(`${label} workflow actions`, () => sandbox((directory) => {
       if (contents) writeFileSync(join(directory, 'test.yml'), contents);
-      const result = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--check-workflows', directory], { encoding: 'utf8', timeout: 5000 });
+      const result = spawnChild(process.execPath, [fileURLToPath(import.meta.url), '--check-workflows', directory], { encoding: 'utf8', timeout: CHILD_TIMEOUT_MS });
       assert.equal(result.status, status, result.stderr);
       if (status) assert.match(result.stderr, /workflow action must be pinned by full commit hash/);
     }));
@@ -147,6 +170,7 @@ const installedBy = {
   tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
   eslint: 'eslint@', prettier: 'prettier@',
   cobc: 'gnucobol', gfortran: 'gfortran', fpm: 'FPM_VERSION=',
+  kotlinc: 'KOTLIN_VERSION=', php: 'php-cli',
   'qemu-aarch64': 'qemu-user', 'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu',
 };
 function gateNeeds(gate) {
@@ -223,8 +247,8 @@ function releaseFiles(citation, zenodo) {
   try {
     writeFileSync(join(directory, 'CITATION.cff'), citation);
     writeFileSync(join(directory, '.zenodo.json'), zenodo);
-    return spawnSync('/bin/bash', ['-ec', script], {
-      cwd: directory, encoding: 'utf8', timeout: 5000,
+    return spawnChild('/bin/bash', ['-ec', script], {
+      cwd: directory, encoding: 'utf8', timeout: CHILD_TIMEOUT_MS,
     });
   } finally {
     rmSync(directory, { recursive: true, force: true });
@@ -311,8 +335,8 @@ function packageStep(listing, status = 0) {
     mkdirSync(bin);
     writeFileSync(join(directory, 'list.txt'), listing.join('\n') + '\n');
     writeFileSync(join(bin, 'cargo'), `#!/bin/bash\ncat "${join(directory, 'list.txt')}"\nexit ${status}\n`, { mode: 0o755 });
-    return spawnSync('/bin/bash', ['-ec', script], {
-      cwd: directory, encoding: 'utf8', timeout: 5000,
+    return spawnChild('/bin/bash', ['-ec', script], {
+      cwd: directory, encoding: 'utf8', timeout: CHILD_TIMEOUT_MS,
       env: { ...process.env, PATH: `${bin}:${process.env.PATH}` },
     });
   } finally {
@@ -323,8 +347,8 @@ function packageStep(listing, status = 0) {
 // The package list of this repository, from cargo itself (no network, no build).
 function repositoryList() {
   const cargo = join(process.env.HOME ?? '', '.cargo/bin');
-  const result = spawnSync('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
-    cwd: root, encoding: 'utf8', timeout: 30000,
+  const result = spawnChild('cargo', ['package', '--list', '--allow-dirty', '--offline'], {
+    cwd: root, encoding: 'utf8', timeout: CHILD_TIMEOUT_MS,
     env: { ...process.env, PATH: `${process.env.PATH}:${cargo}` },
   });
   assert.equal(result.status, 0, result.stderr);
