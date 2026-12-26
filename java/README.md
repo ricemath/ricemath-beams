@@ -212,6 +212,8 @@ It never returns a numeric status code. The two precisions share a method name.
 - `Response continuousAt(SpanLoad[] spans, long span, double x, double e, double i)`
 - `SpanEndsF32[] continuousSpanEnds(SpanLoadF32[] spans)`
 - `ResponseF32 continuousAt(SpanLoadF32[] spans, long span, float x, float e, float i)`
+- `BeamCheck beamCheck(double length, int caseKind, double a, double load, double e, double i, double extremeFibre)`: reactions, largest shear, extreme moment and deflection, stress and span ratio in one record (`spanRatio` is `null` when the deflection is 0). `caseKind` is 0 to 7 (`RM_BEAMS_CASE_SIMPLE_POINT` to `RM_BEAMS_CASE_PROPPED_UNIFORM`).
+- `BeamCheckF32 beamCheck(float length, int caseKind, float a, float load, float e, float i, float extremeFibre)`
 - `double influenceDeflection(double span, double section, double loadX, double e, double i)`
 - `double influenceSlope(double span, double section, double loadX, double e, double i)`
 - `Extremes[] continuousExtremes(SpanLoad[] spans, double e, double i)`
@@ -702,7 +704,21 @@ in Java, for example `moving_max_moment` is `movingMaxMoment`.
 
 **Method:** Uses the exact textbook equations for the peak of that beam type. Types without this method use `search_extremes`.
 
-Not in this language: BatchError, batch_kernel, influence_moment_batch, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, length, beam_check
+### beam_check
+
+**In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+**Call:** `Beams.beamCheck(length, caseKind, a, load, e, i, extremeFibre)` with `double` or `float` arguments.
+
+**Inputs:** `length` in m; `caseKind`, 0 to 7 (`RM_BEAMS_CASE_SIMPLE_POINT` to `RM_BEAMS_CASE_PROPPED_UNIFORM`); `a` in m (point cases only); `load` in N or N/m, downward positive; `e` in Pa; `i` in m4; `extremeFibre` in m.
+
+**Result:** A `BeamCheck` (`BeamCheckF32` for `float`) with the reactions, `largestShear`, `momentValue`, `momentX`, `deflectionValue`, `deflectionX`, `stress` and `spanRatio` (`null` when the deflection is 0).
+
+**It fails when:** It throws `BeamsException` that names the first bad argument, or when a result is not finite.
+
+**Method:** Joins the existing functions; no formula is written twice. A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them; this function takes plain numbers.
+
+Not in this language: BatchError, batch_kernel, influence_moment_batch, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, length
 
 These Rust-only items have no function in the C header. For batch work, call
 an influence method for each item. The total beam length is supplied by the caller.

@@ -1078,6 +1078,98 @@ public final class Beams {
         }
     }
 
+    /** The whole check of one beam, in caller units; spanRatio is null when the deflection is 0.
+     * @param forceA force at the left support
+     * @param forceB force at the right support
+     * @param momentA moment at the left support
+     * @param momentB moment at the right support
+     * @param largestShear largest absolute shear
+     * @param momentValue moment with the largest absolute value
+     * @param momentX position of that moment
+     * @param deflectionValue deflection with the largest absolute value
+     * @param deflectionX position of that deflection
+     * @param stress largest bending stress
+     * @param spanRatio length divided by the absolute deflection, or null
+     */
+    public record BeamCheck(double forceA, double forceB, double momentA, double momentB, double largestShear,
+            double momentValue, double momentX, double deflectionValue, double deflectionX, double stress,
+            Double spanRatio) {
+    }
+
+    /** The whole check of one beam in single precision; spanRatio is null when the deflection is 0.
+     * @param forceA force at the left support
+     * @param forceB force at the right support
+     * @param momentA moment at the left support
+     * @param momentB moment at the right support
+     * @param largestShear largest absolute shear
+     * @param momentValue moment with the largest absolute value
+     * @param momentX position of that moment
+     * @param deflectionValue deflection with the largest absolute value
+     * @param deflectionX position of that deflection
+     * @param stress largest bending stress
+     * @param spanRatio length divided by the absolute deflection, or null
+     */
+    public record BeamCheckF32(float forceA, float forceB, float momentA, float momentB, float largestShear,
+            float momentValue, float momentX, float deflectionValue, float deflectionX, float stress,
+            Float spanRatio) {
+    }
+
+    private static double[] checkCall(Arena arena, boolean single, Object... inputs) {
+        long step = single ? 4L : 8L;
+        MemorySegment out = arena.allocate(12 * step, step);
+        MemorySegment detail = arena.allocate(208, 8);
+        Object[] args = Arrays.copyOf(inputs, inputs.length + 2);
+        args[inputs.length] = out;
+        args[inputs.length + 1] = detail;
+        int code = (Integer) invoke(single ? "beam_check_f32" : "beam_check", ValueLayout.JAVA_INT, args);
+        if (code != 0) throw new BeamsException(detail);
+        double[] values = new double[12];
+        for (int k = 0; k < 11; k++) values[k] = get(out, k * step, single);
+        values[11] = out.get(ValueLayout.JAVA_INT, 11 * step);
+        return values;
+    }
+
+    /** Calls beam_check in caller units: reactions, shear, extremes, stress and span ratio.
+     * @param length length of the beam
+     * @param caseKind one of the RM_BEAMS_CASE_ constants, 0 to 7
+     * @param a position of a point force; not used by a uniform case
+     * @param load point force or uniform load, downward positive
+     * @param e modulus of elasticity
+     * @param i second moment of area
+     * @param extremeFibre distance from the neutral axis to the outer edge
+     * @return the record of the check
+     * @throws BeamsException if C rejects an input or cannot compute a finite result
+     */
+    public static BeamCheck beamCheck(double length, int caseKind, double a, double load, double e, double i,
+            double extremeFibre) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] v = checkCall(arena, false, length, caseKind, a, load, e, i, extremeFibre);
+            return new BeamCheck(v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7], v[8], v[9],
+                v[11] != 0 ? Double.valueOf(v[10]) : null);
+        }
+    }
+
+    /** Calls beam_check in single precision.
+     * @param length length of the beam
+     * @param caseKind one of the RM_BEAMS_CASE_ constants, 0 to 7
+     * @param a position of a point force; not used by a uniform case
+     * @param load point force or uniform load, downward positive
+     * @param e modulus of elasticity
+     * @param i second moment of area
+     * @param extremeFibre distance from the neutral axis to the outer edge
+     * @return the record of the check
+     * @throws BeamsException if C rejects an input or cannot compute a finite result
+     */
+    public static BeamCheckF32 beamCheck(float length, int caseKind, float a, float load, float e, float i,
+            float extremeFibre) {
+        try (Arena arena = Arena.ofConfined()) {
+            double[] v = checkCall(arena, true, length, caseKind, a, load, e, i, extremeFibre);
+            return new BeamCheckF32((float) v[0], (float) v[1], (float) v[2], (float) v[3], (float) v[4],
+                (float) v[5], (float) v[6], (float) v[7], (float) v[8], (float) v[9],
+                v[11] != 0 ? Float.valueOf((float) v[10]) : null);
+        }
+    }
+
     /** Calls influence_deflection in caller units.
      * @param span span input; see the Java user page for units
      * @param section section input; see the Java user page for units
