@@ -6,3 +6,4 @@ Plan: replace local `Measured` in src/uncertain.rs with `num_core::measured::Mea
 - edited src/uncertain*.rs, float.rs, Cargo; next influence.rs, build, tests, tools, docs
 - code done+tests pass; tools/check_core_snapshot.py + gate step added; next: package check, AGENTS.md, docs, doc example scratch builds
 - docs, changelog, AGENTS done; verifying guide Rust example + clippy
+- final: tests+clippy green, pyo3 lock updated; done
