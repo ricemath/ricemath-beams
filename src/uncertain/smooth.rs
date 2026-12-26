@@ -158,8 +158,8 @@ macro_rules! measured_smooth {
             /// The beam's `reactions_propagate` for correlated inputs.
             pub fn reactions_u(&self) -> Result<UncertainReactions<T, 2>, UncertainError> {
                 crate::$beam::reactions_propagate(
-                    self.inputs.map(|m| m.value),
-                    self.inputs.map(|m| m.std_dev),
+                    self.inputs.map(|m| m.value()),
+                    self.inputs.map(|m| m.std_dev()),
                     None,
                 )
             }
@@ -186,7 +186,7 @@ macro_rules! measured_smooth {
             ) -> Result<UncertainResponse<T, 5>, UncertainError> {
                 let [l, w] = self.inputs;
                 let inputs = [l, w, x, e, i];
-                crate::$beam::at_propagate(inputs.map(|m| m.value), inputs.map(|m| m.std_dev), None)
+                crate::$beam::at_propagate(inputs.map(|m| m.value()), inputs.map(|m| m.std_dev()), None)
             }
             /// Propagates extreme values and positions with measured e and i.
             /// # Usage
@@ -211,8 +211,8 @@ macro_rules! measured_smooth {
                 let [l, w] = self.inputs;
                 let inputs = [l, w, e, i];
                 crate::$beam::extremes_propagate(
-                    inputs.map(|m| m.value),
-                    inputs.map(|m| m.std_dev),
+                    inputs.map(|m| m.value()),
+                    inputs.map(|m| m.std_dev()),
                     None,
                 )
             }

@@ -169,7 +169,7 @@ macro_rules! measured_point {
             ) -> Result<$measured<T>, UncertainError> {
                 Self::new($length.value, a.value, p.value)?;
                 let inputs = [$length, a, p];
-                Context::new(inputs.map(|m| m.value), inputs.map(|m| m.std_dev), None)?;
+                Context::new(inputs.map(|m| m.value()), inputs.map(|m| m.std_dev()), None)?;
                 Ok($measured { inputs })
             }
             /// Propagates reactions; arrays are length, a, p.
@@ -308,8 +308,8 @@ macro_rules! measured_point {
             /// The plain type's `reactions_propagate`.
             pub fn reactions_u(&self) -> Result<UncertainReactions<T, 3>, UncertainError> {
                 crate::$beam::reactions_propagate(
-                    self.inputs.map(|m| m.value),
-                    self.inputs.map(|m| m.std_dev),
+                    self.inputs.map(|m| m.value()),
+                    self.inputs.map(|m| m.std_dev()),
                     None,
                 )
             }
@@ -335,7 +335,7 @@ macro_rules! measured_point {
             ) -> Result<UncertainResponse<T, 6>, UncertainError> {
                 let [l, a, p] = self.inputs;
                 let inputs = [l, a, p, x, e, i];
-                crate::$beam::at_propagate(inputs.map(|m| m.value), inputs.map(|m| m.std_dev), None)
+                crate::$beam::at_propagate(inputs.map(|m| m.value()), inputs.map(|m| m.std_dev()), None)
             }
             /// Returns extreme values and positions with measured e and i.
             /// # Usage
@@ -359,8 +359,8 @@ macro_rules! measured_point {
                 let [l, a, p] = self.inputs;
                 let inputs = [l, a, p, e, i];
                 crate::$beam::extremes_propagate(
-                    inputs.map(|m| m.value),
-                    inputs.map(|m| m.std_dev),
+                    inputs.map(|m| m.value()),
+                    inputs.map(|m| m.std_dev()),
                     None,
                 )
             }
