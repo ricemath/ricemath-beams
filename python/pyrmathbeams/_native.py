@@ -5,13 +5,14 @@ import ctypes as c
 import os
 import sys
 from pathlib import Path
+from typing import Any, cast
 
 
 class LibraryNotFoundError(OSError):
     """The requested shared library could not be loaded."""
 
 
-def record(name: str, fields: list) -> type[c.Structure]:
+def record(name: str, fields: list[tuple[str, Any]]) -> type[c.Structure]:
     """Build one ABI record with native alignment."""
     return type(name, (c.Structure,), {"_fields_": fields})
 
@@ -109,13 +110,16 @@ search_extremes bffpn Extremes"""
     for row in table.splitlines():
         name, args, output = row.split()
         result = scalar if output == "f" else types[output]
-        PROTOTYPES[name + suffix] = (
-            c.c_int32,
-            [*(kinds[a] for a in args), c.POINTER(result), c.POINTER(Detail)],
+        PROTOTYPES[name + suffix] = cast(
+            "tuple[Any, list[Any]]",
+            (
+                c.c_int32,
+                [*(kinds[a] for a in args), c.POINTER(result), c.POINTER(Detail)],
+            ),
         )
 PROTOTYPES.update(
     {
-        name: (c.c_char_p, [kind])
+        name: cast("tuple[Any, list[Any]]", (c.c_char_p, [kind]))
         for name, kind in (
             ("status_name", c.c_int32),
             ("error_kind_name", c.c_int32),
@@ -123,7 +127,12 @@ PROTOTYPES.update(
         )
     },
 )
-PROTOTYPES.update({"error_kind": (c.c_int32, [c.c_int32]), "version": (c.c_char_p, [])})
+PROTOTYPES.update(
+    {
+        "error_kind": (c.c_int32, [c.c_int32]),
+        "version": cast("tuple[Any, list[Any]]", (c.c_char_p, [])),
+    }
+)
 
 
 def load() -> c.CDLL:
