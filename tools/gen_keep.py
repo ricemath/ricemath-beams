@@ -14,7 +14,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from check_c_exports import (  # noqa: E402
+from check_c_exports import (
     file_level_statements,
     is_declaration,
     names_before_paren,
