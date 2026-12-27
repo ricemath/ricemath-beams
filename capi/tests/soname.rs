@@ -6,13 +6,21 @@ use std::{path::PathBuf, process::Command};
 
 const SONAME: &str = "libricemath_beams_capi.so";
 
-// The test binary lives in target/<profile>/deps; the shared library is in target/<profile>.
+// `cargo test` does not build the cdylib, so build it into the profile folder of this test binary.
 fn shared_library() -> PathBuf {
     let exe = std::env::current_exe().expect("test executable path");
     let profile_dir = exe
-        .parent()
-        .and_then(|deps| deps.parent())
-        .expect("target profile folder");
+        .ancestors()
+        .find(|dir| matches!(dir.file_name().and_then(|n| n.to_str()), Some("debug" | "release")))
+        .expect("cargo profile folder")
+        .to_path_buf();
+    let release = profile_dir.file_name().and_then(|n| n.to_str()) == Some("release");
+    let mut build = Command::new(env!("CARGO"));
+    build.args(["build", "--offline", "--locked", "-p", "ricemath-beams-capi", "--lib"]);
+    if release {
+        build.arg("--release");
+    }
+    assert!(build.status().expect("run cargo build").success(), "cargo build failed");
     profile_dir.join(SONAME)
 }
 
@@ -59,7 +67,8 @@ fn given_program_linked_with_full_path_when_read_then_needed_is_short_name() {
         .arg(&include)
         .arg(&source)
         .arg(&lib)
-        .args(["-Wl,-rpath,".to_string() + &lib.parent().unwrap().display().to_string(), "-lm", "-ldl", "-lpthread", "-o"])
+        .arg(format!("-Wl,-rpath,{}", lib.parent().unwrap().display()))
+        .args(["-lm", "-ldl", "-lpthread", "-o"])
         .arg(&exe)
         .status()
         .expect("run cc");
