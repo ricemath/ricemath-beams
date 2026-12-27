@@ -259,7 +259,11 @@ fn validate_platform_capi_test_coverage(text: &str, files: &[String]) -> Result<
     for name in ["native", "musl", "emulated"] {
         let body = job(text, name);
         let all_tests_command = body.lines().any(|line| {
-            let command = line.trim().strip_prefix("run:").unwrap_or(line.trim()).trim();
+            let command = line
+                .trim()
+                .strip_prefix("run:")
+                .unwrap_or(line.trim())
+                .trim();
             let Some(command) = command
                 .strip_prefix("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
                 .or_else(|| {
