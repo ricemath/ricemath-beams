@@ -153,6 +153,7 @@ fn fault_unpinned_uses_is_found() {
     );
 }
 
+#[cfg(unix)]
 /// A fresh empty folder under the target directory, so no real tool can be found through PATH.
 fn empty_tool_dir(name: &str) -> std::path::PathBuf {
     let dir = std::path::PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(name);
@@ -161,6 +162,7 @@ fn empty_tool_dir(name: &str) -> std::path::PathBuf {
     dir
 }
 
+#[cfg(unix)]
 fn run_check_tools(path: &std::path::Path) -> std::process::Output {
     let script = format!("{}/docker/gate/check-tools.sh", env!("CARGO_MANIFEST_DIR"));
     std::process::Command::new("/bin/sh")
@@ -170,6 +172,7 @@ fn run_check_tools(path: &std::path::Path) -> std::process::Output {
         .expect("run check-tools.sh")
 }
 
+#[cfg(unix)]
 /// Names after "MISSING TOOLS:" in the stderr of check-tools.sh.
 fn missing_names(stderr: &str) -> Vec<String> {
     stderr
@@ -191,6 +194,7 @@ fn versions_env_has_kotlin_and_dockerfile_checks_it() {
     assert!(df.contains("swiftlang") && df.contains("php-cli"));
 }
 
+#[cfg(unix)]
 #[test]
 fn check_tools_with_empty_path_names_kotlinc_swift_and_php() {
     let dir = empty_tool_dir("empty-tools");
@@ -202,7 +206,6 @@ fn check_tools_with_empty_path_names_kotlinc_swift_and_php() {
     }
 }
 
-#[cfg(unix)]
 #[cfg(unix)]
 #[test]
 fn php_without_ffi_is_named_as_php_ffi() {
@@ -261,6 +264,7 @@ fn dockerfile_installs_testthat_and_system_site_pth() {
     assert!(df.contains("/opt/venv/bin/python -c"));
 }
 
+#[cfg(unix)]
 #[test]
 fn check_tools_names_testthat_pytest_rust_and_target() {
     let script = read("docker/gate/check-tools.sh");

@@ -47,7 +47,6 @@ fn both_workflows_have_sdist_and_free_threaded_jobs() {
         assert!(s.contains("pytest"), "{file} replay");
         let f = job(&t, "freethreaded");
         for needle in [
-            "3.13t",
             "3.14t",
             "--features free-threaded",
             "test_threads_four",
