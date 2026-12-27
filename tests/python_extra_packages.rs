@@ -39,7 +39,11 @@ fn both_workflows_have_sdist_and_free_threaded_jobs() {
     ] {
         let t = read(file);
         let s = job(&t, "sdist");
-        assert!(s.contains("maturin sdist"), "{file}");
+        assert!(s.contains("tools/python/build_sdist.sh"), "{file}");
+        assert!(
+            !s.contains("maturin sdist"),
+            "{file}: runs maturin sdist directly"
+        );
         assert!(s.contains("pytest"), "{file} replay");
         let f = job(&t, "freethreaded");
         for needle in [
