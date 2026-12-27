@@ -61,7 +61,7 @@ def _factory(suffix: str) -> Callable[..., BeamCheck]:
 
     def beam_check(
         length: float,
-        case: BeamCase,
+        case: int,
         e: float,
         i: float,
         extreme_fibre: float,
