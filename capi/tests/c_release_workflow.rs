@@ -296,4 +296,10 @@ fn old_release_ci_fails_capi_test_coverage_check() {
         "",
     );
     assert!(validate_platform_capi_test_coverage(&old, &capi_test_files()).is_err());
+
+    let filtered = release_ci().replace(
+        "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+        "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\" --test replay",
+    );
+    assert!(validate_platform_capi_test_coverage(&filtered, &capi_test_files()).is_err());
 }
