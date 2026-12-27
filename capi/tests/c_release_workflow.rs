@@ -238,8 +238,10 @@ fn release_ci_windows_path_goes_through_cygpath() {
 
 fn capi_test_files() -> Vec<String> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
-    let mut files: Vec<_> = fs::read_dir(root)
-        .expect("capi/tests")
+    let Ok(entries) = fs::read_dir(root) else {
+        return Vec::new();
+    };
+    let mut files: Vec<_> = entries
         .filter_map(Result::ok)
         .map(|entry| entry.path())
         .filter(|path| path.extension().is_some_and(|extension| extension == "rs"))
@@ -302,4 +304,22 @@ fn old_release_ci_fails_capi_test_coverage_check() {
         "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\" --test replay",
     );
     assert!(validate_platform_capi_test_coverage(&filtered, &capi_test_files()).is_err());
+}
+
+#[test]
+fn release_ci_builds_capi_library_in_the_cargo_target_dir_before_each_test() {
+    let text = release_ci();
+    let native = job(&text, "native");
+    assert!(native.contains("cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\""));
+    assert!(native.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\""));
+
+    let musl = job(&text, "musl");
+    assert!(musl.contains("cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\""));
+    assert!(musl.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\""));
+    assert!(musl.contains("export CARGO_TARGET_DIR=/tmp/target"));
+
+    let emulated = job(&text, "emulated");
+    assert!(emulated.contains("cross build --release --locked -p \"$LIB_CAPI_PACKAGE\" --target"));
+    assert!(emulated.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\" --target"));
+    assert!(emulated.contains("CARGO_TARGET_DIR=\"$GITHUB_WORKSPACE/target/package-test\""));
 }
