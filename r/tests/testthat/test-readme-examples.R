@@ -12,7 +12,9 @@ test_that("the examples of r/README.md run in order", {
     if (identical(lines[i], "```r")) {
       close <- i + which(lines[(i + 1):length(lines)] == "```")[1]
       after <- close + 1
-      while (after <= length(lines) && !nzchar(lines[after])) after <- after + 1
+      while (after <= length(lines) && (!nzchar(lines[after]) || identical(lines[after], "It prints:"))) {
+        after <- after + 1
+      }
       if (after <= length(lines) && identical(lines[after], "```text")) {
         examples[[length(examples) + 1]] <- paste(lines[(i + 1):(close - 1)], collapse = "\n")
       }
