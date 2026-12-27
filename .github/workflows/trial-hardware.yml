@@ -11,7 +11,7 @@ jobs:
     with:
       python-package: pyrmathbeams
       c-library-package: ricemath-beams-capi
-      replay-package: ricemath-beams
+      replay-package: ricemath-beams-wasm
       replay-results-variable: RICEMATH_BEAMS_RESULTS
       library-stem: ricemath_beams_capi
   tests:
