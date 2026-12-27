@@ -1,1 +1,2 @@
 Plan: sed version 0.1.2->0.2.0 in package files, extend tools/check_versions.py + a Rust test, CHANGELOG, docs/release-0.2.0.md, run gate.
+- 2026-12-27T19:20:16Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: .github/workflows/platform-tests.test.mjs, CHANGELOG.md, CITATION.cff, Cargo.lock, Cargo.toml, ada/alire.toml, ada/src/ricemath_beams.ads, ada/tests/test_main.adb, capi/Cargo.toml, csharp/src/RiceMath.Beams.csproj, docs/matlab.md, docs/release-0.2.0.md.
