@@ -31,38 +31,88 @@ fn job(text: &str, name: &str) -> String {
     rest[..end].to_string()
 }
 
+/// Lines of each `before-script-linux` block. Those lines run inside the build container.
+fn before_script_blocks(text: &str) -> Vec<String> {
+    let lines: Vec<&str> = text.lines().collect();
+    let mut blocks = Vec::new();
+    let mut i = 0;
+    while i < lines.len() {
+        let line = lines[i];
+        if line.trim_start().starts_with("before-script-linux:") {
+            let indent = line.len() - line.trim_start().len();
+            let mut body = String::new();
+            i += 1;
+            while i < lines.len() {
+                let next = lines[i];
+                let next_indent = next.len() - next.trim_start().len();
+                if !next.trim().is_empty() && next_indent <= indent {
+                    break;
+                }
+                body.push_str(next);
+                body.push('\n');
+                i += 1;
+            }
+            blocks.push(body);
+            continue;
+        }
+        i += 1;
+    }
+    blocks
+}
+
 #[test]
-fn both_workflows_have_sdist_and_free_threaded_jobs() {
-    for file in [
-        ".github/workflows/wheels.yml",
-        ".github/workflows/platform-wheels.yml",
-    ] {
-        let t = read(file);
-        let s = job(&t, "sdist");
-        assert!(s.contains("tools/python/build_sdist.sh"), "{file}");
-        assert!(
-            !s.contains("maturin sdist"),
-            "{file}: runs maturin sdist directly"
-        );
-        assert!(s.contains("pytest"), "{file} replay");
-        let f = job(&t, "freethreaded");
-        for needle in [
-            "3.13t",
-            "3.14t",
-            "--features free-threaded",
-            "test_threads_four",
-        ] {
-            assert!(f.contains(needle), "{file}: {needle}");
-        }
-        for os in ["ubuntu-", "macos-", "windows-"] {
-            assert!(f.contains(os), "{file}: {os}");
-        }
+fn platform_wheels_has_sdist_and_free_threaded_jobs() {
+    let file = ".github/workflows/platform-wheels.yml";
+    let t = read(file);
+    let s = job(&t, "sdist");
+    assert!(s.contains("tools/python/build_sdist.sh"), "{file}");
+    assert!(!s.contains("maturin sdist"), "{file}: runs maturin sdist directly");
+    assert!(s.contains("pytest"), "{file} replay");
+    let f = job(&t, "freethreaded");
+    assert!(!f.contains("3.13t"), "{file}: 3.13t is not built");
+    for needle in ["3.14t", "--features free-threaded", "test_threads_four"] {
+        assert!(f.contains(needle), "{file}: {needle}");
+    }
+    for os in ["ubuntu-", "macos-", "windows-"] {
+        assert!(f.contains(os), "{file}: {os}");
     }
     let w = read(".github/workflows/wheels.yml");
-    let f = job(&w, "freethreaded");
     assert!(
-        f.contains("workflow_dispatch") && f.contains(".0.0"),
-        "full matrix only on demand"
+        !w.contains("\n  sdist:\n") && !w.contains("\n  freethreaded:\n"),
+        "sdist and freethreaded stay in platform-wheels.yml"
+    );
+}
+
+#[test]
+fn before_script_linux_uses_workflow_expressions() {
+    let t = read(".github/workflows/platform-wheels.yml");
+    let blocks = before_script_blocks(&t);
+    assert_eq!(blocks.len(), 3, "native, musl and emulated");
+    for (i, block) in blocks.iter().enumerate() {
+        for name in [
+            "$C_LIBRARY_PACKAGE",
+            "${C_LIBRARY_PACKAGE}",
+            "$PYTHON_PACKAGE",
+            "${PYTHON_PACKAGE}",
+            "$LIBRARY_STEM",
+            "${LIBRARY_STEM}",
+            "$RUST_TARGET",
+            "${RUST_TARGET}",
+        ] {
+            assert!(!block.contains(name), "block {i} uses {name}");
+        }
+        for expr in [
+            "${{ inputs.c-library-package }}",
+            "${{ inputs.python-package }}",
+            "${{ inputs.library-stem }}",
+            "${{ matrix.target }}",
+        ] {
+            assert!(block.contains(expr), "block {i} lacks {expr}");
+        }
+    }
+    assert!(
+        blocks[1].contains("RUSTFLAGS=\"-C target-feature=-crt-static\" cargo build"),
+        "musl C library build"
     );
 }
 
@@ -70,10 +120,7 @@ fn both_workflows_have_sdist_and_free_threaded_jobs() {
 /// `sdist-venv/bin/python` uses the `../` path, because the venv is one folder above.
 #[test]
 fn sdist_commands_after_cd_use_parent_venv_path() {
-    for file in [
-        ".github/workflows/wheels.yml",
-        ".github/workflows/platform-wheels.yml",
-    ] {
+    for file in [".github/workflows/platform-wheels.yml"] {
         let t = read(file);
         let s = job(&t, "sdist");
         let after = s
@@ -96,8 +143,19 @@ fn sdist_commands_after_cd_use_parent_venv_path() {
 }
 
 #[test]
-fn publish_job_is_unchanged() {
+fn publish_job_needs_the_platform_call_and_uploads_every_package() {
     let w = read(".github/workflows/wheels.yml");
+    assert!(w.contains("uses: ./.github/workflows/platform-wheels.yml"));
+    let call = job(&w, "wheels");
+    for needle in [
+        "python-package: pyrmathbeams",
+        "c-library-package: ricemath-beams-capi",
+        "replay-package: ricemath-beams-wasm",
+        "replay-results-variable: RICEMATH_BEAMS_RESULTS",
+        "library-stem: ricemath_beams_capi",
+    ] {
+        assert!(call.contains(needle), "{needle}");
+    }
     let p = job(&w, "publish");
     for needle in [
         "name: publish pyrmathbeams to PyPI",
@@ -107,12 +165,14 @@ fn publish_job_is_unchanged() {
         "id-token: write",
         "contents: read",
         "pattern: wheels-*",
+        "pattern: extra-*",
+        "startsWith(github.ref, 'refs/tags/py-v')",
     ] {
         assert!(p.contains(needle), "{needle}");
     }
-    // The new jobs upload under another name, so the publish job never picks them up.
-    assert!(!job(&w, "sdist").contains("name: wheels-"));
-    assert!(!job(&w, "freethreaded").contains("name: wheels-"));
+    let shared = read(".github/workflows/platform-wheels.yml");
+    assert!(!job(&shared, "sdist").contains("name: wheels-"));
+    assert!(!job(&shared, "freethreaded").contains("name: wheels-"));
 }
 
 #[test]
