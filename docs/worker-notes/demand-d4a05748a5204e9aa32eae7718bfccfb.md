@@ -3,3 +3,4 @@
 - wrote tools/third_party_notices.py; running --write next
 - NOTICE written, libm fixed; next: gate step, wheel copies
 - gate step, wheel copies, pyproject, gitignore done; next: check npm/C, verify tool and wheel check
+- committed; CHANGELOG added; ran notice check rc=0
