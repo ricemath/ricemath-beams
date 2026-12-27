@@ -6,21 +6,23 @@ import inspect
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import IntEnum
-from typing import Any
+from typing import Any, cast
 
 from ._errors import check
 from ._functions import RESULTS
 from ._native import LIB, TYPES, Detail
 
-BeamCase = IntEnum(
-    "BeamCase",
-    {
-        f"{support}_{load}": 2 * s + u
-        for s, support in enumerate(("SIMPLE", "CANTILEVER", "FIXED", "PROPPED"))
-        for u, load in enumerate(("POINT", "UNIFORM"))
-    },
-    module="pyrmathbeams",
-)  # type: ignore[misc]  # enum members are built from the supported cases
+BeamCase = cast(
+    type[IntEnum],
+    IntEnum(
+        "BeamCase",
+        {
+            f"{support}_{load}": 2 * s + u
+            for s, support in enumerate(("SIMPLE", "CANTILEVER", "FIXED", "PROPPED"))
+            for u, load in enumerate(("POINT", "UNIFORM"))
+        },
+    ),
+)
 
 
 @dataclass(frozen=True)
@@ -58,7 +60,7 @@ def _factory(suffix: str) -> Callable[..., BeamCheck]:
 
     def beam_check(
         length: float,
-        case: BeamCase,
+        case: Any,
         e: float,
         i: float,
         extreme_fibre: float,
