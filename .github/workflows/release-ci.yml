@@ -28,7 +28,6 @@ env:
   GIT_CONFIG_KEY_1: core.eol
   GIT_CONFIG_VALUE_1: lf
 
-
 concurrency:
   group: release-ci-${{ github.ref }}
 
