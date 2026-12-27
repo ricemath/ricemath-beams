@@ -196,15 +196,21 @@ test('Given broken wheel contracts, when checked, then missing platforms, replay
   }
 });
 
-test('Given wheels.yml, when read, then it holds its own jobs and the publish job is unchanged', () => {
+test('Given wheels.yml, when read, then it calls platform-wheels and publish needs that call', () => {
   const text = read('wheels.yml');
-  assert.doesNotMatch(text, /^\s*(?:-\s*)?uses: (?:\.\/|ricemath\/)/m);
+  assert.match(text, /^    uses: \.\/\.github\/workflows\/platform-wheels\.yml$/m);
+  assert.doesNotMatch(text, /^\s*(?:-\s*)?uses: ricemath\//m);
   assert.match(text, /^on:\n  push:\n    tags: \["py-v\*"\]\n  workflow_dispatch:\n/m);
+  assert.match(text, /python-package: pyrmathbeams\n/);
+  assert.match(text, /c-library-package: ricemath-beams-capi\n/);
+  assert.match(text, /replay-results-variable: RICEMATH_BEAMS_RESULTS\n/);
+  assert.match(text, /library-stem: ricemath_beams_capi\n/);
   const publish = text.slice(text.indexOf('  publish:'));
   assert.match(publish, /^  publish:\n    name: publish pyrmathbeams to PyPI\n    needs: \[wheels\]\n    if: startsWith\(github\.ref, 'refs\/tags\/py-v'\)\n/);
   assert.match(publish, /environment:\n      name: pypi\n      url: https:\/\/pypi\.org\/p\/pyrmathbeams\n/);
   assert.match(publish, /permissions:\n      id-token: write\n      contents: read\n/);
   assert.match(publish, /pattern: wheels-\*\n          merge-multiple: true/);
+  assert.match(publish, /pattern: extra-\*\n          merge-multiple: true/);
 });
 
 test('Given docs/platforms.md, when read, then each Python platform has a state', () => {
@@ -212,7 +218,7 @@ test('Given docs/platforms.md, when read, then each Python platform has a state'
   assert.ok(docs.includes('## Python wheels'));
   for (const platform of wheelPlatforms) {
     assert.ok(docs.split('\n').some((line) => line.startsWith(`| \`${platform}\` |`)
-      && line.endsWith('| configured; awaiting CI |')), platform);
+      && line.endsWith('| release 0.2.0 |')), platform);
   }
   assert.match(docs, /platform-wheels\.yml@<FULL_COMMIT_SHA>/);
   assert.match(docs, /### Left out/);
@@ -231,7 +237,7 @@ test('Given wheel replay jobs, when inspected, then every clean environment rece
     assert.match(job, /cd (?:wheel-run|\/run-clean)/);
     assert.match(job, /if-no-files-found: error/);
   }
-  assert.match(read('wheels.yml'), /RICEMATH_BEAMS_RESULTS=/);
+  assert.match(read('wheels.yml'), /replay-results-variable: RICEMATH_BEAMS_RESULTS/);
 });
 
 
@@ -243,7 +249,7 @@ test('Given native wheel builds, when architectures differ, then the C library a
   assert.match(native, /target: \$\{\{ matrix\.target \}\}/);
   assert.match(native, /cargo build[^\n]+--target "\$RUST_TARGET"/);
   assert.match(native, /target\/\$RUST_TARGET\/release\/\$library/);
-  assert.match(native, /target\/manylinux\/\$RUST_TARGET\/release/);
+  assert.match(native, /target\/manylinux\/\$\{\{ matrix\.target \}\}\/release/);
 });
 
 function checkMaven(text) {

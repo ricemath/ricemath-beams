@@ -132,13 +132,17 @@ def test_wheel_holds_both_layers() -> None:
 
 
 def test_workflow_builds_and_publishes_by_trusted_publishing() -> None:
-    """Given the wheel workflow, when read, then builds are inline and publishing is trusted."""
+    """Given the wheel workflow, when read, then builds call the shared workflow and publishing is trusted."""
     workflows = ROOT / ".github/workflows"
     caller = (workflows / "wheels.yml").read_text()
     build, publish = caller.split("\n  publish:\n", 1)
-    verify("uses: ./.github/workflows/" not in caller, "wheels.yml delegates its jobs")
-    verify('"$py/python" -m maturin build' in build, "image build does not use maturin")
-    verify("python -m maturin build" in build, "native build does not use maturin")
+    shared = (workflows / "platform-wheels.yml").read_text()
+    verify(
+        "uses: ./.github/workflows/platform-wheels.yml" in caller,
+        "wheels.yml does not call platform-wheels.yml",
+    )
+    verify("needs: [wheels]" in publish, "publish does not need the platform-wheels call")
+    verify("maturin-action@" in shared, "platform-wheels does not build with maturin")
     verify("cibuildwheel" not in caller, "wheels.yml uses cibuildwheel")
     verify("uses: ricemath/" not in caller, "wheels.yml calls another repository")
     verify(
