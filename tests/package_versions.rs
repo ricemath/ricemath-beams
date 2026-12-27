@@ -47,6 +47,10 @@ fn every_package_file_has_one_version() {
     let expected = env!("CARGO_PKG_VERSION");
     let mut bad = Vec::new();
     for (path, prefix, after, end) in FILES {
+        // The crates.io package holds only the Rust files: skip a file that is not there.
+        if !std::path::Path::new(path).exists() {
+            continue;
+        }
         let mut found = value(path, prefix, after, end);
         if path == "excel/manifest.xml" {
             found = found.strip_suffix(".0").unwrap_or("").to_string();
