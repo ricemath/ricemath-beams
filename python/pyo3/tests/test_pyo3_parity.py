@@ -140,6 +140,7 @@ def test_stubs_match_the_module() -> None:
         except ImportError:
             pytest.skip("mypy is not installed")
         command = [sys.executable, "-m", "mypy"]
+
     async def check_types() -> tuple[int, bytes, bytes]:
         process = await asyncio.create_subprocess_exec(
             *command,
