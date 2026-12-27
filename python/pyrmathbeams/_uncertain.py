@@ -11,6 +11,7 @@ from ._errors import check
 from ._functions import RESULTS, StiffnessSpan, pair
 from ._native import FIELDS, LIB, Detail
 
+
 class NearLimitWarning(UserWarning):
     """The two-standard-deviation input interval reaches a limit or formula seam."""
 
