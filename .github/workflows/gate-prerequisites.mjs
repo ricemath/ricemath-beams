@@ -158,81 +158,63 @@ if (process.argv[2] === '--check-workflows') {
   });
 }
 
-// Check that a setup text installs everything a gate text requires. Returns a list of problems.
-const provided = 'ci';
-const installedBy = {
-  R: 'r-base', Rscript: 'r-base', 'c++': 'build-essential', cc: 'build-essential', 'g++': 'build-essential', gcc: 'build-essential',
-  'clang-tidy': 'clang-tidy', cppcheck: 'cppcheck', cargo: provided, rustup: provided, node: provided, go: provided, dotnet: provided,
-  gofumpt: 'gofumpt@', goimports: 'goimports@', 'golangci-lint': 'golangci-lint', staticcheck: 'staticcheck@',
-  mh_lint: 'miss_hit', mh_metric: 'miss_hit', mh_style: 'miss_hit', maturin: 'maturin==',
-  mkoctfile: 'octave-dev', octave: ' octave ', perl: provided, perlcritic: 'libperl-critic-perl',
-  perltidy: 'Perl::Tidy@', podchecker: provided, prove: provided, python3: provided, ruff: 'ruff==',
-  tsc: 'typescript@', wine: 'wine', 'x86_64-w64-mingw32-gcc': 'gcc-mingw-w64-x86-64',
-  eslint: 'eslint@', prettier: 'prettier@',
-  cobc: 'gnucobol', gfortran: 'gfortran', fpm: 'FPM_VERSION=',
-  kotlinc: 'KOTLIN_VERSION=', php: 'php-cli', swift: provided,
-  'qemu-aarch64': 'qemu-user', 'aarch64-linux-gnu-gcc': 'gcc-aarch64-linux-gnu',
-};
-function gateNeeds(gate) {
-  const names = new Set();
-  for (const match of gate.matchAll(/^for \w+ in ([^;\n]+); do(?:\n\s*|\s+)require_tool "\$\w+"/gm)) {
-    match[1].split(' ').forEach((name) => names.add(name));
-  }
-  for (const match of gate.matchAll(/^\s*require_tool ([\w+.-]+)\s*$/gm)) names.add(match[1]);
-  for (const match of gate.matchAll(/command -v (\w+) [^\n]*required tool/g)) names.add(match[1]);
-  const targets = new Set();
-  for (const match of gate.matchAll(/^for target in ([^;\n]+); do/gm)) match[1].split(' ').forEach((name) => targets.add(name));
-  return { names: [...names], targets: [...targets] };
-}
-function checkSetup(gate, setup, locks) {
+// Check the rules for the setup text and the workflows. Returns a list of problems.
+const digestLine = /^ {6}image: ghcr\.io\/ricemath\/ricemath-gate@sha256:[0-9a-f]{64}$/m;
+function checkSetup(setup, locks) {
   const problems = [];
-  const { names, targets: needed } = gateNeeds(gate);
-  for (const name of names) {
-    const text = installedBy[name];
-    if (!text) problems.push(`tool ${name} has no table entry`);
-    else if (text !== provided && !` ${setup} `.includes(text)) problems.push(`tool ${name}: setup lacks ${text}`);
-  }
-  const line = setup.split('\n').find((row) => row.startsWith('rustup target add')) ?? '';
-  for (const target of needed) if (!line.split(' ').includes(target)) problems.push(`target ${target} not added`);
+  for (const [label, pattern] of [
+    ['apt-get', /^\s*(?:sudo\s+)?apt-get\b/m], ['pip', /\bpip3?\s+install\b/], ['npm install --global', /npm install\b[^\n]*(?:--global|-g\b)/],
+    ['go install', /^\s*go install\b/m], ['rustup toolchain install', /rustup toolchain install/],
+  ]) if (pattern.test(setup)) problems.push(`setup has a ${label} line`);
+  const loop = setup.includes("git ls-files '*Cargo.lock'") && setup.includes('--manifest-path "$folder/Cargo.toml"');
   for (const lock of locks) {
     const folder = dirname(lock);
     const direct = setup.includes(`--manifest-path ${folder}/Cargo.toml`);
-    const loop = setup.includes("git ls-files '*Cargo.lock'") && setup.includes('--manifest-path "$folder/Cargo.toml"');
     if (folder !== '.' && !direct && !loop) problems.push(`lock ${lock} is not fetched`);
     if (folder === '.' && !loop && !/^cargo fetch --locked$/m.test(setup)) problems.push(`lock ${lock} is not fetched`);
   }
-  if (/apt-get install[^\n]* perltidy( |$)/.test(setup)) problems.push('apt package perltidy');
-  if (!setup.includes('Perl::Tidy@20260826')) problems.push('Perl::Tidy@20260826 missing');
+  return problems;
+}
+// Every job that runs tools/gate.sh must use the image by digest and check out the full history.
+function checkGateJobs(workflow) {
+  const problems = [];
+  for (const job of workflow.split(/\n(?= {2}[\w-]+:\n)/).slice(1)) {
+    if (!/tools\/gate\.sh/.test(job)) continue;
+    const name = job.split('\n')[0].trim();
+    if (!digestLine.test(job)) problems.push(`job ${name}: image is not pinned by sha256 digest`);
+    if (!/fetch-depth: 0$/m.test(job)) problems.push(`job ${name}: checkout lacks fetch-depth 0`);
+    if (!job.includes('git config --global --add safe.directory "$GITHUB_WORKSPACE"')) problems.push(`job ${name}: safe.directory missing`);
+  }
   return problems;
 }
 if (process.argv[2] !== '--check-workflows') {
-  const realGate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
   const realSetup = readFileSync(join(here, 'gate-setup.sh'), 'utf8');
   const git = spawnSync('git', ['ls-files', '*Cargo.lock'], { cwd: root, encoding: 'utf8' });
   const gitMissing = git.error?.code === 'ENOENT';
   if (!gitMissing) assert.equal(git.status, 0, git.stderr ?? git.error?.message);
   const realLocks = gitMissing ? [] : git.stdout.split('\n').filter(Boolean);
-  test('given gate.sh and gate-setup.sh, when compared, then setup covers every tool, target, lock and Perl::Tidy', { skip: gitMissing ? 'repository lock checks require git, which is not installed' : false }, () => {
-    assert.ok(gateNeeds(realGate).names.length > 20);
+  test('given gate-setup.sh, when read, then it installs no tool and fetches each tracked Cargo.lock', { skip: gitMissing ? 'repository lock checks require git, which is not installed' : false }, () => {
     assert.ok(realLocks.includes('python/pyo3/Cargo.lock'));
-    assert.deepEqual(checkSetup(realGate, realSetup, realLocks), []);
+    assert.deepEqual(checkSetup(realSetup, realLocks), []);
   });
-  test('given a gate that requires an unlisted tool, when checked, then it fails', () => {
-    const problems = checkSetup(realGate.replace('for tool in R Rscript', 'for tool in frobnicate R Rscript'), realSetup, realLocks);
-    assert.ok(problems.includes('tool frobnicate has no table entry'), problems.join());
+  test('given a setup with a tool installation line, when checked, then it fails', () => {
+    for (const line of ['sudo apt-get install -y gcc', 'python3 -m pip install --user ruff', 'sudo npm install --global typescript', 'go install mvdan.cc/gofumpt@v0.8.0', 'rustup toolchain install 1.100.1']) {
+      assert.equal(checkSetup(`${realSetup}${line}\n`, realLocks).length, 1, line);
+    }
   });
   test('given a setup without the pyo3 fetch, when checked, then it fails', { skip: gitMissing ? 'repository lock checks require git, which is not installed' : false }, () => {
     const setup = realSetup.replace(/for lock in[\s\S]*?done\n/, 'cargo fetch --locked\n');
-    assert.ok(checkSetup(realGate, setup, realLocks).includes('lock python/pyo3/Cargo.lock is not fetched'));
+    assert.ok(checkSetup(setup, realLocks).includes('lock python/pyo3/Cargo.lock is not fetched'));
   });
-  test('given a setup with apt perltidy, when checked, then it fails', () => {
-    const problems = checkSetup(realGate, realSetup.replace('cpanminus', 'perltidy'), realLocks);
-    assert.ok(problems.includes('apt package perltidy'));
+  test('given ci.yml and release.yml, when read, then every job that runs tools/gate.sh uses the image by digest and checks out with fetch-depth 0', () => {
+    const ci = readFileSync(join(here, 'ci.yml'), 'utf8');
+    assert.ok(ci.includes('tools/gate.sh'));
+    for (const file of ['ci.yml', 'release.yml']) assert.deepEqual(checkGateJobs(readFileSync(join(here, file), 'utf8')), [], file);
   });
-  test('given a setup without a required target or tool text, when checked, then it fails', () => {
-    const problems = checkSetup(realGate, realSetup.replace('wasm32-unknown-unknown', '').replace('cppcheck', ''), realLocks);
-    assert.ok(problems.includes('target wasm32-unknown-unknown not added'));
-    assert.ok(problems.includes('tool cppcheck: setup lacks cppcheck'));
+  test('given a gate job with a tag or a shallow checkout, when checked, then it fails', () => {
+    const ci = readFileSync(join(here, 'ci.yml'), 'utf8');
+    assert.equal(checkGateJobs(ci.replace(/@sha256:[0-9a-f]{64}/, ':latest')).length, 1);
+    assert.equal(checkGateJobs(ci.replace('fetch-depth: 0', 'fetch-depth: 1')).length, 1);
   });
 }
 
@@ -315,7 +297,8 @@ if (process.argv[2] !== '--check-workflows') {
     assert.match(workflow, /^on:\n {2}push:\n {4}branches: \[main, 'dev-\*', 'release\/\*\*'\]\n {4}tags: \['\*\*'\]\n {2}pull_request:\nconcurrency:\n {2}group: gate-\$\{\{ github\.ref \}\}\n {2}cancel-in-progress: \$\{\{ !startsWith\(github\.ref, 'refs\/tags\/'\) && !startsWith\(github\.ref, 'refs\/heads\/release\/'\) \}\}$/m);
     assert.match(workflow, /permissions:\n  contents: read/);
     assert.match(workflow, /runs-on: ubuntu-24\.04/);
-    assert.match(workflow, /run: rustup toolchain install 1\.100\.1 --profile minimal --component clippy,rustfmt[\s\S]*run: rustup default 1\.100\.1/);
+    assert.match(workflow, digestLine);
+    assert.doesNotMatch(workflow, /rustup toolchain install|setup-node|setup-go/);
     assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
     assert.match(workflow, /run: bash \.github\/workflows\/gate-setup\.sh[\s\S]*run: node --test \.github\/workflows\/gate-prerequisites\.mjs[\s\S]*run: nice -n 10 tools\/gate\.sh/);
     checkWorkflows(here);
