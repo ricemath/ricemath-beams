@@ -7,7 +7,7 @@ use Carp                  qw(croak carp);
 use FFI::Platypus::Buffer qw(scalar_to_buffer);
 use Math::RiceMath::Beams::FFI;
 use Scalar::Util qw(blessed looks_like_number);
-our $VERSION = 'v0.1.2';
+our $VERSION = 'v0.2.0';
 our @EXPORT_OK;
 #<<< API rows: name, C symbol, argument names, result record.
 my @table = (
@@ -402,7 +402,7 @@ beams
 
 =head1 VERSION
 
-This document describes version v0.1.2 of Math::RiceMath::Beams.
+This document describes version v0.2.0 of Math::RiceMath::Beams.
 
 =head1 SYNOPSIS
 

@@ -1,3 +1,6 @@
+v0.2.0
+    - Version line follows the crate release 0.2.0. See CHANGELOG.md for the changes since 0.1.2.
+
 v0.1.2
     - Version line follows the crate release 0.1.2. Tests skip with a reason when the C library is absent.
 

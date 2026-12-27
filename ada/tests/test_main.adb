@@ -29,7 +29,7 @@ procedure Test_Main is
 
    package body Ricemath_Beams_Tests is
       Cargo_Version : constant String :=
-        "0.1.2";  --  equals the version of Cargo.toml
+        "0.2.0";  --  equals the version of Cargo.toml
 
       N_X : aliased constant String := "x";
       R_F : aliased constant String := "must be finite";

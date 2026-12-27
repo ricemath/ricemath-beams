@@ -294,7 +294,7 @@ test('Given broken Maven release contracts, when checked, then regressions fail'
 });
 
 // Run the publication guards with a fake HTTP response; these tests cannot upload a bundle.
-function publishGuard(mode, tag = 'v0.1.2', credentials = false) {
+function publishGuard(mode, tag = 'v0.2.0', credentials = false) {
   const workflow = read('maven.yml');
   const script = workflow.split("          python3 - <<'PY'\n").at(-1).split('\n          PY')[0].replace(/^          /gm, '');
   const prelude = `
@@ -315,7 +315,7 @@ urllib.request.urlopen = fake_open
   const version = read('../../java/pom.xml').match(/<version>([^<]+)<\/version>/)[1];
   return spawnSync('python3', ['-I', '-c', prelude + '\n' + script], {
     encoding: 'utf8', timeout: 3000,
-    env: { PATH: process.env.PATH, GITHUB_REF_NAME: tag.replace('0.1.2', version),
+    env: { PATH: process.env.PATH, GITHUB_REF_NAME: tag.replace('0.2.0', version),
       CENTRAL_USERNAME: credentials ? 'unused-test-user' : '', CENTRAL_PASSWORD: '', SIGNING_KEY: '', SIGNING_PASSPHRASE: '' },
   });
 }
@@ -328,7 +328,7 @@ test('Given an existing Central version, when publication runs without secrets, 
 
 test('Given an unpublished Central version, when a secret is absent, then publication names the missing secret', () => {
   for (const credentials of [false, true]) {
-    const result = publishGuard('missing', 'v0.1.2', credentials);
+    const result = publishGuard('missing', 'v0.2.0', credentials);
     assert.notEqual(result.status, 0);
     assert.match(result.stderr, new RegExp(`Missing Maven Central secret: CENTRAL_${credentials ? 'PASSWORD' : 'USERNAME'}`));
   }
