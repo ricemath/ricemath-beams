@@ -2,8 +2,9 @@
 """Given the ctypes layer and the pyo3 module, when both are called, then they agree."""
 
 import array
+import asyncio
 import inspect
-import subprocess
+import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -130,14 +131,34 @@ def test_stubs_match_the_module() -> None:
     """Given the stubs, then each pyo3 function has a stub and mypy --strict reports no error."""
     stub = (ROOT / "python" / "pyrmathbeams" / "_native_pyo3.pyi").read_text()
     verify(all(f"def {n}(" in stub or f"\n{n} = " in stub for n in DONE))
-    pytest.importorskip("mypy")
-    run = subprocess.run(
-        [sys.executable, "-m", "mypy", "--strict", "--no-incremental", "python/pyrmathbeams"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        timeout=55,
-        check=False,
-    )
-    if run.returncode:
-        pytest.fail(run.stdout + run.stderr)
+    executable = shutil.which("mypy")
+    if executable is not None:
+        command = [executable]
+    else:
+        try:
+            __import__("mypy")
+        except ImportError:
+            pytest.skip("mypy is not installed")
+        command = [sys.executable, "-m", "mypy"]
+
+    async def check_types() -> tuple[int, bytes, bytes]:
+        process = await asyncio.create_subprocess_exec(
+            *command,
+            "--strict",
+            "--no-incremental",
+            "python/pyrmathbeams",
+            cwd=ROOT,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=55)
+        except TimeoutError:
+            process.kill()
+            await process.wait()
+            raise
+        return process.returncode or 0, stdout, stderr
+
+    status, stdout, stderr = asyncio.run(check_types())
+    if status:
+        pytest.fail(stdout.decode() + stderr.decode())
