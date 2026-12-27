@@ -1,5 +1,6 @@
 LICENSE-MIT
 LICENSE-APACHE
+NOTICE
 pyrmathbeams/_lib/
 pyrmathbeams/*.so
 pyrmathbeams/*.pyd

@@ -64,7 +64,7 @@ jobs:
           cargo build --locked --release -j 2 -p "$LIB_CAPI_PACKAGE" --target-dir target/capi
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           cp "target/capi/release/lib${LIB_CAPI_FILE}.so" "python/$LIB_PYTHON_PACKAGE/_lib/"
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
@@ -99,7 +99,7 @@ jobs:
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           lib=$(find target/capi/release -maxdepth 1 \( -name 'lib*.so' -o -name 'lib*.dylib' -o -name '*.dll' \) | head -n 1)
           cp "$lib" "python/$LIB_PYTHON_PACKAGE/_lib/"
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel with the fixture replay
@@ -137,7 +137,7 @@ jobs:
           cargo build --locked --release -j 2 -p "$LIB_CAPI_PACKAGE" --target-dir target/capi
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           cp "target/capi/release/lib${LIB_CAPI_FILE}.so" "python/$LIB_PYTHON_PACKAGE/_lib/"
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           (cd python && python -m maturin sdist --out ../sdist-out)
           python -m venv sdist-venv
           sdist-venv/bin/python -m pip install pytest "maturin>=1.9,<2"
@@ -182,7 +182,7 @@ jobs:
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           lib=$(find target/capi/release -maxdepth 1 \( -name 'lib*.so' -o -name 'lib*.dylib' -o -name '*.dll' \) | head -n 1)
           cp "$lib" "python/$LIB_PYTHON_PACKAGE/_lib/"
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse
       - name: Install the wheel, run the replay and the 4-thread test
