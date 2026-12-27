@@ -3,6 +3,7 @@
 
 import array
 import inspect
+import shutil
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -130,9 +131,17 @@ def test_stubs_match_the_module() -> None:
     """Given the stubs, then each pyo3 function has a stub and mypy --strict reports no error."""
     stub = (ROOT / "python" / "pyrmathbeams" / "_native_pyo3.pyi").read_text()
     verify(all(f"def {n}(" in stub or f"\n{n} = " in stub for n in DONE))
-    pytest.importorskip("mypy")
+    executable = shutil.which("mypy")
+    if executable is not None:
+        command = [executable]
+    else:
+        try:
+            __import__("mypy")
+        except ImportError:
+            pytest.skip("mypy is not installed")
+        command = [sys.executable, "-m", "mypy"]
     run = subprocess.run(
-        [sys.executable, "-m", "mypy", "--strict", "--no-incremental", "python/pyrmathbeams"],
+        [*command, "--strict", "--no-incremental", "python/pyrmathbeams"],
         cwd=ROOT,
         capture_output=True,
         text=True,
