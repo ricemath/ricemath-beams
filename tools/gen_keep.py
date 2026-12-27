@@ -13,9 +13,11 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+# The plain header's functions are crate-root items. The uncertain header's functions
+# live in ricemath_beams_capi::uncertain (capi/src/uncertain.rs).
 HEADERS = [
-    ROOT / "capi/include/ricemath_beams.h",
-    ROOT / "capi/include/ricemath_beams_uncertain.h",
+    (ROOT / "capi/include/ricemath_beams.h", ""),
+    (ROOT / "capi/include/ricemath_beams_uncertain.h", "uncertain::"),
 ]
 OUT = ROOT / "python/pyo3/src/keep.rs"
 NAME_BEFORE_PAREN = re.compile(r"\b(rm_beams_\w*)$")
@@ -92,11 +94,11 @@ def names_before_paren(statement: str) -> list[str]:
     return names
 
 
-def exported_names() -> list[str]:
-    """Return each exported C function once, in header order."""
-    names: list[str] = []
+def exported_names() -> list[tuple[str, str]]:
+    """Return each exported C function once, in header order, with its Rust module path."""
+    names: list[tuple[str, str]] = []
     seen: set[str] = set()
-    for header in HEADERS:
+    for header, module in HEADERS:
         text = strip_preprocessor(strip_comments(header.read_text(encoding="utf-8")))
         for statement in file_level_statements(text):
             if not is_declaration(statement):
@@ -104,21 +106,22 @@ def exported_names() -> list[str]:
             for name in names_before_paren(statement):
                 if name not in seen:
                     seen.add(name)
-                    names.append(name)
+                    names.append((name, module))
     if not names:
         message = "gen_keep: no exported C function in the headers"
         raise SystemExit(message)
     return names
 
 
-def item(name: str) -> str:
+def item(name: str, module: str) -> str:
     """Return one array line, wrapped when it would pass the rustfmt width."""
-    line = f"    AtomicPtr::new(ricemath_beams_capi::{name} as *mut ()),"
+    path = f"ricemath_beams_capi::{module}{name}"
+    line = f"    AtomicPtr::new({path} as *mut ()),"
     if len(line) <= 100:
         return line
     return (
         "    AtomicPtr::new(\n"
-        f"        ricemath_beams_capi::{name} as *mut (),\n"
+        f"        {path} as *mut (),\n"
         "    ),"
     )
 
@@ -126,7 +129,7 @@ def item(name: str) -> str:
 def render() -> str:
     """Return the text of keep.rs."""
     names = exported_names()
-    body = "\n".join(item(name) for name in names)
+    body = "\n".join(item(name, module) for name, module in names)
     return (
         "// Copyright (c) 2026 Kevin J. Rice\n"
         "//! C exports kept in this extension, so ctypes can load this file as the library.\n"
