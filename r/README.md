@@ -4,6 +4,19 @@
 
 Use consistent units for all inputs. Positive forces act downward.
 
+## Install
+
+You need R, a C compiler and Rust (`cargo`). The package calls the C library of `capi/`, so build that first. Run these commands in a shell, from the first to the last, in a fresh clone:
+
+```sh
+git clone https://github.com/ricemath/ricemath-beams.git
+cd ricemath-beams
+cargo build --release --locked -p ricemath-beams-capi
+RICEMATH_BEAMS_LIB_DIR="$PWD/target/release" R CMD INSTALL r
+```
+
+`RICEMATH_BEAMS_LIB_DIR` is the folder of `libricemath_beams_capi.a` (set in `r/src/Makevars`). Then start R and run `library(ricemathbeams)`.
+
 ```r
 library(ricemathbeams)
 influence_reaction_a(4, 2)
