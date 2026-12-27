@@ -1,0 +1,4 @@
+- Plan: add tools/third_party_notices.py (text from task), run --write to build NOTICE last section, fix libm licence line in NOTICE part one, add gate step --check, copy NOTICE+LICENSE files into python/ and check wheel/npm/C steps.
+- Keep to scope; run only focused checks (python3 -I tool --check, git diff).
+- wrote tools/third_party_notices.py; running --write next
+- NOTICE written, libm fixed; next: gate step, wheel copies
