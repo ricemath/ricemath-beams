@@ -11,16 +11,31 @@ fn shared_library() -> PathBuf {
     let exe = std::env::current_exe().expect("test executable path");
     let profile_dir = exe
         .ancestors()
-        .find(|dir| matches!(dir.file_name().and_then(|n| n.to_str()), Some("debug" | "release")))
+        .find(|dir| {
+            matches!(
+                dir.file_name().and_then(|n| n.to_str()),
+                Some("debug" | "release")
+            )
+        })
         .expect("cargo profile folder")
         .to_path_buf();
     let release = profile_dir.file_name().and_then(|n| n.to_str()) == Some("release");
     let mut build = Command::new(env!("CARGO"));
-    build.args(["build", "--offline", "--locked", "-p", "ricemath-beams-capi", "--lib"]);
+    build.args([
+        "build",
+        "--offline",
+        "--locked",
+        "-p",
+        "ricemath-beams-capi",
+        "--lib",
+    ]);
     if release {
         build.arg("--release");
     }
-    assert!(build.status().expect("run cargo build").success(), "cargo build failed");
+    assert!(
+        build.status().expect("run cargo build").success(),
+        "cargo build failed"
+    );
     profile_dir.join(SONAME)
 }
 
@@ -30,7 +45,11 @@ fn dynamic_section(path: &PathBuf) -> String {
         .arg(path)
         .output()
         .expect("run readelf -d");
-    assert!(out.status.success(), "readelf -d failed on {}", path.display());
+    assert!(
+        out.status.success(),
+        "readelf -d failed on {}",
+        path.display()
+    );
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
@@ -38,7 +57,13 @@ fn needed_entries(dynamic: &str) -> Vec<String> {
     dynamic
         .lines()
         .filter(|line| line.contains("(NEEDED)"))
-        .filter_map(|line| line.split('[').nth(1)?.split(']').next().map(str::to_string))
+        .filter_map(|line| {
+            line.split('[')
+                .nth(1)?
+                .split(']')
+                .next()
+                .map(str::to_string)
+        })
         .collect()
 }
 
@@ -50,7 +75,13 @@ fn given_linux_build_when_read_then_soname_is_short_name() {
     let soname = dynamic
         .lines()
         .find(|line| line.contains("(SONAME)"))
-        .and_then(|line| line.split('[').nth(1)?.split(']').next().map(str::to_string));
+        .and_then(|line| {
+            line.split('[')
+                .nth(1)?
+                .split(']')
+                .next()
+                .map(str::to_string)
+        });
     assert_eq!(soname.as_deref(), Some(SONAME));
 }
 
@@ -74,7 +105,10 @@ fn given_program_linked_with_full_path_when_read_then_needed_is_short_name() {
         .expect("run cc");
     assert!(status.success(), "cc failed");
     let needed = needed_entries(&dynamic_section(&exe));
-    assert!(needed.iter().any(|name| name == SONAME), "NEEDED is {needed:?}");
+    assert!(
+        needed.iter().any(|name| name == SONAME),
+        "NEEDED is {needed:?}"
+    );
     assert!(
         needed.iter().all(|name| !name.contains('/')),
         "NEEDED has a path: {needed:?}"
