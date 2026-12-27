@@ -5,7 +5,7 @@ What is new for a user of each release. The date is the day that the release wen
 
 ## Unreleased
 
-- Licence: NOTICE holds the licence texts of the crates that the compiled packages contain (libm is MIT only). The wheel, the npm package and the C archive carry NOTICE, LICENSE-MIT and LICENSE-APACHE.
+- Licence: NOTICE holds the licence texts of the crates that the compiled packages contain (libm is MIT only). The wheel, the npm package and the C archive carry NOTICE, LICENSE-MIT and LICENSE-APACHE. The source package is built by `tools/python/build_sdist.sh`, which moves the licence copies out of python/ while maturin runs, so the release workflow builds it again.
 
 - Rust: `whole_task::beam_check` gives the reactions, the largest shear, the extreme moment and deflection, the largest bending stress and the span ratio of one beam of eight standard cases in one record (`BeamCheck`). It is a calculation, not a design check. It is in the module `whole_task`, not in the crate root. C (`rm_beams_beam_check`), WebAssembly (`beamCheck`), Python (`beam_check`) and Java (`beamCheck`) have it too; C#, PHP, Swift and Kotlin name it with the reason on their pages.
 

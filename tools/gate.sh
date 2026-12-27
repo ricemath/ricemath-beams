@@ -787,6 +787,38 @@ WHEEL_ROOT=$PWD
   "$WHEEL_ROOT/python/wheel_tests/test_pyo3_wheel.py" "$WHEEL_ROOT/python/tests/test_replay.py" "$WHEEL_ROOT/python/tests/test_uncertain.py")
 
 
+step "Python: source package built by tools/python/build_sdist.sh with the licence copies in python/"
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+SDIST_OUT=target/sdist-gate
+rm -rf "$SDIST_OUT"
+MATURIN="${MATURIN:-maturin}" bash tools/python/build_sdist.sh "$SDIST_OUT" \
+  || fail "tools/python/build_sdist.sh failed with the licence copies in python/"
+for f in LICENSE-MIT LICENSE-APACHE NOTICE; do
+  cmp -s "$f" "python/$f" || fail "python/$f was not put back after the source package build"
+done
+mapfile -t SDISTS < <(find "$SDIST_OUT" -maxdepth 1 -name 'pyrmathbeams-*.tar.gz')
+[ "${#SDISTS[@]}" -eq 1 ] || fail "expected exactly one pyrmathbeams-*.tar.gz in $SDIST_OUT, found ${#SDISTS[@]}"
+python3 -I - "${SDISTS[0]}" <<'PY_SDIST' || fail "the source package has no LICENSE-MIT, LICENSE-APACHE and NOTICE once each at its root"
+import sys
+import tarfile
+
+names = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
+with tarfile.open(sys.argv[1]) as archive:
+    roots = [m.name.split("/", 1)[1] for m in archive.getmembers() if m.isfile() and m.name.count("/") == 1]
+sys.exit(0 if all(roots.count(n) == 1 for n in names) else 1)
+PY_SDIST
+python3 -I - <<'PY_NOSDIST' || fail "a workflow runs maturin sdist directly; use tools/python/build_sdist.sh"
+import pathlib
+import re
+
+direct = re.compile(r"maturin\s+sdist\b")
+found = [str(p) for p in sorted(pathlib.Path(".github/workflows").glob("*.yml"))
+         if direct.search(p.read_text(encoding="utf-8"))]
+# Self-check: the rule catches a direct call.
+assert direct.search("(cd python && python -m maturin sdist --out ../sdist-out)")
+raise SystemExit(1 if found else 0)
+PY_NOSDIST
+
 step "Perl: perl -c and podchecker (perl/)"
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)
 for f in $PERL_FILES; do

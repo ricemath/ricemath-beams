@@ -250,13 +250,12 @@ jobs:
       - name: Build the source package, install it and run the replay
         shell: bash
         run: |
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cargo run --release --locked -j 2 -p "$REPLAY_PACKAGE" --example "$REPLAY_EXAMPLE" > fixture_results.tsv
           cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
           mkdir -p "python/$PYTHON_PACKAGE/_lib"
           cp "target/release/lib${LIBRARY_STEM}.so" "python/$PYTHON_PACKAGE/_lib/"
           python -m pip install "maturin>=1.9,<2" pytest
-          (cd python && python -m maturin sdist --out ../sdist-out)
+          MATURIN="python -m maturin" bash tools/python/build_sdist.sh sdist-out
           python -m venv sdist-venv
           sdist-venv/bin/python -m pip install pytest "maturin>=1.9,<2"
           sdist-venv/bin/python -m pip install --no-deps --no-build-isolation sdist-out/*.tar.gz

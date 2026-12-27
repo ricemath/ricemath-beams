@@ -137,8 +137,7 @@ jobs:
           cargo build --locked --release -j 2 -p "$LIB_CAPI_PACKAGE" --target-dir target/capi
           mkdir -p "python/$LIB_PYTHON_PACKAGE/_lib"
           cp "target/capi/release/lib${LIB_CAPI_FILE}.so" "python/$LIB_PYTHON_PACKAGE/_lib/"
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
-          (cd python && python -m maturin sdist --out ../sdist-out)
+          MATURIN="python -m maturin" bash tools/python/build_sdist.sh sdist-out
           python -m venv sdist-venv
           sdist-venv/bin/python -m pip install pytest "maturin>=1.9,<2"
           sdist-venv/bin/python -m pip install --no-deps --no-build-isolation sdist-out/*.tar.gz
