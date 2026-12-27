@@ -43,7 +43,7 @@ def measured(value: object) -> bool:
 def covariance(a: object, b: object) -> float:
     """Use the caller's covariance operation without importing its package."""
     if a is b:
-        return cast("Any", a).std_dev * cast("Any", b).std_dev
+        return float(cast(Any, a).std_dev * cast(Any, b).std_dev)
     operation = getattr(a, "covariance", None)
     if callable(operation):
         return float(operation(b))

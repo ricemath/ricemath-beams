@@ -20,7 +20,7 @@ BeamCase = IntEnum(
         for u, load in enumerate(("POINT", "UNIFORM"))
     },
     module="pyrmathbeams",
-)  # type: ignore[call-overload]
+)  # type: ignore[misc]
 
 
 @dataclass(frozen=True)
