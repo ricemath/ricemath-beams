@@ -77,6 +77,23 @@ step "bibliography: every public function shows its sources and its method (stan
 python3 -I tests/bibliography/test_check.py
 python3 -I tools/bibliography.py --check
 
+step "third-party notices: NOTICE carries the licence texts of the compiled crates"
+python3 -I tools/third_party_notices.py --check
+
+step "npm package and C archive carry the same NOTICE as the root"
+python3 -I - <<'PY_NOTICE'
+from pathlib import Path
+
+checks = {
+    "wasm/build-npm.sh": "NOTICE",
+    "wasm/js/package.json": '"NOTICE"',
+    ".github/workflows/c-release.yml": 'cp LICENSE-MIT LICENSE-APACHE NOTICE "$package/"',
+}
+for name, needle in checks.items():
+    if needle not in Path(name).read_text(encoding="utf-8"):
+        raise SystemExit("gate: ERROR: " + name + " does not carry NOTICE")
+PY_NOTICE
+
 step "uncertainty documentation: plain-first criteria and complete function coverage"
 node --test tests/uncertainty_docs.mjs
 
@@ -736,14 +753,14 @@ find python/pyrmathbeams/_lib -mindepth 1 -delete
 # The wheel holds the C library of capi/ for the ctypes layer, and the root licence files
 # (both as gitignored copies in python/).
 cp target/release/libricemath_beams_capi.so python/pyrmathbeams/_lib/
-cp LICENSE-MIT LICENSE-APACHE python/
+cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 (cd python && maturin build --offline --locked --release --interpreter python3 --auditwheel skip \
   --target-dir ../target/pyo3-wheel --out ../target/wheels)
 mapfile -t WHEELS < <(find target/wheels -maxdepth 1 -name 'pyrmathbeams-0.1.2-cp311-abi3-*.whl')
 [ "${#WHEELS[@]}" -eq 1 ] || fail "expected exactly one pyrmathbeams-0.1.2-cp311-abi3-*.whl, found ${#WHEELS[@]}"
 WHEEL="${WHEELS[0]}"
 # Check the licence files inside the wheel, not the working copies, which can be stale.
-for f in LICENSE-MIT LICENSE-APACHE; do
+for f in LICENSE-MIT LICENSE-APACHE NOTICE; do
   python3 - "$WHEEL" "$f" <<'PY' || fail "the wheel $WHEEL has no $f equal to the root $f"
 import sys
 import zipfile

@@ -2,3 +2,4 @@
 - Keep to scope; run only focused checks (python3 -I tool --check, git diff).
 - wrote tools/third_party_notices.py; running --write next
 - NOTICE written, libm fixed; next: gate step, wheel copies
+- gate step, wheel copies, pyproject, gitignore done; next: check npm/C, verify tool and wheel check

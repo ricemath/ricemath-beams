@@ -23,3 +23,6 @@ r/src/*.dll
 *.ali
 *.bexch
 swift/.build/
+/python/LICENSE-MIT
+/python/LICENSE-APACHE
+/python/NOTICE

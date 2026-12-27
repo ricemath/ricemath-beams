@@ -5,6 +5,8 @@ What is new for a user of each release. The date is the day that the release wen
 
 ## Unreleased
 
+- Licence: NOTICE holds the licence texts of the crates that the compiled packages contain (libm is MIT only). The wheel, the npm package and the C archive carry NOTICE, LICENSE-MIT and LICENSE-APACHE.
+
 - Rust: `whole_task::beam_check` gives the reactions, the largest shear, the extreme moment and deflection, the largest bending stress and the span ratio of one beam of eight standard cases in one record (`BeamCheck`). It is a calculation, not a design check. It is in the module `whole_task`, not in the crate root. C (`rm_beams_beam_check`), WebAssembly (`beamCheck`), Python (`beam_check`) and Java (`beamCheck`) have it too; C#, PHP, Swift and Kotlin name it with the reason on their pages.
 
 - Package: the gate and `release-ci.yml` run `cargo test` in the unpacked crate package; tests that read repository files or start other programs (`benchmarks_doc`, `gate_image_files`, `python_extra_packages`, `platform_wheels_kinds`, `tests/uncertainty_docs.mjs`, `tests/bibliography`, `tests/sverif/`, `tests/c-archives/`) are left out of `include` and still run in `tools/gate.sh`.
