@@ -140,7 +140,7 @@ def test_stubs_match_the_module() -> None:
         except ImportError:
             pytest.skip("mypy is not installed")
         command = [sys.executable, "-m", "mypy"]
-    run = subprocess.run(  # noqa: S603 - executable is the PATH mypy or this Python interpreter
+    run = subprocess.run(
         [*command, "--strict", "--no-incremental", "python/pyrmathbeams"],
         cwd=ROOT,
         capture_output=True,
