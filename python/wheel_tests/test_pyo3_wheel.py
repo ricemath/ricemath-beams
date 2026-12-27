@@ -132,7 +132,7 @@ def test_wheel_holds_both_layers() -> None:
 
 
 def test_workflow_builds_and_publishes_by_trusted_publishing() -> None:
-    """Given the wheel workflow, when read, then builds call the shared workflow and publishing is trusted."""
+    """Given the wheel workflow, when read, then publishing is trusted publishing."""
     workflows = ROOT / ".github/workflows"
     caller = (workflows / "wheels.yml").read_text()
     build, publish = caller.split("\n  publish:\n", 1)

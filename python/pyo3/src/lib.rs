@@ -234,7 +234,7 @@ fn make_class<'py>(
 )]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // The reference keeps every C export in this shared library (see keep.rs).
-    let _keep = &keep::KEEP;
+    core::hint::black_box(&keep::KEEP);
     let py = m.py();
     let base = make_class(
         py,
