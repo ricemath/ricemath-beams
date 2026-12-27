@@ -121,10 +121,12 @@ print(beams._BACKEND in ("pyo3", "ctypes"))
 
 ## Source package, free-threaded Python and Pyodide
 
-- The source package (sdist) is built with `python -m maturin sdist`. The workflow installs it in a clean
-  environment and runs the replay.
-- Free-threaded Python (cp313t and cp314t) has no abi3. These wheels build with
+- The source package (sdist) is built with `tools/python/build_sdist.sh`. The workflow installs it in a clean
+  environment and runs the replay. The package names `ricemath-core` so the source package holds
+  `vendor/generated/num-core`. With no `_lib/` folder, the loader uses the compiled module file.
+- Free-threaded Python (cp314t) has no abi3. These wheels build with
   `--no-default-features --features free-threaded` on Linux x86_64, macOS arm64 and Windows x86_64.
+  The pinned PyO3 does not support free-threaded Python before 3.14, so 3.13t is not built.
   The feature makes the module declare that it does not need the global lock. The workflow checks, after
   the install, that the lock stays off and that `python/tests/test_threads_four.py` (4 threads) passes.
   The default wheels keep abi3 and do not declare it.

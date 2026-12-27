@@ -835,12 +835,6 @@ if [ -e "$sdist_site/_lib" ]; then
   rm -rf "$sdist_home"
   fail "the installed source package has an _lib folder"
 fi
-(
-  cd "$sdist_home"
-  env -u RICEMATH_BEAMS_LIB PYTHONDONTWRITEBYTECODE=1 \
-    RICEMATH_BEAMS_RESULTS="$PWD/../$(basename "$PWD")/unused" \
-    true
-)
 # The results file is the one the gate already wrote. The install tree is outside the repository.
 (
   cd "$sdist_home"

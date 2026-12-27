@@ -12,11 +12,9 @@ import pyrmathbeams
 
 The package needs CPython 3.11 or later.
 It has no runtime dependency.
-`.github/workflows/wheels.yml` builds and tests wheels with maturin-action for these platforms:
-
-- Linux x86_64 and aarch64 (built on Ubuntu 24.04)
-- macOS x86_64 and arm64
-- Windows x86_64 (AMD64)
+`.github/workflows/wheels.yml` calls `.github/workflows/platform-wheels.yml`, which builds and tests
+wheels for every machine kind in the table of [python-wheels.md](python-wheels.md).
+Those machine kinds are part of release 0.2.0, not of 0.1.2.
 
 ### Build from source
 
@@ -64,13 +62,14 @@ message of the change that made the switch.
 ## Setup from the repository
 
 The loader tries, in this order: `RICEMATH_BEAMS_LIB`, the library in `_lib/` next to `_native.py`
-(an installed wheel), then `target/release/` of the repository.
+(an installed wheel), then `target/release/` of the repository, then the file of the compiled
+module `pyrmathbeams._native_pyo3`.
 
 1. Build the C library: `cargo build --release -p ricemath-beams-capi`. This makes
    `target/release/libricemath_beams_capi.so` (`.dylib` on macOS, `ricemath_beams_capi.dll` on Windows).
 2. Make the package visible: `PYTHONPATH=python`.
 3. To use another copy of the library, set `RICEMATH_BEAMS_LIB` to its path. When the library
-   cannot be loaded, the import raises `LibraryNotFoundError` and names all three locations.
+   cannot be loaded, the import raises `LibraryNotFoundError` and names each location.
 
 ## API
 
