@@ -5,6 +5,8 @@ What is new for a user of each release. The date is the day that the release wen
 
 ## Unreleased
 
+- R: the page r/README.md has an Install block that builds the C library with `cargo build --release --locked -p ricemath-beams-capi` and then runs `R CMD INSTALL r`, from a fresh clone. A testthat test runs the examples of the page in order.
+
 - C: the shared library names itself, not the build folder, so a program that links with it on macOS or Linux finds it where it is installed. The release archives are checked for this name and run from a folder with no build folder.
 
 - Licence: NOTICE holds the licence texts of the crates that the compiled packages contain (libm is MIT only). The wheel, the npm package and the C archive carry NOTICE, LICENSE-MIT and LICENSE-APACHE. The source package is built by `tools/python/build_sdist.sh`, which moves the licence copies out of python/ while maturin runs, so the release workflow builds it again.
