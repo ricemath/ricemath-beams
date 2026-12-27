@@ -133,7 +133,7 @@ def render() -> str:
     return (
         "// Copyright (c) 2026 Kevin J. Rice\n"
         "//! C exports kept in this extension, so ctypes can load this file as the library.\n"
-        "//! Made by tools/gen_keep.py. Do not edit.\n"
+        "//! Made by `tools/gen_keep.py`. Do not edit.\n"
         "\n"
         "use core::sync::atomic::AtomicPtr;\n"
         "\n"

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Kevin J. Rice
 //! C exports kept in this extension, so ctypes can load this file as the library.
-//! Made by tools/gen_keep.py. Do not edit.
+//! Made by `tools/gen_keep.py`. Do not edit.
 
 use core::sync::atomic::AtomicPtr;
 
