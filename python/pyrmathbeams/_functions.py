@@ -7,7 +7,7 @@ from collections.abc import Callable, Iterable, Mapping
 from dataclasses import make_dataclass
 from enum import IntEnum
 from inspect import Parameter, Signature
-from typing import Any
+from typing import Any, cast
 
 from ._errors import check
 from ._native import FIELDS, LIB, TYPES, Detail
@@ -16,7 +16,7 @@ BeamKind = IntEnum(
     "BeamKind",
     {LIB.rm_beams_kind_name(n).decode().upper(): n for n in range(17)},
     module="pyrmathbeams",
-)  # type: ignore[call-overload]
+)  # type: ignore[misc]
 HOME = {"__module__": "pyrmathbeams"}
 RESULTS = {
     name: make_dataclass(

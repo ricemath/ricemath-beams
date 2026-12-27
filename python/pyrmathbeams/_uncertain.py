@@ -46,7 +46,7 @@ def covariance(a: object, b: object) -> float:
         return cast("Any", a).std_dev * cast("Any", b).std_dev
     operation = getattr(a, "covariance", None)
     if callable(operation):
-    return float(operation(b))
+        return float(operation(b))
     module = sys.modules.get(type(a).__module__)
     operation = getattr(module, "covariance", None)
     if callable(operation):
