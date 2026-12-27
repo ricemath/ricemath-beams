@@ -23,7 +23,7 @@ Link the static library:
 cc -std=c99 -I capi/include prog.c target/release/libricemath_beams_capi.a -ldl -lpthread -lm
 ```
 
-Link the shared library, and set `LD_LIBRARY_PATH` to run the program:
+The shared library names itself, not its build folder: on Linux its SONAME is `libricemath_beams_capi.so`, and on macOS its install name is `@rpath/libricemath_beams_capi.dylib`, so a program finds it through an rpath or a standard folder. Link the shared library, and set `LD_LIBRARY_PATH` to run the program when the library is in another folder:
 
 ```sh
 cc -std=c99 -I capi/include prog.c -L target/release -lricemath_beams_capi -lm
