@@ -119,11 +119,7 @@ def item(name: str, module: str) -> str:
     line = f"    AtomicPtr::new({path} as *mut ()),"
     if len(line) <= 100:
         return line
-    return (
-        "    AtomicPtr::new(\n"
-        f"        {path} as *mut (),\n"
-        "    ),"
-    )
+    return f"    AtomicPtr::new(\n        {path} as *mut (),\n    ),"
 
 
 def render() -> str:
