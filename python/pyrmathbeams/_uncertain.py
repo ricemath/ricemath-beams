@@ -5,7 +5,7 @@ import ctypes as c
 import sys
 import warnings
 from dataclasses import field, make_dataclass
-from typing import TYPE_CHECKING, cast
+from typing import TYPE_CHECKING, Any, cast
 
 from ._errors import check
 from ._functions import RESULTS, StiffnessSpan, pair
@@ -22,7 +22,7 @@ class NearLimitWarning(UserWarning):
 UNCERTAIN_RESULTS = {
     name: make_dataclass(
         "Uncertain" + name,
-        [("unavailable", dict, field(default_factory=dict))],
+        [("unavailable", dict[str, str], field(default_factory=dict))],
         bases=(result,),
         frozen=True,
         namespace={"__module__": "pyrmathbeams"},
@@ -46,24 +46,24 @@ def covariance(a: object, b: object) -> float:
         return cast("Any", a).std_dev * cast("Any", b).std_dev
     operation = getattr(a, "covariance", None)
     if callable(operation):
-        return cast("float", operation(b))
+    return float(operation(b))
     module = sys.modules.get(type(a).__module__)
     operation = getattr(module, "covariance", None)
     if callable(operation):
         return cast("float", operation(a, b))
     operation = getattr(module, "covariance_matrix", None)
     if callable(operation):
-        matrix = cast("list[list[float]]", operation([a, b]))
+        matrix = cast(list[list[float]], operation([a, b]))
         return matrix[0][1]
     return 0.0
 
 
 def propagate(
     name: str,
-    inputs: list,
+    inputs: list[Any],
     names: list[str],
     suffix: str = "",
-    beam: tuple | None = None,
+    beam: tuple[Any, Any] | None = None,
 ) -> object:
     """Call C for the full gradient, then retain the input sources with affine arithmetic."""
     kind, nominal_call = beam if beam is not None else (None, None)
@@ -108,7 +108,8 @@ def propagate(
     ]
     check(function(*args), detail)
     nominal_output = nominal_call() if nominal_call is not None else None
-    result, unavailable = [], {}
+    result: list[Any] = []
+    unavailable: dict[str, str] = {}
     output_name = {"at": "Response", "reactions": "Reactions", "extremes": "Extremes"}.get(name)
     fields = FIELDS[output_name].split() if output_name else ["value"]
     warned = set()
@@ -142,7 +143,7 @@ def contains(value: object) -> bool:
     return isinstance(value, (list, tuple)) and any(contains(x) for x in value)
 
 
-def fallback(name: str, arguments: dict, suffix: str, error: Exception) -> object:
+def fallback(name: str, arguments: dict[str, Any], suffix: str, error: Exception) -> object:
     """Handle measured scalar arguments after ordinary numeric marshalling failed."""
     if name.startswith("influence") and any(measured(x) for x in arguments.values()):
         return propagate(name, list(arguments.values()), list(arguments), suffix)
