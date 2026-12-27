@@ -235,3 +235,61 @@ fn release_ci_native_and_alpine_check_for_exactly_one_crate_file() {
 fn release_ci_windows_path_goes_through_cygpath() {
     assert!(job(&release_ci(), "native").contains("cygpath -u"));
 }
+
+fn capi_test_files() -> Vec<String> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
+    let mut files: Vec<_> = fs::read_dir(root)
+        .expect("capi/tests")
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|extension| extension == "rs"))
+        .filter_map(|path| path.file_name().map(|name| name.to_string_lossy().into_owned()))
+        .collect();
+    files.sort();
+    files
+}
+
+fn validate_platform_capi_test_coverage(text: &str, files: &[String]) -> Result<(), String> {
+    let exceptions = text
+        .lines()
+        .filter_map(|line| line.trim().strip_prefix("#   "))
+        .filter_map(|line| line.split_once(':'))
+        .collect::<Vec<_>>();
+    for file in files {
+        let exception = exceptions
+            .iter()
+            .find(|(name, reason)| *name == file && !reason.trim().is_empty());
+        for name in ["native", "musl", "emulated"] {
+            let body = job(text, name);
+            let test_command = body
+                .lines()
+                .any(|line| line.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                    || line.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\""));
+            if !test_command {
+                return Err(format!("{file} is not covered in {name}"));
+            }
+            if exception.is_some()
+                && !body.contains(&format!("--skip {}", file.trim_end_matches(".rs")))
+            {
+                return Err(format!("{file} is excepted but not skipped by name in {name}"));
+            }
+        }
+        if exception.is_none() && files.is_empty() {
+            return Err(format!("{file} is neither run nor excepted"));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn release_ci_runs_each_capi_test_or_lists_it_as_an_exception() {
+    assert!(validate_platform_capi_test_coverage(&release_ci(), &capi_test_files()).is_ok());
+}
+
+#[test]
+fn old_release_ci_fails_capi_test_coverage_check() {
+    let old = release_ci()
+        .replace("Test the C library", "Old no C test step")
+        .replace("cross test --release --locked -p", "cross test --release -p");
+    assert!(validate_platform_capi_test_coverage(&old, &capi_test_files()).is_err());
+}
