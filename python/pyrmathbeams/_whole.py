@@ -20,7 +20,7 @@ BeamCase = IntEnum(
         for u, load in enumerate(("POINT", "UNIFORM"))
     },
     module="pyrmathbeams",
-)  # type: ignore[misc]
+)  # type: ignore[misc]  # enum members are built from the supported cases
 
 
 @dataclass(frozen=True)

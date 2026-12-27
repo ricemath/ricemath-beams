@@ -12,11 +12,10 @@ from typing import Any, cast
 from ._errors import check
 from ._native import FIELDS, LIB, TYPES, Detail
 
-BeamKind = IntEnum(
-    "BeamKind",
-    {LIB.rm_beams_kind_name(n).decode().upper(): n for n in range(17)},
-    module="pyrmathbeams",
-)  # type: ignore[misc]
+BeamKind = cast(
+    type[IntEnum],
+    IntEnum("BeamKind", {LIB.rm_beams_kind_name(n).decode().upper(): n for n in range(17)}),
+)
 HOME = {"__module__": "pyrmathbeams"}
 RESULTS = {
     name: make_dataclass(
