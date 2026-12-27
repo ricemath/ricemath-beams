@@ -2,8 +2,8 @@
 """Given the ctypes layer and the pyo3 module, when both are called, then they agree."""
 
 import array
+import asyncio
 import inspect
-import os
 import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor
@@ -140,7 +140,19 @@ def test_stubs_match_the_module() -> None:
         except ImportError:
             pytest.skip("mypy is not installed")
         command = [sys.executable, "-m", "mypy"]
-    args = [*command, "--strict", "--no-incremental", "python/pyrmathbeams"]
-    status = os.spawnv(os.P_WAIT, command[0], args)
+    async def check_types() -> tuple[int, bytes, bytes]:
+        process = await asyncio.create_subprocess_exec(
+            *command,
+            "--strict",
+            "--no-incremental",
+            "python/pyrmathbeams",
+            cwd=ROOT,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=55)
+        return process.returncode or 0, stdout, stderr
+
+    status, stdout, stderr = asyncio.run(check_types())
     if status:
-        pytest.fail(f"mypy exited with status {status}")
+        pytest.fail(stdout.decode() + stderr.decode())
