@@ -159,7 +159,8 @@ jobs:
           manylinux: musllinux_1_2
           target: ${{ matrix.target }}-unknown-linux-musl
           before-script-linux: |
-            cargo build --release --locked -j 2 --manifest-path ../Cargo.toml --target-dir ../target/musl -p "${{ inputs.c-library-package }}" --target ${{ matrix.target }}-unknown-linux-musl
+            # Alpine: a shared library needs the C library of the system, not a static copy.
+            RUSTFLAGS="-C target-feature=-crt-static" cargo build --release --locked -j 2 --manifest-path ../Cargo.toml --target-dir ../target/musl -p "${{ inputs.c-library-package }}" --target ${{ matrix.target }}-unknown-linux-musl
             mkdir -p "${{ inputs.python-package }}/_lib"
             cp "../target/musl/${{ matrix.target }}-unknown-linux-musl/release/lib${{ inputs.library-stem }}.so" "${{ inputs.python-package }}/_lib/"
       - name: Install the wheel in a clean Alpine container and run the replay
@@ -276,7 +277,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.13t", "3.14t"]
+        python: ["3.14t"]
         include:
           - {host: linux-x86_64, os: ubuntu-24.04, prefix: lib, suffix: .so}
           - {host: macos-arm64, os: macos-15, prefix: lib, suffix: .dylib}

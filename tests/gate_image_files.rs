@@ -108,6 +108,7 @@ fn workflow_uses_are_pinned_to_a_commit() {
     assert!(bad.is_empty(), "unpinned uses: {bad:?}");
 }
 
+#[cfg(unix)]
 #[test]
 fn check_tools_is_executable() {
     use std::os::unix::fs::PermissionsExt;
@@ -201,6 +202,7 @@ fn check_tools_with_empty_path_names_kotlinc_swift_and_php() {
     }
 }
 
+#[cfg(unix)]
 #[cfg(unix)]
 #[test]
 fn php_without_ffi_is_named_as_php_ffi() {

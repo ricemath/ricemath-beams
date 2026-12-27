@@ -107,7 +107,7 @@ jobs:
         run: |
           docker run --rm -v "$GITHUB_WORKSPACE:/work" -w /work \
             -e CRATE_NAME -e C_LIBRARY_PACKAGE -e WASM_PACKAGE -e EXTRA_ARGS \
-            -e CARGO_BUILD_JOBS=2 -e CARGO_TERM_COLOR=never \
+            -e CARGO_BUILD_JOBS=2 -e CARGO_TERM_COLOR=never -e RUSTFLAGS="-C target-feature=-crt-static" \
             rust:1.100.1-alpine sh -eu -c '
               apk add --no-cache build-base
               cargo fetch --locked

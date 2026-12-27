@@ -17,6 +17,8 @@ crate-type = ["cdylib"]
 # pyo3 for the Python bindings (owner decision 2026-12-07, Python route 1), pinned, abi3.
 [dependencies]
 ricemath-beams = { path = "../.." }
+# Named here so that maturin packs the crate into the source package (the patch below alone does not pack it).
+ricemath-core = { version = "0.1.3", path = "../../vendor/generated/num-core" }
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 
 # `abi3` is the default: one wheel for Python 3.11 and later. Free-threaded Python (cp313t, cp314t)
