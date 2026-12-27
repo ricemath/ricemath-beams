@@ -151,7 +151,12 @@ def test_stubs_match_the_module() -> None:
             stdout=asyncio.subprocess.PIPE,
             stderr=asyncio.subprocess.PIPE,
         )
-        stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=55)
+        try:
+            stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=55)
+        except TimeoutError:
+            process.kill()
+            await process.wait()
+            raise
         return process.returncode or 0, stdout, stderr
 
     status, stdout, stderr = asyncio.run(check_types())
