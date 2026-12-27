@@ -8,9 +8,19 @@ Use: python3 tools/gen_keep.py          write the file
 Standard library only. Names come from the C headers, in header order, with no duplicate.
 """
 
-import re
 import sys
+from itertools import starmap
 from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from check_c_exports import (  # noqa: E402
+    file_level_statements,
+    is_declaration,
+    names_before_paren,
+    strip_comments,
+    strip_preprocessor,
+)
 
 ROOT = Path(__file__).resolve().parent.parent
 # The plain header's functions are crate-root items. The uncertain header's functions
@@ -20,78 +30,6 @@ HEADERS = [
     (ROOT / "capi/include/ricemath_beams_uncertain.h", "uncertain::"),
 ]
 OUT = ROOT / "python/pyo3/src/keep.rs"
-NAME_BEFORE_PAREN = re.compile(r"\b(rm_beams_\w*)$")
-
-
-def strip_comments(text: str) -> str:
-    """Remove block and line comments and the C++ linkage brace."""
-    text = re.sub(r"/\*.*?\*/", " ", text, flags=re.DOTALL)
-    text = re.sub(r"//[^\n]*", " ", text)
-    return re.sub(r'extern\s*"C"\s*\{', " ", text)
-
-
-def strip_preprocessor(text: str) -> str:
-    """Blank out preprocessor lines, including their continuation lines."""
-    out = []
-    continued = False
-    for line in text.split("\n"):
-        if continued or line.lstrip().startswith("#"):
-            continued = line.rstrip().endswith("\\")
-            out.append("")
-        else:
-            out.append(line)
-    return "\n".join(out)
-
-
-def file_level_statements(text: str) -> list[str]:
-    """Split text into statements ending at ';' or '}' outside braces or parentheses."""
-    statements: list[str] = []
-    current: list[str] = []
-    brace = 0
-    paren = 0
-    for ch in text:
-        if ch == "{":
-            brace += 1
-        elif ch == "}":
-            brace = max(0, brace - 1)
-        elif ch == "(":
-            paren += 1
-        elif ch == ")":
-            paren = max(0, paren - 1)
-        current.append(ch)
-        if brace == 0 and paren == 0 and ch in ";}":
-            statements.append("".join(current))
-            current = []
-    return statements
-
-
-def is_declaration(statement: str) -> bool:
-    """Return True for a function declaration (not a typedef, not static inline)."""
-    words = statement.split()
-    if not words or words[0] == "typedef":
-        return False
-    return re.search(r"\b(static|inline)\b", statement) is None
-
-
-def names_before_paren(statement: str) -> list[str]:
-    """Return the rm_beams_ names directly before a parenthesis at file level."""
-    names: list[str] = []
-    brace = 0
-    paren = 0
-    for i, ch in enumerate(statement):
-        if ch == "{":
-            brace += 1
-        elif ch == "}":
-            brace = max(0, brace - 1)
-        elif ch == "(":
-            if brace == 0 and paren == 0:
-                match = NAME_BEFORE_PAREN.search(statement[:i].rstrip())
-                if match:
-                    names.append(match.group(1))
-            paren += 1
-        elif ch == ")":
-            paren = max(0, paren - 1)
-    return names
 
 
 def exported_names() -> list[tuple[str, str]]:
@@ -104,7 +42,7 @@ def exported_names() -> list[tuple[str, str]]:
             if not is_declaration(statement):
                 continue
             for name in names_before_paren(statement):
-                if name not in seen:
+                if name.startswith("rm_beams_") and name not in seen:
                     seen.add(name)
                     names.append((name, module))
     if not names:
@@ -125,7 +63,7 @@ def item(name: str, module: str) -> str:
 def render() -> str:
     """Return the text of keep.rs."""
     names = exported_names()
-    body = "\n".join(item(name, module) for name, module in names)
+    body = "\n".join(starmap(item, names))
     return (
         "// Copyright (c) 2026 Kevin J. Rice\n"
         "//! C exports kept in this extension, so ctypes can load this file as the library.\n"
