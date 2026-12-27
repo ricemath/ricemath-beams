@@ -256,16 +256,25 @@ fn validate_platform_capi_test_coverage(text: &str, files: &[String]) -> Result<
     if files.is_empty() {
         return Err("capi/tests has no Rust test files".to_string());
     }
-    for file in files {
-        for name in ["native", "musl", "emulated"] {
-            let body = job(text, name);
-            let test_command = body.lines().any(|line| {
-                line.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-                    || line.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-            });
-            if !test_command {
-                return Err(format!("{file} is not covered in {name}"));
-            }
+    for name in ["native", "musl", "emulated"] {
+        let body = job(text, name);
+        let all_tests_command = body.lines().any(|line| {
+            let command = line.trim().strip_prefix("run:").unwrap_or(line.trim()).trim();
+            let Some(command) = command
+                .strip_prefix("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                .or_else(|| {
+                    command.strip_prefix("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                })
+            else {
+                return false;
+            };
+            command.trim().is_empty() || command.trim().starts_with("--target ")
+        });
+        if !all_tests_command {
+            return Err(format!(
+                "{} are not all covered in {name}",
+                files.join(", ")
+            ));
         }
     }
     Ok(())
@@ -278,6 +287,9 @@ fn release_ci_runs_each_capi_test_in_all_platform_jobs() {
 
 #[test]
 fn old_release_ci_fails_capi_test_coverage_check() {
-    let old = release_ci().replace("-p \"$LIB_CAPI_PACKAGE\"", "-p \"$LIB_CRATE\"");
+    let old = release_ci().replace(
+        "      - name: Test the C library\n        run: cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"\n",
+        "",
+    );
     assert!(validate_platform_capi_test_coverage(&old, &capi_test_files()).is_err());
 }
