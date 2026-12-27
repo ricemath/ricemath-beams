@@ -13,7 +13,7 @@ from ._functions import RESULTS
 from ._native import LIB, TYPES, Detail
 
 BeamCase = cast(
-    type[IntEnum],
+    "type[IntEnum]",
     IntEnum(
         "BeamCase",
         {
@@ -60,7 +60,7 @@ def _factory(suffix: str) -> Callable[..., BeamCheck]:
 
     def beam_check(
         length: float,
-        case: Any,
+        case: int,
         e: float,
         i: float,
         extreme_fibre: float,

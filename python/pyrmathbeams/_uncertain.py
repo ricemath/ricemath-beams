@@ -5,15 +5,11 @@ import ctypes as c
 import sys
 import warnings
 from dataclasses import field, make_dataclass
-from typing import TYPE_CHECKING, Any, cast
+from typing import Any, cast
 
 from ._errors import check
 from ._functions import RESULTS, StiffnessSpan, pair
 from ._native import FIELDS, LIB, Detail
-
-if TYPE_CHECKING:
-    from typing import Any
-
 
 class NearLimitWarning(UserWarning):
     """The two-standard-deviation input interval reaches a limit or formula seam."""
@@ -43,7 +39,7 @@ def measured(value: object) -> bool:
 def covariance(a: object, b: object) -> float:
     """Use the caller's covariance operation without importing its package."""
     if a is b:
-        return float(cast(Any, a).std_dev * cast(Any, b).std_dev)
+        return float(cast("Any", a).std_dev * cast("Any", b).std_dev)
     operation = getattr(a, "covariance", None)
     if callable(operation):
         return float(operation(b))
@@ -53,7 +49,7 @@ def covariance(a: object, b: object) -> float:
         return cast("float", operation(a, b))
     operation = getattr(module, "covariance_matrix", None)
     if callable(operation):
-        matrix = cast(list[list[float]], operation([a, b]))
+        matrix = cast("list[list[float]]", operation([a, b]))
         return matrix[0][1]
     return 0.0
 

@@ -13,7 +13,7 @@ from ._errors import check
 from ._native import FIELDS, LIB, TYPES, Detail
 
 BeamKind = cast(
-    type[IntEnum],
+    "type[IntEnum]",
     IntEnum("BeamKind", {LIB.rm_beams_kind_name(n).decode().upper(): n for n in range(17)}),
 )
 HOME = {"__module__": "pyrmathbeams"}
@@ -67,7 +67,7 @@ def _span(row: Iterable[Any], types: Mapping[str, Any], scalar: type) -> c.Struc
     number: Any = scalar
     made = [types["Load"](kind, (number * 4)(*args)) for kind, *args in loads]
     array = (types["Load"] * len(made))(*made)
-    return cast(c.Structure, types["StiffnessSpan"](length, e, i, array, len(made)))
+    return cast("c.Structure", types["StiffnessSpan"](length, e, i, array, len(made)))
 
 
 def _array(
@@ -82,7 +82,7 @@ def _array(
     elif parameter == "spans":
         item = types["SpanLoad"]
         rows = [item(*_values(v)) for v in rows]
-    return cast(c.Array[Any], (item * len(rows))(*rows))
+    return cast("c.Array[Any]", (item * len(rows))(*rows))
 
 
 def factory(name: str, suffix: str = "") -> Callable[..., Any]:

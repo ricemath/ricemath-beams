@@ -111,15 +111,15 @@ search_extremes bffpn Extremes"""
         name, args, output = row.split()
         result = scalar if output == "f" else types[output]
         PROTOTYPES[name + suffix] = cast(
-            tuple[Any, list[Any]],
+            "tuple[Any, list[Any]]",
             (
-            c.c_int32,
-            [*(kinds[a] for a in args), c.POINTER(result), c.POINTER(Detail)],
+                c.c_int32,
+                [*(kinds[a] for a in args), c.POINTER(result), c.POINTER(Detail)],
             ),
         )
 PROTOTYPES.update(
     {
-        name: cast(tuple[Any, list[Any]], (c.c_char_p, [kind]))
+        name: cast("tuple[Any, list[Any]]", (c.c_char_p, [kind]))
         for name, kind in (
             ("status_name", c.c_int32),
             ("error_kind_name", c.c_int32),
@@ -130,7 +130,7 @@ PROTOTYPES.update(
 PROTOTYPES.update(
     {
         "error_kind": (c.c_int32, [c.c_int32]),
-        "version": cast(tuple[Any, list[Any]], (c.c_char_p, [])),
+        "version": cast("tuple[Any, list[Any]]", (c.c_char_p, [])),
     }
 )
 
