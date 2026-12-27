@@ -234,7 +234,10 @@ fn make_class<'py>(
 )]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
     // The reference keeps every C export in this shared library (see keep.rs).
-    core::hint::black_box(&keep::KEEP);
+    let kept = core::hint::black_box(keep::KEEP.first());
+    if kept.is_none() {
+        return Err(PyException::new_err("the C library exports are missing"));
+    }
     let py = m.py();
     let base = make_class(
         py,
