@@ -94,7 +94,7 @@ def _factory(suffix: str) -> Callable[..., BeamCheck]:
         out = record()
         detail = Detail()
         status = function(
-            length, int(case), point, force, e, i, extreme_fibre, c.byref(out), c.byref(detail)
+            length, case, point, force, e, i, extreme_fibre, c.byref(out), c.byref(detail)
         )
         check(status, detail)
         values = [getattr(out, f) for f in ("force_a", "force_b", "moment_a", "moment_b")]
