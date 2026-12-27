@@ -4,7 +4,7 @@
   <modelVersion>4.0.0</modelVersion>
   <groupId>com.ricemath</groupId>
   <artifactId>ricemath-beams</artifactId>
-  <version>0.1.2</version>
+  <version>0.2.0</version>
   <packaging>jar</packaging>
   <name>ricemath-beams</name>
   <description>Euler-Bernoulli beam analysis through the Java Foreign Function and Memory API, with bundled native libraries.</description>

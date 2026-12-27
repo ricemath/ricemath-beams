@@ -4,7 +4,7 @@ package Ricemath_Beams is
    --  The access type holds string literals; this unit is not SPARK.
    pragma SPARK_Mode (Off);
 
-   Version : constant String := "0.1.2";
+   Version : constant String := "0.2.0";
 
    type Error_Kind is (Invalid_Input, Length_Mismatch, No_Value);
 

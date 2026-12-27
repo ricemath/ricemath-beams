@@ -9,7 +9,7 @@ use File::Basename qw(dirname);
 use File::Find     qw(find);
 use File::Spec     ();
 
-our $VERSION = '0.1.2';
+our $VERSION = '0.2.0';
 
 # Tests set another share folder with set_share_dir.
 my $share_override;

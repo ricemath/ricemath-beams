@@ -10,7 +10,7 @@ checksum = "b6d2cec3eae94f9f509c767b45932f1ada8350c4bdb85af2fcab4a3c14807981"
 
 [[package]]
 name = "ricemath-beams"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "libm",
  "ricemath-core",
@@ -18,14 +18,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-beams-capi"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "ricemath-beams",
 ]
 
 [[package]]
 name = "ricemath-beams-wasm"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "ricemath-beams",
  "ricemath-beams-capi",
