@@ -243,7 +243,10 @@ fn capi_test_files() -> Vec<String> {
         .filter_map(Result::ok)
         .map(|entry| entry.path())
         .filter(|path| path.extension().is_some_and(|extension| extension == "rs"))
-        .filter_map(|path| path.file_name().map(|name| name.to_string_lossy().into_owned()))
+        .filter_map(|path| {
+            path.file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+        })
         .collect();
     files.sort();
     files
@@ -256,10 +259,10 @@ fn validate_platform_capi_test_coverage(text: &str, files: &[String]) -> Result<
     for file in files {
         for name in ["native", "musl", "emulated"] {
             let body = job(text, name);
-            let test_command = body
-                .lines()
-                .any(|line| line.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
-                    || line.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\""));
+            let test_command = body.lines().any(|line| {
+                line.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                    || line.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+            });
             if !test_command {
                 return Err(format!("{file} is not covered in {name}"));
             }

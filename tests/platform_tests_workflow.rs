@@ -104,4 +104,3 @@ fn given_no_crate_file_when_the_alpine_find_runs_then_it_exits_1() {
 fn given_two_crate_files_when_the_alpine_find_runs_then_it_exits_1() {
     assert_eq!(run_find_with(2, "two"), 1);
 }
-
