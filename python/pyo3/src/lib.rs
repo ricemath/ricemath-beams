@@ -11,6 +11,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_beams::Error;
 
+mod keep;
 mod values;
 
 mod continuous;
@@ -232,6 +233,8 @@ fn make_class<'py>(
     pymodule(name = "_native_pyo3", gil_used = false)
 )]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    // The reference keeps every C export in this shared library (see keep.rs).
+    let _keep = &keep::KEEP;
     let py = m.py();
     let base = make_class(
         py,

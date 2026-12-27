@@ -2,6 +2,7 @@
 """C header mirrors and explicitly typed native exports."""
 
 import ctypes as c
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -135,8 +136,18 @@ PROTOTYPES.update(
 )
 
 
+def compiled_module_file() -> Path | None:
+    """Return the file of pyrmathbeams._native_pyo3 when that module has a file."""
+    spec = importlib.util.find_spec("pyrmathbeams._native_pyo3")
+    origin = None if spec is None else spec.origin
+    if not origin:
+        return None
+    path = Path(origin)
+    return path if path.is_file() else None
+
+
 def load() -> c.CDLL:
-    """Load the override, the wheel library or the repository library, reporting all three."""
+    """Load the override, _lib/, the repository build, or the compiled module file."""
     filename = {"darwin": "libricemath_beams_capi.dylib", "win32": "ricemath_beams_capi.dll"}.get(
         sys.platform,
         "libricemath_beams_capi.so",
@@ -144,11 +155,16 @@ def load() -> c.CDLL:
     here = Path(__file__).resolve().parent
     bundled = here / "_lib" / filename
     default = here.parents[1] / "target/release" / filename
+    compiled = compiled_module_file()
     override = os.environ.get("RICEMATH_BEAMS_LIB")
     if override:
+        # A set variable is the only candidate: a missing file must not fall through.
         candidates = [Path(override).resolve()]
     else:
-        candidates = [path for path in (bundled, default) if path.is_file()] or [default]
+        ordered = [bundled, default]
+        if compiled is not None:
+            ordered.append(compiled)
+        candidates = [path for path in ordered if path.is_file()] or [default]
     errors = []
     for path in candidates:
         try:
@@ -159,7 +175,7 @@ def load() -> c.CDLL:
     else:
         message = (
             f"RICEMATH_BEAMS_LIB={override!r}; wheel library: {bundled}; "
-            f"repository library: {default}; " + "; ".join(errors)
+            f"repository library: {default}; compiled module: {compiled}; " + "; ".join(errors)
         )
         raise LibraryNotFoundError(message)
     for name, (result, arguments) in PROTOTYPES.items():
