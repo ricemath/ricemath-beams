@@ -21,6 +21,7 @@ BeamCase = cast(
             for s, support in enumerate(("SIMPLE", "CANTILEVER", "FIXED", "PROPPED"))
             for u, load in enumerate(("POINT", "UNIFORM"))
         },
+        module="pyrmathbeams",
     ),
 )
 
@@ -60,7 +61,7 @@ def _factory(suffix: str) -> Callable[..., BeamCheck]:
 
     def beam_check(
         length: float,
-        case: int,
+        case: BeamCase,
         e: float,
         i: float,
         extreme_fibre: float,
@@ -94,7 +95,7 @@ def _factory(suffix: str) -> Callable[..., BeamCheck]:
         out = record()
         detail = Detail()
         status = function(
-            length, case, point, force, e, i, extreme_fibre, c.byref(out), c.byref(detail)
+            length, int(case), point, force, e, i, extreme_fibre, c.byref(out), c.byref(detail)
         )
         check(status, detail)
         values = [getattr(out, f) for f in ("force_a", "force_b", "moment_a", "moment_b")]

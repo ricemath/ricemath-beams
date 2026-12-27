@@ -40,10 +40,10 @@ def measured(value: object) -> bool:
 def covariance(a: object, b: object) -> float:
     """Use the caller's covariance operation without importing its package."""
     if a is b:
-        return float(cast("Any", a).std_dev * cast("Any", b).std_dev)
+        return cast("float", cast("Any", a).std_dev * cast("Any", b).std_dev)
     operation = getattr(a, "covariance", None)
     if callable(operation):
-        return float(cast("Any", operation(b)))
+        return cast("float", operation(b))
     module = sys.modules.get(type(a).__module__)
     operation = getattr(module, "covariance", None)
     if callable(operation):
@@ -66,7 +66,7 @@ def propagate(
     kind, nominal_call = beam if beam is not None else (None, None)
     scalar = c.c_float if suffix else c.c_double
     n = len(inputs)
-    nominal = [x.nominal if measured(x) else float(cast("Any", x)) for x in inputs]
+    nominal = [x.nominal if measured(x) else cast("float", x) for x in inputs]
     std = [x.std_dev if measured(x) else 0 for x in inputs]
     values, deviations = (scalar * n)(*nominal), (scalar * n)(*std)
     corr = [float(i == j) for i in range(n) for j in range(n)]
@@ -157,7 +157,7 @@ def fallback(name: str, arguments: dict[str, Any], suffix: str, error: Exception
             names = ["span", "a", "p"] if kind in (0, 6) else ["span", "w"]
             if kind in (6, 7, 8, 10):
                 names[0] = "length"
-            nominal = [x.nominal if measured(x) else float(cast("Any", x)) for x in inputs]
+            nominal = [x.nominal if measured(x) else cast("float", x) for x in inputs]
 
             def nominal_call() -> object:
                 return pair(name)[bool(suffix)]((kind, nominal[:count]), *nominal[count:], [])
