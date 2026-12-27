@@ -235,3 +235,91 @@ fn release_ci_native_and_alpine_check_for_exactly_one_crate_file() {
 fn release_ci_windows_path_goes_through_cygpath() {
     assert!(job(&release_ci(), "native").contains("cygpath -u"));
 }
+
+fn capi_test_files() -> Vec<String> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests");
+    let Ok(entries) = fs::read_dir(root) else {
+        return Vec::new();
+    };
+    let mut files: Vec<_> = entries
+        .filter_map(Result::ok)
+        .map(|entry| entry.path())
+        .filter(|path| path.extension().is_some_and(|extension| extension == "rs"))
+        .filter_map(|path| {
+            path.file_name()
+                .map(|name| name.to_string_lossy().into_owned())
+        })
+        .collect();
+    files.sort();
+    files
+}
+
+fn validate_platform_capi_test_coverage(text: &str, files: &[String]) -> Result<(), String> {
+    if files.is_empty() {
+        return Err("capi/tests has no Rust test files".to_string());
+    }
+    for name in ["native", "musl", "emulated"] {
+        let body = job(text, name);
+        let all_tests_command = body.lines().any(|line| {
+            let command = line
+                .trim()
+                .strip_prefix("run:")
+                .unwrap_or(line.trim())
+                .trim();
+            let Some(command) = command
+                .strip_prefix("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                .or_else(|| {
+                    command.strip_prefix("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                })
+            else {
+                return false;
+            };
+            command.trim().is_empty() || command.trim().starts_with("--target ")
+        });
+        if !all_tests_command {
+            return Err(format!(
+                "{} are not all covered in {name}",
+                files.join(", ")
+            ));
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn release_ci_runs_each_capi_test_in_all_platform_jobs() {
+    assert!(validate_platform_capi_test_coverage(&release_ci(), &capi_test_files()).is_ok());
+}
+
+#[test]
+fn old_release_ci_fails_capi_test_coverage_check() {
+    let old = release_ci().replace(
+        "      - name: Test the C library\n        run: cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"\n",
+        "",
+    );
+    assert!(validate_platform_capi_test_coverage(&old, &capi_test_files()).is_err());
+
+    let filtered = release_ci().replace(
+        "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"",
+        "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\" --test replay",
+    );
+    assert!(validate_platform_capi_test_coverage(&filtered, &capi_test_files()).is_err());
+}
+
+#[test]
+fn release_ci_builds_capi_library_in_the_cargo_target_dir_before_each_test() {
+    let text = release_ci();
+    let native = job(&text, "native");
+    assert!(native.contains("cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\""));
+    assert!(native.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\""));
+
+    let musl = job(&text, "musl");
+    assert!(musl.contains("cargo build --release --locked -p \"$LIB_CAPI_PACKAGE\""));
+    assert!(musl.contains("cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\""));
+    assert!(musl.contains("export CARGO_TARGET_DIR=/tmp/target"));
+
+    let emulated = job(&text, "emulated");
+    assert!(emulated.contains("cross build --release --locked -p \"$LIB_CAPI_PACKAGE\" --target"));
+    assert!(emulated.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\" --target"));
+    assert!(emulated.contains("CARGO_TARGET_DIR=\"$GITHUB_WORKSPACE/target/package-test\""));
+}
