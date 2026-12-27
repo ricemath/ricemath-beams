@@ -3,7 +3,16 @@
 
 What is new for a user of each release. The date is the day that the release went to its registry.
 
-## Unreleased
+## 0.2.0
+
+### Breaking changes
+
+Compared with the 0.1.2 packages (tags `py-v0.1.2` and `c-v0.1.2`):
+
+- Rust: `uncertain::Measured` is now the type of the shared ricemath number crate. Old: a struct with public fields, `m.value` and `m.std_dev`. New: private fields, read with `m.value()` and `m.std_dev()`. `Measured::new` no longer checks the value; each `_u` function still gives the same `UncertainError` for a value that is not finite.
+- C, WebAssembly, Python, Go, Perl, MATLAB, Excel, Ada, R, Java, C# and Fortran: None.
+
+### Changes
 
 - C: the shared library names itself, not the build folder, so a program that links with it on macOS or Linux finds it where it is installed. The release archives are checked for this name and run from a folder with no build folder.
 
