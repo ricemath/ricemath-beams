@@ -66,7 +66,10 @@ fn platform_wheels_has_sdist_and_free_threaded_jobs() {
     let t = read(file);
     let s = job(&t, "sdist");
     assert!(s.contains("tools/python/build_sdist.sh"), "{file}");
-    assert!(!s.contains("maturin sdist"), "{file}: runs maturin sdist directly");
+    assert!(
+        !s.contains("maturin sdist"),
+        "{file}: runs maturin sdist directly"
+    );
     assert!(s.contains("pytest"), "{file} replay");
     let f = job(&t, "freethreaded");
     assert!(!f.contains("3.13t"), "{file}: 3.13t is not built");
