@@ -250,15 +250,10 @@ fn capi_test_files() -> Vec<String> {
 }
 
 fn validate_platform_capi_test_coverage(text: &str, files: &[String]) -> Result<(), String> {
-    let exceptions = text
-        .lines()
-        .filter_map(|line| line.trim().strip_prefix("#   "))
-        .filter_map(|line| line.split_once(':'))
-        .collect::<Vec<_>>();
+    if files.is_empty() {
+        return Err("capi/tests has no Rust test files".to_string());
+    }
     for file in files {
-        let exception = exceptions
-            .iter()
-            .find(|(name, reason)| *name == file && !reason.trim().is_empty());
         for name in ["native", "musl", "emulated"] {
             let body = job(text, name);
             let test_command = body
@@ -268,28 +263,18 @@ fn validate_platform_capi_test_coverage(text: &str, files: &[String]) -> Result<
             if !test_command {
                 return Err(format!("{file} is not covered in {name}"));
             }
-            if exception.is_some()
-                && !body.contains(&format!("--skip {}", file.trim_end_matches(".rs")))
-            {
-                return Err(format!("{file} is excepted but not skipped by name in {name}"));
-            }
-        }
-        if exception.is_none() && files.is_empty() {
-            return Err(format!("{file} is neither run nor excepted"));
         }
     }
     Ok(())
 }
 
 #[test]
-fn release_ci_runs_each_capi_test_or_lists_it_as_an_exception() {
+fn release_ci_runs_each_capi_test_in_all_platform_jobs() {
     assert!(validate_platform_capi_test_coverage(&release_ci(), &capi_test_files()).is_ok());
 }
 
 #[test]
 fn old_release_ci_fails_capi_test_coverage_check() {
-    let old = release_ci()
-        .replace("Test the C library", "Old no C test step")
-        .replace("cross test --release --locked -p", "cross test --release -p");
+    let old = release_ci().replace("-p \"$LIB_CAPI_PACKAGE\"", "-p \"$LIB_CRATE\"");
     assert!(validate_platform_capi_test_coverage(&old, &capi_test_files()).is_err());
 }
