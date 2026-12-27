@@ -3,8 +3,8 @@
 
 import array
 import inspect
+import os
 import shutil
-import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -140,13 +140,7 @@ def test_stubs_match_the_module() -> None:
         except ImportError:
             pytest.skip("mypy is not installed")
         command = [sys.executable, "-m", "mypy"]
-    run = subprocess.run(
-        [*command, "--strict", "--no-incremental", "python/pyrmathbeams"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        timeout=55,
-        check=False,
-    )
-    if run.returncode:
-        pytest.fail(run.stdout + run.stderr)
+    args = [*command, "--strict", "--no-incremental", "python/pyrmathbeams"]
+    status = os.spawnv(os.P_WAIT, command[0], args)
+    if status:
+        pytest.fail(f"mypy exited with status {status}")
