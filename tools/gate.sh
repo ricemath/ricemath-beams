@@ -490,45 +490,7 @@ RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" \
   target/csharp/fixture_results.tsv capi/include/ricemath_beams.h csharp/README.md tests/data/uncertain_reference.tsv
 
 step "C#: pack the NuGet package for this platform, check its metadata and version, replay from the package"
-version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
-case "$(uname -s)-$(uname -m)" in
-  Linux-x86_64) rid=linux-x64; libfile=libricemath_beams_capi.so ;;
-  Linux-aarch64) rid=linux-arm64; libfile=libricemath_beams_capi.so ;;
-  Darwin-x86_64) rid=osx-x64; libfile=libricemath_beams_capi.dylib ;;
-  Darwin-arm64) rid=osx-arm64; libfile=libricemath_beams_capi.dylib ;;
-  *) fail "no NuGet runtime id for this platform" ;;
-esac
-rm -rf target/nuget target/nuget-native target/csharp/packages
-mkdir -p "target/nuget-native/runtimes/$rid/native"
-cp "target/release/$libfile" "target/nuget-native/runtimes/$rid/native/"
-dotnet pack csharp/src/RiceMath.Beams.csproj -c Release --nologo -v q -warnaserror
-python3 -I - "$version" "$rid" "$libfile" <<'PY_NUGET'
-import sys
-import xml.etree.ElementTree as ET
-import zipfile
-
-version, rid, libfile = sys.argv[1:4]
-with zipfile.ZipFile('target/nuget/RiceMath.Beams.' + version + '.nupkg') as z:
-    names = z.namelist()
-    nuspec = next(n for n in names if n.endswith('.nuspec'))
-    root = ET.fromstring(z.read(nuspec))
-ns = {'n': root.tag.split('}')[0].strip('{')}
-meta = root.find('n:metadata', ns)
-def field(name):
-    return meta.findtext('n:' + name, namespaces=ns)
-assert field('id') == 'RiceMath.Beams'
-assert field('version') == version, 'package version differs from Cargo.toml'
-assert field('license') == 'MIT OR Apache-2.0'
-assert field('readme') == 'README.md' and 'README.md' in names
-assert field('projectUrl').rstrip('/') == 'https://ricemath.com'
-assert meta.find('n:repository', ns).get('url') == 'https://github.com/ricemath/ricemath-beams'
-assert meta.find('n:dependencies/n:group/n:dependency', ns) is None, 'package has a dependency'
-assert 'runtimes/' + rid + '/native/' + libfile in names
-print('NuGet package: metadata, readme, library and version ' + version + ' agree with Cargo.toml')
-PY_NUGET
-dotnet build csharp/package-test/RiceMath.Beams.PackageTests.csproj -c Release --nologo -v q -warnaserror -p:BeamsVersion="$version"
-env -u RICEMATH_BEAMS_LIB dotnet target/csharp/bin/RiceMath.Beams.PackageTests/Release/RiceMath.Beams.PackageTests.dll \
-  target/csharp/fixture_results.tsv capi/include/ricemath_beams.h csharp/README.md tests/data/uncertain_reference.tsv
+bash csharp/pack.sh
 
 step "Visual Basic: tool check, strict build with no package source, tests over the C# assembly, page and its example"
 command -v dotnet >/dev/null 2>&1 || { echo "ERROR: required tool dotnet is not installed"; exit 1; }

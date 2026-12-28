@@ -7,7 +7,7 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <PackageId>RiceMath.Beams</PackageId>
     <Authors>Kevin J. Rice</Authors>
-    <Description>Euler-Bernoulli beam analysis: shear force, bending moment, slope and deflection, with the C library inside the package for six platforms.</Description>
+    <Description>Euler-Bernoulli beam analysis: shear force, bending moment, slope and deflection, with the C library inside the package for five platforms.</Description>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
     <RepositoryUrl>https://github.com/ricemath/ricemath-beams</RepositoryUrl>
