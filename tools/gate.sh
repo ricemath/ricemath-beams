@@ -735,6 +735,7 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_BEAMS_LIB="$PWD/target/rele
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" python3 tools/check_notebook.py
 
 step "Python: pyo3 package build, clippy and tests (python/pyo3)"
+python3 -I tools/gen_keep.py --check || fail "python/pyo3/src/keep.rs is not the output of tools/gen_keep.py"
 PYO3_ARGS=(--offline --locked $J --manifest-path python/pyo3/Cargo.toml --target-dir target/pyo3-build)
 cargo fmt --manifest-path python/pyo3/Cargo.toml --check
 cargo build "${PYO3_ARGS[@]}"
@@ -788,6 +789,7 @@ WHEEL_ROOT=$PWD
 
 
 step "Python: source package built by tools/python/build_sdist.sh with the licence copies in python/"
+python3 -I tools/check_sdist_core.py --self-test || fail "the source-package core check did not fail on a package that lacks vendor/generated/num-core"
 cp LICENSE-MIT LICENSE-APACHE NOTICE python/
 SDIST_OUT=target/sdist-gate
 rm -rf "$SDIST_OUT"
@@ -818,6 +820,37 @@ found = [str(p) for p in sorted(pathlib.Path(".github/workflows").glob("*.yml"))
 assert direct.search("(cd python && python -m maturin sdist --out ../sdist-out)")
 raise SystemExit(1 if found else 0)
 PY_NOSDIST
+python3 -I tools/check_sdist_core.py "${SDISTS[0]}" \
+  || fail "the source package lacks vendor/generated/num-core"
+
+step "Python: source package installs outside the repository and replays with no _lib folder"
+# Given an empty environment outside the repository, with no _lib/ folder and no
+# RICEMATH_BEAMS_LIB, when the source package is installed, then python/tests/test_replay.py passes.
+sdist_home=$(mktemp -d)
+python3 -m venv --system-site-packages "$sdist_home/venv"
+# The maturin on PATH builds the wheel from the unpacked source package; the venv has no maturin module.
+mkdir "$sdist_home/src" "$sdist_home/wheel"
+tar -xzf "${SDISTS[0]}" -C "$sdist_home/src"
+SDIST_TREE=$(find "$sdist_home/src" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+(cd "$SDIST_TREE" && maturin build --offline --release --interpreter python3 --auditwheel skip \
+  --out "$sdist_home/wheel" --target-dir "$sdist_home/target") \
+  || { rm -rf "$sdist_home"; fail "build of the source package outside the repository failed"; }
+"$sdist_home/venv/bin/python" -m pip install --no-index --no-deps "$sdist_home"/wheel/*.whl \
+  || { rm -rf "$sdist_home"; fail "install of the source package outside the repository failed"; }
+sdist_site=$("$sdist_home/venv/bin/python" -c 'import pathlib, pyrmathbeams; print(pathlib.Path(pyrmathbeams.__file__).resolve().parent)')
+if [ -e "$sdist_site/_lib" ]; then
+  rm -rf "$sdist_home"
+  fail "the installed source package has an _lib folder"
+fi
+# The results file is the one the gate already wrote. The install tree is outside the repository.
+(
+  cd "$sdist_home"
+  env -u RICEMATH_BEAMS_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    RICEMATH_BEAMS_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
+    "$sdist_home/venv/bin/python" -m pytest -q -p no:cacheprovider --rootdir "$sdist_home" \
+    "$OLDPWD/python/tests/test_replay.py"
+) || { rm -rf "$sdist_home"; fail "replay of the installed source package failed"; }
+rm -rf "$sdist_home"
 
 step "Perl: perl -c and podchecker (perl/)"
 PERL_FILES=$(find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort)

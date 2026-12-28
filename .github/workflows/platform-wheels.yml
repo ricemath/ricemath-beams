@@ -112,9 +112,9 @@ jobs:
           # A target folder of its own: target/ holds build scripts that the runner made, and
           # they can need a newer glibc than the container has.
           before-script-linux: |
-            cargo build --release --locked -j 2 --manifest-path ../Cargo.toml --target-dir ../target/manylinux -p "$C_LIBRARY_PACKAGE" --target "$RUST_TARGET"
-            mkdir -p "$PYTHON_PACKAGE/_lib"
-            cp "../target/manylinux/$RUST_TARGET/release/lib${LIBRARY_STEM}.so" "$PYTHON_PACKAGE/_lib/"
+            cargo build --release --locked -j 2 --manifest-path ../Cargo.toml --target-dir ../target/manylinux -p "${{ inputs.c-library-package }}" --target "${{ matrix.target }}"
+            mkdir -p "${{ inputs.python-package }}/_lib"
+            cp "../target/manylinux/${{ matrix.target }}/release/lib${{ inputs.library-stem }}.so" "${{ inputs.python-package }}/_lib/"
       - name: Install the wheel and run the replay
         shell: bash
         run: |
@@ -159,9 +159,9 @@ jobs:
           manylinux: musllinux_1_2
           target: ${{ matrix.target }}-unknown-linux-musl
           before-script-linux: |
-            cargo build --release --locked -j 2 --manifest-path ../Cargo.toml --target-dir ../target/musl -p "$C_LIBRARY_PACKAGE" --target ${{ matrix.target }}-unknown-linux-musl
-            mkdir -p "$PYTHON_PACKAGE/_lib"
-            cp "../target/musl/${{ matrix.target }}-unknown-linux-musl/release/lib${LIBRARY_STEM}.so" "$PYTHON_PACKAGE/_lib/"
+            RUSTFLAGS="-C target-feature=-crt-static" cargo build --release --locked -j 2 --manifest-path ../Cargo.toml --target-dir ../target/musl -p "${{ inputs.c-library-package }}" --target ${{ matrix.target }}-unknown-linux-musl
+            mkdir -p "${{ inputs.python-package }}/_lib"
+            cp "../target/musl/${{ matrix.target }}-unknown-linux-musl/release/lib${{ inputs.library-stem }}.so" "${{ inputs.python-package }}/_lib/"
       - name: Install the wheel in a clean Alpine container and run the replay
         shell: bash
         run: |
@@ -211,9 +211,9 @@ jobs:
           target: ${{ matrix.target }}
           before-script-linux: |
             rustup target add ${{ matrix.target }}
-            cargo build --release --locked -j 2 --manifest-path ../Cargo.toml --target-dir ../target/cross -p "$C_LIBRARY_PACKAGE" --target ${{ matrix.target }}
-            mkdir -p "$PYTHON_PACKAGE/_lib"
-            cp "../target/cross/${{ matrix.target }}/release/lib${LIBRARY_STEM}.so" "$PYTHON_PACKAGE/_lib/"
+            cargo build --release --locked -j 2 --manifest-path ../Cargo.toml --target-dir ../target/cross -p "${{ inputs.c-library-package }}" --target ${{ matrix.target }}
+            mkdir -p "${{ inputs.python-package }}/_lib"
+            cp "../target/cross/${{ matrix.target }}/release/lib${{ inputs.library-stem }}.so" "${{ inputs.python-package }}/_lib/"
       - name: Register the emulators
         shell: bash
         run: docker run --privileged --rm tonistiigi/binfmt --install all
@@ -268,7 +268,8 @@ jobs:
           path: sdist-out/*.tar.gz
           if-no-files-found: error
 
-  # Free-threaded Python (cp313t, cp314t): no abi3, so the build drops the abi3 feature.
+  # Free-threaded Python (cp314t): no abi3, so the build drops the abi3 feature.
+  # The pinned PyO3 does not support free-threaded Python before 3.14.
   freethreaded:
     if: ${{ inputs.package-kind != 'ctypes' }}
     name: free-threaded ${{ matrix.python }} ${{ matrix.host }}
@@ -276,7 +277,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        python: ["3.13t", "3.14t"]
+        python: ["3.14t"]
         include:
           - {host: linux-x86_64, os: ubuntu-24.04, prefix: lib, suffix: .so}
           - {host: macos-arm64, os: macos-15, prefix: lib, suffix: .dylib}

@@ -274,8 +274,10 @@ def self_test() -> list[str]:
         ),
         "v* tag trigger": good.replace('tags: ["py-v*"]', 'tags: ["v*"]', 1),
         "id-token in a build job": good.replace(
-            "    runs-on: ${{ matrix.os }}\n",
-            "    runs-on: ${{ matrix.os }}\n    permissions:\n      id-token: write\n",
+            "    uses: ./.github/workflows/platform-wheels.yml\n",
+            "    uses: ./.github/workflows/platform-wheels.yml\n"
+            "    permissions:\n"
+            "      id-token: write\n",
             1,
         ),
         "publish without needs": good.replace("    needs: [wheels]\n", "", 1),

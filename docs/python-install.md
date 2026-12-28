@@ -98,6 +98,7 @@ It looks in this order:
 1. The file that the environment variable `RICEMATH_BEAMS_LIB` names.
 2. The folder `_lib/` next to `_native.py` (an installed wheel).
 3. The folder `target/release/` of the repository.
+4. The file of the compiled module `pyrmathbeams._native_pyo3`.
 
 When `RICEMATH_BEAMS_LIB` is set, the package tries only that file.
 Set it to the path of a library that you built:
@@ -109,11 +110,12 @@ RICEMATH_BEAMS_LIB=target/release/libricemath_beams_capi.so python3 -c "import p
 ## Error when no library is found
 
 When no library loads, `import pyrmathbeams` raises `LibraryNotFoundError`.
-The message names the value of `RICEMATH_BEAMS_LIB`, the wheel library and the repository library.
+The message names the value of `RICEMATH_BEAMS_LIB`, the wheel library, the repository library
+and the compiled module.
 It has this form:
 
 ```text
-RICEMATH_BEAMS_LIB=None; wheel library: <path>; repository library: <path>; <system error>
+RICEMATH_BEAMS_LIB=None; wheel library: <path>; repository library: <path>; compiled module: <path>; <system error>
 ```
 
 ## Uninstall

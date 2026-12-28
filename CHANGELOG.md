@@ -49,8 +49,13 @@ Compared with the 0.1.2 packages (tags `py-v0.1.2` and `c-v0.1.2`):
 
 - Add optional measured influence overloads in Ada and measured influence and beam
   overloads in Fortran, with COBOL `-U` propagate calls, notes and oracle replay tests.
-- Python: a source package, and wheels for free-threaded Python 3.13t and 3.14t. A Pyodide wheel is
-  not built yet; the reason is in the Python notes.
+- Python: a source package, and wheels for every machine kind of release 0.2.0 (not of 0.1.2).
+  Free-threaded wheels are Python 3.14t only. The pinned PyO3 does not support free-threaded Python
+  before 3.14. A Pyodide wheel is not built yet; the reason is in the Python notes.
+- Python: `wheels.yml` calls `platform-wheels.yml` for every machine kind, the source package and
+  the free-threaded wheels. The publish job needs that call, and on a `py-v` tag it uploads every
+  wheel and the source package.
+  The test of the workflow files, `.github/workflows/platform-tests.test.mjs`, checks the call of `platform-wheels.yml`.
 
 - COBOL: a user page, `cobol/README.md`, with the paragraphs for loaded, moving load and continuous beam functions.
 

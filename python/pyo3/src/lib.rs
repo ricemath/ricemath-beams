@@ -11,6 +11,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_beams::Error;
 
+mod keep;
 mod values;
 
 mod continuous;
@@ -232,6 +233,11 @@ fn make_class<'py>(
     pymodule(name = "_native_pyo3", gil_used = false)
 )]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    // The reference keeps every C export in this shared library (see keep.rs).
+    let kept = core::hint::black_box(keep::KEEP.first());
+    if kept.is_none() {
+        return Err(PyException::new_err("the C library exports are missing"));
+    }
     let py = m.py();
     let base = make_class(
         py,

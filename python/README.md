@@ -14,14 +14,20 @@ pip install pyrmathbeams
 
 - The package needs Python 3.11 or later.
 - A wheel (a ready-to-install file) has no other package to install.
-- Wheels exist for Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (x86_64).
-  The table below lists every kind of package.
+- The machine kinds below are part of release 0.2.0, not of 0.1.2.
+
+| Machine kind | Package |
+| --- | --- |
+| manylinux x86_64, aarch64, i686, armv7, s390x, riscv64 and ppc64le | wheel |
+| musllinux x86_64 and aarch64 | wheel |
+| macOS x86_64 and arm64 | wheel |
+| Windows x86_64 and arm64 | wheel |
 
 | Platform | Package | State |
 | --- | --- | --- |
-| Linux, macOS, Windows | wheel for Python 3.11 and later | yes |
-| Any (source) | source package (`.tar.gz`), built with Rust and maturin | not on PyPI yet |
-| Free-threaded Python 3.13t and 3.14t | wheel on Linux x86_64, macOS arm64, Windows x86_64 | not on PyPI yet |
+| The machine kinds above | wheel for Python 3.11 and later | release 0.2.0 |
+| Any (source) | source package (`.tar.gz`), built with Rust and maturin | release 0.2.0 |
+| Free-threaded Python 3.14t | wheel on Linux x86_64, macOS arm64, Windows x86_64 | release 0.2.0 |
 | Pyodide | none yet | not built, see [Python notes](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-notes.md) |
 
 - Pyodide: no wheel is published yet, so `micropip.install("pyrmathbeams")` does not work there. Use
