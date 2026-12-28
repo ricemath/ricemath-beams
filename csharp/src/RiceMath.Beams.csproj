@@ -19,6 +19,6 @@
   </PropertyGroup>
   <ItemGroup>
     <None Include="../README.md" Pack="true" PackagePath="/" />
-    <None Include="$(NativeDir)**/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)" Visible="false" />
+    <None Include="$(NativeDir)**/*" Pack="true" PackagePath="runtimes/" Visible="false" />
   </ItemGroup>
 </Project>
