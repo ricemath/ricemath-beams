@@ -828,8 +828,15 @@ step "Python: source package installs outside the repository and replays with no
 # RICEMATH_BEAMS_LIB, when the source package is installed, then python/tests/test_replay.py passes.
 sdist_home=$(mktemp -d)
 python3 -m venv --system-site-packages "$sdist_home/venv"
-"$sdist_home/venv/bin/python" -m pip install --no-index --no-deps --no-build-isolation "${SDISTS[0]}" \
-  || fail "install of the source package outside the repository failed"
+# The maturin on PATH builds the wheel from the unpacked source package; the venv has no maturin module.
+mkdir "$sdist_home/src" "$sdist_home/wheel"
+tar -xzf "${SDISTS[0]}" -C "$sdist_home/src"
+SDIST_TREE=$(find "$sdist_home/src" -mindepth 1 -maxdepth 1 -type d | head -n 1)
+(cd "$SDIST_TREE" && maturin build --offline --release --interpreter python3 --auditwheel skip \
+  --out "$sdist_home/wheel" --target-dir "$sdist_home/target") \
+  || { rm -rf "$sdist_home"; fail "build of the source package outside the repository failed"; }
+"$sdist_home/venv/bin/python" -m pip install --no-index --no-deps "$sdist_home"/wheel/*.whl \
+  || { rm -rf "$sdist_home"; fail "install of the source package outside the repository failed"; }
 sdist_site=$("$sdist_home/venv/bin/python" -c 'import pathlib, pyrmathbeams; print(pathlib.Path(pyrmathbeams.__file__).resolve().parent)')
 if [ -e "$sdist_site/_lib" ]; then
   rm -rf "$sdist_home"
