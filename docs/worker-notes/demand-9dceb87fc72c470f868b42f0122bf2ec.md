@@ -1,0 +1,3 @@
+- Task: pin ghcr.io/ricemath/ricemath-gate digest in .github/workflows/ to ad930e5e.
+- Plan: grep workflows for image, replace digest only, run node --test gate-prerequisites.mjs.
+- Done: ci.yml digest replaced; gate-image.yml uses IMAGE env without digest, unchanged. node --test: 92 pass.
