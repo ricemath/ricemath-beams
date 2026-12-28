@@ -55,6 +55,7 @@ Compared with the 0.1.2 packages (tags `py-v0.1.2` and `c-v0.1.2`):
 - Python: `wheels.yml` calls `platform-wheels.yml` for every machine kind, the source package and
   the free-threaded wheels. The publish job needs that call, and on a `py-v` tag it uploads every
   wheel and the source package.
+  The test of the workflow files, `.github/workflows/platform-tests.test.mjs`, checks the call of `platform-wheels.yml`.
 
 - COBOL: a user page, `cobol/README.md`, with the paragraphs for loaded, moving load and continuous beam functions.
 
