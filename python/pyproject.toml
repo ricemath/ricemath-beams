@@ -52,3 +52,16 @@ python-source = "."
 python-packages = ["pyrmathbeams"]
 include = [{ path = "pyrmathbeams/_lib/*", format = "wheel" }]
 exclude = ["pyrmathbeams/*.so", "pyrmathbeams/*.pyd", "pyrmathbeams/__pycache__/**"]
+
+# Pyodide wheel (cibuildwheel 4.4.0, build cp314-pyodide_wasm32, Pyodide 314.0.8). The wheel is abi3
+# (the default feature abi3-py311, so one tag for cp314). Only this target needs the linker flag
+# that makes the Emscripten side module. The replay runs in the Pyodide test environment; tests
+# that need threads, processes or a compiler carry the marker `needs_os` and are skipped there.
+[tool.cibuildwheel.pyodide]
+test-requires = ["pytest"]
+test-command = "python -m pytest -q -p no:cacheprovider {project}/tests/test_replay.py {project}/tests/test_threads.py {project}/tests/test_threads_four.py"
+test-environment = { RICEMATH_BEAMS_RESULTS = "{project}/tests/fixture_results.tsv" }
+environment = { RUSTFLAGS = "-C link-arg=-sSIDE_MODULE=2 -C link-arg=-sWASM_BIGINT" }
+
+[tool.pytest.ini_options]
+markers = ["needs_os: needs threads, processes or a compiler; skipped in Pyodide (no such OS support)"]

@@ -206,7 +206,7 @@ test('Given wheels.yml, when read, then it calls platform-wheels and publish nee
   assert.match(text, /replay-results-variable: RICEMATH_BEAMS_RESULTS\n/);
   assert.match(text, /library-stem: ricemath_beams_capi\n/);
   const publish = text.slice(text.indexOf('  publish:'));
-  assert.match(publish, /^  publish:\n    name: publish pyrmathbeams to PyPI\n    needs: \[wheels\]\n    if: startsWith\(github\.ref, 'refs\/tags\/py-v'\)\n/);
+  assert.match(publish, /^  publish:\n    name: publish pyrmathbeams to PyPI\n    needs: \[wheels, pyodide\]\n    if: startsWith\(github\.ref, 'refs\/tags\/py-v'\)\n/);
   assert.match(publish, /environment:\n      name: pypi\n      url: https:\/\/pypi\.org\/p\/pyrmathbeams\n/);
   assert.match(publish, /permissions:\n      id-token: write\n      contents: read\n/);
   assert.match(publish, /pattern: wheels-\*\n          merge-multiple: true/);

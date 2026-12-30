@@ -70,6 +70,23 @@ def is_auxiliary(block: str) -> bool:
     )
 
 
+def check_pyodide(pyodide: str, needed: set[str]) -> list[str]:
+    """Check the pyodide job: artifact, publish needs, pins and the size check."""
+    errors = []
+    if "name: wheels-pyodide" not in pyodide:
+        errors.append("the job pyodide does not upload the artifact wheels-pyodide")
+    if "pyodide" not in needed:
+        errors.append("publish does not need the job pyodide")
+    pin = "62ecaa994dad20320be4efba7e56e2dd5ff45123"
+    if pin not in pyodide or "cp314-pyodide_wasm32" not in pyodide:
+        errors.append(
+            "the job pyodide does not pin cibuildwheel 4.4.0 and the build cp314-pyodide_wasm32"
+        )
+    if "5242880" not in pyodide:
+        errors.append("the job pyodide has no size check of 5 MB")
+    return errors
+
+
 def check_publish(blocks: dict[str, str]) -> list[str]:
     """Check the publish job: build needs, tag gate, PyPI environment and id-token."""
     errors = []
@@ -118,6 +135,7 @@ def check_publish(blocks: dict[str, str]) -> list[str]:
         errors.append("publish does not download the wheels-* artifacts into dist")
     if "GITHUB_REF_NAME#py-v" not in publish or "python/pyproject.toml" not in publish:
         errors.append("publish has no version check of python/pyproject.toml against the tag")
+    errors.extend(check_pyodide(blocks.get("pyodide", ""), needed))
     if "pyrmathbeams-*" not in publish:
         errors.append("publish has no file-name check for dist")
     return errors
@@ -254,7 +272,10 @@ def self_test_auxiliary(good: str) -> dict[str, str]:
             block, block.replace("name: extra-", "name: wheels-")
         ),
         "job without an upload not in needs": good.replace(block, plain),
-        "wheel job not in needs": good.replace("    needs: [wheels]\n", "    needs: []\n", 1),
+        "wheel job not in needs": good.replace(
+            "    needs: [wheels, pyodide]\n", "    needs: []\n", 1
+        ),
+        "pyodide job not in needs": good.replace("needs: [wheels, pyodide]", "needs: [wheels]", 1),
     }
 
 
@@ -280,7 +301,7 @@ def self_test() -> list[str]:
             "      id-token: write\n",
             1,
         ),
-        "publish without needs": good.replace("    needs: [wheels]\n", "", 1),
+        "publish without needs": good.replace("    needs: [wheels, pyodide]\n", "", 1),
         "wrong environment url": good.replace(
             "https://pypi.org/p/pyrmathbeams", "https://pypi.org/p/other", 1
         ),

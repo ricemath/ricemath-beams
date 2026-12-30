@@ -162,7 +162,7 @@ fn publish_job_needs_the_platform_call_and_uploads_every_package() {
     let p = job(&w, "publish");
     for needle in [
         "name: publish pyrmathbeams to PyPI",
-        "needs: [wheels]",
+        "needs: [wheels, pyodide]",
         "name: pypi",
         "url: https://pypi.org/p/pyrmathbeams",
         "id-token: write",
@@ -181,7 +181,8 @@ fn publish_job_needs_the_platform_call_and_uploads_every_package() {
 #[test]
 fn pyodide_is_recorded_and_readme_has_the_table() {
     let n = read("docs/python-notes.md");
-    assert!(n.contains("Pyodide is left out. Reason:"));
+    assert!(!n.contains("Pyodide is left out"));
+    assert!(n.contains("cibuildwheel 4.4.0"));
     let r = read("python/README.md");
     assert!(r.contains("| Platform | Package | State |"));
     for row in ["Free-threaded Python", "Pyodide", "source package"] {
@@ -196,4 +197,26 @@ fn free_threaded_declaration_is_behind_a_feature() {
     assert!(lib.contains("feature = \"free-threaded\""));
     let c = read("python/pyo3/Cargo.toml");
     assert!(c.contains("default = [\"abi3\"]"));
+}
+
+/// Given wheels.yml, when the pyodide job is read, then it uses the pinned tools, uploads
+/// `wheels-pyodide`, checks 5 MB, and the publish job needs it.
+#[test]
+fn pyodide_job_is_pinned_and_published() {
+    let w = read(".github/workflows/wheels.yml");
+    let j = job(&w, "pyodide");
+    for needle in [
+        "62ecaa994dad20320be4efba7e56e2dd5ff45123",
+        "cp314-pyodide_wasm32",
+        "name: wheels-pyodide",
+        "5242880",
+        "1.93.0",
+    ] {
+        assert!(j.contains(needle), "{needle}");
+    }
+    assert!(job(&w, "publish").contains("needs: [wheels, pyodide]"));
+    let c = read("python/pyproject.toml");
+    assert!(c.contains("[tool.cibuildwheel.pyodide]"));
+    assert!(c.contains("test_replay.py"));
+    assert!(read("python/README.md").contains("micropip.install(\"pyrmathbeams\")"));
 }

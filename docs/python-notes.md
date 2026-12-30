@@ -130,11 +130,16 @@ print(beams._BACKEND in ("pyo3", "ctypes"))
   The feature makes the module declare that it does not need the global lock. The workflow checks, after
   the install, that the lock stays off and that `python/tests/test_threads_four.py` (4 threads) passes.
   The default wheels keep abi3 and do not declare it.
-- Pyodide is left out. Reason: a Pyodide wheel needs the `pyodide-build` tool, an Emscripten SDK of the
-  exact version that the Pyodide release uses, and a pinned Rust nightly for `wasm32-unknown-emscripten`.
-  None of the three is pinned in this repository, and the pinned versions could not be read in the run
-  that wrote this note (no network). A guessed pin would not be a pin. Add the job when the three
-  versions are read from the Pyodide release table and pinned.
+- Pyodide wheel (pilot). The `pyodide` job of `wheels.yml` builds it with cibuildwheel 4.4.0 (commit
+  62ecaa994dad20320be4efba7e56e2dd5ff45123), platform `pyodide`, build `cp314-pyodide_wasm32`. cibuildwheel
+  brings Pyodide 314.0.8 (Python 3.14.2, Emscripten 5.0.3, ABI 2026_0, Rust 1.93.0, target
+  `wasm32-unknown-emscripten`) and Node 24. The wheel tag is `pyemscripten_2026_0_wasm32` (PEP 783). The
+  wheel is abi3 and holds no C library; the loader uses the compiled module. The linker flags that only
+  this target needs are in `[tool.cibuildwheel.pyodide]` of `python/pyproject.toml`. The replay runs in the
+  Pyodide test environment; tests with the marker `needs_os` (threads) are skipped there, see
+  `python/tests/conftest.py`. The job checks that the wheel is at most 5 MB, uploads `wheels-pyodide`, and
+  `publish` needs it. To repeat for another library: copy the job, change the package and replay names,
+  keep the pins. The GitHub run is still to do: the job did not run offline (the flags are not proven).
 
 ## Uncertainty protocol
 

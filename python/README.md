@@ -28,10 +28,20 @@ pip install pyrmathbeams
 | The machine kinds above | wheel for Python 3.11 and later | release 0.2.0 |
 | Any (source) | source package (`.tar.gz`), built with Rust and maturin | release 0.2.0 |
 | Free-threaded Python 3.14t | wheel on Linux x86_64, macOS arm64, Windows x86_64 | release 0.2.0 |
-| Pyodide | none yet | not built, see [Python notes](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-notes.md) |
+| Pyodide 314 (Python 3.14) | wheel, `pyemscripten_2026_0_wasm32` | built by the release workflow, see [Python notes](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-notes.md) |
 
-- Pyodide: no wheel is published yet, so `micropip.install("pyrmathbeams")` does not work there. Use
-  the Rust package or the JavaScript package in the browser until a Pyodide wheel exists.
+- Pyodide (Python in the browser, JupyterLite): install the wheel with micropip, then use it as usual.
+
+```python
+# not run: it needs a browser with Pyodide
+import micropip
+
+await micropip.install("pyrmathbeams")
+import pyrmathbeams as beams
+
+print(beams.__name__)
+```
+
 - For a build from source, see [the install guide](https://github.com/ricemath/ricemath-beams/blob/main/docs/python.md#install).
 - More help: [Install](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-install.md), [Wheels](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-wheels.md) and [Python notes](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-notes.md).
 
