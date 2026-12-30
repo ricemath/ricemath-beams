@@ -47,10 +47,11 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
-        with:
-          toolchain: "1.93.0"
-          targets: wasm32-unknown-emscripten
+      - name: Rust 1.93.0 with the Pyodide target
+        shell: bash
+        run: |
+          rustup toolchain install 1.93.0 --profile minimal --target wasm32-unknown-emscripten
+          rustup default 1.93.0
       - name: Licence files and replay results
         shell: bash
         run: |

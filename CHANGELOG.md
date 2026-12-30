@@ -5,6 +5,8 @@ What is new for a user of each release. The date is the day that the release wen
 
 ## 0.2.0
 
+- Python: a wheel for Pyodide (`pyemscripten_2026_0_wasm32`, abi3), built by the `pyodide` job of the release workflow.
+
 ### Breaking changes
 
 Compared with the 0.1.2 packages (tags `py-v0.1.2` and `c-v0.1.2`):

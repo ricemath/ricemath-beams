@@ -118,6 +118,15 @@ def check_publish(blocks: dict[str, str]) -> list[str]:
         errors.append("publish does not download the wheels-* artifacts into dist")
     if "GITHUB_REF_NAME#py-v" not in publish or "python/pyproject.toml" not in publish:
         errors.append("publish has no version check of python/pyproject.toml against the tag")
+    pyodide = blocks.get("pyodide", "")
+    if "name: wheels-pyodide" not in pyodide:
+        errors.append("the job pyodide does not upload the artifact wheels-pyodide")
+    if "pyodide" not in needed:
+        errors.append("publish does not need the job pyodide")
+    if "62ecaa994dad20320be4efba7e56e2dd5ff45123" not in pyodide or "cp314-pyodide_wasm32" not in pyodide:
+        errors.append("the job pyodide does not pin cibuildwheel 4.4.0 and the build cp314-pyodide_wasm32")
+    if "5242880" not in pyodide:
+        errors.append("the job pyodide has no size check of 5 MB")
     if "pyrmathbeams-*" not in publish:
         errors.append("publish has no file-name check for dist")
     return errors
@@ -254,7 +263,8 @@ def self_test_auxiliary(good: str) -> dict[str, str]:
             block, block.replace("name: extra-", "name: wheels-")
         ),
         "job without an upload not in needs": good.replace(block, plain),
-        "wheel job not in needs": good.replace("    needs: [wheels]\n", "    needs: []\n", 1),
+        "wheel job not in needs": good.replace("    needs: [wheels, pyodide]\n", "    needs: []\n", 1),
+        "pyodide job not in needs": good.replace("needs: [wheels, pyodide]", "needs: [wheels]", 1),
     }
 
 
@@ -280,7 +290,7 @@ def self_test() -> list[str]:
             "      id-token: write\n",
             1,
         ),
-        "publish without needs": good.replace("    needs: [wheels]\n", "", 1),
+        "publish without needs": good.replace("    needs: [wheels, pyodide]\n", "", 1),
         "wrong environment url": good.replace(
             "https://pypi.org/p/pyrmathbeams", "https://pypi.org/p/other", 1
         ),
