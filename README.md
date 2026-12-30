@@ -1706,7 +1706,7 @@ Give span, section, load position, E and I in that order. Span, E and I must be 
 
 Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
 
-The [bibliography](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/bibliography.md) names the source of each function.
+The [bibliography](https://github.com/ricemath/ricemath-beams/blob/main/docs/bibliography/README.md) names the source of each function.
 
 ## Numbers with an uncertainty
 
