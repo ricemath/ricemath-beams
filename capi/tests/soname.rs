@@ -160,6 +160,8 @@ fn given_program_linked_with_full_path_when_read_then_needed_is_short_name() -> 
     let source = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests/smoke.c");
     let lib_dir = lib.parent().ok_or("library has no folder")?;
     let status = Command::new(c_compiler())
+        // A 64-bit `cc` makes a 32-bit program only with this flag; rustc gives it to `cc` too.
+        .args(cfg!(target_arch = "x86").then_some("-m32"))
         .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic", "-I"])
         .arg(&include)
         .arg(&source)
