@@ -1,3 +1,6 @@
+v0.2.0
+    - First release on CPAN. The archives of ricemath-beams, ricemath-diamond and ricemath-qinfo are those of 0.2.0.
+
 v0.1.2
     - The manifest holds the five ricemath-beams archives of c-v0.1.2, so ten libraries are released.
     - The manifest holds the sha256 values of nine libraries. Makefile.PL needs IO::Socket::SSL 1.42 and

@@ -15,7 +15,7 @@ use HTTP::Tiny             ();
 use IO::Uncompress::Gunzip qw($GunzipError);
 use IO::Uncompress::Unzip  qw($UnzipError);
 
-our $VERSION = '0.2.0';
+our $VERSION = 'v0.2.0';
 
 my $ENV_NAME = 'ALIEN_RICEMATH_ARCHIVES';
 

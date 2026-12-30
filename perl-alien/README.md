@@ -7,7 +7,7 @@ library without a Rust build.
 - `Alien::RiceMath->library_for($stem)` returns the path of the library with that file stem, or nothing.
 
 The install step finds the platform, downloads only the archives of that platform from the GitHub
-release `c-v<version>` of each repository, checks each sha256 before it unpacks, and refuses a member
+release of each repository (the tag is in the manifest), checks each sha256 before it unpacks, and refuses a member
 path that leaves the target folder. A wrong hash stops the install.
 
 No network: put the archives in a folder and set `ALIEN_RICEMATH_ARCHIVES=<folder>`.
@@ -17,7 +17,8 @@ No network: put the archives in a folder and set `ALIEN_RICEMATH_ARCHIVES=<folde
 `share/manifest.tsv` lists, for each library, the release tag, the archive of each platform and its
 sha256. Every hash was read from the file `SHA256SUMS.txt` of the release.
 
-- `released`: ten libraries with five archives each (c-v0.1.2): ricemath-aero-basic, ricemath-beams, ricemath-cheb,
+- `released`: ten libraries with five archives each (v0.2.0 for ricemath-beams, ricemath-diamond and ricemath-qinfo,
+  c-v0.1.2 for the others): ricemath-aero-basic, ricemath-beams, ricemath-cheb,
   ricemath-fluid-compressible, ricemath-diamond, ricemath-lindblad, ricemath-nbody, ricemath-pauli,
   ricemath-qinfo and ricemath-viewfactor. The file `sources/ricemath-aero-basic-c-v0.1.2-SHA256SUMS.txt`
   keeps the release file of the first one.
