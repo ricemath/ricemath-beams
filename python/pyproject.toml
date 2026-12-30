@@ -59,8 +59,7 @@ exclude = ["pyrmathbeams/*.so", "pyrmathbeams/*.pyd", "pyrmathbeams/__pycache__/
 # that need threads, processes or a compiler carry the marker `needs_os` and are skipped there.
 [tool.cibuildwheel.pyodide]
 test-requires = ["pytest"]
-test-command = "python -m pytest -q -p no:cacheprovider {package}/tests/test_replay.py {package}/tests/test_threads.py {package}/tests/test_threads_four.py"
-test-environment = { RICEMATH_BEAMS_RESULTS = "{package}/tests/fixture_results.tsv" }
+test-command = "RICEMATH_BEAMS_RESULTS={package}/tests/fixture_results.tsv python -m pytest -q -p no:cacheprovider {package}/tests/test_replay.py {package}/tests/test_threads.py {package}/tests/test_threads_four.py"
 environment = { RUSTFLAGS = "-C link-arg=-sSIDE_MODULE=2 -C link-arg=-sWASM_BIGINT" }
 
 [tool.pytest.ini_options]
