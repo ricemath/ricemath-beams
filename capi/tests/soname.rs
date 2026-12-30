@@ -46,7 +46,10 @@ fn shared_library() -> Result<PathBuf, Box<dyn Error>> {
 // The C compiler: the linker of the target from CARGO_TARGET_<TRIPLE>_LINKER when set, then CC, then cc.
 // The triple is found by its architecture, since no build script sets it for this test.
 fn c_compiler() -> std::ffi::OsString {
-    let prefix = format!("CARGO_TARGET_{}_", std::env::consts::ARCH.to_ascii_uppercase());
+    let prefix = format!(
+        "CARGO_TARGET_{}_",
+        std::env::consts::ARCH.to_ascii_uppercase()
+    );
     std::env::vars_os()
         .find(|(key, _)| {
             key.to_str()

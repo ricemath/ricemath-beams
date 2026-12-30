@@ -888,7 +888,7 @@ mod tests {
             same(&rm_beams_wasm_function_count(), &34); same(&rm_beams_wasm_function_name(34), &0);
             for (k, name) in (0..34).zip(FUNCTION_NAMES) { same(&rm_beams_wasm_function_name(k), &address(name.as_ptr())); }
             same(status_cstr(100).to_bytes(), b"bad_call".as_slice());
-            same(&rm_beams_wasm_status_name(0), &address(rm_beams_status_name(0)));
+            same(status_cstr(0).to_bytes(), unsafe { CStr::from_ptr(rm_beams_status_name(0)) }.to_bytes());
             same(&rm_beams_wasm_version(), &address(rm_beams_version())); same(VERSION, env!("CARGO_PKG_VERSION"));
             let p = args_ptr(6); assert!(!p.is_null());
             STATE.with(|s| { same(&s.borrow().args, &vec![0.0; 6]); same(&s.borrow().args.as_ptr(), &p.cast_const()); });
