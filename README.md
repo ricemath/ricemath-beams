@@ -40,7 +40,7 @@ ricemath-beams = "0.1"
 
 For JavaScript (Node 22 or later), run `npm install @ricemath/beams`. See [the WebAssembly guide](https://github.com/ricemath/ricemath-beams/blob/main/docs/wasm.md).
 
-For Perl, the package `Math::RiceMath::Beams` is not on CPAN yet. The [Perl guide](docs/perl.md) gives the steps to build it from the source.
+For Perl, install `Math::RiceMath::Beams` from CPAN with `cpanm Math::RiceMath::Beams`. This also installs the C library through Alien::RiceMath. The [Perl guide](docs/perl.md) also gives the steps to build it from the source.
 
 ## Quick start
 
