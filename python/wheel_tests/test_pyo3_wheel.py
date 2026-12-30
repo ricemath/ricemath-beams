@@ -147,7 +147,7 @@ def test_workflow_builds_and_publishes_by_trusted_publishing() -> None:
     )
     verify("maturin-action@" in shared, "platform-wheels does not build with maturin")
     verify(
-        "cibuildwheel" not in caller.split("\n  pyodide:\n", 1)[0],
+        "cibuildwheel" not in caller.split("\n  # Pyodide (", 1)[0],
         "wheels.yml uses cibuildwheel outside the pyodide job",
     )
     verify("cibuildwheel" not in publish, "publish uses cibuildwheel")
