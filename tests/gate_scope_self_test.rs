@@ -1,4 +1,4 @@
-//! The review gate scope (tools/gate_scope.py) passes its own self-test.
+//! The review gate scope (`tools/gate_scope.py`) passes its own self-test.
 //! Skips with a message when python3 or the script is not in this checkout (the crate package has no tools/).
 
 use std::path::Path;
