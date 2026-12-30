@@ -94,7 +94,9 @@ if ( -f $workflow ) {
     my $install_cpanm = qr/$install_head$apt_update\s+&&\s+$apt_install/xms;
     my $first_cpanm   = index $workflow_text, 'cpanm --notest';
     my $cpanm_setup   = index $workflow_text, 'name: Install cpanm';
-    ok( $cpanm_setup >= 0 && $cpanm_setup < $first_cpanm, 'cpanm is installed before the first call' );
+    ok( $cpanm_setup >= 0 && $cpanm_setup < $first_cpanm,
+        'cpanm is installed before the first call'
+    );
     my @installs = $workflow_text =~ /$install_cpanm/xmsg;
     is( scalar @installs, 2, 'each job that calls cpanm installs cpanminus first' );
     my $skip_existing = qr/if:\s*steps[.]metacpan[.]outputs[.]exists\s*!=\s*'true'/xms;
