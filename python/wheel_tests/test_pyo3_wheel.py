@@ -141,7 +141,10 @@ def test_workflow_builds_and_publishes_by_trusted_publishing() -> None:
         "uses: ./.github/workflows/platform-wheels.yml" in caller,
         "wheels.yml does not call platform-wheels.yml",
     )
-    verify("needs: [wheels]" in publish, "publish does not need the platform-wheels call")
+    verify(
+        "needs: [wheels, pyodide]" in publish,
+        "publish does not need the platform-wheels call and the pyodide job",
+    )
     verify("maturin-action@" in shared, "platform-wheels does not build with maturin")
     verify("cibuildwheel" not in caller, "wheels.yml uses cibuildwheel")
     verify("uses: ricemath/" not in caller, "wheels.yml calls another repository")
