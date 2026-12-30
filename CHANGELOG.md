@@ -17,6 +17,7 @@ Compared with the 0.1.2 packages (tags `py-v0.1.2` and `c-v0.1.2`):
 ### Changes
 
 - Python: the Pyodide job in `.github/workflows/wheels.yml` sets `RUSTUP_TOOLCHAIN` to `1.93.0` and passes `{package}/tests` and `RICEMATH_BEAMS_RESULTS` inline in `test-command` (passed in GitHub run 52681196149).
+- CI: the CPAN workflow `cpan.yml` installs `cpanminus` with apt in an `Install cpanm` step before each `cpanm` call, because the ubuntu-24.04 runner no longer has `cpanm`.
 
 - R: the page r/README.md has an Install block that builds the C library with `cargo build --release --locked -p ricemath-beams-capi` and then runs `R CMD INSTALL r`, from a fresh clone. A testthat test runs the examples of the page in order.
 
