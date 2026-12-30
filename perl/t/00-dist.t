@@ -88,7 +88,7 @@ if ( -f $workflow ) {
         qr/$tag_push .*? $version_tag .*? $perl_tag/xms,
         'CPAN upload job is limited to tag pushes'
     );
-    my $install_head  = qr/name:\s*Install\s+cpanm\s*\n\s*run:\s*/xms;
+    my $install_head  = qr/name:\s*Install\s+cpanm\s*\n(?:[ \t]*\#[^\n]*\n)*\s*run:\s*[|]?\s*/xms;
     my $apt_update    = qr/sudo\s+apt-get\s+update/xms;
     my $apt_install   = qr/sudo\s+apt-get\s+install\s+-y\s+cpanminus/xms;
     my $install_cpanm = qr/$install_head$apt_update\s+&&\s+$apt_install/xms;
