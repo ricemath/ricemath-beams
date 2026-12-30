@@ -88,12 +88,15 @@ if ( -f $workflow ) {
         qr/$tag_push .*? $version_tag .*? $perl_tag/xms,
         'CPAN upload job is limited to tag pushes'
     );
-    my $install_head  = qr/name:\s*Install\s+cpanm\s*\n(?:[ \t]*\#[^\n]*\n)*\s*run:\s*[|]?\s*/xms;
-    my $apt_update    = qr/sudo\s+apt-get\s+update/xms;
-    my $apt_install   = qr/sudo\s+apt-get\s+install\s+-y\s+cpanminus/xms;
-    my $install_cpanm = qr/$install_head$apt_update\s+&&\s+$apt_install/xms;
-    my $first_cpanm   = index $workflow_text, 'cpanm --notest';
-    my $cpanm_setup   = index $workflow_text, 'name: Install cpanm';
+    my $install_name    = qr/name:\s*Install\s+cpanm\s*\n/xms;
+    my $install_comment = qr/(?:[ \t]*\#[^\n]*\n)*/xms;
+    my $install_run     = qr/\s*run:\s*[|]?\s*/xms;
+    my $install_head    = qr/$install_name$install_comment$install_run/xms;
+    my $apt_update      = qr/sudo\s+apt-get\s+update/xms;
+    my $apt_install     = qr/sudo\s+apt-get\s+install\s+-y\s+cpanminus/xms;
+    my $install_cpanm   = qr/$install_head$apt_update\s+&&\s+$apt_install/xms;
+    my $first_cpanm     = index $workflow_text, 'cpanm --notest';
+    my $cpanm_setup     = index $workflow_text, 'name: Install cpanm';
     ok( $cpanm_setup >= 0 && $cpanm_setup < $first_cpanm,
         'cpanm is installed before the first call'
     );
