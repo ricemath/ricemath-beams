@@ -34,8 +34,10 @@ pip install pyrmathbeams
 
 ```python
 import micropip
+
 await micropip.install("pyrmathbeams")
 import pyrmathbeams as beams
+
 print(beams.__name__)
 ```
 

@@ -77,8 +77,11 @@ def check_pyodide(pyodide: str, needed: set[str]) -> list[str]:
         errors.append("the job pyodide does not upload the artifact wheels-pyodide")
     if "pyodide" not in needed:
         errors.append("publish does not need the job pyodide")
-    if "62ecaa994dad20320be4efba7e56e2dd5ff45123" not in pyodide or "cp314-pyodide_wasm32" not in pyodide:
-        errors.append("the job pyodide does not pin cibuildwheel 4.4.0 and the build cp314-pyodide_wasm32")
+    pin = "62ecaa994dad20320be4efba7e56e2dd5ff45123"
+    if pin not in pyodide or "cp314-pyodide_wasm32" not in pyodide:
+        errors.append(
+            "the job pyodide does not pin cibuildwheel 4.4.0 and the build cp314-pyodide_wasm32"
+        )
     if "5242880" not in pyodide:
         errors.append("the job pyodide has no size check of 5 MB")
     return errors
@@ -269,7 +272,9 @@ def self_test_auxiliary(good: str) -> dict[str, str]:
             block, block.replace("name: extra-", "name: wheels-")
         ),
         "job without an upload not in needs": good.replace(block, plain),
-        "wheel job not in needs": good.replace("    needs: [wheels, pyodide]\n", "    needs: []\n", 1),
+        "wheel job not in needs": good.replace(
+            "    needs: [wheels, pyodide]\n", "    needs: []\n", 1
+        ),
         "pyodide job not in needs": good.replace("needs: [wheels, pyodide]", "needs: [wheels]", 1),
     }
 

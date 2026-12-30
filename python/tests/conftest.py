@@ -6,7 +6,7 @@ import sys
 import pytest
 
 
-def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:  # noqa: vulture hook
+def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
     """Skip each test with the marker needs_os on Emscripten, with the reason."""
     if sys.platform != "emscripten":
         return
