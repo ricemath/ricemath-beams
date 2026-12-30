@@ -5,6 +5,7 @@ What is new for a user of each release. The date is the day that the release wen
 
 ## 0.2.0
 
+- Perl: Alien::RiceMath 0.2.0 is on CPAN, and its manifest holds the archives of ricemath-beams, ricemath-diamond and ricemath-qinfo at v0.2.0.
 - Perl: the CPAN workflow sets `PERL5LIB` and `PATH` to the `~/perl5` folder of cpanm, so the Perl modules it installs are found when the job is not root.
 - Python: a wheel for Pyodide (`pyemscripten_2026_0_wasm32`, abi3), built by the `pyodide` job of the release workflow.
 - Tests: the layout tests take the size and offset of f64 from its alignment (4 on 32-bit x86, 8 on 64-bit), and the linker choice of `capi/tests/soname.rs` is tested per architecture.
