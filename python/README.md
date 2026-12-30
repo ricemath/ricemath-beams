@@ -33,6 +33,7 @@ pip install pyrmathbeams
 - Pyodide (Python in the browser, JupyterLite): install the wheel with micropip, then use it as usual.
 
 ```python
+# not run: it needs a browser with Pyodide
 import micropip
 
 await micropip.install("pyrmathbeams")
