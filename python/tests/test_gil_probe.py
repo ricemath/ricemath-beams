@@ -27,8 +27,8 @@ def gil_problem(*, before: bool, after: bool, free_threaded: bool) -> str | None
 def test_import_keeps_the_gil_state() -> None:
     """Given a fresh process, when the package is imported, then the GIL state is right."""
     folder = str(Path(pyrmathbeams.__file__).resolve().parent.parent)
-    env = {**os.environ, "PYTHONPATH": folder}
-    done = subprocess.run(  # noqa: S603
+    env = os.environ | {"PYTHONPATH": folder}
+    done = subprocess.run(
         [sys.executable, str(PROBE)], env=env, capture_output=True, text=True, check=False
     )
     assert done.returncode == 0, f"the probe failed:\n{done.stderr}"

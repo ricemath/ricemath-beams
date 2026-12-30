@@ -12,7 +12,7 @@ def main() -> None:
     """Read `sys._is_gil_enabled()` before and after the import of pyrmathbeams."""
     check = getattr(sys, "_is_gil_enabled", lambda: True)
     before = check()
-    import pyrmathbeams  # noqa: F401, PLC0415
+    import pyrmathbeams  # noqa: F401
 
     print(json.dumps([before, check()]))
 
