@@ -63,7 +63,10 @@ mod t {
         // Two f64 (16 bytes), then an i32 at 16: the size rounds up to the alignment of f64 (8 on
         // 64-bit, 4 on 32-bit x86), so the size is 24 or 20.
         let a = align_of::<f64>();
-        assert_eq!(size_of::<RmMeasuredOut<f64>>(), (16 + 4 + a - 1) / a * a);
+        assert_eq!(
+            size_of::<RmMeasuredOut<f64>>(),
+            (16 + 4_usize).div_ceil(a) * a
+        );
         assert_eq!(offset_of!(RmMeasuredOut<f64>, std_dev), 8);
         assert_eq!(offset_of!(RmMeasuredOut<f64>, note), 16);
         assert_eq!(size_of::<RmMeasuredOut<f32>>(), 12);
