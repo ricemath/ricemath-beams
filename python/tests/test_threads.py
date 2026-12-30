@@ -20,6 +20,7 @@ def outcome(row: list[str]) -> tuple:
         return ("error", type(error), error.status, error.name)
 
 
+@pytest.mark.needs_os
 def test_threads_equal_serial() -> None:
     """Given 8 threads and 4 runs of each line, when run, then each equals the serial outcome."""
     # The C library has no state, each call makes its own detail struct, and ctypes releases the

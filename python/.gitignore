@@ -4,3 +4,4 @@ NOTICE
 pyrmathbeams/_lib/
 pyrmathbeams/*.so
 pyrmathbeams/*.pyd
+python/tests/fixture_results.tsv

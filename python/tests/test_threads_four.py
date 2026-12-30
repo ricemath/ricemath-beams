@@ -9,12 +9,14 @@ import importlib
 import sys
 from concurrent.futures import ThreadPoolExecutor
 
+import pytest
 from test_replay import read_lines
 from test_threads import outcome
 
 WORKERS = 4
 
 
+@pytest.mark.needs_os
 def test_four_threads_equal_serial() -> None:
     """Given 4 threads and every line, when run, then each outcome equals the serial outcome."""
     rows, _ = read_lines()
