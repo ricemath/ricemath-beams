@@ -15,6 +15,8 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-beams-capi
+      - name: Install cpanm
+        run: sudo apt-get update && sudo apt-get install -y cpanminus
       - name: Install Perl test dependencies
         run: cpanm --notest FFI::Platypus Test2::V0
       - name: Build and test the distribution tarball
@@ -73,6 +75,8 @@ jobs:
             echo "MetaCPAN returned HTTP $status" >&2
             exit 1
           fi
+      - name: Install cpanm
+        run: sudo apt-get update && sudo apt-get install -y cpanminus
       - name: Install CPAN uploader
         if: steps.metacpan.outputs.exists != 'true'
         run: cpanm --notest CPAN::Uploader

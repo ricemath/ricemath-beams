@@ -14,6 +14,8 @@ Compared with the 0.1.2 packages (tags `py-v0.1.2` and `c-v0.1.2`):
 
 ### Changes
 
+- CI: the CPAN workflow `cpan.yml` installs `cpanminus` with apt in an `Install cpanm` step before each `cpanm` call, because the ubuntu-24.04 runner no longer has `cpanm`.
+
 - R: the page r/README.md has an Install block that builds the C library with `cargo build --release --locked -p ricemath-beams-capi` and then runs `R CMD INSTALL r`, from a fresh clone. A testthat test runs the examples of the page in order.
 
 - C: the shared library names itself, not the build folder, so a program that links with it on macOS or Linux finds it where it is installed. The release archives are checked for this name and run from a folder with no build folder.
