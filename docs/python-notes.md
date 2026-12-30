@@ -139,7 +139,12 @@ print(beams._BACKEND in ("pyo3", "ctypes"))
   Pyodide test environment; tests with the marker `needs_os` (threads) are skipped there, see
   `python/tests/conftest.py`. The job checks that the wheel is at most 5 MB, uploads `wheels-pyodide`, and
   `publish` needs it. To repeat for another library: copy the job, change the package and replay names,
-  keep the pins. The GitHub run is still to do: the job did not run offline (the flags are not proven).
+  keep the pins, set `RUSTUP_TOOLCHAIN: "1.93.0"` in the job `env` (so it overrides `rust-toolchain.toml`,
+  which wins over `rustup default`), use `{package}/tests` in `test-command` under
+  `[tool.cibuildwheel.pyodide]`, and put any test environment variables (such as
+  `RICEMATH_BEAMS_RESULTS={package}/tests/fixture_results.tsv`) inline at the front of `test-command`
+  instead of `test-environment` (cibuildwheel does not replace `{package}` in `test-environment`). The
+  job passed in GitHub run 52681196149 on 2026-12-29.
 
 ## Uncertainty protocol
 
