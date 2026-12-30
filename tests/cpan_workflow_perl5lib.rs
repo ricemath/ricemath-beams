@@ -1,4 +1,4 @@
-//! Checks the CPAN workflow: every job that calls cpanm also writes PERL5LIB to GITHUB_ENV, so the
+//! Checks the CPAN workflow: every job that calls cpanm also writes PERL5LIB to `GITHUB_ENV`, so the
 //! modules that cpanm installs in ~/perl5 (when it is not root) are found by the later steps.
 
 #![cfg(test)]
@@ -17,9 +17,8 @@ fn jobs(text: &str) -> Vec<(String, String)> {
     let body = &text[text.find("\njobs:\n").expect("jobs key") + 1..];
     let mut out: Vec<(String, String)> = Vec::new();
     for line in body.lines() {
-        let is_header = line.starts_with("  ")
-            && !line.starts_with("   ")
-            && line.trim_end().ends_with(':');
+        let is_header =
+            line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':');
         if is_header {
             out.push((line.trim().trim_end_matches(':').to_string(), String::new()));
         } else if let Some((_, job)) = out.last_mut() {
