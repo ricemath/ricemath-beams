@@ -1706,9 +1706,7 @@ Give span, section, load position, E and I in that order. Span, E and I must be 
 
 Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
 
-<!-- bibliography:start -->
-Sources and methods: 20 of the 42 public functions of the checked modules are complete; 22 are in the gap list. See [the bibliography](docs/pages/bibliography.md) and [docs/missing-citations.txt](docs/missing-citations.txt).
-<!-- bibliography:end -->
+The [bibliography](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/bibliography.md) names the source of each function.
 
 ## Numbers with an uncertainty
 

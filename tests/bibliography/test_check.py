@@ -99,6 +99,10 @@ class Check(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("differs from what --write gives", out)
 
+    def test_files_not_in_git_are_written_and_not_compared(self):
+        code, out = run({"docs/bibliography/works.bib": "edited\n", "docs/pages/bibliography.md": "edited\n"})
+        self.assertEqual((code, "differs" in out), (0, False), out)
+
     def test_spec_read_more_than_register_fails(self):
         spec = "citations:\n  - source: x\n    work: w1\n    locator: p 1\n    read: direct\n"
         code, out = run({"spec/s.yaml": spec})

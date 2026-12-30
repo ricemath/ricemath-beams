@@ -40,7 +40,7 @@ WORD = {
 }
 BIB = "docs/bibliography"
 COMPLETE: dict[str, bool] = {}
-MARK_A, MARK_B = "<!-- bibliography:start -->", "<!-- bibliography:end -->"
+NOT_IN_GIT = {f"{BIB}/works.bib", "docs/pages/bibliography.md"}
 
 PUB = re.compile(r"^(\s*)pub (?:const )?fn (\w+)")
 IMPL = re.compile(r"^impl(?:<[^>]*>)?\s+(\w+)")
@@ -340,16 +340,6 @@ def functions_md(text: str, found: dict, funcs: dict, works: dict) -> str:
     return "".join(out)
 
 
-def readme_text(text: str, found: dict, complete: dict) -> str:
-    n, ok = len(found), sum(1 for v in complete.values() if v)
-    line = (f"{MARK_A}\nSources and methods: {ok} of the {n} public functions of the checked modules are "
-            f"complete; {n - ok} are in the gap list. See [the bibliography]"
-            f"(docs/pages/bibliography.md) and [docs/missing-citations.txt](docs/missing-citations.txt).\n{MARK_B}")
-    if MARK_A in text:
-        return re.sub(re.escape(MARK_A) + r".*?" + re.escape(MARK_B), lambda _: line, text, flags=re.DOTALL)
-    return text.replace("\n## Numbers with an uncertainty", f"\n{line}\n\n## Numbers with an uncertainty", 1)
-
-
 def generated(root: Path, scope: list[str], found, works, funcs, complete) -> dict[str, str]:
     COMPLETE.clear()
     COMPLETE.update(complete)
@@ -367,9 +357,6 @@ def generated(root: Path, scope: list[str], found, works, funcs, complete) -> di
     p = root / "docs/pages/functions.md"
     if p.exists():
         files["docs/pages/functions.md"] = functions_md(p.read_text(), found, funcs, works)
-    p = root / "README.md"
-    if p.exists():
-        files["README.md"] = readme_text(p.read_text(), found, complete)
     return files
 
 
@@ -384,13 +371,16 @@ def main(argv: list[str]) -> int:
     root, scope = Path(a.root), [s for s in a.scope.split(",") if s]
     found, works, funcs, gaps, complete, faults = all_state(root, scope)
     files = generated(root, scope, found, works, funcs, complete)
-    if a.write:
-        for rel, text in files.items():
+    for rel, text in files.items():
+        if a.write or rel in NOT_IN_GIT:
             (root / rel).parent.mkdir(parents=True, exist_ok=True)
             if not (root / rel).exists() or (root / rel).read_text() != text:
                 (root / rel).write_text(text)
+    if a.write:
         return 0
     for rel, text in files.items():
+        if rel in NOT_IN_GIT:
+            continue
         f = root / rel
         if not f.exists() or f.read_text() != text:
             faults.append(f"{rel}: differs from what --write gives; run python3 -I tools/bibliography.py --write")
