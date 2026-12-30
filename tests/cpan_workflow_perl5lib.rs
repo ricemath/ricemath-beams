@@ -6,9 +6,15 @@
 use std::fs;
 use std::path::PathBuf;
 
-fn workflow_text() -> String {
+/// Returns the workflow text, or `None` when the crate package has no `.github` folder (the
+/// packaged crate carries no workflows, so the check runs only in the repository).
+fn workflow_text() -> Option<String> {
     let full = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".github/workflows/cpan.yml");
-    fs::read_to_string(&full).unwrap_or_else(|e| panic!("{}: {e}", full.display()))
+    if !full.exists() {
+        eprintln!("skipped: {} is not in the package", full.display());
+        return None;
+    }
+    Some(fs::read_to_string(&full).unwrap_or_else(|e| panic!("{}: {e}", full.display())))
 }
 
 /// Splits the workflow into jobs: each job starts with a line of two spaces, a name and a colon,
@@ -31,7 +37,9 @@ fn jobs(text: &str) -> Vec<(String, String)> {
 
 #[test]
 fn given_cpan_jobs_when_read_then_each_job_that_calls_cpanm_writes_perl5lib_to_github_env() {
-    let text = workflow_text();
+    let Some(text) = workflow_text() else {
+        return;
+    };
     let all = jobs(&text);
     assert!(!all.is_empty(), "no jobs found in cpan.yml");
     let mut checked = 0;
