@@ -16,7 +16,11 @@ jobs:
       - name: Build the C library
         run: cargo build --locked --release -p ricemath-beams-capi
       - name: Install cpanm
-        run: sudo apt-get update && sudo apt-get install -y cpanminus
+        # cpanm installs in ~/perl5 when it is not root: the next steps must find the modules there.
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install Perl test dependencies
         run: cpanm --notest FFI::Platypus Test2::V0
       - name: Build and test the distribution tarball
@@ -76,7 +80,11 @@ jobs:
             exit 1
           fi
       - name: Install cpanm
-        run: sudo apt-get update && sudo apt-get install -y cpanminus
+        # cpanm installs in ~/perl5 when it is not root: the next steps must find the modules there.
+        run: |
+          sudo apt-get update && sudo apt-get install -y cpanminus
+          echo "PERL5LIB=$HOME/perl5/lib/perl5" >> "$GITHUB_ENV"
+          echo "$HOME/perl5/bin" >> "$GITHUB_PATH"
       - name: Install CPAN uploader
         if: steps.metacpan.outputs.exists != 'true'
         run: cpanm --notest CPAN::Uploader

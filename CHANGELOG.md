@@ -5,6 +5,7 @@ What is new for a user of each release. The date is the day that the release wen
 
 ## 0.2.0
 
+- Perl: the CPAN workflow sets `PERL5LIB` and `PATH` to the `~/perl5` folder of cpanm, so the Perl modules it installs are found when the job is not root.
 - Python: a wheel for Pyodide (`pyemscripten_2026_0_wasm32`, abi3), built by the `pyodide` job of the release workflow.
 - Tests: two test fixes for the release check (no library change). The wasm metadata test compares status names by text, not by literal address; the SONAME test runs only on the glibc target and uses the linker of `CARGO_TARGET_<TRIPLE>_LINKER`, then `CC`, then `cc`.
 
