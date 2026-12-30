@@ -848,7 +848,7 @@ mod tests {
     use core::{
         ffi::CStr,
         fmt::Debug,
-        mem::{offset_of, size_of},
+        mem::{align_of, offset_of, size_of},
         ptr,
     };
     // Assertions live in helpers to keep each test under the cognitive complexity limit.
@@ -1215,7 +1215,7 @@ mod tests {
                 size_of::<RmBeamsLoad<f64>>(),
                 offset_of!(RmBeamsLoad<f64>, args),
             ),
-            &(40, 8),
+            &(align_of::<f64>() + 32, align_of::<f64>()),
         );
         same(&size_of::<RmBeamsSpanLoad<f32>>(), &16);
     }
@@ -1279,7 +1279,7 @@ mod tests {
         { same(text(rm_beams_status_name(status)).as_str(), name); } same(text(rm_beams_status_name(99)).as_str(), "unknown");
         let source = include_str!("../../tests/fixtures.rs"); for (kind, name) in (0..17).zip(source .split("const FUNCTIONS") .nth(1) .unwrap() .split('"') .skip(1)
         .step_by(2)) { same(text(rm_beams_kind_name(kind)).as_str(), name); } assert!(rm_beams_kind_name(17).is_null());
-        same(text(rm_beams_version()).as_str(), ricemath_beams::VERSION); same( &( size_of::<RmBeamsBeam<f64>>(), offset_of!(RmBeamsBeam<f64>, args) ), &(40, 8)
+        same(text(rm_beams_version()).as_str(), ricemath_beams::VERSION); same( &( size_of::<RmBeamsBeam<f64>>(), offset_of!(RmBeamsBeam<f64>, args) ), &(align_of::<f64>() + 32, align_of::<f64>())
         ); same( &( size_of::<RmBeamsBeam<f32>>(), offset_of!(RmBeamsBeam<f32>, args) ), &(20, 4) ); }
     }
 }

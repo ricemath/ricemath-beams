@@ -1,7 +1,9 @@
 //! Replay `tests/data/uncertain_reference.tsv` through the uncertain C exports, and test the edge cases.
 #[cfg(test)]
 mod t {
-    use core::{mem::MaybeUninit, mem::offset_of, mem::size_of, ptr::null, ptr::null_mut};
+    use core::{
+        mem::MaybeUninit, mem::align_of, mem::offset_of, mem::size_of, ptr::null, ptr::null_mut,
+    };
     use ricemath_beams_capi::uncertain::*;
     use ricemath_beams_capi::*;
 
@@ -58,14 +60,24 @@ mod t {
     fn layout_is_frozen() {
         assert_eq!(size_of::<RmMeasured<f64>>(), 16);
         assert_eq!(size_of::<RmMeasured<f32>>(), 8);
-        assert_eq!(size_of::<RmMeasuredOut<f64>>(), 24);
+        // Two f64 (16 bytes), then an i32 at 16: the size rounds up to the alignment of f64 (8 on
+        // 64-bit, 4 on 32-bit x86), so the size is 24 or 20.
+        let a = align_of::<f64>();
+        assert_eq!(
+            size_of::<RmMeasuredOut<f64>>(),
+            (16 + 4_usize).div_ceil(a) * a
+        );
         assert_eq!(offset_of!(RmMeasuredOut<f64>, std_dev), 8);
         assert_eq!(offset_of!(RmMeasuredOut<f64>, note), 16);
         assert_eq!(size_of::<RmMeasuredOut<f32>>(), 12);
         assert_eq!(offset_of!(RmMeasuredOut<f32>, note), 8);
-        assert_eq!(offset_of!(RmBeamsBeamU<f64>, args), 8);
-        assert_eq!(size_of::<RmBeamsBeamU<f64>>(), 72);
-        assert_eq!(size_of::<RmBeamsUReactions<f64>>(), 96);
+        // The u32 kind is followed by four RmMeasured<f64>: the offset is the alignment of f64.
+        assert_eq!(offset_of!(RmBeamsBeamU<f64>, args), align_of::<f64>());
+        assert_eq!(size_of::<RmBeamsBeamU<f64>>(), align_of::<f64>() + 64);
+        assert_eq!(
+            size_of::<RmBeamsUReactions<f64>>(),
+            4 * size_of::<RmMeasuredOut<f64>>()
+        );
     }
 
     fn plain_reactions(beam: &RmBeamsBeam<f64>) -> Vec<f64> {
