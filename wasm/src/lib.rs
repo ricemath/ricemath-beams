@@ -570,7 +570,12 @@ fn address<T>(ptr: *const T) -> u32 {
 }
 // The name of a status; one function gives it, so tests compare its text, not a literal's address.
 fn status_cstr(status: i32) -> &'static CStr {
-    if status == RM_BEAMS_WASM_BAD_CALL { c"bad_call" } else { rm_beams_status_name(status) }
+    if status == RM_BEAMS_WASM_BAD_CALL {
+        c"bad_call"
+    } else {
+        // SAFETY: rm_beams_status_name returns a static nul-terminated string for every status.
+        unsafe { CStr::from_ptr(rm_beams_status_name(status)) }
+    }
 }
 macro_rules! exports {
     ($($(#[$doc:meta])* fn $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty $body:block)*) => {$(
