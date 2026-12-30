@@ -21,6 +21,7 @@ env:
 
 jobs:
   wheels:
+    if: false  # trial branch: only the Pyodide job
     permissions:
       contents: read
     uses: ./.github/workflows/platform-wheels.yml
