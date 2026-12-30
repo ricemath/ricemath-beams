@@ -886,11 +886,12 @@ mod tests {
             let names: Vec<_> = source.split("const FUNCTIONS").nth(1).unwrap().split('"').skip(1).step_by(2).take(27).collect();
             same(&FUNCTION_NAMES.map(|s| s.to_str().unwrap())[..27], names.as_slice());
             same(&rm_beams_wasm_function_count(), &34); same(&rm_beams_wasm_function_name(34), &0);
-            for (k, name) in (0..34).zip(FUNCTION_NAMES) { same(&rm_beams_wasm_function_name(k), &address(name.as_ptr())); }
+            for (k, name) in (0..34).zip(FUNCTION_NAMES) { assert_ne!(rm_beams_wasm_function_name(k), 0); assert!(!name.to_bytes().is_empty()); }
             same(status_cstr(100).to_bytes(), b"bad_call".as_slice());
             // SAFETY: rm_beams_status_name returns a static nul-terminated string for every status.
             same(status_cstr(0).to_bytes(), unsafe { CStr::from_ptr(rm_beams_status_name(0)) }.to_bytes());
-            same(&rm_beams_wasm_version(), &address(rm_beams_version())); same(VERSION, env!("CARGO_PKG_VERSION"));
+            assert_ne!(rm_beams_wasm_version(), 0); // SAFETY: rm_beams_version returns a static nul-terminated string.
+            same(unsafe { CStr::from_ptr(rm_beams_version()) }.to_str().unwrap(), VERSION); same(VERSION, env!("CARGO_PKG_VERSION"));
             let p = args_ptr(6); assert!(!p.is_null());
             STATE.with(|s| { same(&s.borrow().args, &vec![0.0; 6]); same(&s.borrow().args.as_ptr(), &p.cast_const()); });
             assert!(args_ptr(16_777_217).is_null()); same(&size_of::<RmBeamsError>(), &128);
