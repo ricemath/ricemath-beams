@@ -8,7 +8,13 @@ A beam is a long, stiff bar that carries weight, like a joist under a floor or a
 
 ## Install
 
-The package is not on CPAN yet. Until then, build it from the source. From the repository root:
+Install the package from CPAN:
+
+```sh
+cpanm Math::RiceMath::Beams
+```
+
+`cpanm` also installs the C library through `Alien::RiceMath`. To build the package from the source instead, use these commands from the repository root:
 
 ```sh
 cargo build --offline --locked --release -j 2 -p ricemath-beams-capi
@@ -17,13 +23,7 @@ export RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so"
 perl perl/examples/example.pl
 ```
 
-When the package is on CPAN, this command installs it:
-
-```sh
-cpanm Math::RiceMath::Beams
-```
-
-`cpanm` then installs the C library through `Alien::RiceMath`. To use another copy, download the prebuilt C library from the [release page](https://github.com/ricemath/ricemath-beams/releases). Set `RICEMATH_BEAMS_LIB` to its full path. You can also install the C library on your system and make it available to the loader.
+To use another copy of the C library, download the prebuilt C library from the [release page](https://github.com/ricemath/ricemath-beams/releases). Set `RICEMATH_BEAMS_LIB` to its full path. You can also install the C library on your system and make it available to the loader.
 
 - Perl version: 5.20 or later.
 - Platforms: Linux and macOS. On macOS the library suffix is `.dylib`.
@@ -646,7 +646,7 @@ The batch functions are in the Rust library only.
 
 Newest first. Only changes that a Perl user can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-beams/blob/main/CHANGELOG.md).
 
-- **Released:** `Math::RiceMath::Beams` has the influence, moving-load, extreme-value and continuous-beam functions, each in `f64` and `f32`, through the C library. The package is not on CPAN yet. Build it from the source, as the Install section shows.
+- **Released:** `Math::RiceMath::Beams` has the influence, moving-load, extreme-value and continuous-beam functions, each in `f64` and `f32`, through the C library. The package is on CPAN. You can also build it from the source, as the Install section shows.
 
 ## Help
 
