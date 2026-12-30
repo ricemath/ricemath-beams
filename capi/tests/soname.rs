@@ -46,18 +46,57 @@ fn shared_library() -> Result<PathBuf, Box<dyn Error>> {
 // The C compiler: the linker of the target from CARGO_TARGET_<TRIPLE>_LINKER when set, then CC, then cc.
 // The triple is found by its architecture, since no build script sets it for this test.
 fn c_compiler() -> std::ffi::OsString {
-    let prefix = format!(
-        "CARGO_TARGET_{}_",
-        std::env::consts::ARCH.to_ascii_uppercase()
-    );
-    std::env::vars_os()
-        .find(|(key, _)| {
-            key.to_str()
-                .is_some_and(|k| k.starts_with(&prefix) && k.ends_with("_LINKER"))
-        })
-        .map(|(_, value)| value)
+    let vars: Vec<(String, std::ffi::OsString)> = std::env::vars_os()
+        .filter_map(|(key, value)| key.into_string().ok().map(|key| (key, value)))
+        .collect();
+    linker_for_arch(std::env::consts::ARCH, &vars)
         .or_else(|| std::env::var_os("CC"))
         .unwrap_or_else(|| "cc".into())
+}
+
+// The linker variable of the target: CARGO_TARGET_<ARCH>_<TRIPLE>_LINKER, with no `_` after the
+// architecture. The architecture `x86` names its triple `I686`.
+fn linker_for_arch(arch: &str, vars: &[(String, std::ffi::OsString)]) -> Option<std::ffi::OsString> {
+    let name = if arch == "x86" {
+        "I686".to_string()
+    } else {
+        arch.to_ascii_uppercase()
+    };
+    let prefix = format!("CARGO_TARGET_{name}");
+    vars.iter()
+        .find(|(key, _)| key.starts_with(&prefix) && key.ends_with("_LINKER"))
+        .map(|(_, value)| value.clone())
+}
+
+#[test]
+fn given_each_architecture_when_linker_chosen_then_its_target_variable_wins() {
+    let cases = [
+        ("arm", "CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_LINKER"),
+        ("riscv64", "CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER"),
+        ("powerpc64", "CARGO_TARGET_POWERPC64LE_UNKNOWN_LINUX_GNU_LINKER"),
+        ("x86", "CARGO_TARGET_I686_UNKNOWN_LINUX_GNU_LINKER"),
+        ("x86_64", "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER"),
+        ("aarch64", "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER"),
+    ];
+    for (arch, name) in cases {
+        // A variable of another target is listed first and must not be chosen.
+        let vars = vec![
+            (
+                "CARGO_TARGET_SPARC64_UNKNOWN_LINUX_GNU_LINKER".to_string(),
+                "other".into(),
+            ),
+            (name.to_string(), "mine".into()),
+        ];
+        let chosen = linker_for_arch(arch, &vars);
+        assert_eq!(chosen.as_deref(), Some(std::ffi::OsStr::new("mine")), "{arch}");
+    }
+}
+
+#[test]
+fn given_empty_list_when_linker_chosen_then_none() {
+    for arch in ["arm", "riscv64", "powerpc64", "x86", "x86_64", "aarch64"] {
+        assert!(linker_for_arch(arch, &[]).is_none(), "{arch}");
+    }
 }
 
 fn dynamic_section(path: &PathBuf) -> Result<String, Box<dyn Error>> {
