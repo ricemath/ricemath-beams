@@ -4,6 +4,7 @@
 Run it in a fresh process: `python gil_probe.py`. The output is `[before, after]`.
 """
 
+import importlib
 import json
 import sys
 
@@ -12,7 +13,7 @@ def main() -> None:
     """Read `sys._is_gil_enabled()` before and after the import of pyrmathbeams."""
     check = getattr(sys, "_is_gil_enabled", lambda: True)
     before = check()
-    import pyrmathbeams  # noqa: F401
+    importlib.import_module("pyrmathbeams")
 
     print(json.dumps([before, check()]))
 
