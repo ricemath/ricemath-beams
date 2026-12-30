@@ -1,6 +1,6 @@
 # beams, for Go
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-beams/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-beams/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-beams/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-beams/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-beams/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-beams/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-beams/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-beams/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-beams/blob/main/cobol/README.md)
 
 [![Go Reference](https://pkg.go.dev/badge/ricemath.com/beams.svg)](https://pkg.go.dev/ricemath.com/beams)
 
@@ -10,7 +10,7 @@ The package `beams` is the Go port of the Rust crate `ricemath-beams`. It uses o
 
 ## Install
 
-The Go module is not released today. `go get` does not work yet. Build it from a checkout of the repository:
+Install the module with `go get ricemath.com/beams@v0.1.2`. To build it from a checkout of the repository instead:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-beams
@@ -1160,20 +1160,35 @@ The reference data holds 5,489 rows for `float64` and 5,374 rows for `float32`, 
 The largest error is 1.135 for `float64` and 1.123 for `float32`, in units of machine epsilon times the size of the result. These values were measured on that data. They are not global limits.
 The Go `math` functions are not the `libm` functions of the Rust crate, so a result can differ from the Rust result in the last bits.
 
-Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
+Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel, beam_check
 
 The batch functions are in the Rust library only.
+
+### InfluenceDeflection
+
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
+
+Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
+
+### InfluenceSlope
+
+**In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
+
+Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
 
 ## Release notes
 
 Newest first. Only changes that a Go user can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-beams/blob/main/CHANGELOG.md).
 
-- **Unreleased:** the Go module has the same beam functions as the Rust crate, in `float32` and `float64`. Build it from a checkout, as the Install section shows. `go get` does not work yet.
+- **Released:** the Go module `ricemath.com/beams` v0.1.2 has the same beam functions as the Rust crate, in `float32` and `float64`. Install it with `go get ricemath.com/beams@v0.1.2`, or build it from a checkout, as the Install section shows.
 - The functions follow the Rust crate release 0.1.0 (2026-12-07) and release 0.1.1 (2026-12-08). Release 0.1.1 changed no function and no result.
 
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
+
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
 
 ## Technical notes
 

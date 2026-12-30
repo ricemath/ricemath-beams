@@ -1,6 +1,6 @@
 # C API of ricemath-beams, for C
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-beams/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-beams/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-beams/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-beams/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-beams/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-beams/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-beams/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-beams/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-beams/blob/main/cobol/README.md)
 
 A beam is a long, stiff bar that carries weight, like a joist under a floor or a shelf on a wall. When a weight sits on a beam, the beam bends a little. This library tells you how much it bends and how hard the beam and its supports work. You give it the length of the beam, how it is held and what weight it carries. It gives back numbers that you can check against a limit. Engineers, builders, students and design programs use it. For example, give it a 4 metre beam on two supports with a weight of 10 kilonewtons in the middle (a kilonewton is a force of about 100 kilograms of weight). It answers that each support carries 5 kilonewtons.
 
@@ -23,7 +23,7 @@ Link the static library:
 cc -std=c99 -I capi/include prog.c target/release/libricemath_beams_capi.a -ldl -lpthread -lm
 ```
 
-Link the shared library, and set `LD_LIBRARY_PATH` to run the program:
+The shared library names itself, not its build folder: on Linux its SONAME is `libricemath_beams_capi.so`, and on macOS its install name is `@rpath/libricemath_beams_capi.dylib`, so a program finds it through an rpath or a standard folder. Link the shared library, and set `LD_LIBRARY_PATH` to run the program when the library is in another folder:
 
 ```sh
 cc -std=c99 -I capi/include prog.c -L target/release -lricemath_beams_capi -lm
@@ -48,11 +48,35 @@ It contains `include/ricemath_beams.h`, the libraries in `lib/`, and `LICENSE-MI
 | `x86_64-apple-darwin` | `libricemath_beams_capi.dylib` | `libricemath_beams_capi.a` |
 | `aarch64-apple-darwin` | `libricemath_beams_capi.dylib` | `libricemath_beams_capi.a` |
 | `x86_64-pc-windows-msvc` | `ricemath_beams_capi.dll` | `ricemath_beams_capi.dll.lib` (import) and `ricemath_beams_capi.lib` (static, if built) |
+| `aarch64-pc-windows-msvc` | `ricemath_beams_capi.dll` | `ricemath_beams_capi.dll.lib` (import) and `ricemath_beams_capi.lib` (static, if built) |
 
 The Linux archives are built on Ubuntu 24.04.
 Use a compatible system with glibc 2.39 or later.
 The Windows archives use the MSVC ABI.
 Keep the DLL on the program search path when you use its import library.
+
+### Archives for a processor level
+
+The normal archive is the baseline build. Use it unless you know the processor level.
+The level archives are for x86-64 Linux and Windows only. Their names end with `-<level>`, for example
+`ricemath-beams-capi-<version>-x86_64-unknown-linux-gnu-x86-64-v3.tar.gz`.
+Every level build turns off fused multiply-add. A replay of the stored results gives the same bits as the baseline build.
+
+| Archive | Level | Use |
+|---|---|---|
+| Baseline (recommended): `ricemath-beams-capi-<version>-<target>` | Baseline of the target | Any processor of the target. Six targets. |
+| `ricemath-beams-capi-<version>-<target>-x86-64-v3` | x86-64-v3 | Processors with AVX2, BMI2 and FMA. Linux and Windows x86-64. |
+| `ricemath-beams-capi-<version>-<target>-x86-64-v4` | x86-64-v4 | Processors with AVX-512 (F, BW, CD, DQ, VL). Linux and Windows x86-64. |
+
+To see the level of a Linux processor, run:
+
+```sh
+/lib64/ld-linux-x86-64.so.2 --help
+```
+
+The list at the end shows lines such as `x86-64-v3 (supported, searched)`.
+A program stops on a processor below the level of its archive. Use the baseline archive when you are not sure.
+If a release runner has no AVX-512, the x86-64-v4 archive is built and not run. The release text then says `built and not run`.
 
 Download `SHA256SUMS.txt` and the archives from the same release into one folder.
 Verify the files before you extract them:
@@ -61,7 +85,7 @@ Verify the files before you extract them:
 sha256sum -c SHA256SUMS.txt
 ```
 
-This command checks all five archives.
+This command checks all ten archives.
 If you download only one archive, select its line first:
 
 ```sh
@@ -74,7 +98,7 @@ Use the extracted `include/` and `lib/` paths in your compiler command.
 
 ## Quick start
 
-The program below is `capi/examples/example.c`. It gets reactions, extreme values, values at a place, a beam with many loads, a moving train and a continuous beam. At the end it makes an error on purpose and reads the status code and the error detail. The gate builds it with the static and the shared library, runs both, and compares each output with the block after it.
+The program below is `capi/examples/example.c`. It gets reactions, extreme values, values at a place, a beam with many loads, a moving train and a continuous beam. At the end it makes an error on purpose and reads the status code and the error detail. It is built with the static and the shared library, runs both, and compares each output with the block after it.
 
 ```c
 /* Example of docs/c-api.md: the gate builds it and compares its output with the document. */
@@ -183,6 +207,7 @@ Every function takes the output pointer `out`, then the optional error pointer `
 - [`continuous_at`](#continuous_at)
 - [`continuous_extremes`](#continuous_extremes)
 - [`search_extremes`](#search_extremes)
+- [`beam_check`](#beam_check)
 - [`reactions`](#reactions)
 - [`at`](#at)
 - [`extremes`](#extremes)
@@ -1077,7 +1102,7 @@ printf("%d %.15g\n", (int)s, v);
 
 ### `influence_deflection`
 
-- **In plain words:** Answers: how much does the beam bend at one chosen section when a unit force stands at one place?
+- **In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 - **Call:**
 
@@ -1118,7 +1143,7 @@ printf("%d %.15g\n", (int)s, v);
 
 ### `influence_slope`
 
-- **In plain words:** Answers: how much does the beam turn at one chosen section when a unit force stands at one place?
+- **In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 - **Call:**
 
@@ -1529,6 +1554,39 @@ printf("%d %.15g %.15g %.15g %.15g\n", (int)s, x.moment_value, x.moment_x, x.def
 
 - **Method:** Uses the exact textbook equations for the peak of that beam type. Types without this method use `search_extremes`.
 
+### `beam_check`
+
+- **In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+- **Call:** `rm_beams_beam_check(length, case_kind, a, load, e, i, extreme_fibre, &out, &detail)`; the single precision form is `rm_beams_beam_check_f32`.
+
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | `double` | length | Length of the beam. | Above 0, finite. |
+| `case_kind` | `int32_t` | none | One of `RM_BEAMS_CASE_SIMPLE_POINT`, `RM_BEAMS_CASE_SIMPLE_UNIFORM`, `RM_BEAMS_CASE_CANTILEVER_POINT`, `RM_BEAMS_CASE_CANTILEVER_UNIFORM`, `RM_BEAMS_CASE_FIXED_POINT`, `RM_BEAMS_CASE_FIXED_UNIFORM`, `RM_BEAMS_CASE_PROPPED_POINT`, `RM_BEAMS_CASE_PROPPED_UNIFORM`. | A constant of the list. |
+| `a` | `double` | length | Where the force acts, from the left end. Ignored for a uniform case. | From 0 up to `length`, finite. |
+| `load` | `double` | force, or force per length | The force `p` of a point case, or the load `w` of a uniform case. Positive means down. | Any finite number. |
+| `e` | `double` | force per area | Modulus of elasticity. | Above 0, finite. |
+| `i` | `double` | length to the fourth power | Second moment of area. | Above 0, finite. |
+| `extreme_fibre` | `double` | length | Distance from the neutral axis to the outer edge. | Above 0, finite. |
+| `out` | `rm_beams_beam_check_t *` | none | Where the record goes. | Not null. |
+| `detail` | `rm_beams_error_detail *` | none | Where the error detail goes. | Null, or a valid pointer. |
+
+- **Result:** `rm_beams_beam_check_t`: `force_a`, `force_b`, `moment_a`, `moment_b`, `largest_shear`, `moment_value`, `moment_x`, `deflection_value`, `deflection_x`, `stress`, `span_ratio` and the flag `has_span_ratio`. `span_ratio` is NaN and `has_span_ratio` is 0 when the deflection is 0. A downward load gives a negative deflection.
+- **Errors:** The code is not 0 when an input is not finite or is outside its limits (the error names the argument: `length`, `a`, `p` or `w`, `e`, `i`, `extreme_fibre`), or a result is not finite. A null `out` gives `RM_BEAMS_NULL_POINTER`.
+- **Uncertainty:** Plain numbers only. A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them.
+- **Example:**
+
+```c
+rm_beams_beam_check_t r;
+int32_t s = rm_beams_beam_check(6.0, RM_BEAMS_CASE_SIMPLE_UNIFORM, 0.0, 10000.0, 210e9, 8.356e-5, 0.15, &r, NULL);
+printf("%d %.9g %.9g %.9g %d\n", (int)s, r.force_a, r.moment_value, r.largest_shear, r.has_span_ratio);
+```
+
+- **Method:** Joins the single functions of this library; no formula is written twice.
+
 ## Errors
 
 | Kind | Constant | Meaning |
@@ -1653,6 +1711,9 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
+
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
 
 ## Technical notes
 

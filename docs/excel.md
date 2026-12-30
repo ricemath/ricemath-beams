@@ -1,6 +1,6 @@
 # BEAMS, for Excel
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-beams/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-beams/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-beams/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-beams/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-beams/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-beams/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-beams/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-beams/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-beams/blob/main/cobol/README.md)
 
 A beam is a long, stiff bar that carries weight, like a joist under a floor or a shelf on a wall. When a weight sits on a beam, the beam bends a little. This library tells you how much it bends and how hard the beam and its supports work. You give it the length of the beam, how it is held and what weight it carries. It gives back numbers that you can check against a limit. Engineers, builders, students and design programs use it. For example, give it a 4 metre beam on two supports with a weight of 10 kilonewtons in the middle (a kilonewton is a force of about 100 kilograms of weight). It answers that each support carries 5 kilonewtons.
 
@@ -18,7 +18,7 @@ Once the add-in is loaded, type a formula with the `BEAMS.` prefix in a cell.
 
 ### Office add-in build and sideload
 
-These are **owner steps**; the gate does not sideload. Use an Excel host supporting custom functions and shared runtime.
+Do these steps by hand on your computer. Use an Excel host supporting custom functions and shared runtime.
 The URLs `https://localhost:3000/...` are placeholders for local HTTPS hosting.
 The repository provides no deployed service, HTTPS server or certificate.
 
@@ -42,8 +42,8 @@ The repository provides no deployed service, HTTPS server or certificate.
    `target/excel/dist/excel/manifest.xml`, and try the numeric formulas below.
    The exact upload entry depends on the host and its add-in policy.
 5. The online `office-addin-manifest validate target/excel/dist/excel/manifest.xml`
-   is an owner check with separately installed tooling. The gate runs only the
-   repository's offline manifest check. Live Excel, HTTPS trust, and online
+   is a check that you can run with separately installed tooling. The
+   repository has an offline manifest check. Live Excel, HTTPS trust, and online
    validation are not covered by Node tests.
 
 Build tools: use Cargo, Node 22, and TypeScript with erasable syntax and relative import-extension rewriting.
@@ -121,6 +121,9 @@ Examples use metres and kilonewtons. Steel has `e = 210e6` kN/m²; `i = 8e-5` m�
 | [BEAMS.CONTINUOUS_SPAN_ENDS](#continuous_span_ends) | `spans` (1–16 rows, length/w/p/a below) | `continuous::continuous_span_ends` | One row per span: left/right moment (F·L), left/right shear (F) |
 | [BEAMS.CONTINUOUS_AT](#continuous_at) | `spans` (1–16 rows), `span` (whole index, 0 to row count − 1), `x` (L, [0, selected length]), `e` (F/L², > 0), `i` (L⁴, > 0) | `continuous::continuous_at` | One row: shear (F), moment (F·L), slope (rad), deflection (L) |
 | [BEAMS.CONTINUOUS_EXTREMES](#continuous_extremes) | `spans` (1–16 rows), `e` (F/L², > 0), `i` (L⁴, > 0) | `continuous::continuous_extremes` | One row per span: moment (F·L), local x (L), deflection (L), local x (L) |
+| [BEAMS.LOADED_REACTIONS](#loaded_reactions) | `length` (L, > 0), `supports` (0 to 3), `loads` (rows of kind and values) | `LoadedBeam::reactions` | One row: force A, force B, moment A, moment B |
+| [BEAMS.LOADED_AT](#loaded_at) | `length`, `supports`, `loads`, `x` (L), `e` (F/L², > 0), `i` (L⁴, > 0) | `LoadedBeam::at` | One row: shear, moment, slope, deflection |
+| [BEAMS.LOADED_EXTREMES](#loaded_extremes) | `length`, `supports`, `loads`, `e`, `i` | `search_extremes` on a `LoadedBeam` | One row: moment, its position, deflection, its position |
 | [BEAMS.STIFFNESS_SOLVE](#stiffness_solve) | `spans` (1–16 rows), `supports`, `loads` | `stiffness::stiffness_solve` | One row per span: force A, force B, moment A, moment B, deflection A, slope A, deflection B, slope B |
 | [BEAMS.STIFFNESS_AT](#stiffness_at) | `spans`, `supports`, `loads`, `span`, `x` | `stiffness::stiffness_at` | One row: shear, moment, slope, deflection |
 
@@ -244,7 +247,7 @@ Examples use metres and kilonewtons. Steel has `e = 210e6` kN/m²; `i = 8e-5` m�
 
 ### `INFLUENCE_DEFLECTION`
 
-**In plain words:** Answers: how far does a moving unit weight bend the beam at one chosen section? Multiply the result by the weight.
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Call:** `=BEAMS.INFLUENCE_DEFLECTION(span, section, load_x, e, i)`
 
@@ -276,7 +279,7 @@ Examples use metres and kilonewtons. Steel has `e = 210e6` kN/m²; `i = 8e-5` m�
 
 ### `INFLUENCE_SLOPE`
 
-**In plain words:** Answers: how much does a moving unit weight tilt the beam at one chosen section? Multiply the result by the weight.
+**In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Call:** `=BEAMS.INFLUENCE_SLOPE(span, section, load_x, e, i)`
 
@@ -471,6 +474,101 @@ All entries are finite. Use 1 to 16 spans and the same e and i in all spans. End
 
 **Method:** Solves the three-moment equation for all spans, then adds the effect of the loads on the chosen span.
 
+### `LOADED_REACTIONS`
+
+**In plain words:** Answers: what are the support forces and end moments of one beam with several loads?
+
+**Call:** `=BEAMS.LOADED_REACTIONS(length, supports, loads)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | number or one numeric cell | L | Span length | Finite and greater than 0 |
+| `supports` | number or one numeric cell | none | Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple | Integer; 0 to 3; the fixed end is at the left |
+| `loads` | numeric range | mixed | One row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1 and w2 | At least one row; all entries finite |
+
+**Result:** One row of four numeric cells: force A (F), force B (F), moment A (F·L), moment B (F·L). Values keep their signs. Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: an input is outside its limits, or a result overflows. Correct that input. `#VALUE!`: other call failures; check the argument count and range shape.
+
+**Example:**
+
+```text
+=BEAMS.LOADED_REACTIONS(6,0,{0,2,10,0,0})
+```
+<!-- result of the formula above -->
+```text
+6.66666666667, 3.33333333333, 0.00000000000, 0.00000000000
+```
+
+**Method:** Adds the effect of each load on the chosen support type (the `reactions` function for one load).
+
+### `LOADED_AT`
+
+**In plain words:** Answers: what are shear, moment, slope and deflection at one place of one beam with several loads?
+
+**Call:** `=BEAMS.LOADED_AT(length, supports, loads, x, e, i)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | number or one numeric cell | L | Span length | Finite and greater than 0 |
+| `supports` | number or one numeric cell | none | Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple | Integer; 0 to 3; the fixed end is at the left |
+| `loads` | numeric range | mixed | One row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1 and w2 | At least one row; all entries finite |
+| `x` | number or one numeric cell | L | Position from the left end | Finite; 0 to length |
+| `e` | number or one numeric cell | F/L² | Modulus of elasticity | Finite and greater than 0 |
+| `i` | number or one numeric cell | L⁴ | Second moment of area | Finite and greater than 0 |
+
+**Result:** One row of four numeric cells: shear (F), moment (F·L), slope (radians), deflection (L, upward). Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: an input is outside its limits, or a result overflows. Correct that input. `#VALUE!`: other call failures; check the argument count and range shape.
+
+**Example:**
+
+```text
+=BEAMS.LOADED_AT(6,0,{0,2,10,0,0},3,210e6,8e-5)
+```
+<!-- result of the formula above -->
+```text
+-3.33333333333, 10.0000000000, 0.000165343915344, -0.00228174603175
+```
+
+**Method:** Adds the effect of each load at the chosen place (the `at` function for one load).
+
+### `LOADED_EXTREMES`
+
+**In plain words:** Answers: where are the largest bending moment and bend of one beam with several loads?
+
+**Call:** `=BEAMS.LOADED_EXTREMES(length, supports, loads, e, i)`
+
+**Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | number or one numeric cell | L | Span length | Finite and greater than 0 |
+| `supports` | number or one numeric cell | none | Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple | Integer; 0 to 3; the fixed end is at the left |
+| `loads` | numeric range | mixed | One row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1 and w2 | At least one row; all entries finite |
+| `e` | number or one numeric cell | F/L² | Modulus of elasticity | Finite and greater than 0 |
+| `i` | number or one numeric cell | L⁴ | Second moment of area | Finite and greater than 0 |
+
+**Result:** One row of four numeric cells: moment (F·L), moment position (L), deflection (L, upward), deflection position (L). Values keep their signs. Ties use the smaller position. Keep the result area empty so the cells can expand.
+
+**Errors:** `#NUM!`: an input is outside its limits, or a result overflows. Correct that input. `#VALUE!`: other call failures; check the argument count and range shape.
+
+**Example:**
+
+```text
+=BEAMS.LOADED_EXTREMES(6,0,{0,2,10,0,0},210e6,8e-5)
+```
+<!-- result of the formula above -->
+```text
+13.3333333333, 2.00000000000, -0.00230404678921, 2.73401367629
+```
+
+**Method:** Searches the summed result of all loads for the largest values (the `extremes` function for one load).
+
 ### `CONTINUOUS_EXTREMES`
 
 **In plain words:** Answers: where are the largest bending moment and bend in each span of a beam over several supports?
@@ -611,7 +709,7 @@ Office returns a row per continuous span; XLL returns a single row with each fou
 A single-axle train needs an empty spacing list. The worksheet signatures have no documented blank-cell representation for that list.
 For a reproducible worksheet example, use two axles and one spacing.
 
-Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
+Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes, beam_check
 
 These formulas use numeric beam records. The names in the exclusion list above are not worksheet functions.
 
@@ -661,7 +759,7 @@ The batch functions are in the Rust library only.
 
 ## Release notes
 
-### Unreleased
+### 0.2.0
 
 - Office and XLL add-ins are available from this checkout.
 - No AppSource release is available.
@@ -671,6 +769,196 @@ See the [full changelog](https://github.com/ricemath/ricemath-beams/blob/main/CH
 ## Help
 
 Report a problem on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
+
+## Uncertainty
+
+Existing formulas do not change. A cell holds one number, so the same function name
+cannot also take a value and standard deviation from separate cells. Use the `_U`
+name and append one standard deviation for each input, in the same order.
+An empty standard deviation cell counts as zero (an exact input). Each result spills
+one row with three cells: value, standard deviation, note. The note is empty unless
+an input or formula seam is within two standard deviations of a limit; read every
+`near_limit` warning, which names the input. Units are those of the plain input.
+The nominal result has the same bits as the plain formula. The standard deviation
+uses the complete gradient and independent input deviations; correlation is not
+an argument of these worksheet functions.
+
+| Plain formula | Formula with standard deviations |
+|---|---|
+| `=BEAMS.INFLUENCE_REACTION_A(4,2)` | `=BEAMS.INFLUENCE_REACTION_A_U(4,2,0.001,0.002)` |
+
+The plain formula returns `0.5`. The `_U` formula returns a row containing `0.5`,
+its standard deviation, and an empty note. Cell references can replace every number.
+A negative, infinite or NaN deviation is refused with a reason naming `std_dev`.
+A jump makes the single output unavailable and refuses the call; it never reports
+a misleading standard deviation. Continuous corners keep the value with a warning.
+
+| Function | Nominal inputs, followed by deviations in that order |
+|---|---|
+| `BEAMS.INFLUENCE_REACTION_A_U` | span, load_x, std_span, std_load_x |
+| `BEAMS.INFLUENCE_REACTION_B_U` | span, load_x, std_span, std_load_x |
+| `BEAMS.INFLUENCE_SHEAR_U` | span, section, load_x, std_span, std_section, std_load_x |
+| `BEAMS.INFLUENCE_MOMENT_U` | span, section, load_x, std_span, std_section, std_load_x |
+| `BEAMS.INFLUENCE_DEFLECTION_U` | span, section, load_x, e, i, std_span, std_section, std_load_x, std_e, std_i |
+| `BEAMS.INFLUENCE_SLOPE_U` | span, section, load_x, e, i, std_span, std_section, std_load_x, std_e, std_i |
+
+The add-in preserves its existing errors: `#NUM!` for nominal range errors,
+`#VALUE!` for a refused uncertainty call, with its reason in the error message.
+
+The core uncertain beam methods `reactions`, `at` and `extremes` have no existing
+Excel worksheet names and are outside this row. This includes SimplePoint,
+SimpleUniform, SimpleTriangular, SimpleEndMoments, CantileverPoint,
+CantileverUniform, CantileverEndCouple, CantileverTriangular, FixedUniform and
+ProppedUniform. Moving loads, search, continuous and stiffness functions have
+no core uncertain API and retain their existing worksheet forms.
+
+### `INFLUENCE_REACTION_A_U`
+
+**In plain words:** Gives the influence and its standard deviation using measured inputs.
+
+**Call:** `=BEAMS.INFLUENCE_REACTION_A_U(4,2,0.001,0.002)`
+
+**Inputs:** The nominal inputs and units of `INFLUENCE_REACTION_A`, followed by one nonnegative finite standard deviation per input in the same order. Empty deviation cells mean zero.
+
+**Result:** One row: value, standard deviation, note. Read every note.
+
+**Errors:** Nominal range errors give `#NUM!`; a refused uncertainty call gives `#VALUE!` and the reason, including a nearby jump.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_REACTION_A_U(4,2,0.001,0.002)
+```
+<!-- result of the formula above -->
+```text
+0.500000000000, 0.000515388203202, ""
+```
+
+**Method:** The core's complete gradient with independent input deviations; nearby continuous corners use the full conservative gradient and a warning.
+
+### `INFLUENCE_REACTION_B_U`
+
+**In plain words:** Gives the influence and its standard deviation using measured inputs.
+
+**Call:** `=BEAMS.INFLUENCE_REACTION_B_U(4,2,0.001,0.002)`
+
+**Inputs:** The nominal inputs and units of `INFLUENCE_REACTION_B`, followed by one nonnegative finite standard deviation per input in the same order. Empty deviation cells mean zero.
+
+**Result:** One row: value, standard deviation, note. Read every note.
+
+**Errors:** Nominal range errors give `#NUM!`; a refused uncertainty call gives `#VALUE!` and the reason, including a nearby jump.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_REACTION_B_U(4,2,0.001,0.002)
+```
+<!-- result of the formula above -->
+```text
+0.500000000000, 0.000515388203202, ""
+```
+
+**Method:** The core's complete gradient with independent input deviations; nearby continuous corners use the full conservative gradient and a warning.
+
+### `INFLUENCE_SHEAR_U`
+
+**In plain words:** Gives the influence and its standard deviation using measured inputs.
+
+**Call:** `=BEAMS.INFLUENCE_SHEAR_U(4,1,2,0.001,0.002,0.003)`
+
+**Inputs:** The nominal inputs and units of `INFLUENCE_SHEAR`, followed by one nonnegative finite standard deviation per input in the same order. Empty deviation cells mean zero.
+
+**Result:** One row: value, standard deviation, note. Read every note.
+
+**Errors:** Nominal range errors give `#NUM!`; a refused uncertainty call gives `#VALUE!` and the reason, including a nearby jump.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_SHEAR_U(4,1,2,0.001,0.002,0.003)
+```
+<!-- result of the formula above -->
+```text
+0.500000000000, 0.000760345316287, ""
+```
+
+**Method:** The core's complete gradient with independent input deviations; nearby continuous corners use the full conservative gradient and a warning.
+
+### `INFLUENCE_MOMENT_U`
+
+**In plain words:** Gives the influence and its standard deviation using measured inputs.
+
+**Call:** `=BEAMS.INFLUENCE_MOMENT_U(4,1,2,0.001,0.002,0.003)`
+
+**Inputs:** The nominal inputs and units of `INFLUENCE_MOMENT`, followed by one nonnegative finite standard deviation per input in the same order. Empty deviation cells mean zero.
+
+**Result:** One row: value, standard deviation, note. Read every note.
+
+**Errors:** Nominal range errors give `#NUM!`; a refused uncertainty call gives `#VALUE!` and the reason, including a nearby jump.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_MOMENT_U(4,1,2,0.001,0.002,0.003)
+```
+<!-- result of the formula above -->
+```text
+0.500000000000, 0.00125623445264, ""
+```
+
+**Method:** The core's complete gradient with independent input deviations; nearby continuous corners use the full conservative gradient and a warning.
+
+### `INFLUENCE_DEFLECTION_U`
+
+**In plain words:** Gives the influence and its standard deviation using measured inputs.
+
+**Call:** `=BEAMS.INFLUENCE_DEFLECTION_U(4,1,2,21,3,0.001,0.002,0.003,0.004,0.005)`
+
+**Inputs:** The nominal inputs and units of `INFLUENCE_DEFLECTION`, followed by one nonnegative finite standard deviation per input in the same order. Empty deviation cells mean zero.
+
+**Result:** One row: value, standard deviation, note. Read every note.
+
+**Errors:** Nominal range errors give `#NUM!`; a refused uncertainty call gives `#VALUE!` and the reason, including a nearby jump.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_DEFLECTION_U(4,1,2,21,3,0.001,0.002,0.003,0.004,0.005)
+```
+<!-- result of the formula above -->
+```text
+-0.0145502645503, 0.0000357464492097, ""
+```
+
+**Method:** The core's complete gradient with independent input deviations; nearby continuous corners use the full conservative gradient and a warning.
+
+### `INFLUENCE_SLOPE_U`
+
+**In plain words:** Gives the influence and its standard deviation using measured inputs.
+
+**Call:** `=BEAMS.INFLUENCE_SLOPE_U(4,1,2,21,3,0.001,0.002,0.003,0.004,0.005)`
+
+**Inputs:** The nominal inputs and units of `INFLUENCE_SLOPE`, followed by one nonnegative finite standard deviation per input in the same order. Empty deviation cells mean zero.
+
+**Result:** One row: value, standard deviation, note. Read every note.
+
+**Errors:** Nominal range errors give `#NUM!`; a refused uncertainty call gives `#VALUE!` and the reason, including a nearby jump.
+
+**Example:**
+
+```text
+=BEAMS.INFLUENCE_SLOPE_U(4,1,2,21,3,0.001,0.002,0.003,0.004,0.005)
+```
+<!-- result of the formula above -->
+```text
+-0.0119047619048, 0.0000268896596860, ""
+```
+
+**Method:** The core's complete gradient with independent input deviations; nearby continuous corners use the full conservative gradient and a warning.
+
+
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
 
 ## Technical notes
 

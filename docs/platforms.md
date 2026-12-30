@@ -94,32 +94,64 @@ checks the file that starts the upload. `wheels.yml` in this repository is the f
 
 | Platform | Build | Replay test of the installed wheel | State |
 | --- | --- | --- | --- |
-| `manylinux-x86_64` | `ubuntu-24.04`, manylinux container | clean venv on the runner | configured; awaiting CI |
-| `manylinux-aarch64` | `ubuntu-24.04-arm`, manylinux container | clean venv on the runner | configured; awaiting CI |
-| `macos-x86_64` | `macos-15-intel` | clean venv on the runner | configured; awaiting CI |
-| `macos-arm64` | `macos-15` | clean venv on the runner | configured; awaiting CI |
-| `windows-x86_64` | `windows-2022` | clean venv on the runner | configured; awaiting CI |
-| `windows-arm64` | `windows-11-arm` | clean venv on the runner | configured; awaiting CI |
-| `musllinux-x86_64` | `ubuntu-24.04`, `musllinux_1_2` | clean Alpine container | configured; awaiting CI |
-| `musllinux-aarch64` | `ubuntu-24.04-arm`, `musllinux_1_2` | clean Alpine container | configured; awaiting CI |
-| `manylinux-i686` | cross build, `i686-unknown-linux-gnu` | clean Debian container under QEMU | configured; awaiting CI |
-| `manylinux-armv7` | cross build, `armv7-unknown-linux-gnueabihf` | clean Debian container under QEMU | configured; awaiting CI |
-| `manylinux-s390x` | cross build, `s390x-unknown-linux-gnu` | clean Debian container under QEMU | configured; awaiting CI |
-| `manylinux-riscv64` | cross build, `riscv64gc-unknown-linux-gnu` | clean Debian container under QEMU | configured; awaiting CI |
-| `manylinux-ppc64le` | cross build, `powerpc64le-unknown-linux-gnu` | clean Debian container under QEMU | configured; awaiting CI |
+| `manylinux-x86_64` | `ubuntu-24.04`, manylinux container | clean venv on the runner | release 0.2.0 |
+| `manylinux-aarch64` | `ubuntu-24.04-arm`, manylinux container | clean venv on the runner | release 0.2.0 |
+| `macos-x86_64` | `macos-15-intel` | clean venv on the runner | release 0.2.0 |
+| `macos-arm64` | `macos-15` | clean venv on the runner | release 0.2.0 |
+| `windows-x86_64` | `windows-2022` | clean venv on the runner | release 0.2.0 |
+| `windows-arm64` | `windows-11-arm` | clean venv on the runner | release 0.2.0 |
+| `musllinux-x86_64` | `ubuntu-24.04`, `musllinux_1_2` | clean Alpine container | release 0.2.0 |
+| `musllinux-aarch64` | `ubuntu-24.04-arm`, `musllinux_1_2` | clean Alpine container | release 0.2.0 |
+| `manylinux-i686` | cross build, `i686-unknown-linux-gnu` | clean Debian container under QEMU | release 0.2.0 |
+| `manylinux-armv7` | cross build, `armv7-unknown-linux-gnueabihf` | clean Debian container under QEMU | release 0.2.0 |
+| `manylinux-s390x` | cross build, `s390x-unknown-linux-gnu` | clean Debian container under QEMU | release 0.2.0 |
+| `manylinux-riscv64` | cross build, `riscv64gc-unknown-linux-gnu` | clean Debian container under QEMU | release 0.2.0 |
+| `manylinux-ppc64le` | cross build, `powerpc64le-unknown-linux-gnu` | clean Debian container under QEMU | release 0.2.0 |
 
 Every test installs the wheel without dependencies in a clean environment and runs the replay
 of the fixtures against the results of the native example. The replay compares bits.
-These entries describe configured jobs, not successful builds. No run of these jobs has happened yet: the first GitHub run can show that the build tool or
-PyPI does not take a platform. Then the platform moves to the list below with the reason.
+These machine kinds are part of release 0.2.0, not of 0.1.2.
+The same release also builds the source package and free-threaded wheels for Python 3.14t
+(Linux x86_64, macOS arm64 and Windows x86_64).
+A platform that the build tool or PyPI does not take moves to the list below with the reason.
 
 ### Left out
 
 | Platform | Reason |
 | --- | --- |
-| Source package (sdist) | The owner deferred it to a dependent task. It needs a build backend that copies the Rust source of the library, of the C library and of the compiled module into the package, and a change of `python/pyproject.toml`. |
-| Free-threaded Python (`cp313t`) | Needs a second wheel built without abi3, because abi3 does not exist for free-threaded builds. Not built in this row. |
+| Free-threaded Python (`cp313t`) | The pinned PyO3 does not support free-threaded Python before 3.14. Release 0.2.0 builds `cp314t` only. |
 | Pyodide (WebAssembly) | Needs the `wasm32-unknown-emscripten` target, a pinned Emscripten version and a build with `pyodide build`. The C library is not used there. Not built in this row. |
+
+### Package kinds
+
+The input `package-kind` selects the kind. The default is `maturin`: a PyO3 module built with
+maturin and a replay test, as above. A caller that sets no new input needs no change.
+
+The kind `ctypes` is for a pure Python package in `python/` that loads the C library with ctypes,
+has its own build backend in `python/pyproject.toml` and has unittest tests. It runs the job
+`ctypes` on the six native platforms of the table above, with the same pinned actions, and it
+does not run maturin. Each job builds the C library with cargo (in a manylinux_2_28 container on
+Linux), copies it to `python/<package>/_lib/`, builds the wheel with `python -m build`, sets the
+platform tag with `python -m wheel tags`, installs the wheel in a clean virtual environment and
+runs `test-command`. Inputs for this kind:
+
+- `c-library-dir`: folder of the C library crate (default: the repository root).
+- `test-command`: default `python -m unittest discover -s python/tests -v`. It runs from the
+  repository root with the clean environment first on `PATH`.
+- `replay-package` and `replay-results-variable` are still required inputs but this kind does not use them.
+
+```yaml
+    uses: ricemath/ricemath-beams/.github/workflows/platform-wheels.yml@<FULL_COMMIT_SHA>
+    with:
+      package-kind: ctypes
+      python-package: czt
+      c-library-package: czt-capi
+      c-library-dir: capi
+      library-stem: czt_capi
+      replay-package: czt
+      replay-results-variable: UNUSED
+      test-command: python -m unittest discover -s python/tests
+```
 
 ### Call from another repository
 

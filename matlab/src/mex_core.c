@@ -5,6 +5,7 @@
 #include <string.h>
 #include "mex.h"
 #include "ricemath_beams.h"
+#include "ricemath_beams_uncertain.h"
 #define RM_MAX_IN 8
 #define RM_MAX_FIELDS 8
 #define RM_ARG_ID "ricemath:beams:argument"
@@ -180,6 +181,7 @@ static void run(const rm_mex_entry *e, const mxArray *prhs[], mxArray *plhs[],
         mxSetFieldByNumber(plhs[0], 0, (int)f, out[f]);
     }
 }
+#include "uncertain.h"
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     char name[128];
@@ -198,6 +200,10 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         for (size_t k = 0; k < RM_TABLE_SIZE; k++) {
             mxSetCell(plhs[0], (mwIndex)k, mxCreateString(rm_mex_table[k].name));
         }
+        return;
+    }
+    if (strcmp(name, "__uncertain") == 0) {
+        run_uncertain(nrhs, prhs, plhs);
         return;
     }
     for (size_t k = 0; k < RM_TABLE_SIZE; k++) {

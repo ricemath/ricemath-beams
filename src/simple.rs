@@ -19,6 +19,8 @@ use crate::input::{
 use crate::types::{Beam, ClosedFormExtremes, Extreme, Extremes, Factors, Reactions, Response};
 
 /// A simply supported span with one point force.
+/// It gives the support forces, and the shear, moment, slope and deflection at any place. Use it
+/// for a plank on two blocks with one load.
 ///
 /// ```
 /// use ricemath_beams::{Beam, SimplePoint};
@@ -60,6 +62,12 @@ impl<T: Float> SimplePoint<T> {
     /// let beam = SimplePoint::new(4.0_f64, 2.0, 10.0).unwrap();
     /// assert_eq!(beam.reactions().unwrap().force_a, 5.0);
     /// ```
+    ///
+    /// # How it fits
+    /// The textbook closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::ClosedFormExtremes::extremes`].
     ///
     /// # See also
     /// [`SimpleUniform::new`] for a full uniform load;
@@ -166,6 +174,7 @@ impl<T: Float> ClosedFormExtremes<T> for SimplePoint<T> {
 }
 
 /// A simply supported span with a uniform load on the full span.
+/// Use it for a floor joist that carries a floor.
 ///
 /// ```
 /// use ricemath_beams::{Beam, ClosedFormExtremes, SimpleUniform};
@@ -204,6 +213,12 @@ impl<T: Float> SimpleUniform<T> {
     /// let beam = SimpleUniform::new(6.0_f64, 10.0).unwrap();
     /// assert_eq!(beam.reactions().unwrap().force_a, 30.0);
     /// ```
+    ///
+    /// # How it fits
+    /// The textbook closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::ClosedFormExtremes::extremes`].
     ///
     /// # See also
     /// [`SimplePoint::new`] for a concentrated force;

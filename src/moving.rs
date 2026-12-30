@@ -58,6 +58,7 @@ fn checked<T: Float>(m: MovingMoment<T>) -> Result<MovingMoment<T>, Error> {
 }
 
 /// Largest bending moment at `section` as the train crosses the span.
+/// Use it to check one place of a bridge under a truck.
 ///
 /// The train needs at least one finite, nonnegative axle load and one finite,
 /// positive spacing between each pair. Candidates put each axle at the section;
@@ -82,9 +83,18 @@ fn checked<T: Float>(m: MovingMoment<T>) -> Result<MovingMoment<T>, Error> {
 /// # Ok::<(), ricemath_beams::Error>(())
 /// ```
 ///
+/// # How it fits
+/// A train of [axle](https://en.wikipedia.org/wiki/Axle) forces is the load. Each axle uses the
+/// idea of [`crate::influence_moment`].
+///
 /// # See also
 /// - [`moving_max_moment`]: absolute largest moment of the span.
 /// - [`influence_moment`](crate::influence_moment): one unit force at a given position.
+///
+/// # References
+///
+/// Method: `docs/methods/moving.md#moving_max_moment_at`.
+/// Source: not complete yet; the function is in docs/missing-citations.txt.
 pub fn moving_max_moment_at<T: Float>(
     span: T,
     section: T,
@@ -120,6 +130,7 @@ pub fn moving_max_moment_at<T: Float>(
 }
 
 /// Largest bending moment anywhere on the span as the train crosses it.
+/// Use it to find the worst moment anywhere on the span, and where it is.
 ///
 /// The train needs at least one finite, nonnegative axle load and finite,
 /// positive spacings between axles. For each consecutive group on the span,
@@ -145,9 +156,18 @@ pub fn moving_max_moment_at<T: Float>(
 /// # Ok::<(), ricemath_beams::Error>(())
 /// ```
 ///
+/// # How it fits
+/// A train of [axle](https://en.wikipedia.org/wiki/Axle) forces is the load. Each axle uses the
+/// idea of [`crate::influence_moment`].
+///
 /// # See also
 /// - [`moving_max_moment_at`]: largest moment at one section.
 /// - [`influence_moment`](crate::influence_moment): the influence ordinate used for each axle.
+///
+/// # References
+///
+/// Method: `docs/methods/moving.md#moving_max_moment`.
+/// Source: not complete yet; the function is in docs/missing-citations.txt.
 pub fn moving_max_moment<T: Float>(
     span: T,
     axles: &[T],

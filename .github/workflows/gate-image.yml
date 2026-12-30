@@ -1,0 +1,28 @@
+name: gate-image
+on:
+  workflow_dispatch:
+  push:
+    branches: ['dev-*', main]
+    paths: ['docker/gate/**', '.github/workflows/gate-image.yml']
+permissions:
+  contents: read
+  packages: write
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    env:
+      IMAGE: ghcr.io/ricemath/ricemath-gate
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Build
+        run: docker build -t "$IMAGE:${GITHUB_SHA}" docker/gate
+      - name: Check tools
+        run: docker run --rm "$IMAGE:${GITHUB_SHA}" check-tools.sh
+      - name: Sign in
+        run: echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${GITHUB_ACTOR}" --password-stdin
+      - name: Push image
+        run: docker push "$IMAGE:${GITHUB_SHA}"
+      - name: Digest
+        run: |
+          digest=$(docker inspect --format '{{index .RepoDigests 0}}' "$IMAGE:${GITHUB_SHA}")
+          echo "Image digest: \`$digest\`" >> "$GITHUB_STEP_SUMMARY"

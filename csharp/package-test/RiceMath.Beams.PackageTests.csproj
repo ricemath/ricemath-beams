@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>RiceMath.Beams.PackageTests</AssemblyName>
+    <RootNamespace>RiceMath.Beams.Tests</RootNamespace>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <RestoreSources>$(MSBuildThisFileDirectory)../../target/nuget/</RestoreSources>
+    <RestorePackagesPath>$(MSBuildThisFileDirectory)../../target/csharp/packages/</RestorePackagesPath>
+    <BeamsVersion Condition="'$(BeamsVersion)' == ''">0.0.0</BeamsVersion>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../tests/*.cs" />
+    <PackageReference Include="RiceMath.Beams" Version="$(BeamsVersion)" />
+  </ItemGroup>
+</Project>

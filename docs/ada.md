@@ -1,6 +1,6 @@
 # Ada library ricemath_beams
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-beams/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-beams/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-beams/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-beams/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-beams/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-beams/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-beams/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-beams/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-beams/blob/main/cobol/README.md)
 
 This library tells you how a beam bends and how hard its supports work.
 It uses Euler-Bernoulli theory with constant stiffness in each span.
@@ -9,22 +9,33 @@ and a search for the largest moment and deflection.
 
 ## Install
 
-Use an Ada 2022 compiler and Alire. When the crate is available in your Alire index:
+Use an Ada 2022 compiler and Alire. The crate is not in the Alire index yet, so use a copy of this repository. Make a copy first:
 
 ```sh
-alr with ricemath_beams
+git clone https://github.com/ricemath/ricemath-beams
 ```
 
-For a local clone, run this from your own Alire project:
+Then run this from your own Alire project. The crate name in `ada/alire.toml` is `ricemath_beams`:
 
 ```sh
 alr with ricemath_beams --use=/path/to/ricemath-beams/ada
 alr build
 ```
 
-Add `with "ricemath_beams";` to your project file. You can also build a clone
+Add `with "ricemath_beams";` to your project file. You can also build the copy
 with `gprbuild -p -j2 -P ada/ricemath_beams.gpr` from its root.
-The library needs no C or Rust library at run time.
+The plain calls are native Ada: the packages `Ricemath_Beams.Floats`, `Ricemath_Beams.Search`,
+`Ricemath_Beams.Continuous`, `Ricemath_Beams.Stiffness`, `Ricemath_Beams.Superposition` and
+`Ricemath_Beams.Moving`, and the plain calls of `Ricemath_Beams.Influence`, need no C library.
+The measured (uncertainty) overloads of `Ricemath_Beams.Influence` call the C library through the
+private package `Ricemath_Beams.Uncertain_C`, so a program that uses them needs the C library.
+Link it with this line (the `_capi` library is built from `capi/`):
+
+```sh
+gprbuild -P your_project.gpr -largs -Wl,--no-as-needed -L/path/to/library -lricemath_beams_capi
+```
+
+A program that uses only plain calls needs no C library at all.
 
 ## Types, units and signs
 
@@ -98,7 +109,7 @@ An Error is a value; it does not raise an exception.
 
 ### Influence_Deflection
 
-**In plain words:** Gives the deflection at a section for one unit force on a simple span.
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Call:** `IL.Influence_Deflection (Span, Section, Load_X, E, I : Real) return IL.Result`. **Units:** length / force.
 **Result and limits:** Value is a Real coefficient. All inputs must be finite. Span, E and I must be above zero. Positions must be inside the span.
@@ -107,7 +118,7 @@ An Error is a value; it does not raise an exception.
 
 ### Influence_Slope
 
-**In plain words:** Gives the slope at a section for one unit force on a simple span.
+**In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Call:** `IL.Influence_Slope (Span, Section, Load_X, E, I : Real) return IL.Result`. **Units:** radians / force.
 **Result and limits:** Value is a Real coefficient. All inputs must be finite. Span, E and I must be above zero. Positions must be inside the span.
@@ -176,6 +187,33 @@ An Error is a value; it does not raise an exception.
 **Result and limits:** Value is a Response. Index is the zero-based span; X is local to it.
 **Errors:** As Stiffness_Solve, then Invalid_Input names span or x.
 **Example:** `ST.Stiffness_At (Spans, [ST.Pinned, ST.Pinned], 0, 2.0)`.
+
+### Loaded_Reactions
+
+**In plain words:** Gives the support forces and end moments of one beam with several loads.
+
+**Call:** `BM.Loaded_Reactions (Length : Real; Supports : BM.T.Supports; Loads : BM.Load_Array) return BM.Reactions_Result`. **Units:** forces: force; moments: force * length. BM is an instance of Ricemath_Beams.Superposition.
+**Result and limits:** Value is Reactions. Length is above 0. Each load lies inside the beam. A fixed end is at the left.
+**Errors:** Invalid_Input names length or loads; No_Value means that a result is not finite.
+**Example:** `BM.Loaded_Reactions (6.0, BM.T.Simple_Simple, [(BM.T.Point, 2.0, 10.0)])`.
+
+### Loaded_At
+
+**In plain words:** Answers: what are shear, moment, slope and deflection at one place of a beam with several loads?
+
+**Call:** `BM.Loaded_At (Length : Real; Supports : BM.T.Supports; Loads : BM.Load_Array; X, E, I : Real) return BM.S.Response_Result`. **Units:** shear: force; moment: force * length; slope: radians; deflection: length.
+**Result and limits:** Value is a Response. X is from the left end.
+**Errors:** As Loaded_Reactions, then Invalid_Input names x, e or i.
+**Example:** `BM.Loaded_At (6.0, BM.T.Simple_Simple, Loads, 3.0, 2.1E8, 8.0E-5)`.
+
+### Loaded_Extremes
+
+**In plain words:** Finds the largest moment and the largest deflection of a beam with several loads.
+
+**Call:** `BM.Loaded_Extremes (Length : Real; Supports : BM.T.Supports; Loads : BM.Load_Array; E, I : Real) return BM.S.Result`. **Units:** as Loaded_At.
+**Result and limits:** The package Search finds the values, and each couple position is a search point.
+**Errors:** As Loaded_Reactions, then Invalid_Input names e or i.
+**Example:** `BM.Loaded_Extremes (6.0, BM.T.Simple_Simple, Loads, 2.1E8, 8.0E-5)`.
 
 ### Span_Reactions
 
@@ -303,7 +341,7 @@ An Error is a value; it does not raise an exception.
 **Errors:** No error value. Any bit pattern is accepted.
 **Example:** `F.From_Bits (0)`.
 
-Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel, length, reactions, at, extremes
+Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel, length, reactions, at, extremes, beam_check
 
 ## Checked example
 
@@ -380,6 +418,9 @@ peak moment = 4.000
 invalid input span: must be finite and greater than 0
 ```
 
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
+
 ## Release notes
 
 Version 0.1.1 provides native Ada influence lines, moving loads, bounded search,
@@ -392,6 +433,56 @@ belong to the Rust API and have no Ada entry point in this checkout.
 Use this library under the MIT licence or Apache Licence 2.0, at your option.
 See the licence links below and [the beam library page](https://ricemath.com/beams).
 The square root code retains its notice in ada/LICENSE-libm.
+
+## Numbers with uncertainty
+
+Plain calls do not change. The optional overloads of the six influence functions
+accept `Measured` records in the same input order. Instantiate `Ricemath_Beams.Influence`
+as `B` for `Float` or `Long_Float`:
+
+```ada
+Plain := B.Influence_Moment (4.0, 1.0, 2.0);
+Measured_Result := B.Influence_Moment ((4.0, 0.001), (1.0, 0.002), (2.0, 0.003));
+```
+
+Declare `Plain` as `B.Result` and `Measured_Result` as `B.Uncertain_Result`.
+Test `Success` first. Read the measured value with `B.Value (Measured_Result)`,
+its `Std_Dev`, and its `Gradient` in input order (unused trailing entries are zero).
+`B.Image (Measured_Result)` shows the note and input name; `Note` zero means no warning.
+A `near_limit` note gives a valid result, including near a continuous corner.
+A jump makes this single output fail; reading it through `Value` raises `B.Unavailable_Error`.
+Errors retain the existing `Fault` record. Invalid deviations name `std_dev`.
+
+A zero deviation marks an exact input. An optional `Correlation` matrix follows
+the measured inputs; without it, inputs are independent. Matrix dimensions must
+match the number of inputs. Standard deviations use each input's unit.
+The overloads call the C `_propagate` functions for correlation and seam decisions,
+with native Ada derivatives away from seams. To use these overloads, build the
+C library and link with `-Wl,--no-as-needed -L/path/to/library -lricemath_beams_capi`.
+The original plain calls still build and run without C. See `ada/tests/uncertain_edges.adb`.
+
+
+### Value
+
+**Call:** `B.Value (Item)` reads the nominal value of a measured influence result.
+
+**Units:** The units of the influence function's plain result.
+
+**Errors:** Raises `B.Unavailable_Error` when `Item.Success` is false or the output
+is unavailable. Read `B.Image (Item)` for the reason before handling that output.
+
+**Example:** `Nominal := B.Value (Measured_Result);` after checking `Success`.
+
+### Image
+
+**Call:** `B.Image (Item)` returns the note text, or the error text of a failed result.
+
+**Units:** Text has no units.
+
+**Errors:** None. A `near_limit` note names the input and retains a valid result.
+
+**Example:** `Ada.Text_IO.Put_Line (B.Image (Measured_Result));`
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

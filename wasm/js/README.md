@@ -1,6 +1,6 @@
 # @ricemath/beams, for JavaScript and TypeScript
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-beams/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-beams/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-beams/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-beams/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-beams/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-beams/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-beams/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-beams/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-beams/blob/main/cobol/README.md)
 
 A beam is a long, stiff bar that carries weight, like a joist under a floor or a shelf on a wall. When a weight sits on a beam, the beam bends a little. This library tells you how much it bends and how hard the beam and its supports work. You give it the length of the beam, how it is held and what weight it carries. It gives back numbers that you can check against a limit. Engineers, builders, students and design programs use it. For example, give it a 4 metre beam on two supports with a weight of 10 kilonewtons in the middle (a kilonewton is a force of about 100 kilograms of weight). It answers that each support carries 5 kilonewtons.
 
@@ -75,6 +75,7 @@ These are the functions. `f64` and `f32` have the same members. Click a name to 
 - Moving loads: [`movingMaxMomentAt`](#movingmaxmomentat), [`movingMaxMoment`](#movingmaxmoment).
 - Continuous beams: [`continuousSpanEnds`](#continuousspanends), [`continuousAt`](#continuousat), [`continuousExtremes`](#continuousextremes).
 - General stiffness method: [`stiffnessSolve`](#stiffnesssolve), [`stiffnessAt`](#stiffnessat).
+- Whole check of one beam: [`beamCheck`](#beamcheck).
 - Raw call: [`call`](#call).
 
 `load()` returns `version`, `exports`, `functionNames`, `kinds`, `f64`, `f32` and `stiffness`. The package also exports `STATUS` and `BeamsError`.
@@ -1371,6 +1372,35 @@ console.log(Array.from(result));
 
 `beams.stiffness.f64.stiffnessAt(spans, supports, span, x)` (also `.f32`) gives shear, moment, slope and deflection at `x` in span number `span`, from 0.
 
+### `beamCheck`
+
+- **In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+- **Call:** `beams.f64.beamCheck({ length, support, load, e, i, extremeFibre })`. Use `beams.f32` for single precision.
+
+- **Inputs:** One object. `length`: length of the beam, above 0, finite. `support`: `"simple"`, `"cantilever"`, `"fixed"` or `"propped"`. `load`: `{ a, p }` for a point force (`a` from 0 up to `length`) or `{ w }` for a uniform load; positive means down. `e`: modulus of elasticity, above 0. `i`: second moment of area, above 0. `extremeFibre`: distance from the neutral axis to the outer edge, above 0.
+
+- **Result:** A plain object `{ forceA, forceB, momentA, momentB, largestShear, moment: { value, x }, deflection: { value, x }, stress, spanRatio }`. `spanRatio` is `null` when the deflection is 0. A downward load gives a negative deflection.
+
+- **Errors:** It throws `BeamsError` that names the argument when an input is not finite or is outside its limits (the error names the argument: `length`, `a`, `p` or `w`, `e`, `i`, `extreme_fibre`), or a result is not finite.
+
+- **Uncertainty:** Plain numbers only. A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them.
+
+- **Example:**
+
+```js
+import { load } from "@ricemath/beams";
+const beams = await load();
+const r = beams.f64.beamCheck({ length: 6, support: "simple", load: { w: 10000 }, e: 210e9, i: 8.356e-5, extremeFibre: 0.15 });
+console.log(r.forceA, r.largestShear, r.moment.value, r.moment.x);
+```
+
+```text
+30000 30000 45000 3
+```
+
+- **Method:** Joins the single functions of this library; no formula is written twice.
+
 ## Errors
 
 A failed call throws `BeamsError`. It has `name`, `status`, `code`, `input` (the name of the wrong input), `reason` (the cause in words), `expected` and `found` (counts, for a length mismatch). `status` is a value of `STATUS`. `code` is the status name.
@@ -1416,6 +1446,35 @@ Newest first. The full list is in [CHANGELOG.md](https://github.com/ricemath/ric
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
 
+## Numbers with uncertainty
+
+Plain calls do not change. For the six influence functions and the supported closed-form beam
+kinds, replace any numeric argument with `{ value, stdDev }`. Inputs count as independent.
+
+```js
+const plain = beams.f64.influenceReactionA(4, 2);
+const measured = beams.f64.influenceReactionA(4, { value: 2, stdDev: 0.01 });
+// measured.value === plain; measured.stdDev; measured.gradient (plain input order)
+```
+
+For linked inputs, use the returned full gradient with the covariance matrix:
+`variance = sum(g[i] * g[j] * covariance[i][j])`. Do not pass a RiceMath `Uncertain`
+object: it is rejected because its correlations would be lost. A zero standard deviation
+marks an exact input. Negative, infinite or NaN standard deviations are errors naming `std_dev`.
+
+Beam methods accept mixed inputs, for example
+`beams.f64.at("simple_point", [4, {value: 2, stdDev: 0.01}, 3], 2, 21, 3)`.
+Result fields are measured records; a jump makes that field `null` and adds its reason to
+`unavailable`. Other fields remain available. A scalar jump throws. A `near_limit` warning
+is returned in `warnings` and sent to `console.warn`; it preserves the result.
+The supported beam kinds are simple point, uniform, triangular and end moments;
+cantilever point, uniform, triangular and end couple; fixed uniform; and propped uniform.
+End moments have no uncertain extremes. Slice-based functions have no uncertain form.
+
+
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
+
 ## Technical notes
 
 These notes are for maintainers.
@@ -1431,3 +1490,4 @@ These notes are for maintainers.
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+

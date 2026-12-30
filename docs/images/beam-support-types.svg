@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 500" width="780" height="500" font-family="sans-serif" font-size="14" fill="currentColor" stroke="none">
+<title>Five ways to hold a beam</title>
+<desc>Five small side views of a beam with one load arrow. Row 1: a span on two simple supports. Row 2: a cantilever built into a wall at the left. Row 3: a beam fixed in a wall at both ends. Row 4: a propped cantilever, fixed at the left and resting on a simple support at the right. Row 5: a beam on two simple supports that reaches past the right support. Illustration, not to scale.</desc>
+<defs>
+<marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#d9822b"/></marker>
+</defs>
+<g stroke="currentColor" stroke-width="2.5" fill="none" stroke-linejoin="round">
+<!-- row 1: simple span -->
+<line x1="60" y1="70" x2="340" y2="70" stroke-width="6"/>
+<path d="M60 74 L46 98 L74 98 Z M340 74 L326 98 L354 98 Z"/>
+<line x1="34" y1="100" x2="86" y2="100"/><line x1="314" y1="100" x2="366" y2="100"/>
+<!-- row 2: cantilever -->
+<line x1="60" y1="166" x2="340" y2="166" stroke-width="6"/>
+<line x1="56" y1="136" x2="56" y2="198" stroke-width="4"/>
+<path d="M56 142 L44 154 M56 154 L44 166 M56 166 L44 178 M56 178 L44 190 M56 190 L44 202"/>
+<!-- row 3: fixed both ends -->
+<line x1="60" y1="262" x2="340" y2="262" stroke-width="6"/>
+<line x1="56" y1="232" x2="56" y2="294" stroke-width="4"/><line x1="344" y1="232" x2="344" y2="294" stroke-width="4"/>
+<path d="M56 238 L44 250 M56 250 L44 262 M56 262 L44 274 M56 274 L44 286 M56 286 L44 298"/>
+<path d="M344 238 L356 250 M344 250 L356 262 M344 262 L356 274 M344 274 L356 286 M344 286 L356 298"/>
+<!-- row 4: propped cantilever -->
+<line x1="60" y1="358" x2="340" y2="358" stroke-width="6"/>
+<line x1="56" y1="328" x2="56" y2="390" stroke-width="4"/>
+<path d="M56 334 L44 346 M56 346 L44 358 M56 358 L44 370 M56 370 L44 382 M56 382 L44 394"/>
+<path d="M340 362 L326 386 L354 386 Z"/><line x1="314" y1="388" x2="366" y2="388"/>
+<!-- row 5: overhang -->
+<line x1="60" y1="454" x2="340" y2="454" stroke-width="6"/>
+<path d="M60 458 L46 478 L74 478 Z M250 458 L236 478 L264 478 Z"/><line x1="34" y1="480" x2="86" y2="480"/><line x1="224" y1="480" x2="276" y2="480"/>
+</g>
+<g stroke="#d9822b" stroke-width="3" fill="none">
+<line x1="200" y1="34" x2="200" y2="62" marker-end="url(#ar)"/>
+<line x1="340" y1="130" x2="340" y2="158" marker-end="url(#ar)"/>
+<line x1="200" y1="226" x2="200" y2="254" marker-end="url(#ar)"/>
+<line x1="200" y1="322" x2="200" y2="350" marker-end="url(#ar)"/>
+<line x1="340" y1="418" x2="340" y2="446" marker-end="url(#ar)"/>
+</g>
+<g>
+<text x="390" y="62" font-weight="bold">Two simple supports</text>
+<text x="390" y="82">SimplePoint, SimpleUniform, SimpleTriangular …</text>
+<text x="390" y="158" font-weight="bold">Cantilever: fixed at the left, free at the right</text>
+<text x="390" y="178">CantileverPoint, CantileverUniform …</text>
+<text x="390" y="254" font-weight="bold">Fixed at both ends</text>
+<text x="390" y="274">FixedPoint, FixedUniform</text>
+<text x="390" y="350" font-weight="bold">Propped cantilever: fixed left, simple right</text>
+<text x="390" y="370">ProppedPoint, ProppedUniform</text>
+<text x="390" y="446" font-weight="bold">Overhang: the beam reaches past a support</text>
+<text x="390" y="466">OverhangPoint, OverhangUniform</text>
+<text x="60" y="22" font-size="13">Orange arrow = load. Hatched wall = fixed end. Triangle = simple support.</text>
+</g>
+</svg>

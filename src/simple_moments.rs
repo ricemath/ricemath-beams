@@ -9,6 +9,7 @@ use crate::input::{Error, check_at, check_finite, check_position, check_positive
 use crate::types::{Beam, Factors, Reactions, Response};
 
 /// A simply supported span with a clockwise-positive couple at `a`.
+/// Use it for a bracket that twists the beam.
 ///
 /// ```
 /// use ricemath_beams::{Beam, simple_moments::SimpleCouple};
@@ -44,6 +45,13 @@ impl<T: Float> SimpleCouple<T> {
     /// let beam = SimpleCouple::new(8.0_f64, 3.0, 16.0).unwrap();
     /// assert_eq!(beam.reactions().unwrap().force_b, 2.0);
     /// ```
+    ///
+    /// # How it fits
+    /// A [couple](https://en.wikipedia.org/wiki/Couple_(mechanics)) is a pure twist. The textbook
+    /// closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::search_extremes`] (this type has no exact formula).
     ///
     /// # See also
     /// [`SimpleEndMoments::new`] for prescribed end moments;
@@ -100,6 +108,7 @@ impl<T: Float> Beam<T> for SimpleCouple<T> {
 }
 
 /// A simply supported span with sagging-positive bending moments `ma` and `mb` at its ends.
+/// Use it when a joint at each end holds a known bending moment.
 ///
 /// ```
 /// use ricemath_beams::{Beam, simple_moments::SimpleEndMoments};
@@ -135,6 +144,12 @@ impl<T: Float> SimpleEndMoments<T> {
     /// let beam = SimpleEndMoments::new(8.0_f64, -2.0, 6.0).unwrap();
     /// assert_eq!(beam.reactions().unwrap().force_a, 1.0);
     /// ```
+    ///
+    /// # How it fits
+    /// The textbook closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::search_extremes`] (this type has no exact formula).
     ///
     /// # See also
     /// [`SimpleCouple::new`] for one applied couple;

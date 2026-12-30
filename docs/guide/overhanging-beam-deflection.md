@@ -58,3 +58,5 @@ Do not mix force units between loads and E. Ratio-based formulas avoid explicit 
 ## Related functions and guides
 
 `OverhangPoint` supports `ClosedFormExtremes::extremes`; `OverhangUniform` uses `search_extremes(beam, e, i, &[])`. See the [API index](../../README.md#function-index), [simply supported guide](simply-supported-beam-deflection.md), [cantilever guide](cantilever-beam-deflection.md), and [fixed and propped guide](fixed-and-propped-beam-deflection.md).
+
+Plain calls keep the same signature, type, result bits and speed, with no new argument or installation. See [Numbers with an uncertainty](numbers-with-an-uncertainty.md) for optional measured inputs and warnings.

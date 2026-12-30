@@ -30,6 +30,7 @@ MODULES = [
     "moving",
     "continuous",
     "search",
+    "whole_task",
 ]
 KEYS = [
     "name",

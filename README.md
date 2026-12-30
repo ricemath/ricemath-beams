@@ -1,6 +1,6 @@
 # ricemath-beams
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-beams/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-beams/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-beams/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-beams/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-beams/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-beams/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-beams/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-beams/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-beams/blob/main/cobol/README.md)
 
 A beam is a long, stiff bar that carries weight, like a joist under a floor or a shelf on a wall. When a weight sits on a beam, the beam bends a little. This library tells you how much it bends and how hard the beam and its supports work. You give it the length of the beam, how it is held and what weight it carries. It gives back numbers that you can check against a limit. Engineers, builders, students and design programs use it. For example, give it a 4 metre beam on two supports with a weight of 10 kilonewtons in the middle (a kilonewton is a force of about 100 kilograms of weight). It answers that each support carries 5 kilonewtons.
 
@@ -12,7 +12,7 @@ You choose the units; keep them consistent.
 
 - `no_std` support (set `default-features = false`).
 - No allocation.
-- No unsafe code.
+- No unsafe code in the default build. The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only.
 - `f32` and `f64` through one public API.
 - The same bits on every platform: all math that is not exact in IEEE 754 goes through `libm`.
 
@@ -40,7 +40,7 @@ ricemath-beams = "0.1"
 
 For JavaScript (Node 22 or later), run `npm install @ricemath/beams`. See [the WebAssembly guide](https://github.com/ricemath/ricemath-beams/blob/main/docs/wasm.md).
 
-For Perl, run `cpanm Math::RiceMath::Beams`. See the [Perl guide](docs/perl.md).
+For Perl, the package `Math::RiceMath::Beams` is not on CPAN yet. The [Perl guide](docs/perl.md) gives the steps to build it from the source.
 
 ## Quick start
 
@@ -111,7 +111,7 @@ Each task has a guide page. See also the [guide index](https://github.com/ricema
 
 **Index.** This index follows the re-exports in [src/lib.rs](https://github.com/ricemath/ricemath-beams/blob/main/src/lib.rs). Each name links to its section.
 
-- [`batch_kernel`](#batch_kernel): returns Kernel name; inputs None. Returns `"scalar"`.
+- [`batch_kernel`](#batch_kernel): returns the selected kernel name: `"scalar"`, `"avx2"` or `"neon"`, depending on features and processor support.
 - [`influence_reaction_a_batch`](#influence_reaction_a_batch): returns One reaction result per lane; inputs span, load_x slices. Rust library only.
 - [`influence_reaction_b_batch`](#influence_reaction_b_batch): returns One reaction result per lane; inputs span, load_x slices. Rust library only.
 - [`influence_shear_batch`](#influence_shear_batch): returns One shear result per lane; inputs span, section, load_x slices. Rust library only.
@@ -125,6 +125,7 @@ Each task has a guide page. See also the [guide index](https://github.com/ricema
 - [`continuous_span_ends`](#continuous_span_ends): returns Array of `SpanEnds`: moments (F·L), shears (F); inputs spans: length/a (L), w (F/L), p (F). Clapeyron equation on simple supports; outer moments zero.
 - [`continuous_at`](#continuous_at): returns `Response`: shear (F), moment (F·L), slope (rad), deflection (L); inputs spans as above, span index (dimensionless), x (L), e (F/L²), i (L⁴). x is local to the selected span; constant stiffness.
 - [`search_extremes`](#search_extremes): returns `Extremes`: moment (F·L), deflection (L), positions (L); inputs beam, e (F/L²), i (L⁴), couples (L). Bounded search; give each applied couple position.
+- [`whole_task::beam_check`](#beam_check): returns `BeamCheck`: reactions, largest shear (F), extremes (F·L, L), stress (F/L²), span ratio; inputs length (L), case, e (F/L²), i (L⁴), extreme_fibre (L). Rust only for now; not in the crate root.
 
 The root also exports these beam constructors. Each one returns a checked beam. Use the methods below on it.
 
@@ -873,17 +874,17 @@ Reactions { force_a: 23.000, force_b: 19.000, moment_a: 0.000, moment_b: 0.000 }
 ### `batch_kernel`
 
 - **Call:** `batch_kernel()`
-- **Example:** `assert_eq!(ricemath_beams::batch_kernel(), "scalar");`
+- **Example:** `assert!(["scalar", "avx2", "neon"].contains(&ricemath_beams::batch_kernel()));`
 
 - **In plain words:** Tells which lane kernel the batch functions use.
 
 - **Inputs:** None.
 
-- **Result:** The text `"scalar"`.
+- **Result:** The text `"avx2"`, `"neon"` or `"scalar"`, according to the enabled features, target and processor support described above.
 
 - **Errors:** Never.
 
-- **Method:** Returns a fixed text.
+- **Method:** Reports the selected lane kernel name: `"avx2"` on supported x86_64 builds with `simd` and `std`, `"neon"` on ARM64 builds with `simd`, and `"scalar"` otherwise or when `RICEMATH_BEAMS_FORCE_SCALAR` is set.
 
 
 ### `influence_reaction_a_batch`
@@ -1419,6 +1420,62 @@ Extremes { moment: Extreme { value: 45.000000, x: 3.000000 }, deflection: Extrem
 
 - **Method:** Looks at many points of the beam and refines the best ones. It can miss two peaks very close together.
 
+### `beam_check`
+
+- **In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+- **Call:**
+
+```rust,ignore
+pub fn beam_check<T: Float>(
+    length: T,
+    case: BeamCase<T>,
+    e: T,
+    i: T,
+    extreme_fibre: T,
+) -> Result<BeamCheck<T>, Error>
+```
+
+Use `ricemath_beams::whole_task::{beam_check, BeamCase}`; the crate root does not export them. The crate has no units: use one set, for example N, m and Pa.
+
+- **Inputs:**
+
+  - `length` (`T`, unit L): length of the beam. Limits: Above 0, finite.
+  - `case` (`BeamCase<T>`, no unit): `SimplePoint {a, p}`, `SimpleUniform {w}`, `CantileverPoint {a, p}`, `CantileverUniform {w}`, `FixedPoint {a, p}`, `FixedUniform {w}`, `ProppedPoint {a, p}` or `ProppedUniform {w}`. Limits: as the type of the same name.
+  - `e` (`T`, unit F/L²): modulus of elasticity. Limits: Above 0, finite.
+  - `i` (`T`, unit L⁴): second moment of area. Limits: Above 0, finite.
+  - `extreme_fibre` (`T`, unit L): distance from the neutral axis to the outer edge. Limits: Above 0, finite.
+
+- **Result:** A `BeamCheck`: `reactions`, `largest_shear`, `extremes`, `stress` (largest bending stress, absolute value) and `span_ratio` (`None` when the deflection is 0). It is a calculation, not a design check: it has no permitted stress and no safety factor.
+
+- **Errors:**
+
+- `Error::InvalidInput { name, reason }`: an input is not valid; `name` is the first bad argument in argument order.
+- `Error::NoValue { reason }`: a result is not finite in `f32` or `f64`.
+
+- **Example:**
+
+```rust
+use ricemath_beams::whole_task::{BeamCase, beam_check};
+let c = beam_check(
+    6.0_f64,
+    BeamCase::SimpleUniform { w: 10000.0 },
+    210e9,
+    8.356e-5,
+    0.15,
+)?;
+println!(
+    "{} {:.4} {:.1}",
+    c.reactions.force_a, c.extremes.deflection.value, c.stress
+);
+```
+
+```text
+30000 -0.0096 80780277.6
+```
+
+- **Method:** Joins the existing functions; no formula is written twice.
+
 **Reading the results of a beam**
 
 ### `length`
@@ -1636,6 +1693,32 @@ See the [validation report](https://github.com/ricemath/ricemath-beams/blob/main
 - **Details:** [PROVENANCE.md](https://github.com/ricemath/ricemath-beams/blob/main/PROVENANCE.md) has the table of sources and what was read.
 
 The batch functions are in the Rust library only.
+
+### influence_deflection
+
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
+
+Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
+
+### influence_slope
+
+**In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
+
+Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
+
+<!-- bibliography:start -->
+Sources and methods: 20 of the 42 public functions of the checked modules are complete; 22 are in the gap list. See [the bibliography](docs/pages/bibliography.md) and [docs/missing-citations.txt](docs/missing-citations.txt).
+<!-- bibliography:end -->
+
+## Numbers with an uncertainty
+
+Plain calls keep the same signature, type, result bits and speed; there is no new argument or required dependency.
+Use a measured number only when you want to carry an input standard deviation through a result.
+Plain: `SimplePoint::new(4.0_f64, 2.0, 8.0)?`.
+Uncertain: `SimplePoint::new_u(Measured::exact(4.0_f64), Measured::exact(2.0), Measured::new(8.0, 0.4)?)?`.
+Import `ricemath_beams::uncertain::Measured`; call `reactions_u` or `at_u` and inspect each warning and unavailable field.
+`Measured` is the type of the shared ricemath number crate, so the same value goes into the `_u` functions of the other ricemath libraries with no conversion. Read it with `value()` and `std_dev()`. `Measured::new` does not check the value; each `_u` function checks that the value is finite. `Measured::from_fraction` makes an input with no uncertainty from an exact fraction.
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for complete examples, correlated inputs and limits.
 
 ## Release notes
 

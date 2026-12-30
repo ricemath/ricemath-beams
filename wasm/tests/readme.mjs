@@ -22,6 +22,7 @@ const SECTIONS = [
   "## Accuracy",
   "## Release notes",
   "## Help",
+  "## Numbers with uncertainty",
   "## Technical notes",
 ];
 

@@ -1,6 +1,6 @@
 # pyrmathbeams
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-beams/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-beams/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-beams/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-beams/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-beams/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-beams/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-beams/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-beams/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-beams/blob/main/cobol/README.md)
 
 A beam is a long, stiff bar that carries weight, like a joist under a floor or a shelf on a wall. When a weight sits on a beam, the beam bends a little. This library tells you how much it bends and how hard the beam and its supports work. You give it the length of the beam, how it is held and what weight it carries. It gives back numbers that you can check against a limit. Engineers, builders, students and design programs use it. For example, give it a 4 metre beam on two supports with a weight of 10 kilonewtons in the middle (a kilonewton is a force of about 100 kilograms of weight). It answers that each support carries 5 kilonewtons.
 
@@ -14,7 +14,34 @@ pip install pyrmathbeams
 
 - The package needs Python 3.11 or later.
 - A wheel (a ready-to-install file) has no other package to install.
-- Wheels exist for Linux (x86_64 and aarch64), macOS (x86_64 and arm64) and Windows (x86_64).
+- The machine kinds below are part of release 0.2.0, not of 0.1.2.
+
+| Machine kind | Package |
+| --- | --- |
+| manylinux x86_64, aarch64, i686, armv7, s390x, riscv64 and ppc64le | wheel |
+| musllinux x86_64 and aarch64 | wheel |
+| macOS x86_64 and arm64 | wheel |
+| Windows x86_64 and arm64 | wheel |
+
+| Platform | Package | State |
+| --- | --- | --- |
+| The machine kinds above | wheel for Python 3.11 and later | release 0.2.0 |
+| Any (source) | source package (`.tar.gz`), built with Rust and maturin | release 0.2.0 |
+| Free-threaded Python 3.14t | wheel on Linux x86_64, macOS arm64, Windows x86_64 | release 0.2.0 |
+| Pyodide 314 (Python 3.14) | wheel, `pyemscripten_2026_0_wasm32` | built by the release workflow, see [Python notes](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-notes.md) |
+
+- Pyodide (Python in the browser, JupyterLite): install the wheel with micropip, then use it as usual.
+
+```python
+# not run: it needs a browser with Pyodide
+import micropip
+
+await micropip.install("pyrmathbeams")
+import pyrmathbeams as beams
+
+print(beams.__name__)
+```
+
 - For a build from source, see [the install guide](https://github.com/ricemath/ricemath-beams/blob/main/docs/python.md#install).
 - More help: [Install](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-install.md), [Wheels](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-wheels.md) and [Python notes](https://github.com/ricemath/ricemath-beams/blob/main/docs/python-notes.md).
 
@@ -65,6 +92,8 @@ It prints:
 error: invalid_input: load_x: must be finite and inside the beam
 ```
 
+Try it in a notebook: [first steps notebook](https://colab.research.google.com/github/ricemath/ricemath-beams/blob/main/notebooks/first_steps.ipynb)
+
 ## Functions
 
 The package has no units. Use one set of units for all inputs. Positive forces act downward. Positive applied couples act clockwise. A positive bending moment sags. A positive deflection is upward.
@@ -77,8 +106,12 @@ The package has no units. Use one set of units for all inputs. Positive forces a
 - [`moving_max_moment`](#moving_max_moment): Answers: what is the largest bending moment anywhere in the beam when a train of wheel loads drives over it, and where is it?
 - [`continuous_span_ends`](#continuous_span_ends): Answers: what bending moments and shear forces act at the supports of a beam that lies over three or more supports?
 - [`continuous_at`](#continuous_at): Answers: what are shear, moment, slope and deflection at one place of a beam over several supports?
+- [`influence_deflection`](#influence_deflection): Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place?
+- [`influence_slope`](#influence_slope): Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place?
+- [`continuous_extremes`](#continuous_extremes): Answers: where are the largest bending moment and the largest deflection in each span of a beam over several supports?
 - [`search_extremes`](#search_extremes): Answers: where is the bending moment largest, and where does the beam bend most?
 - [`stiffness_solve`](#stiffness_solve): Answers: what are the forces, moments, deflections and slopes at the ends of each span of a beam over several supports, with different stiffness and loads in each span?
+- [`beam_check`](#beam_check): Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions..
 - [`stiffness_at`](#stiffness_at): Answers: what are shear, moment, slope and deflection at one place of such a beam?
 
 Each function also has a single precision form with the suffix `_f32`.
@@ -352,6 +385,111 @@ Response(shear=-1.5, moment=3.0, slope=5.952380952380951e-05, deflection=-0.0002
 
 - **Method:** It solves the three-moment equation for all spans, then adds the effect of the loads on the chosen span.
 
+### `influence_deflection`
+
+- **In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
+
+- **Call:** `influence_deflection(span: float, section: float, load_x: float, e: float, i: float) -> float`. The single precision form is `influence_deflection_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | `float` | length | Length of the simple span. | Above 0, finite. |
+| `section` | `float` | length | The place that you look at, from the left support. | From 0 up to `span`. |
+| `load_x` | `float` | length | Where the unit force is, from the left support. | From 0 up to `span`. |
+| `e` | `float` | force / length² | Modulus of elasticity. | Above 0, finite. |
+| `i` | `float` | length⁴ | Second moment of area. | Above 0, finite. |
+
+- **Result:** `float`, in length per force: the deflection at the section for one unit force (down is negative).
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): `span`, `e` or `i` is 0 or less or not finite, or a position is outside the span or not finite. Correct the value.
+  - `NoValueError` (an `ArithmeticError`): a result is not finite. Use smaller or more reasonable numbers.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+print(beams.influence_deflection(10.0, 5.0, 5.0, 1.0, 1.0))
+```
+
+It prints:
+
+```text
+-20.833333333333332
+```
+
+- **Method:** The point-load equations of the simple span (Maxwell's reciprocity gives the same value when `section` and `load_x` swap). A measured number (an object with `nominal` and `std_dev`) in any argument gives a result with uncertainty, as for the other influence functions.
+
+### `influence_slope`
+
+- **In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
+
+- **Call:** `influence_slope(span: float, section: float, load_x: float, e: float, i: float) -> float`. The single precision form is `influence_slope_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `span` | `float` | length | Length of the simple span. | Above 0, finite. |
+| `section` | `float` | length | The place that you look at, from the left support. | From 0 up to `span`. |
+| `load_x` | `float` | length | Where the unit force is, from the left support. | From 0 up to `span`. |
+| `e` | `float` | force / length² | Modulus of elasticity. | Above 0, finite. |
+| `i` | `float` | length⁴ | Second moment of area. | Above 0, finite. |
+
+- **Result:** `float`, in 1 per force: the slope at the section for one unit force.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): `span`, `e` or `i` is 0 or less or not finite, or a position is outside the span or not finite. Correct the value.
+  - `NoValueError` (an `ArithmeticError`): a result is not finite. Use smaller or more reasonable numbers.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+print(beams.influence_slope(10.0, 0.0, 5.0, 1.0, 1.0))
+```
+
+It prints:
+
+```text
+-6.25
+```
+
+- **Method:** The point-load equations of the simple span. A measured number (an object with `nominal` and `std_dev`) in any argument gives a result with uncertainty, as for the other influence functions.
+
+### `continuous_extremes`
+
+- **In plain words:** Answers: where are the largest bending moment and the largest deflection in each span of a beam over several supports?
+
+- **Call:** `continuous_extremes(spans: Sequence[SpanLoad | Sequence[float]], e: float, i: float) -> tuple[Extremes, ...]`. The single precision form is `continuous_extremes_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `spans` | sequence of `SpanLoad` or of 4-item sequences | see meaning | The spans, as for `continuous_span_ends`. | At most 16 spans, at least one. |
+| `e` | `float` | force / length² | Modulus of elasticity. | Above 0, finite. |
+| `i` | `float` | length⁴ | Second moment of area. | Above 0, finite. |
+
+- **Result:** A `tuple` with one `Extremes` for each span. An `Extremes` has the fields `moment_value`, `moment_x`, `deflection_value` and `deflection_x`. The `x` values are from the left end of that span.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): the spans are not valid (as for `continuous_span_ends`), or `e` or `i` is not above 0 or not finite. Correct the value.
+  - `NoValueError` (an `ArithmeticError`): a result is not finite.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+for item in beams.continuous_extremes([(4.0, 3.0, 0.0, 0.0), (4.0, 3.0, 0.0, 0.0)], 1.0, 1.0):
+    print(item)
+```
+
+It prints:
+
+```text
+Extremes(moment_value=-6.0, moment_x=4.0, deflection_value=-4.159581393276461, deflection_x=1.6861406616345067)
+Extremes(moment_value=-6.0, moment_x=0.0, deflection_value=-4.159581393276463, deflection_x=2.313859338365493)
+```
+
+- **Method:** It solves the three-moment equation for all spans, then finds the extremes of each span from the closed form.
+
 ### `search_extremes`
 
 - **In plain words:** Answers: where is the bending moment largest, and where does the beam bend most? Use it for a beam type that has no exact answer.
@@ -431,6 +569,45 @@ Response(shear=-5.0, moment=5.0, slope=0.0, deflection=-0.00019841269841269839)
 ```
 - **Method:** The direct stiffness method for Euler-Bernoulli spans.
 
+### `beam_check`
+
+- **In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+- **Call:** `beam_check(length: float, case: BeamCase, e: float, i: float, extreme_fibre: float, **load: float) -> BeamCheck`. The single precision form is `beam_check_f32`, with the same arguments.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `length` | `float` | length | Length of the beam. | Above 0, finite. |
+| `case` | `BeamCase` | none | One of `SIMPLE_POINT`, `SIMPLE_UNIFORM`, `CANTILEVER_POINT`, `CANTILEVER_UNIFORM`, `FIXED_POINT`, `FIXED_UNIFORM`, `PROPPED_POINT`, `PROPPED_UNIFORM`. | A member of `BeamCase`. |
+| `e` | `float` | force per area | Modulus of elasticity. | Above 0, finite. |
+| `i` | `float` | length to the fourth power | Second moment of area. | Above 0, finite. |
+| `extreme_fibre` | `float` | length | Distance from the neutral axis to the outer edge. | Above 0, finite. |
+| `a`, `p` | `float` | length, force | Keywords of a point case: where the force acts and the force. Positive means down. | `a` from 0 up to `length`. |
+| `w` | `float` | force per length | Keyword of a uniform case. Positive means down. | Any finite number. |
+
+- **Result:** `BeamCheck`: `reactions` (a `Reactions`), `largest_shear`, `extremes` (an `Extremes`), `stress` and `span_ratio`. `span_ratio` is `None` when the deflection is 0. A downward load gives a negative deflection.
+- **Errors:**
+  - `InvalidInputError` (a `ValueError`): an input is not finite or is outside its limits (the error names the argument: `length`, `a`, `p` or `w`, `e`, `i`, `extreme_fibre`). Its `name` names the argument.
+  - `NoValueError` (an `ArithmeticError`): a result is not finite.
+  - `TypeError`: the keywords do not fit the case.
+- **Uncertainty:** Plain numbers only. A caller with measured inputs uses the measured beam types (`new_u`, `reactions_u`, `extremes_u`) where the language has them.
+- **Example:**
+
+```python
+import pyrmathbeams as beams
+
+check = beams.beam_check(6.0, beams.BeamCase.SIMPLE_UNIFORM, 210e9, 8.356e-5, 0.15, w=10000.0)
+print(check.reactions.force_a, check.largest_shear, check.extremes.moment_value)
+print(check.stress, check.span_ratio)
+```
+It prints:
+```text
+30000.0 30000.0 45000.0
+80780277.64480612 623.9146666666666
+```
+- **Method:** Joins the single functions of this library; no formula is written twice.
+
 Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
 
 The beam kinds of `search_extremes` are the 17 names of `BeamKind`: `SIMPLE_POINT`, `SIMPLE_UNIFORM`, `SIMPLE_PARTIAL_UNIFORM`, `SIMPLE_TRIANGULAR`, `SIMPLE_COUPLE`, `SIMPLE_END_MOMENTS`, `CANTILEVER_POINT`, `CANTILEVER_UNIFORM`, `CANTILEVER_END_COUPLE`, `CANTILEVER_PARTIAL_UNIFORM`, `CANTILEVER_TRIANGULAR`, `FIXED_POINT`, `FIXED_UNIFORM`, `PROPPED_POINT`, `PROPPED_UNIFORM`, `OVERHANG_POINT` and `OVERHANG_UNIFORM`.
@@ -498,6 +675,41 @@ The [validation report](https://github.com/ricemath/ricemath-beams/blob/main/doc
 Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
 
 The batch functions are in the Rust library only.
+
+## Numbers with uncertainty
+
+Plain calls do not change. To carry a measurement through a scalar call, replace a number
+with an object that has `nominal` and `std_dev` number attributes and supports arithmetic.
+The package does not import or require `pyrmathuncertain`. If you use that package, the
+calls are side by side below:
+
+```python
+# not run: requires the optional measurement package
+import pyrmathbeams as beams
+from pyrmathuncertain import Uncertain
+
+plain = beams.influence_reaction_a(4.0, 2.0)
+measured = beams.influence_reaction_a(4.0, Uncertain(2.0, 0.01))
+```
+
+Standard deviation has the unit of its input; zero marks an exact input.
+The result keeps the caller's arithmetic and shared sources across calls.
+The C library supplies the full gradient and checks limits and formula seams.
+`NearLimitWarning` names the input when its two-standard-deviation interval reaches
+a limit or a corner. A jump makes that output unavailable. An unavailable scalar
+raises `BeamsError`; a record has `None` in that field and an `unavailable` map of reasons.
+The map is shown when the record is printed. Invalid standard deviations name `std_dev`.
+
+The four influence calls and `search_extremes` use the uncertainty forms of the C library.
+Python has no public `reactions` or `at` call in this version; use influence
+ordinates for a point-load response.
+The beam kinds available there are simple point, uniform, triangular and end moments; cantilever
+point, uniform, triangular and end couple; fixed uniform; and propped uniform.
+End moments have no uncertain extremes.
+Array inputs require plain numbers. A measured number in a batch array raises `TypeError`.
+
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
 
 ## Release notes
 

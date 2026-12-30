@@ -8,6 +8,7 @@ use crate::input::{
 use crate::types::{Beam, ClosedFormExtremes, Extreme, Extremes, Factors, Reactions, Response};
 
 /// A cantilever with a downward-positive point force at `a`.
+/// Use it for a shelf bracket with one load.
 ///
 /// ```
 /// use ricemath_beams::{Beam, cantilever::CantileverPoint};
@@ -42,10 +43,21 @@ impl<T: Float> CantileverPoint<T> {
     /// # Ok::<(), ricemath_beams::Error>(())
     /// ```
     ///
+    /// # How it fits
+    /// The textbook closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::ClosedFormExtremes::extremes`].
+    ///
     /// # See also
     /// - [`CantileverUniform::new`]: uniform load on the full length.
     /// - [`CantileverPartialUniform::new`](crate::CantileverPartialUniform::new): load on a part.
     /// - [`LoadedBeam::new`](crate::LoadedBeam::new): several loads by superposition.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/cantilever.md#cantileverpointnew`.
+    /// Source: derived in this repository, see the method section.
     pub fn new(length: T, a: T, p: T) -> Result<Self, Error> {
         check_positive("length", length)?;
         check_position("a", a, length)?;
@@ -117,6 +129,7 @@ impl<T: Float> ClosedFormExtremes<T> for CantileverPoint<T> {
 }
 
 /// A cantilever with a downward-positive uniform load on its full length.
+/// Use it for a balcony slab that carries its own weight.
 ///
 /// ```
 /// use ricemath_beams::{ClosedFormExtremes, cantilever::CantileverUniform};
@@ -150,9 +163,20 @@ impl<T: Float> CantileverUniform<T> {
     /// # Ok::<(), ricemath_beams::Error>(())
     /// ```
     ///
+    /// # How it fits
+    /// The textbook closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::ClosedFormExtremes::extremes`].
+    ///
     /// # See also
     /// - [`CantileverPoint::new`]: one point force.
     /// - [`CantileverTriangular::new`](crate::CantileverTriangular::new): load falling to zero.
+    ///
+    /// # References
+    ///
+    /// Method: `docs/methods/cantilever.md#cantileveruniformnew`.
+    /// Source: derived in this repository, see the method section.
     pub fn new(length: T, w: T) -> Result<Self, Error> {
         check_positive("length", length)?;
         check_finite("w", w)?;

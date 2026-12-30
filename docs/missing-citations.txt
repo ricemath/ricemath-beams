@@ -1,0 +1,21 @@
+continuous_span_ends	the only work (clapeyron1857) was not read and there is no full derivation
+continuous_at	the only work (clapeyron1857) was not read and there is no full derivation
+continuous_extremes	no source and no derivation for the use of the bounded search per span
+influence_deflection	derived for this crate, but the derivation is not written out yet
+influence_slope	derived for this crate, but the derivation is not written out yet
+influence_deflection_u	same-as influence_deflection, which is not complete
+influence_deflection_propagate	same-as influence_deflection, which is not complete
+influence_slope_u	same-as influence_slope, which is not complete
+influence_slope_propagate	same-as influence_slope, which is not complete
+moving_max_moment_at	derived for this crate, but there is no full derivation yet
+moving_max_moment	derived for this crate, but there is no full derivation yet
+search_extremes	bisection search written for this crate; no source read and no proof of the panel count
+stiffness_solve	direct stiffness method; no source read and no derivation
+stiffness_at	direct stiffness method; no source read and no derivation
+LoadedBeam::simple	same-as LoadedBeam::new, which is not complete
+LoadedBeam::new	the only work (macaulay1919) was not read and there is no full derivation of the engine
+SimpleEndMoments::new_u	first-order propagation with jets; no source read and no derivation
+SimpleEndMoments::reactions_propagate	first-order propagation with jets; no source read and no derivation
+SimpleEndMoments::at_propagate	first-order propagation with jets; no source read and no derivation
+MeasuredSimpleEndMoments::reactions_u	calls reactions_propagate, which is not complete
+MeasuredSimpleEndMoments::at_u	calls at_propagate, which is not complete

@@ -4,6 +4,7 @@
 from collections.abc import Callable
 from functools import wraps
 from importlib import import_module
+from inspect import signature
 from types import ModuleType
 from typing import Any
 
@@ -20,6 +21,8 @@ from ._errors import (
 from ._functions import RESULTS, BeamKind, LoadKind, NodeSupport, StiffnessSpan
 from ._functions import pair as _ctypes_pair
 from ._native import LIB, LibraryNotFoundError
+from ._uncertain import NearLimitWarning, fallback
+from ._whole import BeamCase, BeamCheck, beam_check, beam_check_f32
 
 _pyo3: ModuleType | None
 try:
@@ -49,6 +52,18 @@ def _compiled(function: Callable[..., Any]) -> Callable[..., Any]:
     def call(*args: object, **kwargs: object) -> object:
         try:
             return function(*args, **kwargs)
+        except TypeError as error:
+            arguments = (
+                signature(_ctypes_pair(function.__name__.removesuffix("_f32"))[0])
+                .bind(*args, **kwargs)
+                .arguments
+            )
+            return fallback(
+                function.__name__.removesuffix("_f32"),
+                arguments,
+                "_f32" if function.__name__.endswith("_f32") else "",
+                error,
+            )
         except compiled_error as error:
             raise _same_error(error) from None
 
@@ -71,7 +86,10 @@ SpanEnds = RESULTS["SpanEnds"]
 SpanLoad = RESULTS["SpanLoad"]
 SpanSolution = RESULTS["SpanSolution"]
 continuous_at, continuous_at_f32 = pair("continuous_at")
+continuous_extremes, continuous_extremes_f32 = pair("continuous_extremes")
 continuous_span_ends, continuous_span_ends_f32 = pair("continuous_span_ends")
+influence_deflection, influence_deflection_f32 = pair("influence_deflection")
+influence_slope, influence_slope_f32 = pair("influence_slope")
 influence_moment, influence_moment_f32 = pair("influence_moment")
 influence_reaction_a, influence_reaction_a_f32 = pair("influence_reaction_a")
 influence_reaction_b, influence_reaction_b_f32 = pair("influence_reaction_b")
@@ -82,6 +100,8 @@ search_extremes, search_extremes_f32 = pair("search_extremes")
 stiffness_at, stiffness_at_f32 = pair("stiffness_at")
 stiffness_solve, stiffness_solve_f32 = pair("stiffness_solve")
 __all__ = [
+    "BeamCase",
+    "BeamCheck",
     "BeamKind",
     "BeamsError",
     "Extremes",
@@ -90,6 +110,7 @@ __all__ = [
     "LibraryNotFoundError",
     "LoadKind",
     "MovingMoment",
+    "NearLimitWarning",
     "NoValueError",
     "NodeSupport",
     "NullPointerError",
@@ -101,10 +122,16 @@ __all__ = [
     "SpanSolution",
     "StiffnessSpan",
     "UnknownError",
+    "beam_check",
+    "beam_check_f32",
     "continuous_at",
     "continuous_at_f32",
+    "continuous_extremes",
+    "continuous_extremes_f32",
     "continuous_span_ends",
     "continuous_span_ends_f32",
+    "influence_deflection",
+    "influence_deflection_f32",
     "influence_moment",
     "influence_moment_f32",
     "influence_reaction_a",
@@ -113,6 +140,8 @@ __all__ = [
     "influence_reaction_b_f32",
     "influence_shear",
     "influence_shear_f32",
+    "influence_slope",
+    "influence_slope_f32",
     "moving_max_moment",
     "moving_max_moment_at",
     "moving_max_moment_at_f32",

@@ -11,7 +11,6 @@ import sys
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-beams/blob/main/"
-UC = "docs/pages/under-construction.md#"
 LANGS = [
     ("Rust", "README.md"),
     ("Go", "go/README.md"),
@@ -20,16 +19,17 @@ LANGS = [
     ("C", "docs/c-api.md"),
     ("R", "r/README.md"),
     ("Perl", "docs/perl.md"),
-    ("Java (under construction)", UC + "java"),
-    ("Ada (under construction)", UC + "ada"),
-    ("Kotlin (under construction)", UC + "kotlin"),
-    ("Fortran (under construction)", UC + "fortran"),
+    ("Java", "java/README.md"),
+    ("Ada", "docs/ada.md"),
+    ("Kotlin", "kotlin/README.md"),
+    ("Fortran", "fortran/README.md"),
     ("MATLAB and Octave", "docs/matlab.md"),
-    ("C# and .NET (under construction)", UC + "csharp"),
+    ("C# and .NET", "csharp/README.md"),
     ("Excel", "docs/excel.md"),
-    ("PHP (under construction)", UC + "php"),
-    ("Swift (under construction)", UC + "swift"),
-    ("Visual Basic (under construction)", UC + "vb"),
+    ("PHP", "php/README.md"),
+    ("Swift", "swift/README.md"),
+    ("Visual Basic", "vb/README.md"),
+    ("COBOL", "cobol/README.md"),
 ]
 LANGUAGES = "**Languages:** " + " | ".join(f"[{n}]({BASE}{p})" for n, p in LANGS)
 FOOTER = (
@@ -57,12 +57,21 @@ TYPE_MODULES = {"float", "input", "types"}
 PAGES = [
     "README.md",
     "python/README.md",
+    "java/README.md",
+    "kotlin/README.md",
+    "php/README.md",
+    "swift/README.md",
+    "vb/README.md",
+    "csharp/README.md",
     "wasm/js/README.md",
     "go/README.md",
     "r/README.md",
+    "fortran/README.md",
+    "cobol/README.md",
     "docs/*.md",
     "docs/pages/*.md",
 ]
+REQUIRED = ["docs/pages/functions.md", "python/README.md", "r/README.md"]
 SOURCE_PAGES = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
 
 
@@ -159,6 +168,7 @@ def run(root: Path) -> int:
             faults += [
                 (rel, f) for f in check_page(text, src, funcs, is_source=rel in SOURCE_PAGES)
             ]
+    faults += [(r, "the user-page line is missing") for r in REQUIRED if r not in seen]
     for rel, f in faults:
         print(f"check_pages: {rel}: {f}")
     return 1 if faults else 0
@@ -183,6 +193,12 @@ def self_test() -> int:
         ("banned text", good + "\nSee PLAN.md\n", "banned text: PLAN.md"),
         ("banned in technical notes", good + f"\n{TECH}\n\nSee PLAN.md\n", ""),
         ("not named", good.replace(notin, "x"), "other"),
+        ("backtick snake header", good.replace("### RafterLength", "### `rafter_length`"), ""),
+        (
+            "not named, section only for one",
+            good.replace(notin, "Not in this language: nothing"),
+            "other",
+        ),
     ]
     bad = 0
     for label, text, want in cases:

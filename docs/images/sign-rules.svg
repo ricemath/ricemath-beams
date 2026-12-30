@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 360" width="780" height="360" font-family="sans-serif" font-size="14" fill="currentColor" stroke="none">
+<title>Sign rules of the library</title>
+<desc>A beam on two simple supports, seen from the side, with a downward load arrow. The position x runs from the left end. A downward load is positive. A support force that pushes up is positive. A sagging bend (the middle goes down) has a positive bending moment. A clockwise couple is positive. Upward deflection is positive, so a sagging beam has a negative deflection. The bend is exaggerated. Illustration, not to scale.</desc>
+<defs>
+<marker id="ao" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#d9822b"/></marker>
+<marker id="ab" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#2f80c8"/></marker>
+<marker id="ax" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="currentColor"/></marker>
+<marker id="ac" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10 Z" fill="#7a5fc0"/></marker>
+</defs>
+<!-- bent beam (exaggerated) -->
+<path d="M100 130 Q 380 210 660 130" fill="none" stroke="currentColor" stroke-width="6"/>
+<path d="M100 134 L86 158 L114 158 Z M660 134 L646 158 L674 158 Z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>
+<line x1="74" y1="160" x2="126" y2="160" stroke="currentColor" stroke-width="2.5"/><line x1="634" y1="160" x2="686" y2="160" stroke="currentColor" stroke-width="2.5"/>
+<!-- load -->
+<line x1="380" y1="48" x2="380" y2="150" stroke="#d9822b" stroke-width="3" marker-end="url(#ao)"/>
+<text x="394" y="70" fill="#d9822b">load P: down is positive</text>
+<!-- reactions -->
+<line x1="100" y1="226" x2="100" y2="170" stroke="#2f80c8" stroke-width="3" marker-end="url(#ab)"/>
+<line x1="660" y1="226" x2="660" y2="170" stroke="#2f80c8" stroke-width="3" marker-end="url(#ab)"/>
+<text x="40" y="248" fill="#2f80c8">support force: up is positive</text>
+<text x="560" y="248" fill="#2f80c8">support force: up is positive</text>
+<!-- x axis -->
+<line x1="100" y1="300" x2="720" y2="300" stroke="currentColor" stroke-width="2" marker-end="url(#ax)"/>
+<line x1="100" y1="292" x2="100" y2="308" stroke="currentColor" stroke-width="2"/>
+<text x="92" y="326">x = 0</text><text x="724" y="304">x</text>
+<text x="240" y="326">x is measured from the left end</text>
+<!-- couple -->
+<path d="M222 98 A 26 26 0 1 1 262 108" fill="none" stroke="#7a5fc0" stroke-width="3" marker-end="url(#ac)"/>
+<text x="150" y="60" fill="#7a5fc0">couple: clockwise</text><text x="150" y="78" fill="#7a5fc0">is positive</text>
+<!-- notes -->
+<text x="300" y="212">sagging bend:</text>
+<text x="300" y="230">moment M is positive,</text>
+<text x="300" y="248">deflection is negative</text>
+<text x="40" y="350" font-size="13">Slope is the derivative of the deflection. Shear V = dM/dx. Bend drawn much larger than real.</text>
+</svg>

@@ -10,6 +10,13 @@ declare const CustomFunctions: {
 };
 
 export const registrations = {
+  INFLUENCE_REACTION_A_U: functions.influence_reaction_a_u,
+  INFLUENCE_REACTION_B_U: functions.influence_reaction_b_u,
+  INFLUENCE_SHEAR_U: functions.influence_shear_u,
+  INFLUENCE_MOMENT_U: functions.influence_moment_u,
+  INFLUENCE_DEFLECTION_U: functions.influence_deflection_u,
+  INFLUENCE_SLOPE_U: functions.influence_slope_u,
+
   INFLUENCE_REACTION_A: functions.influence_reaction_a,
   INFLUENCE_REACTION_B: functions.influence_reaction_b,
   INFLUENCE_SHEAR: functions.influence_shear,
@@ -22,6 +29,9 @@ export const registrations = {
   CONTINUOUS_SPAN_ENDS: functions.continuous_span_ends,
   CONTINUOUS_AT: functions.continuous_at,
   CONTINUOUS_EXTREMES: functions.continuous_extremes,
+  LOADED_REACTIONS: functions.loaded_reactions,
+  LOADED_AT: functions.loaded_at,
+  LOADED_EXTREMES: functions.loaded_extremes,
   STIFFNESS_SOLVE: functions.stiffness_solve,
   STIFFNESS_AT: functions.stiffness_at,
 };

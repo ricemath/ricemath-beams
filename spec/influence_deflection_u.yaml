@@ -1,0 +1,32 @@
+name: influence_deflection_u
+module: influence
+status: implemented
+row: BEAMS-UNCERTAIN-02-RUST-U-FUNCTIONS
+item: "pub fn influence_deflection_u<"
+signature: "See src/influence.rs; arrays use plain argument order, Measured arguments use plain order."
+summary: "Influence value of upward deflection (S6) at a simple-span section for a unit downward force."
+case: "unit point force at load_x"
+args: "span, section, load_x, e, i"
+fixture: simple_point
+formula: "SimplePoint product form with p = 1, a = load_x, x = section; slope factor (span / e) * (span / i), deflection factor slope * span"
+rules: "I2 span, I3 section and load_x, I4 e and i, in argument order; I7 NoValue"
+extremes: "none"
+k_min: 16
+citations:
+  - source: "Euler-Bernoulli beam theory and Maxwell-Betti reciprocity; no textbook was read."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "Independent 50-digit mpmath gradients and covariance in tests/data/uncertain_reference.tsv; 1e-9 relative tolerance."
+    test: tests/uncertain.rs
+  - route: S
+    what: "Nominal bits equal the plain calls, whose formulas have independent exact piecewise integration validation; this is not a second independent gradient oracle."
+    test: tests/uncertain.rs
+  - route: P
+    what: "Both float types preserve nominal bits and exact inputs; correlation validation; all influence limits; both-side corners and jumps; five fixed-seed Monte Carlo functions."
+    test: tests/uncertain.rs
+
+types: [f32, f64]
+
+uncertainty: "Exact forward derivatives at f64 precision; covariance g^T D r D g; identity when absent. Nominal bits use the plain call. For nearby moment/shear seams compare full gradients and compute the step at the seam; reject a jump, or scale the selected full gradient by (u+s)/u. See tests/uncertain.rs and tests/data/uncertain_reference.tsv."

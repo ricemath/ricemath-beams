@@ -34,6 +34,35 @@ export declare function load(source?: BufferSource | WebAssembly.Module): Promis
 
 export type What = "new" | "reactions" | "at" | "extremes" | "value";
 
+/** One support layout for `beamCheck`. */
+export type CheckSupport = "simple" | "cantilever" | "fixed" | "propped";
+
+/** The load of `beamCheck`: a point force `p` at `a`, or a uniform load `w`. */
+export type CheckLoad = { a: number; p: number } | { w: number };
+
+/** The inputs of `beamCheck` (one set of units, for example m, N, Pa). */
+export interface BeamCheckInput {
+  length: number;
+  support: CheckSupport;
+  load: CheckLoad;
+  e: number;
+  i: number;
+  extremeFibre: number;
+}
+
+/** The record of `beamCheck`; `spanRatio` is `null` when the deflection is 0. */
+export interface BeamCheck {
+  forceA: number;
+  forceB: number;
+  momentA: number;
+  momentB: number;
+  largestShear: number;
+  moment: { value: number; x: number };
+  deflection: { value: number; x: number };
+  stress: number;
+  spanRatio: number | null;
+}
+
 export type SupportName = "simple-simple" | "fixed-free" | "fixed-fixed" | "fixed-simple";
 
 export type LoadSpec =
@@ -84,20 +113,40 @@ export interface SpanEnds {
   shearRight: number;
 }
 
+export interface Measured { value: number; stdDev: number }
+export interface UncertainValue extends Measured { gradient: number[] }
+export interface UncertainResult extends UncertainValue { warnings: string[]; unavailable: Record<string, string> }
+export interface UncertainReactions { forceA: UncertainValue | null; forceB: UncertainValue | null; momentA: UncertainValue | null; momentB: UncertainValue | null; warnings: string[]; unavailable: Record<string, string> }
+export interface UncertainResponse { shear: UncertainValue | null; moment: UncertainValue | null; slope: UncertainValue | null; deflection: UncertainValue | null; warnings: string[]; unavailable: Record<string, string> }
+export interface UncertainExtremes { moment: {value: UncertainValue | null; x: UncertainValue | null}; deflection: {value: UncertainValue | null; x: UncertainValue | null}; warnings: string[]; unavailable: Record<string, string> }
 export interface Functions {
   call(name: string, what: What, args: ArrayLike<number>): Float64Array;
   reactions(kind: string, args: ArrayLike<number>): Reactions;
+  reactions(kind: string, args: ArrayLike<number | Measured>): UncertainReactions;
   at(kind: string, args: ArrayLike<number>, x: number, e: number, i: number): Response;
+  at(kind: string, args: ArrayLike<number | Measured>, x: number | Measured, e: number | Measured, i: number | Measured): UncertainResponse;
   extremes(kind: string, args: ArrayLike<number>, e: number, i: number): Extremes;
+  extremes(kind: string, args: ArrayLike<number | Measured>, e: number | Measured, i: number | Measured): UncertainExtremes;
   loadedReactions(length: number, supports: SupportName, loads: LoadSpec[]): Reactions;
   loadedAt(length: number, supports: SupportName, loads: LoadSpec[], x: number, e: number, i: number): Response;
   loadedExtremes(length: number, supports: SupportName, loads: LoadSpec[], e: number, i: number): Extremes;
   influenceReactionA(span: number, loadX: number): number;
+  influenceReactionA(span: number | Measured, loadX: number | Measured): UncertainResult;
   influenceReactionB(span: number, loadX: number): number;
+  influenceReactionB(span: number | Measured, loadX: number | Measured): UncertainResult;
   influenceShear(span: number, section: number, loadX: number): number;
+  influenceShear(span: number | Measured, section: number | Measured, loadX: number | Measured): UncertainResult;
   influenceMoment(span: number, section: number, loadX: number): number;
+  influenceMoment(span: number | Measured, section: number | Measured, loadX: number | Measured): UncertainResult;
   influenceDeflection(span: number, section: number, loadX: number, e: number, i: number): number;
+  influenceDeflection(span: number | Measured, section: number | Measured, loadX: number | Measured, e: number | Measured, i: number | Measured): UncertainResult;
   influenceSlope(span: number, section: number, loadX: number, e: number, i: number): number;
+  influenceSlope(span: number | Measured, section: number | Measured, loadX: number | Measured, e: number | Measured, i: number | Measured): UncertainResult;
+  /**
+   * Reactions, largest shear, extreme moment and deflection, largest bending stress and span ratio
+   * of one beam in one call. Plain numbers only: use the measured beam types for measured inputs.
+   */
+  beamCheck(input: BeamCheckInput): BeamCheck;
   searchExtremes(kind: string, args: ArrayLike<number>, e: number, i: number, couples: ArrayLike<number>): Extremes;
   continuousExtremes(spans: SpanLoad[], e: number, i: number): Extremes[];
   movingMaxMomentAt(span: number, section: number, axles: ArrayLike<number>, spacings: ArrayLike<number>): MovingMoment;

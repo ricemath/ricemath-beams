@@ -2,7 +2,7 @@
   "name": "@ricemath/beams-excel",
   "private": true,
   "type": "module",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "license": "MIT OR Apache-2.0",
   "prettier": {
     "printWidth": 100,

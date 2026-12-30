@@ -3,6 +3,7 @@ use core::{ffi::c_char, panic::AssertUnwindSafe};
 use ricemath_beams::stiffness::{
     NodeSupport, SpanSolution, StiffnessSpan, stiffness_at, stiffness_solve,
 };
+use ricemath_beams::whole_task::BeamCase;
 use ricemath_beams::{
     Beam, CantileverEndCouple, CantileverPartialUniform, CantileverPoint, CantileverTriangular,
     CantileverUniform, ClosedFormExtremes, Error, Extremes, FixedPoint, FixedUniform, Float,
@@ -34,6 +35,7 @@ constants!(statuses;
     RM_BEAMS_OK = 0, c"ok"; RM_BEAMS_INVALID_INPUT = 1, c"invalid_input";
     RM_BEAMS_LENGTH_MISMATCH = 2, c"length_mismatch"; RM_BEAMS_NO_VALUE = 3, c"no_value";
     RM_BEAMS_NULL_POINTER = 4, c"null_pointer"; RM_BEAMS_PANIC = 5, c"panic"; RM_BEAMS_UNKNOWN_ERROR = 6, c"unknown_error";
+    RM_BEAMS_UNAVAILABLE = 7, c"unavailable"; RM_BEAMS_NON_FINITE = 8, c"non_finite";
 );
 constants!(u32; RM_BEAMS_SIMPLE_COUPLE = 4;);
 /// Required constructor argument counts, indexed by beam kind.
@@ -737,13 +739,116 @@ additional_exports!(
     rm_beams_influence_slope_f32,
     rm_beams_continuous_extremes_f32
 );
+constants!(i32;
+    RM_BEAMS_CASE_SIMPLE_POINT = 0; RM_BEAMS_CASE_SIMPLE_UNIFORM = 1;
+    RM_BEAMS_CASE_CANTILEVER_POINT = 2; RM_BEAMS_CASE_CANTILEVER_UNIFORM = 3;
+    RM_BEAMS_CASE_FIXED_POINT = 4; RM_BEAMS_CASE_FIXED_UNIFORM = 5;
+    RM_BEAMS_CASE_PROPPED_POINT = 6; RM_BEAMS_CASE_PROPPED_UNIFORM = 7;
+);
+record!([Default] RmBeamsBeamCheck<T> {
+    force_a: T, force_b: T, moment_a: T, moment_b: T, largest_shear: T,
+    moment_value: T, moment_x: T, deflection_value: T, deflection_x: T,
+    stress: T, span_ratio: T, has_span_ratio: i32
+});
+/// Make the case of the whole-beam check from its C code; `a` is the position of a point force and
+/// `load` is the force `p` or the uniform load `w`.
+fn beam_case_from_code<T: Float>(code: i32, a: T, load: T) -> Result<BeamCase<T>, Error> {
+    Ok(match code {
+        RM_BEAMS_CASE_SIMPLE_POINT => BeamCase::SimplePoint { a, p: load },
+        RM_BEAMS_CASE_SIMPLE_UNIFORM => BeamCase::SimpleUniform { w: load },
+        RM_BEAMS_CASE_CANTILEVER_POINT => BeamCase::CantileverPoint { a, p: load },
+        RM_BEAMS_CASE_CANTILEVER_UNIFORM => BeamCase::CantileverUniform { w: load },
+        RM_BEAMS_CASE_FIXED_POINT => BeamCase::FixedPoint { a, p: load },
+        RM_BEAMS_CASE_FIXED_UNIFORM => BeamCase::FixedUniform { w: load },
+        RM_BEAMS_CASE_PROPPED_POINT => BeamCase::ProppedPoint { a, p: load },
+        RM_BEAMS_CASE_PROPPED_UNIFORM => BeamCase::ProppedUniform { w: load },
+        _ => {
+            return Err(Error::InvalidInput {
+                name: "case_kind",
+                reason: "is not a known case",
+            });
+        }
+    })
+}
+fn beam_check_dyn<T: Float>(
+    length: T,
+    (case_kind, a, load): (i32, T, T),
+    (e, i, extreme_fibre): (T, T, T),
+) -> Result<RmBeamsBeamCheck<T>, Error> {
+    let case = beam_case_from_code(case_kind, a, load)?;
+    let c = ricemath_beams::whole_task::beam_check(length, case, e, i, extreme_fibre)?;
+    Ok(RmBeamsBeamCheck {
+        force_a: c.reactions.force_a,
+        force_b: c.reactions.force_b,
+        moment_a: c.reactions.moment_a,
+        moment_b: c.reactions.moment_b,
+        largest_shear: c.largest_shear,
+        moment_value: c.extremes.moment.value,
+        moment_x: c.extremes.moment.x,
+        deflection_value: c.extremes.deflection.value,
+        deflection_x: c.extremes.deflection.x,
+        stress: c.stress,
+        span_ratio: c.span_ratio.unwrap_or_else(|| T::from_f64(f64::NAN)),
+        has_span_ratio: i32::from(c.span_ratio.is_some()),
+    })
+}
+macro_rules! whole_task_exports {
+    ($t:ty, $name:ident) => {
+        /// Check one beam in one call: reactions, largest shear, extremes, stress and span ratio.
+        /// # Safety
+        /// `out` must be writable and must not overlap an input; it points to one record.
+        /// `detail` is null or aligned and valid for one struct write, without overlap with another argument.
+        /// Use one detail struct per call in progress; overlap is not checked.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(
+            length: $t,
+            case_kind: i32,
+            a: $t,
+            load: $t,
+            e: $t,
+            i: $t,
+            extreme_fibre: $t,
+            out: *mut RmBeamsBeamCheck<$t>,
+            detail: *mut RmBeamsErrorDetail,
+        ) -> i32 {
+            let call = |_: &()| {
+                Ok(beam_check_dyn(
+                    length,
+                    (case_kind, a, load),
+                    (e, i, extreme_fibre),
+                )?)
+            };
+            let names = [
+                "length",
+                "case_kind",
+                "a",
+                "load",
+                "e",
+                "i",
+                "extreme_fibre",
+                "out",
+            ];
+            // SAFETY: the caller supplies a valid separate output; invoke checks it for null.
+            let mut result = unsafe { invoke(&(), out, &names, call) };
+            if let Err(fault) = &mut result {
+                // The core names `p` and `w` stay in the detail; the code names the C argument `load`.
+                if matches!(fault.field, "p" | "w") {
+                    fault.code = error_code(fault.code & 255, Some("load"), &names);
+                }
+            }
+            finish(result, detail)
+        }
+    };
+}
+whole_task_exports!(f64, rm_beams_beam_check);
+whole_task_exports!(f32, rm_beams_beam_check_f32);
 #[cfg(test)]
 mod tests {
     use super::*;
     use core::{
         ffi::CStr,
         fmt::Debug,
-        mem::{offset_of, size_of},
+        mem::{align_of, offset_of, size_of},
         ptr,
     };
     // Assertions live in helpers to keep each test under the cognitive complexity limit.
@@ -1110,7 +1215,7 @@ mod tests {
                 size_of::<RmBeamsLoad<f64>>(),
                 offset_of!(RmBeamsLoad<f64>, args),
             ),
-            &(40, 8),
+            &(align_of::<f64>() + 32, align_of::<f64>()),
         );
         same(&size_of::<RmBeamsSpanLoad<f32>>(), &16);
     }
@@ -1174,7 +1279,10 @@ mod tests {
         { same(text(rm_beams_status_name(status)).as_str(), name); } same(text(rm_beams_status_name(99)).as_str(), "unknown");
         let source = include_str!("../../tests/fixtures.rs"); for (kind, name) in (0..17).zip(source .split("const FUNCTIONS") .nth(1) .unwrap() .split('"') .skip(1)
         .step_by(2)) { same(text(rm_beams_kind_name(kind)).as_str(), name); } assert!(rm_beams_kind_name(17).is_null());
-        same(text(rm_beams_version()).as_str(), ricemath_beams::VERSION); same( &( size_of::<RmBeamsBeam<f64>>(), offset_of!(RmBeamsBeam<f64>, args) ), &(40, 8)
+        same(text(rm_beams_version()).as_str(), ricemath_beams::VERSION); same( &( size_of::<RmBeamsBeam<f64>>(), offset_of!(RmBeamsBeam<f64>, args) ), &(align_of::<f64>() + 32, align_of::<f64>())
         ); same( &( size_of::<RmBeamsBeam<f32>>(), offset_of!(RmBeamsBeam<f32>, args) ), &(20, 4) ); }
     }
 }
+
+/// Numbers with an uncertainty: the optional header `ricemath_beams_uncertain.h`.
+pub mod uncertain;

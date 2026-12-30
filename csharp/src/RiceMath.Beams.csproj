@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>RiceMath.Beams</AssemblyName>
+    <RootNamespace>RiceMath.Beams</RootNamespace>
+    <Version>0.2.0</Version>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <PackageId>RiceMath.Beams</PackageId>
+    <Authors>Kevin J. Rice</Authors>
+    <Description>Euler-Bernoulli beam analysis: shear force, bending moment, slope and deflection, with the C library inside the package for five platforms.</Description>
+    <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
+    <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
+    <RepositoryUrl>https://github.com/ricemath/ricemath-beams</RepositoryUrl>
+    <RepositoryType>git</RepositoryType>
+    <PackageReadmeFile>README.md</PackageReadmeFile>
+    <PackageTags>beam;structural;engineering;deflection;bending-moment;shear</PackageTags>
+    <PackageOutputPath>$(MSBuildThisFileDirectory)../../target/csharp/pkg/</PackageOutputPath>
+    <NativeDir Condition="'$(NativeDir)' == ''">$(MSBuildThisFileDirectory)../../target/csharp/native/</NativeDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <None Include="../README.md" Pack="true" PackagePath="/" />
+    <None Include="$(NativeDir)**/*" Pack="true" PackagePath="runtimes/" Visible="false" />
+  </ItemGroup>
+</Project>

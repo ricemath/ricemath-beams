@@ -94,7 +94,10 @@ pub(crate) fn read(name: &str) -> Vec<Row> {
             Row {
                 function: f[0].to_string(),
                 what: f[1].to_string(),
-                case: f[2].parse().expect("case"),
+                case: match f[2].parse() {
+                    Ok(case) => case,
+                    Err(err) => panic!("case: {err}"),
+                },
                 ctor: list(ctor, line),
                 call: list(call, line),
                 o,

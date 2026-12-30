@@ -12,11 +12,9 @@ import pyrmathbeams
 
 The package needs CPython 3.11 or later.
 It has no runtime dependency.
-`.github/workflows/wheels.yml` builds and tests wheels with maturin-action for these platforms:
-
-- Linux x86_64 and aarch64 (built on Ubuntu 24.04)
-- macOS x86_64 and arm64
-- Windows x86_64 (AMD64)
+`.github/workflows/wheels.yml` calls `.github/workflows/platform-wheels.yml`, which builds and tests
+wheels for every machine kind in the table of [python-wheels.md](python-wheels.md).
+Those machine kinds are part of release 0.2.0, not of 0.1.2.
 
 ### Build from source
 
@@ -64,13 +62,14 @@ message of the change that made the switch.
 ## Setup from the repository
 
 The loader tries, in this order: `RICEMATH_BEAMS_LIB`, the library in `_lib/` next to `_native.py`
-(an installed wheel), then `target/release/` of the repository.
+(an installed wheel), then `target/release/` of the repository, then the file of the compiled
+module `pyrmathbeams._native_pyo3`.
 
 1. Build the C library: `cargo build --release -p ricemath-beams-capi`. This makes
    `target/release/libricemath_beams_capi.so` (`.dylib` on macOS, `ricemath_beams_capi.dll` on Windows).
 2. Make the package visible: `PYTHONPATH=python`.
 3. To use another copy of the library, set `RICEMATH_BEAMS_LIB` to its path. When the library
-   cannot be loaded, the import raises `LibraryNotFoundError` and names all three locations.
+   cannot be loaded, the import raises `LibraryNotFoundError` and names each location.
 
 ## API
 
@@ -84,11 +83,14 @@ its arguments, so a caller may change them after the call.
 | `influence_reaction_b`, `influence_reaction_b_f32` | `rm_beams_influence_reaction_b` | `float` |
 | `influence_shear`, `influence_shear_f32` | `rm_beams_influence_shear` | `float` |
 | `influence_moment`, `influence_moment_f32` | `rm_beams_influence_moment` | `float` |
+| `influence_deflection`, `influence_deflection_f32` | `rm_beams_influence_deflection` | `float` |
+| `influence_slope`, `influence_slope_f32` | `rm_beams_influence_slope` | `float` |
 | `moving_max_moment_at`, `moving_max_moment_at_f32` | `rm_beams_moving_max_moment_at` | `MovingMoment` |
 | `moving_max_moment`, `moving_max_moment_f32` | `rm_beams_moving_max_moment` | `MovingMoment` |
 | `search_extremes`, `search_extremes_f32` | `rm_beams_search_extremes` | `Extremes` |
 | `continuous_span_ends`, `continuous_span_ends_f32` | `rm_beams_continuous_span_ends` | tuple of `SpanEnds` |
 | `continuous_at`, `continuous_at_f32` | `rm_beams_continuous_at` | `Response` |
+| `continuous_extremes`, `continuous_extremes_f32` | `rm_beams_continuous_extremes` | tuple of `Extremes` |
 | `stiffness_solve`, `stiffness_solve_f32` | `rm_beams_stiffness_solve` | tuple of `SpanSolution` |
 | `stiffness_at`, `stiffness_at_f32` | `rm_beams_stiffness_at` | `Response` |
 
@@ -98,6 +100,9 @@ Other public names:
 |---|---|
 | `BeamKind` | `IntEnum` of the 17 beam kinds, for the `beam` argument `(kind, values)` of `search_extremes` |
 | `Extremes`, `MovingMoment`, `Reactions`, `Response`, `SpanEnds` | Frozen dataclasses of floats; the fields are those of the C structs |
+| `BeamCase` | `IntEnum` of the cases of `beam_check` |
+| `BeamCheck` | Frozen dataclass: `reactions`, `largest_shear`, `extremes`, `stress`, `span_ratio` |
+| `beam_check`, `beam_check_f32` | Whole-beam check (`rm_beams_beam_check`); the load is by keyword: `a` and `p`, or `w` |
 | `SpanLoad` | Frozen dataclass `length w p a` for one span of `continuous_span_ends` and `continuous_at` |
 | `StiffnessSpan` | Frozen dataclass `length e i loads` for one span of the stiffness functions; a load is `(LoadKind, value, ...)` |
 | `SpanSolution` | Result record of `stiffness_solve`: end forces, moments, deflections and slopes of one span |
@@ -148,3 +153,37 @@ status 257 invalid_input
 error code 257 kind invalid_input position 0
 error detail span: must be finite and greater than 0
 ```
+
+## Numbers with uncertainty
+
+Plain calls do not change. To carry a measurement through a scalar call, replace a number
+with an object that has `nominal` and `std_dev` number attributes and supports arithmetic.
+The package does not import or require `pyrmathuncertain`. If you use that package, the
+calls are side by side below:
+
+```python
+import pyrmathbeams as beams
+from pyrmathuncertain import Uncertain
+
+plain = beams.influence_reaction_a(4.0, 2.0)
+measured = beams.influence_reaction_a(4.0, Uncertain(2.0, 0.01))
+```
+
+Standard deviation has the unit of its input; zero marks an exact input.
+The result keeps the caller's arithmetic and shared sources across calls.
+The C library supplies the full gradient and checks limits and formula seams.
+`NearLimitWarning` names the input when its two-standard-deviation interval reaches
+a limit or a corner. A jump makes that output unavailable. An unavailable scalar
+raises `BeamsError`; a record has `None` in that field and an `unavailable` map of reasons.
+The map is shown when the record is printed. Invalid standard deviations name `std_dev`.
+
+The four influence calls and `search_extremes` use the uncertainty forms of the C library.
+Python has no public `reactions` or `at` call in this version; use influence
+ordinates for a point-load response.
+The beam kinds available there are simple point, uniform, triangular and end moments; cantilever
+point, uniform, triangular and end couple; fixed uniform; and propped uniform.
+End moments have no uncertain extremes.
+Array inputs require plain numbers. A measured number in a batch array raises `TypeError`.
+
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.

@@ -1,6 +1,6 @@
 # Math::RiceMath::Beams, for Perl
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-beams/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-beams/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-beams/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-beams/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-beams/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-beams/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-beams/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-beams/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-beams/blob/main/cobol/README.md)
 
 A beam is a long, stiff bar that carries weight, like a joist under a floor or a shelf on a wall. When a weight sits on a beam, the beam bends a little. This library tells you how much it bends and how hard the beam and its supports work. You give it the length of the beam, how it is held and what weight it carries. It gives back numbers that you can check against a limit. Engineers, builders, students and design programs use it. For example, give it a 4 metre beam on two supports with a weight of 10 kilonewtons in the middle (a kilonewton is a force of about 100 kilograms of weight). It answers that each support carries 5 kilonewtons.
 
@@ -8,22 +8,7 @@ A beam is a long, stiff bar that carries weight, like a joist under a floor or a
 
 ## Install
 
-Install `Math::RiceMath::Beams` from [CPAN](https://metacpan.org/pod/Math::RiceMath::Beams):
-
-```sh
-cpanm Math::RiceMath::Beams
-```
-
-Download the prebuilt C library from the [release page](https://github.com/ricemath/ricemath-beams/releases). Set `RICEMATH_BEAMS_LIB` to its full path. You can also install the C library on your system and make it available to the loader.
-
-- Perl version: 5.20 or later.
-- Platforms: Linux and macOS. On macOS the library suffix is `.dylib`.
-- Needs: FFI::Platypus 2.00 or later (the only runtime dependency).
-- The module calls the shared C library, which calls the Rust core. The Perl code has no beam formulas of its own. The module tarball does not hold the C library.
-
-To build the module from a checkout instead, follow these steps.
-
-From the repository root:
+The package is not on CPAN yet. Until then, build it from the source. From the repository root:
 
 ```sh
 cargo build --offline --locked --release -j 2 -p ricemath-beams-capi
@@ -31,6 +16,19 @@ export PERL5LIB="$PWD/perl/lib${PERL5LIB:+:$PERL5LIB}"
 export RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so"
 perl perl/examples/example.pl
 ```
+
+When the package is on CPAN, this command installs it:
+
+```sh
+cpanm Math::RiceMath::Beams
+```
+
+`cpanm` then installs the C library through `Alien::RiceMath`. To use another copy, download the prebuilt C library from the [release page](https://github.com/ricemath/ricemath-beams/releases). Set `RICEMATH_BEAMS_LIB` to its full path. You can also install the C library on your system and make it available to the loader.
+
+- Perl version: 5.20 or later.
+- Platforms: Linux and macOS. On macOS the library suffix is `.dylib`.
+- Needs: Alien::RiceMath and FFI::Platypus 2.00 or later.
+- The module calls the shared C library, which calls the Rust core. The Perl code has no beam formulas of its own. The module tarball does not hold the C library.
 
 - `RICEMATH_BEAMS_LIB` is the absolute path of the shared library. Set it when you use an installed copy or another build. Without it, the loader looks for the release library of the repository.
 - A missing library raises `Math::RiceMath::Beams::Error::LibraryNotFound`. Its message names the path that was tried.
@@ -109,7 +107,7 @@ Import each function by name, as in `use Math::RiceMath::Beams qw(influence_mome
 | [`continuous_extremes`](#continuous_extremes) | what is the largest bending moment, and the largest bend, in each span of a beam over several supports, and where are they? |
 | [`search_extremes`](#search_extremes) | where is the bending moment largest, and where does the beam bend most? |
 
-Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
+Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes, beam_check
 
 The line above names the beam types and the reading methods of the Rust crate. In Perl, name a beam type with `kind` and `args` in `search_extremes`.
 
@@ -245,7 +243,7 @@ value f32 1.000000
 
 ### `influence_deflection`
 
-**In plain words:** Answers: how much does the beam bend at one chosen section when a unit force stands at one place?
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 - **Call:** `influence_deflection($span, $section, $load_x, $e, $i)`, from the module `Math::RiceMath::Beams`. Import it first: `use Math::RiceMath::Beams qw(influence_deflection);`.
 - **Inputs:** the arguments are positional, in this order.
@@ -278,7 +276,7 @@ value -0.000228
 
 ### `influence_slope`
 
-**In plain words:** Answers: how much does the beam turn at one chosen section when a unit force stands at one place?
+**In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 - **Call:** `influence_slope($span, $section, $load_x, $e, $i)`, from the module `Math::RiceMath::Beams`. Import it first: `use Math::RiceMath::Beams qw(influence_slope);`.
 - **Inputs:** the arguments are positional, in this order.
@@ -575,6 +573,24 @@ moment 3.000000
 - **Single precision:** call `stiffness_at_f32` with the same arguments.
 - **Method:** The direct stiffness method of an Euler-Bernoulli beam.
 
+### `loaded_reactions`, `loaded_at` and `loaded_extremes`
+
+**In plain words:** Answer the questions of `reactions`, `at` and `extremes` for one beam with several loads.
+
+**Call:** `loaded_reactions($beam)`, `loaded_at($beam, $x, $e, $i)` and `loaded_extremes($beam, $e, $i)`. Each has an `_f32` form: `loaded_reactions_f32`, `loaded_at_f32` and `loaded_extremes_f32`.
+
+`$beam` is a hash with `length` (above 0), `supports` (`simple_simple`, `fixed_free`, `fixed_fixed`, `fixed_simple`, or 0 to 3) and `loads`, a list of hashes with `kind` (0 point, 1 couple, 2 distributed) and `args` (at most 4 numbers: a and p; a and m; or a1, a2, w1, w2).
+
+**Result:** A hash. Reactions: `force_a`, `force_b`, `moment_a`, `moment_b`. At: `shear`, `moment`, `slope`, `deflection`. Extremes: `moment_value`, `moment_x`, `deflection_value`, `deflection_x`.
+
+**Errors:** An invalid input throws `Math::RiceMath::Beams::Error`.
+
+**Example:**
+
+```perl
+my $r = loaded_reactions( { length => 6, loads => [ { kind => 0, args => [ 2, 10 ] } ] } );
+```
+
 ## Errors
 
 A failed call throws an object. Its class is under `Math::RiceMath::Beams::Error`. The object turns into a message when printed.
@@ -630,11 +646,41 @@ The batch functions are in the Rust library only.
 
 Newest first. Only changes that a Perl user can see are listed. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-beams/blob/main/CHANGELOG.md).
 
-- **Unreleased:** `Math::RiceMath::Beams` has the influence, moving-load, extreme-value and continuous-beam functions, each in `f64` and `f32`, through the C library. Build it from a checkout, as the Install section shows. It is in no package registry.
+- **Released:** `Math::RiceMath::Beams` has the influence, moving-load, extreme-value and continuous-beam functions, each in `f64` and `f32`, through the C library. The package is not on CPAN yet. Build it from the source, as the Install section shows.
 
 ## Help
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
+
+## Numbers with uncertainty
+
+Plain calls do not change. The six influence functions accept a measured hash for any input,
+mixed with plain numbers. Inputs count as independent.
+
+```perl
+my $plain = influence_reaction_a(4, 2);
+my $measured = influence_reaction_a(4, { value => 2, std_dev => 0.01 });
+# $measured->{value}, $measured->{std_dev}, $measured->{gradient}
+```
+
+Beam functions `reactions(beam)`, `at(beam, x, e, i)` and `extremes(beam, e, i)`
+use a beam hash `{ kind => 0, args => [4, 2, 3] }`, with C beam-kind codes.
+The float forms are `reactions_f32`, `at_f32` and `extremes_f32`.
+Replace constructor arguments or method inputs with measured hashes in the same order.
+For example, `at({kind => 0, args => [4, {value => 2, std_dev => 0.01}, 3]}, 2, 21, 3)`.
+Each output is a measured hash. A jump makes the field `undef`; `unavailable` maps its
+name to the reason. Other fields remain available. Supported beam kinds are 0, 1, 3, 5,
+6, 7, 8, 10, 12 and 14; kind 5 has no uncertain extremes. Slice calls have no uncertain form.
+
+For linked inputs, use the full gradient in plain input order with the covariance matrix:
+`variance = sum(g[i] * g[j] * covariance[i][j])`. A RiceMath `Uncertain` object is rejected
+because its correlations would be lost. Zero standard deviation means exact; negative,
+infinite or NaN deviations give an error naming `std_dev`. A `near_limit` warning calls
+`carp` and preserves the result. A scalar jump raises an error with the reason.
+
+
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
 
 ## Technical notes
 
@@ -652,3 +698,4 @@ Ask a question or report a fault on the [issues page](https://github.com/ricemat
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+

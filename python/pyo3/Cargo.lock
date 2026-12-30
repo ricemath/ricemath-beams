@@ -100,10 +100,12 @@ dependencies = [
 
 [[package]]
 name = "pyrmathbeams-pyo3"
-version = "0.1.2"
+version = "0.2.0"
 dependencies = [
  "pyo3",
  "ricemath-beams",
+ "ricemath-beams-capi",
+ "ricemath-core",
 ]
 
 [[package]]
@@ -117,7 +119,22 @@ dependencies = [
 
 [[package]]
 name = "ricemath-beams"
-version = "0.1.2"
+version = "0.2.0"
+dependencies = [
+ "libm",
+ "ricemath-core",
+]
+
+[[package]]
+name = "ricemath-beams-capi"
+version = "0.2.0"
+dependencies = [
+ "ricemath-beams",
+]
+
+[[package]]
+name = "ricemath-core"
+version = "0.1.3"
 dependencies = [
  "libm",
 ]

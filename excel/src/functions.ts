@@ -1,5 +1,11 @@
 import { call, engine } from "./engine.ts";
-import type { LoadSpec, NodeSupport, SpanLoad, StiffnessSpan } from "../../wasm/js/beams.js";
+import type {
+  UncertainResult,
+  LoadSpec,
+  NodeSupport,
+  SpanLoad,
+  StiffnessSpan,
+} from "../../wasm/js/beams.js";
 
 /**
  * Influence of a unit downward force on the upward reaction at support A.
@@ -215,6 +221,79 @@ export function continuous_extremes(spans: Range, e: number, i: number): number[
   return all.map((v) => [v.moment.value, v.moment.x, v.deflection.value, v.deflection.x]);
 }
 
+const supportNames = ["simple-simple", "fixed-free", "fixed-fixed", "fixed-simple"] as const;
+
+/** Read the loads of one span: one row for each load, kind (0 point, 1 couple, 2 distributed) then its values. */
+function toLoads(loads: Range): LoadSpec[] {
+  return loads.map((row) => {
+    const [kind = NaN, a = NaN, b = NaN, c = NaN, d = NaN] = cells([row], "loads");
+    const name = tableName(["point", "couple", "distributed"], kind, "load kind");
+    if (name === "point") return { kind: "point", a, p: b };
+    if (name === "couple") return { kind: "couple", a, m: b };
+    return { kind: "distributed", a1: a, a2: b, w1: c, w2: d };
+  });
+}
+
+/**
+ * Support forces and end moments of one beam with several loads.
+ * @customfunction LOADED_REACTIONS
+ * @param length Span length, finite and greater than zero, in length units.
+ * @param supports Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple (fixed end at the left).
+ * @param loads Range with one row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2.
+ * @returns One row: force A, force B, moment A, moment B (force, force times length).
+ */
+export function loaded_reactions(length: number, supports: number, loads: Range): number[][] {
+  const name = tableName(supportNames, supports, "supports") as (typeof supportNames)[number];
+  const r = call(() => engine().f64.loadedReactions(length, name, toLoads(loads)));
+  return [[r.forceA, r.forceB, r.momentA, r.momentB]];
+}
+
+/**
+ * Shear, moment, slope and deflection at a place of one beam with several loads.
+ * @customfunction LOADED_AT
+ * @param length Span length, finite and greater than zero, in length units.
+ * @param supports Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple (fixed end at the left).
+ * @param loads Range with one row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2.
+ * @param x Position from the left end, in [0, length], in length units.
+ * @param e Modulus of elasticity, finite and greater than zero, in force per area.
+ * @param i Second moment of area, finite and greater than zero, in length to the fourth.
+ * @returns One row: shear, moment, slope, deflection.
+ */
+export function loaded_at(
+  length: number,
+  supports: number,
+  loads: Range,
+  x: number,
+  e: number,
+  i: number,
+): number[][] {
+  const name = tableName(supportNames, supports, "supports") as (typeof supportNames)[number];
+  const r = call(() => engine().f64.loadedAt(length, name, toLoads(loads), x, e, i));
+  return [[r.shear, r.moment, r.slope, r.deflection]];
+}
+
+/**
+ * Largest moment and deflection of one beam with several loads.
+ * @customfunction LOADED_EXTREMES
+ * @param length Span length, finite and greater than zero, in length units.
+ * @param supports Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple (fixed end at the left).
+ * @param loads Range with one row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2.
+ * @param e Modulus of elasticity, finite and greater than zero, in force per area.
+ * @param i Second moment of area, finite and greater than zero, in length to the fourth.
+ * @returns One row: moment, its position, deflection, its position (force times length, length).
+ */
+export function loaded_extremes(
+  length: number,
+  supports: number,
+  loads: Range,
+  e: number,
+  i: number,
+): number[][] {
+  const name = tableName(supportNames, supports, "supports") as (typeof supportNames)[number];
+  const r = call(() => engine().f64.loadedExtremes(length, name, toLoads(loads), e, i));
+  return [[r.moment.value, r.moment.x, r.deflection.value, r.deflection.x]];
+}
+
 /** Build the spans of the stiffness method from a range of length, e, i and a range of load rows. */
 function toStiffness(spans: Range, loads: Range): StiffnessSpan[] {
   const rows = spans.map((row) => {
@@ -280,4 +359,199 @@ export function stiffness_at(
   const rows = toStiffness(spans, loads);
   const r = call(() => engine().stiffness.f64.stiffnessAt(rows, toSupports(supports), span, x));
   return [[r.shear, r.moment, r.slope, r.deflection]];
+}
+
+/** Present a scalar uncertain result as Excel cells, including every warning. */
+function uncertainRow(result: UncertainResult): (number | string)[][] {
+  return [[result.value, result.stdDev, result.warnings.join("; ")]];
+}
+
+/**
+ * Influence value, standard deviation and warning in three cells.
+ * @customfunction INFLUENCE_REACTION_A_U
+ * @param span Nominal span in the units of the plain function.
+ * @param load_x Nominal load_x in the units of the plain function.
+ * @param std_span Standard deviation of span; an empty cell means zero.
+ * @param std_load_x Standard deviation of load_x; an empty cell means zero.
+ * @returns One row: value, standard deviation, note.
+ */
+export function influence_reaction_a_u(
+  span: number,
+  load_x: number,
+  std_span: number | null,
+  std_load_x: number | null,
+): (number | string)[][] {
+  return uncertainRow(
+    call(() =>
+      engine().f64.influenceReactionA(
+        { value: span, stdDev: std_span ?? 0 },
+        { value: load_x, stdDev: std_load_x ?? 0 },
+      ),
+    ),
+  );
+}
+
+/**
+ * Influence value, standard deviation and warning in three cells.
+ * @customfunction INFLUENCE_REACTION_B_U
+ * @param span Nominal span in the units of the plain function.
+ * @param load_x Nominal load_x in the units of the plain function.
+ * @param std_span Standard deviation of span; an empty cell means zero.
+ * @param std_load_x Standard deviation of load_x; an empty cell means zero.
+ * @returns One row: value, standard deviation, note.
+ */
+export function influence_reaction_b_u(
+  span: number,
+  load_x: number,
+  std_span: number | null,
+  std_load_x: number | null,
+): (number | string)[][] {
+  return uncertainRow(
+    call(() =>
+      engine().f64.influenceReactionB(
+        { value: span, stdDev: std_span ?? 0 },
+        { value: load_x, stdDev: std_load_x ?? 0 },
+      ),
+    ),
+  );
+}
+
+/**
+ * Influence value, standard deviation and warning in three cells.
+ * @customfunction INFLUENCE_SHEAR_U
+ * @param span Nominal span in the units of the plain function.
+ * @param section Nominal section in the units of the plain function.
+ * @param load_x Nominal load_x in the units of the plain function.
+ * @param std_span Standard deviation of span; an empty cell means zero.
+ * @param std_section Standard deviation of section; an empty cell means zero.
+ * @param std_load_x Standard deviation of load_x; an empty cell means zero.
+ * @returns One row: value, standard deviation, note.
+ */
+export function influence_shear_u(
+  span: number,
+  section: number,
+  load_x: number,
+  std_span: number | null,
+  std_section: number | null,
+  std_load_x: number | null,
+): (number | string)[][] {
+  return uncertainRow(
+    call(() =>
+      engine().f64.influenceShear(
+        { value: span, stdDev: std_span ?? 0 },
+        { value: section, stdDev: std_section ?? 0 },
+        { value: load_x, stdDev: std_load_x ?? 0 },
+      ),
+    ),
+  );
+}
+
+/**
+ * Influence value, standard deviation and warning in three cells.
+ * @customfunction INFLUENCE_MOMENT_U
+ * @param span Nominal span in the units of the plain function.
+ * @param section Nominal section in the units of the plain function.
+ * @param load_x Nominal load_x in the units of the plain function.
+ * @param std_span Standard deviation of span; an empty cell means zero.
+ * @param std_section Standard deviation of section; an empty cell means zero.
+ * @param std_load_x Standard deviation of load_x; an empty cell means zero.
+ * @returns One row: value, standard deviation, note.
+ */
+export function influence_moment_u(
+  span: number,
+  section: number,
+  load_x: number,
+  std_span: number | null,
+  std_section: number | null,
+  std_load_x: number | null,
+): (number | string)[][] {
+  return uncertainRow(
+    call(() =>
+      engine().f64.influenceMoment(
+        { value: span, stdDev: std_span ?? 0 },
+        { value: section, stdDev: std_section ?? 0 },
+        { value: load_x, stdDev: std_load_x ?? 0 },
+      ),
+    ),
+  );
+}
+
+/**
+ * Influence value, standard deviation and warning in three cells.
+ * @customfunction INFLUENCE_DEFLECTION_U
+ * @param span Nominal span in the units of the plain function.
+ * @param section Nominal section in the units of the plain function.
+ * @param load_x Nominal load_x in the units of the plain function.
+ * @param e Nominal e in the units of the plain function.
+ * @param i Nominal i in the units of the plain function.
+ * @param std_span Standard deviation of span; an empty cell means zero.
+ * @param std_section Standard deviation of section; an empty cell means zero.
+ * @param std_load_x Standard deviation of load_x; an empty cell means zero.
+ * @param std_e Standard deviation of e; an empty cell means zero.
+ * @param std_i Standard deviation of i; an empty cell means zero.
+ * @returns One row: value, standard deviation, note.
+ */
+export function influence_deflection_u(
+  span: number,
+  section: number,
+  load_x: number,
+  e: number,
+  i: number,
+  std_span: number | null,
+  std_section: number | null,
+  std_load_x: number | null,
+  std_e: number | null,
+  std_i: number | null,
+): (number | string)[][] {
+  return uncertainRow(
+    call(() =>
+      engine().f64.influenceDeflection(
+        { value: span, stdDev: std_span ?? 0 },
+        { value: section, stdDev: std_section ?? 0 },
+        { value: load_x, stdDev: std_load_x ?? 0 },
+        { value: e, stdDev: std_e ?? 0 },
+        { value: i, stdDev: std_i ?? 0 },
+      ),
+    ),
+  );
+}
+
+/**
+ * Influence value, standard deviation and warning in three cells.
+ * @customfunction INFLUENCE_SLOPE_U
+ * @param span Nominal span in the units of the plain function.
+ * @param section Nominal section in the units of the plain function.
+ * @param load_x Nominal load_x in the units of the plain function.
+ * @param e Nominal e in the units of the plain function.
+ * @param i Nominal i in the units of the plain function.
+ * @param std_span Standard deviation of span; an empty cell means zero.
+ * @param std_section Standard deviation of section; an empty cell means zero.
+ * @param std_load_x Standard deviation of load_x; an empty cell means zero.
+ * @param std_e Standard deviation of e; an empty cell means zero.
+ * @param std_i Standard deviation of i; an empty cell means zero.
+ * @returns One row: value, standard deviation, note.
+ */
+export function influence_slope_u(
+  span: number,
+  section: number,
+  load_x: number,
+  e: number,
+  i: number,
+  std_span: number | null,
+  std_section: number | null,
+  std_load_x: number | null,
+  std_e: number | null,
+  std_i: number | null,
+): (number | string)[][] {
+  return uncertainRow(
+    call(() =>
+      engine().f64.influenceSlope(
+        { value: span, stdDev: std_span ?? 0 },
+        { value: section, stdDev: std_section ?? 0 },
+        { value: load_x, stdDev: std_load_x ?? 0 },
+        { value: e, stdDev: std_e ?? 0 },
+        { value: i, stdDev: std_i ?? 0 },
+      ),
+    ),
+  );
 }

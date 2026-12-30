@@ -7,6 +7,7 @@ use crate::input::{
 use crate::types::{Beam, ClosedFormExtremes, Extreme, Extremes, Factors, Reactions, Response};
 
 /// A span fixed at `x = 0` and at `x = span`, with a downward-positive point force `p` at `a`.
+/// Use it for a beam that is cast into two walls.
 ///
 /// ```
 /// use ricemath_beams::{Beam, fixed::FixedPoint};
@@ -41,6 +42,14 @@ impl<T: Float> FixedPoint<T> {
     /// assert_eq!(beam.reactions()?.moment_a, -4.0);
     /// # Ok::<(), ricemath_beams::Error>(())
     /// ```
+    ///
+    /// # How it fits
+    /// The beam is [statically
+    /// indeterminate](https://en.wikipedia.org/wiki/Statically_indeterminate), and the textbook
+    /// closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::ClosedFormExtremes::extremes`].
     ///
     /// # See also
     /// - [`FixedUniform::new`]: uniform load on the full span.
@@ -132,6 +141,7 @@ impl<T: Float> ClosedFormExtremes<T> for FixedPoint<T> {
 }
 
 /// A span fixed at `x = 0` and at `x = span`, with a downward-positive uniform load `w`.
+/// Use it for a slab that is cast into two walls.
 ///
 /// ```
 /// use ricemath_beams::{Beam, ClosedFormExtremes, fixed::FixedUniform};
@@ -164,6 +174,14 @@ impl<T: Float> FixedUniform<T> {
     /// assert_eq!(beam.reactions()?.moment_a, -6.0);
     /// # Ok::<(), ricemath_beams::Error>(())
     /// ```
+    ///
+    /// # How it fits
+    /// The beam is [statically
+    /// indeterminate](https://en.wikipedia.org/wiki/Statically_indeterminate), and the textbook
+    /// closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::ClosedFormExtremes::extremes`].
     ///
     /// # See also
     /// - [`FixedPoint::new`]: one point force.
@@ -247,6 +265,14 @@ impl<T: Float> FixedPartialUniform<T> {
     /// let beam = FixedPartialUniform::new(8.0_f64, 2.0, 5.0, 3.0).unwrap();
     /// assert_eq!(beam.at(0.0, 1.0, 1.0).unwrap().deflection, 0.0);
     /// ```
+    /// # How it fits
+    /// The beam is [statically
+    /// indeterminate](https://en.wikipedia.org/wiki/Statically_indeterminate), and the textbook
+    /// closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::search_extremes`] (this type has no exact formula).
+    ///
     /// # See also
     /// [`FixedUniform`] for full-span loading; [`crate::search_extremes`] for extrema.
     pub fn new(span: T, a1: T, a2: T, w: T) -> Result<Self, Error> {

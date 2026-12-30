@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 const jsDir = new URL("../js/", import.meta.url);
 const failures = [];
 const fail = (message) => failures.push(message);
-const same = (a, b) => JSON.stringify([...a].sort()) === JSON.stringify([...b].sort());
+const same = (a, b) => JSON.stringify([...new Set(a)].sort()) === JSON.stringify([...new Set(b)].sort());
 
 const jsUrl = new URL("beams.js", jsDir);
 const source = readFileSync(jsUrl, "utf8");

@@ -7,6 +7,7 @@ use crate::input::{
 use crate::types::{Beam, ClosedFormExtremes, Extreme, Extremes, Factors, Reactions, Response};
 
 /// Supports at 0 and `span`, with downward-positive uniform load `w` on `[a1, a2]`.
+/// Use it for a pile of bricks that lies on a part of a plank.
 ///
 /// ```
 /// use ricemath_beams::{Beam, simple_distributed::SimplePartialUniform};
@@ -42,6 +43,12 @@ impl<T: Float> SimplePartialUniform<T> {
     /// let beam = SimplePartialUniform::new(8.0_f64, 2.0, 6.0, 3.0).unwrap();
     /// assert_eq!(beam.reactions().unwrap().force_a, 6.0);
     /// ```
+    ///
+    /// # How it fits
+    /// The textbook closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::search_extremes`] (this type has no exact formula).
     ///
     /// # See also
     /// [`crate::SimpleUniform::new`] for a full uniform load;
@@ -137,6 +144,7 @@ impl<T: Float> Beam<T> for SimplePartialUniform<T> {
 
 /// Supports at 0 and `span`, with load increasing linearly from 0 to `w`.
 /// Positive `w` acts downward.
+/// Use it for water that pushes on a sloping beam.
 ///
 /// ```
 /// use ricemath_beams::{Beam, simple_distributed::SimpleTriangular};
@@ -169,6 +177,12 @@ impl<T: Float> SimpleTriangular<T> {
     /// let beam = SimpleTriangular::new(6.0_f64, 3.0).unwrap();
     /// assert_eq!(beam.reactions().unwrap().force_b, 6.0);
     /// ```
+    ///
+    /// # How it fits
+    /// The textbook closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::ClosedFormExtremes::extremes`].
     ///
     /// # See also
     /// [`SimplePartialUniform::new`] for a uniform load on part of the span;

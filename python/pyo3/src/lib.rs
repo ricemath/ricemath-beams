@@ -11,6 +11,7 @@ use pyo3::prelude::*;
 use pyo3::types::{PyDict, PyTuple, PyType};
 use ricemath_beams::Error;
 
+mod keep;
 mod values;
 
 mod continuous;
@@ -33,7 +34,7 @@ const CLASSES: [&str; 7] = [
 ];
 
 /// The kind names of the C library (`rm_beams_status_name`), indexed by the error kind.
-const KIND_NAMES: [&str; 7] = [
+const KIND_NAMES: [&str; 9] = [
     "ok",
     "invalid_input",
     "length_mismatch",
@@ -41,6 +42,8 @@ const KIND_NAMES: [&str; 7] = [
     "null_pointer",
     "panic",
     "unknown_error",
+    "unavailable",
+    "non_finite",
 ];
 
 /// The fallback class index for a kind with no class (as `_errors.check`).
@@ -224,8 +227,17 @@ fn make_class<'py>(
 }
 
 /// The module `pyrmathbeams._native_pyo3`.
-#[pymodule(name = "_native_pyo3")]
+#[cfg_attr(not(feature = "free-threaded"), pymodule(name = "_native_pyo3"))]
+#[cfg_attr(
+    feature = "free-threaded",
+    pymodule(name = "_native_pyo3", gil_used = false)
+)]
 fn native_pyo3(m: &Bound<'_, PyModule>) -> PyResult<()> {
+    // The reference keeps every C export in this shared library (see keep.rs).
+    let kept = core::hint::black_box(keep::KEEP.first());
+    if kept.is_none() {
+        return Err(PyException::new_err("the C library exports are missing"));
+    }
     let py = m.py();
     let base = make_class(
         py,

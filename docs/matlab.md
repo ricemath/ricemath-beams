@@ -1,6 +1,6 @@
 # ricemath.beams, for MATLAB and Octave
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-beams/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-beams/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-beams/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-beams/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-beams/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-beams/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-beams/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-beams/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-beams/blob/main/docs/ada.md) | [Kotlin](https://github.com/ricemath/ricemath-beams/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-beams/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-beams/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-beams/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-beams/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-beams/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-beams/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-beams/blob/main/vb/README.md) | [COBOL](https://github.com/ricemath/ricemath-beams/blob/main/cobol/README.md)
 
 A beam is a long, stiff bar that carries weight, like a joist under a floor or a shelf on a wall. When a weight sits on a beam, the beam bends a little. This library tells you how much it bends and how hard the beam and its supports work. You give it the length of the beam, how it is held and what weight it carries. It gives back numbers that you can check against a limit. Engineers, builders, students and design programs use it. For example, give it a 4 metre beam on two supports with a weight of 10 kilonewtons in the middle (a kilonewton is a force of about 100 kilograms of weight). It answers that each support carries 5 kilonewtons.
 
@@ -42,7 +42,7 @@ pkg('load', 'ricemath-beams');
 r = ricemath.beams.influence_reaction_a(8, 2);
 ```
 
-`build_pkg(out_dir, mex_file)` returns `ricemath-beams-0.1.2.tar.gz` under an external `out_dir`.
+`build_pkg(out_dir, mex_file)` returns `ricemath-beams-0.2.0.tar.gz` under an external `out_dir`.
 Use an output folder outside the checkout. To remove the package:
 `pkg('unload', 'ricemath-beams'); pkg('uninstall', '-local', 'ricemath-beams');`.
 
@@ -544,7 +544,7 @@ fprintf('%.12g\n', r);
 
 ### `influence_deflection`
 
-**In plain words:** Answers: how far does a moving unit weight bend the beam at one chosen section? Multiply the result by the weight.
+**In plain words:** Answers: how far does the beam bend at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Call:** `r = ricemath.beams.influence_deflection(span, section, load_x, e, i)`
 
@@ -579,7 +579,7 @@ fprintf('%.12g\n', r);
 
 ### `influence_slope`
 
-**In plain words:** Answers: how much does a moving unit weight tilt the beam at one chosen section? Multiply the result by the weight.
+**In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 **Call:** `r = ricemath.beams.influence_slope(span, section, load_x, e, i)`
 
@@ -870,7 +870,7 @@ fprintf('%s\n', r);
 ```
 <!-- result of the program above -->
 ```text
-0.1.2
+0.2.0
 ```
 
 **Method:** Returns the version string from the C library.
@@ -961,7 +961,7 @@ The number of spacings is one fewer than the number of axles.
 Use `[]` for an empty spacing or couple vector.
 Supply all couple positions to `search_extremes`, including end couples.
 
-Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length
+Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, beam_check
 
 These bindings use numeric beam records. The beam table above lists the available kinds.
 
@@ -1026,7 +1026,7 @@ The batch functions are in the Rust library only.
 
 ## Release notes
 
-### Unreleased
+### 0.2.0
 
 - MATLAB and Octave functions are available from this checkout through the C library.
 - No File Exchange or Octave registry release is available.
@@ -1036,6 +1036,36 @@ See the [full changelog](https://github.com/ricemath/ricemath-beams/blob/main/CH
 ## Help
 
 Report a problem on the [issues page](https://github.com/ricemath/ricemath-beams/issues).
+
+## Numbers with uncertainty
+
+Plain calls do not change. The six influence functions accept a scalar struct for any input,
+mixed with plain numbers. Inputs count as independent.
+
+```matlab
+plain = ricemath.beams.influence_reaction_a(4, 2);
+measured = ricemath.beams.influence_reaction_a(4, struct('value', 2, 'std_dev', 0.01));
+% measured.value, measured.std_dev, measured.gradient
+```
+
+For linked inputs, use the returned full gradient in plain input order with the covariance
+matrix: `variance = gradient * covariance * gradient.'`. A RiceMath uncertain handle stored
+in a plain double cannot be recognized in MATLAB; do not pass it as a measured number because
+its correlations would be lost. Zero standard deviation means exact. Negative, infinite or
+NaN deviations give an error naming `std_dev`. Arrays of structs are rejected.
+A `near_limit` warning uses `ricemath:beams:near_limit` and preserves the result.
+Unavailable beam outputs are NaN and `unavailable` maps their names to jump reasons;
+a scalar jump is an error. Beam `at` and `extremes` accept measured scalar method inputs.
+
+
+A measured beam vector is one scalar struct, for example
+`beam = struct('value', [0 4 2 3 0], 'std_dev', [0 0 0.01 0 0]);`
+then `ricemath.beams.at(beam, 2, 21, 3)`. The first value is the exact C beam-kind code;
+the next four slots keep the plain vector order. Kinds 0, 1, 3, 5, 6, 7, 8, 10, 12 and 14
+support uncertainty; kind 5 has no uncertain extremes. Slice calls have no uncertain form.
+
+See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
+`near_limit` warnings, unavailable outputs and correlated inputs.
 
 ## Technical notes
 
@@ -1070,3 +1100,4 @@ The gateway supplies C counts and buffers. The C kind/status/error-name helpers 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+

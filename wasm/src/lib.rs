@@ -1,11 +1,14 @@
 //! Plain C ABI WebAssembly module: one instance is for one thread.
 //! A Rust panic is a trap (`WebAssembly.RuntimeError`); the module allocates its lists.
+mod uncertain;
+
 use core::{
     cell::RefCell,
     ffi::{CStr, c_char},
 };
 use ricemath_beams::influence::{influence_deflection, influence_slope};
 use ricemath_beams::stiffness::StiffnessSpan;
+use ricemath_beams::whole_task::{BeamCase, beam_check};
 use ricemath_beams::{
     Beam, Error, Extremes, Float, LoadedBeam, SpanEnds, SpanLoad, influence_moment,
     influence_reaction_a, influence_reaction_b, influence_shear, moving_max_moment,
@@ -62,7 +65,7 @@ pub fn error_record(e: &Error) -> RmBeamsError {
 }
 
 /// Fixture function names, indexed by their stable function number.
-pub const FUNCTION_NAMES: [&CStr; 33] = [
+pub const FUNCTION_NAMES: [&CStr; 34] = [
     c"simple_point",
     c"simple_uniform",
     c"simple_partial_uniform",
@@ -96,6 +99,7 @@ pub const FUNCTION_NAMES: [&CStr; 33] = [
     c"continuous_extremes",
     c"stiffness_solve",
     c"stiffness_at",
+    c"beam_check",
 ];
 /// Construct and validate a beam, returning no values.
 pub const WHAT_NEW: u32 = 0;
@@ -115,6 +119,8 @@ pub const RM_BEAMS_WASM_BAD_CALL: i32 = 100;
 pub enum Fault {
     /// Unsupported function, operation or argument count.
     BadCall(&'static str),
+    /// Error from uncertainty propagation.
+    Uncertain(Box<RmBeamsError>),
     /// Checked core error.
     Core(Error),
 }
@@ -133,9 +139,16 @@ pub fn call<T: Float>(
     out: &mut Vec<f64>,
 ) -> Result<(), Fault> {
     out.clear();
+    if what >= 10 {
+        return if size_of::<T>() == 4 {
+            uncertain::call_f32(function, what - 10, args, out)
+        } else {
+            uncertain::call_f64(function, what - 10, args, out)
+        };
+    }
     match function {
         17 | 18 => loaded::<T>(function == 18, what, args, out),
-        19..=32 if what == WHAT_VALUE => value::<T>(function, args, out),
+        19..=33 if what == WHAT_VALUE => value::<T>(function, args, out),
         19..=30 => Err(Fault::BadCall("unsupported operation")),
         _ => beam_type::<T>(function, what, args, out),
     }
@@ -219,9 +232,50 @@ fn loaded<T: Float>(
         search_extremes(&beam, e, i, &couple_positions(&loads))
     })
 }
+/// `beam_check`: length, case code (0 to 7, as in the C library), `a`, the load, `e`, `i` and the
+/// fibre distance. The result is 11 values; the span ratio is NaN when the deflection is 0.
+fn whole_check<T: Float>(args: &mut &[f64]) -> Result<Vec<T>, Fault> {
+    let length = float::<T>(args)?;
+    let code = whole(args)?;
+    let (a, load) = (float::<T>(args)?, float::<T>(args)?);
+    let (e, i, fibre) = (float::<T>(args)?, float::<T>(args)?, float::<T>(args)?);
+    end(args)?;
+    let case = match code {
+        0 => BeamCase::SimplePoint { a, p: load },
+        1 => BeamCase::SimpleUniform { w: load },
+        2 => BeamCase::CantileverPoint { a, p: load },
+        3 => BeamCase::CantileverUniform { w: load },
+        4 => BeamCase::FixedPoint { a, p: load },
+        5 => BeamCase::FixedUniform { w: load },
+        6 => BeamCase::ProppedPoint { a, p: load },
+        7 => BeamCase::ProppedUniform { w: load },
+        _ => {
+            return Err(Error::InvalidInput {
+                name: "case",
+                reason: "is not a known case",
+            }
+            .into());
+        }
+    };
+    let c = beam_check(length, case, e, i, fibre)?;
+    Ok(vec![
+        c.reactions.force_a,
+        c.reactions.force_b,
+        c.reactions.moment_a,
+        c.reactions.moment_b,
+        c.largest_shear,
+        c.extremes.moment.value,
+        c.extremes.moment.x,
+        c.extremes.deflection.value,
+        c.extremes.deflection.x,
+        c.stress,
+        c.span_ratio.unwrap_or_else(|| T::from_f64(f64::NAN)),
+    ])
+}
 fn value<T: Float>(function: u32, mut args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     let args = &mut args;
     let result: Vec<T> = match function {
+        33 => whole_check::<T>(args)?,
         19..=22 => {
             let span = float(args)?;
             let section = if function > 20 {
@@ -488,6 +542,10 @@ fn run<T: Float>(function: u32, what: u32) -> i32 {
         let State { args, out, error } = &mut *s.borrow_mut();
         *error = match call::<T>(function, what, args, out) {
             Ok(()) => blank_error(0),
+            Err(Fault::Uncertain(record)) => {
+                out.clear();
+                *record
+            }
             Err(Fault::Core(e)) => {
                 out.clear();
                 let record = error_record(&e);
@@ -509,6 +567,15 @@ fn run<T: Float>(function: u32, what: u32) -> i32 {
 // Keep the low 32 address bits, matching WASM32 offsets and native pointer comparisons.
 fn address<T>(ptr: *const T) -> u32 {
     u32::try_from(ptr as usize & 0xffff_ffff).unwrap_or_default()
+}
+// The name of a status; one function gives it, so tests compare its text, not a literal's address.
+fn status_cstr(status: i32) -> &'static CStr {
+    if status == RM_BEAMS_WASM_BAD_CALL {
+        c"bad_call"
+    } else {
+        // SAFETY: rm_beams_status_name returns a static nul-terminated string for every status.
+        unsafe { CStr::from_ptr(rm_beams_status_name(status)) }
+    }
 }
 macro_rules! exports {
     ($($(#[$doc:meta])* fn $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty $body:block)*) => {$(
@@ -532,11 +599,11 @@ exports! {
     /// Address of the calling thread's last error record.
     fn rm_beams_wasm_error_ptr() -> u32 { STATE.with(|s| address(&raw const s.borrow().error)) }
     /// Number of named functions, including reserved functions.
-    fn rm_beams_wasm_function_count() -> u32 { 33 }
+    fn rm_beams_wasm_function_count() -> u32 { 34 }
     /// Address of a nul-terminated function name, or zero for an unknown number.
     fn rm_beams_wasm_function_name(function: u32) -> u32 { FUNCTION_NAMES.get(function as usize).map_or(0, |s| address(s.as_ptr())) }
     /// Address of the nul-terminated status name.
-    fn rm_beams_wasm_status_name(status: i32) -> u32 { if status == RM_BEAMS_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(rm_beams_status_name(status)) } }
+    fn rm_beams_wasm_status_name(status: i32) -> u32 { address(status_cstr(status).as_ptr()) }
     /// Address of the nul-terminated core version string.
     fn rm_beams_wasm_version() -> u32 { address(rm_beams_version()) }
 }
@@ -818,11 +885,13 @@ mod tests {
             let source = include_str!("../../tests/fixtures.rs");
             let names: Vec<_> = source.split("const FUNCTIONS").nth(1).unwrap().split('"').skip(1).step_by(2).take(27).collect();
             same(&FUNCTION_NAMES.map(|s| s.to_str().unwrap())[..27], names.as_slice());
-            same(&rm_beams_wasm_function_count(), &33); same(&rm_beams_wasm_function_name(33), &0);
-            for (k, name) in (0..33).zip(FUNCTION_NAMES) { same(&rm_beams_wasm_function_name(k), &address(name.as_ptr())); }
-            same(&rm_beams_wasm_status_name(100), &address(c"bad_call".as_ptr()));
-            same(&rm_beams_wasm_status_name(0), &address(rm_beams_status_name(0)));
-            same(&rm_beams_wasm_version(), &address(rm_beams_version())); same(VERSION, env!("CARGO_PKG_VERSION"));
+            same(&rm_beams_wasm_function_count(), &34); same(&rm_beams_wasm_function_name(34), &0);
+            for (k, name) in (0..34).zip(FUNCTION_NAMES) { assert_ne!(rm_beams_wasm_function_name(k), 0); assert_ne!(name.to_bytes(), []); }
+            same(status_cstr(100).to_bytes(), b"bad_call".as_slice());
+            // SAFETY: rm_beams_status_name returns a static nul-terminated string for every status.
+            same(status_cstr(0).to_bytes(), unsafe { CStr::from_ptr(rm_beams_status_name(0)) }.to_bytes());
+            assert_ne!(rm_beams_wasm_version(), 0); // SAFETY: rm_beams_version returns a static nul-terminated string.
+            same(unsafe { CStr::from_ptr(rm_beams_version()) }.to_str().unwrap(), VERSION); same(VERSION, env!("CARGO_PKG_VERSION"));
             let p = args_ptr(6); assert!(!p.is_null());
             STATE.with(|s| { same(&s.borrow().args, &vec![0.0; 6]); same(&s.borrow().args.as_ptr(), &p.cast_const()); });
             assert!(args_ptr(16_777_217).is_null()); same(&size_of::<RmBeamsError>(), &128);

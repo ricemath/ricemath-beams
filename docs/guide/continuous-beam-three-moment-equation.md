@@ -56,3 +56,5 @@ The [validation report](../validation-report.json) gives f64 `max_o_err` of 0.26
 ## Related functions and guides
 
 For one span with known end moments use `SimpleEndMoments`. See [load superposition](beam-load-superposition.md), the [simply supported guide](simply-supported-beam-deflection.md), the [API index](../../README.md#function-index) and the [guide index](index.md).
+
+Plain calls keep the same signature, type, result bits and speed, with no new argument or installation. See [Numbers with an uncertainty](numbers-with-an-uncertainty.md) for optional measured inputs and warnings.

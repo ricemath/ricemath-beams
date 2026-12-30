@@ -52,6 +52,41 @@ def check_triggers(text: str) -> list[str]:
     return errors
 
 
+def artifact_names(block: str) -> list[str]:
+    """Return the artifact names that the upload-artifact steps of a job block set."""
+    names = []
+    for step in re.split(r"^      - ", block, flags=MULTI):
+        if re.search(r"^\s*(?:- )?uses: actions/upload-artifact@", step, MULTI):
+            found = re.search(r"^\s+name:[ \t]*(\S+)", step.split("with:", 1)[-1], MULTI)
+            names.append(found.group(1).strip("\"'") if found else "")
+    return names
+
+
+def is_auxiliary(block: str) -> bool:
+    """Return True when the job uploads artifacts, all named extra-* and none wheels-*."""
+    names = artifact_names(block)
+    return bool(names) and all(
+        n.startswith("extra-") and not n.startswith("wheels-") for n in names
+    )
+
+
+def check_pyodide(pyodide: str, needed: set[str]) -> list[str]:
+    """Check the pyodide job: artifact, publish needs, pins and the size check."""
+    errors = []
+    if "name: wheels-pyodide" not in pyodide:
+        errors.append("the job pyodide does not upload the artifact wheels-pyodide")
+    if "pyodide" not in needed:
+        errors.append("publish does not need the job pyodide")
+    pin = "62ecaa994dad20320be4efba7e56e2dd5ff45123"
+    if pin not in pyodide or "cp314-pyodide_wasm32" not in pyodide:
+        errors.append(
+            "the job pyodide does not pin cibuildwheel 4.4.0 and the build cp314-pyodide_wasm32"
+        )
+    if "5242880" not in pyodide:
+        errors.append("the job pyodide has no size check of 5 MB")
+    return errors
+
+
 def check_publish(blocks: dict[str, str]) -> list[str]:
     """Check the publish job: build needs, tag gate, PyPI environment and id-token."""
     errors = []
@@ -64,7 +99,8 @@ def check_publish(blocks: dict[str, str]) -> list[str]:
     if not build_jobs:
         errors.append("no build job")
     errors.extend(
-        "publish does not need the build job " + name for name in build_jobs if name not in needed
+        "publish does not need the build job " + name for name in build_jobs
+        if name not in needed and not is_auxiliary(blocks[name])
     )
     checks = [
         (
@@ -99,6 +135,7 @@ def check_publish(blocks: dict[str, str]) -> list[str]:
         errors.append("publish does not download the wheels-* artifacts into dist")
     if "GITHUB_REF_NAME#py-v" not in publish or "python/pyproject.toml" not in publish:
         errors.append("publish has no version check of python/pyproject.toml against the tag")
+    errors.extend(check_pyodide(blocks.get("pyodide", ""), needed))
     if "pyrmathbeams-*" not in publish:
         errors.append("publish has no file-name check for dist")
     return errors
@@ -218,6 +255,30 @@ def self_test_manylinux(good: str) -> list[str]:
     return failures
 
 
+def self_test_auxiliary(good: str) -> dict[str, str]:
+    """Variants of wheels.yml that must fail: bad auxiliary jobs and a wheel job not in needs."""
+    blocks = jobs_of(good)
+    aux = next((n for n, b in blocks.items() if n != "publish" and is_auxiliary(b)), None)
+    if aux is None:
+        return {"no auxiliary job in wheels.yml": good}
+    start = good.index(f"\n  {aux}:\n")
+    end = good.index("\n  ", start + len(aux) + 5)
+    while not re.match(r"\n  [A-Za-z_][\w-]*:\n", good[end:]):
+        end = good.index("\n  ", end + 1)
+    block = good[start:end]
+    plain = block.split("\n    steps:", 1)[0] + "\n    steps:\n      - run: echo hi\n"
+    return {
+        "auxiliary job uploads wheels-*": good.replace(
+            block, block.replace("name: extra-", "name: wheels-")
+        ),
+        "job without an upload not in needs": good.replace(block, plain),
+        "wheel job not in needs": good.replace(
+            "    needs: [wheels, pyodide]\n", "    needs: []\n", 1
+        ),
+        "pyodide job not in needs": good.replace("needs: [wheels, pyodide]", "needs: [wheels]", 1),
+    }
+
+
 def self_test() -> list[str]:
     """Return problems: the current files must pass, and each bad variant must fail."""
     good = WORKFLOW.read_text(encoding="utf-8")
@@ -236,18 +297,23 @@ def self_test() -> list[str]:
         "id-token in a build job": good.replace(
             "    uses: ./.github/workflows/platform-wheels.yml\n",
             "    uses: ./.github/workflows/platform-wheels.yml\n"
-            "    permissions:\n      id-token: write\n",
+            "    permissions:\n"
+            "      id-token: write\n",
             1,
         ),
-        "publish without needs": good.replace("    needs: [wheels]\n", "", 1),
+        "publish without needs": good.replace("    needs: [wheels, pyodide]\n", "", 1),
         "wrong environment url": good.replace(
             "https://pypi.org/p/pyrmathbeams", "https://pypi.org/p/other", 1
         ),
         "no version check": good.replace("GITHUB_REF_NAME#py-v", "GITHUB_REF_NAME", 1),
     }
     failures = [
-        "the check did not fail on: " + label for label, bad in cuts.items() if not check(bad)
+        "the mutation did not apply: " + label
+        if bad == good else "the check did not fail on: " + label
+        for label, bad in cuts.items()
+        if bad == good or not check(bad)
     ]
+    cuts.update(self_test_auxiliary(good))
     shared_cuts = {
         "retired x86_64 macOS runner": shared.replace("os: macos-15-intel", "os: macos-13", 1),
         "retired arm64 macOS runner": shared.replace("os: macos-15,", "os: macos-14,", 1),

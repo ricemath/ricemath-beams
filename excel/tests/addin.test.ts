@@ -62,19 +62,19 @@ await test("Given a manifest, When namespace, resource or XML is invalid, Then r
     ["BEAMS", "WRONG"],
     ["excel/src/functions.html", "missing.html"],
     ["</OfficeApp>", "</Wrong>"],
-    ["0.1.2.0", "0.2.0.0"],
+    ["0.2.0.0", "0.3.0.0"],
     ["https://localhost:3000", "http://localhost:3000"],
   ] as const) {
     write("manifest.xml", original.replace(from, to));
     assert.notEqual(run("check-manifest").status, 0);
   }
 });
-await test("Given metadata, When registering, Then all fourteen ids and matrix shapes match", () => {
+await test("Given metadata, When registering, Then all 23 ids and matrix shapes match", () => {
   const { read, run } = sandbox();
   assert.equal(run("functions-json", "--check").status, 0);
   const metadata = JSON.parse(read("generated/functions.json")) as Metadata;
   const ids = [...read("src/register.ts").matchAll(/^  ([A-Z_]+):/gm)].map((m) => m[1]);
-  assert.equal(metadata.functions.length, 14);
+  assert.equal(metadata.functions.length, 23);
   assert.deepEqual(ids.sort(), metadata.functions.map((fn) => fn.id).sort());
   const moving = metadata.functions.find((fn) => fn.id === "MOVING_MAX_MOMENT");
   assert.deepEqual(

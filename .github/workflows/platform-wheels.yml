@@ -32,6 +32,21 @@ on:
         description: File stem of the C library, without lib prefix and without extension
         required: true
         type: string
+      package-kind:
+        description: "Kind of package: maturin (PyO3 module, the default) or ctypes (pure Python package with its own build backend that loads the C library with ctypes)"
+        required: false
+        default: maturin
+        type: string
+      test-command:
+        description: Command that runs the tests of the installed wheel, from the repository root (kind ctypes only; python is the python of the clean environment)
+        required: false
+        default: python -m unittest discover -s python/tests -v
+        type: string
+      c-library-dir:
+        description: Folder of the C library crate, relative to the repository root (kind ctypes only; empty means the workspace root)
+        required: false
+        default: ""
+        type: string
 
 permissions:
   contents: read
@@ -44,9 +59,12 @@ env:
   REPLAY_PACKAGE: ${{ inputs.replay-package }}
   REPLAY_EXAMPLE: ${{ inputs.replay-example }}
   LIBRARY_STEM: ${{ inputs.library-stem }}
+  TEST_COMMAND: ${{ inputs.test-command }}
+  C_LIBRARY_DIR: ${{ inputs.c-library-dir }}
 
 jobs:
   native:
+    if: ${{ inputs.package-kind != 'ctypes' }}
     name: wheel ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     env:
@@ -81,7 +99,7 @@ jobs:
       - name: Licence files for the wheel and replay results
         shell: bash
         run: |
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cargo run --release --locked -j 2 -p "$REPLAY_PACKAGE" --example "$REPLAY_EXAMPLE" > fixture_results.tsv
       - name: Build the wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
@@ -94,9 +112,9 @@ jobs:
           # A target folder of its own: target/ holds build scripts that the runner made, and
           # they can need a newer glibc than the container has.
           before-script-linux: |
-            cargo build --release --locked -j 2 --manifest-path ../Cargo.toml --target-dir ../target/manylinux -p "$C_LIBRARY_PACKAGE" --target "$RUST_TARGET"
-            mkdir -p "$PYTHON_PACKAGE/_lib"
-            cp "../target/manylinux/$RUST_TARGET/release/lib${LIBRARY_STEM}.so" "$PYTHON_PACKAGE/_lib/"
+            cargo build --release --locked -j 2 --manifest-path ../Cargo.toml --target-dir ../target/manylinux -p "${{ inputs.c-library-package }}" --target "${{ matrix.target }}"
+            mkdir -p "${{ inputs.python-package }}/_lib"
+            cp "../target/manylinux/${{ matrix.target }}/release/lib${{ inputs.library-stem }}.so" "${{ inputs.python-package }}/_lib/"
       - name: Install the wheel and run the replay
         shell: bash
         run: |
@@ -116,6 +134,7 @@ jobs:
           if-no-files-found: error
 
   musl:
+    if: ${{ inputs.package-kind != 'ctypes' }}
     name: wheel ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
     strategy:
@@ -129,7 +148,7 @@ jobs:
       - name: Licence files and replay results
         shell: bash
         run: |
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cargo run --release --locked -j 2 -p "$REPLAY_PACKAGE" --example "$REPLAY_EXAMPLE" > fixture_results.tsv
       - name: Build the wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
@@ -140,9 +159,9 @@ jobs:
           manylinux: musllinux_1_2
           target: ${{ matrix.target }}-unknown-linux-musl
           before-script-linux: |
-            cargo build --release --locked -j 2 --manifest-path ../Cargo.toml --target-dir ../target/musl -p "$C_LIBRARY_PACKAGE" --target ${{ matrix.target }}-unknown-linux-musl
-            mkdir -p "$PYTHON_PACKAGE/_lib"
-            cp "../target/musl/${{ matrix.target }}-unknown-linux-musl/release/lib${LIBRARY_STEM}.so" "$PYTHON_PACKAGE/_lib/"
+            RUSTFLAGS="-C target-feature=-crt-static" cargo build --release --locked -j 2 --manifest-path ../Cargo.toml --target-dir ../target/musl -p "${{ inputs.c-library-package }}" --target ${{ matrix.target }}-unknown-linux-musl
+            mkdir -p "${{ inputs.python-package }}/_lib"
+            cp "../target/musl/${{ matrix.target }}-unknown-linux-musl/release/lib${{ inputs.library-stem }}.so" "${{ inputs.python-package }}/_lib/"
       - name: Install the wheel in a clean Alpine container and run the replay
         shell: bash
         run: |
@@ -163,6 +182,7 @@ jobs:
           if-no-files-found: error
 
   emulated:
+    if: ${{ inputs.package-kind != 'ctypes' }}
     name: wheel ${{ matrix.platform }}
     runs-on: ubuntu-24.04
     strategy:
@@ -179,7 +199,7 @@ jobs:
       - name: Licence files and replay results (native machine)
         shell: bash
         run: |
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cargo run --release --locked -j 2 -p "$REPLAY_PACKAGE" --example "$REPLAY_EXAMPLE" > fixture_results.tsv
       - name: Cross build the wheel
         uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
@@ -191,9 +211,9 @@ jobs:
           target: ${{ matrix.target }}
           before-script-linux: |
             rustup target add ${{ matrix.target }}
-            cargo build --release --locked -j 2 --manifest-path ../Cargo.toml --target-dir ../target/cross -p "$C_LIBRARY_PACKAGE" --target ${{ matrix.target }}
-            mkdir -p "$PYTHON_PACKAGE/_lib"
-            cp "../target/cross/${{ matrix.target }}/release/lib${LIBRARY_STEM}.so" "$PYTHON_PACKAGE/_lib/"
+            cargo build --release --locked -j 2 --manifest-path ../Cargo.toml --target-dir ../target/cross -p "${{ inputs.c-library-package }}" --target ${{ matrix.target }}
+            mkdir -p "${{ inputs.python-package }}/_lib"
+            cp "../target/cross/${{ matrix.target }}/release/lib${{ inputs.library-stem }}.so" "${{ inputs.python-package }}/_lib/"
       - name: Register the emulators
         shell: bash
         run: docker run --privileged --rm tonistiigi/binfmt --install all
@@ -211,6 +231,154 @@ jobs:
             /venv/bin/python -c "import $PYTHON_PACKAGE; assert $PYTHON_PACKAGE._BACKEND == \"pyo3\""
             env "$REPLAY_RESULTS_VARIABLE=/w/fixture_results.tsv" /venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . /w/python/tests/test_replay.py
           '
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wheels-${{ matrix.platform }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  # The source package: build it, install it from the file alone (offline) and run the replay.
+  sdist:
+    if: ${{ inputs.package-kind != 'ctypes' }}
+    name: sdist
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Build the source package, install it and run the replay
+        shell: bash
+        run: |
+          cargo run --release --locked -j 2 -p "$REPLAY_PACKAGE" --example "$REPLAY_EXAMPLE" > fixture_results.tsv
+          cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
+          mkdir -p "python/$PYTHON_PACKAGE/_lib"
+          cp "target/release/lib${LIBRARY_STEM}.so" "python/$PYTHON_PACKAGE/_lib/"
+          python -m pip install "maturin>=1.9,<2" pytest
+          MATURIN="python -m maturin" bash tools/python/build_sdist.sh sdist-out
+          python -m venv sdist-venv
+          sdist-venv/bin/python -m pip install pytest "maturin>=1.9,<2"
+          sdist-venv/bin/python -m pip install --no-deps --no-build-isolation sdist-out/*.tar.gz
+          mkdir -p sdist-run && cd sdist-run
+          ../sdist-venv/bin/python -c "import $PYTHON_PACKAGE; assert $PYTHON_PACKAGE._BACKEND == 'pyo3'"
+          env "$REPLAY_RESULTS_VARIABLE=$GITHUB_WORKSPACE/fixture_results.tsv" ../sdist-venv/bin/python -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extra-sdist
+          path: sdist-out/*.tar.gz
+          if-no-files-found: error
+
+  # Free-threaded Python (cp314t): no abi3, so the build drops the abi3 feature.
+  # The pinned PyO3 does not support free-threaded Python before 3.14.
+  freethreaded:
+    if: ${{ inputs.package-kind != 'ctypes' }}
+    name: free-threaded ${{ matrix.python }} ${{ matrix.host }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.14t"]
+        include:
+          - {host: linux-x86_64, os: ubuntu-24.04, prefix: lib, suffix: .so}
+          - {host: macos-arm64, os: macos-15, prefix: lib, suffix: .dylib}
+          - {host: windows-x86_64, os: windows-2022, prefix: "", suffix: .dll}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Build the wheel, install it and run the replay and the 4-thread test
+        shell: bash
+        run: |
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+          cargo run --release --locked -j 2 -p "$REPLAY_PACKAGE" --example "$REPLAY_EXAMPLE" > fixture_results.tsv
+          cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE"
+          mkdir -p "python/$PYTHON_PACKAGE/_lib"
+          cp "target/release/${{ matrix.prefix }}${LIBRARY_STEM}${{ matrix.suffix }}" "python/$PYTHON_PACKAGE/_lib/"
+          python -m pip install "maturin>=1.9,<2" pytest
+          (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
+          python -m pip install --no-deps --no-index wheelhouse/*.whl
+          mkdir -p wheel-run && cd wheel-run
+          python -c "import sys, $PYTHON_PACKAGE; assert not sys._is_gil_enabled()"
+          export PYTHONPATH="$GITHUB_WORKSPACE/python/tests"
+          env "$REPLAY_RESULTS_VARIABLE=$GITHUB_WORKSPACE/fixture_results.tsv" python -m pytest -q -p no:cacheprovider --rootdir . ../python/tests/test_replay.py ../python/tests/test_threads_four.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: extra-freethreaded-${{ matrix.python }}-${{ matrix.host }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  # Kind ctypes: a pure Python package (own build backend in python/pyproject.toml) that loads the
+  # C library with ctypes. No maturin. The C library is built first, then the wheel, then the
+  # wheel is installed in a clean environment and the tests run against the installed copy.
+  ctypes:
+    if: ${{ inputs.package-kind == 'ctypes' }}
+    name: wheel ${{ matrix.platform }}
+    runs-on: ${{ matrix.os }}
+    env:
+      RUST_TARGET: ${{ matrix.target }}
+      PLATFORM_TAG: ${{ matrix.tag }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {platform: manylinux-x86_64, os: ubuntu-24.04, target: x86_64-unknown-linux-gnu, prefix: lib, suffix: .so, tag: manylinux_2_28_x86_64, image: "quay.io/pypa/manylinux_2_28_x86_64"}
+          - {platform: manylinux-aarch64, os: ubuntu-24.04-arm, target: aarch64-unknown-linux-gnu, prefix: lib, suffix: .so, tag: manylinux_2_28_aarch64, image: "quay.io/pypa/manylinux_2_28_aarch64"}
+          - {platform: macos-x86_64, os: macos-15-intel, target: x86_64-apple-darwin, prefix: lib, suffix: .dylib, tag: macosx_10_13_x86_64}
+          - {platform: macos-arm64, os: macos-15, target: aarch64-apple-darwin, prefix: lib, suffix: .dylib, tag: macosx_11_0_arm64}
+          - {platform: windows-x86_64, os: windows-2022, target: x86_64-pc-windows-msvc, prefix: "", suffix: .dll, tag: win_amd64}
+          - {platform: windows-arm64, os: windows-11-arm, target: aarch64-pc-windows-msvc, prefix: "", suffix: .dll, tag: win_arm64}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install the native Rust target
+        if: runner.os != 'Linux'
+        shell: bash
+        run: rustup target add "$RUST_TARGET"
+      # Linux builds the C library inside the manylinux container, so the library needs only an old glibc.
+      - name: C library for the wheel (Linux, manylinux container)
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          docker run --rm -v "$PWD:/w" -w /w -e C_LIBRARY_PACKAGE -e C_LIBRARY_DIR -e LIBRARY_STEM -e PYTHON_PACKAGE -e RUST_TARGET "${{ matrix.image }}" sh -c '
+            set -e
+            curl --proto =https --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal --default-toolchain stable
+            . "$HOME/.cargo/env"
+            cd "/w/${C_LIBRARY_DIR:-.}"
+            cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" --target-dir /w/target/manylinux
+            mkdir -p "/w/python/$PYTHON_PACKAGE/_lib"
+            cp "/w/target/manylinux/release/lib${LIBRARY_STEM}.so" "/w/python/$PYTHON_PACKAGE/_lib/"
+          '
+      - name: C library for the wheel (macOS and Windows)
+        if: runner.os != 'Linux'
+        shell: bash
+        run: |
+          cd "${C_LIBRARY_DIR:-.}"
+          cargo build --release --locked -j 2 -p "$C_LIBRARY_PACKAGE" --target "$RUST_TARGET" --target-dir "$GITHUB_WORKSPACE/target"
+          mkdir -p "$GITHUB_WORKSPACE/python/$PYTHON_PACKAGE/_lib"
+          library="${{ matrix.prefix }}${LIBRARY_STEM}${{ matrix.suffix }}"
+          cp "$GITHUB_WORKSPACE/target/$RUST_TARGET/release/$library" "$GITHUB_WORKSPACE/python/$PYTHON_PACKAGE/_lib/"
+      - name: Build the wheel and set the platform tag
+        shell: bash
+        run: |
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/ 2>/dev/null || true
+          python -m pip install build wheel
+          python -m build --wheel --outdir raw-wheels python
+          mkdir -p wheelhouse
+          python -m wheel tags --platform-tag "$PLATFORM_TAG" --remove --python-tag py3 --abi-tag none raw-wheels/*.whl
+          cp raw-wheels/*.whl wheelhouse/
+          ls wheelhouse
+      - name: Install the wheel in a clean environment and run the tests
+        shell: bash
+        run: |
+          python -m venv wheel-venv
+          if [ -x wheel-venv/Scripts/python.exe ]; then BIN="$PWD/wheel-venv/Scripts"; else BIN="$PWD/wheel-venv/bin"; fi
+          export PATH="$BIN:$PATH"
+          python -m pip install --no-deps --no-index wheelhouse/*.whl
+          (mkdir -p wheel-run && cd wheel-run && python -c "import $PYTHON_PACKAGE; print($PYTHON_PACKAGE.__file__); assert 'wheel-venv' in $PYTHON_PACKAGE.__file__")
+          eval "$TEST_COMMAND"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-${{ matrix.platform }}

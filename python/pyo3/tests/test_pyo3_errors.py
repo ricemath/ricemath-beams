@@ -16,7 +16,7 @@ from pyrmathbeams._native import Detail
 
 ROOT = Path(__file__).resolve().parents[3]
 KNOWN = range(1, 7)
-UNKNOWN = (7, 8, 99, 255, -1, 256, 512 + 99)
+UNKNOWN = (9, 10, 99, 255, -1, 256, 512 + 99)
 DETAIL = {"field": "span", "reason": "is not greater than 0", "expected": 3, "found": 2}
 
 

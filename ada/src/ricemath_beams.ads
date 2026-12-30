@@ -4,7 +4,7 @@ package Ricemath_Beams is
    --  The access type holds string literals; this unit is not SPARK.
    pragma SPARK_Mode (Off);
 
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.2.0";
 
    type Error_Kind is (Invalid_Input, Length_Mismatch, No_Value);
 
@@ -117,6 +117,10 @@ private
       Nonfinite_Result : aliased constant String :=
         "a result is not finite in the type";
       Supports         : aliased constant String := "supports";
+      Length           : aliased constant String := "length";
+      Loads            : aliased constant String := "loads";
+      Load_Order       : aliased constant String :=
+        "a2 must be greater than a1";
       Bad_Load         : aliased constant String := "a load is not valid";
       Mechanism        : aliased constant String :=
         "the beam is a mechanism: fix one node or support two nodes";

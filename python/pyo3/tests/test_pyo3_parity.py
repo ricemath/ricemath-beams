@@ -2,8 +2,9 @@
 """Given the ctypes layer and the pyo3 module, when both are called, then they agree."""
 
 import array
+import asyncio
 import inspect
-import subprocess
+import shutil
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -13,9 +14,13 @@ import pytest
 from test_pyo3_errors import native, verify
 
 ROOT = Path(__file__).resolve().parents[3]
-# The ctypes functions of the source module search are not in the pyo3 module yet: a dependent
-# continuation row adds them and removes them from this set.
-PENDING = {"search_extremes", "search_extremes_f32"}
+# The ctypes functions of the source modules search, continuous extremes and influence deflection
+# and slope, and the whole beam check, are not in the pyo3 module yet: a dependent continuation
+# row adds them and removes
+# them from this set.
+PENDING = {"search_extremes", "continuous_extremes", "influence_deflection", "influence_slope"}
+PENDING.add("beam_check")
+PENDING |= {n + "_f32" for n in PENDING}
 SPANS = ((4.0, 1.0, 0.0, 0.0), (5.0, 2.0, 3.0, 2.0), (3.0, 0.0, 1.0, 1.0))
 MANY = [(1.0, 1.0, 0.0, 0.0)] * 17
 NAMES = [n for n in pyrmathbeams.__all__ if n.islower() and callable(getattr(pyrmathbeams, n))]
@@ -69,7 +74,7 @@ def same(name: str, *args: object) -> tuple[str, object]:
 def test_every_public_name_exists_in_both_and_float_forms_match() -> None:
     """Given both layers, then each public name and each f64 and f32 form exists in both."""
     module = native()
-    verify(len(NAMES) == 22)
+    verify(len(NAMES) == 30)
     verify(all(hasattr(module, n) != (n in PENDING) for n in NAMES))
     ours = {n for n in dir(module) if n.split("_f32")[0] in pyrmathbeams.__all__ and n.islower()}
     verify(ours == set(DONE) and all(n + "_f32" in ours for n in DONE if "_f32" not in n))
@@ -126,14 +131,34 @@ def test_stubs_match_the_module() -> None:
     """Given the stubs, then each pyo3 function has a stub and mypy --strict reports no error."""
     stub = (ROOT / "python" / "pyrmathbeams" / "_native_pyo3.pyi").read_text()
     verify(all(f"def {n}(" in stub or f"\n{n} = " in stub for n in DONE))
-    pytest.importorskip("mypy")
-    run = subprocess.run(
-        [sys.executable, "-m", "mypy", "--strict", "--no-incremental", "python/pyrmathbeams"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        timeout=55,
-        check=False,
-    )
-    if run.returncode:
-        pytest.fail(run.stdout + run.stderr)
+    executable = shutil.which("mypy")
+    if executable is not None:
+        command = [executable]
+    else:
+        try:
+            __import__("mypy")
+        except ImportError:
+            pytest.skip("mypy is not installed")
+        command = [sys.executable, "-m", "mypy"]
+
+    async def check_types() -> tuple[int, bytes, bytes]:
+        process = await asyncio.create_subprocess_exec(
+            *command,
+            "--strict",
+            "--no-incremental",
+            "python/pyrmathbeams",
+            cwd=ROOT,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.PIPE,
+        )
+        try:
+            stdout, stderr = await asyncio.wait_for(process.communicate(), timeout=55)
+        except TimeoutError:
+            process.kill()
+            await process.wait()
+            raise
+        return process.returncode or 0, stdout, stderr
+
+    status, stdout, stderr = asyncio.run(check_types())
+    if status:
+        pytest.fail(stdout.decode() + stderr.decode())

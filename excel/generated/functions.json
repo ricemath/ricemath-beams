@@ -373,6 +373,123 @@
       }
     },
     {
+      "id": "LOADED_REACTIONS",
+      "name": "LOADED_REACTIONS",
+      "description": "Support forces and end moments of one beam with several loads.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Span length, finite and greater than zero, in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "supports",
+          "description": "Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple (fixed end at the left).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loads",
+          "description": "Range with one row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LOADED_AT",
+      "name": "LOADED_AT",
+      "description": "Shear, moment, slope and deflection at a place of one beam with several loads.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Span length, finite and greater than zero, in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "supports",
+          "description": "Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple (fixed end at the left).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loads",
+          "description": "Range with one row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "x",
+          "description": "Position from the left end, in [0, length], in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Modulus of elasticity, finite and greater than zero, in force per area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area, finite and greater than zero, in length to the fourth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LOADED_EXTREMES",
+      "name": "LOADED_EXTREMES",
+      "description": "Largest moment and deflection of one beam with several loads.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Span length, finite and greater than zero, in length units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "supports",
+          "description": "Support code: 0 simple-simple, 1 fixed-free, 2 fixed-fixed, 3 fixed-simple (fixed end at the left).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "loads",
+          "description": "Range with one row for each load: kind (0 point, 1 couple, 2 distributed), then a and p; a and m; or a1, a2, w1, w2.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "e",
+          "description": "Modulus of elasticity, finite and greater than zero, in force per area.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area, finite and greater than zero, in length to the fourth.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "STIFFNESS_SOLVE",
       "name": "STIFFNESS_SOLVE",
       "description": "End forces, end moments, deflections and slopes of each span of a continuous beam by the stiffness method.",
@@ -439,6 +556,312 @@
       ],
       "result": {
         "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INFLUENCE_REACTION_A_U",
+      "name": "INFLUENCE_REACTION_A_U",
+      "description": "Influence value, standard deviation and warning in three cells.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Nominal span in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load_x",
+          "description": "Nominal load_x in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_span",
+          "description": "Standard deviation of span; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_load_x",
+          "description": "Standard deviation of load_x; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INFLUENCE_REACTION_B_U",
+      "name": "INFLUENCE_REACTION_B_U",
+      "description": "Influence value, standard deviation and warning in three cells.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Nominal span in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load_x",
+          "description": "Nominal load_x in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_span",
+          "description": "Standard deviation of span; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_load_x",
+          "description": "Standard deviation of load_x; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INFLUENCE_SHEAR_U",
+      "name": "INFLUENCE_SHEAR_U",
+      "description": "Influence value, standard deviation and warning in three cells.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Nominal span in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section",
+          "description": "Nominal section in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load_x",
+          "description": "Nominal load_x in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_span",
+          "description": "Standard deviation of span; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_section",
+          "description": "Standard deviation of section; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_load_x",
+          "description": "Standard deviation of load_x; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INFLUENCE_MOMENT_U",
+      "name": "INFLUENCE_MOMENT_U",
+      "description": "Influence value, standard deviation and warning in three cells.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Nominal span in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section",
+          "description": "Nominal section in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load_x",
+          "description": "Nominal load_x in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_span",
+          "description": "Standard deviation of span; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_section",
+          "description": "Standard deviation of section; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_load_x",
+          "description": "Standard deviation of load_x; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INFLUENCE_DEFLECTION_U",
+      "name": "INFLUENCE_DEFLECTION_U",
+      "description": "Influence value, standard deviation and warning in three cells.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Nominal span in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section",
+          "description": "Nominal section in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load_x",
+          "description": "Nominal load_x in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Nominal e in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Nominal i in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_span",
+          "description": "Standard deviation of span; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_section",
+          "description": "Standard deviation of section; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_load_x",
+          "description": "Standard deviation of load_x; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_e",
+          "description": "Standard deviation of e; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_i",
+          "description": "Standard deviation of i; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "INFLUENCE_SLOPE_U",
+      "name": "INFLUENCE_SLOPE_U",
+      "description": "Influence value, standard deviation and warning in three cells.",
+      "parameters": [
+        {
+          "name": "span",
+          "description": "Nominal span in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "section",
+          "description": "Nominal section in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load_x",
+          "description": "Nominal load_x in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Nominal e in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Nominal i in the units of the plain function.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_span",
+          "description": "Standard deviation of span; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_section",
+          "description": "Standard deviation of section; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_load_x",
+          "description": "Standard deviation of load_x; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_e",
+          "description": "Standard deviation of e; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "std_i",
+          "description": "Standard deviation of i; an empty cell means zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
         "dimensionality": "matrix"
       }
     }

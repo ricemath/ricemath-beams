@@ -1,0 +1,22 @@
+# One table for each work. Form: docs/bibliography/README.md. Nobody has read these works for this
+# repository yet, so `checked = "no"` and every ref to them has read = "none".
+
+[clapeyron1857]
+kind = "paper"
+authors = ["Clapeyron, Benoit Paul Emile"]
+title = "Calcul d'une poutre elastique reposee librement sur des appuis inegalement espaces"
+year = 1857
+container = "Comptes Rendus de l'Academie des Sciences"
+volume = "45"
+pages = "1076-1080"
+checked = "no"
+
+[macaulay1919]
+kind = "paper"
+authors = ["Macaulay, W. H."]
+title = "Note on the deflection of beams"
+year = 1919
+container = "Messenger of Mathematics"
+volume = "48"
+pages = "129-130"
+checked = "no"

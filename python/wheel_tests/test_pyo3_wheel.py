@@ -132,23 +132,33 @@ def test_wheel_holds_both_layers() -> None:
 
 
 def test_workflow_builds_and_publishes_by_trusted_publishing() -> None:
-    """Given the wheel caller, when read, then builds are shared and publishing stays local."""
+    """Given the wheel workflow, when read, then publishing is trusted publishing."""
     workflows = ROOT / ".github/workflows"
     caller = (workflows / "wheels.yml").read_text()
+    build, publish = caller.split("\n  publish:\n", 1)
     shared = (workflows / "platform-wheels.yml").read_text()
     verify(
         "uses: ./.github/workflows/platform-wheels.yml" in caller,
-        "wheels.yml does not call the shared wheel workflow",
+        "wheels.yml does not call platform-wheels.yml",
     )
-    verify("workflow_call:" in shared, "platform-wheels.yml is not reusable")
-    verify("PyO3/maturin-action@" in shared, "platform-wheels.yml does not use maturin-action")
-    verify("cibuildwheel" not in shared, "platform-wheels.yml still uses cibuildwheel")
     verify(
-        "pypa/gh-action-pypi-publish@" in caller,
+        "needs: [wheels, pyodide]" in publish,
+        "publish does not need the platform-wheels call and the pyodide job",
+    )
+    verify("maturin-action@" in shared, "platform-wheels does not build with maturin")
+    verify(
+        "cibuildwheel" not in caller.split("\n  # Pyodide (", 1)[0],
+        "wheels.yml uses cibuildwheel outside the pyodide job",
+    )
+    verify("cibuildwheel" not in publish, "publish uses cibuildwheel")
+    verify("uses: ricemath/" not in caller, "wheels.yml calls another repository")
+    verify(
+        "pypa/gh-action-pypi-publish@" in publish,
         "wheels.yml has no trusted publish step",
     )
-    verify("pypa/gh-action-pypi-publish@" not in shared, "shared workflow publishes")
-    for text in (caller, shared):
+    verify("pypa/gh-action-pypi-publish@" not in build, "build job publishes")
+    verify("id-token:" not in build, "build job requests an identity token")
+    for text in (build, publish):
         lowered = text.lower()
         for word in ("secrets.", "twine", "pypi_token", "upload-release"):
             verify(word not in lowered, f"wheel workflow has {word}")

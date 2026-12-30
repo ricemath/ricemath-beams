@@ -56,51 +56,58 @@ package body Document_Tests is
       Ada.Directories.Start_Search (Search, "ada/src", "*.ads");
       while Ada.Directories.More_Entries (Search) loop
          Ada.Directories.Get_Next_Entry (Search, Entry_Info);
-         for Line of Read (Ada.Directories.Full_Name (Entry_Info)) loop
-            exit when Trim (Line, Ada.Strings.Both) = "private";
-            declare
-               Pos  : constant Natural := Index (Line, "function ");
-               Last : Natural := Pos + 9;
-            begin
-               if Pos > 0
-                 and then Index (Trim (Line, Ada.Strings.Both), "function ")
-                          = 1
-               then
-                  while Last <= Line'Last
-                    and then (Ada.Characters.Handling.Is_Alphanumeric
-                                (Line (Last))
-                              or else Line (Last) = '_')
-                  loop
-                     Last := Last + 1;
-                  end loop;
-                  declare
-                     Name   : constant String := Line (Pos + 9 .. Last - 1);
-                     Found  : Boolean := False;
-                     Fields : array (1 .. 4) of Boolean := [others => False];
-                  begin
-                     for Text of Page loop
-                        if Text = "### " & Name then
-                           Found := True;
-                        elsif Found and then Index (Text, "### ") = 1 then
-                           exit;
-                        elsif Found then
-                           Fields (1) :=
-                             Fields (1) or Index (Text, "**Call:") > 0;
-                           Fields (2) :=
-                             Fields (2) or Index (Text, "**Units:") > 0;
-                           Fields (3) :=
-                             Fields (3) or Index (Text, "**Errors:") > 0;
-                           Fields (4) :=
-                             Fields (4) or Index (Text, "**Example:") > 0;
-                        end if;
+         --  Private child units implement the binding and are not user API.
+         if not Contains
+                  (Read (Ada.Directories.Full_Name (Entry_Info)),
+                   "private package ")
+         then
+            for Line of Read (Ada.Directories.Full_Name (Entry_Info)) loop
+               exit when Trim (Line, Ada.Strings.Both) = "private";
+               declare
+                  Pos  : constant Natural := Index (Line, "function ");
+                  Last : Natural := Pos + 9;
+               begin
+                  if Pos > 0
+                    and then Index (Trim (Line, Ada.Strings.Both), "function ")
+                             = 1
+                  then
+                     while Last <= Line'Last
+                       and then (Ada.Characters.Handling.Is_Alphanumeric
+                                   (Line (Last))
+                                 or else Line (Last) = '_')
+                     loop
+                        Last := Last + 1;
                      end loop;
-                     Assert
-                       (Found and Fields = [True, True, True, True], Name);
-                     Count := Count + 1;
-                  end;
-               end if;
-            end;
-         end loop;
+                     declare
+                        Name   : constant String := Line (Pos + 9 .. Last - 1);
+                        Found  : Boolean := False;
+                        Fields : array (1 .. 4) of Boolean :=
+                          [others => False];
+                     begin
+                        for Text of Page loop
+                           if Text = "### " & Name then
+                              Found := True;
+                           elsif Found and then Index (Text, "### ") = 1 then
+                              exit;
+                           elsif Found then
+                              Fields (1) :=
+                                Fields (1) or Index (Text, "**Call:") > 0;
+                              Fields (2) :=
+                                Fields (2) or Index (Text, "**Units:") > 0;
+                              Fields (3) :=
+                                Fields (3) or Index (Text, "**Errors:") > 0;
+                              Fields (4) :=
+                                Fields (4) or Index (Text, "**Example:") > 0;
+                           end if;
+                        end loop;
+                        Assert
+                          (Found and Fields = [True, True, True, True], Name);
+                        Count := Count + 1;
+                     end;
+                  end if;
+               end;
+            end loop;
+         end if;
       end loop;
       Ada.Directories.End_Search (Search);
       Assert (Count > 20, "public Ada declarations were not scanned");

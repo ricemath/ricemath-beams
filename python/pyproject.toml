@@ -4,11 +4,11 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathbeams"
-version = "0.1.2"
+version = "0.2.0"
 description = "Calculate beam bending, influence lines, moving loads and continuous beams in Python."
 keywords = ["beam", "structural engineering", "bending moment", "shear", "deflection", "influence line", "moving load", "continuous beam", "Euler-Bernoulli"]
 license = "MIT OR Apache-2.0"
-license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
+license-files = ["LICENSE-MIT", "LICENSE-APACHE", "NOTICE"]
 requires-python = ">=3.11"
 readme = "README.md"
 dependencies = []
@@ -52,3 +52,15 @@ python-source = "."
 python-packages = ["pyrmathbeams"]
 include = [{ path = "pyrmathbeams/_lib/*", format = "wheel" }]
 exclude = ["pyrmathbeams/*.so", "pyrmathbeams/*.pyd", "pyrmathbeams/__pycache__/**"]
+
+# Pyodide wheel (cibuildwheel 4.4.0, build cp314-pyodide_wasm32, Pyodide 314.0.8). The wheel is abi3
+# (the default feature abi3-py311, so one tag for cp314). Only this target needs the linker flag
+# that makes the Emscripten side module. The replay runs in the Pyodide test environment; tests
+# that need threads, processes or a compiler carry the marker `needs_os` and are skipped there.
+[tool.cibuildwheel.pyodide]
+test-requires = ["pytest"]
+test-command = "RICEMATH_BEAMS_RESULTS={package}/tests/fixture_results.tsv python -m pytest -q -p no:cacheprovider {package}/tests/test_replay.py {package}/tests/test_threads.py {package}/tests/test_threads_four.py"
+environment = { RUSTFLAGS = "-C link-arg=-sSIDE_MODULE=2 -C link-arg=-sWASM_BIGINT" }
+
+[tool.pytest.ini_options]
+markers = ["needs_os: needs threads, processes or a compiler; skipped in Pyodide (no such OS support)"]

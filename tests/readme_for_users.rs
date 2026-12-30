@@ -29,6 +29,24 @@ fn languages_and_description_before_install() {
         .find("A beam is a long, stiff bar")
         .expect("plain description");
     assert!(languages < description && description < install);
+    assert!(README.contains(
+        "[Kotlin](https://github.com/ricemath/ricemath-beams/blob/main/kotlin/README.md)"
+    ));
+    assert!(
+        README
+            .contains("[PHP](https://github.com/ricemath/ricemath-beams/blob/main/php/README.md)")
+    );
+    assert!(!README.contains("PHP (under construction)"));
+    assert!(
+        README.contains(
+            "[Swift](https://github.com/ricemath/ricemath-beams/blob/main/swift/README.md)"
+        )
+    );
+    assert!(!README.contains("Swift (under construction)"));
+    assert!(README.contains(
+        "[Visual Basic](https://github.com/ricemath/ricemath-beams/blob/main/vb/README.md)"
+    ));
+    assert!(!README.contains("Visual Basic (under construction)"));
     assert!(README.contains("This crate calculates the shear force"));
 }
 

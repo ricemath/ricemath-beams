@@ -8,6 +8,7 @@ use crate::input::{
 use crate::types::{Beam, ClosedFormExtremes, Extreme, Extremes, Factors, Reactions, Response};
 
 /// A cantilever with uniform load `w` between `a1` and `a2`.
+/// Use it for a shelf with books on the middle part.
 ///
 /// ```
 /// use ricemath_beams::{Beam, cantilever_distributed::CantileverPartialUniform};
@@ -41,6 +42,12 @@ impl<T: Float> CantileverPartialUniform<T> {
     /// assert_eq!(beam.reactions()?.moment_a, -48.0);
     /// # Ok::<(), ricemath_beams::Error>(())
     /// ```
+    ///
+    /// # How it fits
+    /// The textbook closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::ClosedFormExtremes::extremes`].
     ///
     /// # See also
     /// - [`CantileverUniform::new`](crate::CantileverUniform::new): load on the full length.
@@ -139,6 +146,7 @@ impl<T: Float> ClosedFormExtremes<T> for CantileverPartialUniform<T> {
 }
 
 /// A cantilever with a load decreasing linearly from `w` at zero to zero at `length`.
+/// Use it for loose soil that leans on a short wall.
 ///
 /// ```
 /// use ricemath_beams::{Beam, cantilever_distributed::CantileverTriangular};
@@ -170,6 +178,12 @@ impl<T: Float> CantileverTriangular<T> {
     /// assert_eq!(beam.reactions()?.force_a, 12.0);
     /// # Ok::<(), ricemath_beams::Error>(())
     /// ```
+    ///
+    /// # How it fits
+    /// The textbook closed forms follow [Euler-Bernoulli beam
+    /// theory](https://en.wikipedia.org/wiki/Euler%E2%80%93Bernoulli_beam_theory) with a constant
+    /// stiffness `e i`. Read the beam with [`crate::Beam::reactions`] and [`crate::Beam::at`], and
+    /// get the peaks from [`crate::ClosedFormExtremes::extremes`].
     ///
     /// # See also
     /// - [`CantileverUniform::new`](crate::CantileverUniform::new): constant intensity.

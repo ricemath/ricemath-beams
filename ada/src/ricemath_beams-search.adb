@@ -67,9 +67,9 @@ package body Ricemath_Beams.Search is
       Consider (Best, B.Response, B.X);
       return (True, A.Response);
    end Bisect;
-   function Search_Extremes
+   function Sweep
      (Length, E, I : Real;
-      Couples      : Real_Array;
+      Best         : out T.Extremes;
       At_Position  :
         not null access function (X, E, I : Real) return Response_Result)
       return Result
@@ -77,18 +77,8 @@ package body Ricemath_Beams.Search is
       X       : Real := Length * 0.0;
       Y       : Real;
       A, B, R : Response_Result;
-      Best    : T.Extremes;
    begin
-      if not F.Is_Finite (E) or else E <= 0.0 then
-         return (False, Invalid (N.E'Access, N.Positive_Value'Access));
-      elsif not F.Is_Finite (I) or else I <= 0.0 then
-         return (False, Invalid (N.I'Access, N.Positive_Value'Access));
-      end if;
-      for C of Couples loop
-         if not F.Is_Finite (C) or else C < 0.0 or else C > Length then
-            return (False, Invalid (N.Couples'Access, N.Position'Access));
-         end if;
-      end loop;
+      Best := (others => (others => 0.0));
       A := At_Position (X, E, I);
       if not A.Success then
          return (False, A.Fault);
@@ -111,6 +101,19 @@ package body Ricemath_Beams.Search is
          X := Y;
          A := B;
       end loop;
+      return (True, Best);
+   end Sweep;
+   function Scan_Couples
+     (E, I        : Real;
+      Couples     : Real_Array;
+      Best        : in out T.Extremes;
+      At_Position :
+        not null access function (X, E, I : Real) return Response_Result)
+      return Result
+   is
+      X : Real;
+      R : Response_Result;
+   begin
       for C of Couples loop
          for Left_Side in Boolean loop
             exit when Left_Side and then C <= 0.0;
@@ -122,6 +125,36 @@ package body Ricemath_Beams.Search is
             Consider (Best, R.Value, X);
          end loop;
       end loop;
+      return (True, Best);
+   end Scan_Couples;
+   function Search_Extremes
+     (Length, E, I : Real;
+      Couples      : Real_Array;
+      At_Position  :
+        not null access function (X, E, I : Real) return Response_Result)
+      return Result
+   is
+      Best : T.Extremes;
+      R    : Result;
+   begin
+      if not F.Is_Finite (E) or else E <= 0.0 then
+         return (False, Invalid (N.E'Access, N.Positive_Value'Access));
+      elsif not F.Is_Finite (I) or else I <= 0.0 then
+         return (False, Invalid (N.I'Access, N.Positive_Value'Access));
+      end if;
+      for C of Couples loop
+         if not F.Is_Finite (C) or else C < 0.0 or else C > Length then
+            return (False, Invalid (N.Couples'Access, N.Position'Access));
+         end if;
+      end loop;
+      R := Sweep (Length, E, I, Best, At_Position);
+      if not R.Success then
+         return R;
+      end if;
+      R := Scan_Couples (E, I, Couples, Best, At_Position);
+      if not R.Success then
+         return R;
+      end if;
       return
         (if F.Is_Finite (Best.Moment.Value)
            and then F.Is_Finite (Best.Moment.X)

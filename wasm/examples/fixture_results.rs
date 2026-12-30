@@ -80,6 +80,12 @@ fn outcome(
                 Some(format!("error {e}")),
             )
         }
+        (Err(Fault::Uncertain(_)), _) => (
+            100,
+            "-".to_string(),
+            "-".to_string(),
+            Some("unexpected uncertain call".to_string()),
+        ),
         (Err(Fault::BadCall(why)), _) => (
             100,
             "-".to_string(),

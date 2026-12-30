@@ -11,10 +11,10 @@
 go get ricemath.com/beams@latest
 ```
 
-To use a fixed version, write `@v0.1.2`:
+To use a fixed version, write `@v0.1.1`:
 
 ```sh
-go get ricemath.com/beams@v0.1.2
+go get ricemath.com/beams@v0.1.1
 ```
 
 Import the package:

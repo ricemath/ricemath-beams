@@ -6,6 +6,13 @@ function [r, err] = ricemath_beams_call(name, varargin)
     for k = 1:numel(varargin)
         x = varargin{k};
         if ~(isnumeric(x) || islogical(x)) || ~isreal(x)
+            if isstruct(x)
+                [r, err] = ricemath_beams_uncertain(name, varargin{:});
+                if ~isempty(err) && nargout < 2
+                    error(['ricemath:beams:' err.kind_name], '%s: %s', err.field, err.reason);
+                end
+                return
+            end
             error('ricemath:beams:argument', 'input %d must be a real numeric array', k);
         end
         if ~isa(x, 'single')
