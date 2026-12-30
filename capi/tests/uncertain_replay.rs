@@ -1,7 +1,9 @@
 //! Replay `tests/data/uncertain_reference.tsv` through the uncertain C exports, and test the edge cases.
 #[cfg(test)]
 mod t {
-    use core::{mem::MaybeUninit, mem::align_of, mem::offset_of, mem::size_of, ptr::null, ptr::null_mut};
+    use core::{
+        mem::MaybeUninit, mem::align_of, mem::offset_of, mem::size_of, ptr::null, ptr::null_mut,
+    };
     use ricemath_beams_capi::uncertain::*;
     use ricemath_beams_capi::*;
 
@@ -69,7 +71,10 @@ mod t {
         // The u32 kind is followed by four RmMeasured<f64>: the offset is the alignment of f64.
         assert_eq!(offset_of!(RmBeamsBeamU<f64>, args), align_of::<f64>());
         assert_eq!(size_of::<RmBeamsBeamU<f64>>(), align_of::<f64>() + 64);
-        assert_eq!(size_of::<RmBeamsUReactions<f64>>(), 4 * size_of::<RmMeasuredOut<f64>>());
+        assert_eq!(
+            size_of::<RmBeamsUReactions<f64>>(),
+            4 * size_of::<RmMeasuredOut<f64>>()
+        );
     }
 
     fn plain_reactions(beam: &RmBeamsBeam<f64>) -> Vec<f64> {

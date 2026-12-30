@@ -886,7 +886,7 @@ mod tests {
             let names: Vec<_> = source.split("const FUNCTIONS").nth(1).unwrap().split('"').skip(1).step_by(2).take(27).collect();
             same(&FUNCTION_NAMES.map(|s| s.to_str().unwrap())[..27], names.as_slice());
             same(&rm_beams_wasm_function_count(), &34); same(&rm_beams_wasm_function_name(34), &0);
-            for (k, name) in (0..34).zip(FUNCTION_NAMES) { assert_ne!(rm_beams_wasm_function_name(k), 0); assert!(!name.to_bytes().is_empty()); }
+            for (k, name) in (0..34).zip(FUNCTION_NAMES) { assert_ne!(rm_beams_wasm_function_name(k), 0); assert_ne!(name.to_bytes(), []); }
             same(status_cstr(100).to_bytes(), b"bad_call".as_slice());
             // SAFETY: rm_beams_status_name returns a static nul-terminated string for every status.
             same(status_cstr(0).to_bytes(), unsafe { CStr::from_ptr(rm_beams_status_name(0)) }.to_bytes());

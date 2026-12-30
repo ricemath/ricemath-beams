@@ -56,7 +56,10 @@ fn c_compiler() -> std::ffi::OsString {
 
 // The linker variable of the target: CARGO_TARGET_<ARCH>_<TRIPLE>_LINKER, with no `_` after the
 // architecture. The architecture `x86` names its triple `I686`.
-fn linker_for_arch(arch: &str, vars: &[(String, std::ffi::OsString)]) -> Option<std::ffi::OsString> {
+fn linker_for_arch(
+    arch: &str,
+    vars: &[(String, std::ffi::OsString)],
+) -> Option<std::ffi::OsString> {
     let name = if arch == "x86" {
         "I686".to_string()
     } else {
@@ -73,7 +76,10 @@ fn given_each_architecture_when_linker_chosen_then_its_target_variable_wins() {
     let cases = [
         ("arm", "CARGO_TARGET_ARMV7_UNKNOWN_LINUX_GNUEABIHF_LINKER"),
         ("riscv64", "CARGO_TARGET_RISCV64GC_UNKNOWN_LINUX_GNU_LINKER"),
-        ("powerpc64", "CARGO_TARGET_POWERPC64LE_UNKNOWN_LINUX_GNU_LINKER"),
+        (
+            "powerpc64",
+            "CARGO_TARGET_POWERPC64LE_UNKNOWN_LINUX_GNU_LINKER",
+        ),
         ("x86", "CARGO_TARGET_I686_UNKNOWN_LINUX_GNU_LINKER"),
         ("x86_64", "CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER"),
         ("aarch64", "CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER"),
@@ -88,7 +94,11 @@ fn given_each_architecture_when_linker_chosen_then_its_target_variable_wins() {
             (name.to_string(), "mine".into()),
         ];
         let chosen = linker_for_arch(arch, &vars);
-        assert_eq!(chosen.as_deref(), Some(std::ffi::OsStr::new("mine")), "{arch}");
+        assert_eq!(
+            chosen.as_deref(),
+            Some(std::ffi::OsStr::new("mine")),
+            "{arch}"
+        );
     }
 }
 
