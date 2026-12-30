@@ -568,6 +568,10 @@ fn run<T: Float>(function: u32, what: u32) -> i32 {
 fn address<T>(ptr: *const T) -> u32 {
     u32::try_from(ptr as usize & 0xffff_ffff).unwrap_or_default()
 }
+// The name of a status; one function gives it, so tests compare its text, not a literal's address.
+fn status_cstr(status: i32) -> &'static CStr {
+    if status == RM_BEAMS_WASM_BAD_CALL { c"bad_call" } else { rm_beams_status_name(status) }
+}
 macro_rules! exports {
     ($($(#[$doc:meta])* fn $name:ident($($arg:ident: $ty:ty),*) -> $ret:ty $body:block)*) => {$(
         $(#[$doc])*
@@ -594,7 +598,7 @@ exports! {
     /// Address of a nul-terminated function name, or zero for an unknown number.
     fn rm_beams_wasm_function_name(function: u32) -> u32 { FUNCTION_NAMES.get(function as usize).map_or(0, |s| address(s.as_ptr())) }
     /// Address of the nul-terminated status name.
-    fn rm_beams_wasm_status_name(status: i32) -> u32 { if status == RM_BEAMS_WASM_BAD_CALL { address(c"bad_call".as_ptr()) } else { address(rm_beams_status_name(status)) } }
+    fn rm_beams_wasm_status_name(status: i32) -> u32 { address(status_cstr(status).as_ptr()) }
     /// Address of the nul-terminated core version string.
     fn rm_beams_wasm_version() -> u32 { address(rm_beams_version()) }
 }
@@ -878,7 +882,7 @@ mod tests {
             same(&FUNCTION_NAMES.map(|s| s.to_str().unwrap())[..27], names.as_slice());
             same(&rm_beams_wasm_function_count(), &34); same(&rm_beams_wasm_function_name(34), &0);
             for (k, name) in (0..34).zip(FUNCTION_NAMES) { same(&rm_beams_wasm_function_name(k), &address(name.as_ptr())); }
-            same(&rm_beams_wasm_status_name(100), &address(c"bad_call".as_ptr()));
+            same(status_cstr(100).to_bytes(), b"bad_call".as_slice());
             same(&rm_beams_wasm_status_name(0), &address(rm_beams_status_name(0)));
             same(&rm_beams_wasm_version(), &address(rm_beams_version())); same(VERSION, env!("CARGO_PKG_VERSION"));
             let p = args_ptr(6); assert!(!p.is_null());
