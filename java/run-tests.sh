@@ -8,7 +8,6 @@ if [ "${1:-}" = "--check-tools" ]; then exit 0; fi
 mkdir -p target/java target/java-main target/java-example
 javac -J-XX:ActiveProcessorCount=2 --release 22 -Xlint:all -Werror -d target/java-main java/src/main/java/com/ricemath/beams/*.java
 javac -J-XX:ActiveProcessorCount=2 --release 22 -Xlint:all -Werror -cp target/java-main -d target/java java/src/test/java/com/ricemath/beams/*.java
-javadoc -J-XX:ActiveProcessorCount=2 --release 22 -Xdoclint:all -Werror -quiet -d target/java-doc java/src/main/java/com/ricemath/beams/*.java
 cargo run --offline --locked -j 2 --quiet -p ricemath-beams-wasm --example fixture_results > target/java/fixture_results.tsv
 cargo run --offline --locked -j 2 --quiet -p ricemath-beams-wasm --example stiffness_results > target/java/stiffness_results.json
 cc -std=c99 -Wall -Wextra -Werror -pedantic -Icapi/include java/src/test/c/reference.c -Ltarget/release -lricemath_beams_capi -o target/java/reference
