@@ -147,13 +147,9 @@ if (process.argv[2] === '--check-workflows') {
     assert.ok(releases.length > 0, 'CI declares its Rust release');
     for (const release of releases) assert.equal(release, channel, 'CI and checkout Rust releases agree');
   });
-  test('only repository-file guards can skip gate steps', () => {
+  test('no gate line says SKIPPED', () => {
     const gate = readFileSync(join(root, 'tools/gate.sh'), 'utf8');
-    const skips = gate.split('\n').filter((line) => line.includes('SKIPPED'));
-    assert.ok(skips.length > 0);
-    for (const line of skips) {
-      assert.match(line, /SKIPPED: (?:no C files|no JavaScript files|excel\/(?:manifest\.xml|tools\/addin\.mjs) is not present|gprbuild|gnatformat|gnatcheck|gnatprove|AUnit|ricemath-core 0\.1\.3 is not on crates\.io yet)/);
-    }
+    assert.doesNotMatch(gate, /SKIPPED/);
     assert.doesNotMatch(gate, /\bhave(?:_go|_xll)?\b|CGO_ENABLED=0 go test/);
   });
 }
