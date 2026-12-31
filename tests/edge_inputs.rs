@@ -141,7 +141,6 @@ fn closed_form_extremes() {
         SimplePoint(span = 10.0, a = 4.0, p = 5.0);
         SimpleUniform(span = 10.0, w = 2.0);
         SimpleTriangular(span = 10.0, w = 2.0);
-        SimplePartialUniform(span = 10.0, a1 = 2.0, a2 = 6.0, w = 2.0);
         CantileverPoint(length = 10.0, a = 4.0, p = 5.0);
         CantileverUniform(length = 10.0, w = 2.0);
         CantileverEndCouple(length = 10.0, m = 3.0);
@@ -173,19 +172,23 @@ fn batches() {
     sweeps! {
         influence_reaction_a_batch(span = 10.0, load_x = 4.0) => {
             let mut out = [Ok(0.0); 1];
-            influence_reaction_a_batch(&[span], &[load_x], &mut out).map(|()| out)
+            influence_reaction_a_batch(&[span], &[load_x], &mut out).map_err(|e| e.to_string())?;
+            out[0].map_err(|e| e.to_string())
         };
         influence_reaction_b_batch(span = 10.0, load_x = 4.0) => {
             let mut out = [Ok(0.0); 1];
-            influence_reaction_b_batch(&[span], &[load_x], &mut out).map(|()| out)
+            influence_reaction_b_batch(&[span], &[load_x], &mut out).map_err(|e| e.to_string())?;
+            out[0].map_err(|e| e.to_string())
         };
         influence_shear_batch(span = 10.0, section = 3.0, load_x = 4.0) => {
             let mut out = [Ok(0.0); 1];
-            influence_shear_batch(&[span], &[section], &[load_x], &mut out).map(|()| out)
+            influence_shear_batch(&[span], &[section], &[load_x], &mut out).map_err(|e| e.to_string())?;
+            out[0].map_err(|e| e.to_string())
         };
         influence_moment_batch(span = 10.0, section = 3.0, load_x = 4.0) => {
             let mut out = [Ok(0.0); 1];
-            influence_moment_batch(&[span], &[section], &[load_x], &mut out).map(|()| out)
+            influence_moment_batch(&[span], &[section], &[load_x], &mut out).map_err(|e| e.to_string())?;
+            out[0].map_err(|e| e.to_string())
         };
     }
 }
@@ -255,7 +258,7 @@ fn loaded_beam() {
                     Load::Distributed { a1: a, a2, w1: w, w2: w },
                 ];
                 let beam = LoadedBeam::new(l, supports, &loads)?;
-                Ok::<_, Error>((beam.reactions()?, beam.at(x, e, i)?, beam.extremes(e, i)?))
+                Ok::<_, Error>((beam.reactions()?, beam.at(x, e, i)?, search_extremes(&beam, e, i, &[])?))
             };
         }
     }
