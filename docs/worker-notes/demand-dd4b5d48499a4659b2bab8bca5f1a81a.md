@@ -4,3 +4,5 @@ Run focused lint-script tests and formatting checks; leave the whole gate to mer
 Fixed the rustfmt import order in tests/lint_script.rs; the existing test suite covers the three script behavior criteria.
 cargo fmt --all --check passes after the one-line import-order fix. Focused tests and the standalone all-language lint check are running.
 The mw-test path form collected zero tests because the configured command did not translate the Rust path. Retrying with --test lint_script.
+All seven lint-script tests pass (0.43 seconds), and focused clippy passes with warnings denied. The mw-test wrapper misroutes this Rust target, so the exact focused cargo target was used.
+The packaged-crate lint-script tests pass, including the tools/ absence guard. The same seven tests also pass with an empty HOME and PATH=/usr/bin:/bin.
