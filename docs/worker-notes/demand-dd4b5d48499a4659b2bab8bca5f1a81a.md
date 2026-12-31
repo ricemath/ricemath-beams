@@ -6,3 +6,4 @@ Inspected existing gate: preserve strict C, JavaScript, Go, Perl, MATLAB and Exc
 Added isolated Unix Rust tests first; running them against the missing script to establish failure.
 - 2026-12-31T12:29:19Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-dd4b5d48499a4659b2bab8bca5f1a81a.md, tests/lint_script.rs.
 Six new tests failed as expected before implementation. Added the lint script, gate part, and moved independent checks with original options.
+Fixed isolated test PATH to use system utilities rather than environment wrappers. Full-language lint is still running its strict C checks.

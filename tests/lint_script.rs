@@ -45,18 +45,11 @@ fn tree(name: &str) -> Option<Tree> {
     fs::write(tree.0.join("wasm/seed.js"), "// seed\n").unwrap();
     fs::write(tree.0.join("cobol/seed.cob"), "seed\n").unwrap();
     for name in [
-        "dirname", "mktemp", "rm", "cut", "sort", "grep", "cat", "touch", "git",
+        "dirname", "mktemp", "rm", "cut", "sort", "grep", "cat", "touch", "git", "tr", "sed",
     ] {
-        let output = Command::new("/bin/sh")
-            .args(["-c", &format!("command -v {name}")])
-            .output()
-            .unwrap();
-        assert!(output.status.success(), "missing test utility {name}");
-        symlink(
-            String::from_utf8(output.stdout).unwrap().trim(),
-            tree.0.join("bin").join(name),
-        )
-        .unwrap();
+        let executable = Path::new("/usr/bin").join(name);
+        assert!(executable.is_file(), "missing test utility {name}");
+        symlink(executable, tree.0.join("bin").join(name)).unwrap();
     }
     for name in ["node", "cobc"] {
         let path = tree.0.join("bin").join(name);
