@@ -8,7 +8,6 @@ import sys
 from fractions import Fraction
 from pathlib import Path
 
-
 HIDDEN = re.compile(
     r'(?P<line>//[^\n]*)|(?P<block>/\*)|'
     r'(?P<raw>(?:br|cr|r)(?P<hash>\#*)".*?"(?P=hash))|'
@@ -106,6 +105,8 @@ def decimal_literals(code: str) -> list[str]:
         prefix = code[: found.start()].rstrip()
         if prefix.endswith(".") and not prefix.endswith(".."):
             continue
+        if re.search(r"[iu](?:8|16|32|64|128|size)$", literal):
+            continue
         if FLOAT_SUFFIX.search(literal) or any(char in literal for char in ".eE"):
             literals.append(literal)
     return literals
@@ -142,11 +143,11 @@ def check_text(text: str, filename: str) -> list[str]:
         marked, empty = line_mark(comments.get(line, ""), active)
         if empty:
             errors.append(f"{filename}:{line}: mark requires text after the colon")
-        for literal in decimal_literals(content):
-            if not marked and not binary_exact(literal):
-                errors.append(
-                    f"{filename}:{line}: literal {literal} is not exact; use a fraction or mark"
-                )
+        errors.extend(
+            f"{filename}:{line}: literal {literal} is not exact; use a fraction or mark"
+            for literal in decimal_literals(content)
+            if not marked and not binary_exact(literal)
+        )
     return errors
 
 
