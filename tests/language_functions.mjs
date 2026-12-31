@@ -34,7 +34,7 @@ with TemporaryDirectory() as folder:
     coverage.write_gaps(path, {("ada", "at"), ("go", "new_call")}, [])
     assert coverage.read_gaps(path) == {("ada", "at")}
     assert coverage.check({("ada", "at")}, [], coverage.read_gaps(path)) == []
-    assert coverage.check({("go", "new_call")}, [], coverage.read_gaps(path)) == ["go: new_call is absent"]
+    assert coverage.check({("ada", "at"), ("go", "new_call")}, [], coverage.read_gaps(path)) == ["go: new_call is absent"]
 `);
 });
 

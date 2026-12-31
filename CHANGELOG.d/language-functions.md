@@ -1,0 +1,1 @@
+- Add a cross-language function inventory, documented naming differences, a shrinking gap list, and a shared-library export check against both C headers.
