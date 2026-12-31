@@ -153,7 +153,8 @@ perlcritic --profile perl/.perlcriticrc $PERL_FILES
 
 perltidy -v | head -n 1
 for f in $PERL_FILES; do
-  perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  perltidy --profile=perl/.perltidyrc -st "$f" > "$OUT/perltidy"
+  diff -u "$f" "$OUT/perltidy"
 done
 
 
@@ -237,7 +238,8 @@ perl -ne '
 ' $(find perl-alien -type f | sort)
 perlcritic --profile perl-alien/.perlcriticrc $ALIEN_FILES
 for f in $ALIEN_FILES; do
-  perltidy --profile=perl-alien/.perltidyrc -st "$f" | diff -u "$f" -
+  perltidy --profile=perl-alien/.perltidyrc -st "$f" > "$OUT/perltidy"
+  diff -u "$f" "$OUT/perltidy"
 done
 }
 

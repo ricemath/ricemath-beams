@@ -10,3 +10,4 @@ Fixed isolated test PATH to use system utilities rather than environment wrapper
 All six focused Rust tests now pass. Checking strict Rust lints and package behavior next; all-language lint has completed C and wasm.
 Strict Rust lint passed. mw-test filtered all Rust tests out; direct cargo test ran all six. Package extraction inside the checkout hit workspace discovery; retrying in a temporary folder outside it.
 Packaged-crate tests and empty-HOME/PATH tests passed. Excel selected the system ESLint; corrected PATH priority to match the gate. Extending coverage to the remaining language folders.
+Excel, PHP and Perl Alien lint now pass; other added language checks are running. Added failure aggregation coverage and portable system utility lookup to isolated tests.
