@@ -8,13 +8,13 @@ for place in "$HOME/.local/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/.lo
     PATH="$PATH:$place"
 done
 JS_TOOLS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}
-PATH="$PATH:$JS_TOOLS/node_modules/.bin"
+PATH="$JS_TOOLS/node_modules/.bin:$PATH"
 export PATH LC_ALL=C.UTF-8
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
 COBOL_FORM=-free
-LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel excel-xll"
+LANGUAGES="capi wasm go ada r java csharp fortran cobol perl matlab excel excel-xll php perl-alien kotlin swift vb"
 
 # The files with a change: commits that only this branch and its own task branch have, and the working tree.
 changed() {
@@ -211,6 +211,51 @@ XLL_MINGW=${XLL_MINGW:-/usr/x86_64-w64-mingw32}
 clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -Icapi/include -Iexcel-xll/src -isystem "$XLL_MINGW/include"
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -D_WIN64 -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 
+}
+
+lint_php() {
+    require_tools php
+for f in php/src/*.php php/tests/*.php; do php -l "$f" >/dev/null; done
+}
+
+lint_perl_alien() {
+    require_tools perl podchecker perlcritic perltidy diff
+ALIEN_FILES=$(find perl-alien -type f \( -name '*.pm' -o -name '*.t' -o -name Makefile.PL \) | sort)
+for f in $ALIEN_FILES; do
+  out=$(perl -Iperl-alien/lib -c "$f" 2>&1) || { printf '%s\n' "$out"; exit 1; }
+  printf '%s\n' "$out"
+done
+for f in $(find perl-alien -type f -name '*.pm' | sort); do
+  out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$out"; exit 1; }
+  if printf '%s\n' "$out" | grep -Eq '\*\*\* (ERROR|WARNING)'; then printf '%s\n' "$out"; exit 1; fi
+done
+perl -ne '
+  if (/\#\# \s* no \s+ critic\b/x) {
+    /\#\# \s* no \s+ critic \s+ \( [A-Za-z]\w*(?:::\w+)*(?:\s+[A-Za-z]\w*(?:::\w+)*)* \) \s+ -- \s+ \S/x
+      or die "$ARGV:$.: no critic requires a named policy and -- reason\n";
+  }
+' $(find perl-alien -type f | sort)
+perlcritic --profile perl-alien/.perlcriticrc $ALIEN_FILES
+for f in $ALIEN_FILES; do
+  perltidy --profile=perl-alien/.perltidyrc -st "$f" | diff -u "$f" -
+done
+}
+
+lint_kotlin() {
+    require_tools javac kotlinc
+    javac -J-XX:ActiveProcessorCount=2 --release 22 -d "$OUT/kotlin-java" java/src/main/java/com/ricemath/beams/*.java
+    kotlinc -Werror -jvm-target 22 -cp "$OUT/kotlin-java" -d "$OUT/kotlin" kotlin/src/main/kotlin/com/ricemath/beams/kotlin/*.kt
+    kotlinc -Werror -jvm-target 22 -cp "$OUT/kotlin-java:$OUT/kotlin" -d "$OUT/kotlin-test" kotlin/src/test/kotlin/*.kt
+}
+
+lint_swift() {
+    require_tools swiftc
+    for f in $(files swift '*.swift'); do swiftc -frontend -parse "$f" || return 1; done
+}
+
+lint_vb() {
+    require_tools dotnet
+    DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_NOLOGO=1 dotnet format whitespace vb --folder --verify-no-changes
 }
 
 case "${1-}" in

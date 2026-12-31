@@ -428,7 +428,6 @@ php_check=$(grep -m1 '^command -v php ' tools/gate.sh)
 php_missing=$(env PATH=/nonexistent /bin/bash -c "$php_check" 2>&1 || true)
 case "$php_missing" in *"required tool php"*) ;; *) fail "a PATH without php must stop with an error that names php" ;; esac
 python3 -I tools/gen_php.py --check
-for f in php/src/*.php php/tests/*.php; do php -l "$f" >/dev/null; done
 mkdir -p target/php/example
 php_run() {
   RICEMATH_BEAMS_LIB="$PWD/target/release/libricemath_beams_capi.so" php -d ffi.enable=1 "$@"
@@ -801,25 +800,6 @@ tar -xzf "$perl_src/Math-RiceMath-Beams-v0.2.0.tar.gz" -C "$perl_bare"
 (cd "$perl_bare/Math-RiceMath-Beams-v0.2.0" && env -u RICEMATH_BEAMS_LIB -u RICEMATH_BEAMS_RESULTS perl Makefile.PL && env -u RICEMATH_BEAMS_LIB -u RICEMATH_BEAMS_RESULTS make test) || fail "tarball test without the C library failed"
 
 step "Perl Alien dist (perl-alien/): perl -c, podchecker, perlcritic, perltidy, prove, make dist"
-ALIEN_FILES=$(find perl-alien -type f \( -name '*.pm' -o -name '*.t' -o -name Makefile.PL \) | sort)
-for f in $ALIEN_FILES; do
-  out=$(perl -Iperl-alien/lib -c "$f" 2>&1) || { printf '%s\n' "$out"; exit 1; }
-  printf '%s\n' "$out"
-done
-for f in $(find perl-alien -type f -name '*.pm' | sort); do
-  out=$(podchecker -warnings -warnings "$f" 2>&1) || { printf '%s\n' "$out"; exit 1; }
-  if printf '%s\n' "$out" | grep -Eq '\*\*\* (ERROR|WARNING)'; then printf '%s\n' "$out"; exit 1; fi
-done
-perl -ne '
-  if (/\#\# \s* no \s+ critic\b/x) {
-    /\#\# \s* no \s+ critic \s+ \( [A-Za-z]\w*(?:::\w+)*(?:\s+[A-Za-z]\w*(?:::\w+)*)* \) \s+ -- \s+ \S/x
-      or die "$ARGV:$.: no critic requires a named policy and -- reason\n";
-  }
-' $(find perl-alien -type f | sort)
-perlcritic --profile perl-alien/.perlcriticrc $ALIEN_FILES
-for f in $ALIEN_FILES; do
-  perltidy --profile=perl-alien/.perltidyrc -st "$f" | diff -u "$f" -
-done
 alien_log=$(env -u ALIEN_RICEMATH_ARCHIVES prove -v -I perl-alien/lib -r perl-alien/t 2>&1) || { printf '%s\n' "$alien_log"; fail "Alien::RiceMath tests failed"; }
 printf '%s\n' "$alien_log"
 if printf '%s\n' "$alien_log" | grep -Eq '# skip|skipped:'; then
