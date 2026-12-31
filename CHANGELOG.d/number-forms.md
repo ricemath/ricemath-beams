@@ -1,0 +1,1 @@
+- Tools: `tools/gen_number_forms.py` writes and checks the `f32` and ratio forms for public functions.
