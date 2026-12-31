@@ -98,6 +98,11 @@ jobs:
           pattern: native-*
           merge-multiple: true
           path: target/csharp/native
+      - uses: dtolnay/rust-toolchain@e97e2d8cc328f1b50210efc529dca0028893a2d9 # stable
+        with:
+          toolchain: 1.100.1
+      - name: Fetch locked dependencies before the offline pack
+        run: cargo fetch --locked
       - name: Pack the files of all platforms, then replay the fixtures from the package on this platform
         run: bash csharp/pack.sh target/csharp/native
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
