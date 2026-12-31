@@ -20,7 +20,10 @@ const run = (args, env = process.env) => {
 test("Given the package, when its resource opens, then it equals the documented catalogue", () => {
   run([
     "-c",
-    "from importlib.resources import files; from pathlib import Path; " +
+    "from importlib.resources import files; from pathlib import Path; import pyrmathbeams; " +
+      (process.env.ASSISTANT_PYTHON
+        ? "assert Path(pyrmathbeams.__file__).resolve().parent != Path('python/pyrmathbeams').resolve(); "
+        : "") +
       "assert files('pyrmathbeams').joinpath('assistant.json').read_bytes() == " +
       "Path('docs/assistant/functions.json').read_bytes()",
   ]);
