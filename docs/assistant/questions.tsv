@@ -1,0 +1,30 @@
+How much of a moving weight does the left support carry?	influence_reaction_a
+What fraction of a load reaches the right support?	influence_reaction_b
+What sideways cutting force does a moving weight cause at my section?	influence_shear
+What bending moment does one unit weight cause at this section?	influence_moment
+How far does the beam bend per unit weight at the middle?	influence_deflection
+How much does the end tilt for a unit weight at midspan?	influence_slope
+What is the worst truck bending moment at one chosen bridge section?	moving_max_moment_at
+What is the largest bending moment anywhere on a bridge as wheel loads pass?	moving_max_moment
+What moments and end shears act at the supports of a continuous floor beam?	continuous_span_ends
+What is the shear and sag at one place of a beam over several simple supports?	continuous_at
+Where is the maximum deflection in every span of a continuous beam?	continuous_extremes
+Where are the largest bending moment and sag along this beam?	search_extremes
+What are the end forces for spans made from different materials?	stiffness_solve
+What is the section deflection when each span has different stiffness?	stiffness_at
+Can I get support forces bending stress and span ratio in one call?	beam_check
+What share of a wheel load reaches the left support?	influence_reaction_a
+What share of a wheel load reaches the right support?	influence_reaction_b
+How does the cutting force change as one weight crosses a section?	influence_shear
+What is the sag per unit force at a chosen section?	influence_deflection
+What is the rotation angle caused by one moving weight?	influence_slope
+What truck position gives the worst moment anywhere in the bridge?	moving_max_moment
+How much bending can wheel loads cause at the middle section?	moving_max_moment_at
+What are the support moments for a floor beam over several walls?	continuous_span_ends
+What are the peak moments in each span over several simple supports?	continuous_extremes
+How large are the bending stress and sag of a uniformly loaded shelf?	beam_check
+What forces and end tilts occur in spans with varying stiffness?	stiffness_solve
+What are the bending moment and tilt at a place with different span stiffness?	stiffness_at
+What is the bending moment per unit weight at the middle of a simply supported beam?	influence_moment
+What is the sag at a section in a continuous floor beam?	continuous_at
+Where is the maximum sag location found by searching a beam?	search_extremes

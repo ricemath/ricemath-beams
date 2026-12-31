@@ -1,0 +1,1131 @@
+{
+ "library": "pyrmathbeams",
+ "groups": [
+  {
+   "id": "beam",
+   "title": "Whole beam calculations and peak search"
+  },
+  {
+   "id": "continuous",
+   "title": "Beams over several simple supports"
+  },
+  {
+   "id": "influence",
+   "title": "Response to one moving unit force"
+  },
+  {
+   "id": "moving",
+   "title": "Trains of moving wheel loads"
+  },
+  {
+   "id": "stiffness",
+   "title": "Spans with different stiffness and supports"
+  }
+ ],
+ "functions": [
+  {
+   "function": "beam_check",
+   "summary": "Support forces, peak shear, bending, sag and stress for a standard beam in one call",
+   "other_names": [
+    "whole beam calculation",
+    "bending stress and span ratio",
+    "shelf and balcony calculation",
+    "uniform load beam check"
+   ],
+   "group": "beam",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "length",
+     "unit": "L",
+     "meaning": "Beam length; finite and positive."
+    },
+    {
+     "name": "case",
+     "unit": "1",
+     "meaning": "BeamCase code: 0 simple point, 1 simple uniform, 2 cantilever point, 3 cantilever uniform, 4 fixed point, 5 fixed uniform, 6 propped point, 7 propped uniform."
+    },
+    {
+     "name": "e",
+     "unit": "F/L²",
+     "meaning": "Modulus of elasticity; finite and positive. Use consistent force and length units."
+    },
+    {
+     "name": "i",
+     "unit": "L⁴",
+     "meaning": "Second moment of area; finite and positive."
+    },
+    {
+     "name": "extreme_fibre",
+     "unit": "L",
+     "meaning": "Distance from the neutral axis to the outer edge; finite and positive."
+    },
+    {
+     "name": "a",
+     "unit": "L",
+     "meaning": "Required keyword for point cases only: force position from the left end, inside the beam."
+    },
+    {
+     "name": "p",
+     "unit": "F",
+     "meaning": "Required keyword for point cases only: finite downward point force."
+    },
+    {
+     "name": "w",
+     "unit": "F/L",
+     "meaning": "Required keyword for uniform cases only: finite downward load per unit length."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "reactions",
+     "unit": "force_a, force_b: F; moment_a, moment_b: F·L",
+     "meaning": "Support force and end moment record; forces positive upward."
+    },
+    {
+     "name": "largest_shear",
+     "unit": "F",
+     "meaning": "Largest absolute shear force."
+    },
+    {
+     "name": "extremes",
+     "unit": "moment_value: F·L; moment_x, deflection_value, deflection_x: L",
+     "meaning": "Signed extreme moment and deflection, with positions from the left end; deflection positive upward."
+    },
+    {
+     "name": "stress",
+     "unit": "F/L²",
+     "meaning": "Largest absolute bending stress, |moment| times extreme_fibre divided by i."
+    },
+    {
+     "name": "span_ratio",
+     "unit": "1",
+     "meaning": "Length divided by absolute peak deflection; null for zero deflection."
+    }
+   ],
+   "forms": [
+    "beam_check_f32"
+   ],
+   "example": {
+    "arguments": {
+     "length": 6.0,
+     "case": 1,
+     "e": 210000000000.0,
+     "i": 8.356e-05,
+     "extreme_fibre": 0.15,
+     "w": 10000.0
+    },
+    "result": {
+     "reactions": {
+      "force_a": 30000.0,
+      "force_b": 30000.0,
+      "moment_a": 0.0,
+      "moment_b": 0.0
+     },
+     "largest_shear": 30000.0,
+     "extremes": {
+      "moment_value": 45000.0,
+      "moment_x": 3.0,
+      "deflection_value": -0.009616699719619778,
+      "deflection_x": 3.0
+     },
+     "stress": 80780277.64480612,
+     "span_ratio": 623.9146666666666
+    }
+   },
+   "source": "derivation",
+   "notice": "It is a calculation, not a design check: it has no permitted stress and no safety factor."
+  },
+  {
+   "function": "continuous_at",
+   "summary": "Shear, bending moment, tilt and sag at one place of a beam over several simple supports",
+   "other_names": [
+    "continuous beam section response",
+    "floor beam displacement",
+    "BEAMS.CONTINUOUS_AT"
+   ],
+   "group": "continuous",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "spans",
+     "unit": "length: L; w: F/L; p: F; a: L",
+     "meaning": "One to sixteen spans, left to right. Each [length,w,p,a] has a positive length, full uniform load w, point force p at a; loads positive downward. All finite; 0 <= a <= length. Constant stiffness and simple supports."
+    },
+    {
+     "name": "span",
+     "unit": "1",
+     "meaning": "Index of the selected span, counted from 0."
+    },
+    {
+     "name": "x",
+     "unit": "L",
+     "meaning": "Position from the left end of the selected span, inside its length."
+    },
+    {
+     "name": "e",
+     "unit": "F/L²",
+     "meaning": "Modulus of elasticity; finite and positive. Use consistent force and length units."
+    },
+    {
+     "name": "i",
+     "unit": "L⁴",
+     "meaning": "Second moment of area; finite and positive."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "shear",
+     "unit": "F",
+     "meaning": "Shear at the section, right-side value at a point force."
+    },
+    {
+     "name": "moment",
+     "unit": "F·L",
+     "meaning": "Bending moment at the section; sagging positive, right-side value at a couple."
+    },
+    {
+     "name": "slope",
+     "unit": "rad",
+     "meaning": "Tilt at the section; counterclockwise positive."
+    },
+    {
+     "name": "deflection",
+     "unit": "L",
+     "meaning": "Displacement at the section; upward positive."
+    }
+   ],
+   "forms": [
+    "continuous_at_f32"
+   ],
+   "example": {
+    "arguments": {
+     "spans": [
+      [
+       4.0,
+       3.0,
+       0.0,
+       0.0
+      ],
+      [
+       4.0,
+       3.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "span": 0,
+     "x": 2.0,
+     "e": 210000000.0,
+     "i": 8e-05
+    },
+    "result": {
+     "shear": -1.5,
+     "moment": 3.0,
+     "slope": 5.952380952380951e-05,
+     "deflection": -0.0002380952380952381
+    }
+   },
+   "source": "clapeyron1857"
+  },
+  {
+   "function": "continuous_extremes",
+   "summary": "Largest bending moment and sag in each span of a beam over several simple supports",
+   "other_names": [
+    "continuous beam peaks",
+    "maximum deflection in every span",
+    "BEAMS.CONTINUOUS_EXTREMES"
+   ],
+   "group": "continuous",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "spans",
+     "unit": "length: L; w: F/L; p: F; a: L",
+     "meaning": "One to sixteen spans, left to right. Each [length,w,p,a] has a positive length, full uniform load w, point force p at a; loads positive downward. All finite; 0 <= a <= length. Constant stiffness and simple supports."
+    },
+    {
+     "name": "e",
+     "unit": "F/L²",
+     "meaning": "Modulus of elasticity; finite and positive. Use consistent force and length units."
+    },
+    {
+     "name": "i",
+     "unit": "L⁴",
+     "meaning": "Second moment of area; finite and positive."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "moment_value",
+     "unit": "F·L",
+     "meaning": "Moment of largest absolute value, with its sign. One record per span."
+    },
+    {
+     "name": "moment_x",
+     "unit": "L",
+     "meaning": "Position of the extreme moment from the left end of the beam or span. One record per span."
+    },
+    {
+     "name": "deflection_value",
+     "unit": "L",
+     "meaning": "Deflection of largest absolute value; upward positive. One record per span."
+    },
+    {
+     "name": "deflection_x",
+     "unit": "L",
+     "meaning": "Position of the extreme deflection from the left end of the beam or span. One record per span."
+    }
+   ],
+   "forms": [
+    "continuous_extremes_f32"
+   ],
+   "example": {
+    "arguments": {
+     "spans": [
+      [
+       4.0,
+       3.0,
+       0.0,
+       0.0
+      ],
+      [
+       4.0,
+       3.0,
+       0.0,
+       0.0
+      ]
+     ],
+     "e": 1.0,
+     "i": 1.0
+    },
+    "result": [
+     {
+      "moment_value": -6.0,
+      "moment_x": 4.0,
+      "deflection_value": -4.159581393276461,
+      "deflection_x": 1.6861406616345067
+     },
+     {
+      "moment_value": -6.0,
+      "moment_x": 0.0,
+      "deflection_value": -4.159581393276463,
+      "deflection_x": 2.313859338365493
+     }
+    ]
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "continuous_span_ends",
+   "summary": "Support moments and end shears of a beam over several simple supports",
+   "other_names": [
+    "continuous beam support forces",
+    "three moment equation",
+    "floor beam over walls",
+    "BEAMS.CONTINUOUS_SPAN_ENDS"
+   ],
+   "group": "continuous",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "spans",
+     "unit": "length: L; w: F/L; p: F; a: L",
+     "meaning": "One to sixteen spans, left to right. Each [length,w,p,a] has a positive length, full uniform load w, point force p at a; loads positive downward. All finite; 0 <= a <= length. Constant stiffness and simple supports."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "moment_left",
+     "unit": "F·L",
+     "meaning": "Bending moment at the left support of each span."
+    },
+    {
+     "name": "moment_right",
+     "unit": "F·L",
+     "meaning": "Bending moment at the right support of each span."
+    },
+    {
+     "name": "shear_left",
+     "unit": "F",
+     "meaning": "Shear just right of the left support of each span."
+    },
+    {
+     "name": "shear_right",
+     "unit": "F",
+     "meaning": "Shear just left of the right support of each span."
+    }
+   ],
+   "forms": [
+    "continuous_span_ends_f32"
+   ],
+   "example": {
+    "arguments": {
+     "spans": [
+      [
+       4.0,
+       3.0,
+       0.0,
+       0.0
+      ],
+      [
+       4.0,
+       3.0,
+       0.0,
+       0.0
+      ]
+     ]
+    },
+    "result": [
+     {
+      "moment_left": 0.0,
+      "moment_right": -6.0,
+      "shear_left": 4.5,
+      "shear_right": -7.5
+     },
+     {
+      "moment_left": -6.0,
+      "moment_right": 0.0,
+      "shear_left": 7.5,
+      "shear_right": -4.5
+     }
+    ]
+   },
+   "source": "clapeyron1857"
+  },
+  {
+   "function": "influence_deflection",
+   "summary": "Deflection at a section per unit moving weight on a simply supported beam",
+   "other_names": [
+    "sag per unit weight",
+    "how far a beam bends",
+    "displacement influence line",
+    "BEAMS.INFLUENCE_DEFLECTION"
+   ],
+   "group": "influence",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "span",
+     "unit": "L",
+     "meaning": "Distance between the two simple supports; finite and positive."
+    },
+    {
+     "name": "section",
+     "unit": "L",
+     "meaning": "Section measured from the left support, from 0 to span."
+    },
+    {
+     "name": "load_x",
+     "unit": "L",
+     "meaning": "Position of the unit downward force from the left support, from 0 to span."
+    },
+    {
+     "name": "e",
+     "unit": "F/L²",
+     "meaning": "Modulus of elasticity; finite and positive. Use consistent force and length units."
+    },
+    {
+     "name": "i",
+     "unit": "L⁴",
+     "meaning": "Second moment of area; finite and positive."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L/F",
+     "meaning": "Deflection per unit downward force; upward positive. Multiply by the actual force."
+    }
+   ],
+   "forms": [
+    "influence_deflection_f32"
+   ],
+   "example": {
+    "arguments": {
+     "span": 10.0,
+     "section": 5.0,
+     "load_x": 5.0,
+     "e": 1.0,
+     "i": 1.0
+    },
+    "result": -20.833333333333332
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "influence_moment",
+   "summary": "Bending moment at a section per unit moving weight on a simply supported beam",
+   "other_names": [
+    "bending moment influence line",
+    "moment per unit weight",
+    "BEAMS.INFLUENCE_MOMENT"
+   ],
+   "group": "influence",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "span",
+     "unit": "L",
+     "meaning": "Distance between the two simple supports; finite and positive."
+    },
+    {
+     "name": "section",
+     "unit": "L",
+     "meaning": "Section measured from the left support, from 0 to span."
+    },
+    {
+     "name": "load_x",
+     "unit": "L",
+     "meaning": "Position of the unit downward force from the left support, from 0 to span."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "L",
+     "meaning": "Sagging bending moment per unit downward force; multiply by the actual force."
+    }
+   ],
+   "forms": [
+    "influence_moment_f32"
+   ],
+   "example": {
+    "arguments": {
+     "span": 10.0,
+     "section": 5.0,
+     "load_x": 5.0
+    },
+    "result": 2.5
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "influence_reaction_a",
+   "summary": "Left support share of a moving weight on a beam with two simple supports",
+   "other_names": [
+    "left support reaction",
+    "left support load fraction",
+    "BEAMS.INFLUENCE_REACTION_A"
+   ],
+   "group": "influence",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "span",
+     "unit": "L",
+     "meaning": "Distance between the two simple supports; finite and positive."
+    },
+    {
+     "name": "load_x",
+     "unit": "L",
+     "meaning": "Position of the unit downward force from the left support, from 0 to span."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Upward force at the left support per unit downward force; multiply by the actual force."
+    }
+   ],
+   "forms": [
+    "influence_reaction_a_f32"
+   ],
+   "example": {
+    "arguments": {
+     "span": 10.0,
+     "load_x": 4.0
+    },
+    "result": 0.6
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "influence_reaction_b",
+   "summary": "Right support share of a moving weight on a beam with two simple supports",
+   "other_names": [
+    "right support reaction",
+    "right support load fraction",
+    "BEAMS.INFLUENCE_REACTION_B"
+   ],
+   "group": "influence",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "span",
+     "unit": "L",
+     "meaning": "Distance between the two simple supports; finite and positive."
+    },
+    {
+     "name": "load_x",
+     "unit": "L",
+     "meaning": "Position of the unit downward force from the left support, from 0 to span."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Upward force at the right support per unit downward force; multiply by the actual force."
+    }
+   ],
+   "forms": [
+    "influence_reaction_b_f32"
+   ],
+   "example": {
+    "arguments": {
+     "span": 10.0,
+     "load_x": 4.0
+    },
+    "result": 0.4
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "influence_shear",
+   "summary": "Shear at a section per unit moving weight on a simply supported beam",
+   "other_names": [
+    "cutting force influence line",
+    "sideways cutting force",
+    "BEAMS.INFLUENCE_SHEAR"
+   ],
+   "group": "influence",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "span",
+     "unit": "L",
+     "meaning": "Distance between the two simple supports; finite and positive."
+    },
+    {
+     "name": "section",
+     "unit": "L",
+     "meaning": "Section measured from the left support, from 0 to span."
+    },
+    {
+     "name": "load_x",
+     "unit": "L",
+     "meaning": "Position of the unit downward force from the left support, from 0 to span."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "1",
+     "meaning": "Shear per unit downward force; at the force use its right-side value. Multiply by the actual force."
+    }
+   ],
+   "forms": [
+    "influence_shear_f32"
+   ],
+   "example": {
+    "arguments": {
+     "span": 10.0,
+     "section": 5.0,
+     "load_x": 2.0
+    },
+    "result": -0.2
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "influence_slope",
+   "summary": "Tilt at a section per unit moving weight on a simply supported beam",
+   "other_names": [
+    "rotation influence line",
+    "angle per unit weight",
+    "beam slope",
+    "BEAMS.INFLUENCE_SLOPE"
+   ],
+   "group": "influence",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "span",
+     "unit": "L",
+     "meaning": "Distance between the two simple supports; finite and positive."
+    },
+    {
+     "name": "section",
+     "unit": "L",
+     "meaning": "Section measured from the left support, from 0 to span."
+    },
+    {
+     "name": "load_x",
+     "unit": "L",
+     "meaning": "Position of the unit downward force from the left support, from 0 to span."
+    },
+    {
+     "name": "e",
+     "unit": "F/L²",
+     "meaning": "Modulus of elasticity; finite and positive. Use consistent force and length units."
+    },
+    {
+     "name": "i",
+     "unit": "L⁴",
+     "meaning": "Second moment of area; finite and positive."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "result",
+     "unit": "rad/F",
+     "meaning": "Counterclockwise slope per unit downward force; multiply by the actual force."
+    }
+   ],
+   "forms": [
+    "influence_slope_f32"
+   ],
+   "example": {
+    "arguments": {
+     "span": 10.0,
+     "section": 0.0,
+     "load_x": 5.0,
+     "e": 1.0,
+     "i": 1.0
+    },
+    "result": -6.25
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "moving_max_moment",
+   "summary": "Largest bending moment anywhere on a bridge as wheel loads pass",
+   "other_names": [
+    "worst truck moment anywhere",
+    "absolute axle train maximum",
+    "BEAMS.MOVING_MAX_MOMENT"
+   ],
+   "group": "moving",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "span",
+     "unit": "L",
+     "meaning": "Distance between the two simple supports; finite and positive."
+    },
+    {
+     "name": "axles",
+     "unit": "F",
+     "meaning": "Axle forces, front axle first; at least one, each finite and nonnegative."
+    },
+    {
+     "name": "spacings",
+     "unit": "L",
+     "meaning": "Distances between adjacent axles; one fewer than axles, each finite and positive."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "F·L",
+     "meaning": "Largest bending moment caused by the axle train."
+    },
+    {
+     "name": "section",
+     "unit": "L",
+     "meaning": "Section where the largest moment occurs, from the left support."
+    },
+    {
+     "name": "front",
+     "unit": "L",
+     "meaning": "Front axle position for the largest moment, from the left support."
+    }
+   ],
+   "forms": [
+    "moving_max_moment_f32"
+   ],
+   "example": {
+    "arguments": {
+     "span": 12.0,
+     "axles": [
+      100.0,
+      100.0
+     ],
+     "spacings": [
+      3.0
+     ]
+    },
+    "result": {
+     "value": 459.375,
+     "section": 6.75,
+     "front": 6.75
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "moving_max_moment_at",
+   "summary": "Largest bending moment at a chosen bridge section as wheel loads pass",
+   "other_names": [
+    "worst truck moment at one section",
+    "axle train section maximum",
+    "BEAMS.MOVING_MAX_MOMENT_AT"
+   ],
+   "group": "moving",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "span",
+     "unit": "L",
+     "meaning": "Distance between the two simple supports; finite and positive."
+    },
+    {
+     "name": "section",
+     "unit": "L",
+     "meaning": "Section measured from the left support, from 0 to span."
+    },
+    {
+     "name": "axles",
+     "unit": "F",
+     "meaning": "Axle forces, front axle first; at least one, each finite and nonnegative."
+    },
+    {
+     "name": "spacings",
+     "unit": "L",
+     "meaning": "Distances between adjacent axles; one fewer than axles, each finite and positive."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "value",
+     "unit": "F·L",
+     "meaning": "Largest bending moment caused by the axle train."
+    },
+    {
+     "name": "section",
+     "unit": "L",
+     "meaning": "Section where the largest moment occurs, from the left support."
+    },
+    {
+     "name": "front",
+     "unit": "L",
+     "meaning": "Front axle position for the largest moment, from the left support."
+    }
+   ],
+   "forms": [
+    "moving_max_moment_at_f32"
+   ],
+   "example": {
+    "arguments": {
+     "span": 12.0,
+     "section": 6.0,
+     "axles": [
+      100.0,
+      100.0
+     ],
+     "spacings": [
+      3.0
+     ]
+    },
+    "result": {
+     "value": 450.0,
+     "section": 6.0,
+     "front": 6.0
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "search_extremes",
+   "summary": "Largest bending moment and sag, with positions, found by searching along a beam",
+   "other_names": [
+    "peak bending and deflection",
+    "maximum sag location",
+    "beam peak search",
+    "BEAMS.SEARCH_EXTREMES"
+   ],
+   "group": "beam",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "beam",
+     "unit": "kind: 1; arguments: mixed (see meaning)",
+     "meaning": "BeamKind code and constructor numbers. Example [1,[length,w]] is SIMPLE_UNIFORM, length in L and w in F/L. Other kinds use their documented constructor order; see python/README.md and docs/c-api.md."
+    },
+    {
+     "name": "e",
+     "unit": "F/L²",
+     "meaning": "Modulus of elasticity; finite and positive. Use consistent force and length units."
+    },
+    {
+     "name": "i",
+     "unit": "L⁴",
+     "meaning": "Second moment of area; finite and positive."
+    },
+    {
+     "name": "couples",
+     "unit": "L",
+     "meaning": "Positions of every applied couple; each inside the beam. Empty when none. Omitting one can miss a peak."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "moment_value",
+     "unit": "F·L",
+     "meaning": "Moment of largest absolute value, with its sign."
+    },
+    {
+     "name": "moment_x",
+     "unit": "L",
+     "meaning": "Position of the extreme moment from the left end of the beam or span."
+    },
+    {
+     "name": "deflection_value",
+     "unit": "L",
+     "meaning": "Deflection of largest absolute value; upward positive."
+    },
+    {
+     "name": "deflection_x",
+     "unit": "L",
+     "meaning": "Position of the extreme deflection from the left end of the beam or span."
+    }
+   ],
+   "forms": [
+    "search_extremes_f32"
+   ],
+   "example": {
+    "arguments": {
+     "beam": [
+      1,
+      [
+       6.0,
+       10.0
+      ]
+     ],
+     "e": 210000000.0,
+     "i": 8e-05,
+     "couples": []
+    },
+    "result": {
+     "moment_value": 45.0,
+     "moment_x": 2.9999999999999996,
+     "deflection_value": -0.010044642857142856,
+     "deflection_x": 2.9999999999999996
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "stiffness_at",
+   "summary": "Shear, moment, tilt and sag at a place in spans with different stiffness and supports",
+   "other_names": [
+    "direct stiffness section response",
+    "different stiffness section deflection",
+    "BEAMS.STIFFNESS_AT"
+   ],
+   "group": "stiffness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "spans",
+     "unit": "length: L; e: F/L²; i: L⁴; loads: mixed (see meaning)",
+     "meaning": "One to sixteen StiffnessSpan records, left to right. Positive length, e and i. Loads: [0,a,p] point force, [1,a,m] clockwise couple, [2,a1,a2,w1,w2] linear distributed load. Positions use L, p uses F, m uses F·L, intensities use F/L. Positive forces act down. Positions inside span; a1 < a2."
+    },
+    {
+     "name": "supports",
+     "unit": "1",
+     "meaning": "One node code more than spans: 0 free, 1 pinned, 2 fixed. The beam must be restrained against free motion."
+    },
+    {
+     "name": "span",
+     "unit": "1",
+     "meaning": "Index of the selected span, counted from 0."
+    },
+    {
+     "name": "x",
+     "unit": "L",
+     "meaning": "Position from the left end of the selected span, inside its length."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "shear",
+     "unit": "F",
+     "meaning": "Shear at the section, right-side value at a point force."
+    },
+    {
+     "name": "moment",
+     "unit": "F·L",
+     "meaning": "Bending moment at the section; sagging positive, right-side value at a couple."
+    },
+    {
+     "name": "slope",
+     "unit": "rad",
+     "meaning": "Tilt at the section; counterclockwise positive."
+    },
+    {
+     "name": "deflection",
+     "unit": "L",
+     "meaning": "Displacement at the section; upward positive."
+    }
+   ],
+   "forms": [
+    "stiffness_at_f32"
+   ],
+   "example": {
+    "arguments": {
+     "spans": [
+      {
+       "length": 4.0,
+       "e": 210000000.0,
+       "i": 8e-05,
+       "loads": [
+        [
+         0,
+         2.0,
+         10.0
+        ]
+       ]
+      }
+     ],
+     "supports": [
+      2,
+      2
+     ],
+     "span": 0,
+     "x": 2.0
+    },
+    "result": {
+     "shear": -5.0,
+     "moment": 5.0,
+     "slope": 0.0,
+     "deflection": -0.00019841269841269839
+    }
+   },
+   "source": "derivation"
+  },
+  {
+   "function": "stiffness_solve",
+   "summary": "End forces, moments, tilt and sag for spans with different stiffness and supports",
+   "other_names": [
+    "direct stiffness method",
+    "different materials in each span",
+    "varying stiffness end forces",
+    "BEAMS.STIFFNESS_SOLVE"
+   ],
+   "group": "stiffness",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "spans",
+     "unit": "length: L; e: F/L²; i: L⁴; loads: mixed (see meaning)",
+     "meaning": "One to sixteen StiffnessSpan records, left to right. Positive length, e and i. Loads: [0,a,p] point force, [1,a,m] clockwise couple, [2,a1,a2,w1,w2] linear distributed load. Positions use L, p uses F, m uses F·L, intensities use F/L. Positive forces act down. Positions inside span; a1 < a2."
+    },
+    {
+     "name": "supports",
+     "unit": "1",
+     "meaning": "One node code more than spans: 0 free, 1 pinned, 2 fixed. The beam must be restrained against free motion."
+    }
+   ],
+   "outputs": [
+    {
+     "name": "force_a",
+     "unit": "F",
+     "meaning": "Force at the left end of each span; positive upward."
+    },
+    {
+     "name": "force_b",
+     "unit": "F",
+     "meaning": "Force at the right end of each span; positive upward."
+    },
+    {
+     "name": "moment_a",
+     "unit": "F·L",
+     "meaning": "End moment at the left end of each span."
+    },
+    {
+     "name": "moment_b",
+     "unit": "F·L",
+     "meaning": "End moment at the right end of each span."
+    },
+    {
+     "name": "deflection_a",
+     "unit": "L",
+     "meaning": "Left end displacement of each span; upward positive."
+    },
+    {
+     "name": "slope_a",
+     "unit": "rad",
+     "meaning": "Left end tilt of each span; counterclockwise positive."
+    },
+    {
+     "name": "deflection_b",
+     "unit": "L",
+     "meaning": "Right end displacement of each span; upward positive."
+    },
+    {
+     "name": "slope_b",
+     "unit": "rad",
+     "meaning": "Right end tilt of each span; counterclockwise positive."
+    }
+   ],
+   "forms": [
+    "stiffness_solve_f32"
+   ],
+   "example": {
+    "arguments": {
+     "spans": [
+      {
+       "length": 4.0,
+       "e": 210000000.0,
+       "i": 8e-05,
+       "loads": [
+        [
+         2,
+         0.0,
+         4.0,
+         10.0,
+         10.0
+        ]
+       ]
+      },
+      {
+       "length": 4.0,
+       "e": 210000000.0,
+       "i": 8e-05,
+       "loads": [
+        [
+         2,
+         0.0,
+         4.0,
+         10.0,
+         10.0
+        ]
+       ]
+      }
+     ],
+     "supports": [
+      1,
+      1,
+      1
+     ]
+    },
+    "result": [
+     {
+      "force_a": 15.0,
+      "force_b": 25.0,
+      "moment_a": 0.0,
+      "moment_b": -19.999999999999996,
+      "deflection_a": 0.0,
+      "slope_a": -0.0007936507936507934,
+      "deflection_b": 0.0,
+      "slope_b": -1.5105075164968115e-19
+     },
+     {
+      "force_a": 24.999999999999996,
+      "force_b": 15.000000000000004,
+      "moment_a": -19.999999999999993,
+      "moment_b": 0.0,
+      "deflection_a": 0.0,
+      "slope_a": -1.5105075164968115e-19,
+      "deflection_b": 0.0,
+      "slope_b": 0.0007936507936507934
+     }
+    ]
+   },
+   "source": "derivation"
+  }
+ ]
+}
