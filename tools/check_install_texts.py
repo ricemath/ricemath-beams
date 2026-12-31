@@ -20,7 +20,7 @@ SKIP_PARTS = {"worker-notes", "target", ".git", "vendor", "node_modules"}
 def user_pages(root: Path):
     """Yield the user pages: the root README, the language READMEs and the docs folder."""
     seen = set()
-    for path in [*root.glob("README.md"), *root.glob("*/README.md"), *root.glob("docs/**/*.md")]:
+    for path in (*root.glob("README.md"), *root.glob("*/README.md"), *root.glob("docs/**/*.md")):
         rel = path.relative_to(root)
         if SKIP_PARTS & set(rel.parts) or path in seen:
             continue
@@ -30,11 +30,11 @@ def user_pages(root: Path):
 
 def findings(name: str, text: str):
     """Return one line per sentence of the page that says a package is absent from a registry."""
-    out = []
-    for number, line in enumerate(text.splitlines(), start=1):
-        if ABSENT.search(line):
-            out.append(f"{name}:{number}: says a package is absent from a registry: {line.strip()}")
-    return out
+    return [
+        f"{name}:{number}: says a package is absent from a registry: {line.strip()}"
+        for number, line in enumerate(text.splitlines(), start=1)
+        if ABSENT.search(line)
+    ]
 
 
 def self_test() -> int:
