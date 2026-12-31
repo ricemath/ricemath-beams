@@ -248,6 +248,7 @@ impl Bits for f32 {
     }
 }
 
+// not here: batch_kernel: processor-dependent text, checked by tests/batch.rs::kernel_matches_processor; no numerical bits.
 // not here: error_kind: C helper, an error code to a number; no float input.
 // not here: error_kind_name: C helper, an error code to a text; no float input.
 // not here: kind_name: C helper, gives a text; no float input.

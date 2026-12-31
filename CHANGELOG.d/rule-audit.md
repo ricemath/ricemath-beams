@@ -1,0 +1,1 @@
+- Require validation-report keys or named gaps with nonempty reasons for public function coverage; reject missing repository inputs and check the README calculation notice.
