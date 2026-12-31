@@ -34,7 +34,9 @@ fn missing_tools_are_all_named_with_exit_one() {
 
 #[test]
 fn present_tool_passes() {
-    let Some((code, err)) = run("true") else { return };
+    let Some((code, err)) = run("true") else {
+        return;
+    };
     // With PATH=/nonexistent the builtin `command -v` finds only builtins; `true` is one.
     assert_eq!(code, 0, "{err}");
 }
@@ -42,6 +44,8 @@ fn present_tool_passes() {
 #[test]
 fn no_skipped_line_in_gate_scripts() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
-    let Ok(gate) = std::fs::read_to_string(root.join("tools/gate.sh")) else { return };
+    let Ok(gate) = std::fs::read_to_string(root.join("tools/gate.sh")) else {
+        return;
+    };
     assert!(!gate.contains("SKIPPED"));
 }
