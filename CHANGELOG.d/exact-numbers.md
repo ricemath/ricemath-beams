@@ -1,0 +1,1 @@
+- Add a standard-library exact-number checker, its in-memory self-test, and a gate step for 29 passing Rust source files; document the marks and the two existing files left outside the scope.
