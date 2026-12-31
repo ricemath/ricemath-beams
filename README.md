@@ -164,14 +164,6 @@ Release 0.1 does not calculate continuous-beam extremes or do general stiffness-
 
 **Beams on two simple supports**
 
-### `ExactNumber`
-
-**In plain words:** Answers: which numbers may I give to a `_ratio` function? Whole numbers of 32 and 64 bits, exact ratios ([Fraction](#fraction)) and pairs of whole numbers `(numerator, denominator)` all work, and one call can mix them.
-
-### `Fraction`
-
-**In plain words:** Answers: how do I keep an exact ratio, such as one third, without rounding it? A `Fraction` holds a numerator and a denominator.
-
 ### `SimplePoint`
 
 - **In plain words:** Answers: what happens in a beam that rests on two supports, with one heavy weight on it? Use it for a plank on two blocks with one load.
