@@ -76,6 +76,9 @@ def main() -> int:
         root = Path(__file__).resolve().parent.parent.parent
     problems = []
     for path in sorted((root / "src").rglob("*.rs")):
+        # The tool tools/gen_number_forms.py writes src/generated/ and its documentation.
+        if path.parent.name == "generated":
+            continue
         problems.extend(check_file(path))
     for problem in problems:
         print(problem.replace(str(root) + "/", ""))
