@@ -1,0 +1,1 @@
+- The gate stops with `MISSING TOOL: name` for every missing tool, all named at once, instead of printing SKIPPED.
