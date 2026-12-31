@@ -16,7 +16,7 @@ Each beam function that takes `Measured` values (a value and a standard deviatio
 
 ## Install
 
-The package is not on Maven Central or any other index. Build it from the source folder
+If the registry does not have this version, build it from the source folder
 with `javac` and `kotlinc`. You need Java 22 or later, `kotlinc`, and the C library `libricemath_beams_capi.so`
 (or the file for your system) built from this repository.
 
