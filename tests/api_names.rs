@@ -122,7 +122,9 @@ fn report_coverage_requires_a_key_or_a_written_reason() {
         )
         .is_ok_and(|lost| lost == ["missing"])
     );
-    assert!(report_missing(&functions, "{}", "missing\t   \n").is_err());
+    for gaps in ["missing\t   \n", "missing\n", "\tno function name\n"] {
+        assert!(report_missing(&functions, "{}", gaps).is_err());
+    }
     assert!(
         report_missing(&functions, "{\n  \"missing\":{}\n}", "").is_ok_and(|lost| lost.is_empty())
     );
@@ -184,4 +186,14 @@ fn report_missing(
 fn readme_says_results_are_calculations_not_advice() {
     let text = read("README.md");
     assert!(text.contains("A result is a calculation and not professional advice; a qualified person must check it before use."));
+}
+
+#[test]
+fn unquoted_register_entries_are_public_functions() {
+    if !repository_sources_present() {
+        return;
+    }
+    let functions = plain_functions();
+    assert!(functions.contains("batch_kernel"));
+    assert!(functions.contains("influence_moment"));
 }
