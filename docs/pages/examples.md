@@ -55,7 +55,12 @@ Two 4 m spans each carry 3 kN/m. The middle support moment is -6 kN·m, where a 
 
 ```rust
 use ricemath_beams::{SpanLoad, continuous_span_ends};
-let spans = [SpanLoad { length: 4.0_f64, w: 3.0, p: 0.0, a: 0.0 }; 2];
+let spans = [SpanLoad {
+    length: 4.0_f64,
+    w: 3.0,
+    p: 0.0,
+    a: 0.0,
+}; 2];
 let ends = continuous_span_ends(&spans)?;
 println!("{:.0}", ends[0].moment_right);
 ```
@@ -75,7 +80,7 @@ The negative moment marks bending over the shared support.
 
 ## Compare a fixed beam and a propped beam
 
-Two 6 m spans each carry 10 kN/m. The fixed beam has 20 kN upward at its left support. The propped beam has 3.75 kN upward there.
+Two 6 m spans each carry 10 kN/m. The fixed beam has 30 kN upward at its left support. The propped beam has 37.5 kN upward there.
 
 ```rust
 use ricemath_beams::{Beam, FixedUniform, ProppedUniform};
@@ -92,7 +97,7 @@ print(f"{fixed.reactions.force_a / 1000:.2f} {propped.reactions.force_a / 1000:.
 ```
 
 ```text
-20.00 3.75
+30.00 37.50
 ```
 
 The left support carries different force because the two support layouts differ.

@@ -674,7 +674,12 @@ fn worked_example_1() -> Result<String, ricemath_beams::Error> {
 fn worked_example_2() -> Result<String, ricemath_beams::Error> {
     macro_rules! println { ($($t:tt)*) => { worked_capture(&format!($($t)*)) }; }
     use ricemath_beams::{SpanLoad, continuous_span_ends};
-    let spans = [SpanLoad { length: 4.0_f64, w: 3.0, p: 0.0, a: 0.0 }; 2];
+    let spans = [SpanLoad {
+        length: 4.0_f64,
+        w: 3.0,
+        p: 0.0,
+        a: 0.0,
+    }; 2];
     let ends = continuous_span_ends(&spans)?;
     println!("{:.0}", ends[0].moment_right);
     Ok(take_printed())
@@ -685,7 +690,11 @@ fn worked_example_3() -> Result<String, ricemath_beams::Error> {
     use ricemath_beams::{Beam, FixedUniform, ProppedUniform};
     let fixed = FixedUniform::new(6.0_f64, 10.0)?;
     let propped = ProppedUniform::new(6.0_f64, 10.0)?;
-    println!("{:.2} {:.2}", fixed.reactions()?.force_a, propped.reactions()?.force_a);
+    println!(
+        "{:.2} {:.2}",
+        fixed.reactions()?.force_a,
+        propped.reactions()?.force_a
+    );
     Ok(take_printed())
 }
 
@@ -709,15 +718,35 @@ fn worked_examples_match_the_page() -> Result<(), Box<dyn core::error::Error>> {
     let mut count = 0;
     for block in page.split("```rust\n").skip(1) {
         let (body, rest) = block.split_once("```\n").ok_or("closed Rust block")?;
-        assert!(source.contains(&indent(body)), "worked page Rust block {count} not replayed");
-        let after = rest.strip_prefix("\n```python\n").ok_or("Python block after Rust")?;
-        assert!(after.contains("```\n\n```text\n"), "worked page Python and output blocks {count}");
-        let expected = after.split_once("```text\n").ok_or("output block")?.1
-            .split_once("```").ok_or("closed output block")?.0;
-        assert_eq!(runs.get(count).ok_or("more worked blocks than replays")?()?, expected);
+        assert!(
+            source.contains(&indent(body)),
+            "worked page Rust block {count} not replayed"
+        );
+        let after = rest
+            .strip_prefix("\n```python\n")
+            .ok_or("Python block after Rust")?;
+        assert!(
+            after.contains("```\n\n```text\n"),
+            "worked page Python and output blocks {count}"
+        );
+        let expected = after
+            .split_once("```text\n")
+            .ok_or("output block")?
+            .1
+            .split_once("```")
+            .ok_or("closed output block")?
+            .0;
+        assert_eq!(
+            runs.get(count).ok_or("more worked blocks than replays")?()?,
+            expected
+        );
         count += 1;
     }
-    assert_eq!(count, runs.len(), "worked page must contain four replayed examples");
+    assert_eq!(
+        count,
+        runs.len(),
+        "worked page must contain four replayed examples"
+    );
     Ok(())
 }
 
