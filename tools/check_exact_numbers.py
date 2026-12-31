@@ -9,7 +9,7 @@ from fractions import Fraction
 from pathlib import Path
 
 HIDDEN = re.compile(
-    r'(?P<line>//[^\n]*)|(?P<block>/\*)|'
+    r"(?P<line>//[^\n]*)|(?P<block>/\*)|"
     r'(?P<raw>(?:br|cr|r)(?P<hash>\#*)".*?"(?P=hash))|'
     r'(?P<string>(?:b|c)?"(?:[^"\\]|\\[\s\S])*")|'
     r"(?P<char>b?'(?:[^'\\\n]|\\(?:x[0-9a-fA-F]{2}|u\{[0-9a-fA-F_]+\}|[^\n]))')",
@@ -25,7 +25,6 @@ MARK = re.compile(r"^(cited|exact-ok)(-begin)?:\s*(.*)$")
 FLOAT_SUFFIX = re.compile(r"f(?:32|64)$")
 
 
-
 PASS_CASES = (
     "1.0 / 3.0",
     "0.5 + 1.5 + 0.125 + 1e3 + 1e0 + 2.0e1",
@@ -39,6 +38,17 @@ PASS_CASES = (
     "3f64 + 2_f32 + 1_000.5",
     "#[cfg(test)]\n0.3",
     "fn f<'a>(x: &'a f64) {}",
+    "1usize + 2_isize + 3u128 + 4_i64",
+    "0xFF_u8 + 0xdead_beef + 0b1_0u32 + 0o7usize",
+    "0.125_f32 + 1_024f64 + 1. + 125e-3",
+    "let value_0_1 = 1.0; pair . 0 + pair.1.0; 1..=2",
+    'r##"0.1 " 0.3"##; br#"0.3"#; cr"0.1"',
+    '\'1\'; b\'2\'; "0.1"; b"0.2"; c"0.3"',
+    r"'\\' + '\'' + '\x31' + '\u{31}'",
+    "// exact-ok-begin: generator X\n0.1\n0.3\n// exact-ok-end\n0.5",
+    "/* 0.1 /* 0.2 /* 0.3 */ 0.4 */ 0.6 */ 0.5",
+    "0.5; // cited: documentation\n0.125",
+    '"// cited-begin:"; /* // exact-ok: */ 0.5',
 )
 FAIL_CASES = (
     "0.3333333333333333",
@@ -54,6 +64,18 @@ FAIL_CASES = (
     "// cited-begin:",
     "// cited-begin: Smith 1990\n0.2\n// cited-end\n0.1",
     "0.1; // note: cited: x",
+    "// exact-ok-begin:",
+    "// cited:   ",
+    "1.0; // exact-ok:   ",
+    "// exact-ok-begin: formula X\n0.3\n// exact-ok-end\n0.1",
+    "0..0.1",
+    "1.0e-7f64",
+    '"// cited: source"; 0.1',
+    "/* // cited-begin: source */ 0.1",
+    'r#"\n#[cfg(test)]\n"#;\n0.1',
+    "/*\n#[cfg(test)]\n*/\n0.1",
+    "fn f<'a>(x: &'a f64) { let value = 0.1; }",
+    "let c = ''x'; 0.1",
 )
 
 
@@ -159,6 +181,9 @@ def self_test() -> None:
         assert check_text(text, "case.rs"), text
     assert check_text("\n0.3333333333333333", "case.rs") == [
         "case.rs:2: literal 0.3333333333333333 is not exact; use a fraction or mark"
+    ]
+    assert check_text('/* outer\n /* nested */ */\n"text\n0.3";\n0.1', "case.rs") == [
+        "case.rs:5: literal 0.1 is not exact; use a fraction or mark"
     ]
     print("check_exact_numbers self-test: ok")
 
