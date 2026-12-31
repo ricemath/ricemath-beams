@@ -427,8 +427,3 @@ pub fn stiffness_at<T: Float, const N: usize>(
     }
     .checked()
 }
-
-#[rustfmt::skip]
-#[path = "generated/stiffness.rs"]
-mod forms;
-pub use forms::*;

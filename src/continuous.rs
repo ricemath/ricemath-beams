@@ -327,11 +327,6 @@ pub fn continuous_extremes<T: Float, const N: usize>(
     Ok(out)
 }
 
-#[rustfmt::skip]
-#[path = "generated/continuous.rs"]
-mod forms;
-pub use forms::*;
-
 #[cfg(test)]
 mod tests {
     use super::SpanBeam;
