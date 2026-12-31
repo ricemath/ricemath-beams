@@ -147,8 +147,7 @@ def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
     if path.is_file():
         now &= read_gaps(path)
     lines = [
-        f"{n}: {' '.join(sorted(x for x, m in now if m == n))}"
-        for n in sorted({n for _, n in now})
+        f"{n}: {' '.join(sorted(x for x, m in now if m == n))}" for n in sorted({n for _, n in now})
     ]
     head = (
         "# Functions of the C header that a language does not have yet. Write them; add no line.\n"

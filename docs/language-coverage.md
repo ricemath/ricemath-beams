@@ -103,12 +103,14 @@ any part of a name. The existing language-specific checks continue to use the fu
 | matlab | influence_*_f32 | The name is the corresponding `ricemath.beams.influence_*` function with single inputs. |
 | matlab | influence_*_f32_u | The name is the corresponding `ricemath.beams.influence_*` function with single measured inputs. |
 | matlab | influence_*_u | The name is the corresponding `ricemath.beams.influence_*` function with measured structs. |
+| matlab | *_propagate | The public measured-input interface carries one value and deviation per scalar. It has no correlation-matrix argument, so it can express independent propagation only. |
 | matlab | loaded_*_f32 | The name is the corresponding `ricemath.beams.loaded_*` function with single inputs. |
 | matlab | continuous_*_f32 | The name is the corresponding `ricemath.beams.continuous_*` function with single inputs. |
 | matlab | moving_*_f32 | The name is the corresponding `ricemath.beams.moving_*` function with single inputs. |
 | matlab | search_extremes_f32 | The name is `ricemath.beams.search_extremes` with single inputs. |
 | matlab | stiffness_*_f32 | The name is the corresponding `ricemath.beams.stiffness_*` function with single inputs. |
 | perl | *_u | The name is the corresponding package function with measured records; that dispatches to C uncertainty propagation. |
+| perl | *_propagate | The public measured-record interface rejects correlations. It can express independent propagation but cannot pass the correlation matrix of the C propagation entry points. |
 | go | at_f32* | The name is `At` or `AtU` on a beam instantiated with `float32`; propagation functions use the beam type as a name prefix. |
 | go | reactions_f32* | The name is `Reactions` or `ReactionsU` on a beam instantiated with `float32`; propagation functions use the beam type as a name prefix. |
 | go | extremes_f32* | The name is `Extremes` or `ExtremesU` on a beam instantiated with `float32`; propagation functions use the beam type as a name prefix. |
