@@ -27,12 +27,21 @@ test("Given an implemented gap, check fails until write removes its entry", () =
   run(`
 from tempfile import TemporaryDirectory
 with TemporaryDirectory() as folder:
-    path = Path(folder) / "gaps.txt"
+    path = Path(folder) / "language_gaps"
     coverage.write_gaps(path, {("go", "at"), ("ada", "at")}, [])
     assert coverage.read_gaps(path) == {("go", "at"), ("ada", "at")}
+    head = "# Functions of the C header that this language does not have yet. Write them; add no line.\\n"
+    assert (path / "go.txt").read_text() == head + "at\\n"
+    assert (path / "ada.txt").read_text() == head + "at\\n"
+    other = path / "ada.txt"
+    other.write_text(other.read_text() + "# Preserve this comment.\\n")
+    before, modified = other.read_bytes(), other.stat().st_mtime_ns
     assert coverage.check({("ada", "at")}, [], coverage.read_gaps(path)) == ["go: at is there: run --write"]
     coverage.write_gaps(path, {("ada", "at"), ("go", "new_call")}, [])
     assert coverage.read_gaps(path) == {("ada", "at")}
+    assert not (path / "go.txt").exists()
+    assert other.read_bytes() == before
+    assert other.stat().st_mtime_ns == modified
     assert coverage.check({("ada", "at")}, [], coverage.read_gaps(path)) == []
     assert coverage.check({("ada", "at"), ("go", "new_call")}, [], coverage.read_gaps(path)) == ["go: new_call is absent"]
 `);
@@ -113,5 +122,101 @@ test("Given broken omission reporting, the mutation self-test rejects the checke
 from unittest.mock import patch
 with patch.object(coverage, "check", return_value=[]):
     assert coverage.self_test(["at"], {"go": {"at"}}) == ["self-test: go: the absent function at was not found"]
+`);
+});
+
+
+test("Given an existing folder, write never adds gaps or language files", () => {
+  run(`
+from tempfile import TemporaryDirectory
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "language_gaps"
+    coverage.write_gaps(path, {("go", "at"), ("go", "reactions")}, [])
+    assert (path / "go.txt").read_text().splitlines()[1:] == ["at", "reactions"]
+    coverage.write_gaps(path, {("go", "at"), ("go", "new_call"), ("ada", "at")}, [])
+    assert coverage.read_gaps(path) == {("go", "at")}
+    coverage.write_gaps(path, set(), [])
+    assert list(path.iterdir()) == []
+    coverage.write_gaps(path, {("go", "at")}, [])
+    assert list(path.iterdir()) == []
+`);
+});
+
+test("Given an exception, write removes only the matching language gap", () => {
+  run(`
+from tempfile import TemporaryDirectory
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "language_gaps"
+    lost = {("go", "at_u"), ("ada", "at_u")}
+    coverage.write_gaps(path, lost, [])
+    coverage.write_gaps(path, lost, [("go", "*_u", "the name is AtMeasured")])
+    assert coverage.read_gaps(path) == {("ada", "at_u")}
+`);
+});
+
+test("Given an unknown gap filename or legacy list, reading and writing fail", () => {
+  run(`
+from tempfile import TemporaryDirectory
+with TemporaryDirectory() as folder:
+    path = Path(folder) / "language_gaps"
+    path.mkdir()
+    for filename in ("unknown.txt", "go.csv"):
+        wrong = path / filename
+        wrong.write_text("at\\n")
+        for action in (lambda: coverage.read_gaps(path), lambda: coverage.write_gaps(path, set(), [])):
+            try:
+                action()
+            except ValueError as error:
+                assert filename in str(error)
+            else:
+                raise AssertionError("invalid filename accepted")
+        wrong.unlink()
+    legacy = path.with_suffix(".txt")
+    legacy.write_text("at: go\\n")
+    for present in (True, False):
+        if not present:
+            path.rmdir()
+        for action in (lambda: coverage.read_gaps(path), lambda: coverage.write_gaps(path, set(), [])):
+            try:
+                action()
+            except ValueError as error:
+                assert "language_gaps.txt" in str(error)
+                assert "git rm tools/language_gaps.txt" in str(error)
+                assert "python3 -I tools/check_language_functions.py --write" in str(error)
+            else:
+                raise AssertionError("legacy list accepted")
+    assert legacy.read_text() == "at: go\\n"
+`);
+});
+
+test("Given two languages finishing the same function, git merges without a conflict", (t) => {
+  if (spawnSync("git", ["--version"]).error?.code === "ENOENT") {
+    t.skip("git is absent");
+    return;
+  }
+  run(`
+from tempfile import TemporaryDirectory
+with TemporaryDirectory() as folder:
+    root = Path(folder)
+    path = root / "tools/language_gaps"
+    def git(*args):
+        return coverage.subprocess.run(
+            ["git", "-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+             "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
+            cwd=root, check=True, capture_output=True, text=True)
+    git("init", "-q", "-b", "baseline")
+    lost = {("go", "at"), ("go", "reactions"), ("ada", "at"), ("ada", "reactions")}
+    coverage.write_gaps(path, lost, [])
+    git("add", ".")
+    git("commit", "-qm", "Initial gaps")
+    git("checkout", "-qb", "go")
+    coverage.write_gaps(path, lost - {("go", "at")}, [])
+    git("commit", "-qam", "Complete Go function")
+    git("checkout", "-qb", "ada", "baseline")
+    coverage.write_gaps(path, lost - {("ada", "at")}, [])
+    git("commit", "-qam", "Complete Ada function")
+    git("merge", "--no-edit", "go")
+    assert coverage.read_gaps(path) == {("go", "reactions"), ("ada", "reactions")}
+    assert git("status", "--porcelain").stdout == ""
 `);
 });
