@@ -12,42 +12,43 @@ const FORMS: [&str; 5] = ["_u", "_propagate", "_f32", "_batch", "_exact"];
 
 fn read(name: &str) -> String {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(name);
-    fs::read_to_string(path).unwrap_or_default()
+    fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
 }
 
 fn words(text: &str) -> impl Iterator<Item = &str> {
     text.split(|c: char| !c.is_alphanumeric() && c != '_')
 }
 
-/// The text of the register: `functions.toml` and each file of `functions.d/`.
+/// Read the register parts, including the frame, without requiring joined files.
 fn register() -> String {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("docs/bibliography/functions.d");
-    let pieces: String = fs::read_dir(folder)
-        .into_iter()
-        .flatten()
-        .filter_map(|file| fs::read_to_string(file.ok()?.path()).ok())
-        .collect();
-    read("docs/bibliography/functions.toml") + "\n" + &pieces
+    fs::read_dir(folder)
+        .expect("register folder exists")
+        .map(|entry| {
+            let path = entry.expect("register entry is readable").path();
+            fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
+        })
+        .collect()
 }
 
 /// The plain functions of the C header and of the register of the sources; empty in the crate package.
 fn plain_functions() -> BTreeSet<String> {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("capi/include");
     let header: String = fs::read_dir(folder)
-        .into_iter()
-        .flatten()
-        .filter_map(|file| fs::read_to_string(file.ok()?.path()).ok())
+        .expect("C header folder exists")
+        .map(|entry| {
+            let path = entry.expect("C header entry is readable").path();
+            fs::read_to_string(&path).unwrap_or_else(|error| panic!("{}: {error}", path.display()))
+        })
         .collect();
     let register = register();
     let exports = header
         .split(PREFIX)
         .skip(1)
         .filter_map(|rest| rest.split_once('(').map(|(name, _)| name));
-    let entries = register.lines().filter_map(|line| {
-        line.strip_prefix("[\"")?
-            .strip_suffix("\"]")
-            .or_else(|| line.strip_prefix('[')?.strip_suffix(']'))
-    });
+    let entries = register
+        .lines()
+        .filter_map(|line| Some(line.strip_prefix('[')?.strip_suffix(']')?.trim_matches('"')));
     let all: BTreeSet<&str> = exports
         .chain(entries)
         .map(|name| name.rsplit("::").next().unwrap_or(name))
@@ -75,14 +76,22 @@ fn missing(text: &str) -> Vec<String> {
 
 #[test]
 fn each_function_has_a_pin_an_edge_test_and_a_place_in_the_report() {
-    let report = read("docs/validation-report.json") + &read("docs/validation-gaps.tsv");
+    if !repository_sources_present() {
+        return;
+    }
+    let lost = report_missing(
+        &plain_functions(),
+        &read("docs/validation-report.json"),
+        &read("docs/validation-gaps.tsv"),
+    )
+    .expect("each report gap has a written reason");
+    assert!(lost.is_empty(), "the validation report lacks {lost:?}");
     for (what, text) in [
         (
             "tests/plain_api_unchanged.rs",
             read("tests/plain_api_unchanged.rs"),
         ),
         ("tests/edge_inputs.rs", read("tests/edge_inputs.rs")),
-        ("the validation report", report),
     ] {
         let lost = missing(&text);
         assert!(lost.is_empty(), "{what} lacks {lost:?}");
@@ -91,6 +100,9 @@ fn each_function_has_a_pin_an_edge_test_and_a_place_in_the_report() {
 
 #[test]
 fn a_function_that_is_absent_is_named() {
+    if !repository_sources_present() {
+        return;
+    }
     let all = plain_functions();
     let Some(first) = all.first() else {
         return;
@@ -102,8 +114,74 @@ fn a_function_that_is_absent_is_named() {
 #[test]
 fn report_coverage_requires_a_key_or_a_written_reason() {
     let functions = BTreeSet::from([String::from("missing")]);
-    assert!(report_missing(&functions, "{\n  \"other\":{}\n}", "other\tmentions missing\n").is_ok_and(|lost| lost == ["missing"]));
+    assert!(
+        report_missing(
+            &functions,
+            "{\n  \"other\":{}\n}",
+            "other\tmentions missing\n"
+        )
+        .is_ok_and(|lost| lost == ["missing"])
+    );
     assert!(report_missing(&functions, "{}", "missing\t   \n").is_err());
-    assert!(report_missing(&functions, "{\n  \"missing\":{}\n}", "").is_ok_and(|lost| lost.is_empty()));
-    assert!(report_missing(&functions, "{}", "missing\tnot a numerical calculation\n").is_ok_and(|lost| lost.is_empty()));
+    assert!(
+        report_missing(&functions, "{\n  \"missing\":{}\n}", "").is_ok_and(|lost| lost.is_empty())
+    );
+    assert!(
+        report_missing(&functions, "{}", "missing\tnot a numerical calculation\n")
+            .is_ok_and(|lost| lost.is_empty())
+    );
+}
+
+// The crate package omits these folders. An existing folder with missing files must fail.
+fn repository_sources_present() -> bool {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("docs").is_dir() && !root.join("capi").is_dir() {
+        eprintln!("docs and capi absent from unpacked crate; skipping repository API coverage");
+        return false;
+    }
+    assert!(
+        root.join("docs/bibliography/functions.d/_frame.toml")
+            .is_file()
+    );
+    assert!(root.join("capi/include").is_dir());
+    true
+}
+
+// The generated report writes one top-level function key per line, indented by two spaces.
+fn report_missing(
+    functions: &BTreeSet<String>,
+    report: &str,
+    gaps: &str,
+) -> Result<Vec<String>, String> {
+    let mut covered: BTreeSet<&str> = report
+        .lines()
+        .filter_map(|line| {
+            line.strip_prefix("  \"")?
+                .split_once("\":")
+                .map(|(key, _)| key)
+        })
+        .collect();
+    for line in gaps
+        .lines()
+        .filter(|line| !line.starts_with('#') && !line.trim().is_empty())
+    {
+        let (name, reason) = line
+            .split_once('\t')
+            .ok_or_else(|| format!("gap needs a reason: {line}"))?;
+        if name.trim().is_empty() || reason.trim().is_empty() {
+            return Err(format!("gap needs a name and reason: {line}"));
+        }
+        covered.insert(name);
+    }
+    Ok(functions
+        .iter()
+        .filter(|name| !covered.contains(name.as_str()))
+        .cloned()
+        .collect())
+}
+
+#[test]
+fn readme_says_results_are_calculations_not_advice() {
+    let text = read("README.md");
+    assert!(text.contains("A result is a calculation and not professional advice; a qualified person must check it before use."));
 }
