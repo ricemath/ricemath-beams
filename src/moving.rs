@@ -237,6 +237,11 @@ pub fn moving_max_moment<T: Float>(
     }))
 }
 
+#[rustfmt::skip]
+#[path = "generated/moving.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::keep_best;

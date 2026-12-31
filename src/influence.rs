@@ -812,3 +812,8 @@ mod uncertainty {
         uncertain_section(nominal, context, [l, x, a, e, i], InfluenceQuantity::Slope)
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/influence.rs"]
+mod forms;
+pub use forms::*;
