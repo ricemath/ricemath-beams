@@ -1,0 +1,2 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+beam_check	yes	native	-	rounded	yes		6.0_f64, BeamCase::SimpleUniform { w: 10000.0 }, 210e9, 8.356e-5, 0.15	?

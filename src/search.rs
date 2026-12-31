@@ -221,6 +221,11 @@ fn bisect<T: Float, B: Beam<T>>(
     Ok(())
 }
 
+#[rustfmt::skip]
+#[path = "generated/search.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutant_tests {
     use super::*;
