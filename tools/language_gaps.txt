@@ -1,61 +1,61 @@
 # Functions of the C header that a language does not have yet. Write them; add no line.
-at_f32: ada excel excel-xll go java matlab r
-at_f32_propagate: ada cobol excel excel-xll go java matlab perl r
-at_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
-at_propagate: ada excel excel-xll go matlab perl
-at_u: ada cobol csharp excel excel-xll java matlab perl r wasm
+at_f32: ada
+at_f32_propagate: ada cobol
+at_f32_u: ada cobol csharp
+at_propagate: ada excel excel-xll
+at_u: ada cobol csharp excel excel-xll
 beam_check: ada excel excel-xll fortran go matlab perl r
-beam_check_f32: ada cobol excel excel-xll fortran go matlab perl r wasm
-continuous_at_f32: ada excel excel-xll java matlab r wasm
-continuous_extremes_f32: ada cobol excel excel-xll go java matlab r wasm
-continuous_span_ends_f32: ada excel excel-xll java matlab r wasm
-extremes_f32: ada excel excel-xll go matlab r wasm
-extremes_f32_propagate: ada cobol excel excel-xll go java matlab perl r
-extremes_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
-extremes_propagate: ada excel excel-xll go matlab perl
-extremes_u: ada cobol csharp excel excel-xll matlab perl r wasm
-influence_deflection_f32: ada cobol excel excel-xll go java matlab r wasm
-influence_deflection_f32_propagate: cobol excel excel-xll go java matlab perl r
-influence_deflection_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
-influence_deflection_propagate: excel excel-xll java matlab perl
-influence_deflection_u: ada cobol csharp java matlab perl r wasm
-influence_moment_f32: ada cobol excel excel-xll java matlab r wasm
-influence_moment_f32_propagate: cobol excel excel-xll go java matlab perl r
-influence_moment_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
-influence_moment_propagate: excel excel-xll java matlab perl
-influence_moment_u: ada cobol csharp java matlab perl r wasm
-influence_reaction_a_f32: ada cobol excel excel-xll java matlab r wasm
-influence_reaction_a_f32_propagate: cobol excel excel-xll go java matlab perl r
-influence_reaction_a_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
-influence_reaction_a_propagate: excel excel-xll java matlab perl
-influence_reaction_a_u: ada cobol csharp java matlab perl r wasm
-influence_reaction_b_f32: ada cobol excel excel-xll java matlab r wasm
-influence_reaction_b_f32_propagate: cobol excel excel-xll go java matlab perl r
-influence_reaction_b_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
-influence_reaction_b_propagate: excel excel-xll java matlab perl
-influence_reaction_b_u: ada cobol csharp java matlab perl r wasm
-influence_shear_f32: ada cobol excel excel-xll java matlab r wasm
-influence_shear_f32_propagate: cobol excel excel-xll go java matlab perl r
-influence_shear_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
-influence_shear_propagate: excel excel-xll java matlab perl
-influence_shear_u: ada cobol csharp java matlab perl r wasm
-influence_slope_f32: ada cobol excel excel-xll go java matlab r wasm
-influence_slope_f32_propagate: cobol excel excel-xll go java matlab perl r
-influence_slope_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
-influence_slope_propagate: excel excel-xll java matlab perl
-influence_slope_u: ada cobol csharp java matlab perl r wasm
-kind_name: ada cobol excel excel-xll wasm
-loaded_at_f32: ada excel excel-xll go java matlab r wasm
-loaded_extremes_f32: ada excel excel-xll go java matlab r wasm
-loaded_reactions_f32: ada excel excel-xll go java matlab r wasm
-moving_max_moment_at_f32: ada excel excel-xll java matlab r wasm
-moving_max_moment_f32: ada excel excel-xll java matlab r wasm
-reactions_f32: ada excel excel-xll go matlab r wasm
-reactions_f32_propagate: ada cobol excel excel-xll go java matlab perl r
-reactions_f32_u: ada cobol csharp excel excel-xll go java matlab perl r wasm
-reactions_propagate: ada excel excel-xll go matlab perl
-reactions_u: ada cobol csharp excel excel-xll matlab perl r wasm
-search_extremes_f32: ada cobol excel excel-xll java matlab r wasm
-stiffness_at_f32: ada cobol excel excel-xll go java matlab r wasm
-stiffness_solve_f32: ada cobol excel excel-xll go java matlab r wasm
+beam_check_f32: ada cobol fortran go matlab perl
+continuous_at_f32: ada
+continuous_extremes_f32: ada cobol
+continuous_span_ends_f32: ada
+extremes_f32: ada
+extremes_f32_propagate: ada cobol
+extremes_f32_u: ada cobol csharp
+extremes_propagate: ada excel excel-xll
+extremes_u: ada cobol csharp excel excel-xll
+influence_deflection_f32: ada cobol
+influence_deflection_f32_propagate: cobol
+influence_deflection_f32_u: ada cobol csharp
+influence_deflection_propagate: excel excel-xll
+influence_deflection_u: ada cobol csharp
+influence_moment_f32: ada cobol
+influence_moment_f32_propagate: cobol
+influence_moment_f32_u: ada cobol csharp
+influence_moment_propagate: excel excel-xll
+influence_moment_u: ada cobol csharp
+influence_reaction_a_f32: ada cobol
+influence_reaction_a_f32_propagate: cobol
+influence_reaction_a_f32_u: ada cobol csharp
+influence_reaction_a_propagate: excel excel-xll
+influence_reaction_a_u: ada cobol csharp
+influence_reaction_b_f32: ada cobol
+influence_reaction_b_f32_propagate: cobol
+influence_reaction_b_f32_u: ada cobol csharp
+influence_reaction_b_propagate: excel excel-xll
+influence_reaction_b_u: ada cobol csharp
+influence_shear_f32: ada cobol
+influence_shear_f32_propagate: cobol
+influence_shear_f32_u: ada cobol csharp
+influence_shear_propagate: excel excel-xll
+influence_shear_u: ada cobol csharp
+influence_slope_f32: ada cobol
+influence_slope_f32_propagate: cobol
+influence_slope_f32_u: ada cobol csharp
+influence_slope_propagate: excel excel-xll
+influence_slope_u: ada cobol csharp
+kind_name: ada cobol excel excel-xll
+loaded_at_f32: ada
+loaded_extremes_f32: ada
+loaded_reactions_f32: ada
+moving_max_moment_at_f32: ada
+moving_max_moment_f32: ada
+reactions_f32: ada
+reactions_f32_propagate: ada cobol
+reactions_f32_u: ada cobol csharp
+reactions_propagate: ada excel excel-xll
+reactions_u: ada cobol csharp excel excel-xll
+search_extremes_f32: ada cobol
+stiffness_at_f32: ada cobol
+stiffness_solve_f32: ada cobol
 version: cobol excel-xll
