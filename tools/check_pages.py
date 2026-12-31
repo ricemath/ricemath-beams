@@ -72,7 +72,11 @@ PAGES = [
     "docs/pages/*.md",
 ]
 REQUIRED = ["docs/pages/functions.md", "python/README.md", "r/README.md"]
-SOURCE_PAGES = {"docs/pages/functions.md", "docs/pages/under-construction.md"}
+SOURCE_PAGES = {
+    "docs/pages/functions.md",
+    "docs/pages/under-construction.md",
+    "docs/pages/examples.md",
+}
 
 
 def norm(name: str) -> str:

@@ -654,7 +654,6 @@ fn worked_capture(line: &str) {
     });
 }
 
-#[test]
 fn worked_example_0() -> Result<String, ricemath_beams::Error> {
     macro_rules! println { ($($t:tt)*) => { worked_capture(&format!($($t)*)) }; }
     use ricemath_beams::{Beam, SimpleUniform};
@@ -664,7 +663,6 @@ fn worked_example_0() -> Result<String, ricemath_beams::Error> {
     Ok(take_printed())
 }
 
-#[test]
 fn worked_example_1() -> Result<String, ricemath_beams::Error> {
     macro_rules! println { ($($t:tt)*) => { worked_capture(&format!($($t)*)) }; }
     use ricemath_beams::moving_max_moment_at;
@@ -673,13 +671,21 @@ fn worked_example_1() -> Result<String, ricemath_beams::Error> {
     Ok(take_printed())
 }
 
-#[test]
 fn worked_example_2() -> Result<String, ricemath_beams::Error> {
     macro_rules! println { ($($t:tt)*) => { worked_capture(&format!($($t)*)) }; }
     use ricemath_beams::{SpanLoad, continuous_span_ends};
     let spans = [SpanLoad { length: 4.0_f64, w: 3.0, p: 0.0, a: 0.0 }; 2];
     let ends = continuous_span_ends(&spans)?;
     println!("{:.0}", ends[0].moment_right);
+    Ok(take_printed())
+}
+
+fn worked_example_3() -> Result<String, ricemath_beams::Error> {
+    macro_rules! println { ($($t:tt)*) => { worked_capture(&format!($($t)*)) }; }
+    use ricemath_beams::{Beam, FixedUniform, ProppedUniform};
+    let fixed = FixedUniform::new(6.0_f64, 10.0)?;
+    let propped = ProppedUniform::new(6.0_f64, 10.0)?;
+    println!("{:.2} {:.2}", fixed.reactions()?.force_a, propped.reactions()?.force_a);
     Ok(take_printed())
 }
 
@@ -694,8 +700,12 @@ fn worked_examples_match_the_page() -> Result<(), Box<dyn core::error::Error>> {
     }
     let page = std::fs::read_to_string(pages.join("examples.md"))?;
     let source = include_str!("doc_examples.rs");
-    let runs: [fn() -> Result<String, ricemath_beams::Error>; 3] =
-        [worked_example_0, worked_example_1, worked_example_2];
+    let runs: [fn() -> Result<String, ricemath_beams::Error>; 4] = [
+        worked_example_0,
+        worked_example_1,
+        worked_example_2,
+        worked_example_3,
+    ];
     let mut count = 0;
     for block in page.split("```rust\n").skip(1) {
         let (body, rest) = block.split_once("```\n").ok_or("closed Rust block")?;
@@ -707,7 +717,7 @@ fn worked_examples_match_the_page() -> Result<(), Box<dyn core::error::Error>> {
         assert_eq!(runs.get(count).ok_or("more worked blocks than replays")?()?, expected);
         count += 1;
     }
-    assert_eq!(count, runs.len(), "worked page must contain three replayed examples");
+    assert_eq!(count, runs.len(), "worked page must contain four replayed examples");
     Ok(())
 }
 
