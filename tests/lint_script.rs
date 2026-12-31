@@ -192,3 +192,19 @@ fn all_reports_failures_for_each_language() {
     let text = String::from_utf8_lossy(&output.stdout);
     assert!(text.contains("lint: wasm has findings") && text.contains("lint: cobol has findings"));
 }
+
+#[test]
+fn gate_preserves_excel_eslint_config_check() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools").is_dir() {
+        println!("lint script tests: tools/ is absent in the packaged crate");
+        return;
+    }
+    assert!(root.join("excel/eslint.config.mjs").is_file());
+    let gate = fs::read_to_string(root.join("tools/gate.sh")).unwrap();
+    assert!(
+        gate.lines().any(|line| line
+            == "eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests"),
+        "the gate must retain the Excel ESLint configuration check"
+    );
+}
