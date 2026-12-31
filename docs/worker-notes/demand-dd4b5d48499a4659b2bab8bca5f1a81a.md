@@ -15,3 +15,5 @@ Seven isolated tests pass in 0.59 seconds; lint-policy and gate-scope self-tests
 All 111 gate prerequisite/platform regression tests passed. Seven focused Rust tests and strict clippy passed. Final all-language lint is still progressing without findings.
 Final packaged-crate tests passed (7/7), and all 7 tests also passed with empty HOME and PATH=/usr/bin:/bin in 0.29 seconds. No source lint exemptions were needed.
 Joined-file consistency, lint-policy self-tests and shell syntax checks passed. Reviewing final diff while the remaining language checks finish.
+Executable mode and final diff checks passed. Full gate remains reserved for factory merge tests, as required by this work packet.
+All-language lint has passed through PHP and Perl Alien, with Kotlin, Swift and Visual Basic remaining; no findings in the stable run.
