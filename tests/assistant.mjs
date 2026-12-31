@@ -42,8 +42,10 @@ test("Given the catalogue, when read, then each form and source matches the pack
     "import json, tomllib; from pathlib import Path; import pyrmathbeams as p; " +
       "d=json.loads(Path('docs/assistant/functions.json').read_text()); " +
       "b=tomllib.loads(Path('docs/bibliography/functions.toml').read_text()); " +
+      "w=tomllib.loads(Path('docs/bibliography/works.toml').read_text()); " +
       "assert all(e['forms']==[e['function']+'_f32'] for e in d['functions']); " +
       "assert all(hasattr(p,f) for e in d['functions'] for f in e['forms']); " +
-      "assert all(e['function'] in b for e in d['functions'])",
+      "assert all(e['function'] in b for e in d['functions']); " +
+      "assert all(e['source'] in {*w, 'derivation', 'definition'} for e in d['functions'])",
   ]);
 });
