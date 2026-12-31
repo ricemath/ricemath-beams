@@ -86,7 +86,11 @@ Two 6 m spans each carry 10 kN/m. The fixed beam has 30 kN upward at its left su
 use ricemath_beams::{Beam, FixedUniform, ProppedUniform};
 let fixed = FixedUniform::new(6.0_f64, 10.0)?;
 let propped = ProppedUniform::new(6.0_f64, 10.0)?;
-println!("{:.2} {:.2}", fixed.reactions()?.force_a, propped.reactions()?.force_a);
+println!(
+    "{:.2} {:.2}",
+    fixed.reactions()?.force_a,
+    propped.reactions()?.force_a
+);
 ```
 
 ```python
