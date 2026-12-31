@@ -4,6 +4,8 @@
 
 A beam is a long, stiff bar that carries weight, like a joist under a floor or a shelf on a wall. When a weight sits on a beam, the beam bends a little. This library tells you how much it bends and how hard the beam and its supports work. You give it the length of the beam, how it is held and what weight it carries. It gives back numbers that you can check against a limit. Engineers, builders, students and design programs use it. For example, give it a 4 metre beam on two supports with a weight of 10 kilonewtons in the middle (a kilonewton is a force of about 100 kilograms of weight). It answers that each support carries 5 kilonewtons.
 
+A result is a calculation and not professional advice; a qualified person must check it before use.
+
 This crate calculates the shear force, bending moment, slope and deflection of beams.
 It is for engineers and scientists who use Rust.
 It uses closed-form Euler-Bernoulli beam theory and Macaulay singularity functions.
