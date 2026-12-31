@@ -17,3 +17,5 @@ Final packaged-crate tests passed (7/7), and all 7 tests also passed with empty 
 Joined-file consistency, lint-policy self-tests and shell syntax checks passed. Reviewing final diff while the remaining language checks finish.
 Executable mode and final diff checks passed. Full gate remains reserved for factory merge tests, as required by this work packet.
 All-language lint has passed through PHP and Perl Alien, with Kotlin, Swift and Visual Basic remaining; no findings in the stable run.
+Kotlin lint passed; waiting for Swift parsing and Visual Basic whitespace verification to complete.
+Completed: sh tools/lint.sh --all exited 0 after all 18 language folders. Seven Rust tests, packaged-crate checks, empty-HOME checks, clippy, 111 prerequisite/platform tests, lint-policy checks and gate-scope checks passed. Full tools/gate.sh was not run, per the factory-only instruction.
