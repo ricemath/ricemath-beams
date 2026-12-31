@@ -1,0 +1,1 @@
+- NuGet workflow: the package job now installs the pinned Rust toolchain and runs `cargo fetch --locked` before `csharp/pack.sh`, so the offline cargo build finds its dependencies on a clean runner. `tests/workflow_offline_fetch.rs` checks that every workflow job with an offline cargo call or a pack script fetches first.
