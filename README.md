@@ -46,6 +46,8 @@ For Perl, install `Math::RiceMath::Beams` from CPAN with `cpanm Math::RiceMath::
 
 ## Quick start
 
+See [worked examples](docs/pages/examples.md) for reactions, moving loads and continuous spans.
+
 This program makes a beam, asks for its reactions and prints a result. Put it in `src/main.rs`.
 
 ```rust
