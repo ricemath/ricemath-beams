@@ -16,10 +16,9 @@ println!("{:.0} {:.0}", reactions.force_a, reactions.force_b);
 ```
 
 ```python
-from ricemath_beams import SimpleUniform
-beam = SimpleUniform(6.0, 10.0)
-reactions = beam.reactions()
-print(f"{reactions.force_a:.0f} {reactions.force_b:.0f}")
+import pyrmathbeams as beams
+check = beams.beam_check(6.0, beams.BeamCase.SIMPLE_UNIFORM, 210e9, 8.356e-5, 0.15, w=10000.0)
+print(f"{check.reactions.force_a:.0f} {check.reactions.force_b:.0f}")
 ```
 
 ```text
@@ -39,8 +38,8 @@ println!("{:.0}", result.value);
 ```
 
 ```python
-from ricemath_beams import moving_max_moment_at
-result = moving_max_moment_at(10.0, 5.0, [10.0, 10.0], [2.0])
+import pyrmathbeams as beams
+result = beams.moving_max_moment_at(10.0, 5.0, [10.0, 10.0], [2.0])
 print(f"{result.value:.0f}")
 ```
 
@@ -62,9 +61,9 @@ println!("{:.0}", ends[0].moment_right);
 ```
 
 ```python
-from ricemath_beams import SpanLoad, continuous_span_ends
-spans = [SpanLoad(4.0, 3.0, 0.0, 0.0), SpanLoad(4.0, 3.0, 0.0, 0.0)]
-ends = continuous_span_ends(spans)
+import pyrmathbeams as beams
+spans = [(4.0, 3.0, 0.0, 0.0), (4.0, 3.0, 0.0, 0.0)]
+ends = beams.continuous_span_ends(spans)
 print(f"{ends[0].moment_right:.0f}")
 ```
 
