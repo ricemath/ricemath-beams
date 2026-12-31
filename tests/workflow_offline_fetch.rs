@@ -25,7 +25,9 @@ fn jobs(text: &str) -> Vec<(String, String)> {
             && line.starts_with("  ")
             && !line.starts_with("   ")
             && line.ends_with(':')
-            && line[2..line.len() - 1].chars().all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
+            && line[2..line.len() - 1]
+                .chars()
+                .all(|c| c.is_ascii_alphanumeric() || c == '-' || c == '_');
         if is_header {
             out.push((line[2..line.len() - 1].to_string(), String::new()));
         } else if let Some((_, body)) = out.last_mut() {
@@ -47,7 +49,10 @@ fn check_job(name: &str, body: &str) -> Result<(), String> {
     let fetch = body.lines().position(|l| l.contains("cargo fetch"));
     match fetch {
         Some(f) if f < trigger => Ok(()),
-        _ => Err(format!("job {name}: offline cargo call at line {} has no earlier cargo fetch step", trigger + 1)),
+        _ => Err(format!(
+            "job {name}: offline cargo call at line {} has no earlier cargo fetch step",
+            trigger + 1
+        )),
     }
 }
 
@@ -77,7 +82,8 @@ fn given_offline_cargo_job_with_fetch_before_when_checked_then_it_passes() {
 
 #[test]
 fn given_job_running_pack_script_without_fetch_when_checked_then_it_fails() {
-    let text = "jobs:\n  package:\n    steps:\n      - run: bash csharp/pack.sh target/csharp/native\n";
+    let text =
+        "jobs:\n  package:\n    steps:\n      - run: bash csharp/pack.sh target/csharp/native\n";
     assert!(check_text(text).is_err());
 }
 
@@ -85,7 +91,9 @@ fn given_job_running_pack_script_without_fetch_when_checked_then_it_fails() {
 fn given_workflows_when_checked_then_each_offline_job_fetches_first() {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join(".github/workflows");
     if !dir.is_dir() {
-        eprintln!("workflow_offline_fetch: .github/workflows is absent (unpacked crate); check skipped");
+        eprintln!(
+            "workflow_offline_fetch: .github/workflows is absent (unpacked crate); check skipped"
+        );
         return;
     }
     let mut failures = Vec::new();
