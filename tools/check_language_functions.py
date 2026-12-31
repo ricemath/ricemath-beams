@@ -147,7 +147,7 @@ def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
     if path.is_file():
         now &= read_gaps(path)
     lines = [
-        f"{n}: {chr(32).join(sorted(x for x, m in now if m == n))}"
+        f"{n}: {' '.join(sorted(x for x, m in now if m == n))}"
         for n in sorted({n for _, n in now})
     ]
     head = (
