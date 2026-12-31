@@ -73,6 +73,30 @@ print(f"{ends[0].moment_right:.0f}")
 
 The negative moment marks bending over the shared support.
 
+## Compare a fixed beam and a propped beam
+
+Two 6 m spans each carry 10 kN/m. The fixed beam has 20 kN upward at its left support. The propped beam has 3.75 kN upward there.
+
+```rust
+use ricemath_beams::{Beam, FixedUniform, ProppedUniform};
+let fixed = FixedUniform::new(6.0_f64, 10.0)?;
+let propped = ProppedUniform::new(6.0_f64, 10.0)?;
+println!("{:.2} {:.2}", fixed.reactions()?.force_a, propped.reactions()?.force_a);
+```
+
+```python
+import pyrmathbeams as beams
+fixed = beams.beam_check(6.0, beams.BeamCase.FIXED_UNIFORM, 210e9, 8.356e-5, 0.15, w=10000.0)
+propped = beams.beam_check(6.0, beams.BeamCase.PROPPED_UNIFORM, 210e9, 8.356e-5, 0.15, w=10000.0)
+print(f"{fixed.reactions.force_a / 1000:.2f} {propped.reactions.force_a / 1000:.2f}")
+```
+
+```text
+20.00 3.75
+```
+
+The left support carries different force because the two support layouts differ.
+
 ## Release notes
 
 These examples use the Rust and Python APIs for beam reactions, moving loads and continuous spans.
