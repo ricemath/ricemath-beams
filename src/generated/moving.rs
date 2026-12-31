@@ -43,15 +43,15 @@ mod tests {
 
     #[test]
     fn moving_max_moment_at_forms() {
-        assert_eq!(moving_max_moment_at_ratio(30_i64, 15_i64, &[10_i64], &[], &mut [0.0; 64]), super::super::moving_max_moment_at(30.0, 15.0, &[10.0], &[]));
-        let big = moving_max_moment_at_ratio(9_007_199_254_740_993_i64, 15_i64, &[10_i64], &[], &mut [0.0; 64]);
+        assert_eq!(moving_max_moment_at_ratio(30_i64, 15_i64, &[10_i64, 10_i64], &[2_i64], &mut [0.0; 64]), super::super::moving_max_moment_at(30.0, 15.0, &[10.0, 10.0], &[2.0]));
+        let big = moving_max_moment_at_ratio(9_007_199_254_740_993_i64, 15_i64, &[10_i64, 10_i64], &[2_i64], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("span")));
     }
 
     #[test]
     fn moving_max_moment_forms() {
-        assert_eq!(moving_max_moment_ratio(30_i64, &[10_i64], &[], &mut [0.0; 64]), super::super::moving_max_moment(30.0, &[10.0], &[]));
-        let big = moving_max_moment_ratio(9_007_199_254_740_993_i64, &[10_i64], &[], &mut [0.0; 64]);
+        assert_eq!(moving_max_moment_ratio(30_i64, &[10_i64, 10_i64], &[2_i64], &mut [0.0; 64]), super::super::moving_max_moment(30.0, &[10.0, 10.0], &[2.0]));
+        let big = moving_max_moment_ratio(9_007_199_254_740_993_i64, &[10_i64, 10_i64], &[2_i64], &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("span")));
     }
 }

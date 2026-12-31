@@ -1,2 +1,2 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-search_extremes	yes	native	-	rounded	yes		&SimpleUniform::new(4.0_f64, 2.0).unwrap(), 210.0e6, 8.0e-5, &[]	uncertain: to do
+search_extremes	yes	-	-	-	-		&ricemath_beams::SimpleUniform::new(4.0_f64, 2.0).unwrap(), 210.0e6, 8.0e-5, &[]	f32: the tool cannot write the generic beam type B; ratio: the tool cannot write the generic beam type B; integer: the tool cannot write the generic beam type B; uncertain: to do
