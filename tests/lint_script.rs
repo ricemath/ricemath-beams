@@ -44,14 +44,19 @@ fn tree(name: &str) -> Option<Tree> {
     fs::copy(source, tree.0.join("tools/lint.sh")).unwrap();
     fs::write(tree.0.join("wasm/seed.js"), "// seed\n").unwrap();
     fs::write(tree.0.join("cobol/seed.cob"), "seed\n").unwrap();
-    for name in ["dirname", "mktemp", "rm", "cut", "sort", "grep", "cat", "touch", "git"] {
+    for name in [
+        "dirname", "mktemp", "rm", "cut", "sort", "grep", "cat", "touch", "git",
+    ] {
         let output = Command::new("/bin/sh")
             .args(["-c", &format!("command -v {name}")])
             .output()
             .unwrap();
         assert!(output.status.success(), "missing test utility {name}");
-        symlink(String::from_utf8(output.stdout).unwrap().trim(), tree.0.join("bin").join(name))
-            .unwrap();
+        symlink(
+            String::from_utf8(output.stdout).unwrap().trim(),
+            tree.0.join("bin").join(name),
+        )
+        .unwrap();
     }
     for name in ["node", "cobc"] {
         let path = tree.0.join("bin").join(name);
@@ -60,7 +65,20 @@ fn tree(name: &str) -> Option<Tree> {
     }
     git(&tree.0, &["init", "-q"]);
     git(&tree.0, &["add", "."]);
-    git(&tree.0, &["-c", "user.name=Lint Test", "-c", "user.email=lint@example.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "seed"]);
+    git(
+        &tree.0,
+        &[
+            "-c",
+            "user.name=Lint Test",
+            "-c",
+            "user.email=lint@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qm",
+            "seed",
+        ],
+    );
     git(&tree.0, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     Some(tree)
 }
@@ -88,27 +106,53 @@ fn clean_branch_selects_no_language() {
 
 #[test]
 fn untracked_file_selects_only_its_language() {
-    let Some(tree) = tree("untracked") else { return };
+    let Some(tree) = tree("untracked") else {
+        return;
+    };
     fs::write(tree.0.join("wasm/new.js"), "// new\n").unwrap();
     let output = run(&tree, &[], "0");
     assert!(output.status.success(), "{output:?}");
-    assert_eq!(String::from_utf8_lossy(&output.stdout), "lint: wasm is done\n");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "lint: wasm is done\n"
+    );
 }
 
 #[test]
 fn committed_and_modified_files_select_only_their_language() {
-    let Some(tree) = tree("committed") else { return };
+    let Some(tree) = tree("committed") else {
+        return;
+    };
     fs::write(tree.0.join("wasm/seed.js"), "// committed\n").unwrap();
     git(&tree.0, &["add", "wasm/seed.js"]);
-    git(&tree.0, &["-c", "user.name=Lint Test", "-c", "user.email=lint@example.invalid", "-c", "commit.gpgsign=false", "commit", "-qm", "change"]);
+    git(
+        &tree.0,
+        &[
+            "-c",
+            "user.name=Lint Test",
+            "-c",
+            "user.email=lint@example.invalid",
+            "-c",
+            "commit.gpgsign=false",
+            "commit",
+            "-qm",
+            "change",
+        ],
+    );
     let output = run(&tree, &[], "0");
     assert!(output.status.success(), "{output:?}");
-    assert_eq!(String::from_utf8_lossy(&output.stdout), "lint: wasm is done\n");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "lint: wasm is done\n"
+    );
     git(&tree.0, &["update-ref", "refs/remotes/origin/main", "HEAD"]);
     fs::write(tree.0.join("wasm/seed.js"), "// modified\n").unwrap();
     let output = run(&tree, &[], "0");
     assert!(output.status.success(), "{output:?}");
-    assert_eq!(String::from_utf8_lossy(&output.stdout), "lint: wasm is done\n");
+    assert_eq!(
+        String::from_utf8_lossy(&output.stdout),
+        "lint: wasm is done\n"
+    );
 }
 
 #[test]

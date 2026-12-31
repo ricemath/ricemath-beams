@@ -1,0 +1,1 @@
+- Add one language lint script for changed folders or all folders, preserving existing gate checks and rejecting missing tools.

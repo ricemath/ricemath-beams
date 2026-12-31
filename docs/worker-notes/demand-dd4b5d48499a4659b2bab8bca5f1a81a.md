@@ -5,3 +5,4 @@ Run focused tests, all-language lint, and packaged-crate tests; leave the full g
 Inspected existing gate: preserve strict C, JavaScript, Go, Perl, MATLAB and Excel checks; no code is indexed in this checkout.
 Added isolated Unix Rust tests first; running them against the missing script to establish failure.
 - 2026-12-31T12:29:19Z launcher: no commit for 60 s; 152 s elapsed. Files changed so far: docs/worker-notes/demand-dd4b5d48499a4659b2bab8bca5f1a81a.md, tests/lint_script.rs.
+Six new tests failed as expected before implementation. Added the lint script, gate part, and moved independent checks with original options.
