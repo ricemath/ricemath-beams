@@ -301,6 +301,7 @@ fn empty_and_wrong_length_lists() {
     run("loaded_empty", &[], || {
         LoadedBeam::simple(10.0, &[]).and_then(|b| b.reactions())
     });
-    let ok: Result<Extremes<f64>, Error> = search_extremes(&SimpleUniform::new(4.0, 1.0).unwrap(), 1.0, 1.0, &[]);
+    let ok: Result<Extremes<f64>, Error> =
+        search_extremes(&SimpleUniform::new(4.0, 1.0).unwrap(), 1.0, 1.0, &[]);
     assert!(ok.is_ok());
 }
