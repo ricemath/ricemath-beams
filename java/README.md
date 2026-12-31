@@ -10,7 +10,23 @@ no JNI code and no other Java package.
 
 ## Install
 
-The package is not on Maven Central yet. Until then, build it from the source. Run these commands from the root of a copy of this repository:
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-beams</artifactId>
+  <version>0.2.0</version>
+</dependency>
+```
+
+Gradle:
+
+```gradle
+implementation("com.ricemath:ricemath-beams:0.2.0")
+```
+
+If the registry does not have this version, build it from the source. Run these commands from the root of a copy of this repository:
 
 ```sh
 cargo build --release -p ricemath-beams-capi
@@ -21,27 +37,9 @@ jar --create --file target/ricemath-beams.jar -C target/java-main .
 
 The jar from these steps has no C library inside. Start Java with the system property `ricemath.beams.lib` set to the full path of the C library, for example `-Dricemath.beams.lib=$PWD/target/release/libricemath_beams_capi.so` (the file is `.dylib` on macOS and `ricemath_beams_capi.dll` on Windows). The steps for the example below use this property.
 
-When the package is on Maven Central, this command installs it:
+A jar from the registry includes the C library; there is no native library to install.
 
-Maven:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-beams</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-Gradle:
-
-```gradle
-implementation("com.ricemath:ricemath-beams:0.1.2")
-```
-
-The jar from Maven Central includes the C library; there is no native library to install.
-
-A jar from Maven Central supports these platforms:
+A jar from the registry supports these platforms:
 
 | System | CPU | Jar directory |
 |---|---|---|
