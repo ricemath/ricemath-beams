@@ -98,3 +98,12 @@ fn a_function_that_is_absent_is_named() {
     let rest: Vec<String> = all.iter().skip(1).cloned().collect();
     assert_eq!(missing(&rest.join(" ")), core::slice::from_ref(first));
 }
+
+#[test]
+fn report_coverage_requires_a_key_or_a_written_reason() {
+    let functions = BTreeSet::from([String::from("missing")]);
+    assert!(report_missing(&functions, "{\n  \"other\":{}\n}", "other\tmentions missing\n").is_ok_and(|lost| lost == ["missing"]));
+    assert!(report_missing(&functions, "{}", "missing\t   \n").is_err());
+    assert!(report_missing(&functions, "{\n  \"missing\":{}\n}", "").is_ok_and(|lost| lost.is_empty()));
+    assert!(report_missing(&functions, "{}", "missing\tnot a numerical calculation\n").is_ok_and(|lost| lost.is_empty()));
+}
