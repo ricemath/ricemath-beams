@@ -50,7 +50,10 @@ module-name = "pyrmathbeams._native_pyo3"
 manifest-path = "pyo3/Cargo.toml"
 python-source = "."
 python-packages = ["pyrmathbeams"]
-include = [{ path = "pyrmathbeams/_lib/*", format = "wheel" }]
+include = [
+    { path = "pyrmathbeams/_lib/*", format = "wheel" },
+    { path = "pyrmathbeams/assistant.json", format = "wheel" },
+]
 exclude = ["pyrmathbeams/*.so", "pyrmathbeams/*.pyd", "pyrmathbeams/__pycache__/**"]
 
 # Pyodide wheel (cibuildwheel 4.4.0, build cp314-pyodide_wasm32, Pyodide 314.0.8). The wheel is abi3
