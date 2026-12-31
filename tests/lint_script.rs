@@ -15,7 +15,7 @@ impl Drop for Tree {
 }
 
 fn git(root: &Path, args: &[&str]) {
-    let output = Command::new("git")
+    let output = Command::new("/usr/bin/git")
         .current_dir(root)
         .env_remove("GIT_DIR")
         .env_remove("GIT_WORK_TREE")
@@ -47,8 +47,11 @@ fn tree(name: &str) -> Option<Tree> {
     for name in [
         "dirname", "mktemp", "rm", "cut", "sort", "grep", "cat", "touch", "git", "tr", "sed",
     ] {
-        let executable = Path::new("/usr/bin").join(name);
-        assert!(executable.is_file(), "missing test utility {name}");
+        let executable = ["/usr/bin", "/bin"]
+            .iter()
+            .map(|folder| Path::new(folder).join(name))
+            .find(|path| path.is_file())
+            .unwrap_or_else(|| panic!("missing test utility {name}"));
         symlink(executable, tree.0.join("bin").join(name)).unwrap();
     }
     for name in ["node", "cobc"] {
@@ -163,7 +166,8 @@ fn missing_tool_fails() {
     fs::remove_file(tree.0.join("bin/node")).unwrap();
     let output = run(&tree, &["wasm"], "0");
     assert_eq!(output.status.code(), Some(1), "{output:?}");
-    assert!(String::from_utf8_lossy(&output.stdout).contains("lint: wasm has findings"));
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(text.contains("lint: wasm has findings") && text.contains("required tool node"));
 }
 
 #[test]
@@ -176,4 +180,15 @@ fn all_and_list_include_both_languages() {
     assert!(output.status.success(), "{output:?}");
     let text = String::from_utf8_lossy(&output.stdout);
     assert!(text.contains("lint: wasm is done") && text.contains("lint: cobol is done"));
+}
+
+#[test]
+fn all_reports_failures_for_each_language() {
+    let Some(tree) = tree("all_findings") else {
+        return;
+    };
+    let output = run(&tree, &["--all"], "1");
+    assert_eq!(output.status.code(), Some(1), "{output:?}");
+    let text = String::from_utf8_lossy(&output.stdout);
+    assert!(text.contains("lint: wasm has findings") && text.contains("lint: cobol has findings"));
 }
