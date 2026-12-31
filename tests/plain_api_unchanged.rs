@@ -11,6 +11,7 @@ use ricemath_beams::influence::{influence_deflection, influence_slope};
 use ricemath_beams::overhang::{OverhangBothPoint, OverhangBothUniform};
 use ricemath_beams::propped::ProppedPartialUniform;
 use ricemath_beams::stiffness::{NodeSupport, StiffnessSpan, stiffness_at, stiffness_solve};
+use ricemath_beams::whole_task::{BeamCase, beam_check};
 use ricemath_beams::*;
 use std::collections::BTreeSet;
 use std::path::Path;
@@ -247,6 +248,15 @@ impl Bits for f32 {
     }
 }
 
+// not here: error_kind: C helper, an error code to a number; no float input.
+// not here: error_kind_name: C helper, an error code to a text; no float input.
+// not here: kind_name: C helper, gives a text; no float input.
+// not here: loaded_at: C name of LoadedBeam::at, which is pinned as `LoadedBeam::at`.
+// not here: loaded_extremes: C name of LoadedBeam::extremes, pinned in the same way.
+// not here: loaded_reactions: C name of LoadedBeam::reactions, pinned in the same way.
+// not here: note_text: C helper, gives a text; no float input.
+// not here: status_name: C helper, gives a text; no float input.
+// not here: version: C helper, gives a text; no float input.
 fn values<T: Bits>(out: &mut BTreeSet<String>, name: &str, case: u32, values: &[T]) {
     let bits = values.iter().map(|v| v.hex()).collect::<Vec<_>>().join(" ");
     out.insert(format!(
@@ -581,6 +591,25 @@ fn float_results<T: Bits>(out: &mut BTreeSet<String>, input: Inputs<T>) {
     ));
 }
 
+fn whole_task_results<T: Bits>(out: &mut BTreeSet<String>, input: Inputs<T>) -> Result<(), Error> {
+    let check = beam_check(
+        input.l,
+        BeamCase::SimpleUniform { w: input.w },
+        input.e,
+        input.i,
+        input.a,
+    )?;
+    reactions(out, "beam_check::reactions", input.case, check.reactions);
+    extremes(out, "beam_check::extremes", input.case, check.extremes);
+    values(
+        out,
+        "beam_check::stress",
+        input.case,
+        &[check.largest_shear, check.stress],
+    );
+    Ok(())
+}
+
 fn results<T: Bits>(out: &mut BTreeSet<String>) -> Result<(), Error> {
     for case in 0..3 {
         let n = T::from_f64;
@@ -600,6 +629,7 @@ fn results<T: Bits>(out: &mut BTreeSet<String>) -> Result<(), Error> {
         influence_results(out, input)?;
         continuous_results(out, input)?;
         stiffness_results(out, input)?;
+        whole_task_results(out, input)?;
         float_results(out, input);
     }
     Ok(())
@@ -757,4 +787,20 @@ fn new_reexport_is_allowed_and_multiline_signatures_are_pinned() -> Result<(), S
         &original.into_iter().collect::<Vec<_>>().join("\n"),
         &extended,
     )
+}
+
+#[test]
+fn libm_version_is_exact() {
+    let manifest =
+        std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"))
+            .expect("Cargo.toml is read");
+    let line = manifest
+        .lines()
+        .find(|line| line.trim_start().starts_with("libm"))
+        .expect("Cargo.toml names libm");
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "libm must be pinned to =0.2.16, found: {line}"
+    );
+    assert!(!manifest.contains("force-soft-floats"));
 }
