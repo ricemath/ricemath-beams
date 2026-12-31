@@ -16,8 +16,15 @@ fn workflows() -> Option<Vec<(String, String)>> {
     let mut out = Vec::new();
     for entry in fs::read_dir(&dir).unwrap_or_else(|e| panic!("{}: {e}", dir.display())) {
         let path = entry.expect("entry").path();
-        let name = path.file_name().expect("name").to_string_lossy().to_string();
-        if name.ends_with(".yml") {
+        let name = path
+            .file_name()
+            .expect("name")
+            .to_string_lossy()
+            .to_string();
+        if path
+            .extension()
+            .is_some_and(|ext| ext.eq_ignore_ascii_case("yml"))
+        {
             let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{name}: {e}"));
             out.push((name, text));
         }
@@ -117,14 +124,19 @@ fn given_the_workflows_when_read_then_each_job_installs_the_test_programs_it_cal
         for (job, body) in jobs(text) {
             if body.contains("pytest") {
                 assert!(
-                    body.contains("pip install") && body.contains("pytest")
-                        && body.lines().any(|l| l.contains("install") && l.contains("pytest")),
+                    body.contains("pip install")
+                        && body.contains("pytest")
+                        && body
+                            .lines()
+                            .any(|l| l.contains("install") && l.contains("pytest")),
                     "{file} job {job} calls pytest but installs nothing"
                 );
             }
             if has_command(&body, "cpanm") {
                 assert!(
-                    body.contains("cpanminus") && body.contains("PERL5LIB=") && body.contains("GITHUB_ENV"),
+                    body.contains("cpanminus")
+                        && body.contains("PERL5LIB=")
+                        && body.contains("GITHUB_ENV"),
                     "{file} job {job} calls cpanm without install or PERL5LIB in GITHUB_ENV"
                 );
             }
