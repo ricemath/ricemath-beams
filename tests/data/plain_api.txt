@@ -564,6 +564,24 @@ bits SimpleUniform::reactions f32 case=2 41d80000 41d80000 00000000 00000000
 bits SimpleUniform::reactions f64 case=0 4029000000000000 4029000000000000 0000000000000000 0000000000000000
 bits SimpleUniform::reactions f64 case=1 4033400000000000 4033400000000000 0000000000000000 0000000000000000
 bits SimpleUniform::reactions f64 case=2 403b000000000000 403b000000000000 0000000000000000 0000000000000000
+bits beam_check::extremes f32 case=0 41fa0000 40a00000 bd435c35 40a00000
+bits beam_check::extremes f32 case=1 4253c000 40b00000 bd99091f 40b00000
+bits beam_check::extremes f32 case=2 42a20000 40c00000 bde17bb4 40c00000
+bits beam_check::extremes f64 case=0 403f400000000000 4014000000000000 bfa86b86b86b86b8 4014000000000000
+bits beam_check::extremes f64 case=1 404a780000000000 4016000000000000 bfb32123d20fb742 4016000000000000
+bits beam_check::extremes f64 case=2 4054400000000000 4018000000000000 bfbc2f767baaf4e5 4018000000000000
+bits beam_check::reactions f32 case=0 41480000 41480000 00000000 00000000
+bits beam_check::reactions f32 case=1 419a0000 419a0000 00000000 00000000
+bits beam_check::reactions f32 case=2 41d80000 41d80000 00000000 00000000
+bits beam_check::reactions f64 case=0 4029000000000000 4029000000000000 0000000000000000 0000000000000000
+bits beam_check::reactions f64 case=1 4033400000000000 4033400000000000 0000000000000000 0000000000000000
+bits beam_check::reactions f64 case=2 403b000000000000 403b000000000000 0000000000000000 0000000000000000
+bits beam_check::stress f32 case=0 41480000 41e6c4ec
+bits beam_check::stress f32 case=1 419a0000 42474b4b
+bits beam_check::stress f32 case=2 41d80000 429a4925
+bits beam_check::stress f64 case=0 4029000000000000 403cd89d89d89d8a
+bits beam_check::stress f64 case=1 4033400000000000 4048e96969696969
+bits beam_check::stress f64 case=2 403b000000000000 4053492492492492
 bits continuous_at::0 f32 case=0 410ddeb3 41d23a89 bc199848 bce539c8
 bits continuous_at::0 f32 case=1 c092137c 424b346e ba7450b8 bd74014f
 bits continuous_at::0 f32 case=2 c1702334 425ed031 3c325b24 bd9b0dde
@@ -696,6 +714,8 @@ c const char * rm_beams_status_name ( int32_t status )
 c const char * rm_beams_version ( void )
 c int32_t rm_beams_at ( const rm_beams_beam * beam , double x , double e , double i , rm_beams_response * out , rm_beams_error_detail * detail )
 c int32_t rm_beams_at_f32 ( const rm_beams_beam_f32 * beam , float x , float e , float i , rm_beams_response_f32 * out , rm_beams_error_detail * detail )
+c int32_t rm_beams_beam_check ( double length , int32_t case_kind , double a , double load , double e , double i , double extreme_fibre , rm_beams_beam_check_t * out , rm_beams_error_detail * detail )
+c int32_t rm_beams_beam_check_f32 ( float length , int32_t case_kind , float a , float load , float e , float i , float extreme_fibre , rm_beams_beam_check_f32_t * out , rm_beams_error_detail * detail )
 c int32_t rm_beams_continuous_at ( const rm_beams_span_load * spans , size_t n , size_t span , double x , double e , double i , rm_beams_response * out , rm_beams_error_detail * detail )
 c int32_t rm_beams_continuous_at_f32 ( const rm_beams_span_load_f32 * spans , size_t n , size_t span , float x , float e , float i , rm_beams_response_f32 * out , rm_beams_error_detail * detail )
 c int32_t rm_beams_continuous_extremes ( const rm_beams_span_load * spans , size_t n , double e , double i , rm_beams_extremes_t * out , rm_beams_error_detail * detail )
@@ -847,6 +867,18 @@ rust influence.rs :: pub fn influence_reaction_a < T : Float > ( span : T , load
 rust influence.rs :: pub fn influence_reaction_b < T : Float > ( span : T , load_x : T ) - > Result < T , Error >
 rust influence.rs :: pub fn influence_shear < T : Float > ( span : T , section : T , load_x : T ) - > Result < T , Error >
 rust influence.rs :: pub fn influence_slope < T : Float > ( span : T , section : T , load_x : T , e : T , i : T ) - > Result < T , Error >
+rust influence.rs :: pub use uncertainty : : influence_deflection_propagate
+rust influence.rs :: pub use uncertainty : : influence_deflection_u
+rust influence.rs :: pub use uncertainty : : influence_moment_propagate
+rust influence.rs :: pub use uncertainty : : influence_moment_u
+rust influence.rs :: pub use uncertainty : : influence_reaction_a_propagate
+rust influence.rs :: pub use uncertainty : : influence_reaction_a_u
+rust influence.rs :: pub use uncertainty : : influence_reaction_b_propagate
+rust influence.rs :: pub use uncertainty : : influence_reaction_b_u
+rust influence.rs :: pub use uncertainty : : influence_shear_propagate
+rust influence.rs :: pub use uncertainty : : influence_shear_u
+rust influence.rs :: pub use uncertainty : : influence_slope_propagate
+rust influence.rs :: pub use uncertainty : : influence_slope_u
 rust input.rs :: impl core : : error : : Error for Error
 rust input.rs :: impl fmt : : Display for Error
 rust input.rs :: impl fmt : : Display for Error :: fn fmt ( & self , f : & mut fmt : : Formatter < ' _ > ) - > fmt : : Result
@@ -868,6 +900,8 @@ rust lib.rs :: pub mod simple_distributed
 rust lib.rs :: pub mod simple_moments
 rust lib.rs :: pub mod stiffness
 rust lib.rs :: pub mod superposition
+rust lib.rs :: pub mod uncertain
+rust lib.rs :: pub mod whole_task
 rust lib.rs :: pub use batch : : BatchError
 rust lib.rs :: pub use batch : : batch_kernel
 rust lib.rs :: pub use batch : : influence_moment_batch
@@ -1081,3 +1115,62 @@ rust types.rs :: pub trait Beam < T : Float > :: fn length ( & self ) - > T
 rust types.rs :: pub trait Beam < T : Float > :: fn reactions ( & self ) - > Result < Reactions < T > , Error >
 rust types.rs :: pub trait ClosedFormExtremes < T : Float > : Beam < T >
 rust types.rs :: pub trait ClosedFormExtremes < T : Float > : Beam < T > :: fn extremes ( & self , e : T , i : T ) - > Result < Extremes < T > , Error >
+rust uncertain.rs :: impl < T : Display , const N : usize > Display for Uncertain < T , N >
+rust uncertain.rs :: impl < T : Display , const N : usize > Display for Uncertain < T , N > :: fn fmt ( & self , f : & mut fmt : : Formatter < ' _ > ) - > fmt : : Result
+rust uncertain.rs :: impl Display for Unavailable
+rust uncertain.rs :: impl Display for Unavailable :: fn fmt ( & self , f : & mut fmt : : Formatter < ' _ > ) - > fmt : : Result
+rust uncertain.rs :: impl Display for UncertainError
+rust uncertain.rs :: impl Display for UncertainError :: fn fmt ( & self , f : & mut fmt : : Formatter < ' _ > ) - > fmt : : Result
+rust uncertain.rs :: impl Display for Warning
+rust uncertain.rs :: impl Display for Warning :: fn fmt ( & self , f : & mut fmt : : Formatter < ' _ > ) - > fmt : : Result
+rust uncertain.rs :: impl From < Error > for UncertainError
+rust uncertain.rs :: impl From < Error > for UncertainError :: fn from ( error : Error ) - > Self
+rust uncertain.rs :: impl From < num_core : : measured : : UncertainError > for UncertainError
+rust uncertain.rs :: impl From < num_core : : measured : : UncertainError > for UncertainError :: fn from ( error : num_core : : measured : : UncertainError ) - > Self
+rust uncertain.rs :: impl Warning
+rust uncertain.rs :: impl Warning :: pub fn contains ( & self , input : & str ) - > bool
+rust uncertain.rs :: impl core : : error : : Error for UncertainError
+rust uncertain.rs :: pub enum Unavailable { Jump { input : & ' static str , } , }
+rust uncertain.rs :: pub enum UncertainError { InvalidInput { name : & ' static str , reason : & ' static str , } , Nominal ( Error ) , Correlation { reason : & ' static str , } , Jump { input : & ' static str , } , NonFinite , }
+rust uncertain.rs :: pub struct Uncertain < T , const N : usize >
+rust uncertain.rs :: pub struct Uncertain < T , const N : usize > :: pub gradient : [ T ; N ]
+rust uncertain.rs :: pub struct Uncertain < T , const N : usize > :: pub std_dev : T
+rust uncertain.rs :: pub struct Uncertain < T , const N : usize > :: pub value : T
+rust uncertain.rs :: pub struct Uncertain < T , const N : usize > :: pub warning : Option < Warning >
+rust uncertain.rs :: pub struct UncertainExtreme < T , const N : usize >
+rust uncertain.rs :: pub struct UncertainExtreme < T , const N : usize > :: pub value : Result < Uncertain < T
+rust uncertain.rs :: pub struct UncertainExtreme < T , const N : usize > :: pub x : Result < Uncertain < T
+rust uncertain.rs :: pub struct UncertainExtremes < T , const N : usize >
+rust uncertain.rs :: pub struct UncertainExtremes < T , const N : usize > :: pub deflection : UncertainExtreme < T
+rust uncertain.rs :: pub struct UncertainExtremes < T , const N : usize > :: pub moment : UncertainExtreme < T
+rust uncertain.rs :: pub struct UncertainReactions < T , const N : usize >
+rust uncertain.rs :: pub struct UncertainReactions < T , const N : usize > :: pub force_a : Result < Uncertain < T
+rust uncertain.rs :: pub struct UncertainReactions < T , const N : usize > :: pub force_b : Result < Uncertain < T
+rust uncertain.rs :: pub struct UncertainReactions < T , const N : usize > :: pub moment_a : Result < Uncertain < T
+rust uncertain.rs :: pub struct UncertainReactions < T , const N : usize > :: pub moment_b : Result < Uncertain < T
+rust uncertain.rs :: pub struct UncertainResponse < T , const N : usize >
+rust uncertain.rs :: pub struct UncertainResponse < T , const N : usize > :: pub deflection : Result < Uncertain < T
+rust uncertain.rs :: pub struct UncertainResponse < T , const N : usize > :: pub moment : Result < Uncertain < T
+rust uncertain.rs :: pub struct UncertainResponse < T , const N : usize > :: pub shear : Result < Uncertain < T
+rust uncertain.rs :: pub struct UncertainResponse < T , const N : usize > :: pub slope : Result < Uncertain < T
+rust uncertain.rs :: pub struct Warning
+rust uncertain.rs :: pub use end_moments : : MeasuredSimpleEndMoments ;
+rust uncertain.rs :: pub use num_core : : Fraction ;
+rust uncertain.rs :: pub use num_core : : measured : : Measured ;
+rust uncertain.rs :: pub use point : : MeasuredCantileverPoint
+rust uncertain.rs :: pub use point : : MeasuredSimplePoint
+rust uncertain.rs :: pub use smooth : : MeasuredCantileverEndCouple
+rust uncertain.rs :: pub use smooth : : MeasuredCantileverTriangular
+rust uncertain.rs :: pub use smooth : : MeasuredCantileverUniform
+rust uncertain.rs :: pub use smooth : : MeasuredFixedUniform
+rust uncertain.rs :: pub use smooth : : MeasuredProppedUniform
+rust uncertain.rs :: pub use smooth : : MeasuredSimpleTriangular
+rust uncertain.rs :: pub use smooth : : MeasuredSimpleUniform
+rust whole_task.rs :: pub enum BeamCase < T > { SimplePoint { a : T , p : T , } , SimpleUniform { w : T , } , CantileverPoint { a : T , p : T , } , CantileverUniform { w : T , } , FixedPoint { a : T , p : T , } , FixedUniform { w : T , } , ProppedPoint { a : T , p : T , } , ProppedUniform { w : T , } , }
+rust whole_task.rs :: pub fn beam_check < T : Float > ( length : T , case : BeamCase < T > , e : T , i : T , extreme_fibre : T , ) - > Result < BeamCheck < T > , Error >
+rust whole_task.rs :: pub struct BeamCheck < T >
+rust whole_task.rs :: pub struct BeamCheck < T > :: pub extremes : Extremes < T >
+rust whole_task.rs :: pub struct BeamCheck < T > :: pub largest_shear : T
+rust whole_task.rs :: pub struct BeamCheck < T > :: pub reactions : Reactions < T >
+rust whole_task.rs :: pub struct BeamCheck < T > :: pub span_ratio : Option < T >
+rust whole_task.rs :: pub struct BeamCheck < T > :: pub stress : T

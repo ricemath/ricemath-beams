@@ -1,0 +1,23 @@
+# function<TAB>reason. A plain function that the validation report has no line for.
+at	method of each beam type: the report has one line for each beam type, and tests/plain_api_unchanged.rs compares its bits
+extremes	method of each beam type: the report has one line for each beam type, and tests/plain_api_unchanged.rs compares its bits
+reactions	method of each beam type: the report has one line for each beam type, and tests/plain_api_unchanged.rs compares its bits
+new	constructor of each type: checks its input and stores the numbers; a wrong input gives an error, tested in tests/edge_inputs.rs
+simple	constructor LoadedBeam::simple: checks its input; tested in tests/edge_inputs.rs
+contains	gives a text test of a warning: no numbers
+beam_check	whole task of one beam case: its parts are the lines of the report; bits pinned in tests/plain_api_unchanged.rs
+continuous_extremes	extremes of continuous spans: bits pinned in tests/plain_api_unchanged.rs, spans in tests/continuous_extremes.rs
+influence_deflection	influence line: bits pinned in tests/plain_api_unchanged.rs, tests/influence_deflection.rs
+influence_slope	influence line: bits pinned in tests/plain_api_unchanged.rs, tests/influence_deflection.rs
+search_extremes	search of extremes: the report has the search_max_o_err column for each beam type
+stiffness_at	stiffness method: bits pinned in tests/plain_api_unchanged.rs, tests/stiffness.rs
+stiffness_solve	stiffness method: bits pinned in tests/plain_api_unchanged.rs, tests/stiffness.rs
+error_kind	C helper: gives a number of an error code
+error_kind_name	C helper: gives a text
+kind_name	C helper: gives a text
+note_text	C helper: gives a text
+status_name	C helper: gives a text
+version	C helper: gives a text
+loaded_at	C name of LoadedBeam::at: same function, listed under at
+loaded_extremes	C name of LoadedBeam::extremes: same function, listed under extremes
+loaded_reactions	C name of LoadedBeam::reactions: same function, listed under reactions
