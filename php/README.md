@@ -16,7 +16,11 @@ All methods are static methods of the class `Beams`. The results are `readonly` 
 
 ## Install
 
-The package is not on any package index. Build the C library from this repository, copy the `php/` folder into your
+```sh
+composer require ricemath/beams:0.2.0
+```
+
+If the registry does not have this version, build the C library from this repository, copy the `php/` folder into your
 project, and use it as a Composer path repository. These commands build the C library:
 
 ```sh
