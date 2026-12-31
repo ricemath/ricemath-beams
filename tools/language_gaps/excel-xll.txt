@@ -1,0 +1,16 @@
+# Functions of the C header that this language does not have yet. Write them; add no line.
+at_propagate
+at_u
+beam_check
+extremes_propagate
+extremes_u
+influence_deflection_propagate
+influence_moment_propagate
+influence_reaction_a_propagate
+influence_reaction_b_propagate
+influence_shear_propagate
+influence_slope_propagate
+kind_name
+reactions_propagate
+reactions_u
+version

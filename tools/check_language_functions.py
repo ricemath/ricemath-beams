@@ -3,8 +3,10 @@
 Usage: check_language_functions.py [--write | --self-test | --exports LIBRARY.so]
 docs/language-coverage.md has the exceptions: a table with rows `| language | function | reason |`.
 The function may be a pattern (`*_u`). A reason such as "later" is refused.
-tools/language_gaps.txt has the functions that are not written yet: `function: language language`.
-This list only becomes shorter: --write takes lines away, and makes the file when there is none.
+tools/language_gaps/LANGUAGE.txt lists functions not written yet, one sorted name per line.
+Each list only becomes shorter: --write changes only languages with removed gaps.
+When the folder does not exist, --write creates it with the current gaps.
+A language with no gap has no file; the old tools/language_gaps.txt is an error.
 --exports compares the header with the names in the compiled C library.
 """
 
@@ -19,7 +21,7 @@ from typing import get_args
 
 ROOT = Path(__file__).resolve().parent.parent
 TABLE = "docs/language-coverage.md"
-GAPS = "tools/language_gaps.txt"
+GAPS = "tools/language_gaps"
 LANGUAGES = {  # folder: the endings of its source files
     "wasm": (".rs", ".js", ".ts", ".mjs"),
     "python": (".py", ".pyi", ".rs"),
@@ -136,24 +138,50 @@ def check(lost: set[tuple[str, str]], rows: list[Row], gaps: set[tuple[str, str]
 
 
 def read_gaps(path: Path) -> set[tuple[str, str]]:
-    """Return the list of functions that are not written yet."""
-    text = path.read_text(encoding="utf-8") if path.is_file() else ""
-    lines = [x.split(":", 1) for x in text.splitlines() if ":" in x and not x.startswith("#")]
-    return {(x, name) for name, where in lines for x in where.split()}
+    """Return the gaps from one file per language; reject the old shared list."""
+    legacy = path.with_suffix(".txt")
+    if legacy.exists():
+        message = (
+            "tools/language_gaps.txt is obsolete: take the version of the base, then run "
+            "git rm tools/language_gaps.txt and "
+            "python3 -I tools/check_language_functions.py --write"
+        )
+        raise ValueError(message)
+    gaps: set[tuple[str, str]] = set()
+    if not path.exists():
+        return gaps
+    for file in sorted(path.iterdir()):
+        if file.name != f"{file.stem}.txt" or file.stem not in LANGUAGES or not file.is_file():
+            message = f"{file.name}: unknown language gap file"
+            raise ValueError(message)
+        for line in file.read_text(encoding="utf-8").splitlines():
+            if line and not line.startswith("#"):
+                if not re.fullmatch(r"[a-z][a-z0-9_]*", line):
+                    message = f"{file.name}: invalid function name: {line}"
+                    raise ValueError(message)
+                gaps.add((file.stem, line))
+    return gaps
 
 
 def write_gaps(path: Path, lost: set[tuple[str, str]], rows: list[Row]) -> None:
-    """Write the gap list; a list that exists only becomes shorter."""
+    """Remove completed gaps, writing only language files whose lists change."""
+    before = read_gaps(path)
     now = {(x, n) for x, n in lost if not any(x == r[0] and fnmatch(n, r[1]) for r in rows)}
-    if path.is_file():
-        now &= read_gaps(path)
-    lines = [
-        f"{n}: {' '.join(sorted(x for x, m in now if m == n))}" for n in sorted({n for _, n in now})
-    ]
+    if path.exists():
+        now &= before
+    path.mkdir(parents=True, exist_ok=True)
     head = (
-        "# Functions of the C header that a language does not have yet. Write them; add no line.\n"
+        "# Functions of the C header that this language does not have yet. "
+        "Write them; add no line.\n"
     )
-    path.write_text(head + "".join(line + "\n" for line in lines), encoding="utf-8")
+    for language in sorted(LANGUAGES):
+        old = {n for x, n in before if x == language}
+        remaining = {n for x, n in now if x == language}
+        file = path / f"{language}.txt"
+        if not remaining:
+            file.unlink(missing_ok=True)
+        elif remaining != old:
+            file.write_text(head + "".join(n + "\n" for n in sorted(remaining)), encoding="utf-8")
 
 
 def self_test(all_names: list[str], have: dict[str, set[str]]) -> list[str]:
@@ -207,4 +235,7 @@ def main() -> None:
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except ValueError as error:
+        sys.exit(str(error))

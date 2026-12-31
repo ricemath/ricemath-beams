@@ -1,0 +1,19 @@
+# Functions of the C header that this language does not have yet. Write them; add no line.
+at_f32_u
+at_u
+extremes_f32_u
+extremes_u
+influence_deflection_f32_u
+influence_deflection_u
+influence_moment_f32_u
+influence_moment_u
+influence_reaction_a_f32_u
+influence_reaction_a_u
+influence_reaction_b_f32_u
+influence_reaction_b_u
+influence_shear_f32_u
+influence_shear_u
+influence_slope_f32_u
+influence_slope_u
+reactions_f32_u
+reactions_u
