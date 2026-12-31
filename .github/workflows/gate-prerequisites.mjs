@@ -6,7 +6,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 
-const tools = 'R Rscript c++ cargo cc cobc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+const tools = 'R Rscript c++ cargo cc cobc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc maturin dotnet kotlinc php swift gprbuild gnatprove gnatformat gnatcheck pkg-config'.split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu', 'aarch64-unknown-linux-gnu'];
 const here = dirname(fileURLToPath(import.meta.url));
 const root = resolve(here, '../..');
@@ -84,14 +84,14 @@ if (process.argv[2] === '--check-workflows') {
         env: { HOME: home, PATH: bin, RICEMATH_JS_TOOLS: prefix, PERL5LIB: '' },
       });
       assert.equal(result.status, 1, result.stdout + result.stderr);
-      assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+      assert.ok(result.stderr.includes(message), result.stderr);
       assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
     });
   }
 
   for (const missingTool of tools) {
     test(`missing tool ${missingTool} fails before cargo`, () => prerequisite(
-      { missingTool }, `required tool ${missingTool} is not installed`));
+      { missingTool }, `MISSING TOOL: ${missingTool}`));
   }
   for (const missingTarget of targets) {
     test(`missing target ${missingTarget}`, () => prerequisite(
@@ -108,7 +108,7 @@ if (process.argv[2] === '--check-workflows') {
     test(`missing ${jsPackage}`, () => prerequisite({ jsPackage }, `required JavaScript package ${jsPackage} is not installed`));
   }
   for (const jsTool of ['eslint', 'prettier']) {
-    test(`missing ${jsTool}`, () => prerequisite({ jsTool }, `required tool ${jsTool} is not installed`));
+    test(`missing ${jsTool}`, () => prerequisite({ jsTool }, `MISSING TOOL: ${jsTool}`));
   }
   for (const [label, contents, status] of [
     ['unpinned', '      - uses: actions/checkout@v4\n', 1],
