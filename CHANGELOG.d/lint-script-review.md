@@ -1,0 +1,1 @@
+- Retain the Excel ESLint configuration check in the gate and test that its command stays present.
