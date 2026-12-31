@@ -225,3 +225,8 @@ pub fn influence_moment_batch<T: Float>(
     kernel::lanes(kernel::Op::Moment, span, load_x, Some(section), out);
     Ok(())
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;

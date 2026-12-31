@@ -1,0 +1,21 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch	batch_kernel	-	-	-	-	-			no real number
+batch	influence_reaction_a_batch	yes	native	-	rounded	yes		&[4.0, 4.0], &[2.0, 1.0], &mut out	uncertain: a batch of slices has no `_u` form
+batch	influence_reaction_b_batch	yes	native	-	rounded	yes		&[4.0, 4.0], &[2.0, 1.0], &mut out	uncertain: a batch of slices has no `_u` form
+batch	influence_shear_batch	yes	native	-	rounded	yes		&[4.0], &[1.0], &[2.0], &mut out	uncertain: a batch of slices has no `_u` form
+batch	influence_moment_batch	yes	native	-	rounded	yes		&[4.0], &[2.0], &[2.0], &mut out	uncertain: a batch of slices has no `_u` form
+continuous	continuous_span_ends	yes	-	-	-	-		&[SpanLoad { length: 4.0_f64, w: 3.0, p: 0.0, a: 0.0 }; 2]	f32: the tool cannot write the const generic span count N; ratio: the result is an array of structs, not one number; integer: the result is an array of structs, not one number; uncertain: to do
+continuous	continuous_at	yes	-	-	-	-		&[SpanLoad { length: 4.0_f64, w: 3.0, p: 0.0, a: 0.0 }; 2], 0, 4.0, 1.0, 1.0	f32: the tool cannot write the const generic span count N; ratio: the tool cannot write the const generic span count N; integer: the tool cannot write the const generic span count N; uncertain: to do
+continuous	continuous_extremes	yes	-	-	-	-		&[SpanLoad { length: 4.0_f64, w: 3.0, p: 0.0, a: 0.0 }; 2], 1.0, 1.0	f32: the tool cannot write the const generic span count N; ratio: the tool cannot write the const generic span count N; integer: the tool cannot write the const generic span count N; uncertain: to do
+influence	influence_reaction_a	yes	native	yes	rounded	yes		4.0_f64, 2.0	
+influence	influence_reaction_b	yes	native	yes	rounded	yes		4.0_f64, 2.0	
+influence	influence_shear	yes	native	yes	rounded	yes		4.0_f64, 2.0, 2.0	
+influence	influence_moment	yes	native	yes	rounded	yes		4.0_f64, 2.0, 2.0	
+influence	influence_deflection	yes	native	yes	rounded	yes		4.0_f64, 2.0, 2.0, 1.0, 1.0	
+influence	influence_slope	yes	native	yes	rounded	yes		4.0_f64, 2.0, 2.0, 1.0, 1.0	
+moving	moving_max_moment_at	yes	native	-	rounded	yes		30.0, 15.0, &[10.0, 10.0], &[2.0]	uncertain: to do
+moving	moving_max_moment	yes	native	-	rounded	yes		30.0, &[10.0, 10.0], &[2.0]	uncertain: to do
+search	search_extremes	yes	-	-	-	-		&ricemath_beams::SimpleUniform::new(4.0_f64, 2.0).unwrap(), 210.0e6, 8.0e-5, &[]	f32: the tool cannot write the generic beam type B; ratio: the tool cannot write the generic beam type B; integer: the tool cannot write the generic beam type B; uncertain: to do
+stiffness	stiffness_solve	yes	-	-	-	-		&[StiffnessSpan { length: 2.0_f64, e: 1.0, i: 1.0, loads: &[] }], &[NodeSupport::Fixed, NodeSupport::Free]	f32: the tool cannot write the const generic span count N; ratio: the tool cannot write the const generic span count N; integer: the tool cannot write the const generic span count N; uncertain: to do
+stiffness	stiffness_at	yes	-	-	-	-		&[StiffnessSpan { length: 2.0_f64, e: 1.0, i: 1.0, loads: &[] }], &[NodeSupport::Fixed, NodeSupport::Free], 0, 1.0	f32: the tool cannot write the const generic span count N; ratio: the tool cannot write the const generic span count N; integer: the tool cannot write the const generic span count N; uncertain: to do
+whole_task	beam_check	yes	native	-	rounded	yes		6.0_f64, BeamCase::SimpleUniform { w: 10000.0 }, 210e9, 8.356e-5, 0.15	uncertain: to do

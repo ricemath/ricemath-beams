@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch_kernel	-	-	-	-	-			no real number
+influence_reaction_a_batch	yes	native	-	rounded	yes		&[4.0, 4.0], &[2.0, 1.0], &mut out	uncertain: a batch of slices has no `_u` form
+influence_reaction_b_batch	yes	native	-	rounded	yes		&[4.0, 4.0], &[2.0, 1.0], &mut out	uncertain: a batch of slices has no `_u` form
+influence_shear_batch	yes	native	-	rounded	yes		&[4.0], &[1.0], &[2.0], &mut out	uncertain: a batch of slices has no `_u` form
+influence_moment_batch	yes	native	-	rounded	yes		&[4.0], &[2.0], &[2.0], &mut out	uncertain: a batch of slices has no `_u` form
