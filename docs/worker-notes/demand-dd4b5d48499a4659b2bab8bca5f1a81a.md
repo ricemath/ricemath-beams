@@ -13,3 +13,5 @@ Packaged-crate tests and empty-HOME/PATH tests passed. Excel selected the system
 Excel, PHP and Perl Alien lint now pass; other added language checks are running. Added failure aggregation coverage and portable system utility lookup to isolated tests.
 Seven isolated tests pass in 0.59 seconds; lint-policy and gate-scope self-tests pass. A running shell saw a script edit, invalidating that run; the fresh all-language run uses a stable script.
 All 111 gate prerequisite/platform regression tests passed. Seven focused Rust tests and strict clippy passed. Final all-language lint is still progressing without findings.
+Final packaged-crate tests passed (7/7), and all 7 tests also passed with empty HOME and PATH=/usr/bin:/bin in 0.29 seconds. No source lint exemptions were needed.
+Joined-file consistency, lint-policy self-tests and shell syntax checks passed. Reviewing final diff while the remaining language checks finish.
