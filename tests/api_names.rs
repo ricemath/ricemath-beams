@@ -31,7 +31,7 @@ fn register() -> String {
         .collect()
 }
 
-/// The plain functions of the C header and of the register of the sources; empty in the crate package.
+/// The plain functions of the C header and the register of the sources.
 fn plain_functions() -> BTreeSet<String> {
     let folder = Path::new(env!("CARGO_MANIFEST_DIR")).join("capi/include");
     let header: String = fs::read_dir(folder)

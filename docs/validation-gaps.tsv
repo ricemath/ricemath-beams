@@ -21,3 +21,4 @@ version	C helper: gives a text
 loaded_at	C name of LoadedBeam::at: same function, listed under at
 loaded_extremes	C name of LoadedBeam::extremes: same function, listed under extremes
 loaded_reactions	C name of LoadedBeam::reactions: same function, listed under reactions
+batch_kernel	returns the selected processor kernel name, not a numerical result; tested by tests/batch.rs::kernel_matches_processor
