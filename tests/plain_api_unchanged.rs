@@ -788,3 +788,18 @@ fn new_reexport_is_allowed_and_multiline_signatures_are_pinned() -> Result<(), S
         &extended,
     )
 }
+
+#[test]
+fn libm_version_is_exact() {
+    let manifest = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"))
+        .expect("Cargo.toml is read");
+    let line = manifest
+        .lines()
+        .find(|line| line.trim_start().starts_with("libm"))
+        .expect("Cargo.toml names libm");
+    assert!(
+        line.contains("\"=0.2.16\""),
+        "libm must be pinned to =0.2.16, found: {line}"
+    );
+    assert!(!manifest.contains("force-soft-floats"));
+}

@@ -1,6 +1,7 @@
 //! Property tests with a fixed seed: laws, symmetry and round trips. A failure gives the seed case.
 
 use ricemath_beams::continuous::continuous_extremes;
+use ricemath_beams::influence::influence_deflection;
 use ricemath_beams::stiffness::{NodeSupport, StiffnessSpan, stiffness_solve};
 use ricemath_beams::*;
 
@@ -348,16 +349,17 @@ fn continuous_and_stiffness_methods_agree_for_equal_spans() {
             w * l * l,
             1e-9,
         );
+        let loads = [Load::Distributed {
+            a1: 0.0,
+            a2: l,
+            w1: w,
+            w2: w,
+        }];
         let stiff = [StiffnessSpan {
             length: l,
             e: 2.1e5,
             i: 3.0,
-            loads: &[Load::Distributed {
-                a1: 0.0,
-                a2: l,
-                w1: w,
-                w2: w,
-            }],
+            loads: &loads,
         }; 2];
         let solved = stiffness_solve(&stiff, &[NodeSupport::Pinned; 3]).unwrap();
         near(
@@ -384,7 +386,7 @@ fn measured_input_keeps_the_bits_of_the_plain_value() {
                 .reactions()
                 .unwrap();
             let u = SimpleEndMoments::reactions_propagate([l, ma, mb], [0.0; 3], None).unwrap();
-            assert_eq!(u.force_a.value.to_bits(), plain.force_a.to_bits());
+            assert_eq!(u.force_a.unwrap().value.to_bits(), plain.force_a.to_bits());
         },
     );
 }
