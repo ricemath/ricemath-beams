@@ -832,6 +832,9 @@ step "Excel: functions.json matches the JSDoc"
 if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
 else node excel/tools/addin.mjs functions-json --check; fi
 
+step "Excel: eslint (typescript-eslint strict)"
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+
 step "Excel: manifest check"
 if [ ! -f excel/manifest.xml ]; then echo "SKIPPED: excel/manifest.xml is not present"
 elif [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
