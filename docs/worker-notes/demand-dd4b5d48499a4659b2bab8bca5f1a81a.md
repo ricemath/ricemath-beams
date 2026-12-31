@@ -11,3 +11,4 @@ All six focused Rust tests now pass. Checking strict Rust lints and package beha
 Strict Rust lint passed. mw-test filtered all Rust tests out; direct cargo test ran all six. Package extraction inside the checkout hit workspace discovery; retrying in a temporary folder outside it.
 Packaged-crate tests and empty-HOME/PATH tests passed. Excel selected the system ESLint; corrected PATH priority to match the gate. Extending coverage to the remaining language folders.
 Excel, PHP and Perl Alien lint now pass; other added language checks are running. Added failure aggregation coverage and portable system utility lookup to isolated tests.
+Seven isolated tests pass in 0.59 seconds; lint-policy and gate-scope self-tests pass. A running shell saw a script edit, invalidating that run; the fresh all-language run uses a stable script.
