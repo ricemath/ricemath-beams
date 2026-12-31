@@ -685,7 +685,7 @@ See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blo
 - The fixture replay in `perl/t/10-replay.t` checks results, status codes and error details against the native run, in both precisions.
 - Run the project gate from the repository root with `nice -n 10 tools/gate.sh`. Its Perl steps check syntax with `perl -c`, POD with `podchecker`, perlcritic severity 3 (`perl/.perlcriticrc`), formatting (`perl/.perltidyrc`) and all tests with `prove -I perl/lib -r perl/t`. A lint exception must use `## no critic (Policy::Name) -- reason`. The gate reports skipped tools and missing test dependencies. It ends with `GATE GREEN` on success.
 - `20-docs.t` runs the Quick start example, compares every output line with this page, checks that the Perl block equals the script, checks every `@EXPORT_OK` name, and runs each function example of this page when FFI::Platypus and the C library are present. `21-dist.t` copies the distribution into a temporary directory, checks MANIFEST, and runs `perl Makefile.PL`, `make distcheck` and `make dist`. It publishes nothing.
-- The beam kinds are in the [C beam-kind table](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md#beam-kinds). The complete sign and input rules are in [PLAN.md](https://github.com/ricemath/ricemath-beams/blob/main/PLAN.md).
+- The beam kinds are in the [C beam-kind table](https://github.com/ricemath/ricemath-beams/blob/main/docs/c-api.md#beam-kinds).
 - Licence: MIT OR Apache-2.0.
 
 
