@@ -1,0 +1,1 @@
+- Split the language gap register into one file per language so completed functions in different languages merge independently; keep gap lists shrinking and document conflict recovery.
