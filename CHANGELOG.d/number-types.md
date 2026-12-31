@@ -1,0 +1,1 @@
+- Rust: exact number inputs accept signed and unsigned integers, fractions, and integer ratios; exactly representable integers are checked before conversion.

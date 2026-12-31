@@ -608,7 +608,7 @@ It prints:
 ```
 - **Method:** Joins the single functions of this library; no formula is written twice.
 
-Not in this language: SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
+Not in this language: ExactNumber, Fraction, SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
 
 The beam kinds of `search_extremes` are the 17 names of `BeamKind`: `SIMPLE_POINT`, `SIMPLE_UNIFORM`, `SIMPLE_PARTIAL_UNIFORM`, `SIMPLE_TRIANGULAR`, `SIMPLE_COUPLE`, `SIMPLE_END_MOMENTS`, `CANTILEVER_POINT`, `CANTILEVER_UNIFORM`, `CANTILEVER_END_COUPLE`, `CANTILEVER_PARTIAL_UNIFORM`, `CANTILEVER_TRIANGULAR`, `FIXED_POINT`, `FIXED_UNIFORM`, `PROPPED_POINT`, `PROPPED_UNIFORM`, `OVERHANG_POINT` and `OVERHANG_UNIFORM`.
 

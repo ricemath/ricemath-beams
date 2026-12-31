@@ -96,6 +96,40 @@ The usual order of calls is: choose a beam type, read its results, and search fo
 
 The names below are the Rust names of the crate root. The other language pages use the same words for the same functions.
 
+## Input numbers
+
+### ExactNumber
+
+**In plain words:** Answers: which numbers may I give to a `_ratio` function? Whole numbers of 32 and 64 bits, exact ratios ([Fraction](#fraction)) and pairs of whole numbers `(numerator, denominator)` all work, and one call can mix them.
+
+**More detail:** A whole number that `f64` cannot hold exactly, such as `2^53 + 1`, is refused and is not rounded. A ratio is rounded to `f64` one time only, at the end. A number above 2147483647 needs its type, for example `4_000_000_000_000_i64`.
+
+**How it fits:** Pass the numbers straight to a `_ratio` function. Use [Fraction](#fraction) when you already hold an exact ratio.
+
+**Inputs:** Each number has a type of its own. A pair with the denominator 0 is refused.
+
+**Result:** The exact value as a [Fraction](#fraction), or the `f64` of the number.
+
+**It fails when:** An integer is not exact in `f64`, or a pair has the denominator 0. The error names the input.
+
+**Method:** Exact integer arithmetic on a ratio of 128-bit integers, then one rounding to `f64`.
+
+### Fraction
+
+**In plain words:** Answers: how do I keep an exact ratio, such as one third, without rounding it? A `Fraction` holds a numerator and a denominator.
+
+**More detail:** A `Fraction` is equal to a pair `(numerator, denominator)` when both have the same value: `(1, 3)` and the `Fraction` 1/3 are equal. Sums, differences, products and quotients are exact, and a result that does not fit in 128 bits gives no value.
+
+**How it fits:** Make one with `Fraction::new`, then pass it to a `_ratio` function. It is also an input of [ExactNumber](#exactnumber).
+
+**Inputs:** A numerator and a denominator of 128-bit integers. A denominator of 0 gives no value.
+
+**Result:** An exact ratio, or no value when a calculation does not fit.
+
+**It fails when:** The denominator is 0 or a calculation is outside 128 bits.
+
+**Method:** Exact integer arithmetic on numerator and denominator, reduced to lowest terms.
+
 ## Beams on two simple supports
 
 ### SimplePoint

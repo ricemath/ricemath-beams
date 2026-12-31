@@ -35,6 +35,7 @@
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. The square
 //! root goes through `libm`, so results are the same bits on every platform.
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
 //!
 //! ```
 //! use ricemath_beams::{Beam, ClosedFormExtremes, SimpleUniform};
@@ -75,6 +76,7 @@ mod simd;
 
 mod float;
 mod input;
+mod number;
 mod singularity;
 mod types;
 
@@ -99,6 +101,7 @@ pub mod whole_task;
 
 pub use float::Float;
 pub use input::Error;
+pub use number::{ExactNumber, Fraction};
 pub use types::{
     Beam, ClosedFormExtremes, Extreme, Extremes, Load, MovingMoment, Reactions, Response, SpanEnds,
     SpanLoad, Supports,

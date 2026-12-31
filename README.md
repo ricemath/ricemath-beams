@@ -131,6 +131,8 @@ Each task has a guide page. See also the [guide index](https://github.com/ricema
 - [`search_extremes`](#search_extremes): returns `Extremes`: moment (F·L), deflection (L), positions (L); inputs beam, e (F/L²), i (L⁴), couples (L). Bounded search; give each applied couple position.
 - [`whole_task::beam_check`](#beam_check): returns `BeamCheck`: reactions, largest shear (F), extremes (F·L, L), stress (F/L²), span ratio; inputs length (L), case, e (F/L²), i (L⁴), extreme_fibre (L). Rust only for now; not in the crate root.
 
+Not in this language: ExactNumber, Fraction
+
 The root also exports these beam constructors. Each one returns a checked beam. Use the methods below on it.
 
 - [`SimplePoint::new`](#simplepoint): returns `SimplePoint`; inputs span, a (L), p (F). Simple span; point force.
