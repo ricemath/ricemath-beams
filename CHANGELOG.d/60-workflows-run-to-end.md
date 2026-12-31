@@ -1,0 +1,1 @@
+- Workflows: the Maven jobs install Java 25 with setup-java instead of a machine Java, and `tests/workflow_programs.rs` checks `$LIB_` names, pytest and cpanm installs, and setup-java in each Java job. The release, npm, wheels and nuget workflows were read: no other fault was found.
