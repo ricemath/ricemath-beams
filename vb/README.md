@@ -12,7 +12,11 @@ Each function calls the C function of the same name through the assembly `RiceMa
 
 ## Install
 
-The package is not on NuGet. Build the C library from this repository, and add a project reference to the C# project. Run these commands from the root of a copy of this repository:
+```sh
+dotnet add package RiceMath.Beams --version 0.2.0
+```
+
+If the registry does not have this version, build the C library from this repository, and add a project reference to the C# project. Run these commands from the root of a copy of this repository:
 
 ```sh
 cargo build --release -p ricemath-beams-capi

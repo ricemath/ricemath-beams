@@ -1,0 +1,1 @@
+- Install texts: the install command comes first on the C#, Visual Basic, Java, Kotlin, PHP and Swift pages, with the version of Cargo.toml; a page no longer says that a package is absent from a registry. A check (tools/check_install_texts.py) fails on such a sentence.

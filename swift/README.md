@@ -18,7 +18,7 @@ The results are structs with named fields, and they are `Sendable`.
 
 ## Install
 
-The package is not on any package index. Build the C library from this repository, and use the `swift/` folder as a
+Build the C library from this repository, and use the `swift/` folder as a
 path dependency. These commands build the C library:
 
 ```sh
