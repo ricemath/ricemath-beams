@@ -1,9 +1,9 @@
 module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
 batch	batch_kernel	-	-	-	-	-			no real number
-batch	influence_reaction_a_batch	yes	native	-	rounded	yes		&[4.0, 4.0], &[2.0, 1.0], &mut out	uncertain: a batch of slices has no `_u` form
-batch	influence_reaction_b_batch	yes	native	-	rounded	yes		&[4.0, 4.0], &[2.0, 1.0], &mut out	uncertain: a batch of slices has no `_u` form
-batch	influence_shear_batch	yes	native	-	rounded	yes		&[4.0], &[1.0], &[2.0], &mut out	uncertain: a batch of slices has no `_u` form
-batch	influence_moment_batch	yes	native	-	rounded	yes		&[4.0], &[2.0], &[2.0], &mut out	uncertain: a batch of slices has no `_u` form
+batch	influence_reaction_a_batch	yes	-	-	-	-		&[4.0, 4.0], &[2.0, 1.0], &mut out	batch: a nested Result and a slice of outputs, no `_f32` or `_ratio` form
+batch	influence_reaction_b_batch	yes	-	-	-	-		&[4.0, 4.0], &[2.0, 1.0], &mut out	batch: a nested Result and a slice of outputs, no `_f32` or `_ratio` form
+batch	influence_shear_batch	yes	-	-	-	-		&[4.0], &[1.0], &[2.0], &mut out	batch: a nested Result and a slice of outputs, no `_f32` or `_ratio` form
+batch	influence_moment_batch	yes	-	-	-	-		&[4.0], &[2.0], &[2.0], &mut out	batch: a nested Result and a slice of outputs, no `_f32` or `_ratio` form
 continuous	continuous_span_ends	yes	-	-	-	-		&[SpanLoad { length: 4.0_f64, w: 3.0, p: 0.0, a: 0.0 }; 2]	f32: the tool cannot write the const generic span count N; ratio: the result is an array of structs, not one number; integer: the result is an array of structs, not one number; uncertain: to do
 continuous	continuous_at	yes	-	-	-	-		&[SpanLoad { length: 4.0_f64, w: 3.0, p: 0.0, a: 0.0 }; 2], 0, 4.0, 1.0, 1.0	f32: the tool cannot write the const generic span count N; ratio: the tool cannot write the const generic span count N; integer: the tool cannot write the const generic span count N; uncertain: to do
 continuous	continuous_extremes	yes	-	-	-	-		&[SpanLoad { length: 4.0_f64, w: 3.0, p: 0.0, a: 0.0 }; 2], 1.0, 1.0	f32: the tool cannot write the const generic span count N; ratio: the tool cannot write the const generic span count N; integer: the tool cannot write the const generic span count N; uncertain: to do
