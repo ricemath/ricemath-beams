@@ -791,8 +791,9 @@ fn new_reexport_is_allowed_and_multiline_signatures_are_pinned() -> Result<(), S
 
 #[test]
 fn libm_version_is_exact() {
-    let manifest = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"))
-        .expect("Cargo.toml is read");
+    let manifest =
+        std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml"))
+            .expect("Cargo.toml is read");
     let line = manifest
         .lines()
         .find(|line| line.trim_start().starts_with("libm"))
