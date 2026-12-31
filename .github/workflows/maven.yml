@@ -81,12 +81,10 @@ jobs:
           pattern: java-native-*
           merge-multiple: true
           path: target/maven-input
-      - name: Select runner JDK 25
-        run: |
-          key="JAVA_HOME_25_${RUNNER_ARCH}"
-          test -n "${!key:-}" || { echo "Runner JDK 25 is missing ($key)" >&2; exit 1; }
-          echo "JAVA_HOME=${!key}" >> "$GITHUB_ENV"
-          echo "${!key}/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Package one jar with all five native libraries, sources and javadoc
         run: |
           python3 - <<'PY'
@@ -126,12 +124,10 @@ jobs:
         with:
           name: java-maven-bundle
           path: dist
-      - name: Select runner JDK 25
-        run: |
-          key="JAVA_HOME_25_${RUNNER_ARCH}"
-          test -n "${!key:-}" || { echo "Runner JDK 25 is missing ($key)" >&2; exit 1; }
-          echo "JAVA_HOME=${!key}" >> "$GITHUB_ENV"
-          echo "${!key}/bin" >> "$GITHUB_PATH"
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '25'
       - name: Replay using only the assembled jar and test classes
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml)
