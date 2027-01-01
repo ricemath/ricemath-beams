@@ -535,7 +535,7 @@ fn d1_d7_text_scans_specs() {
     assert_eq!(
         specs.len(),
         50,
-        "spec count includes the twelve uncertain influence entry points and the three whole_task items"
+        "spec count includes the twelve uncertain influence entry points and the five whole_task items"
     );
     for (p, t) in &specs {
         assert!(

@@ -414,7 +414,7 @@ pub fn beam_check_u<T: Float>(
     let (s, warning) = crate::numeric_slope::std_devs(f, &CHECK_NAMES, &x, &u)?;
     let make = |value: T, k: usize| Uncertain {
         value,
-        std_dev: T::from_f64(s[k]),
+        std_dev: T::from_f64(s.get(k).copied().unwrap_or(f64::NAN)),
         warning,
     };
     Ok(BeamCheckU {
