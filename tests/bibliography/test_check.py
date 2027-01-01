@@ -12,8 +12,15 @@ from pathlib import Path
 TOOL = Path(__file__).resolve().parents[2] / "tools" / "bibliography.py"
 SRC = "/// Doc.\npub fn foo() {}\n\n/// Doc.\npub fn bar() {}\n"
 WORKS = '[w1]\nkind = "paper"\nauthors = ["A"]\ntitle = "T"\nyear = 1900\nchecked = "no"\n'
-METHOD = "# M\n\n## foo\n\n### Definition\n\nIt returns nothing.\n\n## bar\n\n### Definition\n\nIt returns nothing.\n"
-FUNCS = '[foo]\nkind = "definition"\nmethod = "docs/methods/a.md#foo"\n\n[bar]\nkind = "definition"\nmethod = "docs/methods/a.md#bar"\n'
+METHOD = (
+    "# M\n\n## foo\n\n### Definition\n\nIt returns nothing.\n\n## "
+    "bar\n\n### Definition\n\nIt returns nothing.\n"
+)
+FUNCS = (
+    '[foo]\nkind = "definition"\nmethod = '
+    '"docs/methods/a.md#foo"\n\n[bar]\nkind = "definition"\nmethod = '
+    '"docs/methods/a.md#bar"\n'
+)
 
 
 def run(files: dict[str, str]) -> tuple[int, str]:
@@ -34,14 +41,34 @@ def run(files: dict[str, str]) -> tuple[int, str]:
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(text)
         subprocess.run(
-            args=[sys.executable, "-I", str(TOOL), "--root", d, "--scope", "src/a.rs", "--write"],
+            args=[
+                "/usr/bin/env",
+                sys.executable,
+                "-I",
+                str(TOOL),
+                "--root",
+                d,
+                "--scope",
+                "src/a.rs",
+                "--write",
+            ],
             check=True,
         )
         # Keep the written files, but apply the overrides again where they were generated.
         for rel, text in files.items():
             (root / rel).write_text(text)
         r = subprocess.run(
-            args=[sys.executable, "-I", str(TOOL), "--root", d, "--scope", "src/a.rs", "--check"],
+            args=[
+                "/usr/bin/env",
+                sys.executable,
+                "-I",
+                str(TOOL),
+                "--root",
+                d,
+                "--scope",
+                "src/a.rs",
+                "--check",
+            ],
             capture_output=True,
             text=True,
             check=False,
@@ -101,7 +128,11 @@ class Check(unittest.TestCase):
         """Ref names no work fails."""
         f = FUNCS.replace(
             'kind = "definition"\nmethod = "docs/methods/a.md#foo"',
-            'kind = "textbook"\nmethod = "docs/methods/a.md#foo"\nrefs = [{ work = "nope", locator = "p 1", read = "direct", role = "formula" }]',
+            (
+                'kind = "textbook"\nmethod = "docs/methods/a.md#foo"\nrefs = [{ '
+                'work = "nope", locator = "p 1", read = "direct", role = '
+                '"formula" }]'
+            ),
         )
         code, out = run({"docs/bibliography/functions.toml": f})
         assert code == 1
@@ -111,7 +142,10 @@ class Check(unittest.TestCase):
         """Via missing fails."""
         f = FUNCS.replace(
             'kind = "definition"\nmethod = "docs/methods/a.md#foo"',
-            'kind = "textbook"\nmethod = "docs/methods/a.md#foo"\nrefs = [{ work = "w1", locator = "p 1", read = "via", role = "formula" }]',
+            (
+                'kind = "textbook"\nmethod = "docs/methods/a.md#foo"\nrefs = [{ '
+                'work = "w1", locator = "p 1", read = "via", role = "formula" }]'
+            ),
         )
         code, out = run({"docs/bibliography/functions.toml": f})
         assert code == 1
@@ -127,7 +161,11 @@ class Check(unittest.TestCase):
         """Direct ref without locator fails."""
         f = FUNCS.replace(
             'kind = "definition"\nmethod = "docs/methods/a.md#foo"',
-            'kind = "textbook"\nmethod = "docs/methods/a.md#foo"\nrefs = [{ work = "w1", locator = "missing", read = "direct", role = "formula" }]',
+            (
+                'kind = "textbook"\nmethod = "docs/methods/a.md#foo"\nrefs = [{ '
+                'work = "w1", locator = "missing", read = "direct", role = '
+                '"formula" }]'
+            ),
         )
         code, out = run({"docs/bibliography/functions.toml": f})
         assert code == 1
