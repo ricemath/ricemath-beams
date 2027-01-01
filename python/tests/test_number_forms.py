@@ -175,3 +175,23 @@ def test_generated_files_are_current() -> None:
         timeout=10,
     )
     assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("structured", [False, True])
+@pytest.mark.parametrize("single", [False, True])
+def test_dispatch_wrapper_preserves_backend_identity(structured: bool, single: bool) -> None:
+    """Given a numeric dispatcher, when unwrapped, then its selected backend is exposed."""
+    from pyrmathbeams._numbers import structured_wrapper, wrapper
+
+    def plain(span: float, load_x: float) -> float:
+        return span - load_x
+
+    def native_single(span: float, load_x: float) -> float:
+        return span + load_x
+
+    if structured:
+        call = structured_wrapper(plain, native_single, force_single=single)
+    else:
+        call = wrapper(plain, native_single, "influence_reaction_a", "f32" if single else "")
+    assert inspect.unwrap(call) is (native_single if single else plain)
+    assert inspect.signature(call) == inspect.signature(plain)
