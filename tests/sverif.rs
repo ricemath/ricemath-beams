@@ -123,7 +123,14 @@ fn extremes_values<T: Float, const N: usize>(
     let spans: [SpanLoad<T>; N] = spans.try_into().expect("N spans");
     Ok(continuous::continuous_extremes(&spans, a[0], a[1])?
         .iter()
-        .flat_map(|r| [r.moment.value, r.moment.x, r.deflection.value, r.deflection.x])
+        .flat_map(|r| {
+            [
+                r.moment.value,
+                r.moment.x,
+                r.deflection.value,
+                r.deflection.x,
+            ]
+        })
         .collect())
 }
 

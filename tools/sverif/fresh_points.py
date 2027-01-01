@@ -267,8 +267,8 @@ def draw_moving_continuous(add: Callable[..., None], seed: int, kind: str, suffi
                 add_function(add, specs["continuous_at"], args, suffix)
 
 
-def _pick_extreme(cands: list, lo: Any, hi: Any) -> tuple[list, Any] | None:
-    """Return the near-peak candidates and the leftmost exact peak in [lo, hi], or None if unusable."""
+def _pick_extreme(cands: list, lo: mpf, hi: mpf) -> tuple[list, tuple] | None:
+    """Return the near-peak candidates and leftmost exact peak in [lo, hi], or None."""
     inside = [c for c in cands if lo <= c[1] <= hi]
     top = max(abs(c[0]) for c in inside)
     near = [c for c in inside if abs(c[0]) >= top * (1 - mpf(10) ** -9)]
@@ -304,7 +304,7 @@ def draw_continuous_extremes(add: Callable[..., None], seed: int, kind: str, suf
                 ]
             )
         e, i = gf.to_type(rng.uniform(0.5, 4), kind), gf.to_type(rng.uniform(0.5, 4), kind)
-        sol, pos = fm._cont_model(fm._spans([n, *spans]))
+        sol, pos = fm.continuous_model([n, *spans])
         ei = mpf(e) * mpf(i)
         cands = (
             [(v, x, t) for v, x, t in sol.moment_candidates()],
@@ -349,7 +349,8 @@ def draw_continuous_extremes(add: Callable[..., None], seed: int, kind: str, suf
                 scales += [sc[field], xscale]
         if not ok:
             continue
-        add("continuous_extremes" + suffix, "extremes", fmt([n, *spans]) + ";" + fmt([e, i]), out, scales)
+        args = fmt([n, *spans]) + ";" + fmt([e, i])
+        add("continuous_extremes" + suffix, "extremes", args, out, scales)
         rows += 1
 
 
