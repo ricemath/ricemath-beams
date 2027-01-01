@@ -35,6 +35,7 @@ def checked_float(value: int | Fraction) -> float:
 def exact_call(name: str, values: list[Any], form: str) -> float:
     """Call a rounded C ratio or integer export with checked caller-owned inputs."""
     native = []
+    parts: tuple[int, ...]
     for value in values:
         if isinstance(value, bool) or not isinstance(value, int | Fraction):
             message = "ratio inputs must be int or Fraction; bool is refused"

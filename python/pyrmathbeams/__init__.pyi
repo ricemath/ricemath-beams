@@ -5,8 +5,6 @@ from enum import IntEnum
 from fractions import Fraction
 from typing import Protocol, TypeAlias, TypeVar, overload
 
-from numpy import float32 as _float32
-
 __version__: str
 __all__: list[str] = []
 
@@ -129,9 +127,16 @@ class SpanEnds:
     shear_left: float
     shear_right: float
 
-_Real: TypeAlias = float | int | Fraction | _float32
+class _Float32(Protocol):
+    """Structural type for optional numpy.float32 inputs; no numpy dependency."""
 
-_FloatInput: TypeAlias = float | int | _float32
+    def __float__(self) -> float: ...
+    @property
+    def dtype(self) -> object: ...
+
+_Real: TypeAlias = float | int | Fraction | _Float32
+
+_FloatInput: TypeAlias = float | int | _Float32
 Seq: TypeAlias = Sequence[_FloatInput]
 Beam: TypeAlias = tuple[BeamKind | int, Seq]
 Spans: TypeAlias = Sequence[SpanLoad | Seq]
