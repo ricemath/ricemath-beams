@@ -534,7 +534,7 @@ fn d1_d7_text_scans_specs() {
     walk(&root.join("spec"), &[".yaml"], &mut specs);
     assert_eq!(
         specs.len(),
-        50,
+        52,
         "spec count includes the twelve uncertain influence entry points and the five whole_task items"
     );
     for (p, t) in &specs {
