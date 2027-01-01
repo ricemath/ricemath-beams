@@ -1338,3 +1338,17 @@ fn fixture_headers_and_ranges_are_consistent() {
         assert!(overflows > 0, "{file}: no overflow cases");
     }
 }
+
+// Given the open-finding list, when read, then every followup group has evidence or an explicit blocker.
+#[test]
+fn followups_record_proof_or_blocker_for_every_group() {
+    let text = std::fs::read_to_string(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("docs/sverif/followups.md"),
+    ).unwrap();
+    let evidence = text.split_once("## Repair evidence").expect("repair evidence").1;
+    for group in 1..=6 {
+        assert!(evidence.contains(&format!("R4-{group}:")), "missing group {group}");
+    }
+    assert!(evidence.contains("F2: repaired"));
+    assert!(evidence.contains("NEEDS_INPUT.json"));
+}
