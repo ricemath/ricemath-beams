@@ -100,6 +100,7 @@ function formInput(value, mode, field = "") {
     }
     return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, formInput(item, mode, key)]));
   }
+  if (mode === "single") throw new TypeError("expected a number");
   return roundedRatio(int64(value), 1n);
 }
 
