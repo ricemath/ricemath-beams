@@ -32,6 +32,7 @@ program c_results
     end subroutine
   end interface
 
+  call whole_check()
   call sizes()
   call influence()
   call extremes()
@@ -56,6 +57,58 @@ contains
 
     same = all(transfer(x, [0_c_int64_t]) == transfer(y, [0_c_int64_t]))
   end function
+
+  ! Given the existing plain API baseline, the C binding preserves each whole-check component.
+  subroutine whole_check()
+    type(rm_beams_beam_check_t) :: result
+    type(rm_beams_error_detail) :: detail
+    character(len=1024) :: line
+    character(len=64) :: tag, name, precision, case_text
+    integer :: unit, io, count, k, j, n
+    integer(c_int64_t) :: bits(4)
+    real(c_double) :: got(4), r
+    integer(c_int32_t) :: status
+
+    count = 0
+    open(newunit=unit, file='../tests/data/plain_api.txt', status='old', action='read')
+    do
+      read(unit, '(a)', iostat=io) line
+      if (io /= 0) exit
+      if (index(line, 'bits beam_check::') /= 1 .or. index(line, ' f64 ') == 0) cycle
+      read(line, *) tag, name, precision, case_text
+      read(case_text(6:), *) k
+      r = real(k, c_double)
+      status = rm_beams_beam_check(10+r, 1_c_int32_t, 0.0_c_double, 2.5_c_double+r, &
+          2100+r, 3.25_c_double+r, 3+r, result, detail)
+      call check(status == 0, 'whole check status')
+      n = 4
+      select case(trim(name))
+      case('beam_check::reactions')
+        got = [result%force_a, result%force_b, result%moment_a, result%moment_b]
+      case('beam_check::extremes')
+        got = [result%moment_value, result%moment_x, result%deflection_value, result%deflection_x]
+      case('beam_check::stress')
+        n = 2
+        got(1:2) = [result%largest_shear, result%stress]
+      case default
+        error stop 'unexpected whole-check reference'
+      end select
+      j = index(line, trim(case_text)) + len_trim(case_text) + 1
+      read(line(j:), '(4(z16,1x))') bits(1:n)
+      call check(all(transfer(got(1:n), [0_c_int64_t]) == bits(1:n)), 'whole check baseline bits')
+      count = count + 1
+    end do
+    close(unit)
+    call check(count == 9, 'whole check replay count')
+    status = rm_beams_beam_check(10.0_c_double, 1_c_int32_t, 0.0_c_double, 0.0_c_double, &
+        2100.0_c_double, 3.25_c_double, 3.0_c_double, result)
+    call check(status == 0 .and. result%has_span_ratio == 0, 'zero load has no ratio')
+    result%force_a = 123
+    status = rm_beams_beam_check(0.0_c_double, 1_c_int32_t, 0.0_c_double, 1.0_c_double, &
+        2100.0_c_double, 3.25_c_double, 3.0_c_double, result, detail)
+    call check(status /= 0 .and. same([result%force_a], [123.0_c_double]), 'failure preserves output')
+    call check(rm_beams_chars(detail%field) == 'length', 'whole check error field')
+  end subroutine whole_check
 
   subroutine sizes()
     integer(c_size_t) :: want(10), got(10)

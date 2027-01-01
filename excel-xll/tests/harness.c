@@ -66,7 +66,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out)
     }
     if (function == xlFree) { check(count == 1); ++freed; return xlretSuccess; }
     if (function == xlCoerce && count == 2) { *out = *args[0]; return xlretSuccess; }
-    if (function != xlfRegister || count < 11) { check(0); return 1; }
+    if (function != xlfRegister || count < 10) { check(0); return 1; }
     size_t row = 0;
     while (row < sizeof rows / sizeof rows[0]) {
         if (equal(args[1], rows[row].proc)) { break; }
@@ -461,6 +461,44 @@ static void test_stiffness(HMODULE dll) {
     check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum);
 }
 
+static void test_metadata_check(HMODULE dll) {
+    XLOPER12 *(*kind_name)(double); XLOPER12 *(*version)(void);
+    XLOPER12 *(*whole)(double, double, double, double, double, double, double);
+    FARPROC address = symbol(dll, "xll_kind_name"); memcpy(&kind_name, &address, sizeof kind_name);
+    address = symbol(dll, "xll_version"); memcpy(&version, &address, sizeof version);
+    address = symbol(dll, "xll_beam_check"); memcpy(&whole, &address, sizeof whole);
+    if (kind_name == NULL || version == NULL || whole == NULL) { return; }
+    for (uint32_t j = 0; j <= 16; ++j) { check(equal(kind_name((double)j), rm_beams_kind_name(j))); }
+    check(equal(version(), rm_beams_version()));
+    const double bad[] = {-1, 17, 0.5, NAN, INFINITY};
+    for (size_t j = 0; j < sizeof bad / sizeof bad[0]; ++j) { check(kind_name(bad[j])->xltype == xltypeErr); }
+    FILE *input = fopen("tests/data/plain_api.txt", "r"); check(input != NULL); if (input == NULL) { return; }
+    char line[1024]; unsigned count = 0;
+    while (fgets(line, sizeof line, input) != NULL) {
+        char name[64]; unsigned k = 0; int offset = 0;
+        if (sscanf(line, "bits beam_check::%63s f64 case=%u %n", name, &k, &offset) != 2 || offset == 0) { continue; }
+        double want[256] = {0}; char *text = line + offset;
+        for (char *c = text; *c != '\0'; ++c) { if (*c == ' ') { *c = ','; } if (*c == '\n' || *c == '\r') { *c = '\0'; break; } }
+        const size_t n = unhex(text, want);
+        const double r = (double)k;
+        const XLOPER12 *got = whole(10+r, 1, 0, 2.5+r, 2100+r, 3.25+r, 3+r);
+        check(got->xltype == xltypeMulti && got->val.array.columns == 12);
+        if (got->xltype != xltypeMulti) { continue; }
+        const size_t start = strcmp(name, "reactions") == 0 ? 0u : 5u;
+        check(n == (strcmp(name, "stress") == 0 ? 2u : 4u));
+        for (size_t j = 0; j < n && j < 4; ++j) {
+            const size_t index = strcmp(name, "stress") == 0 ? (j == 0 ? 4u : 9u) : start + j;
+            check(same_bits(got->val.array.lparray[index].val.num, want[j]));
+        }
+        ++count;
+    }
+    check(fclose(input) == 0 && count == 9);
+    const XLOPER12 *zero = whole(10, 1, 0, 0, 2100, 3.25, 3);
+    check(zero->xltype == xltypeMulti && equal(&zero->val.array.lparray[10], "") && zero->val.array.lparray[11].val.num == 0);
+    check(whole(0, 1, 0, 1, 1, 1, 1)->xltype == xltypeErr);
+    check(whole(10, 8, 0, 1, 1, 1, 1)->xltype == xltypeErr);
+    check(whole(10, 0.5, 0, 1, 1, 1, 1)->xltype == xltypeErr);
+}
 int main(int argc, char **argv) {
     coverage(); test_replay_fields();
     if (argc < 3) { return 2; }
@@ -497,6 +535,7 @@ int main(int argc, char **argv) {
 #define UDF(name, id, shape, help) RUN_##shape(name)
 #include "udf_list.h"
 #undef UDF
+    test_metadata_check(dll);
     test_uncertain(dll);
     test_replay_shapes(dll);
     check(docs_check(dll));

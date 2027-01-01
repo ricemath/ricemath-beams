@@ -187,3 +187,22 @@ await test("loaded functions equal the wrapper and refuse a bad length", (): voi
   assert.equal(f.loaded_extremes(6, 0, loads, 1, 1)[0]?.length, 4);
   assert.throws(() => f.loaded_reactions(-1, 0, loads), { code: "#NUM!" });
 });
+
+await test("Given plain API reference rows, beam_check preserves reactions, extremes and stress", async () => {
+  const text = await readFile(new URL("../../tests/data/plain_api.txt", import.meta.url), "utf8");
+  let rows = 0;
+  for (const line of text.split("\n")) {
+    const match = /^bits beam_check::(reactions|extremes|stress) f64 case=(\d+) (.*)$/.exec(line);
+    if (!match) continue;
+    const k = Number(match[2]);
+    const row = f.beam_check(10 + k, 1, 0, 2.5 + k, 2100 + k, 3.25 + k, 3 + k)[0] ?? [];
+    const got = match[1] === "reactions" ? row.slice(0, 4) : match[1] === "extremes" ? row.slice(5, 9) : [row[4], row[9]];
+    assert.equal(got.map((v) => numberToBits(Number(v))).join(" "), match[3]);
+    rows++;
+  }
+  assert.equal(rows, 9);
+  const zero = f.beam_check(10, 1, 0, 0, 2100, 3.25, 3)[0] ?? [];
+  assert.deepEqual(zero.slice(10), ["", 0]);
+  for (const code of [-1, 8, 0.5, NaN, Infinity]) assert.throws(() => f.beam_check(10, code, 0, 1, 1, 1, 1));
+  assert.throws(() => f.beam_check(0, 1, 0, 1, 1, 1, 1));
+});
