@@ -10,3 +10,4 @@ Fortran full language tests passed, including nine whole-check baseline rows. CO
 Office.js: all 28 tests passed in under one second; TypeScript, page, basics and generator checks pass. Formatter command is absent and system ESLint lacks js-yaml; locating the installed tooling without adding dependencies.
 XLL harness passed: 27 registered UDFs, 395 replay rows, nine whole-check baseline rows, metadata and invalid inputs, zero failures. All requested names are resolved; tightening COBOL text assertions and reviewing final generated output.
 Final consumer checks found a COBOL warning on a linkage-only text view; changed it to a based working-storage view, preserving warnings-as-errors. Rechecking every COBOL gate program.
+Final page and inventory checks pass. Ada focused build needed an absolute native library search path; retrying with LIBRARY_PATH without changing project configuration.
