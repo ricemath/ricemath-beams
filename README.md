@@ -101,6 +101,8 @@ The function sections below show shorter examples. They run in a function that r
 
 The crate has no built-in units. `L` is length and `F` is force. For SI, use m and N, `e` in N/m² and `i` in m⁴. Loads `p` use F. Intensities `w` use F/L. Couples and end moments use F·L. Use one set of units for all inputs. Each function that can fail returns `Result<…, Error>`. Each function works with `f32` and `f64`. `T` in a call means `f32` or `f64`.
 
+Number types: each function `name` takes `f64`. Its form `name_f32` takes `f32` and rounds the result one time. A function that takes measured numbers has `name_u`. Its form `name_ratio` takes integers and exact ratios. For example, `influence_reaction_a(4.0, 1.0)` gives `0.75`, `influence_reaction_a_f32(4.0, 1.0)` gives `0.75`, and `influence_reaction_a_ratio(4, (1, 3))` gives `0.9166666666666666`, the rounded value of the exact ratio 11/12. A ratio result is exact only when the function has a formula that uses only `+`, `-`, `*`, `/` and whole powers; the form then gives an exact `Fraction`. Otherwise the result is rounded to `f64` one time. A 64-bit integer that `f64` cannot hold is an error, not a rounded value. The file `docs/number-forms.tsv` has the list of the number forms of every function.
+
 Each task has a guide page. See also the [guide index](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/index.md).
 
 - [Compute simply supported beam reactions and deflection](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/simply-supported-beam-deflection.md): point, uniform, partial uniform, triangular and moment loads.

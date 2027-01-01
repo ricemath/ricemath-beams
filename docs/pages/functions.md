@@ -46,6 +46,10 @@ assert_eq!(beam.at(2.0, 1.0, 1.0).unwrap().moment, 10.0); // moment in the middl
 
 ![Five ways to hold a beam: two simple supports, a cantilever, fixed at both ends, a propped cantilever and an overhang, each with one load arrow](../images/beam-support-types.svg)
 
+Number types: each function `name` takes `f64`. Its form `name_f32` takes `f32` and rounds the result one time. A function that takes measured numbers has `name_u`. Its form `name_ratio` takes integers and exact ratios. For example, `influence_reaction_a(4.0, 1.0)` gives `0.75`, `influence_reaction_a_f32(4.0, 1.0)` gives `0.75`, and `influence_reaction_a_ratio(4, (1, 3))` gives `0.9166666666666666`, the rounded value of the exact ratio 11/12.
+
+A ratio result is exact only when the function has a formula that uses only `+`, `-`, `*`, `/` and whole powers; the form then gives an exact `Fraction`. Otherwise the result is rounded to `f64` one time. A 64-bit integer that `f64` cannot hold is an error, not a rounded value. The file `docs/number-forms.tsv` has the list of the number forms of every function.
+
 ## Words to know
 
 - **[Beam](https://en.wikipedia.org/wiki/Beam_(structure))**: a long bar that carries weight across a gap.
