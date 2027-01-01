@@ -248,8 +248,9 @@ sub _call {
 }
 
 # The whole-beam result has a trailing integer availability flag.
-sub _whole {
-    my ( $precision, @values ) = @_;
+sub beam_check {
+    my @values    = @_;
+    my $precision = 'double';
     croak 'beam_check expects 7 arguments' if @values != 7;
     my $kind = $values[1];
     croak 'case_kind must be an integer from 0 to 7'
@@ -272,7 +273,6 @@ sub _whole {
     $out{span_ratio}     = undef if !$out{has_span_ratio};
     return \%out;
 }
-sub beam_check { return _whole( 'double', @_ ); }
 push @EXPORT_OK, qw(beam_check);
 
 # Loads of one span, packed as C load records.

@@ -9,7 +9,12 @@ from typing import NamedTuple
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
-UNITS = {"e": "force/length^2", "i": "length^4", "case_kind": "dimensionless (integer 0..7)", "load": "force for point cases, force/length for uniform cases"}
+UNITS = {
+    "e": "force/length^2",
+    "i": "length^4",
+    "case_kind": "dimensionless (integer 0..7)",
+    "load": "force for point cases, force/length for uniform cases",
+}
 
 
 class Export(NamedTuple):
@@ -28,7 +33,8 @@ def parse(text: str) -> tuple[list[Export], list[str]]:
     structs = {
         alias: fields.replace(" ", "").split(",") + (["has_span_ratio"] if flag else [])
         for fields, flag, alias in re.findall(
-            r"typedef struct \w+ \{ (?:double|float) ([\w, ]+);( int32_t has_span_ratio;)? \} (\w+);", text
+            r"typedef struct \w+ \{ (?:double|float) ([\w, ]+);( int32_t has_span_ratio;)? \} (\w+);",
+            text,
         )
     }
     text = re.sub(r",\n\s+", ", ", text)  # a prototype may continue on a second line
@@ -108,7 +114,8 @@ def adapter(export: Export) -> str:
     scalar = "float" if name.endswith("_f32") else "double"
     args = ", ".join(
         f"(int32_t)integer_element(a[{n}], mxGetNumberOfElements(a[{n}]) == 1 ? 0 : k, 8)"
-        if key == "case_kind" else f"({scalar})value_at(a[{n}], k)"
+        if key == "case_kind"
+        else f"({scalar})value_at(a[{n}], k)"
         for n, key in enumerate(inputs)
     )
     values = [f"r.{field}" for field in fields] or ["r"]

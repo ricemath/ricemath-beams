@@ -25,7 +25,7 @@ my $rows = 0;
 # Given saved Rust results, when beam_check runs, then every stored field has the same bits.
 for my $line (@lines) {
     my ( $tag, $name, $type, $case, @bits ) = split /\s+/xms, $line;
-    next if $tag ne 'bits' || $type ne 'f64' || $name !~ /\Abeam_check::(\w+)\z/xms;
+    next if $tag ne 'bits' || $type ne 'f64' || $name !~ /\Abeam_check::\w+\z/xms;
     my ($group) = $name =~ /\Abeam_check::(\w+)\z/xms;
     my ($k)     = $case =~ /case=(\d+)/xms;
     my $got     = beam_check( 10 + $k, 1, 0, 2.5 + $k, 2100 + $k, 3.25 + $k, 3 + $k );
@@ -38,4 +38,20 @@ my $zero = beam_check( 4, 1, 0, 0, 1, 1, 1 );
 ok( !$zero->{has_span_ratio}, 'zero deflection has no ratio' );
 is( $zero->{span_ratio}, undef, 'absent ratio is undef' );
 like( dies { beam_check( 0, 1, 0, 1, 1, 1, 1 ) }, qr/length/xms, 'bad length' );
+
+# Given every case, when checked, then reactions equal the component call.
+my @kinds = ( 0, 1, 6, 7, 11, 12, 13, 14 );
+for my $kind ( 0 .. 7 ) {
+    my $out      = beam_check( 6, $kind, 2, 10, 2100, 3, 0.2 );
+    my @args     = $kind % 2 ? ( 6, 10, 0, 0 ) : ( 6, 2, 10, 0 );
+    my $expected = reactions( { kind => $kinds[$kind], args => \@args } );
+    is( [ @{$out}{qw(force_a force_b moment_a moment_b)} ],
+        [ @{$expected}{qw(force_a force_b moment_a moment_b)} ],
+        "case $kind reactions"
+    );
+    ok( $out->{has_span_ratio}, "case $kind has span ratio" );
+}
+like( dies { beam_check( 4, 1.5, 0, 1, 1, 1, 1 ) }, qr/case_kind/xms, 'fractional case rejected' );
+like( dies { beam_check( 4, 0,   5, 1, 1, 1, 1 ) }, qr/\ba\b/xms,     'invalid point position' );
+like( dies { beam_check( 4, 1,   0, 1, 0, 1, 1 ) }, qr/\be\b/xms,     'invalid stiffness' );
 done_testing;
