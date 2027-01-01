@@ -38,9 +38,9 @@
 - `cargo test --offline --locked -j 2 --test sverif`: 25 passed, 0 failed, 0 ignored (0.04 s).
 - Full `tools/gate.sh` runs pass all stages before the final XLL Wine harness, including
   workspace/no_std tests, strict linting, C, WebAssembly, Go, Python, Perl, MATLAB/Octave and Office.js.
-  The gate exits 1 at Wine: `wineserver: mkdir /run/user/1000/wine/server-fc02-140e009f: Read-only file system`.
+  The gate exits 1 at Wine: a read-only Wine runtime-directory error.
   Writable task-local `XDG_CACHE_HOME` and `GOLANGCI_LINT_CACHE` resolve the earlier staticcheck
-  cache failure. Wine still selects `/run/user/1000/wine` with local `XDG_RUNTIME_DIR` and `TMPDIR`;
+  cache failure. Wine still selects the protected runtime directory with local `XDG_RUNTIME_DIR` and `TMPDIR`;
   the sandbox also rejects creation of a private mount namespace. This machine has therefore
   **not** produced `GATE GREEN`. No gate step or test was changed or skipped for this limitation.
 - F1 is narrowed: the five requested functions now have fresh route O coverage. The other
@@ -57,7 +57,7 @@
 ## Recheck 2 (SVERIF-4-RECHECK-2)
 
 - `cargo test --offline --test sverif`: 25 passed, 0 failed, 0 ignored. No test was ignored, so no `#[ignore]` was removed.
-- `python3 -I -c 'import mpmath'` fails on this box; `~/.venvs/sverif/bin/python -I` has mpmath 1.4.1 but no sympy, and `tools/oracle/exact.py` imports sympy. The generator cannot rerun here, so no new oracle rows were drawn. The 640-row table is unchanged. The statements that need new rows stay SKIPPED with this reason.
+- `python3 -I -c 'import mpmath'` fails in this environment; the isolated oracle interpreter has mpmath 1.4.1 but no sympy, and `tools/oracle/exact.py` imports sympy. The generator cannot rerun here, so no new oracle rows were drawn. The 640-row table is unchanged. The statements that need new rows stay SKIPPED with this reason.
 - F1 stays open at grade B (D2.1, D2.5, D2.10, D2.15 and the other D2 rows: generator code absent for loaded_beam_supports, moving_max_moment_at, continuous_span_ends and extremes; D5.1 to D5.19: no binding runtime).
 - F2 stays open at grade D: `tests/*.rs` outside tests/sverif.rs still hold 50 lines with bare 1e-5 or 1e-12 bounds; they are outside the file set. The finite-difference bounds in tests/sverif.rs are closed by Fix R2 2 (route X, `K_X_*`; D4.6 evidence).
 - Fix R3 1 (F2, D7.2, D7.3): the bare 1e-5 and 1e-12 bounds in `tests/*.rs` other than tests/sverif.rs now use named constants with a stated route and `k`: `K_X_FD` (route X, 1e-5, finite difference of the moment against the shear) and `K_P` (route P, 1e-12, multiplied by the scale named at each use). The three-moment, influence and superposition blocks of tests/doc_examples.rs are replayed from the guides, so their `< 1e-12` bounds stay fixed text with a route H comment (`k_h = 1e-12`) above each test. The perturbation `1.0 + 1e-12` in tests/replay_guard.rs is not a bound and has a comment. No test is ignored; `tools/gate.sh` ends with GATE GREEN.
@@ -67,7 +67,7 @@
 
 - `cargo test --offline --test sverif`: 26 passed, 0 failed, 0 ignored (0.07 s). No test was ignored before this row, so no `#[ignore]` was removed.
 - F2 is closed by Fix R3 1. Command: `grep -nE '1e-5|1e-12' tests/*.rs`, without tests/sverif.rs and without the lines that use `K_X_FD`, `K_P` or a `const`. Output: 9 lines with `< 1e-12` in tests/doc_examples.rs (lines 260 to 327). Each block has a route H comment above it with `k_h = 1e-12` and the hand value (tests/doc_examples.rs lines 239, 271, 310). The other output is the comment and the factor `1.0 + 1e-12` in tests/replay_guard.rs lines 17 and 19. This factor is a perturbation, not a bound. No bare bound without a route remains.
-- `python3 -I -c 'import mpmath'` fails on this box. `~/.venvs/sverif/bin/python -I` has mpmath 1.4.1 but no sympy, and `tools/oracle/exact.py` imports sympy. The generator cannot run here, so no new oracle rows were drawn. The table has 1130 rows (from Fix R3 2) and all of them pass. The statements that need new rows stay SKIPPED with this reason.
+- `python3 -I -c 'import mpmath'` fails in this environment. the isolated oracle interpreter has mpmath 1.4.1 but no sympy, and `tools/oracle/exact.py` imports sympy. The generator cannot run here, so no new oracle rows were drawn. The table has 1130 rows (from Fix R3 2) and all of them pass. The statements that need new rows stay SKIPPED with this reason.
 - F1 stays open at grade B. Fix R3 2 added rows for loaded_beam_supports, moving_max_moment_at, continuous_span_ends, closed-support extremes and short partial-uniform loads. These rows are still not present: `continuous_extremes` rows, 20 points for each beam type and support pair, route S random points, influence functions with 20 points, and large-span and near-support cases. The D5 binding statements and the D1, D3, D6 and D7 statements that need a tool are also not done. No code was found wrong.
 - The grade is the lowest grade of the open findings: B.
 
@@ -195,8 +195,8 @@ below. No coverage run is claimed or required as numerical correctness evidence.
 | D5.2 | PASS | C export checker and `capi/tests/replay.rs`: engine_single and engine_double pass. |
 | D5.3 | PASS | C export checker: 420 checks, 0 failed; C replay covers scalar influence fixture rows. |
 | D5.4 | PASS | C export checker and `capi/tests/mutants_1_couple_positions.rs`: continuous_extremes_export_matches_core passes. |
-| D5.5 | PASS | C library unit tests status_names and error_code_position_and_base_kind, plus capi replay: base status codes, encoded argument positions, all seven kind names and unknown handling. rm_beams_error_kind returns the numeric base kind; rm_beams_error_kind_name returns its name (the checklist conflates them). |
-| D5.6 | PASS | C library unit tests panic_detail, panic_code and error_code_position_and_base_kind inject/catch panics and check null arguments/output preservation in both precisions. Read invoke: catch_unwind wraps the common C boundary. This does not assert panic catching for a panic=abort build. |
+| D5.5 | PASS | C library unit tests metadata_and_layout, stateless_codes and errors_and_search, plus capi replay: base status codes, encoded argument positions, all seven kind names and unknown handling. rm_beams_error_kind returns the numeric base kind; rm_beams_error_kind_name returns its name (the checklist conflates them). |
+| D5.6 | PASS | C library unit tests panic_detail, panic_code, errors_and_search and engine_f32/f64::pointer_rules inject/catch panics and check null arguments/output preservation in both precisions. Read invoke: catch_unwind wraps the common C boundary. This does not assert panic catching for a panic=abort build. |
 | D5.7 | PASS | Node check-types: 3 exports, 3 declarations, 36 members match; replay: 10,863 fixture rows with equal bits. |
 | D5.8 | PASS | Node replay: 20 wrapper checks and both f64/f32 fixture errors pass. The old f64-only premise is superseded by the current f32 surface. |
 | D5.9 | PASS | `go -C go test -p 2 ./...`: pure Go package passes, including fixture/API tests. |
@@ -223,7 +223,7 @@ below. No coverage run is claimed or required as numerical correctness evidence.
 | D7.1 | PASS | `python3 tools/check_fixtures.py`: 5 files match tests/fixtures/MANIFEST; regeneration was not run |
 | D7.2 | SKIPPED | Read tests/sverif.rs compute/run: replay expected values come from the generated table, independent of Rust. Route P comparisons use two implementations as declared properties. This proves replay independence, not the universal no-self-reference statement for every test file. |
 | D7.3 | SKIPPED | F2 named-bound repair confirmed in tests/simple.rs (K_X_FD) and tests/moving.rs (K_P); tests/doc_examples.rs hand-value bounds have route comments. These coarse route X/P bounds are explicitly wider than 16*eps for some scales, so literal universal spec-bound compliance is not established. |
-| D7.4 | PASS | every `k` in both fixture files is 16 (or `-` for error rows); the "4 times the numpy error" part is not checked |
+| D7.4 | SKIPPED | `fixture_headers_and_ranges_are_consistent` passes the power-of-two k scan (k >= 16). The independent numpy-error factor was not regenerated; the full conjunctive requirement is unproved. |
 | D7.5 | PASS | `tests/sverif.rs` `d1_d7_text_scans`: no bare `#[ignore]` and no bare `#[should_panic]` in tests and src |
 | D7.6 | SKIPPED | `fixture_headers_and_ranges_are_consistent` passes row counts, k powers, span/stiffness endpoints and NoValue rows. Read its body: it does not check all near-support fractions, adjacent floats and 1e-6 partial lengths required by B11. The full hard-case scan remains open. |
 | D7.7 | PASS | 27 of the 35 specs have fixture rows; the other 8 have test files: continuous_extremes, fixed_partial_uniform, influence_deflection (also influence_slope), overhang_both (two types), propped_partial_uniform, search |
