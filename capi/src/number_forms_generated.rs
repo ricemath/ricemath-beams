@@ -7,153 +7,333 @@ use super::*;
 /// `out` is aligned and writable; detail is null or a separate writable record.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_beams_influence_reaction_a_ratio(
-    span: RmRatio, load_x: RmRatio, out: *mut f64, detail: *mut RmBeamsErrorDetail,
+    span: RmRatio,
+    load_x: RmRatio,
+    out: *mut f64,
+    detail: *mut RmBeamsErrorDetail,
 ) -> i32 {
-    let call = |_: &()| Ok(ricemath_beams::influence::influence_reaction_a(ratio_real(span, "span")?, ratio_real(load_x, "load_x")?)?);
+    let call = |_: &()| {
+        Ok(influence_reaction_a(
+            ratio_real(span, "span")?,
+            ratio_real(load_x, "load_x")?,
+        )?)
+    };
     // SAFETY: caller supplies writable separate output and detail; invoke checks null.
-    finish(unsafe { invoke(&(), out, &["span", "load_x", "out"], call) }, detail)
+    finish(
+        unsafe { invoke(&(), out, &["span", "load_x", "out"], call) },
+        detail,
+    )
 }
-
 
 /// Rounded `i64` input form of `rm_beams_influence_reaction_a`; the result is double.
 /// # Safety
 /// `out` is aligned and writable; detail is null or a separate writable record.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_beams_influence_reaction_a_i64(
-    span: i64, load_x: i64, out: *mut f64, detail: *mut RmBeamsErrorDetail,
+    span: i64,
+    load_x: i64,
+    out: *mut f64,
+    detail: *mut RmBeamsErrorDetail,
 ) -> i32 {
-    let call = |_: &()| Ok(ricemath_beams::influence::influence_reaction_a(integer_real(span, "span")?, integer_real(load_x, "load_x")?)?);
+    let call = |_: &()| {
+        Ok(influence_reaction_a(
+            integer_real(span, "span")?,
+            integer_real(load_x, "load_x")?,
+        )?)
+    };
     // SAFETY: caller supplies writable separate output and detail; invoke checks null.
-    finish(unsafe { invoke(&(), out, &["span", "load_x", "out"], call) }, detail)
+    finish(
+        unsafe { invoke(&(), out, &["span", "load_x", "out"], call) },
+        detail,
+    )
 }
-
 
 /// Rounded `ratio` input form of `rm_beams_influence_reaction_b`; the result is double.
 /// # Safety
 /// `out` is aligned and writable; detail is null or a separate writable record.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_beams_influence_reaction_b_ratio(
-    span: RmRatio, load_x: RmRatio, out: *mut f64, detail: *mut RmBeamsErrorDetail,
+    span: RmRatio,
+    load_x: RmRatio,
+    out: *mut f64,
+    detail: *mut RmBeamsErrorDetail,
 ) -> i32 {
-    let call = |_: &()| Ok(ricemath_beams::influence::influence_reaction_b(ratio_real(span, "span")?, ratio_real(load_x, "load_x")?)?);
+    let call = |_: &()| {
+        Ok(influence_reaction_b(
+            ratio_real(span, "span")?,
+            ratio_real(load_x, "load_x")?,
+        )?)
+    };
     // SAFETY: caller supplies writable separate output and detail; invoke checks null.
-    finish(unsafe { invoke(&(), out, &["span", "load_x", "out"], call) }, detail)
+    finish(
+        unsafe { invoke(&(), out, &["span", "load_x", "out"], call) },
+        detail,
+    )
 }
-
 
 /// Rounded `i64` input form of `rm_beams_influence_reaction_b`; the result is double.
 /// # Safety
 /// `out` is aligned and writable; detail is null or a separate writable record.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_beams_influence_reaction_b_i64(
-    span: i64, load_x: i64, out: *mut f64, detail: *mut RmBeamsErrorDetail,
+    span: i64,
+    load_x: i64,
+    out: *mut f64,
+    detail: *mut RmBeamsErrorDetail,
 ) -> i32 {
-    let call = |_: &()| Ok(ricemath_beams::influence::influence_reaction_b(integer_real(span, "span")?, integer_real(load_x, "load_x")?)?);
+    let call = |_: &()| {
+        Ok(influence_reaction_b(
+            integer_real(span, "span")?,
+            integer_real(load_x, "load_x")?,
+        )?)
+    };
     // SAFETY: caller supplies writable separate output and detail; invoke checks null.
-    finish(unsafe { invoke(&(), out, &["span", "load_x", "out"], call) }, detail)
+    finish(
+        unsafe { invoke(&(), out, &["span", "load_x", "out"], call) },
+        detail,
+    )
 }
-
 
 /// Rounded `ratio` input form of `rm_beams_influence_shear`; the result is double.
 /// # Safety
 /// `out` is aligned and writable; detail is null or a separate writable record.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_beams_influence_shear_ratio(
-    span: RmRatio, section: RmRatio, load_x: RmRatio, out: *mut f64, detail: *mut RmBeamsErrorDetail,
+    span: RmRatio,
+    section: RmRatio,
+    load_x: RmRatio,
+    out: *mut f64,
+    detail: *mut RmBeamsErrorDetail,
 ) -> i32 {
-    let call = |_: &()| Ok(ricemath_beams::influence::influence_shear(ratio_real(span, "span")?, ratio_real(section, "section")?, ratio_real(load_x, "load_x")?)?);
+    let call = |_: &()| {
+        Ok(influence_shear(
+            ratio_real(span, "span")?,
+            ratio_real(section, "section")?,
+            ratio_real(load_x, "load_x")?,
+        )?)
+    };
     // SAFETY: caller supplies writable separate output and detail; invoke checks null.
-    finish(unsafe { invoke(&(), out, &["span", "section", "load_x", "out"], call) }, detail)
+    finish(
+        unsafe { invoke(&(), out, &["span", "section", "load_x", "out"], call) },
+        detail,
+    )
 }
-
 
 /// Rounded `i64` input form of `rm_beams_influence_shear`; the result is double.
 /// # Safety
 /// `out` is aligned and writable; detail is null or a separate writable record.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_beams_influence_shear_i64(
-    span: i64, section: i64, load_x: i64, out: *mut f64, detail: *mut RmBeamsErrorDetail,
+    span: i64,
+    section: i64,
+    load_x: i64,
+    out: *mut f64,
+    detail: *mut RmBeamsErrorDetail,
 ) -> i32 {
-    let call = |_: &()| Ok(ricemath_beams::influence::influence_shear(integer_real(span, "span")?, integer_real(section, "section")?, integer_real(load_x, "load_x")?)?);
+    let call = |_: &()| {
+        Ok(influence_shear(
+            integer_real(span, "span")?,
+            integer_real(section, "section")?,
+            integer_real(load_x, "load_x")?,
+        )?)
+    };
     // SAFETY: caller supplies writable separate output and detail; invoke checks null.
-    finish(unsafe { invoke(&(), out, &["span", "section", "load_x", "out"], call) }, detail)
+    finish(
+        unsafe { invoke(&(), out, &["span", "section", "load_x", "out"], call) },
+        detail,
+    )
 }
-
 
 /// Rounded `ratio` input form of `rm_beams_influence_moment`; the result is double.
 /// # Safety
 /// `out` is aligned and writable; detail is null or a separate writable record.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_beams_influence_moment_ratio(
-    span: RmRatio, section: RmRatio, load_x: RmRatio, out: *mut f64, detail: *mut RmBeamsErrorDetail,
+    span: RmRatio,
+    section: RmRatio,
+    load_x: RmRatio,
+    out: *mut f64,
+    detail: *mut RmBeamsErrorDetail,
 ) -> i32 {
-    let call = |_: &()| Ok(ricemath_beams::influence::influence_moment(ratio_real(span, "span")?, ratio_real(section, "section")?, ratio_real(load_x, "load_x")?)?);
+    let call = |_: &()| {
+        Ok(influence_moment(
+            ratio_real(span, "span")?,
+            ratio_real(section, "section")?,
+            ratio_real(load_x, "load_x")?,
+        )?)
+    };
     // SAFETY: caller supplies writable separate output and detail; invoke checks null.
-    finish(unsafe { invoke(&(), out, &["span", "section", "load_x", "out"], call) }, detail)
+    finish(
+        unsafe { invoke(&(), out, &["span", "section", "load_x", "out"], call) },
+        detail,
+    )
 }
-
 
 /// Rounded `i64` input form of `rm_beams_influence_moment`; the result is double.
 /// # Safety
 /// `out` is aligned and writable; detail is null or a separate writable record.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_beams_influence_moment_i64(
-    span: i64, section: i64, load_x: i64, out: *mut f64, detail: *mut RmBeamsErrorDetail,
+    span: i64,
+    section: i64,
+    load_x: i64,
+    out: *mut f64,
+    detail: *mut RmBeamsErrorDetail,
 ) -> i32 {
-    let call = |_: &()| Ok(ricemath_beams::influence::influence_moment(integer_real(span, "span")?, integer_real(section, "section")?, integer_real(load_x, "load_x")?)?);
+    let call = |_: &()| {
+        Ok(influence_moment(
+            integer_real(span, "span")?,
+            integer_real(section, "section")?,
+            integer_real(load_x, "load_x")?,
+        )?)
+    };
     // SAFETY: caller supplies writable separate output and detail; invoke checks null.
-    finish(unsafe { invoke(&(), out, &["span", "section", "load_x", "out"], call) }, detail)
+    finish(
+        unsafe { invoke(&(), out, &["span", "section", "load_x", "out"], call) },
+        detail,
+    )
 }
-
 
 /// Rounded `ratio` input form of `rm_beams_influence_deflection`; the result is double.
 /// # Safety
 /// `out` is aligned and writable; detail is null or a separate writable record.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_beams_influence_deflection_ratio(
-    span: RmRatio, section: RmRatio, load_x: RmRatio, e: RmRatio, i: RmRatio, out: *mut f64, detail: *mut RmBeamsErrorDetail,
+    span: RmRatio,
+    section: RmRatio,
+    load_x: RmRatio,
+    e: RmRatio,
+    i: RmRatio,
+    out: *mut f64,
+    detail: *mut RmBeamsErrorDetail,
 ) -> i32 {
-    let call = |_: &()| Ok(ricemath_beams::influence::influence_deflection(ratio_real(span, "span")?, ratio_real(section, "section")?, ratio_real(load_x, "load_x")?, ratio_real(e, "e")?, ratio_real(i, "i")?)?);
+    let call = |_: &()| {
+        Ok(ricemath_beams::influence::influence_deflection(
+            ratio_real(span, "span")?,
+            ratio_real(section, "section")?,
+            ratio_real(load_x, "load_x")?,
+            ratio_real(e, "e")?,
+            ratio_real(i, "i")?,
+        )?)
+    };
     // SAFETY: caller supplies writable separate output and detail; invoke checks null.
-    finish(unsafe { invoke(&(), out, &["span", "section", "load_x", "e", "i", "out"], call) }, detail)
+    finish(
+        unsafe {
+            invoke(
+                &(),
+                out,
+                &["span", "section", "load_x", "e", "i", "out"],
+                call,
+            )
+        },
+        detail,
+    )
 }
-
 
 /// Rounded `i64` input form of `rm_beams_influence_deflection`; the result is double.
 /// # Safety
 /// `out` is aligned and writable; detail is null or a separate writable record.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_beams_influence_deflection_i64(
-    span: i64, section: i64, load_x: i64, e: i64, i: i64, out: *mut f64, detail: *mut RmBeamsErrorDetail,
+    span: i64,
+    section: i64,
+    load_x: i64,
+    e: i64,
+    i: i64,
+    out: *mut f64,
+    detail: *mut RmBeamsErrorDetail,
 ) -> i32 {
-    let call = |_: &()| Ok(ricemath_beams::influence::influence_deflection(integer_real(span, "span")?, integer_real(section, "section")?, integer_real(load_x, "load_x")?, integer_real(e, "e")?, integer_real(i, "i")?)?);
+    let call = |_: &()| {
+        Ok(ricemath_beams::influence::influence_deflection(
+            integer_real(span, "span")?,
+            integer_real(section, "section")?,
+            integer_real(load_x, "load_x")?,
+            integer_real(e, "e")?,
+            integer_real(i, "i")?,
+        )?)
+    };
     // SAFETY: caller supplies writable separate output and detail; invoke checks null.
-    finish(unsafe { invoke(&(), out, &["span", "section", "load_x", "e", "i", "out"], call) }, detail)
+    finish(
+        unsafe {
+            invoke(
+                &(),
+                out,
+                &["span", "section", "load_x", "e", "i", "out"],
+                call,
+            )
+        },
+        detail,
+    )
 }
-
 
 /// Rounded `ratio` input form of `rm_beams_influence_slope`; the result is double.
 /// # Safety
 /// `out` is aligned and writable; detail is null or a separate writable record.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_beams_influence_slope_ratio(
-    span: RmRatio, section: RmRatio, load_x: RmRatio, e: RmRatio, i: RmRatio, out: *mut f64, detail: *mut RmBeamsErrorDetail,
+    span: RmRatio,
+    section: RmRatio,
+    load_x: RmRatio,
+    e: RmRatio,
+    i: RmRatio,
+    out: *mut f64,
+    detail: *mut RmBeamsErrorDetail,
 ) -> i32 {
-    let call = |_: &()| Ok(ricemath_beams::influence::influence_slope(ratio_real(span, "span")?, ratio_real(section, "section")?, ratio_real(load_x, "load_x")?, ratio_real(e, "e")?, ratio_real(i, "i")?)?);
+    let call = |_: &()| {
+        Ok(ricemath_beams::influence::influence_slope(
+            ratio_real(span, "span")?,
+            ratio_real(section, "section")?,
+            ratio_real(load_x, "load_x")?,
+            ratio_real(e, "e")?,
+            ratio_real(i, "i")?,
+        )?)
+    };
     // SAFETY: caller supplies writable separate output and detail; invoke checks null.
-    finish(unsafe { invoke(&(), out, &["span", "section", "load_x", "e", "i", "out"], call) }, detail)
+    finish(
+        unsafe {
+            invoke(
+                &(),
+                out,
+                &["span", "section", "load_x", "e", "i", "out"],
+                call,
+            )
+        },
+        detail,
+    )
 }
-
 
 /// Rounded `i64` input form of `rm_beams_influence_slope`; the result is double.
 /// # Safety
 /// `out` is aligned and writable; detail is null or a separate writable record.
 #[unsafe(no_mangle)]
 pub unsafe extern "C" fn rm_beams_influence_slope_i64(
-    span: i64, section: i64, load_x: i64, e: i64, i: i64, out: *mut f64, detail: *mut RmBeamsErrorDetail,
+    span: i64,
+    section: i64,
+    load_x: i64,
+    e: i64,
+    i: i64,
+    out: *mut f64,
+    detail: *mut RmBeamsErrorDetail,
 ) -> i32 {
-    let call = |_: &()| Ok(ricemath_beams::influence::influence_slope(integer_real(span, "span")?, integer_real(section, "section")?, integer_real(load_x, "load_x")?, integer_real(e, "e")?, integer_real(i, "i")?)?);
+    let call = |_: &()| {
+        Ok(ricemath_beams::influence::influence_slope(
+            integer_real(span, "span")?,
+            integer_real(section, "section")?,
+            integer_real(load_x, "load_x")?,
+            integer_real(e, "e")?,
+            integer_real(i, "i")?,
+        )?)
+    };
     // SAFETY: caller supplies writable separate output and detail; invoke checks null.
-    finish(unsafe { invoke(&(), out, &["span", "section", "load_x", "e", "i", "out"], call) }, detail)
+    finish(
+        unsafe {
+            invoke(
+                &(),
+                out,
+                &["span", "section", "load_x", "e", "i", "out"],
+                call,
+            )
+        },
+        detail,
+    )
 }
-
