@@ -925,7 +925,7 @@
         },
         {
           "name": "extreme_fibre",
-          "description": "Distance from the neutral axis, finite and nonnegative.",
+          "description": "Distance from the neutral axis, finite and greater than zero.",
           "type": "number",
           "dimensionality": "scalar"
         }

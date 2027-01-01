@@ -175,7 +175,7 @@ A zero deflection gives a blank ratio cell and presence 0.
 ```
 <!-- result of the formula above -->
 ```text
-PLACEHOLDER_BEAM_ERROR
+#NUM!: invalid_input (status 1): length must be finite and greater than 0
 ```
 
 **Method:** Calls the engine's whole-beam check and flattens its result into cells.
