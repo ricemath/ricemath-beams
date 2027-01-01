@@ -1634,6 +1634,10 @@ int32_t s = rm_beams_beam_check(6.0, RM_BEAMS_CASE_SIMPLE_UNIFORM, 0.0, 10000.0,
 printf("%d %.9g %.9g %.9g %d\n", (int)s, r.force_a, r.moment_value, r.largest_shear, r.has_span_ratio);
 ```
 
+```text
+0 30000 45000 30000 1
+```
+
 - **Method:** Joins the single functions of this library; no formula is written twice.
 
 ## Errors
