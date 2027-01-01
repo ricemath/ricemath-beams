@@ -157,12 +157,6 @@ def structured_wrapper(
     @wraps(plain)
     def call(*args: object, **kwargs: object) -> object:
         bound = sig.bind(*args, **kwargs)
-        values = []
-        for key, value in bound.arguments.items():
-            if key == "case":
-                continue
-            values.extend(input_leaves(list(value.values()) if key == "load" else value))
-        use_single = force_single or single_inputs(values)
         for key, value in bound.arguments.items():
             if key == "case":
                 continue
@@ -170,6 +164,11 @@ def structured_wrapper(
                 bound.arguments[key] = {k: checked_input(v) for k, v in value.items()}
             else:
                 bound.arguments[key] = checked_input(value)
+        values = []
+        for key, value in bound.arguments.items():
+            if key != "case":
+                values.extend(input_leaves(list(value.values()) if key == "load" else value))
+        use_single = force_single or single_inputs(values)
         if use_single:
             single_values(values)
         return (single if use_single else plain)(*bound.args, **bound.kwargs)

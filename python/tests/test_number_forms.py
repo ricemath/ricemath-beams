@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Kevin J. Rice
 """Given the number-form catalogue, prove dispatch, coverage and conversion boundaries."""
 
+import ast
 import csv
 import inspect
 import re
@@ -110,3 +111,66 @@ def test_catalogue_coverage() -> None:
                     name,
                     form,
                 )
+
+
+@pytest.mark.parametrize(
+    "row", [r for r in ROWS if r["module"] == "moving"], ids=lambda r: r["function"]
+)
+def test_moving_catalogue_example(row: dict[str, str]) -> None:
+    """Given each moving-load example, when scalar leaves are f32, then native bits agree."""
+    np = pytest.importorskip("numpy")
+    args = ast.literal_eval(row["example"].replace("&[", "["))
+    name = row["function"]
+    call = getattr(beams, name)
+    singles = [
+        np.array(v, dtype=np.float32) if isinstance(v, list) else np.float32(v) for v in args
+    ]
+    assert call(*singles) == getattr(beams, name + "_f32")(*args)
+    integer_args = [list(map(int, v)) if isinstance(v, list) else int(v) for v in args]
+    assert call(*integer_args) == call(*args)
+    # A one-shot axle iterator is part of the existing ctypes input contract.
+    iterators = [iter(v) if isinstance(v, list) else v for v in args]
+    assert call(*iterators) == call(*args)
+    with pytest.raises(TypeError):
+        call(Fraction(args[0]), *args[1:])
+    with pytest.raises((ValueError, OverflowError)):
+        call(2**53 + 1, *args[1:])
+
+
+def test_beam_check_catalogue_example() -> None:
+    """Given the beam-check example, when all real inputs are f32, then native results agree."""
+    np = pytest.importorskip("numpy")
+    row = next(r for r in ROWS if r["function"] == "beam_check")
+    values = [
+        float(v)
+        for v in re.findall(
+            r"[0-9]+(?:\.[0-9]+)?(?:e[+-]?[0-9]+)?", row["example"].replace("_f64", "")
+        )
+    ]
+    length, load, e, i, fibre = values
+    args = (length, beams.BeamCase.SIMPLE_UNIFORM, e, i, fibre)
+    singles = (np.float32(length), args[1], *map(np.float32, args[2:]))
+    assert beams.beam_check(*singles, w=np.float32(load)) == beams.beam_check_f32(*args, w=load)
+    with pytest.raises(TypeError):
+        beams.beam_check(*args, w=Fraction(load))
+
+
+def test_coverage_detects_removed_form(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given a removed scalar ratio wrapper, when audited, then coverage fails."""
+    monkeypatch.delattr(beams, SCALARS[0]["function"] + "_ratio")
+    with pytest.raises(AssertionError):
+        test_catalogue_coverage()
+
+
+@pytest.mark.needs_os
+def test_generated_files_are_current() -> None:
+    """Given the catalogue and header, when regenerated in check mode, then outputs agree."""
+    result = subprocess.run(
+        [sys.executable, "-I", "tools/gen_python_number_forms.py", "--check"],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=10,
+    )
+    assert result.returncode == 0, result.stdout + result.stderr
