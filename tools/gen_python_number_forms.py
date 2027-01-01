@@ -4,6 +4,7 @@ Standard library only. Run with --check to reject stale bindings, hints or page 
 """
 
 import csv
+import json
 import re
 import sys
 from pathlib import Path
@@ -35,6 +36,7 @@ def outputs() -> dict[Path, str]:
     hints = [START]
     excluded = []
     api = []
+    supported_names = set()
     for row in rows:
         name = row["function"]
         match = re.search(r"int32_t rm_beams_" + name + r"\(([^;]+)\);", header)
@@ -58,6 +60,7 @@ def outputs() -> dict[Path, str]:
         if row["ratio"] != "rounded" or f"rm_beams_{name}_ratio(" not in header:
             message = f"Python needs an implementation for catalogue result: {name}"
             raise ValueError(message)
+        supported_names.add(name)
         api.append(f"| `{name}_ratio` | `{name}_i64` | rounded `float` |")
         names = [m[1] for m in scalars if m]
         parameters = "(" + ", ".join(f'"{p}"' for p in names) + ")"
@@ -111,7 +114,17 @@ def outputs() -> dict[Path, str]:
         guide,
         flags=re.DOTALL,
     )
+    assistant_path = ROOT / "docs/assistant/functions.json"
+    assistant = json.loads(assistant_path.read_text(encoding="utf-8"))
+    for entry in assistant["functions"]:
+        name = entry["function"]
+        entry["forms"] = [name + "_f32"]
+        if name in supported_names:
+            entry["forms"].extend([name + "_ratio", name + "_i64"])
+    assistant_text = json.dumps(assistant, ensure_ascii=False, indent=1) + "\n"
     return {
+        assistant_path: assistant_text,
+        ROOT / "python/pyrmathbeams/assistant.json": assistant_text,
         guide_path: guide,
         ROOT / "python/pyrmathbeams/_number_forms.py": "\n".join(code) + "\n",
         stub: text,

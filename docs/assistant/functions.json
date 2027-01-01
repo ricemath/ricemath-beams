@@ -439,7 +439,9 @@
     }
    ],
    "forms": [
-    "influence_deflection_f32"
+    "influence_deflection_f32",
+    "influence_deflection_ratio",
+    "influence_deflection_i64"
    ],
    "example": {
     "arguments": {
@@ -488,7 +490,9 @@
     }
    ],
    "forms": [
-    "influence_moment_f32"
+    "influence_moment_f32",
+    "influence_moment_ratio",
+    "influence_moment_i64"
    ],
    "example": {
     "arguments": {
@@ -530,7 +534,9 @@
     }
    ],
    "forms": [
-    "influence_reaction_a_f32"
+    "influence_reaction_a_f32",
+    "influence_reaction_a_ratio",
+    "influence_reaction_a_i64"
    ],
    "example": {
     "arguments": {
@@ -571,7 +577,9 @@
     }
    ],
    "forms": [
-    "influence_reaction_b_f32"
+    "influence_reaction_b_f32",
+    "influence_reaction_b_ratio",
+    "influence_reaction_b_i64"
    ],
    "example": {
     "arguments": {
@@ -617,7 +625,9 @@
     }
    ],
    "forms": [
-    "influence_shear_f32"
+    "influence_shear_f32",
+    "influence_shear_ratio",
+    "influence_shear_i64"
    ],
    "example": {
     "arguments": {
@@ -675,7 +685,9 @@
     }
    ],
    "forms": [
-    "influence_slope_f32"
+    "influence_slope_f32",
+    "influence_slope_ratio",
+    "influence_slope_i64"
    ],
    "example": {
     "arguments": {
