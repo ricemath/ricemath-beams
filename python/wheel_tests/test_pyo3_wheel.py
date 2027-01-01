@@ -33,6 +33,13 @@ def verify(condition: object, message: str) -> None:
         pytest.fail(message)
 
 
+def innermost(function: object) -> object:
+    """Follow the __wrapped__ chain to the function that does the work."""
+    while (inner := getattr(function, "__wrapped__", None)) is not None:
+        function = inner
+    return function
+
+
 def compiled() -> ModuleType:
     """Return the compiled module in use, or fail."""
     module = sys.modules.get("pyrmathbeams._native_pyo3")
@@ -74,7 +81,14 @@ def test_fallback_to_the_ctypes_layer() -> None:
     missing = [n for n in pyrmathbeams.__all__ if not hasattr(fallback, n)]
     verify(vars(fallback)["_BACKEND"] == "ctypes", "the fallback does not use ctypes")
     verify(not missing, f"names missing in the ctypes fallback: {missing}")
-    verify(not hasattr(fallback.influence_moment, "__wrapped__"), "influence_moment is not ctypes")
+    verify(
+        not hasattr(innermost(fallback.influence_moment), "__wrapped__"),
+        "influence_moment is not ctypes",
+    )
+    verify(
+        innermost(fallback.influence_moment) is not innermost(pyrmathbeams.influence_moment),
+        "influence_moment is not ctypes",
+    )
     verify(
         fallback.influence_moment(10.0, 4.0, 6.0) == pyrmathbeams.influence_moment(10.0, 4.0, 6.0),
         "ctypes and pyo3 results differ",
@@ -86,7 +100,7 @@ def test_replay_runs_through_the_pyo3_module() -> None:
     module = compiled()
     for name in REPLAYED:
         for full in (name, name + "_f32"):
-            wrapped = getattr(getattr(pyrmathbeams, full), "__wrapped__", None)
+            wrapped = innermost(getattr(pyrmathbeams, full))
             verify(wrapped is getattr(module, full), f"{full} is not the pyo3 function")
 
 

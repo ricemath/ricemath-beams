@@ -2,6 +2,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import IntEnum
+from fractions import Fraction
 from typing import Protocol, TypeAlias, TypeVar, overload
 
 __version__: str
@@ -126,7 +127,17 @@ class SpanEnds:
     shear_left: float
     shear_right: float
 
-Seq: TypeAlias = Sequence[float]
+class _Float32(Protocol):
+    # Structural type for optional numpy.float32 inputs; no numpy dependency.
+
+    def __float__(self) -> float: ...
+    @property
+    def dtype(self) -> object: ...
+
+_Real: TypeAlias = float | int | Fraction | _Float32
+
+_FloatInput: TypeAlias = float | int | _Float32
+Seq: TypeAlias = Sequence[_FloatInput]
 Beam: TypeAlias = tuple[BeamKind | int, Seq]
 Spans: TypeAlias = Sequence[SpanLoad | Seq]
 
@@ -140,19 +151,19 @@ class UncertainExtremes(Protocol[_U]):
 UncertainBeam: TypeAlias = tuple[BeamKind | int, Sequence[float | _U]]
 
 @overload
-def influence_reaction_a(span: float, load_x: float) -> float: ...
+def influence_reaction_a(span: _Real, load_x: _Real) -> float: ...
 @overload
 def influence_reaction_a(span: _U, load_x: float | _U) -> _U: ...
 @overload
 def influence_reaction_a(span: float, load_x: _U) -> _U: ...
 @overload
-def influence_reaction_b(span: float, load_x: float) -> float: ...
+def influence_reaction_b(span: _Real, load_x: _Real) -> float: ...
 @overload
 def influence_reaction_b(span: _U, load_x: float | _U) -> _U: ...
 @overload
 def influence_reaction_b(span: float, load_x: _U) -> _U: ...
 @overload
-def influence_shear(span: float, section: float, load_x: float) -> float: ...
+def influence_shear(span: _Real, section: _Real, load_x: _Real) -> float: ...
 @overload
 def influence_shear(span: _U, section: float | _U, load_x: float | _U) -> _U: ...
 @overload
@@ -160,7 +171,7 @@ def influence_shear(span: float, section: _U, load_x: float | _U) -> _U: ...
 @overload
 def influence_shear(span: float, section: float, load_x: _U) -> _U: ...
 @overload
-def influence_moment(span: float, section: float, load_x: float) -> float: ...
+def influence_moment(span: _Real, section: _Real, load_x: _Real) -> float: ...
 @overload
 def influence_moment(span: _U, section: float | _U, load_x: float | _U) -> _U: ...
 @overload
@@ -168,12 +179,12 @@ def influence_moment(span: float, section: _U, load_x: float | _U) -> _U: ...
 @overload
 def influence_moment(span: float, section: float, load_x: _U) -> _U: ...
 def moving_max_moment_at(
-    span: float,
-    section: float,
+    span: _FloatInput,
+    section: _FloatInput,
     axles: Seq,
     spacings: Seq,
 ) -> MovingMoment: ...
-def moving_max_moment(span: float, axles: Seq, spacings: Seq) -> MovingMoment: ...
+def moving_max_moment(span: _FloatInput, axles: Seq, spacings: Seq) -> MovingMoment: ...
 
 class BeamCase(IntEnum):
     SIMPLE_POINT = 0
@@ -194,15 +205,15 @@ class BeamCheck:
     span_ratio: float | None
 
 def beam_check(
-    length: float,
+    length: _FloatInput,
     case: BeamCase,
-    e: float,
-    i: float,
-    extreme_fibre: float,
+    e: _FloatInput,
+    i: _FloatInput,
+    extreme_fibre: _FloatInput,
     *,
-    a: float | None = None,
-    p: float | None = None,
-    w: float | None = None,
+    a: _FloatInput | None = None,
+    p: _FloatInput | None = None,
+    w: _FloatInput | None = None,
 ) -> BeamCheck: ...
 def beam_check_f32(
     length: float,
@@ -224,7 +235,7 @@ def search_extremes(
 def continuous_span_ends(spans: Spans) -> tuple[SpanEnds, ...]: ...
 @overload
 def influence_deflection(
-    span: float, section: float, load_x: float, e: float, i: float
+    span: _Real, section: _Real, load_x: _Real, e: _Real, i: _Real
 ) -> float: ...
 @overload
 def influence_deflection(
@@ -245,7 +256,7 @@ def influence_deflection(
 @overload
 def influence_deflection(span: float, section: float, load_x: float, e: float, i: _U) -> _U: ...
 @overload
-def influence_slope(span: float, section: float, load_x: float, e: float, i: float) -> float: ...
+def influence_slope(span: _Real, section: _Real, load_x: _Real, e: _Real, i: _Real) -> float: ...
 @overload
 def influence_slope(
     span: _U, section: float | _U, load_x: float | _U, e: float | _U, i: float | _U
@@ -362,3 +373,39 @@ def stiffness_solve_f32(
 def stiffness_at_f32(
     spans: Sequence[StiffnessSpan], supports: Sequence[int], span: int, x: float
 ) -> Response: ...
+
+# @generated number forms: tools/gen_python_number_forms.py
+def influence_reaction_a_ratio(span: int | Fraction, load_x: int | Fraction) -> float: ...
+def influence_reaction_a_i64(span: int, load_x: int) -> float: ...
+def influence_reaction_b_ratio(span: int | Fraction, load_x: int | Fraction) -> float: ...
+def influence_reaction_b_i64(span: int, load_x: int) -> float: ...
+def influence_shear_ratio(
+    span: int | Fraction,
+    section: int | Fraction,
+    load_x: int | Fraction,
+) -> float: ...
+def influence_shear_i64(span: int, section: int, load_x: int) -> float: ...
+def influence_moment_ratio(
+    span: int | Fraction,
+    section: int | Fraction,
+    load_x: int | Fraction,
+) -> float: ...
+def influence_moment_i64(span: int, section: int, load_x: int) -> float: ...
+def influence_deflection_ratio(
+    span: int | Fraction,
+    section: int | Fraction,
+    load_x: int | Fraction,
+    e: int | Fraction,
+    i: int | Fraction,
+) -> float: ...
+def influence_deflection_i64(span: int, section: int, load_x: int, e: int, i: int) -> float: ...
+def influence_slope_ratio(
+    span: int | Fraction,
+    section: int | Fraction,
+    load_x: int | Fraction,
+    e: int | Fraction,
+    i: int | Fraction,
+) -> float: ...
+def influence_slope_i64(span: int, section: int, load_x: int, e: int, i: int) -> float: ...
+
+# end generated number forms

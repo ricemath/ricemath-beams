@@ -21,6 +21,7 @@ from ._errors import (
 from ._functions import RESULTS, BeamKind, LoadKind, NodeSupport, StiffnessSpan
 from ._functions import pair as _ctypes_pair
 from ._native import LIB, LibraryNotFoundError
+from ._number_forms import install as _install_number_forms
 from ._uncertain import NearLimitWarning, fallback
 from ._whole import BeamCase, BeamCheck, beam_check, beam_check_f32
 
@@ -153,3 +154,6 @@ __all__ = [
     "stiffness_solve",
     "stiffness_solve_f32",
 ]
+
+
+_install_number_forms(globals())

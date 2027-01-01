@@ -46,7 +46,10 @@ test("Given the catalogue, when read, then each form and source matches the pack
       "d=json.loads(Path('docs/assistant/functions.json').read_text()); " +
       "b=tomllib.loads(Path('docs/bibliography/functions.toml').read_text()); " +
       "w=tomllib.loads(Path('docs/bibliography/works.toml').read_text()); " +
-      "assert all(e['forms']==[e['function']+'_f32'] for e in d['functions']); " +
+      "h=Path('capi/include/ricemath_beams.h').read_text(); " +
+      "assert all(e['forms']==[e['function']+'_f32'] + " +
+      "[e['function']+s for s in ('_ratio','_i64') " +
+      "if 'rm_beams_'+e['function']+s+'(' in h] for e in d['functions']); " +
       "assert all(hasattr(p,f) for e in d['functions'] for f in e['forms']); " +
       "assert all(e['function'] in b for e in d['functions']); " +
       "assert all(e['source'] in {*w, 'derivation', 'definition'} for e in d['functions'])",

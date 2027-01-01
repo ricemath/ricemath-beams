@@ -1,0 +1,2 @@
+- Python influence functions select double, single precision, or rounded ratio inputs by type; generated `_ratio` and `_i64` calls expose the checked C forms. Integers that double cannot hold exactly and bool inputs are refused. The number-type page records structured exclusions.
+- Numeric dispatch wrappers preserve the selected backend when inspected, including structured single-precision calls; strict Python type checking needs no suppression.
