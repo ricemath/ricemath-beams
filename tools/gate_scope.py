@@ -48,7 +48,7 @@ NEEDS = {
     "sheets": ("wasm",),
     "xll": ("excel",),
     "kotlin": ("java",),
-    "php": ("java",),
+    "php": ("java",),  # The replay reads target/java/fixture_results.tsv.
     "vb": ("csharp", "java"),
 }
 # Slow steps that a change of languages only does not need.
@@ -112,7 +112,10 @@ def kept(changed: list[str]) -> set[str] | None:
     if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
-    langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
+    # First include dependents of changed code, then include build prerequisites.
+    # A prerequisite added for a replay is not itself changed code.
+    for _ in NEEDS:
+        langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
     return langs
@@ -217,7 +220,8 @@ def scoped_parts(text: str, langs: set[str]) -> str:
     omitted = []
     for part in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
         titles = [STEP.match(line)[1] for line in part.read_text().splitlines() if STEP.match(line)]
-        owners = {language(title) for title in titles}
+        owned = infrastructure_owner(part.name)
+        owners = {owned} if owned else {language(title) for title in titles}
         if owners and None not in owners and not owners & langs:
             omitted.append(part.relative_to(ROOT).as_posix())
     if omitted:
@@ -312,6 +316,13 @@ def self_test() -> int:
             (["docs/php.md"], {"php", "java"}),
             (["docs/guide/numbers-with-an-uncertainty.md"], None),
             (["kotlin/src/Main.kt"], {"kotlin", "java"}),
+            (["excel/src/functions.ts"], {"excel", "xll", "wasm"}),
+            (["excel-xll/src/xll.c"], {"xll", "excel", "wasm"}),
+            (["wasm/src/lib.rs"], {"wasm", "excel", "xll", "sheets"}),
+            (["php/src/Beam.php", "tests/simple.rs"], {"php", "java", "rust"}),
+            (["tools/gate.d/42-cargo.sh"], None),
+            (["tools/gate.d/42-php-go.sh"], None),
+            (["README.md.unknown"], None),
             (["vb/tests/Main.vb"], {"vb", "csharp", "java"}),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
@@ -320,11 +331,21 @@ def self_test() -> int:
         if kept(files) != want
     ]
     for lang in (*LANGUAGES, "rust", ""):
-        short, left_out = shorten(text, {lang} if lang else set())
+        langs = kept([LANGUAGES[lang][1][0] + "example"]) if lang in LANGUAGES else {lang}
+        langs.discard("")
+        short, left_out = shorten(text, langs)
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
         if any(language(title) == lang for title in left_out):
             errors.append(f"{lang}: its own step is left out")
+        for title, _ in sections(short):
+            if language(title) not in {None, *langs}:
+                errors.append(f"{lang}: unrelated binding step remains: {title}")
+        if lang == "rust" and 'step "cargo test"' not in short:
+            errors.append("tests/: Rust tests are left out")
+        for title in REPOSITORY | {"user pages: plain words, Languages line, footer"}:
+            if f'step "{title}"' not in short:
+                errors.append(f"{lang}: repository check is left out: {title}")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     sample = """#!/usr/bin/env bash
