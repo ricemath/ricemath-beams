@@ -220,3 +220,26 @@ with TemporaryDirectory() as folder:
     assert git("status", "--porcelain").stdout == ""
 `);
 });
+
+test("Given the last plain-function gaps, each language implements or explains them", () => {
+  run(`
+wanted = {
+    "ada": {"beam_check", "kind_name"},
+    "cobol": {"kind_name", "version"},
+    "excel": {"beam_check", "kind_name"},
+    "excel-xll": {"beam_check", "kind_name", "version"},
+    "fortran": {"beam_check"},
+}
+root = Path.cwd()
+lost = coverage.absent(coverage.functions(root), {
+    language: coverage.names(root, language) for language in wanted
+})
+rows = coverage.exceptions(root)
+for language, functions in wanted.items():
+    for name in functions:
+        assert (language, name) not in coverage.read_gaps(root / coverage.GAPS), (language, name)
+        assert not coverage.check({(language, name)} & lost, [
+            row for row in rows if row[0] == language and row[1] == name
+        ], set()), (language, name)
+`);
+});
