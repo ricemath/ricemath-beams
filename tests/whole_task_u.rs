@@ -9,7 +9,7 @@ fn m(v: f64, s: f64) -> Measured<f64> {
 
 #[test]
 fn values_are_the_plain_results_bit_for_bit() {
-    let cases = [
+    let cases: [(BeamCase<f64>, BeamCase<Measured<f64>>); 5] = [
         (
             BeamCase::SimplePoint { a: 2.0, p: 500.0 },
             BeamCase::SimplePoint {
@@ -39,15 +39,14 @@ fn values_are_the_plain_results_bit_for_bit() {
     ];
     for (plain_case, measured_case) in cases {
         let plain = beam_check(6.0, plain_case, 210e9, 8.356e-5, 0.15).unwrap();
-        let Ok(u) = beam_check_u(
+        let u = beam_check_u(
             m(6.0, 0.0),
             measured_case,
             m(210e9, 0.0),
             m(8.356e-5, 0.0),
             m(0.15, 0.0),
-        ) else {
-            continue;
-        };
+        )
+        .unwrap();
         assert_eq!(u.force_a.value.to_bits(), plain.reactions.force_a.to_bits());
         assert_eq!(u.stress.value.to_bits(), plain.stress.to_bits());
         assert_eq!(
