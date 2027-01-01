@@ -72,8 +72,6 @@ def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
     if name.startswith("tests/"):
         return "rust"
-    if name.startswith(NEUTRAL) or name in {"AGENTS.md", "README.md", "CHANGELOG.md"}:
-        return ""
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -87,9 +85,13 @@ def owner(name: str) -> str | None:
         return infrastructure_owner(name)
     # Text pages without a language reader still go through the repository checks.
     if (
-        name.startswith("docs/")
-        and name not in ALL_LANGUAGES
-        and Path(name).suffix in {".md", ".txt", ".rst"}
+        name.startswith(NEUTRAL)
+        or name in {"AGENTS.md", "README.md", "CHANGELOG.md"}
+        or (
+            name.startswith("docs/")
+            and name not in ALL_LANGUAGES
+            and Path(name).suffix in {".md", ".txt", ".rst"}
+        )
     ):
         return ""
     return None
@@ -171,6 +173,7 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
 
 def setup_line(line: str) -> bool:
     """Recognize assignments without mistaking an environment-prefixed command for setup."""
+    line = line.strip()
     if re.fullmatch(r"mkdir -p target/[\w./ -]+\s*", line):
         return True
     if not SETUP.fullmatch(line):
@@ -187,7 +190,7 @@ def setup_line(line: str) -> bool:
 
 def names(body: str) -> set[str]:
     """Return the variables and functions that the lines set."""
-    variables = re.findall(r"^\s*(?:export\s+)?([A-Za-z_]\w*)\+?=", body, re.MULTILINE)
+    variables = re.findall(r"^(?:export\s+)?([A-Za-z_]\w*)\+?=", body, re.MULTILINE)
     functions = re.findall(r"^\s*(?:function\s+)?([A-Za-z_]\w*)\s*\(\)", body, re.MULTILINE)
     return {*variables, *functions}
 
@@ -195,7 +198,7 @@ def names(body: str) -> set[str]:
 def uses(later: str, name: str) -> bool:
     """Tell whether the later lines use the name before they set it again."""
     use = re.search(
-        rf"\$\{{?{name}\b|(?:^|[;&|(!]|\b(?:if|then|do|else)\b)\s*{name}(?![\w=+(-])",
+        rf"\$\{{?{name}\b|(?:^|[;&|(!]|\b(?:if|then|do|else)\b)\s*{name}(?![\w=+(-]|\s*=)",
         later,
         re.MULTILINE,
     )
@@ -288,6 +291,33 @@ def valid(text: str) -> bool:
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
 
 
+def check_gate_scope(text: str, lang: str) -> list[str]:
+    """Check that a real gate retains its checks and excludes unrelated bindings."""
+    errors = []
+    langs = kept([LANGUAGES[lang][1][0] + "example"]) if lang in LANGUAGES else {lang}
+    langs.discard("")
+    short, left_out = shorten(text, langs)
+    if not valid(short):
+        errors.append(f"{lang}: the shell cannot read the shorter gate")
+    if any(language(title) == lang for title in left_out):
+        errors.append(f"{lang}: its own step is left out")
+    errors.extend(
+        f"{lang}: unrelated binding step remains: {title}"
+        for title, _ in sections(short)
+        if language(title) not in {None, *langs}
+    )
+    if lang == "rust" and 'step "cargo test"' not in short:
+        errors.append("tests/: Rust tests are left out")
+    errors.extend(
+        f"{lang}: repository check is left out: {title}"
+        for title in REPOSITORY | {"user pages: plain words, Languages line, footer"}
+        if f'step "{title}"' not in short
+    )
+    if "GATE GREEN (SCOPED)" not in short:
+        errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    return errors
+
+
 def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     text = GATE.read_text()
@@ -331,23 +361,7 @@ def self_test() -> int:
         if kept(files) != want
     ]
     for lang in (*LANGUAGES, "rust", ""):
-        langs = kept([LANGUAGES[lang][1][0] + "example"]) if lang in LANGUAGES else {lang}
-        langs.discard("")
-        short, left_out = shorten(text, langs)
-        if not valid(short):
-            errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
-            errors.append(f"{lang}: its own step is left out")
-        for title, _ in sections(short):
-            if language(title) not in {None, *langs}:
-                errors.append(f"{lang}: unrelated binding step remains: {title}")
-        if lang == "rust" and 'step "cargo test"' not in short:
-            errors.append("tests/: Rust tests are left out")
-        for title in REPOSITORY | {"user pages: plain words, Languages line, footer"}:
-            if f'step "{title}"' not in short:
-                errors.append(f"{lang}: repository check is left out: {title}")
-        if "GATE GREEN (SCOPED)" not in short:
-            errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+        errors.extend(check_gate_scope(text, lang))
     sample = """#!/usr/bin/env bash
 step "user pages: plain words"
 echo repository
