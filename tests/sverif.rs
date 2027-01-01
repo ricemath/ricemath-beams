@@ -1246,3 +1246,15 @@ fn d3_side_values_and_signs() {
     assert!(overhang::OverhangBothUniform::new(0.0_f64, 4.0, 0.0, 1.0).is_ok());
     assert!(overhang::OverhangBothUniform::new(-1.0_f64, 4.0, 0.0, 1.0).is_err());
 }
+
+// Given the current repository, when the report is read, then available checkers are not called missing.
+#[test]
+fn report_names_available_checkers() {
+    let text = std::fs::read_to_string(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("docs/sverif/report.md"),
+    )
+    .expect("verification report");
+    assert!(!text.contains("no doc linter or citation checker exists in the repository"));
+    assert!(text.contains("tools/bibliography.py --check"));
+    assert!(text.contains("tools/check_specs.py"));
+}
