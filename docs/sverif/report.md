@@ -256,3 +256,23 @@ change, recorded in `CHANGELOG.d/sverif-open-findings.md`.
 
 No SVERIF test was ignored on this base, so no ignore attribute was removed.
 The full gate is reserved for the factory; this session does not claim GATE GREEN.
+
+Focused validation of this repair:
+
+- `cargo test --offline --locked -j 2 --test sverif --test sverif_compile`:
+  30 + 3 passed; all enabled. Strict Clippy for both test targets passes.
+- `cargo test --offline --locked -j 2 --test moving --test mutants_1_moving_continuous
+  --test mutants_5_moving_overhang --test mutants_7_moving_continuous
+  --test mutants_8_moving_continuous`: 30 passed across the five binaries.
+- The no-default-features moving/SVERIF/API checks pass (12 + 29 + 3, before
+  adding the final documentation-evidence regression).
+- C replay, threads and couple-position regressions: 10 passed. C smoke passes;
+  export checks: 420 checks, 0 failed; export-checker self-tests: 9 passed.
+- Python suite: 817 passed in 13.47 seconds with the rebuilt shared library.
+  Pure Go suite: PASS. WebAssembly: all 10,863 fixture rows match native bits;
+  all 5 README tests pass with `RICEMATH_BEAMS_WASM` set to the built module.
+- Spec, bibliography, fixture MANIFEST, number-form and parts checks pass;
+  rustfmt and diff whitespace checks pass.
+
+Remaining work is specified per followup group. The SymPy source archive is
+requested as offline input; existing generated oracle rows remain unchanged.
