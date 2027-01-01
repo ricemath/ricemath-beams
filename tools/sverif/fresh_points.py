@@ -266,6 +266,96 @@ def draw_moving_continuous(add: Callable[..., None], seed: int, kind: str, suffi
                 add_function(add, specs["continuous_at"], args, suffix)
 
 
+def draw_continuous_extremes(add: Callable[..., None], seed: int, kind: str, suffix: str) -> None:
+    """Draw per-span peak moment and deflection rows for one, two, three and five spans.
+
+    The peaks come from the exact piecewise model of the whole continuous beam (route S),
+    restricted to each span; the value scale comes from the continuous_at route O scale.
+    """
+    rng = Rng(f"{seed}continuous_extremes{kind}")
+    Q = gf.sympy.Rational
+    rows = 0
+    attempts = 0
+    while rows < 24 and attempts < 200:
+        n = (1, 2, 3, 5)[attempts % 4]
+        attempts += 1
+        spans: list[float] = []
+        for _ in range(n):
+            length = gf.to_type(10 ** rng.uniform(-0.5, 1.5), kind)
+            spans.extend(
+                [
+                    length,
+                    gf.to_type(rng.uniform(-3, 10), kind),
+                    gf.to_type(rng.uniform(-5, 20), kind),
+                    gf.to_type(length * rng.uniform(0.1, 0.9), kind),
+                ]
+            )
+        e, i = gf.to_type(rng.uniform(0.5, 4), kind), gf.to_type(rng.uniform(0.5, 4), kind)
+        sol, pos = fm._cont_model(fm._spans([n, *spans]))
+        ei = mpf(e) * mpf(i)
+        cands = (
+            [(v, x, t) for v, x, t in sol.moment_candidates()],
+            [(v / ei, x, t) for v, x, t in sol.deflection_candidates()],
+        )
+        out: list = []
+        scales: list = []
+        ok = True
+        for k in range(n):
+            lo, hi = mpf(Q(pos[k])), mpf(Q(pos[k + 1]))
+            for field, field_cands in ((1, cands[0]), (3, cands[1])):
+                inside = [c for c in field_cands if lo <= c[1] <= hi]
+                top = max(abs(c[0]) for c in inside)
+                near = [c for c in inside if abs(c[0]) >= top * (1 - mpf(10) ** -9)]
+                if top == 0 or any(c[0] * near[0][0] < 0 for c in near):
+                    ok = False
+                    break
+                best = sorted(
+                    [c for c in near if abs(abs(c[0]) - top) <= top * mpf(10) ** -60],
+                    key=lambda c: c[1],
+                )[0]
+                if best[2] == "left":
+                    ok = False
+                    break
+                x = best[1] - lo
+                args = [n, *spans, k, x, e, i]
+                margs = [mpf(v) for v in args]
+
+                def value(v: list, k: int = k, margs: list = margs) -> list:
+                    full = [*margs[: 2 + 4 * n - 1 + 1]]
+                    full[1 + 4 * n] = margs[1 + 4 * n]
+                    full[2 + 4 * n] = v[0]
+                    return fm.continuous_at_value(fm.MP, [*full[: 2 + 4 * n], *margs[3 + 4 * n :]])
+
+                o, sc, dx = gf.cond_scale(
+                    lambda v, margs=margs: fm.continuous_at_value(
+                        fm.MP, [*margs[: 2 + 4 * n], v[0], *margs[3 + 4 * n :]]
+                    ),
+                    [x],
+                    want_d=1,
+                )
+                sc = fm.continuous_at_scale(
+                    [*margs[: 2 + 4 * n], x, *margs[3 + 4 * n :]], o, sc
+                )
+                near_x = [c for c in near if abs(c[1] - best[1]) > mpf(10) ** -9 * pos[-1]]
+                if near_x:
+                    xscale = mpf("inf")
+                elif best[2] == "stat":
+                    g = dx[field - 1]
+                    xscale = (
+                        gf.POSITION_FACTOR * max(sc[field - 1] / abs(g), 2 * abs(x))
+                        if g != 0
+                        else mpf("inf")
+                    )
+                else:
+                    xscale = gf.POSITION_FACTOR * 2 * abs(x)
+                out += [best[0], x]
+                scales += [sc[field], xscale]
+        if not ok:
+            continue
+        add("continuous_extremes" + suffix, "extremes", fmt([n, *spans, 0]) + ";" + fmt([e, i]), out, scales)
+        rows += 1
+
+
 def draw_elastic_influence(add: Callable[..., None], seed: int, kind: str, suffix: str) -> None:
     """Evaluate the checked unit-force form for displacement and its derivative at fresh points."""
     rng = Rng(f"{seed}elastic_influence{kind}")
@@ -444,6 +534,7 @@ def main() -> None:
             draw_supports(add, args.seed, kind, suffix)
             draw_short_partial(add, args.seed, kind, suffix)
             draw_remaining(add, args.seed, kind, suffix)
+            draw_continuous_extremes(add, args.seed, kind, suffix)
     up = "upstream none"
     if args.upstream_src:
         up += " (path given, no code read)"
