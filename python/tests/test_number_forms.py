@@ -9,6 +9,7 @@ import struct
 import subprocess
 import sys
 from fractions import Fraction
+from operator import itemgetter
 from pathlib import Path
 
 import pyrmathbeams as beams
@@ -20,7 +21,7 @@ with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as stream:
 SCALARS = [r for r in ROWS if r["module"] == "influence"]
 
 
-@pytest.mark.parametrize("row", SCALARS, ids=lambda r: r["function"])
+@pytest.mark.parametrize("row", SCALARS, ids=itemgetter("function"))
 def test_catalogue_examples(row: dict[str, str]) -> None:
     """Given each scalar example, when every form runs, then it preserves native bits."""
     name = row["function"]
@@ -36,7 +37,7 @@ def test_catalogue_examples(row: dict[str, str]) -> None:
     assert plain(*map(np.float32, args)) == getattr(beams, name + "_f32")(*args)
 
 
-@pytest.mark.parametrize("row", SCALARS, ids=lambda r: r["function"])
+@pytest.mark.parametrize("row", SCALARS, ids=itemgetter("function"))
 def test_rounded_integer_boundary(row: dict[str, str]) -> None:
     """Given 2^53+1, when rounded forms receive it, then conversion is refused."""
     name = row["function"]
@@ -114,7 +115,7 @@ def test_catalogue_coverage() -> None:
 
 
 @pytest.mark.parametrize(
-    "row", [r for r in ROWS if r["module"] == "moving"], ids=lambda r: r["function"]
+    "row", [r for r in ROWS if r["module"] == "moving"], ids=itemgetter("function")
 )
 def test_moving_catalogue_example(row: dict[str, str]) -> None:
     """Given each moving-load example, when scalar leaves are f32, then native bits agree."""

@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parents[2]
 
 @pytest.mark.parametrize("language", ["C", "Python"])
 @pytest.mark.parametrize(
-    ("present", "check", "expected"),
+    "case",
     [("current", True, 0), ("stale", True, 1), (None, True, 1), (None, False, 0)],
 )
 def test_shared_generator_runner(
@@ -20,11 +20,10 @@ def test_shared_generator_runner(
     monkeypatch: pytest.MonkeyPatch,
     capsys: pytest.CaptureFixture[str],
     language: str,
-    present: str | None,
-    check: bool,
-    expected: int,
+    case: tuple[str | None, bool, int],
 ) -> None:
     """Given generated text, when writing or checking, then both languages preserve the contract."""
+    present, check, expected = case
     runner = runpy.run_path(str(ROOT / "tools/gen_c_number_forms.py"))["main"]
     monkeypatch.setitem(runner.__globals__, "ROOT", tmp_path)
     monkeypatch.setattr(sys, "argv", ["generator", "--check"] if check else ["generator"])
