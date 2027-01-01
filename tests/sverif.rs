@@ -116,6 +116,17 @@ fn continuous_values<T: Float, const N: usize>(
     Ok(vec![r.shear, r.moment, r.slope, r.deflection])
 }
 
+fn extremes_values<T: Float, const N: usize>(
+    spans: Vec<SpanLoad<T>>,
+    a: &[T],
+) -> Result<Vec<T>, Error> {
+    let spans: [SpanLoad<T>; N] = spans.try_into().expect("N spans");
+    Ok(continuous::continuous_extremes(&spans, a[0], a[1])?
+        .iter()
+        .flat_map(|r| [r.moment.value, r.moment.x, r.deflection.value, r.deflection.x])
+        .collect())
+}
+
 fn ends<T: Float, const N: usize>(spans: Vec<SpanLoad<T>>) -> Result<Vec<T>, Error> {
     let spans: [SpanLoad<T>; N] = spans.try_into().expect("N spans");
     Ok(continuous_span_ends(&spans)?
@@ -215,6 +226,16 @@ fn compute<T: Float>(f: &str, what: &str, c: &[T], a: &[T]) -> Result<Vec<T>, Er
                 2 => continuous_values::<T, 2>(spans, rest),
                 3 => continuous_values::<T, 3>(spans, rest),
                 5 => continuous_values::<T, 5>(spans, rest),
+                n => panic!("unsupported span count {n}"),
+            }
+        }
+        "continuous_extremes" => {
+            let (spans, _) = spans(&[c, &[T::ZERO; 4]].concat());
+            match spans.len() {
+                1 => extremes_values::<T, 1>(spans, a),
+                2 => extremes_values::<T, 2>(spans, a),
+                3 => extremes_values::<T, 3>(spans, a),
+                5 => extremes_values::<T, 5>(spans, a),
                 n => panic!("unsupported span count {n}"),
             }
         }

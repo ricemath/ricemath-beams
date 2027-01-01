@@ -317,25 +317,17 @@ def draw_continuous_extremes(add: Callable[..., None], seed: int, kind: str, suf
                     ok = False
                     break
                 x = best[1] - lo
-                args = [n, *spans, k, x, e, i]
-                margs = [mpf(v) for v in args]
+                margs = [mpf(v) for v in [n, *spans, k, x, e, i]]
 
-                def value(v: list, k: int = k, margs: list = margs) -> list:
-                    full = [*margs[: 2 + 4 * n - 1 + 1]]
-                    full[1 + 4 * n] = margs[1 + 4 * n]
-                    full[2 + 4 * n] = v[0]
-                    return fm.continuous_at_value(fm.MP, [*full[: 2 + 4 * n], *margs[3 + 4 * n :]])
+                frozen = (0, 1 + 4 * n)
 
-                o, sc, dx = gf.cond_scale(
-                    lambda v, margs=margs: fm.continuous_at_value(
-                        fm.MP, [*margs[: 2 + 4 * n], v[0], *margs[3 + 4 * n :]]
-                    ),
-                    [x],
-                    want_d=1,
-                )
-                sc = fm.continuous_at_scale(
-                    [*margs[: 2 + 4 * n], x, *margs[3 + 4 * n :]], o, sc
-                )
+                def value(v: list, margs: list = margs, frozen: tuple = frozen) -> list:
+                    return fm.continuous_at_value(
+                        fm.MP, [margs[q] if q in frozen else y for q, y in enumerate(v)]
+                    )
+
+                o, sc, dx = gf.cond_scale(value, margs, want_d=2 + 4 * n)
+                sc = fm.continuous_at_scale(margs, o, sc)
                 near_x = [c for c in near if abs(c[1] - best[1]) > mpf(10) ** -9 * pos[-1]]
                 if near_x:
                     xscale = mpf("inf")
@@ -352,7 +344,7 @@ def draw_continuous_extremes(add: Callable[..., None], seed: int, kind: str, suf
                 scales += [sc[field], xscale]
         if not ok:
             continue
-        add("continuous_extremes" + suffix, "extremes", fmt([n, *spans, 0]) + ";" + fmt([e, i]), out, scales)
+        add("continuous_extremes" + suffix, "extremes", fmt([n, *spans]) + ";" + fmt([e, i]), out, scales)
         rows += 1
 
 
