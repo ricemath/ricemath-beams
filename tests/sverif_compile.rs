@@ -8,18 +8,24 @@ fn compile(source: &str, diagnostic: Option<&str>) {
     let deps = exe.parent().expect("test directory");
     // The build wrapper may relocate the executable; Cargo still puts libraries in deps.
     let target = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("target/debug/deps");
-    let dirs = [deps, target.as_path()];
-    let library = dirs
-        .iter()
+    let mut dirs = vec![deps.to_path_buf(), target];
+    let build = exe.ancestors().find(|p| p.file_name().is_some_and(|n| n == "debug"))
+        .expect("debug build").join("build");
+    for package in std::fs::read_dir(build).expect("build outputs").flatten() {
+        for unit in std::fs::read_dir(package.path()).into_iter().flatten().flatten() {
+            let out = unit.path().join("out");
+            if out.is_dir() { dirs.push(out); }
+        }
+    }
+    let library = dirs.iter()
         .flat_map(|dir| std::fs::read_dir(dir).into_iter().flatten().flatten())
         .map(|entry| entry.path())
-        .find(|path| {
-            path.file_name()
-                .and_then(|name| name.to_str())
-                .is_some_and(|name| name.starts_with("libricemath_beams-") && name.ends_with(".rlib"))
-        })
+        .find(|path| path.file_name().and_then(|name| name.to_str())
+            .is_some_and(|name| name.starts_with("libricemath_beams-") && name.ends_with(".rlib")))
         .expect("compiled library");
-    let output = Command::new("rustc")
+    let mut compiler = Command::new("rustc");
+    for dir in &dirs { compiler.arg("-L").arg(format!("dependency={}", dir.display())); }
+    let output = compiler
         .args(["--edition=2024", "--crate-type=lib", "--emit=metadata", "--extern"])
         .arg(format!("ricemath_beams={}", library.display()))
         .arg("-L")
