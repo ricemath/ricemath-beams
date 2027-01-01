@@ -50,6 +50,17 @@ performance benchmark is supplied.
 Both routes use the names `BEAMS.<ID>`: **load only one route at a time** to avoid
 conflicting function registrations.
 
+## Metadata and whole-beam check
+
+`BEAMS.KIND_NAME(0)` returns `simple_point`; a noninteger or unknown kind gives `#NUM!`.
+`BEAMS.VERSION()` returns the version of the linked C library.
+`BEAMS.BEAM_CHECK` takes the same seven numeric arguments as the Office.js route.
+Cases 0/1 are simple supports, 2/3 cantilever, 4/5 fixed and 6/7 propped;
+even codes select a point load and odd codes select a uniform load.
+It returns force A, force B, moment A, moment B, largest shear, moment and its position,
+deflection and its position, stress, span ratio and a ratio-presence flag.
+The ratio cell is blank and the flag is 0 for zero deflection. Invalid inputs give `#NUM!`.
+
 ## Functions
 
 Use one consistent length unit, denoted L (for example metres). All arguments are
@@ -62,6 +73,9 @@ positive moment is sagging. At the force position, shear takes the right-side va
 
 | Excel name | Arguments in order (units) | C function | Result (units) |
 |---|---|---|---|
+| `BEAMS.KIND_NAME` | kind (integer 0 through 16) | `rm_beams_kind_name` | Beam-kind text |
+| `BEAMS.VERSION` | none | `rm_beams_version` | Library version text |
+| `BEAMS.BEAM_CHECK` | length, case_kind, a, load, e, i, extreme_fibre | `rm_beams_beam_check` | Twelve cells, in the order described below |
 | `BEAMS.INFLUENCE_REACTION_A` | span (L), load_x (L) | `rm_beams_influence_reaction_a` | Left reaction per unit force (dimensionless) |
 | `BEAMS.INFLUENCE_REACTION_B` | span (L), load_x (L) | `rm_beams_influence_reaction_b` | Right reaction per unit force (dimensionless) |
 | `BEAMS.INFLUENCE_SHEAR` | span (L), section (L), load_x (L) | `rm_beams_influence_shear` | Shear per unit force (dimensionless) |

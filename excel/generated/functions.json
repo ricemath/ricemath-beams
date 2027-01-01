@@ -864,6 +864,76 @@
         "type": "any",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "KIND_NAME",
+      "name": "KIND_NAME",
+      "description": "Returns the name of a numbered closed-form beam kind.",
+      "parameters": [
+        {
+          "name": "kind",
+          "description": "Zero-based beam kind, from 0 through 16.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "string",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BEAM_CHECK",
+      "name": "BEAM_CHECK",
+      "description": "Checks a point-loaded or uniformly loaded beam in one call.",
+      "parameters": [
+        {
+          "name": "length",
+          "description": "Beam length, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "case_kind",
+          "description": "Case code: 0/1 simple, 2/3 cantilever, 4/5 fixed, 6/7 propped; even point, odd uniform.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a",
+          "description": "Point-load position; ignored for a uniform load.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "load",
+          "description": "Point force or uniform load per length.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "e",
+          "description": "Elastic modulus, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "i",
+          "description": "Second moment of area, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "extreme_fibre",
+          "description": "Distance from the neutral axis, finite and greater than zero.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

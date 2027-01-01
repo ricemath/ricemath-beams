@@ -1,6 +1,6 @@
 import * as beams from "../../src/functions.ts";
 
-type Cell = number | (number | string)[][];
+type Cell = number | string | (number | string)[][];
 type Call = (...args: Cell[]) => Cell;
 
 function split(text: string): string[] {
@@ -40,7 +40,7 @@ export function evaluate(formula: string): string {
   if (!call) throw new Error(`unknown function: ${name}`);
   try {
     const value = call(...split(match[2] ?? "").map(argument));
-    return (typeof value === "number" ? [[value]] : value)
+    return (typeof value === "number" || typeof value === "string" ? [[value]] : value)
       .map((row: (number | string)[]): string =>
         row
           .map((cell: number | string): string =>

@@ -3,14 +3,22 @@ import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 
 const run = (source) => {
-  const result = spawnSync("python3", ["-I", "-c", `
+  const result = spawnSync(
+    "python3",
+    [
+      "-I",
+      "-c",
+      `
 import importlib.util
 from pathlib import Path
 spec = importlib.util.spec_from_file_location("coverage", "tools/check_language_functions.py")
 coverage = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(coverage)
 ${source}
-`], { encoding: "utf8", timeout: 5000 });
+`,
+    ],
+    { encoding: "utf8", timeout: 5000 },
+  );
   assert.equal(result.status, 0, result.stderr || result.error?.message);
 };
 
@@ -125,7 +133,6 @@ with patch.object(coverage, "check", return_value=[]):
 `);
 });
 
-
 test("Given an existing folder, write never adds gaps or language files", () => {
   run(`
 from tempfile import TemporaryDirectory
@@ -218,5 +225,28 @@ with TemporaryDirectory() as folder:
     git("merge", "--no-edit", "go")
     assert coverage.read_gaps(path) == {("go", "reactions"), ("ada", "reactions")}
     assert git("status", "--porcelain").stdout == ""
+`);
+});
+
+test("Given the last plain-function gaps, each language implements or explains them", () => {
+  run(`
+wanted = {
+    "ada": {"beam_check", "kind_name"},
+    "cobol": {"kind_name", "version"},
+    "excel": {"beam_check", "kind_name"},
+    "excel-xll": {"beam_check", "kind_name", "version"},
+    "fortran": {"beam_check"},
+}
+root = Path.cwd()
+lost = coverage.absent(coverage.functions(root), {
+    language: coverage.names(root, language) for language in wanted
+})
+rows = coverage.exceptions(root)
+for language, functions in wanted.items():
+    for name in functions:
+        assert (language, name) not in coverage.read_gaps(root / coverage.GAPS), (language, name)
+        assert not coverage.check({(language, name)} & lost, [
+            row for row in rows if row[0] == language and row[1] == name
+        ], set()), (language, name)
 `);
 });
