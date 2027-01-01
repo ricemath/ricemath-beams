@@ -899,7 +899,7 @@ fprintf('%d\n', numel(r));
 ```
 <!-- result of the program above -->
 ```text
-20
+21
 ```
 
 **Method:** Returns the list of computing names supported by the gateway.
@@ -961,7 +961,7 @@ The number of spacings is one fewer than the number of axles.
 Use `[]` for an empty spacing or couple vector.
 Supply all couple positions to `search_extremes`, including end couples.
 
-Not in this language: ExactNumber, Fraction, SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, beam_check
+Not in this language: ExactNumber, Fraction, SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length
 
 These bindings use numeric beam records. The beam table above lists the available kinds.
 
@@ -1023,6 +1023,40 @@ See the [validation report](https://github.com/ricemath/ricemath-beams/blob/main
 Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
 
 The batch functions are in the Rust library only.
+
+### `beam_check`
+
+**In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+**Call:** `ricemath.beams.beam_check(length, case_kind, a, load, e, i, extreme_fibre)`.
+
+**Inputs:** Length, `e`, `i` and fibre distance are finite and positive. Codes 0..7
+select simple point, simple uniform, cantilever point, cantilever uniform, fixed
+point, fixed uniform, propped point and propped uniform. `load` is force or load
+per length; `a` is the point position inside the span, ignored for uniform cases.
+Use one consistent unit system. Scalars broadcast and any single input selects
+single precision.
+
+**Result:** A struct with the C result fields: reactions, largest shear, moment
+and deflection extremes, stress, `span_ratio` and `has_span_ratio`. Zero deflection
+gives NaN for `span_ratio` and zero for `has_span_ratio`.
+
+**Errors:** Rejected inputs raise the usual package error. A second output
+returns error detail instead.
+
+**Example:**
+
+```matlab
+r = ricemath.beams.beam_check(4, 1, 0, 0, 1, 1, 1);
+fprintf('%g %g\n', r.largest_shear, r.has_span_ratio);
+```
+<!-- result of the program above -->
+```text
+0 0
+```
+
+**Method:** Calls the C whole beam calculation, using the component beam's
+reactions and extremes, and a bounded search for propped point loads.
 
 ## Release notes
 

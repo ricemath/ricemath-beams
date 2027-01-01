@@ -1160,7 +1160,7 @@ The reference data holds 5,489 rows for `float64` and 5,374 rows for `float32`, 
 The largest error is 1.135 for `float64` and 1.123 for `float32`, in units of machine epsilon times the size of the result. These values were measured on that data. They are not global limits.
 The Go `math` functions are not the `libm` functions of the Rust crate, so a result can differ from the Rust result in the last bits.
 
-Not in this language: ExactNumber, Fraction, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel, beam_check
+Not in this language: ExactNumber, Fraction, influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
 
 The batch functions are in the Rust library only.
 
@@ -1175,6 +1175,21 @@ Give span, section, load position, E and I in that order. Span, E and I must be 
 **In plain words:** Answers: how much is the beam tilted at one chosen section when a moving weight stands at a given place? Multiply the result by the weight.
 
 Give span, section, load position, E and I in that order. Span, E and I must be positive; positions must be inside the span. All inputs must be finite.
+
+### BeamCheck
+
+**In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+Call `beams.BeamCheck[float64](length, caseKind, a, load, e, i, extremeFibre)`.
+The result has `Reactions`, `LargestShear`, `Extremes`, `Stress`, `SpanRatio` and
+`HasSpanRatio`. When deflection is zero, `HasSpanRatio` is false. Use `[float32]`
+for single precision. Errors follow the other Go functions.
+
+Case codes 0 through 7 are simple point, simple uniform, cantilever point,
+cantilever uniform, fixed point, fixed uniform, propped point and propped uniform.
+`a` is the point position (ignored for uniform cases); `load` is point force or
+load per length. Length, `e`, `i` and fibre distance must be positive and finite.
+Use one consistent unit system.
 
 ## Release notes
 
