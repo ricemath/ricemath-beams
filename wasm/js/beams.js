@@ -1,3 +1,4 @@
+// @generated number-form sections; remaining code is handwritten.
 // JavaScript wrapper of the ricemath-beams WebAssembly module. See docs/wasm.md.
 // It computes nothing: every number comes from the module.
 
@@ -40,6 +41,76 @@ export class BeamsError extends Error {
     /** @type {number} */
     this.found = found;
   }
+}
+
+/** Check a signed 64-bit integer without converting it to a number.
+ * @param {unknown} value
+ * @returns {bigint}
+ */
+function int64(value) {
+  if (typeof value !== "bigint") throw new TypeError("expected a bigint");
+  if (value < -(1n << 63n) || value >= (1n << 63n)) throw new RangeError("outside signed i64 range");
+  return value;
+}
+
+/** Round a ratio once, with ties to even, using integer arithmetic before conversion.
+ * @param {bigint} numerator
+ * @param {bigint} denominator
+ */
+function roundedRatio(numerator, denominator) {
+  if (denominator === 0n) throw new RangeError("denominator must be nonzero");
+  const negative = (numerator < 0n) !== (denominator < 0n);
+  const n = numerator < 0n ? -numerator : numerator;
+  const d = denominator < 0n ? -denominator : denominator;
+  if (n === 0n) return 0;
+  if (n % d === 0n && BigInt(Number(n / d)) !== n / d)
+    throw new RangeError("integer is not exactly representable in f64");
+  let exponent = n.toString(2).length - d.toString(2).length;
+  if (exponent >= 0 ? n < (d << BigInt(exponent)) : (n << BigInt(-exponent)) < d) exponent--;
+  const shift = 52 - exponent;
+  const top = shift >= 0 ? n << BigInt(shift) : n;
+  const bottom = shift >= 0 ? d : d << BigInt(-shift);
+  let mantissa = top / bottom;
+  const twiceRemainder = 2n * (top % bottom);
+  if (twiceRemainder > bottom || (twiceRemainder === bottom && mantissa % 2n !== 0n)) mantissa++;
+  const result = Number(mantissa) * 2 ** (exponent - 52);
+  return negative ? -result : result;
+}
+
+/** Convert the numeric leaves of an existing argument, preserving structure and enum names.
+ * @param {unknown} value
+ * @param {"single" | "ratio" | "integer"} mode
+ * @returns {unknown}
+ */
+function formInput(value, mode) {
+  if (Array.isArray(value) || ArrayBuffer.isView(value))
+    return Array.from(/** @type {ArrayLike<unknown>} */ (value), x => formInput(x, mode));
+  if (typeof value === "string" || value === null) return value;
+  if (mode === "single" && typeof value === "number") {
+    const single = Math.fround(value);
+    if (!Number.isFinite(single)) throw new RangeError("input must be finite and within f32 range");
+    return single;
+  }
+  if (typeof value === "object" && value !== null) {
+    if ("num" in value || "den" in value) {
+      if (mode !== "ratio") throw new TypeError("expected a bigint");
+      const pair = /** @type {{num: unknown, den: unknown}} */ (value);
+      return roundedRatio(int64(pair.num), int64(pair.den));
+    }
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, formInput(item, mode)]));
+  }
+  return roundedRatio(int64(value), 1n);
+}
+
+/** Invoke the established native kernel with converted arguments.
+ * @param {unknown} method
+ * @param {unknown[]} args
+ * @param {"single" | "ratio" | "integer"} mode
+ * @returns {unknown}
+ */
+function numberForm(method, args, mode) {
+  const call = /** @type {(...args: unknown[]) => unknown} */ (method);
+  return call(...args.map(value => formInput(value, mode)));
 }
 
 // The index of a name in these lists is its code in the module.
@@ -351,7 +422,7 @@ export async function load(source) {
 
     /**
      * The plain (number only) form of each method; `overload` widens it below.
-     * @type {Omit<import("./beams.js").Functions, "reactions" | "at" | "extremes" | "influenceReactionA" | "influenceReactionB" | "influenceShear" | "influenceMoment" | "influenceDeflection" | "influenceSlope"> & {
+     * @type {Omit<import("./beams.js").Functions, keyof import("./beams.js").NumberForms | "reactions" | "at" | "extremes" | "influenceReactionA" | "influenceReactionB" | "influenceShear" | "influenceMoment" | "influenceDeflection" | "influenceSlope"> & {
      *   reactions(kind: string, args: ArrayLike<number>): import("./beams.js").Reactions;
      *   at(kind: string, args: ArrayLike<number>, x: number, e: number, i: number): import("./beams.js").Response;
      *   extremes(kind: string, args: ArrayLike<number>, e: number, i: number): import("./beams.js").Extremes;
@@ -461,6 +532,37 @@ export async function load(source) {
 
   const f64 = precision("rm_beams_wasm_call");
   const f32 = precision("rm_beams_wasm_call_f32");
+// @generated number forms: tools/gen_wasm_number_forms.py
+  for (const api of [f64, f32]) Object.assign(api, {
+    influenceReactionAF32: (/** @type {unknown[]} */ ...args) => numberForm(f32.influenceReactionA, args, "single"),
+    influenceReactionARatio: (/** @type {unknown[]} */ ...args) => numberForm(f64.influenceReactionA, args, "ratio"),
+    influenceReactionAI64: (/** @type {unknown[]} */ ...args) => numberForm(f64.influenceReactionA, args, "integer"),
+    influenceReactionBF32: (/** @type {unknown[]} */ ...args) => numberForm(f32.influenceReactionB, args, "single"),
+    influenceReactionBRatio: (/** @type {unknown[]} */ ...args) => numberForm(f64.influenceReactionB, args, "ratio"),
+    influenceReactionBI64: (/** @type {unknown[]} */ ...args) => numberForm(f64.influenceReactionB, args, "integer"),
+    influenceShearF32: (/** @type {unknown[]} */ ...args) => numberForm(f32.influenceShear, args, "single"),
+    influenceShearRatio: (/** @type {unknown[]} */ ...args) => numberForm(f64.influenceShear, args, "ratio"),
+    influenceShearI64: (/** @type {unknown[]} */ ...args) => numberForm(f64.influenceShear, args, "integer"),
+    influenceMomentF32: (/** @type {unknown[]} */ ...args) => numberForm(f32.influenceMoment, args, "single"),
+    influenceMomentRatio: (/** @type {unknown[]} */ ...args) => numberForm(f64.influenceMoment, args, "ratio"),
+    influenceMomentI64: (/** @type {unknown[]} */ ...args) => numberForm(f64.influenceMoment, args, "integer"),
+    influenceDeflectionF32: (/** @type {unknown[]} */ ...args) => numberForm(f32.influenceDeflection, args, "single"),
+    influenceDeflectionRatio: (/** @type {unknown[]} */ ...args) => numberForm(f64.influenceDeflection, args, "ratio"),
+    influenceDeflectionI64: (/** @type {unknown[]} */ ...args) => numberForm(f64.influenceDeflection, args, "integer"),
+    influenceSlopeF32: (/** @type {unknown[]} */ ...args) => numberForm(f32.influenceSlope, args, "single"),
+    influenceSlopeRatio: (/** @type {unknown[]} */ ...args) => numberForm(f64.influenceSlope, args, "ratio"),
+    influenceSlopeI64: (/** @type {unknown[]} */ ...args) => numberForm(f64.influenceSlope, args, "integer"),
+    movingMaxMomentAtF32: (/** @type {unknown[]} */ ...args) => numberForm(f32.movingMaxMomentAt, args, "single"),
+    movingMaxMomentAtRatio: (/** @type {unknown[]} */ ...args) => numberForm(f64.movingMaxMomentAt, args, "ratio"),
+    movingMaxMomentAtI64: (/** @type {unknown[]} */ ...args) => numberForm(f64.movingMaxMomentAt, args, "integer"),
+    movingMaxMomentF32: (/** @type {unknown[]} */ ...args) => numberForm(f32.movingMaxMoment, args, "single"),
+    movingMaxMomentRatio: (/** @type {unknown[]} */ ...args) => numberForm(f64.movingMaxMoment, args, "ratio"),
+    movingMaxMomentI64: (/** @type {unknown[]} */ ...args) => numberForm(f64.movingMaxMoment, args, "integer"),
+    beamCheckF32: (/** @type {unknown[]} */ ...args) => numberForm(f32.beamCheck, args, "single"),
+    beamCheckRatio: (/** @type {unknown[]} */ ...args) => numberForm(f64.beamCheck, args, "ratio"),
+    beamCheckI64: (/** @type {unknown[]} */ ...args) => numberForm(f64.beamCheck, args, "integer"),
+  });
+// end generated number forms
   return {
     version,
     exports: wasm,
