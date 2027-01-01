@@ -31,11 +31,9 @@ influence_slope_f32
 influence_slope_f32_propagate
 influence_slope_f32_u
 influence_slope_u
-kind_name
 reactions_f32_propagate
 reactions_f32_u
 reactions_u
 search_extremes_f32
 stiffness_at_f32
 stiffness_solve_f32
-version

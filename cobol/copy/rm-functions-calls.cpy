@@ -113,3 +113,10 @@
                by reference rm-beams-response-f32 rm-beams-error-detail
                returning rm-fn-status
            end-call.
+       rm-beams-kind-name.
+           call static "rm_beams_kind_name" using
+               by value rm-fn-kind returning rm-fn-text
+           end-call.
+       rm-beams-version.
+           call static "rm_beams_version" returning rm-fn-text
+           end-call.

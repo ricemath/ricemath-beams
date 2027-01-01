@@ -10,6 +10,8 @@ declare const CustomFunctions: {
 };
 
 export const registrations = {
+  KIND_NAME: functions.kind_name,
+  BEAM_CHECK: functions.beam_check,
   INFLUENCE_REACTION_A_U: functions.influence_reaction_a_u,
   INFLUENCE_REACTION_B_U: functions.influence_reaction_b_u,
   INFLUENCE_SHEAR_U: functions.influence_shear_u,
