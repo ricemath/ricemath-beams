@@ -58,6 +58,29 @@ def exact_call(name: str, values: list[Any], form: str) -> float:
     return result.value
 
 
+def single_inputs(values: list[Any]) -> bool:
+    """Detect already-imported numpy scalars and reject mixed precision."""
+    np = sys.modules.get("numpy")
+    kind = getattr(np, "float32", ())
+    singles = [isinstance(v, kind) for v in values]
+    if any(singles) and not all(singles):
+        message = "numpy.float32 must be used for every real argument"
+        raise TypeError(message)
+    return all(singles)
+
+
+def single_values(values: list[Any]) -> list[Any]:
+    """Check finite single inputs while preserving optional measured values."""
+    converted = [checked_float(v) if isinstance(v, int | Fraction) else v for v in values]
+    for value in converted:
+        if hasattr(value, "nominal"):
+            continue
+        if math.isfinite(value) and abs(value) > (2 - 2**-23) * 2**127:
+            message = "input exceeds the finite f32 range"
+            raise OverflowError(message)
+    return converted
+
+
 def wrapper(
     plain: Callable[..., Any], single: Callable[..., Any], name: str, form: str = ""
 ) -> Callable[..., Any]:
@@ -73,18 +96,8 @@ def wrapper(
             raise TypeError(message)
         if form in ("ratio", "i64"):
             return exact_call(name, values, form)
-        np = sys.modules.get("numpy")
-        kind = getattr(np, "float32", ())
-        singles = [isinstance(v, kind) for v in values]
-        if any(singles) and not all(singles):
-            message = "numpy.float32 must be used for every real argument"
-            raise TypeError(message)
-        if form == "f32" or all(singles):
-            converted = [checked_float(v) if isinstance(v, int | Fraction) else v for v in values]
-            if any(math.isfinite(v) and abs(v) > (2 - 2**-23) * 2**127 for v in converted):
-                message = "input exceeds the finite f32 range"
-                raise OverflowError(message)
-            return single(*converted)
+        if form == "f32" or single_inputs(values):
+            return single(*single_values(values))
         if any(isinstance(v, int | Fraction) for v in values):
             if all(isinstance(v, int | Fraction) for v in values):
                 return exact_call(name, values, "ratio")
@@ -97,7 +110,7 @@ def wrapper(
     return call
 
 
-def bind(namespace: dict[str, Any], name: str, params: tuple[str, ...], has_f32: bool) -> None:
+def bind(namespace: dict[str, Any], name: str, params: tuple[str, ...], *, has_f32: bool) -> None:
     """Install one catalogue row using the existing backend and C ratio ABI."""
     plain, single = namespace[name], namespace[name + "_f32"]
     for form, scalar in (("ratio", Ratio), ("i64", c.c_int64)):

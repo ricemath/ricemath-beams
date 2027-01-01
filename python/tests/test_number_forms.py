@@ -55,7 +55,7 @@ def test_fraction_and_bool_boundaries() -> None:
         beams.influence_reaction_a(Fraction(1, 0), 0)
     for suffix in ("", "_f32", "_ratio", "_i64"):
         with pytest.raises(TypeError):
-            getattr(beams, "influence_reaction_a" + suffix)(True, 0)
+            getattr(beams, "influence_reaction_a" + suffix)(*[True, 0])
 
 
 def test_f32_range_and_mixed_inputs() -> None:
@@ -73,9 +73,18 @@ def test_f32_range_and_mixed_inputs() -> None:
 def test_no_numpy_import() -> None:
     """Given a fresh interpreter, when the package runs, then numpy stays unloaded."""
     result = subprocess.run(
-        [sys.executable, "-c", "import sys, pyrmathbeams as b; b.influence_reaction_a(4, 2); "
-         "assert 'numpy' not in sys.modules"],
-        capture_output=True, text=True, check=False, timeout=10,
+        [
+            sys.executable,
+            "-c",
+            (
+                "import sys, pyrmathbeams as b; b.influence_reaction_a(4, 2); "
+                "assert 'numpy' not in sys.modules"
+            ),
+        ],
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=10,
     )
     assert result.returncode == 0, result.stderr
 
@@ -85,7 +94,15 @@ def test_catalogue_coverage() -> None:
     page = (ROOT / "python/README.md").read_text(encoding="utf-8")
     for row in ROWS:
         name = row["function"]
-        for form, suffix in (("f64", ""), ("f32", "_f32"), ("ratio", "_ratio"), ("integer", "_i64")):
+        for form, suffix in (
+            ("f64", ""),
+            ("f32", "_f32"),
+            ("ratio", "_ratio"),
+            ("integer", "_i64"),
+        ):
             if row[form] == "-":
                 continue
-            assert callable(getattr(beams, name + suffix, None)) or f"`{name}`" in page, (name, form)
+            assert callable(getattr(beams, name + suffix, None)) or f"`{name}`" in page, (
+                name,
+                form,
+            )
