@@ -12,7 +12,9 @@ the shell reports an error.
 import asyncio
 import os
 import re
+import shlex
 import sys
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,11 +27,11 @@ LANGUAGES = {
     "xll": (r"XLL|Excel XLL", ("excel-xll/", "xll/"), ("excel-xll", "excel_xll", "xll")),
     "sheets": (r"Google Sheets", ("sheets/",), ("sheets",)),
     "libreoffice": (r"LibreOffice", ("libreoffice/",), ("libreoffice",)),
-    "python": (r"Python", ("python/",), ("python",)),
+    "python": (r"Python", ("python/", "notebooks/"), ("python",)),
     "go": (r"Go", ("go/",), ("go",)),
     "ada": (r"Ada", ("ada/",), ("ada",)),
     "r": (r"R|R package", ("r/",), ("r",)),
-    "perl": (r"Perl", ("perl/",), ("perl",)),
+    "perl": (r"Perl", ("perl/", "perl-alien/"), ("perl",)),
     "java": (r"Java(?!Script)", ("java/",), ("java",)),
     "kotlin": (r"Kotlin", ("kotlin/",), ("kotlin",)),
     "csharp": (r"C#", ("csharp/",), ("csharp",)),
@@ -46,17 +48,20 @@ NEEDS = {
     "sheets": ("wasm",),
     "xll": ("excel",),
     "kotlin": ("java",),
-    "vb": ("csharp",),
+    "php": ("java",),  # The replay reads target/java/fixture_results.tsv.
+    "vb": ("csharp", "java"),
 }
 # Slow steps that a change of languages only does not need.
 CORE = re.compile(
     r"(cargo (test|clippy|doc)|SIMD|no_std|ARM64|Microcontroller|(crate|crates\.io) package)\b"
 )
 # Steps that need the packages of all languages together.
-TOGETHER = re.compile(
-    r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every example"
-)
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every")
+NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/")
+# These titles name Python, but their commands check repository files, not the binding.
+REPOSITORY = {"Python lint v1", "Python: package name prefix is pyrmath"}
+# This page runs examples of several languages; a page edit needs their builds too.
+ALL_LANGUAGES = {"docs/guide/numbers-with-an-uncertainty.md"}
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -65,8 +70,8 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
+    if name.startswith("tests/"):
+        return "rust"
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -74,16 +79,45 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    # Infrastructure filenames carry their language as a complete word. In particular,
+    # "go" must not match an unrelated filename such as "cargo".
+    if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
+        return infrastructure_owner(name)
+    # Text pages without a language reader still go through the repository checks.
+    if (
+        name.startswith(NEUTRAL)
+        or name in {"AGENTS.md", "README.md", "CHANGELOG.md"}
+        or (
+            name.startswith("docs/")
+            and name not in ALL_LANGUAGES
+            and Path(name).suffix in {".md", ".txt", ".rst"}
+        )
+    ):
+        return ""
     return None
+
+
+def infrastructure_owner(name: str) -> str | None:
+    """Recognize exactly one language in an infrastructure filename."""
+    found = {
+        lang
+        for lang, (_, _, stems) in LANGUAGES.items()
+        for stem in stems
+        if re.search(rf"(?:^|[-_./]){re.escape(stem)}(?:$|[-_./])", name)
+    }
+    return found.pop() if len(found) == 1 else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
-    langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
+    # First include dependents of changed code, then include build prerequisites.
+    # A prerequisite added for a replay is not itself changed code.
+    for _ in NEEDS:
+        langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
     return langs
@@ -91,6 +125,10 @@ def kept(changed: list[str]) -> set[str] | None:
 
 def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
+    if title in REPOSITORY:
+        return None
+    if title.startswith(("notebook:", "Assistant:")):
+        return "python"
     found = [
         k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
@@ -100,6 +138,7 @@ def language(title: str) -> str | None:
     return found[0] if len(found) == 1 and not listed else None
 
 
+@cache
 def sections(text: str) -> list[tuple[str, str]]:
     """Return (title, lines) for the start, for each step and for the end of the gate."""
     out = [("", "")]
@@ -124,7 +163,7 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
     """Return the step and, as a part with no title, the lines at its end that only set names."""
     lines = body.splitlines(keepends=True)
     at = len(lines)
-    while at > 1 and SETUP.match(lines[at - 1]):
+    while at > 1 and setup_line(lines[at - 1]):
         at -= 1
     step, setup = "".join(lines[:at]), "".join(lines[at:])
     if title and setup.strip() and valid(step) and valid(setup):
@@ -132,9 +171,26 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
     return [(title, body)]
 
 
+def setup_line(line: str) -> bool:
+    """Recognize assignments without mistaking an environment-prefixed command for setup."""
+    line = line.strip()
+    if re.fullmatch(r"mkdir -p target/[\w./ -]+\s*", line):
+        return True
+    if not SETUP.fullmatch(line):
+        return False
+    try:
+        words = shlex.split(line, comments=True)
+    except ValueError:
+        return False
+    if words and words[0] == "export":
+        words = words[1:]
+        return all(re.match(r"^[A-Za-z_]\w*(=|$)", word) for word in words)
+    return all(re.match(r"^[A-Za-z_]\w*=", word) for word in words)
+
+
 def names(body: str) -> set[str]:
     """Return the variables and functions that the lines set."""
-    variables = re.findall(r"^\s*(?:export\s+)?([A-Za-z_]\w*)\+?=", body, re.MULTILINE)
+    variables = re.findall(r"^(?:export\s+)?([A-Za-z_]\w*)\+?=", body, re.MULTILINE)
     functions = re.findall(r"^\s*(?:function\s+)?([A-Za-z_]\w*)\s*\(\)", body, re.MULTILINE)
     return {*variables, *functions}
 
@@ -142,7 +198,7 @@ def names(body: str) -> set[str]:
 def uses(later: str, name: str) -> bool:
     """Tell whether the later lines use the name before they set it again."""
     use = re.search(
-        rf"\$\{{?{name}\b|(?:^|[;&|(!]|\b(?:if|then|do|else)\b)\s*{name}(?![\w=+(-])",
+        rf"\$\{{?{name}\b|(?:^|[;&|(!]|\b(?:if|then|do|else)\b)\s*{name}(?![\w=+(-]|\s*=)",
         later,
         re.MULTILINE,
     )
@@ -156,14 +212,42 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
+def made_folders(body: str) -> set[str]:
+    """Return build folders created here, rather than folders only read by this step."""
+    commands = "\n".join(line for line in body.splitlines() if line.startswith("mkdir -p "))
+    return folders(commands)
+
+
+def scoped_parts(text: str, langs: set[str]) -> str:
+    """Leave repository parts in place and omit parts that only check other bindings."""
+    omitted = []
+    for part in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
+        titles = [match[1] for line in part.read_text().splitlines() if (match := STEP.match(line))]
+        owned = infrastructure_owner(part.name)
+        owners = {owned} if owned else {language(title) for title in titles}
+        if owners and None not in owners and not owners & langs:
+            omitted.append(part.relative_to(ROOT).as_posix())
+    if omitted:
+        cases = "|".join(omitted)
+        text = text.replace(
+            '    (. "./$part")',
+            f'    case "$part" in {cases}) continue ;; esac\n    (. "./$part")',
+        )
+    return text
+
+
 def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
-    parts = sections(text)
+    parts = sections(scoped_parts(text, langs))
     out = {
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or ("rust" not in langs and CORE.match(title))
+            or TOGETHER.search(title)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -173,7 +257,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     for i in reversed(range(len(parts))):
         later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
         body = parts[i][1]
-        shared = folders(body) & folders(later)
+        shared = made_folders(body) & folders(later)
         if i in out and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
@@ -200,9 +284,39 @@ def changed_files(base: str) -> list[str]:
     return [] if code else out.splitlines()
 
 
+@cache
 def valid(text: str) -> bool:
     """Tell whether the shell can read the text."""
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
+
+
+def check_gate_scope(text: str, lang: str) -> list[str]:
+    """Check that a real gate retains its checks and excludes unrelated bindings."""
+    errors = []
+    langs = kept([LANGUAGES[lang][1][0] + "example"]) if lang in LANGUAGES else {lang}
+    if langs is None:
+        return [f"{lang}: its own folder unexpectedly requires the whole gate"]
+    langs.discard("")
+    short, left_out = shorten(text, langs)
+    if not valid(short):
+        errors.append(f"{lang}: the shell cannot read the shorter gate")
+    if any(language(title) == lang for title in left_out):
+        errors.append(f"{lang}: its own step is left out")
+    errors.extend(
+        f"{lang}: unrelated binding step remains: {title}"
+        for title, _ in sections(short)
+        if language(title) not in {None, *langs}
+    )
+    if lang == "rust" and 'step "cargo test"' not in short:
+        errors.append("tests/: Rust tests are left out")
+    errors.extend(
+        f"{lang}: repository check is left out: {title}"
+        for title in REPOSITORY | {"user pages: plain words, Languages line, footer"}
+        if f'step "{title}"' not in short
+    )
+    if "GATE GREEN (SCOPED)" not in short:
+        errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    return errors
 
 
 def self_test() -> int:
@@ -212,21 +326,78 @@ def self_test() -> int:
         f"{files}: wrong languages"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["CHANGELOG.md"], set()),
+            (["AGENTS.md", "README.md", "docs/benchmarks.md"], set()),
+            (["docs/worker-notes/review.md", "php/src/Beam.php"], {"php", "java"}),
+            (["tests/simple.rs"], {"rust"}),
+            (["tests/common/mod.rs", "tests/fixtures/beams.tsv"], {"rust"}),
+            (["src/simple.rs"], None),
+            (["capi/src/lib.rs"], None),
+            (["unknown.file"], None),
+            (["php/src/Beam.php", "unknown.file"], None),
+            (["tools/gate.d/42-php.sh"], {"php", "java"}),
+            (["tools/gate.d/42-checks.sh"], None),
+            (["tools/language_gaps/php.txt"], {"php", "java"}),
+            (["tools/lint/baseline.d/php.txt"], {"php", "java"}),
+            (["tools/lint/php.ini"], {"php", "java"}),
+            (["tools/lint/ruff.toml"], None),
+            (["tools/language_gaps/not-a-language.txt"], None),
+            (["perl-alien/lib/Alien.pm"], {"perl"}),
+            (["notebooks/first_steps.ipynb"], {"python"}),
+            (["docs/php.md"], {"php", "java"}),
+            (["docs/guide/numbers-with-an-uncertainty.md"], None),
+            (["kotlin/src/Main.kt"], {"kotlin", "java"}),
+            (["excel/src/functions.ts"], {"excel", "xll", "wasm"}),
+            (["excel-xll/src/xll.c"], {"xll", "excel", "wasm"}),
+            (["wasm/src/lib.rs"], {"wasm", "excel", "xll", "sheets"}),
+            (["php/src/Beam.php", "tests/simple.rs"], {"php", "java", "rust"}),
+            (["tools/gate.d/42-cargo.sh"], None),
+            (["tools/gate.d/42-php-go.sh"], None),
+            (["README.md.unknown"], None),
+            (["vb/tests/Main.vb"], {"vb", "csharp", "java"}),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
         )
         if kept(files) != want
     ]
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
-        if not valid(short):
-            errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
-            errors.append(f"{lang}: its own step is left out")
-        if "GATE GREEN (SCOPED)" not in short:
-            errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    for lang in (*LANGUAGES, "rust", ""):
+        errors.extend(check_gate_scope(text, lang))
+    sample = """#!/usr/bin/env bash
+step "user pages: plain words"
+echo repository
+step "Python lint v1"
+echo tools
+step "Python: package name prefix is pyrmath"
+echo names
+step "cargo test"
+echo rust
+step "PHP: tests"
+echo php
+step "Go: tests"
+echo go
+GOENV=x echo go-command
+printf '\\nGATE GREEN\\n'
+"""
+    for langs in ({"php"}, {"rust"}, set()):
+        short, _ = shorten(sample, langs)
+        if "go-command" in short:
+            errors.append(f"{langs}: an omitted binding command survives as setup")
+        for title, _ in sections(sample):
+            if not title:
+                continue
+            want = (
+                title
+                in {
+                    "user pages: plain words",
+                    "Python lint v1",
+                    "Python: package name prefix is pyrmath",
+                }
+                or (title == "cargo test" and "rust" in langs)
+                or (title == "PHP: tests" and "php" in langs)
+            )
+            if (f'step "{title}"' in short) != want:
+                errors.append(f"{langs}: wrong selection for {title}")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
