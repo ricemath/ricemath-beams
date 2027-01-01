@@ -247,7 +247,6 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
             language(title) not in {None, *langs}
             or ("rust" not in langs and CORE.match(title))
             or TOGETHER.search(title)
-            or (title.startswith("notebook:") and "python" not in langs)
         )
     }
     # The setup lines before a step belong to it.
@@ -375,10 +374,13 @@ step "PHP: tests"
 echo php
 step "Go: tests"
 echo go
+GOENV=x echo go-command
 printf '\\nGATE GREEN\\n'
 """
     for langs in ({"php"}, {"rust"}, set()):
         short, _ = shorten(sample, langs)
+        if "go-command" in short:
+            errors.append(f"{langs}: an omitted binding command survives as setup")
         for title, _ in sections(sample):
             if not title:
                 continue
