@@ -84,13 +84,7 @@ def owner(name: str) -> str | None:
     # Infrastructure filenames carry their language as a complete word. In particular,
     # "go" must not match an unrelated filename such as "cargo".
     if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
-        found = {
-            lang
-            for lang, (_, _, stems) in LANGUAGES.items()
-            for stem in stems
-            if re.search(rf"(?:^|[-_./]){re.escape(stem)}(?:$|[-_./])", name)
-        }
-        return found.pop() if len(found) == 1 else None
+        return infrastructure_owner(name)
     # Text pages without a language reader still go through the repository checks.
     if (
         name.startswith("docs/")
@@ -99,6 +93,17 @@ def owner(name: str) -> str | None:
     ):
         return ""
     return None
+
+
+def infrastructure_owner(name: str) -> str | None:
+    """Recognize exactly one language in an infrastructure filename."""
+    found = {
+        lang
+        for lang, (_, _, stems) in LANGUAGES.items()
+        for stem in stems
+        if re.search(rf"(?:^|[-_./]){re.escape(stem)}(?:$|[-_./])", name)
+    }
+    return found.pop() if len(found) == 1 else None
 
 
 def kept(changed: list[str]) -> set[str] | None:
