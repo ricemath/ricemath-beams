@@ -7,11 +7,10 @@ Lines that start with "%" are kept in the source but not run.
 
 Usage:
   python3 tools/gen_notebook.py           write the notebook
-  python3 tools/gen_notebook.py --check   fail when the stored notebook differs from the generated
-bytes
+  python3 tools/gen_notebook.py --check   fail when stored and generated notebook bytes differ
 
-The code needs the package on the path (PYTHONPATH=python and RICEMATH_BEAMS_LIB set, as in the
-gate).
+The code needs the package on the path (PYTHONPATH=python and RICEMATH_BEAMS_LIB set,
+as in the gate).
 """
 
 import ast
@@ -70,8 +69,9 @@ def run_source(source: str, namespace: dict) -> tuple[str, str | None]:
     with contextlib.redirect_stdout(buffer):
         # Notebook cells are trusted repository code and deliberately share globals.
         # Module code runs with this same mapping for globals and locals.
+        code = compile(tree, "<cell>", "exec")
         namespace.setdefault("__builtins__", builtins.__dict__)
-        FunctionType(compile(tree, "<cell>", "exec"), namespace)()
+        FunctionType(code, namespace)()
         value = None
         if last is not None:
             value = FunctionType(compile(last, "<cell>", "eval"), namespace)()

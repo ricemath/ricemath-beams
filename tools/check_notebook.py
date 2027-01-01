@@ -1,11 +1,10 @@
 """Run notebooks/first_steps.ipynb with the package of the gate and compare each stored output.
 
 Standard library only; Jupyter is not needed. The gate sets PYTHONPATH=python and
-RICEMATH_BEAMS_LIB,
-so the package is the one that the gate builds. Each stored text must match the new text: numbers
-agree
-to 1e-12 relative, and all other text exactly. Seven results are also checked against values on the
-guide pages and in the README (the list GUIDE below). A mismatch names the cell.
+RICEMATH_BEAMS_LIB, so the package is the one that the gate builds. Each stored text must match
+the new text: numbers agree to 1e-12 relative, and all other text exactly. Seven results are also
+checked against values on the guide pages and in the README (the list GUIDE below). A mismatch
+names the cell.
 """
 
 import json
@@ -82,11 +81,13 @@ def stored_text(cell: dict) -> tuple[str, str]:
 def guide_value(expression: str, namespace: dict) -> float:
     """Select a guide result by name, integer index and attribute without evaluation."""
     name, *attributes = expression.split(".")
-    if "[" in name:
-        name, _, index = name.partition("[")
-        value = namespace[name][int(index.removesuffix("]"))]
-    else:
-        value = namespace[name]
+    name, bracket, index = name.partition("[")
+    if name not in namespace:
+        message = f"name {name!r} is not defined"
+        raise NameError(message)
+    value = namespace[name]
+    if bracket:
+        value = value[int(index.removesuffix("]"))]
     for attribute in attributes:
         value = getattr(value, attribute)
     return value
