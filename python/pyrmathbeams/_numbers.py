@@ -108,6 +108,8 @@ def wrapper(
         return plain(*bound.args, **bound.kwargs)
 
     call.__name__ = name + ("_" + form if form else "")
+    if form == "f32":
+        call.__wrapped__ = single  # type: ignore[attr-defined]
     return call
 
 
