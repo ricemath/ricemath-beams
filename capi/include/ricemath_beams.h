@@ -1,6 +1,7 @@
 /*
  * ricemath_beams.h: C99 declarations of the C library of ricemath-beams (written by hand).
- * Names with the ending _f32 use float; the other names use double.
+ * Names ending in _f32 use float; plain names use double.
+ * The _ratio and _i64 scalar input forms return rounded double results.
  *
  * Computing functions take caller-owned error detail as the last argument.
  * A null detail pointer is allowed; nonnull detail must be writable and separate from all arguments.
