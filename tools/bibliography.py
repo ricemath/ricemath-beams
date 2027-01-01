@@ -180,7 +180,7 @@ def entry_faults(
     register: _Register, name: str, e: dict, memo: dict[str, bool]
 ) -> tuple[list[str], bool]:
     """Return (faults, complete) for one entry."""
-    root, works, funcs = register.root, register.works, register.funcs
+    root, works = register.root, register.works
     faults: list[str] = []
     kind = e.get("kind")
     if kind not in KINDS:
@@ -354,7 +354,8 @@ def page_text(works: dict, funcs: dict) -> str:
         ]
         for name, r in use.get(key, []):
             out.append(
-                f"- `{name}`: {r.get('role')}, locator {r.get('locator')}: {WORD.get(str(r.get('read')), '')}."
+                f"- `{name}`: {r.get('role')}, locator {r.get('locator')}: "
+                f"{WORD.get(str(r.get('read')), '')}."
             )
         if not use.get(key):
             out.append("- No function uses this work yet.")
@@ -476,14 +477,16 @@ def main(argv: list[str]) -> int:
         f = root / rel
         if not f.exists() or f.read_text() != text:
             faults.append(
-                f"{rel}: differs from what --write gives; run python3 -I tools/bibliography.py --write"
+                f"{rel}: differs from what --write gives; "
+                "run python3 -I tools/bibliography.py --write"
             )
     for x in faults:
         print(f"bibliography: {x}")
     if faults:
         return 1
     print(
-        f"bibliography: ok ({len(found)} functions, {sum(complete.values())} complete, {len(gaps)} in the gap list)"
+        f"bibliography: ok ({len(found)} functions, {sum(complete.values())} complete, "
+        f"{len(gaps)} in the gap list)"
     )
     return 0
 

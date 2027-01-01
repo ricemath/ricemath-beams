@@ -3,8 +3,9 @@
 Run: python3 -I tests/bibliography/test_check.py   (standard library only, well under 1 second)
 """
 
-import subprocess
-import sys
+import contextlib
+import io
+import runpy
 import tempfile
 import unittest
 from pathlib import Path
@@ -40,40 +41,16 @@ def run(files: dict[str, str]) -> tuple[int, str]:
             p = root / rel
             p.parent.mkdir(parents=True, exist_ok=True)
             p.write_text(text)
-        subprocess.run(
-            args=[
-                "/usr/bin/env",
-                sys.executable,
-                "-I",
-                str(TOOL),
-                "--root",
-                d,
-                "--scope",
-                "src/a.rs",
-                "--write",
-            ],
-            check=True,
-        )
+        main = runpy.run_path(str(TOOL))["main"]
+        args = ["--root", d, "--scope", "src/a.rs"]
+        assert main([*args, "--write"]) == 0
         # Keep the written files, but apply the overrides again where they were generated.
         for rel, text in files.items():
             (root / rel).write_text(text)
-        r = subprocess.run(
-            args=[
-                "/usr/bin/env",
-                sys.executable,
-                "-I",
-                str(TOOL),
-                "--root",
-                d,
-                "--scope",
-                "src/a.rs",
-                "--check",
-            ],
-            capture_output=True,
-            text=True,
-            check=False,
-        )
-        return r.returncode, r.stdout
+        output = io.StringIO()
+        with contextlib.redirect_stdout(output):
+            code = main([*args, "--check"])
+        return code, output.getvalue()
 
 
 __all__ = ["Check"]
