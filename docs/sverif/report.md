@@ -321,4 +321,33 @@ is reserved for the factory by the session instructions; **no GATE GREEN result
 is claimed for this head**. The complete gate criterion remains pending factory
 validation and does not change the numerical-verification grade.
 
+| Command run in this recheck | Observed outcome |
+|---|---|
+| `nice -n 10 cargo test --offline --locked -j 2 --test sverif --test sverif_compile` | 31 + 3 passed, 0 failed, 0 ignored; binary runtimes below one second each. |
+| Same command with `--no-default-features` | 31 + 3 passed, 0 failed, 0 ignored. |
+| `nice -n 10 cargo test --offline --locked -j 2 --test moving --test mutants_1_moving_continuous --test mutants_2_search_superposition --test mutants_5_moving_overhang --test mutants_7_moving_continuous --test mutants_8_moving_continuous --test doc_examples --test influence_deflection` | 50 passed across eight binaries, 0 failed, 0 ignored. |
+| `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-beams-capi --lib` | 23 passed, including panic_code, panic_detail, metadata_and_layout, stateless_codes, errors_and_search and both engine pointer-rule tests. |
+| `nice -n 10 cargo test --offline --locked -j 2 -p ricemath-beams-capi --test replay --test threads --test mutants_1_couple_positions --test number_forms` | 16 passed; retained fixture/core parity and error details pass. |
+| `nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-beams-capi` | Exit 0; library rebuilt before the tagged cgo checks. |
+| `CGO_ENABLED=1 RICEMATH_REPO_TESTS=1 go -C go test -p 2 -tags ricemath_capi ./...` with local toolchain, proxy off and workspace off | Pure Go and cgo packages both PASS; internal fixture package has no test files. |
+| `CGO_ENABLED=1 go -C go vet -p 2 -tags ricemath_capi ./...` with the same offline environment | Exit 0. |
+| `python3 -I tools/check_fixtures.py` | 5 files match tests/fixtures/MANIFEST. |
+| `python3 -I tools/check_specs.py` | 52 specs, 52 implemented, all consistent. |
+| `python3 -I tools/bibliography.py --check` | ok (43 functions, 20 complete, 21 in the gap list). |
+| `python3 -I tools/lint/check_fn_docs.py` | Exit 0. |
+| `python3 -I tools/check_exact_numbers.py` | ok. |
+| `python3 -I tools/parts.py --check` | ok, 6 joined files. |
+| `nice -n 10 cargo clippy --offline --locked -j 2 --test sverif --test sverif_compile -- -D warnings` | Exit 0. |
+| `nice -n 10 cargo fmt --check` | Exit 0 after formatting the new report-consistency test. |
+| `python3 -I tools/sverif/fresh_points.py --date 2026-12-07 --seed 20261206` | Exit 1 at import sympy, before output is written; no regenerated oracle evidence claimed. |
+
+The fresh-table inventory used Python standard-library `pathlib` and `collections.Counter`
+to count non-comment TSV rows by `(function, what)`, excluding the column header.
+It found **1,178 rows**: 589 per precision. The table rows above give the counts
+relevant to each open statement. No numeric fixture/reference value was entered
+or changed by hand. Only report/followup text, a changelog part, the required
+worker note and the report-consistency test were authored in this session;
+production and oracle changes relative to the supplied base came from the
+launcher merge described in the task packet.
+
 SVERIF: B 2027-01-01 cf25f8d49cf0c10141c8855ddd2d2b4d613a378c
