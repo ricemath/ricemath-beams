@@ -1266,11 +1266,11 @@ fn moving_large_offset_preserves_the_single_axle_peak() {
     fn check<T: Float>(power: i32) {
         let span = T::from_f64(2.0_f64.powi(power));
         let quarter = span / T::from_f64(4.0);
-        let spacing = quarter * T::from_f64(1.5);
+        let spacing = quarter * T::from_f64(3.0);
         let r = moving_max_moment(span, &[T::ZERO, T::ONE], &[spacing]).unwrap();
         assert_eq!(r.value, quarter);
         assert_eq!(r.section, span / T::from_f64(2.0));
-        assert_eq!(r.front, quarter * T::from_f64(3.5));
+        assert_eq!(r.front, quarter * T::from_f64(5.0));
     }
     check::<f32>(127);
     check::<f64>(1023);
