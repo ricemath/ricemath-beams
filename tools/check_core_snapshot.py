@@ -8,25 +8,32 @@ names one file. The check refuses a missing file, an extra file, a changed file 
 (a symbolic link, or a path that leaves the folder). Offline; Python standard library only.
 """
 
+from __future__ import annotations
+
 import hashlib
 import os
 import shutil
 import sys
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 ROOT = Path(__file__).resolve().parent.parent
 DEFAULT = ROOT / "vendor" / "generated" / "num-core"
 
 
-def sha256_of(path):
+def sha256_of(path: Path) -> str:
+    """Return the SHA-256 digest of a file read in bounded blocks."""
     digest = hashlib.sha256()
-    with open(path, "rb") as handle:
+    with path.open("rb") as handle:
         for block in iter(lambda: handle.read(1 << 16), b""):
             digest.update(block)
     return digest.hexdigest()
 
 
-def parse_snapshot(snapshot):
+def parse_snapshot(snapshot: Path) -> tuple[dict[str, str], list[str]]:
     """Return (listed, problems) from the SNAPSHOT file."""
     problems = []
     listed = {}
@@ -43,10 +50,10 @@ def parse_snapshot(snapshot):
     return listed, problems
 
 
-def file_problem(folder, base, name, want):
+def file_problem(folder: Path, base: str, name: str, want: str) -> str | None:
     """Return the problem text of one listed file, or None."""
     path = folder / name
-    if os.path.islink(path) or os.path.commonpath([base, os.path.realpath(path)]) != base:
+    if path.is_symlink() or os.path.commonpath([base, os.path.realpath(path)]) != base:
         return f"{name}: linked file"
     if not path.is_file():
         return f"{name}: missing file"
@@ -55,18 +62,18 @@ def file_problem(folder, base, name, want):
     return None
 
 
-def extra_problem(path, name, listed):
+def extra_problem(path: Path, name: str, listed: dict[str, str]) -> str | None:
     """Return the problem text of one unlisted entry, or None."""
     if name in listed:
         return None
-    if os.path.islink(path):
+    if path.is_symlink():
         return f"{name}: linked file"
     if path.is_file() and name != "SNAPSHOT":
         return f"{name}: extra file"
     return None
 
 
-def check(folder):
+def check(folder: str | Path) -> list[str]:
     """Return a list of problem texts; an empty list means the folder matches SNAPSHOT."""
     folder = Path(folder)
     snapshot = folder / "SNAPSHOT"
@@ -82,20 +89,24 @@ def check(folder):
     return problems + [text for text in found if text]
 
 
-def change(copy):
-    with open(copy / "src" / "measured.rs", "ab") as handle:
+def change(copy: Path) -> None:
+    """Append a byte to a listed file for the changed-file case."""
+    with (copy / "src" / "measured.rs").open("ab") as handle:
         handle.write(b"\n")
 
 
-def remove(copy):
+def remove(copy: Path) -> None:
+    """Delete a listed file for the missing-file case."""
     (copy / "src" / "rules.rs").unlink()
 
 
-def add(copy):
+def add(copy: Path) -> None:
+    """Create an unlisted file for the extra-file case."""
     (copy / "src" / "extra.rs").write_text("// extra\n", encoding="utf-8")
 
 
-def link(copy):
+def link(copy: Path) -> None:
+    """Replace a listed file with a symlink for the linked-file case."""
     target = copy / "src" / "lib.rs"
     target.unlink()
     target.symlink_to(copy / "src" / "rules.rs")
@@ -109,7 +120,9 @@ CASES = [
 ]
 
 
-def run_case(scratch, label, mutate, text):
+def run_case(
+    scratch: Path, label: str, mutate: Callable[[Path], None] | None, text: str
+) -> str | None:
     """Return a failure text, or None when the mutated copy gives the expected problem."""
     copy = scratch / label
     shutil.copytree(DEFAULT, copy)
@@ -123,7 +136,8 @@ def run_case(scratch, label, mutate, text):
     return None
 
 
-def self_test():
+def self_test() -> int:
+    """Check clean, changed, missing, extra and linked copies of the snapshot."""
     scratch = ROOT / "target" / "check_core_snapshot_selftest"
     if scratch.exists():
         shutil.rmtree(scratch)
@@ -142,7 +156,8 @@ def self_test():
         shutil.rmtree(scratch, ignore_errors=True)
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the requested check and return its exit status."""
     if argv == ["--self-test"]:
         return self_test()
     if len(argv) > 1:
