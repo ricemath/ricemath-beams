@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+influence_reaction_a	yes	native	yes	rounded	yes		4.0_f64, 2.0	
+influence_reaction_b	yes	native	yes	rounded	yes		4.0_f64, 2.0	
+influence_shear	yes	native	yes	rounded	yes		4.0_f64, 2.0, 2.0	
+influence_moment	yes	native	yes	rounded	yes		4.0_f64, 2.0, 2.0	
+influence_deflection	yes	native	yes	rounded	yes		4.0_f64, 2.0, 2.0, 1.0, 1.0	
+influence_slope	yes	native	yes	rounded	yes		4.0_f64, 2.0, 2.0, 1.0, 1.0	

@@ -4,7 +4,13 @@ Each C function of `capi/include/ricemath_beams.h` and `capi/include/ricemath_be
 each language package, or a line here with the language, the function and a reason. The tests of the
 packages read the headers and fail when a function has neither. The cross-language check also reads
 the lower-case table below. It accepts the alternate names and precision rules in that table. Functions
-that still need an implementation are listed in `tools/language_gaps.txt`; this list may only shrink.
+that still need an implementation are listed in `tools/language_gaps/LANGUAGE.txt`; each list may only shrink.
+
+`tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with
+`python3 -I tools/check_language_functions.py --write`. After a merge conflict in
+`tools/language_gaps.txt` or in this folder: take the version of the base (when the base does not have the
+file, `git rm` it), then run the same command. Never join both sides: this brings back lines of finished
+functions.
 
 A row has the language, the C function and the reason.
 

@@ -24,7 +24,18 @@ J="-j 2"
 step() { printf '\n== %s\n' "$*"; }
 
 fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() { command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"; }
+# require_tools NAME...: names every missing program at one time and ends with exit code 1.
+require_tools() {
+  local missing=0 name
+  for name in "$@"; do
+    if ! command -v "$name" >/dev/null 2>&1; then
+      printf 'MISSING TOOL: %s\n' "$name" >&2
+      missing=1
+    fi
+  done
+  [ "$missing" -eq 0 ] || exit 1
+}
+require_tool() { require_tools "$1"; }
 require_target() {
   local installed
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
@@ -34,9 +45,9 @@ require_target() {
   esac
 }
 
-for tool in R Rscript c++ cargo cc cobc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc; do
-  require_tool "$tool"
-done
+export PATH="$PATH:$HOME/.local/opt/gnatcheck/gate-bin"
+require_tools R Rscript c++ cargo cc cobc clang-tidy cppcheck fpm g++ gcc gfortran go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile node octave perl perlcritic perltidy podchecker prove python3 qemu-aarch64 aarch64-linux-gnu-gcc ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc \
+  maturin dotnet kotlinc php swift gprbuild gnatprove gnatformat gnatcheck pkg-config eslint prettier
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
   require_target "$target"
 done
@@ -44,14 +55,12 @@ perl -MFFI::Platypus -e1 2>/dev/null || fail "required Perl module FFI::Platypus
 perl -MTest2::V0 -e1 2>/dev/null || fail "required Perl module Test2::V0 is missing"
 Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 python3 -c 'import pytest' 2>/dev/null || fail "required Python module pytest is missing"
-for tool in eslint prettier; do require_tool "$tool"; done
 for package in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required JavaScript package $package is not installed"
 done
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 bash java/run-tests.sh --check-tools
-command -v dotnet >/dev/null 2>&1 || fail "required tool dotnet is not installed"
 
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
@@ -241,7 +250,7 @@ if run.returncode != 0:
     # (the path patch is not part of a package). Remove this branch when it is published.
     if ("failed to select a version for the requirement `ricemath-core" in run.stderr
             or "no matching package named `ricemath-core` found" in run.stderr):
-        print("gate: unpacked package test SKIPPED: ricemath-core 0.1.3 is not on crates.io yet")
+        print("gate: unpacked package test not run: ricemath-core 0.1.3 is not on crates.io yet")
         raise SystemExit(0)
     fail("cargo package failed: " + run.stdout + run.stderr)
 crates = glob.glob(os.path.join(root, "target", "package", "ricemath-beams-*.crate"))
@@ -589,8 +598,7 @@ export RICEMATH_C_LIB="$PWD/target/release"
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
 ADA_GPR_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}/usr/share/gpr"
 step "Ada: version equals Cargo.toml, build with warnings as errors, AUnit tests (Float and Long_Float)"
-if ! command -v gprbuild >/dev/null 2>&1; then echo "SKIPPED: gprbuild"
-else
+if true; then
   cargo_version=$(sed -n 's/^version = "\(.*\)"$/\1/p' Cargo.toml | head -n 1)
   grep -q "^version = \"$cargo_version\"" ada/alire.toml || fail "ada/alire.toml version differs from Cargo.toml"
   grep -q "Version : constant String := \"$cargo_version\"" ada/src/ricemath_beams.ads || fail "Ada Version differs from Cargo.toml"
@@ -607,8 +615,7 @@ else
   fi
 fi
 step "Ada: gnatprove (level 2, silver) on the SPARK units"
-if ! command -v gnatprove >/dev/null 2>&1; then echo "SKIPPED: gnatprove"
-elif ! grep -rqE "SPARK_Mode *(=>|\\() *On" ada/src; then echo "no SPARK unit yet: gnatprove not run"
+if ! grep -rqE "SPARK_Mode *(=>|\\() *On" ada/src; then echo "no SPARK unit yet: gnatprove not run"
 else gnatprove -P ada/ricemath_beams.gpr --level=2 --mode=silver -j2; fi
 
 step "Fortran: version equals Cargo.toml, build with warnings as errors, fixture replay, C results, example"
@@ -829,22 +836,22 @@ cargo build --offline --locked $J --release -p ricemath-beams
 R_LIBS="$r_lib" node tools/run_uncertainty_docs.mjs
 
 step "Excel: functions.json matches the JSDoc"
-if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
+if [ ! -f excel/tools/addin.mjs ]; then echo "no add-in tool in this repository: step left out"
 else node excel/tools/addin.mjs functions-json --check; fi
 
 step "Excel: eslint (typescript-eslint strict)"
 eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
 
 step "Excel: manifest check"
-if [ ! -f excel/manifest.xml ]; then echo "SKIPPED: excel/manifest.xml is not present"
-elif [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
+if [ ! -f excel/manifest.xml ]; then echo "no add-in manifest in this repository: step left out"
+elif [ ! -f excel/tools/addin.mjs ]; then echo "no add-in tool in this repository: step left out"
 else node excel/tools/addin.mjs check-manifest; fi
 
 step "Excel: custom functions under Node over the wasm module"
 RICEMATH_BEAMS_WASM="$PWD/target/wasm/ricemath_beams_wasm.wasm" RICEMATH_BEAMS_RESULTS="$PWD/target/wasm/fixture_results.tsv" node --experimental-strip-types --test excel/tests/*.test.ts
 
 step "Excel: add-in build"
-if [ ! -f excel/tools/addin.mjs ]; then echo "SKIPPED: excel/tools/addin.mjs is not present"
+if [ ! -f excel/tools/addin.mjs ]; then echo "no add-in tool in this repository: step left out"
 else node excel/tools/addin.mjs build target/excel/dist; fi
 XLL_CC=x86_64-w64-mingw32-gcc
 XLL_TARGET=x86_64-pc-windows-gnu

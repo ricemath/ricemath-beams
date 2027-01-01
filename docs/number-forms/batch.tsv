@@ -1,0 +1,6 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+batch_kernel	-	-	-	-	-			no real number
+influence_reaction_a_batch	yes	-	-	-	-		&[4.0, 4.0], &[2.0, 1.0], &mut out	batch: a nested Result and a slice of outputs, no `_f32` or `_ratio` form
+influence_reaction_b_batch	yes	-	-	-	-		&[4.0, 4.0], &[2.0, 1.0], &mut out	batch: a nested Result and a slice of outputs, no `_f32` or `_ratio` form
+influence_shear_batch	yes	-	-	-	-		&[4.0], &[1.0], &[2.0], &mut out	batch: a nested Result and a slice of outputs, no `_f32` or `_ratio` form
+influence_moment_batch	yes	-	-	-	-		&[4.0], &[2.0], &[2.0], &mut out	batch: a nested Result and a slice of outputs, no `_f32` or `_ratio` form

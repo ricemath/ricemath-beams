@@ -258,3 +258,8 @@ impl<T> Built<T> {
         })
     }
 }
+
+#[rustfmt::skip]
+#[path = "generated/whole_task.rs"]
+mod forms;
+pub use forms::*;
