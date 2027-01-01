@@ -35,8 +35,8 @@ def verify(condition: object, message: str) -> None:
 
 def innermost(function: object) -> object:
     """Follow the __wrapped__ chain to the function that does the work."""
-    while hasattr(function, "__wrapped__"):
-        function = function.__wrapped__
+    while (inner := getattr(function, "__wrapped__", None)) is not None:
+        function = inner
     return function
 
 
