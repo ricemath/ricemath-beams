@@ -195,6 +195,15 @@ sub _call {
     my ( $name, $cname, $arguments, $result ) = @{$row};
     my @names = split /[ ]/xms, $arguments;
     croak "$name expects " . scalar @names . ' arguments' if @values != @names;
+    if ( $name eq 'beam_check' ) {
+        my $kind = $values[1];
+        croak 'case_kind must be an integer from 0 to 7'
+            if !defined $kind
+            || !looks_like_number($kind)
+            || $kind < 0
+            || $kind > 7
+            || $kind != int $kind;
+    }
     my $ffi = Math::RiceMath::Beams::FFI->instance;
     my ( @types, @args, @keep );
     my $count = 1;
@@ -221,8 +230,10 @@ sub _call {
             push @args,  $class->new( %{$value} );
         }
         else {
-            push @types, $arg eq 'case_kind' ? 'sint32'
-                : ( $arg eq 'span' && $name eq 'continuous_at' ) ? 'size_t' : $precision;
+            push @types,
+                  $arg eq 'case_kind'                            ? 'sint32'
+                : ( $arg eq 'span' && $name eq 'continuous_at' ) ? 'size_t'
+                :                                                  $precision;
             push @args, $value;
         }
     }
@@ -237,13 +248,14 @@ sub _call {
     my $status = $function->call( @args, $pointer, $detail );
     croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
     return unpack( _format($precision), $buffer )               if $result eq 'Scalar';
+
     if ( $result eq 'Check' ) {
-        my $class = "Math::RiceMath::Beams::FFI::Check_$precision";
+        my $class  = "Math::RiceMath::Beams::FFI::Check_$precision";
         my $record = $class->new;
         ${$record} = $buffer;
         my %out = map { $_ => $record->$_() } @{ Math::RiceMath::Beams::FFI->fields('Check') };
         $out{has_span_ratio} = $record->has_span_ratio;
-        $out{span_ratio} = undef if !$out{has_span_ratio};
+        $out{span_ratio}     = undef if !$out{has_span_ratio};
         return \%out;
     }
     my $fields = Math::RiceMath::Beams::FFI->fields($result);

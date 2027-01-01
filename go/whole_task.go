@@ -19,33 +19,8 @@ type BeamCheckResult[T Float] struct {
 // Invalid inputs and nonfinite results return the usual package errors.
 func BeamCheck[T Float](length T, caseKind int, a, load, e, i, extremeFibre T) (BeamCheckResult[T], error) {
 	var out BeamCheckResult[T]
-	var beam Beam[T]
-	var err error
-	switch caseKind {
-	case 0:
-		beam, err = NewSimplePoint(length, a, load)
-	case 1:
-		beam, err = NewSimpleUniform(length, load)
-	case 2:
-		beam, err = NewCantileverPoint(length, a, load)
-	case 3:
-		beam, err = NewCantileverUniform(length, load)
-	case 4:
-		beam, err = NewFixedPoint(length, a, load)
-	case 5:
-		beam, err = NewFixedUniform(length, load)
-	case 6:
-		beam, err = NewProppedPoint(length, a, load)
-	case 7:
-		beam, err = NewProppedUniform(length, load)
-	default:
-		return out, invalid("case_kind", "must be between 0 and 7")
-	}
+	beam, err := checkBeam(length, caseKind, a, load)
 	if err != nil {
-		var bad *InvalidInputError
-		if errors.As(err, &bad) && bad.Name == "span" {
-			err = invalid("length", bad.Reason)
-		}
 		return out, err
 	}
 	if err = checkStiffness(e, i); err != nil {
@@ -89,4 +64,37 @@ func BeamCheck[T Float](length T, caseKind int, a, load, e, i, extremeFibre T) (
 		return BeamCheckResult[T]{}, noValue()
 	}
 	return out, nil
+}
+
+func checkBeam[T Float](length T, caseKind int, a, load T) (Beam[T], error) {
+	var beam Beam[T]
+	var err error
+	switch caseKind {
+	case 0:
+		beam, err = NewSimplePoint(length, a, load)
+	case 1:
+		beam, err = NewSimpleUniform(length, load)
+	case 2:
+		beam, err = NewCantileverPoint(length, a, load)
+	case 3:
+		beam, err = NewCantileverUniform(length, load)
+	case 4:
+		beam, err = NewFixedPoint(length, a, load)
+	case 5:
+		beam, err = NewFixedUniform(length, load)
+	case 6:
+		beam, err = NewProppedPoint(length, a, load)
+	case 7:
+		beam, err = NewProppedUniform(length, load)
+	default:
+		return nil, invalid("case_kind", "must be between 0 and 7")
+	}
+	if err != nil {
+		var bad *InvalidInputError
+		if errors.As(err, &bad) && bad.Name == "span" {
+			err = invalid("length", bad.Reason)
+		}
+		return nil, err
+	}
+	return beam, nil
 }

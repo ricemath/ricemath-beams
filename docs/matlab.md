@@ -961,7 +961,7 @@ The number of spacings is one fewer than the number of axles.
 Use `[]` for an empty spacing or couple vector.
 Supply all couple positions to `search_extremes`, including end couples.
 
-Not in this language: ExactNumber, Fraction, SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, beam_check
+Not in this language: ExactNumber, Fraction, SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length
 
 These bindings use numeric beam records. The beam table above lists the available kinds.
 
@@ -1023,6 +1023,22 @@ See the [validation report](https://github.com/ricemath/ricemath-beams/blob/main
 Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
 
 The batch functions are in the Rust library only.
+
+### beam_check
+
+**In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+Call `ricemath.beams.beam_check(length, case_kind, a, load, e, i, extreme_fibre)`.
+The returned struct holds the C result fields. `span_ratio` is NaN and
+`has_span_ratio` is zero when deflection is zero. Scalars broadcast and any
+single input selects single precision. A second output returns error detail;
+without it, a rejected input raises the usual package error.
+
+Case codes 0 through 7 are simple point, simple uniform, cantilever point,
+cantilever uniform, fixed point, fixed uniform, propped point and propped uniform.
+`a` is the point position (ignored for uniform cases); `load` is point force or
+load per length. Length, `e`, `i` and fibre distance must be positive and finite.
+Use one consistent unit system.
 
 ## Release notes
 
