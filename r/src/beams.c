@@ -62,6 +62,25 @@ static const double *dptr(SEXP x, size_t *n)
     return *n == 0 ? NULL : REAL(x);
 }
 
+SEXP C_beam_check(SEXP length, SEXP kind, SEXP a, SEXP load, SEXP e, SEXP i, SEXP fibre)
+{
+    rm_beams_beam_check_t o;
+    rm_beams_error_detail d;
+    SEXP result;
+    CHECK(rm_beams_beam_check(Rf_asReal(length), Rf_asInteger(kind), Rf_asReal(a),
+          Rf_asReal(load), Rf_asReal(e), Rf_asReal(i), Rf_asReal(fibre), &o, &d), d);
+    result = PROTECT(Rf_allocVector(REALSXP, 12));
+    REAL(result)[0] = o.force_a; REAL(result)[1] = o.force_b;
+    REAL(result)[2] = o.moment_a; REAL(result)[3] = o.moment_b;
+    REAL(result)[4] = o.largest_shear; REAL(result)[5] = o.moment_value;
+    REAL(result)[6] = o.moment_x; REAL(result)[7] = o.deflection_value;
+    REAL(result)[8] = o.deflection_x; REAL(result)[9] = o.stress;
+    REAL(result)[10] = o.has_span_ratio ? o.span_ratio : NA_REAL;
+    REAL(result)[11] = o.has_span_ratio;
+    UNPROTECT(1);
+    return result;
+}
+
 SEXP C_reactions(SEXP kind, SEXP args)
 {
     rm_beams_beam b = get_beam(kind, args);
@@ -346,6 +365,7 @@ SEXP C_propagate(SEXP operation, SEXP kind, SEXP values, SEXP deviations, SEXP c
 }
 
 static const R_CallMethodDef calls[] = {
+    {"C_beam_check", (DL_FUNC)&C_beam_check, 7},
     {"C_propagate", (DL_FUNC)&C_propagate, 5},
     {"C_reactions", (DL_FUNC)&C_reactions, 2},
     {"C_at", (DL_FUNC)&C_at, 5},

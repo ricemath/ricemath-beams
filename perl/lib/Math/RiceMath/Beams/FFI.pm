@@ -12,6 +12,7 @@ my $ffi;
 my $root = File::Spec->rel2abs(__FILE__);
 $root = dirname($root) for 1 .. 6;
 my %fields = (
+    Check => [qw(force_a force_b moment_a moment_b largest_shear moment_value moment_x deflection_value deflection_x stress span_ratio)],
     Response  => [qw(shear moment slope deflection)],
     Reactions => [qw(force_a force_b moment_a moment_b)],
     Extremes  => [qw(moment_value moment_x deflection_value deflection_x)],
@@ -109,6 +110,7 @@ sub instance {
             my $class  = __PACKAGE__ . "::${shape}_${precision}";
             my @layout = map { ( $precision, $_ ) } @{ $fields{$shape} };
             @layout = ( 'uint32', 'kind', "$precision\[4]", 'args' ) if $shape eq 'Beam';
+            push @layout, 'sint32', 'has_span_ratio' if $shape eq 'Check';
             _record( $class, @layout );
             $new->type( "record($class)*" => "${shape}_${precision}" );
         }

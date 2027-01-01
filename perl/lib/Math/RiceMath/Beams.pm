@@ -11,6 +11,7 @@ our $VERSION = 'v0.2.0';
 our @EXPORT_OK;
 #<<< API rows: name, C symbol, argument names, result record.
 my @table = (
+    ['beam_check', 'rm_beams_beam_check', 'length case_kind a load e i extreme_fibre', 'Check'],
     ['reactions', 'rm_beams_reactions', 'beam', 'Reactions'],
     ['at', 'rm_beams_at', 'beam x e i', 'Response'],
     ['extremes', 'rm_beams_extremes', 'beam e i', 'Extremes'],
@@ -220,7 +221,8 @@ sub _call {
             push @args,  $class->new( %{$value} );
         }
         else {
-            push @types, ( $arg eq 'span' && $name eq 'continuous_at' ) ? 'size_t' : $precision;
+            push @types, $arg eq 'case_kind' ? 'sint32'
+                : ( $arg eq 'span' && $name eq 'continuous_at' ) ? 'size_t' : $precision;
             push @args, $value;
         }
     }
@@ -235,6 +237,15 @@ sub _call {
     my $status = $function->call( @args, $pointer, $detail );
     croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
     return unpack( _format($precision), $buffer )               if $result eq 'Scalar';
+    if ( $result eq 'Check' ) {
+        my $class = "Math::RiceMath::Beams::FFI::Check_$precision";
+        my $record = $class->new;
+        ${$record} = $buffer;
+        my %out = map { $_ => $record->$_() } @{ Math::RiceMath::Beams::FFI->fields('Check') };
+        $out{has_span_ratio} = $record->has_span_ratio;
+        $out{span_ratio} = undef if !$out{has_span_ratio};
+        return \%out;
+    }
     my $fields = Math::RiceMath::Beams::FFI->fields($result);
     my @out;
 
