@@ -3,14 +3,22 @@ import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 
 const run = (source) => {
-  const result = spawnSync("python3", ["-I", "-c", `
+  const result = spawnSync(
+    "python3",
+    [
+      "-I",
+      "-c",
+      `
 import importlib.util
 from pathlib import Path
 spec = importlib.util.spec_from_file_location("coverage", "tools/check_language_functions.py")
 coverage = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(coverage)
 ${source}
-`], { encoding: "utf8", timeout: 5000 });
+`,
+    ],
+    { encoding: "utf8", timeout: 5000 },
+  );
   assert.equal(result.status, 0, result.stderr || result.error?.message);
 };
 
@@ -124,7 +132,6 @@ with patch.object(coverage, "check", return_value=[]):
     assert coverage.self_test(["at"], {"go": {"at"}}) == ["self-test: go: the absent function at was not found"]
 `);
 });
-
 
 test("Given an existing folder, write never adds gaps or language files", () => {
   run(`

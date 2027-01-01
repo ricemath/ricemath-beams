@@ -587,15 +587,37 @@ export function beam_check(
   i: number,
   extreme_fibre: number,
 ): (number | string)[][] {
-  const support = tableName(["simple", "cantilever", "fixed", "propped"], Math.floor(case_kind / 2), "case");
+  const support = tableName(
+    ["simple", "cantilever", "fixed", "propped"],
+    Math.floor(case_kind / 2),
+    "case",
+  );
   if (!Number.isInteger(case_kind)) throw new Error("#VALUE!: case must be an integer");
   const typedSupport = support as "simple" | "cantilever" | "fixed" | "propped";
-  const result = call(() => engine().f64.beamCheck({
-    length, support: typedSupport, load: case_kind % 2 === 0 ? { a, p: load } : { w: load },
-    e, i, extremeFibre: extreme_fibre,
-  }));
-  return [[result.forceA, result.forceB, result.momentA, result.momentB,
-    result.largestShear, result.moment.value, result.moment.x,
-    result.deflection.value, result.deflection.x, result.stress,
-    result.spanRatio ?? "", result.spanRatio === null ? 0 : 1]];
+  const result = call(() =>
+    engine().f64.beamCheck({
+      length,
+      support: typedSupport,
+      load: case_kind % 2 === 0 ? { a, p: load } : { w: load },
+      e,
+      i,
+      extremeFibre: extreme_fibre,
+    }),
+  );
+  return [
+    [
+      result.forceA,
+      result.forceB,
+      result.momentA,
+      result.momentB,
+      result.largestShear,
+      result.moment.value,
+      result.moment.x,
+      result.deflection.value,
+      result.deflection.x,
+      result.stress,
+      result.spanRatio ?? "",
+      result.spanRatio === null ? 0 : 1,
+    ],
+  ];
 }
