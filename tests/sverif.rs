@@ -1388,3 +1388,22 @@ fn followups_record_proof_or_blocker_for_every_group() {
     assert!(evidence.contains("F2: repaired"));
     assert!(evidence.contains("NEEDS_INPUT.json"));
 }
+
+// Given the independent recheck, when read, then its final grade and open followups agree.
+#[test]
+fn recheck_grade_matches_open_findings() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    let report = std::fs::read_to_string(root.join("docs/sverif/report.md")).unwrap();
+    let followups = std::fs::read_to_string(root.join("docs/sverif/followups.md")).unwrap();
+    assert_eq!(
+        report.lines().last().unwrap(),
+        "SVERIF: B 2027-01-01 cf25f8d49cf0c10141c8855ddd2d2b4d613a378c"
+    );
+    assert!(report.contains("F1 (open, grade B)"));
+    assert!(report.contains("F2 (closed"));
+    assert!(followups.contains("F1 remains open at grade B"));
+    assert!(!report.contains("SKIPPED: missing tool:"));
+    for id in ["D2.11", "D7.2", "D7.3"] {
+        assert!(report.contains(&format!("| {id} | PASS |")));
+    }
+}
