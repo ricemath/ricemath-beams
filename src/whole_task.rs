@@ -5,14 +5,14 @@
 //! cases, so that nobody must select and join the parts.
 
 use crate::float::Float;
-use crate::uncertain::{Measured, UncertainError, check_finite};
-use num_core::measured::Uncertain;
 use crate::input::{Error, check_positive, check_stiffness, value};
 use crate::types::{Beam, ClosedFormExtremes, Extremes, Reactions};
+use crate::uncertain::{Measured, UncertainError, check_finite};
 use crate::{
     CantileverPoint, CantileverUniform, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform,
     SimplePoint, SimpleUniform, search_extremes,
 };
+use num_core::measured::Uncertain;
 
 /// One of the eight standard cases of a beam with one load.
 ///
@@ -385,25 +385,13 @@ pub fn beam_check_u<T: Float>(
     let (a, a_std) = a.map_or((T::ZERO, 0.0), |m| (m.value(), m.std_dev().to_f64()));
     let plain_case = case_from_slots(kind, 0.0, 0.0);
     let plain_case = match plain_case {
-        BeamCase::SimplePoint { .. } => BeamCase::SimplePoint {
-            a,
-            p: p.value(),
-        },
+        BeamCase::SimplePoint { .. } => BeamCase::SimplePoint { a, p: p.value() },
         BeamCase::SimpleUniform { .. } => BeamCase::SimpleUniform { w: p.value() },
-        BeamCase::CantileverPoint { .. } => BeamCase::CantileverPoint {
-            a,
-            p: p.value(),
-        },
+        BeamCase::CantileverPoint { .. } => BeamCase::CantileverPoint { a, p: p.value() },
         BeamCase::CantileverUniform { .. } => BeamCase::CantileverUniform { w: p.value() },
-        BeamCase::FixedPoint { .. } => BeamCase::FixedPoint {
-            a,
-            p: p.value(),
-        },
+        BeamCase::FixedPoint { .. } => BeamCase::FixedPoint { a, p: p.value() },
         BeamCase::FixedUniform { .. } => BeamCase::FixedUniform { w: p.value() },
-        BeamCase::ProppedPoint { .. } => BeamCase::ProppedPoint {
-            a,
-            p: p.value(),
-        },
+        BeamCase::ProppedPoint { .. } => BeamCase::ProppedPoint { a, p: p.value() },
         _ => BeamCase::ProppedUniform { w: p.value() },
     };
     let plain = beam_check(
