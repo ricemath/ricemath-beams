@@ -77,8 +77,7 @@ copy "rm-functions.cpy".
   02 seen binary-long occurs 7 value 0.
 01 seen-index binary-long.
 01 is-error binary-long.
-linkage section.
-01 library-text pic x(64).
+01 library-text based pic x(64).
 procedure division.
     move "tests/fixtures/beams.tsv" to file-name
     move 0 to f32-mode
