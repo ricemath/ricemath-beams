@@ -116,6 +116,24 @@ fn continuous_values<T: Float, const N: usize>(
     Ok(vec![r.shear, r.moment, r.slope, r.deflection])
 }
 
+fn extremes_values<T: Float, const N: usize>(
+    spans: Vec<SpanLoad<T>>,
+    a: &[T],
+) -> Result<Vec<T>, Error> {
+    let spans: [SpanLoad<T>; N] = spans.try_into().expect("N spans");
+    Ok(continuous::continuous_extremes(&spans, a[0], a[1])?
+        .iter()
+        .flat_map(|r| {
+            [
+                r.moment.value,
+                r.moment.x,
+                r.deflection.value,
+                r.deflection.x,
+            ]
+        })
+        .collect())
+}
+
 fn ends<T: Float, const N: usize>(spans: Vec<SpanLoad<T>>) -> Result<Vec<T>, Error> {
     let spans: [SpanLoad<T>; N] = spans.try_into().expect("N spans");
     Ok(continuous_span_ends(&spans)?
@@ -218,6 +236,16 @@ fn compute<T: Float>(f: &str, what: &str, c: &[T], a: &[T]) -> Result<Vec<T>, Er
                 n => panic!("unsupported span count {n}"),
             }
         }
+        "continuous_extremes" => {
+            let (spans, _) = spans(&[c, &[T::ZERO; 4]].concat());
+            match spans.len() {
+                1 => extremes_values::<T, 1>(spans, a),
+                2 => extremes_values::<T, 2>(spans, a),
+                3 => extremes_values::<T, 3>(spans, a),
+                5 => extremes_values::<T, 5>(spans, a),
+                n => panic!("unsupported span count {n}"),
+            }
+        }
         "influence_deflection" => {
             influence::influence_deflection(c[0], c[1], c[2], c[3], c[4]).map(|v| vec![v])
         }
@@ -294,6 +322,7 @@ fn fresh_points_cover_requested_functions() {
         "moving_max_moment_at",
         "continuous_at",
         "continuous_span_ends",
+        "continuous_extremes",
         "influence_deflection",
         "influence_slope",
     ] {
@@ -1245,4 +1274,117 @@ fn d3_side_values_and_signs() {
     // D3.2: OverhangBoth accepts 0 and rejects negative
     assert!(overhang::OverhangBothUniform::new(0.0_f64, 4.0, 0.0, 1.0).is_ok());
     assert!(overhang::OverhangBothUniform::new(-1.0_f64, 4.0, 0.0, 1.0).is_err());
+}
+
+// Given the current repository, when the report is read, then available checkers are not called missing.
+#[test]
+fn report_names_available_checkers() {
+    let text = std::fs::read_to_string(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("docs/sverif/report.md"),
+    )
+    .expect("verification report");
+    assert!(!text.contains("no doc linter or citation checker exists in the repository"));
+    assert!(text.contains("tools/bibliography.py --check"));
+    assert!(text.contains("tools/check_specs.py"));
+}
+
+// Given one loaded axle and a large unloaded lead offset, when the peak is found,
+// then exact single-force statics gives P L/4 at midspan without intermediate overflow.
+#[test]
+fn moving_large_offset_preserves_the_single_axle_peak() {
+    fn check<T: Float>(power: i32) {
+        let span = T::from_f64(2.0_f64.powi(power));
+        let quarter = span / T::from_f64(4.0);
+        let spacing = quarter * T::from_f64(3.0);
+        let r = moving_max_moment(span, &[T::ZERO, T::ONE], &[spacing]).unwrap();
+        assert_eq!(r.value, quarter);
+        assert_eq!(r.section, span / T::from_f64(2.0));
+        assert_eq!(r.front, quarter * T::from_f64(5.0));
+    }
+    check::<f32>(127);
+    check::<f64>(1023);
+}
+
+// Given generated fixtures, when scanned, then headers match retained rows and hard-case ranges exist.
+#[test]
+fn fixture_headers_and_ranges_are_consistent() {
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
+    for file in ["beams.tsv", "beams_f32.tsv"] {
+        let text = std::fs::read_to_string(root.join("tests/fixtures").join(file)).unwrap();
+        let header = text
+            .lines()
+            .find(|line| line.starts_with("# file:"))
+            .unwrap();
+        let declared: usize = header
+            .split(';')
+            .nth(1)
+            .unwrap()
+            .trim()
+            .strip_suffix(" rows")
+            .unwrap()
+            .parse()
+            .unwrap();
+        let rows: Vec<_> = text
+            .lines()
+            .filter(|line| !line.starts_with('#') && !line.starts_with("function\t"))
+            .collect();
+        assert_eq!(rows.len(), declared, "{file}");
+        let mut lengths = Vec::new();
+        let mut stiffness = Vec::new();
+        let mut overflows = 0;
+        for row in rows {
+            let fields: Vec<_> = row.split('\t').collect();
+            assert_eq!(fields.len(), 7);
+            if fields[6] != "-" {
+                let k: u64 = fields[6].parse().unwrap();
+                assert!(k >= 16 && k.is_power_of_two(), "{file}: {row}");
+            }
+            if fields[4] == "err:NoValue" {
+                overflows += 1;
+            }
+            if fields[4].starts_with("err:") {
+                continue;
+            }
+            let (ctor, call) = fields[3].split_once(';').unwrap();
+            if fields[0] == "simple_point" {
+                lengths.push(list(ctor)[0]);
+            }
+            if fields[1] == "at" {
+                let values = list(call);
+                if values.len() == 3 {
+                    stiffness.extend_from_slice(&values[1..]);
+                }
+            }
+        }
+        assert!(lengths.iter().any(|&v| v <= 1e-10_f32.into()));
+        assert!(lengths.iter().any(|&v| v >= 1e10));
+        assert!(
+            stiffness
+                .iter()
+                .any(|&v| v <= 1e-12_f64.max(f64::from(1e-12_f32)))
+        );
+        assert!(stiffness.iter().any(|&v| v >= f64::from(1e15_f32)));
+        assert!(overflows > 0, "{file}: no overflow cases");
+    }
+}
+
+// Given the open-finding list, when read, then every followup group has evidence or an explicit blocker.
+#[test]
+fn followups_record_proof_or_blocker_for_every_group() {
+    let text = std::fs::read_to_string(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("docs/sverif/followups.md"),
+    )
+    .unwrap();
+    let evidence = text
+        .split_once("## Repair evidence")
+        .expect("repair evidence")
+        .1;
+    for group in 1..=6 {
+        assert!(
+            evidence.contains(&format!("R4-{group}:")),
+            "missing group {group}"
+        );
+    }
+    assert!(evidence.contains("F2: repaired"));
+    assert!(evidence.contains("NEEDS_INPUT.json"));
 }

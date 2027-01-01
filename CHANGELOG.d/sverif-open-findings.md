@@ -1,0 +1,2 @@
+- Repair moving-load peak selection when the candidate-front numerator overflows although its half is finite. A large unloaded lead-axle offset now preserves the exact single-loaded-axle peak, section and front in f32 and f64; ordinary finite sums retain their existing rounding.
+- Correct the verification report's stale claim that citation and spec checkers are missing; add compile-time API and fixture integrity evidence, retaining explicit reasons for unverified statements.

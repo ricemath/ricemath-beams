@@ -206,7 +206,15 @@ pub fn moving_max_moment<T: Float>(
             }
             let cg = wo / w;
             for k in i..=j {
-                let mut front = (span + offset(spacings, k) + cg) / T::from_f64(2.0);
+                let axle_offset = offset(spacings, k);
+                let sum = span + axle_offset + cg;
+                let two = T::from_f64(2.0);
+                // Scale before addition if the numerator overflows but its half is finite.
+                let mut front = if sum.is_finite() {
+                    sum / two
+                } else {
+                    span / two + axle_offset / two + cg / two
+                };
                 front = if front < lo {
                     lo
                 } else if front > hi {
