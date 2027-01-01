@@ -214,3 +214,45 @@
 | D7.10 | SKIPPED | SKIPPED: missing tool: the fixture scan script for the B11 ranges and the row counts is not written; the header of beams_f32.tsv states 99 and 11 left-out rows |
 
 SVERIF: B 2026-12-06 656057c90a38
+
+## Open-finding repair evidence (2026-12-31)
+
+This section updates the historical statements above without assigning a grade.
+The check describes release 0.1; the current repository has additional items.
+`python3 -I tools/check_specs.py` reports **50 specs, 50 implemented, all consistent**.
+`python3 -I tools/bibliography.py --check` reports **ok (42 functions, 20 complete,
+21 in the gap list)**. `python3 -I tools/lint/check_fn_docs.py` exits 0.
+The earlier claim that no citation checker exists was incorrect.
+`report_names_available_checkers` in `tests/sverif.rs` failed before this correction.
+Passing these structural checks does not establish that every citation gap is closed.
+The explicit reasons in `docs/missing-citations.txt` remain authoritative.
+
+| Statements | Current evidence or remaining limit |
+|---|---|
+| D1.11, D1.12 (non-exhaustive), D1.15 | `tests/sverif_compile.rs`: positive external compilations succeed; private seal access, exhaustive Error matching, and closed-form bounds on all four search-only types fail compilation. No trybuild dependency is needed. |
+| D1.18 | `tools/check_specs.py` checks both directions between spec items and public module declarations, including the expanded 50-item set. |
+| D1.20 | Cannot apply the original absence claim to the current surface: `pub mod stiffness` now exists in `src/lib.rs`. The original release checklist predates that addition. The immutable task plan is not rewritten to hide this difference. |
+| D2.1–D2.4, D2.7, D2.10–D2.11, D2.13–D2.15 | Still incomplete: the fresh generator needs per-type count expansion, continuous extremes and the remaining hard cases. Python has mpmath 1.3.0 and numpy 2.3.5; both local interpreters fail `import sympy`. No generated values were typed or copied from Rust. Source input is requested before this work continues. Existing fresh replay remains enabled. |
+| D2.5, D2.9, D3.17, D3.18 | Remaining independent route S expansion requires SymPy. Existing oracle code uses exact rational integration/statics; its missing runtime is not evidence of a numerical failure. |
+| D3.15 | `d3_input_checks`, `d3_stiffness_checks`, `d3_train_rules` cover argument ordering, but do not establish one two-error case for every current function. The comprehensive statement remains unproved. |
+| D3.24, D6.8 | `src/search.rs` documents the two-sign-change limit; the public bounded search is not a global optimality guarantee. The engine's wider dynamic-range restriction and the per-span continuous search remain limits of the method. |
+| D6.2–D6.3 | Citation and doc structure checks pass, but 21 explicit citation gaps remain. No unread source is upgraded to a direct citation. A per-function assertion of the f32 wording still needs a complete reading of the expanded surface. |
+| D6.5 | The existing `tests/doc_examples.rs` checks document examples; no independent check of every expanded example is claimed. |
+| D6.6, D5.19 | `docs/go.md` states units and S1–S7; `docs/wasm.md` refers to the same rules. The full cross-document wording audit is not established by numeric replay. |
+| D6.7 | `tools/bibliography.py --check` verifies registered works, locator/read fields and spec consistency; missing citations remain explicitly listed rather than invented. |
+| D6.9 | The release 0.1 scope statements are historical. The public stiffness module and later partial-load/influence items prevent claiming literal scope equality with PLAN.md. PLAN.md is outside the task's enumerated document edits. |
+| D7.2–D7.3 | F2 remains repaired as recorded in Recheck 3. Route P cross-implementation comparisons are properties, not independent oracle routes. The new moving regression uses exact single-force statics and exact powers of two, with no sampled expected value or tolerance. |
+| D7.6, D7.10 | `fixture_headers_and_ranges_are_consistent` checks actual row counts, k powers and hard-case ranges. The 99 overflow/underflow and 11 ambiguous-extreme omission counts cannot be independently recovered from retained rows: generator execution is required. They remain header declarations, not newly measured counts. |
+| D7.8–D7.9 | Mutation reports describe targeted runs, not a completed sweep. `docs/mutants/2-search-superposition.md` reports 15 selected mutations, 12 caught and 3 equivalent; `docs/mutants/1-moving-continuous.md` explicitly says the 310-mutant sweep did not finish. Reports 7 and 8 did not run cargo-mutants. No overall mutation score is asserted from those subsets. The prior report 5 rounding survivor was killed by report 7's exact-bit lever-ratio test. |
+
+The audit of `docs/mutants/1-moving-continuous.md` exposed an unrepaired production
+error in the candidate-front numerator. `moving_large_offset_preserves_the_single_axle_peak`
+first failed: f32 returned `3.1901472e37` where exact single-force statics requires
+`4.2535296e37`. The corrected calculation divides the three numerator terms before
+addition only when their unscaled sum is nonfinite. The test checks both f32 and
+f64 near their largest exponents, including the exact peak position and front.
+Existing moving fixture and mutation regression tests also pass. This is a result
+change, recorded in `CHANGELOG.d/sverif-open-findings.md`.
+
+No SVERIF test was ignored on this base, so no ignore attribute was removed.
+The full gate is reserved for the factory; this session does not claim GATE GREEN.
