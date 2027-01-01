@@ -1,0 +1,1 @@
+- Recheck independent beam verification after the repairs: confirm continuous-extremes and moving-overflow evidence, retain grade B for documented coverage and source limits, and replace stale followups with the remaining checks.
