@@ -1,0 +1,4 @@
+I will inspect the four language APIs and their coverage tests for beam_check equivalents.
+I will document existing names or implement missing bindings with language replay tests.
+I will regenerate the language gap lists and affected generated documentation.
+I will run focused language and generator checks; the factory will run the full gate.
