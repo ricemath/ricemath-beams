@@ -296,7 +296,6 @@ static int deviation(XLOPER12 *cell, double *value) {
     static const char *const names[] = {"span", "section", "load_x", "e", "i"}; \
     const rm_measured inputs[] = {{span, u_span}, {section, u_section}, {load_x, u_load_x}, {e, u_e}, {i, u_i}}; \
     return uncertain_result(code, out, &detail, names, inputs, 5); }
-static void string_value(XLOPER12 *out, XCHAR *buffer, const char *text);
 #define KIND_TEXT(name) \
     __declspec(dllexport) XLOPER12 *xll_##name(double kind); \
     XLOPER12 *xll_##name(double kind) { \
