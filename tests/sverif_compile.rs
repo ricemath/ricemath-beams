@@ -30,7 +30,7 @@ fn compile(source: &str, diagnostic: Option<&str>) {
         .arg(format!("ricemath_beams={}", library.display()))
         .arg("-L")
         .arg(format!("dependency={}", library.parent().unwrap().display()))
-        .args(["-o", "/dev/null", "-"])
+        .args(["-o", "-", "-"])
         .stdin(std::process::Stdio::piped())
         .stdout(std::process::Stdio::piped())
         .stderr(std::process::Stdio::piped())
