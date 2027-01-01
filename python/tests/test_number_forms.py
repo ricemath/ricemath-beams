@@ -3,6 +3,7 @@
 
 import csv
 import inspect
+import re
 import struct
 import subprocess
 import sys
@@ -102,7 +103,10 @@ def test_catalogue_coverage() -> None:
         ):
             if row[form] == "-":
                 continue
-            assert callable(getattr(beams, name + suffix, None)) or f"`{name}`" in page, (
-                name,
-                form,
-            )
+            if name in {r["function"] for r in SCALARS}:
+                assert callable(getattr(beams, name + suffix, None)), (name, form)
+            elif not callable(getattr(beams, name + suffix, None)):
+                assert re.search(r"^\| `" + name + r"` \|[^\n]+\|[^\n]+\|$", page, re.MULTILINE), (
+                    name,
+                    form,
+                )

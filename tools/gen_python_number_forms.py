@@ -57,9 +57,7 @@ def outputs() -> dict[Path, str]:
             raise ValueError(message)
         names = [m[1] for m in scalars if m]
         parameters = "(" + ", ".join(f'"{p}"' for p in names) + ")"
-        code.append(
-            f'    bind(namespace, "{name}", {parameters}, has_f32={row["f32"] != "-"!r})'
-        )
+        code.append(f'    bind(namespace, "{name}", {parameters}, has_f32={row["f32"] != "-"!r})')
         for suffix, annotation in (("_ratio", "int | Fraction"), ("_i64", "int")):
             args = ", ".join(f"{p}: {annotation}" for p in names)
             if len(f"def {name}{suffix}({args}) -> float: ...") <= 100:
