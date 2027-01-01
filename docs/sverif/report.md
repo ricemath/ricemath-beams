@@ -331,6 +331,7 @@ validation and does not change the numerical-verification grade.
 | `nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-beams-capi` | Exit 0; library rebuilt before the tagged cgo checks. |
 | `CGO_ENABLED=1 RICEMATH_REPO_TESTS=1 go -C go test -p 2 -tags ricemath_capi ./...` with local toolchain, proxy off and workspace off | Pure Go and cgo packages both PASS; internal fixture package has no test files. |
 | `CGO_ENABLED=1 go -C go vet -p 2 -tags ricemath_capi ./...` with the same offline environment | Exit 0. |
+| `python3 -I tools/check_c_exports.py target/release/libricemath_beams_capi.so capi/include/*.h` | Exit 0 with all current headers. |
 | `python3 -I tools/check_fixtures.py` | 5 files match tests/fixtures/MANIFEST. |
 | `python3 -I tools/check_specs.py` | 52 specs, 52 implemented, all consistent. |
 | `python3 -I tools/bibliography.py --check` | ok (43 functions, 20 complete, 21 in the gap list). |
