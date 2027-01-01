@@ -1,0 +1,30 @@
+# Spec of one public item; checked by tools/check_specs.py.
+name: beam_check_u_record
+module: whole_task
+status: implemented
+row: BEAMS-UNCERTAIN-REST-1
+item: "pub struct BeamCheckU<"
+signature: "pub struct BeamCheckU<T>"
+summary: "The record that beam_check_u returns: each number of BeamCheck with a standard deviation."
+case: "one beam of the eight cases of BeamCase; independent inputs; units of one set chosen by the caller"
+args: "length, case, e, i, extreme_fibre"
+fixture: simple_uniform
+formula: "s^2 = sum (df/dx_i s_i)^2 with the slopes by central differences (src/numeric_slope.rs); docs/methods/whole_task.md"
+rules: "as beam_check; no single finite slope gives an error and never a wrong number"
+extremes: "closed form, search for ProppedPoint"
+k_min: 16
+citations:
+  - source: "First-order propagation of independent standard uncertainties. No source text was read for this crate."
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "the analytic derivative of the stress of a uniform cantilever, relative difference at most 1e-6"
+    test: tests/whole_task_u.rs
+  - route: S
+    what: "the value of each field is the plain result of beam_check, bit for bit"
+    test: tests/whole_task_u.rs
+  - route: P
+    what: "an invalid nominal input gives an error; src/numeric_slope.rs tests the slope rule"
+    test: tests/whole_task_u.rs
+types: [f32, f64]
