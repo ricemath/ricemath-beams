@@ -13,6 +13,7 @@ import asyncio
 import os
 import re
 import sys
+from functools import cache
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -25,11 +26,11 @@ LANGUAGES = {
     "xll": (r"XLL|Excel XLL", ("excel-xll/", "xll/"), ("excel-xll", "excel_xll", "xll")),
     "sheets": (r"Google Sheets", ("sheets/",), ("sheets",)),
     "libreoffice": (r"LibreOffice", ("libreoffice/",), ("libreoffice",)),
-    "python": (r"Python", ("python/",), ("python",)),
+    "python": (r"Python", ("python/", "notebooks/"), ("python",)),
     "go": (r"Go", ("go/",), ("go",)),
     "ada": (r"Ada", ("ada/",), ("ada",)),
     "r": (r"R|R package", ("r/",), ("r",)),
-    "perl": (r"Perl", ("perl/",), ("perl",)),
+    "perl": (r"Perl", ("perl/", "perl-alien/"), ("perl",)),
     "java": (r"Java(?!Script)", ("java/",), ("java",)),
     "kotlin": (r"Kotlin", ("kotlin/",), ("kotlin",)),
     "csharp": (r"C#", ("csharp/",), ("csharp",)),
@@ -54,9 +55,13 @@ CORE = re.compile(
 )
 # Steps that need the packages of all languages together.
 TOGETHER = re.compile(
-    r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every example"
+    r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every"
 )
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/")
+# These titles name Python, but their commands check repository files, not the binding.
+REPOSITORY = {"Python lint v1", "Python: package name prefix is pyrmath"}
+# This page runs examples of several languages; a page edit needs their builds too.
+ALL_LANGUAGES = {"docs/guide/numbers-with-an-uncertainty.md"}
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -65,7 +70,11 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
+    if name in ALL_LANGUAGES:
+        return None
+    if name.startswith("tests/"):
+        return "rust"
+    if name.startswith(NEUTRAL) or name in {"AGENTS.md", "README.md", "CHANGELOG.md"}:
         return ""
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
@@ -74,13 +83,26 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    # Infrastructure filenames carry their language as a complete word. In particular,
+    # "go" must not match an unrelated filename such as "cargo".
+    if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
+        found = {
+            lang
+            for lang, (_, _, stems) in LANGUAGES.items()
+            for stem in stems
+            if re.search(rf"(?:^|[-_./]){re.escape(stem)}(?:$|[-_./])", name)
+        }
+        return found.pop() if len(found) == 1 else None
+    # Text pages without a language reader still go through the repository checks.
+    if name.startswith("docs/") and Path(name).suffix in {".md", ".txt", ".rst"}:
+        return ""
     return None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
     langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
@@ -91,6 +113,8 @@ def kept(changed: list[str]) -> set[str] | None:
 
 def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
+    if title in REPOSITORY:
+        return None
     found = [
         k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
@@ -100,6 +124,7 @@ def language(title: str) -> str | None:
     return found[0] if len(found) == 1 and not listed else None
 
 
+@cache
 def sections(text: str) -> list[tuple[str, str]]:
     """Return (title, lines) for the start, for each step and for the end of the gate."""
     out = [("", "")]
@@ -163,7 +188,12 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (
+            language(title) not in {None, *langs}
+            or ("rust" not in langs and CORE.match(title))
+            or TOGETHER.search(title)
+            or (title.startswith("notebook:") and "python" not in langs)
+        )
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -200,6 +230,7 @@ def changed_files(base: str) -> list[str]:
     return [] if code else out.splitlines()
 
 
+@cache
 def valid(text: str) -> bool:
     """Tell whether the shell can read the text."""
     return asyncio.run(_run("bash", "-n", text=text))[0] == 0
