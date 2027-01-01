@@ -152,7 +152,7 @@ def test_beam_check_catalogue_example() -> None:
     singles = (np.float32(length), args[1], *map(np.float32, args[2:]))
     assert beams.beam_check(*singles, w=np.float32(load)) == beams.beam_check_f32(*args, w=load)
     with pytest.raises(TypeError):
-        beams.beam_check(*args, w=Fraction(load))
+        getattr(beams, "beam_check")(*args, w=Fraction(load))
 
 
 def test_coverage_detects_removed_form(monkeypatch: pytest.MonkeyPatch) -> None:

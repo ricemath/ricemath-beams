@@ -194,19 +194,19 @@ def formatted(text: str) -> str:
     ).stdout
 
 
-def main() -> int:
+def main(generated: dict[Path, str] | None = None, *, language: str = "C") -> int:
     """Write the files, or reject stale generated files with --check."""
     failed = []
-    for path, text in outputs().items():
+    for path, text in (outputs() if generated is None else generated).items():
         if "--check" in sys.argv:
             if not path.exists() or path.read_text(encoding="utf-8") != text:
                 failed.append(str(path.relative_to(ROOT)))
         else:
             path.write_text(text, encoding="utf-8")
     if failed:
-        print("C number forms are stale: " + ", ".join(failed))
+        print(language + " number forms are stale: " + ", ".join(failed))
         return 1
-    print("C number forms: index coverage and generated files agree")
+    print(language + " number forms: catalogue and generated files agree")
     return 0
 
 

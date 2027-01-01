@@ -6,6 +6,7 @@ Standard library only. Run with --check to reject stale bindings, hints or page 
 import csv
 import json
 import re
+import runpy
 import sys
 from pathlib import Path
 
@@ -143,21 +144,6 @@ def render_outputs(
     }
 
 
-def main() -> int:
-    """Write generated outputs, or check them without changing any file."""
-    failed = []
-    for path, text in outputs().items():
-        if "--check" in sys.argv:
-            if not path.exists() or path.read_text(encoding="utf-8") != text:
-                failed.append(str(path.relative_to(ROOT)))
-        else:
-            path.write_text(text, encoding="utf-8")
-    if failed:
-        print("Python number forms are stale: " + ", ".join(failed))
-        return 1
-    print("Python number forms: catalogue and generated files agree")
-    return 0
-
-
 if __name__ == "__main__":
-    sys.exit(main())
+    runner = runpy.run_path(str(ROOT / "tools/gen_c_number_forms.py"))["main"]
+    sys.exit(runner(outputs(), language="Python"))
