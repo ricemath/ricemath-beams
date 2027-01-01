@@ -63,7 +63,7 @@ fn ratios_are_normalized_and_integers_are_never_silently_rounded() {
                 rm_beams_influence_reaction_a_ratio(span, r(1, 3), &raw mut out, ptr::null_mut()),
                 0
             );
-            let want = ricemath_beams::influence_reaction_a(4.0, 1.0 / 3.0).unwrap();
+            let want = ricemath_beams::influence_reaction_a(4.0_f64, 1.0 / 3.0).unwrap();
             assert_eq!(out.to_bits(), want.to_bits());
         }
         for span in [r(9_007_199_254_740_993, 1), r(-9_007_199_254_740_993, -1)] {
