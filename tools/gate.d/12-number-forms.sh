@@ -6,3 +6,5 @@ nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-beams-capi
 mkdir -p target/capi
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/number_forms.c target/release/libricemath_beams_capi.a -ldl -lpthread -lm -o target/capi/number_forms
 target/capi/number_forms
+
+python3 -I tools/gen_python_number_forms.py --check

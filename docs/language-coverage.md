@@ -309,19 +309,4 @@ any part of a name. The existing language-specific checks continue to use the fu
 | wasm | influence_slope_i64 | the forms of this language come with its own task |
 | wasm | influence_slope_ratio | the forms of this language come with its own task |
 
-Python keeps the new symbols for C callers; they are not Python wrappers.
-
-| Language | C function | Reason |
-|---|---|---|
-| Python | rm_beams_influence_reaction_a_ratio | the forms of this language come with its own task |
-| Python | rm_beams_influence_reaction_a_i64 | the forms of this language come with its own task |
-| Python | rm_beams_influence_reaction_b_ratio | the forms of this language come with its own task |
-| Python | rm_beams_influence_reaction_b_i64 | the forms of this language come with its own task |
-| Python | rm_beams_influence_shear_ratio | the forms of this language come with its own task |
-| Python | rm_beams_influence_shear_i64 | the forms of this language come with its own task |
-| Python | rm_beams_influence_moment_ratio | the forms of this language come with its own task |
-| Python | rm_beams_influence_moment_i64 | the forms of this language come with its own task |
-| Python | rm_beams_influence_deflection_ratio | the forms of this language come with its own task |
-| Python | rm_beams_influence_deflection_i64 | the forms of this language come with its own task |
-| Python | rm_beams_influence_slope_ratio | the forms of this language come with its own task |
-| Python | rm_beams_influence_slope_i64 | the forms of this language come with its own task |
+Python exposes the scalar ratio and integer forms through generated wrappers.
