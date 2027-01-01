@@ -1,0 +1,1 @@
+- Close the ten remaining plain-function gaps in Ada, COBOL, Excel, Excel XLL and Fortran through bindings, worksheet functions and explicit native Ada exclusions.

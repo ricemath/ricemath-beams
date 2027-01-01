@@ -101,6 +101,16 @@ Numbers are `real(c_double)`. Counts are `integer(c_size_t)`. Each computing fun
 
 Other functions give text: `rm_beams_version()`, `rm_beams_status_name(kind)` and `rm_beams_kind_name(beam_kind)`. Read the text with `rm_beams_text`.
 
+## Whole-beam check
+
+`rm_beams_beam_check(length, case_kind, a, load, e, i, extreme_fibre, out, detail)`
+returns a status and fills `type(rm_beams_beam_check_t)` on success only. `detail` is optional.
+Cases 0/1 are simple supports, 2/3 cantilever, 4/5 fixed and 6/7 propped;
+even codes take a point force at `a`, odd codes take a uniform load and ignore `a`.
+The result contains reactions, largest shear, moment and deflection extremes, stress,
+and `span_ratio`. Read the ratio only when `has_span_ratio` is nonzero; zero deflection
+has no ratio. The output stays unchanged on error.
+
 ## Beam types
 
 ### SimplePoint
