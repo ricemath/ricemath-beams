@@ -212,21 +212,71 @@ def self_test() -> int:
         f"{files}: wrong languages"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["CHANGELOG.md"], set()),
+            (["AGENTS.md", "README.md", "docs/benchmarks.md"], set()),
+            (["docs/worker-notes/review.md", "php/src/Beam.php"], {"php"}),
+            (["tests/simple.rs"], {"rust"}),
+            (["tests/common/mod.rs", "tests/fixtures/beams.tsv"], {"rust"}),
+            (["src/simple.rs"], None),
+            (["capi/src/lib.rs"], None),
+            (["unknown.file"], None),
+            (["php/src/Beam.php", "unknown.file"], None),
+            (["tools/gate.d/42-php.sh"], {"php"}),
+            (["tools/gate.d/42-checks.sh"], None),
+            (["tools/language_gaps/php.txt"], {"php"}),
+            (["tools/lint/baseline.d/php.txt"], {"php"}),
+            (["tools/lint/php.ini"], {"php"}),
+            (["tools/lint/ruff.toml"], None),
+            (["tools/language_gaps/not-a-language.txt"], None),
+            (["perl-alien/lib/Alien.pm"], {"perl"}),
+            (["notebooks/first_steps.ipynb"], {"python"}),
+            (["docs/php.md"], {"php"}),
+            (["docs/guide/numbers-with-an-uncertainty.md"], None),
+            (["kotlin/src/Main.kt"], {"kotlin", "java"}),
+            (["vb/tests/Main.vb"], {"vb", "csharp"}),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
         )
         if kept(files) != want
     ]
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+    for lang in (*LANGUAGES, "rust", ""):
+        short, left_out = shorten(text, {lang} if lang else set())
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
         if any(language(title) == lang for title in left_out):
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
+    sample = '\n'.join((
+        '#!/usr/bin/env bash',
+        'step "user pages: plain words"',
+        'echo repository',
+        'step "Python lint v1"',
+        'echo tools',
+        'step "Python: package name prefix is pyrmath"',
+        'echo names',
+        'step "cargo test"',
+        'echo rust',
+        'step "PHP: tests"',
+        'echo php',
+        'step "Go: tests"',
+        'echo go',
+        "printf '\\nGATE GREEN\\n'",
+    ))
+    for langs in ({"php"}, {"rust"}, set()):
+        short, _ = shorten(sample, langs)
+        for title, _ in sections(sample):
+            if not title:
+                continue
+            want = title in {
+                "user pages: plain words", "Python lint v1",
+                "Python: package name prefix is pyrmath",
+            } or (title == "cargo test" and "rust" in langs) or (
+                title == "PHP: tests" and "php" in langs
+            )
+            if (f'step "{title}"' in short) != want:
+                errors.append(f"{langs}: wrong selection for {title}")
     print("\n".join(errors) or "gate_scope self-test: ok")
     return 1 if errors else 0
 
