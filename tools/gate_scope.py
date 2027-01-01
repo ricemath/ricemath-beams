@@ -12,6 +12,7 @@ the shell reports an error.
 import asyncio
 import os
 import re
+import shlex
 import sys
 from functools import cache
 from pathlib import Path
@@ -47,16 +48,15 @@ NEEDS = {
     "sheets": ("wasm",),
     "xll": ("excel",),
     "kotlin": ("java",),
-    "vb": ("csharp",),
+    "php": ("java",),
+    "vb": ("csharp", "java"),
 }
 # Slow steps that a change of languages only does not need.
 CORE = re.compile(
     r"(cargo (test|clippy|doc)|SIMD|no_std|ARM64|Microcontroller|(crate|crates\.io) package)\b"
 )
 # Steps that need the packages of all languages together.
-TOGETHER = re.compile(
-    r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every"
-)
+TOGETHER = re.compile(r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every")
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/")
 # These titles name Python, but their commands check repository files, not the binding.
 REPOSITORY = {"Python lint v1", "Python: package name prefix is pyrmath"}
@@ -70,8 +70,6 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name in ALL_LANGUAGES:
-        return None
     if name.startswith("tests/"):
         return "rust"
     if name.startswith(NEUTRAL) or name in {"AGENTS.md", "README.md", "CHANGELOG.md"}:
@@ -94,7 +92,11 @@ def owner(name: str) -> str | None:
         }
         return found.pop() if len(found) == 1 else None
     # Text pages without a language reader still go through the repository checks.
-    if name.startswith("docs/") and Path(name).suffix in {".md", ".txt", ".rst"}:
+    if (
+        name.startswith("docs/")
+        and name not in ALL_LANGUAGES
+        and Path(name).suffix in {".md", ".txt", ".rst"}
+    ):
         return ""
     return None
 
@@ -115,6 +117,8 @@ def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
     if title in REPOSITORY:
         return None
+    if title.startswith(("notebook:", "Assistant:")):
+        return "python"
     found = [
         k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
@@ -149,12 +153,28 @@ def split_setup(title: str, body: str) -> list[tuple[str, str]]:
     """Return the step and, as a part with no title, the lines at its end that only set names."""
     lines = body.splitlines(keepends=True)
     at = len(lines)
-    while at > 1 and SETUP.match(lines[at - 1]):
+    while at > 1 and setup_line(lines[at - 1]):
         at -= 1
     step, setup = "".join(lines[:at]), "".join(lines[at:])
     if title and setup.strip() and valid(step) and valid(setup):
         return [(title, step), ("", setup)]
     return [(title, body)]
+
+
+def setup_line(line: str) -> bool:
+    """Recognize assignments without mistaking an environment-prefixed command for setup."""
+    if re.fullmatch(r"mkdir -p target/[\w./ -]+\s*", line):
+        return True
+    if not SETUP.fullmatch(line):
+        return False
+    try:
+        words = shlex.split(line, comments=True)
+    except ValueError:
+        return False
+    if words and words[0] == "export":
+        words = words[1:]
+        return all(re.match(r"^[A-Za-z_]\w*(=|$)", word) for word in words)
+    return all(re.match(r"^[A-Za-z_]\w*=", word) for word in words)
 
 
 def names(body: str) -> set[str]:
@@ -181,9 +201,32 @@ def folders(body: str) -> set[str]:
     return named | set(re.findall(r"--target[ =]([\w.-]+)", body))
 
 
+def made_folders(body: str) -> set[str]:
+    """Return build folders created here, rather than folders only read by this step."""
+    commands = "\n".join(line for line in body.splitlines() if line.startswith("mkdir -p "))
+    return folders(commands)
+
+
+def scoped_parts(text: str, langs: set[str]) -> str:
+    """Leave repository parts in place and omit parts that only check other bindings."""
+    omitted = []
+    for part in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
+        titles = [STEP.match(line)[1] for line in part.read_text().splitlines() if STEP.match(line)]
+        owners = {language(title) for title in titles}
+        if owners and None not in owners and not owners & langs:
+            omitted.append(part.relative_to(ROOT).as_posix())
+    if omitted:
+        cases = "|".join(omitted)
+        text = text.replace(
+            '    (. "./$part")',
+            f'    case "$part" in {cases}) continue ;; esac\n    (. "./$part")',
+        )
+    return text
+
+
 def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
-    parts = sections(text)
+    parts = sections(scoped_parts(text, langs))
     out = {
         i
         for i, (title, _) in enumerate(parts[:-1])
@@ -203,7 +246,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     for i in reversed(range(len(parts))):
         later = "".join(body for k, (_, body) in enumerate(parts) if k > i and k not in out)
         body = parts[i][1]
-        shared = folders(body) & folders(later)
+        shared = made_folders(body) & folders(later)
         if i in out and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
@@ -245,26 +288,26 @@ def self_test() -> int:
             (["perl/a.pm", "src/lib.rs"], None),
             (["CHANGELOG.md"], set()),
             (["AGENTS.md", "README.md", "docs/benchmarks.md"], set()),
-            (["docs/worker-notes/review.md", "php/src/Beam.php"], {"php"}),
+            (["docs/worker-notes/review.md", "php/src/Beam.php"], {"php", "java"}),
             (["tests/simple.rs"], {"rust"}),
             (["tests/common/mod.rs", "tests/fixtures/beams.tsv"], {"rust"}),
             (["src/simple.rs"], None),
             (["capi/src/lib.rs"], None),
             (["unknown.file"], None),
             (["php/src/Beam.php", "unknown.file"], None),
-            (["tools/gate.d/42-php.sh"], {"php"}),
+            (["tools/gate.d/42-php.sh"], {"php", "java"}),
             (["tools/gate.d/42-checks.sh"], None),
-            (["tools/language_gaps/php.txt"], {"php"}),
-            (["tools/lint/baseline.d/php.txt"], {"php"}),
-            (["tools/lint/php.ini"], {"php"}),
+            (["tools/language_gaps/php.txt"], {"php", "java"}),
+            (["tools/lint/baseline.d/php.txt"], {"php", "java"}),
+            (["tools/lint/php.ini"], {"php", "java"}),
             (["tools/lint/ruff.toml"], None),
             (["tools/language_gaps/not-a-language.txt"], None),
             (["perl-alien/lib/Alien.pm"], {"perl"}),
             (["notebooks/first_steps.ipynb"], {"python"}),
-            (["docs/php.md"], {"php"}),
+            (["docs/php.md"], {"php", "java"}),
             (["docs/guide/numbers-with-an-uncertainty.md"], None),
             (["kotlin/src/Main.kt"], {"kotlin", "java"}),
-            (["vb/tests/Main.vb"], {"vb", "csharp"}),
+            (["vb/tests/Main.vb"], {"vb", "csharp", "java"}),
             ([], None),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
@@ -279,32 +322,35 @@ def self_test() -> int:
             errors.append(f"{lang}: its own step is left out")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
-    sample = '\n'.join((
-        '#!/usr/bin/env bash',
-        'step "user pages: plain words"',
-        'echo repository',
-        'step "Python lint v1"',
-        'echo tools',
-        'step "Python: package name prefix is pyrmath"',
-        'echo names',
-        'step "cargo test"',
-        'echo rust',
-        'step "PHP: tests"',
-        'echo php',
-        'step "Go: tests"',
-        'echo go',
-        "printf '\\nGATE GREEN\\n'",
-    ))
+    sample = """#!/usr/bin/env bash
+step "user pages: plain words"
+echo repository
+step "Python lint v1"
+echo tools
+step "Python: package name prefix is pyrmath"
+echo names
+step "cargo test"
+echo rust
+step "PHP: tests"
+echo php
+step "Go: tests"
+echo go
+printf '\\nGATE GREEN\\n'
+"""
     for langs in ({"php"}, {"rust"}, set()):
         short, _ = shorten(sample, langs)
         for title, _ in sections(sample):
             if not title:
                 continue
-            want = title in {
-                "user pages: plain words", "Python lint v1",
-                "Python: package name prefix is pyrmath",
-            } or (title == "cargo test" and "rust" in langs) or (
-                title == "PHP: tests" and "php" in langs
+            want = (
+                title
+                in {
+                    "user pages: plain words",
+                    "Python lint v1",
+                    "Python: package name prefix is pyrmath",
+                }
+                or (title == "cargo test" and "rust" in langs)
+                or (title == "PHP: tests" and "php" in langs)
             )
             if (f'step "{title}"' in short) != want:
                 errors.append(f"{langs}: wrong selection for {title}")
