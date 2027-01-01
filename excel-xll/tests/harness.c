@@ -24,6 +24,9 @@ _Static_assert(offsetof(XLOPER12, val.array.rows) == 8 && offsetof(XLOPER12, val
 #define TYPE_U_TWO "QBBQQ$"
 #define TYPE_U_THREE "QBBBQQQ$"
 #define TYPE_U_FIVE "QBBBBBQQQQQ$"
+#define TYPE_KIND_TEXT "QB$"
+#define TYPE_VERSION_TEXT "Q$"
+#define TYPE_CHECK "QBBBBBBB$"
 #define TYPE_TWO "QBB$"
 #define TYPE_THREE "QBBB$"
 #define TYPE_FIVE "QBBBBB$"
@@ -76,7 +79,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out)
     check(equal(args[2], rows[row].type) && equal(args[3], rows[row].name));
     check(equal(args[6], "ricemath beams") && args[5]->xltype == xltypeNum && args[5]->val.num == 1);
     check(equal(args[9], rows[row].help));
-    check(args[4]->xltype == xltypeStr && args[4]->val.str[0] > 0);
+    check(args[4]->xltype == xltypeStr && (args[4]->val.str[0] > 0 || strcmp(rows[row].name, "BEAMS.VERSION") == 0));
     if (reject_callback) { return 1; }
     out->xltype = reject_registration ? xltypeErr : xltypeNum;
     out->val.err = xlerrValue;
@@ -133,12 +136,15 @@ static void check_result(int32_t code, const XLOPER12 *got, double expected) {
 #define TEST_LOADED_REACT(name)
 #define TEST_LOADED_AT(name)
 #define TEST_LOADED_EXT(name)
+#define TEST_KIND_TEXT(name)
+#define TEST_VERSION_TEXT(name)
+#define TEST_CHECK(name)
 #define TEST_BEAM_REACT(name)
 #define UDF(name, id, shape, help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
 /* Replay helpers (inlined so the harness builds as one translation unit). */
-enum Shape { TWO, THREE, FIVE, MOVING_AT, MOVING, SEARCH, ENDS, CONT_AT, CONT_EXT, U_TWO, U_THREE, U_FIVE, STIFF, STIFF_AT, LOADED_REACT, LOADED_AT, LOADED_EXT, BEAM_REACT };
+enum Shape { TWO, THREE, FIVE, MOVING_AT, MOVING, SEARCH, ENDS, CONT_AT, CONT_EXT, U_TWO, U_THREE, U_FIVE, STIFF, STIFF_AT, LOADED_REACT, LOADED_AT, LOADED_EXT, BEAM_REACT, KIND_TEXT, VERSION_TEXT, CHECK };
 #define UDF(name, id, shape, help) {#name, shape},
 static const struct { const char *name; enum Shape shape; } replay_rows[] = {
 #include "udf_list.h"
@@ -484,6 +490,9 @@ int main(int argc, char **argv) {
 #define RUN_LOADED_REACT(name)
 #define RUN_LOADED_AT(name)
 #define RUN_LOADED_EXT(name)
+#define RUN_KIND_TEXT(name)
+#define RUN_VERSION_TEXT(name)
+#define RUN_CHECK(name)
 #define RUN_BEAM_REACT(name)
 #define UDF(name, id, shape, help) RUN_##shape(name)
 #include "udf_list.h"

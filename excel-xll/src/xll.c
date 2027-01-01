@@ -296,6 +296,16 @@ static int deviation(XLOPER12 *cell, double *value) {
     static const char *const names[] = {"span", "section", "load_x", "e", "i"}; \
     const rm_measured inputs[] = {{span, u_span}, {section, u_section}, {load_x, u_load_x}, {e, u_e}, {i, u_i}}; \
     return uncertain_result(code, out, &detail, names, inputs, 5); }
+static void string_value(XLOPER12 *out, XCHAR *buffer, const char *text);
+#define KIND_TEXT(name)     __declspec(dllexport) XLOPER12 *xll_##name(double kind);     XLOPER12 *xll_##name(double kind) {         static _Thread_local XCHAR buffer[256];         if (!(kind >= 0 && kind <= 16) || kind != (double)(uint32_t)kind) { return finish(RM_BEAMS_INVALID_INPUT, 0); }         string_value(&result, buffer, rm_beams_kind_name((uint32_t)kind)); return &result; }
+#define VERSION_TEXT(name)     __declspec(dllexport) XLOPER12 *xll_##name(void);     XLOPER12 *xll_##name(void) {         static _Thread_local XCHAR buffer[256];         string_value(&result, buffer, rm_beams_version()); return &result; }
+#define CHECK(name)     __declspec(dllexport) XLOPER12 *xll_##name(double length, double case_kind, double a, double load, double e, double i, double extreme_fibre);     XLOPER12 *xll_##name(double length, double case_kind, double a, double load, double e, double i, double extreme_fibre) {         rm_beams_beam_check_t out = {0};         if (!(case_kind >= 0 && case_kind <= 7) || case_kind != (double)(int32_t)case_kind) { return finish(RM_BEAMS_INVALID_INPUT, 0); }         const int32_t code = rm_beams_beam_check(length, (int32_t)case_kind, a, load, e, i, extreme_fibre, &out, NULL);         const double values[] = {out.force_a, out.force_b, out.moment_a, out.moment_b, out.largest_shear, out.moment_value, out.moment_x, out.deflection_value, out.deflection_x, out.stress, out.has_span_ratio ? out.span_ratio : 0, (double)out.has_span_ratio};         XLOPER12 *value = array_result(code, values, 12);         if (code == 0 && !out.has_span_ratio) { static _Thread_local XCHAR empty[] = {0}; value->val.array.lparray[10].xltype = xltypeStr; value->val.array.lparray[10].val.str = empty; }         return value; }
+#define TYPE_KIND_TEXT "QB$"
+#define ARGS_KIND_TEXT "kind"
+#define TYPE_VERSION_TEXT "Q$"
+#define ARGS_VERSION_TEXT ""
+#define TYPE_CHECK "QBBBBBBB$"
+#define ARGS_CHECK "length,case_kind,a,load,e,i,extreme_fibre"
 #define UDF(name, id, shape, help) shape(name)
 #include "udf_list.h"
 #undef UDF
