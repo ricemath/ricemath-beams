@@ -16,6 +16,7 @@ import hashlib
 import importlib
 import sys
 from itertools import chain
+from operator import itemgetter
 from pathlib import Path
 from typing import TYPE_CHECKING, Any, Protocol
 
@@ -266,6 +267,18 @@ def draw_moving_continuous(add: Callable[..., None], seed: int, kind: str, suffi
                 add_function(add, specs["continuous_at"], args, suffix)
 
 
+def _pick_extreme(cands: list, lo: Any, hi: Any) -> tuple[list, Any] | None:
+    """Return the near-peak candidates and the leftmost exact peak in [lo, hi], or None if unusable."""
+    inside = [c for c in cands if lo <= c[1] <= hi]
+    top = max(abs(c[0]) for c in inside)
+    near = [c for c in inside if abs(c[0]) >= top * (1 - mpf(10) ** -9)]
+    if top == 0 or any(c[0] * near[0][0] < 0 for c in near):
+        return None
+    exact = [c for c in near if abs(abs(c[0]) - top) <= top * mpf(10) ** -60]
+    best = min(exact, key=itemgetter(1))
+    return None if best[2] == "left" else (near, best)
+
+
 def draw_continuous_extremes(add: Callable[..., None], seed: int, kind: str, suffix: str) -> None:
     """Draw per-span peak moment and deflection rows for one, two, three and five spans.
 
@@ -303,21 +316,13 @@ def draw_continuous_extremes(add: Callable[..., None], seed: int, kind: str, suf
         for k in range(n):
             lo, hi = mpf(Q(pos[k])), mpf(Q(pos[k + 1]))
             for field, field_cands in ((1, cands[0]), (3, cands[1])):
-                inside = [c for c in field_cands if lo <= c[1] <= hi]
-                top = max(abs(c[0]) for c in inside)
-                near = [c for c in inside if abs(c[0]) >= top * (1 - mpf(10) ** -9)]
-                if top == 0 or any(c[0] * near[0][0] < 0 for c in near):
+                picked = _pick_extreme(field_cands, lo, hi)
+                if picked is None:
                     ok = False
                     break
-                best = sorted(
-                    [c for c in near if abs(abs(c[0]) - top) <= top * mpf(10) ** -60],
-                    key=lambda c: c[1],
-                )[0]
-                if best[2] == "left":
-                    ok = False
-                    break
+                near, best = picked
                 x = best[1] - lo
-                margs = [mpf(v) for v in [n, *spans, k, x, e, i]]
+                margs = [mpf(v) for v in (n, *spans, k, x, e, i)]
 
                 frozen = (0, 1 + 4 * n)
 
