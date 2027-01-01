@@ -165,7 +165,7 @@ def same_as(
     """Check a same-as entry and resolve its target with cycle detection."""
     of = e.get("of")
     target = lookup(register.funcs, of) if of else None
-    if target is None:
+    if not of or target is None:
         return [f"{name}: same-as needs `of` = a function that has an entry"], False
     faults = [f"{name}: a same-as entry has no refs"] if e.get("refs") else []
     if name in memo:
