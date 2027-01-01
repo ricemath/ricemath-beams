@@ -45,13 +45,13 @@ GUIDE = [
 ]
 
 
-def same_number(stored, fresh):
-    """Two numbers agree to 1e-12 relative (exact equality is allowed)."""
+def same_number(stored: str, fresh: str) -> bool:
+    """Check agreement to 1e-12 relative, allowing exact equality."""
     a, b = float(stored), float(fresh)
     return a == b or abs(a - b) <= REL * max(abs(a), abs(b))
 
 
-def same_text(stored, fresh):
+def same_text(stored: str, fresh: str) -> str | None:
     """Return None when the texts agree, else a short reason."""
     if stored == fresh:
         return None
@@ -59,13 +59,13 @@ def same_text(stored, fresh):
     right = NUMBER.split(fresh)
     if left != right:
         return "text differs: stored " + repr(stored) + ", computed " + repr(fresh)
-    for a, b in zip(NUMBER.findall(stored), NUMBER.findall(fresh)):
+    for a, b in zip(NUMBER.findall(stored), NUMBER.findall(fresh), strict=False):
         if not same_number(a, b):
             return "number differs: stored " + a + ", computed " + b
     return None
 
 
-def stored_text(cell):
+def stored_text(cell: dict) -> tuple[str, str]:
     """Return the stored printed text and the stored last-value text of a code cell."""
     printed = ""
     value = ""
@@ -77,7 +77,20 @@ def stored_text(cell):
     return printed, value
 
 
-def check(path):
+def guide_value(expression: str, namespace: dict) -> float:
+    """Select a guide result by name, integer index and attribute without evaluation."""
+    name, *attributes = expression.split(".")
+    if "[" in name:
+        name, _, index = name.partition("[")
+        value = namespace[name][int(index.removesuffix("]"))]
+    else:
+        value = namespace[name]
+    for attribute in attributes:
+        value = getattr(value, attribute)
+    return value
+
+
+def check(path: str | Path) -> list[str]:
     """Return the list of faults of the notebook at path."""
     notebook = json.loads(Path(path).read_text(encoding="utf-8"))
     namespace = {"__name__": "__notebook__"}
@@ -103,7 +116,8 @@ def check(path):
                 faults.append(f"cell {number} ({label}): {reason}")
     for expression, expected, tolerance, source in GUIDE:
         try:
-            got = eval(expression, {"__builtins__": {}}, namespace)
+            # Guide expressions only select attributes or indices from known results.
+            got = guide_value(expression, namespace)
         except CHECK_ERRORS as error:
             faults.append(f"guide check {source}: {expression} raised {type(error).__name__}")
             continue
@@ -112,7 +126,7 @@ def check(path):
     return faults
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     """Print the faults and return the exit code."""
     path = Path(argv[0]) if argv else NOTEBOOK
     faults = check(path)
