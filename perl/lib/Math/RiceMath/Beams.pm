@@ -247,6 +247,34 @@ sub _call {
     return $array ? \@out : $out[0];
 }
 
+# The whole-beam result has a trailing integer availability flag.
+sub beam_check {
+    my @values    = @_;
+    my $precision = 'double';
+    croak 'beam_check expects 7 arguments' if @values != 7;
+    my $kind = $values[1];
+    croak 'case_kind must be an integer from 0 to 7'
+        if !defined $kind
+        || !looks_like_number($kind)
+        || $kind < 0
+        || $kind > 7
+        || $kind != int $kind;
+    my $ffi      = Math::RiceMath::Beams::FFI->instance;
+    my $class    = "Math::RiceMath::Beams::FFI::Check_$precision";
+    my $output   = $class->new;
+    my $detail   = Math::RiceMath::Beams::FFI::Detail->new;
+    my $symbol   = 'rm_beams_beam_check' . ( $precision eq 'float' ? '_f32' : q{} );
+    my $function = $ffi->function( $symbol,
+        [ $precision, 'sint32', ($precision) x 5, "Check_$precision", 'Detail' ], 'sint32' );
+    my $status = $function->call( @values, $output, $detail );
+    croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
+    my %out = map { $_ => $output->$_() } @{ Math::RiceMath::Beams::FFI->fields('Check') };
+    $out{has_span_ratio} = $output->has_span_ratio;
+    $out{span_ratio}     = undef if !$out{has_span_ratio};
+    return \%out;
+}
+push @EXPORT_OK, qw(beam_check);
+
 # Loads of one span, packed as C load records.
 sub _loads_buffer {
     my ( $precision, $loads ) = @_;
@@ -631,6 +659,21 @@ Example: C<moving_max_moment(20, [10, 10], [2])>.
 C<moving_max_moment_f32($span, $axles, $spacings)> is the single precision form of L</moving_max_moment>.
 It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
 Example: C<moving_max_moment_f32(20, [10, 10], [2])>.
+
+=head2 beam_check
+
+C<beam_check($length, $case_kind, $a, $load, $e, $i, $extreme_fibre)> joins the
+reactions, largest shear, extreme moment and deflection, stress and span ratio.
+Inputs: Length, e, i and extreme_fibre are finite and above zero. Case_kind is an
+integer 0..7: simple point, simple uniform, cantilever point, cantilever uniform,
+fixed point, fixed uniform, propped point, propped uniform. Load is a finite force
+or load per length; a is within the beam for a point case and ignored for uniform.
+Returns: A hash reference with force_a, force_b, moment_a, moment_b, largest_shear,
+moment_value, moment_x, deflection_value, deflection_x, stress, span_ratio and
+has_span_ratio. With zero deflection, span_ratio is undef and has_span_ratio is 0.
+Errors: C<InvalidInput> for invalid numbers; NoValue for a non-finite result.
+An invalid case code or argument count raises a caller error.
+Example: C<beam_check(6, 1, 0, 10, 2100, 3, 0.2)>.
 
 =head2 search_extremes
 

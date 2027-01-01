@@ -21,6 +21,18 @@ static int32_t call_at_f32(const mxArray *const *a, size_t k, double *o, rm_beam
     
     return rc;
 }
+static int32_t call_beam_check(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
+    rm_beams_beam_check_t r;
+    int32_t rc = rm_beams_beam_check(value_at(a[0], k), (int32_t)integer_element(a[1], mxGetNumberOfElements(a[1]) == 1 ? 0 : k, 8), value_at(a[2], k), value_at(a[3], k), value_at(a[4], k), value_at(a[5], k), value_at(a[6], k), &r, d);
+    if (rc == 0) { o[0] = r.force_a; o[1] = r.force_b; o[2] = r.moment_a; o[3] = r.moment_b; o[4] = r.largest_shear; o[5] = r.moment_value; o[6] = r.moment_x; o[7] = r.deflection_value; o[8] = r.deflection_x; o[9] = r.stress; o[10] = r.span_ratio; o[11] = r.has_span_ratio; }
+    return rc;
+}
+static int32_t call_beam_check_f32(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
+    rm_beams_beam_check_f32_t r;
+    int32_t rc = rm_beams_beam_check_f32((float)value_at(a[0], k), (int32_t)integer_element(a[1], mxGetNumberOfElements(a[1]) == 1 ? 0 : k, 8), (float)value_at(a[2], k), (float)value_at(a[3], k), (float)value_at(a[4], k), (float)value_at(a[5], k), (float)value_at(a[6], k), &r, d);
+    if (rc == 0) { o[0] = (double)r.force_a; o[1] = (double)r.force_b; o[2] = (double)r.moment_a; o[3] = (double)r.moment_b; o[4] = (double)r.largest_shear; o[5] = (double)r.moment_value; o[6] = (double)r.moment_x; o[7] = (double)r.deflection_value; o[8] = (double)r.deflection_x; o[9] = (double)r.stress; o[10] = (double)r.span_ratio; o[11] = (double)r.has_span_ratio; }
+    return rc;
+}
 static int32_t call_continuous_at(const mxArray *const *a, size_t k, double *o, rm_beams_error_detail *d) {
     (void)k;
     size_t spans_n = matrix_rows(a[0], 4, 16);
@@ -497,6 +509,7 @@ static int32_t call_stiffness_solve_f32(const mxArray *const *a, size_t k, doubl
 }
 static const rm_mex_entry rm_mex_table[] = {
     {"at", 4, 4, {"shear", "moment", "slope", "deflection"}, call_at, call_at_f32, 1},
+    {"beam_check", 7, 12, {"force_a", "force_b", "moment_a", "moment_b", "largest_shear", "moment_value", "moment_x", "deflection_value", "deflection_x", "stress", "span_ratio", "has_span_ratio"}, call_beam_check, call_beam_check_f32, 0},
     {"continuous_at", 5, 4, {"shear", "moment", "slope", "deflection"}, call_continuous_at, call_continuous_at_f32, 1},
     {"continuous_extremes", 3, 4, {"moment_value", "moment_x", "deflection_value", "deflection_x"}, call_continuous_extremes, call_continuous_extremes_f32, 2},
     {"continuous_span_ends", 1, 4, {"moment_left", "moment_right", "shear_left", "shear_right"}, call_continuous_span_ends, call_continuous_span_ends_f32, 2},

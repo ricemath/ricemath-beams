@@ -509,7 +509,7 @@ Each section gives the words of the main page, the call, the inputs, the result 
 
 **Errors:** It stops with an R error when `e` or `i` is not above 0 or not finite; or a result is not finite.
 
-Not in this language: ExactNumber, Fraction, `influence_reaction_a_batch`, `influence_reaction_b_batch`, `influence_shear_batch`, `influence_moment_batch`, `BatchError`, `batch_kernel`, `length`., beam_check
+Not in this language: ExactNumber, Fraction, `influence_reaction_a_batch`, `influence_reaction_b_batch`, `influence_shear_batch`, `influence_moment_batch`, `BatchError`, `batch_kernel`, `length`.
 
 ## Examples
 
@@ -643,6 +643,20 @@ deviation is exact; the standard deviation has the unit of its input.
 
 See [Numbers with an uncertainty](https://github.com/ricemath/ricemath-beams/blob/main/docs/guide/numbers-with-an-uncertainty.md) for plain and uncertain calls,
 `near_limit` warnings, unavailable outputs and correlated inputs.
+
+### beam_check
+
+**In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+Call `beam_check(length, case_kind, a, load, e, i, extreme_fibre)`.
+It returns a named numeric vector with the C result fields. `span_ratio` is `NA`
+and `has_span_ratio` is zero when deflection is zero. Rejected inputs raise an R error.
+
+Case codes 0 through 7 are simple point, simple uniform, cantilever point,
+cantilever uniform, fixed point, fixed uniform, propped point and propped uniform.
+`a` is the point position (ignored for uniform cases); `load` is point force or
+load per length. Length, `e`, `i` and fibre distance must be positive and finite.
+Use one consistent unit system.
 
 ## Release notes
 

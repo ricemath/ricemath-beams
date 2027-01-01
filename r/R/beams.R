@@ -191,3 +191,15 @@ stiffness_at <- function(spans, supports, span, x) {
 }
 
 version <- function() .Call(C_version)
+
+# Whole beam calculation; case_kind 0..7 follows the C case order.
+beam_check <- function(length, case_kind, a, load, e, i, extreme_fibre) {
+  if (length(case_kind) != 1L || !is.finite(case_kind) || case_kind != trunc(case_kind)) {
+    stop("case_kind must be an integer from 0 to 7")
+  }
+  v <- .Call(C_beam_check, num(length)[1L], as.integer(case_kind), num(a)[1L],
+             num(load)[1L], num(e)[1L], num(i)[1L], num(extreme_fibre)[1L])
+  names4(v, c("force_a", "force_b", "moment_a", "moment_b", "largest_shear",
+              "moment_value", "moment_x", "deflection_value", "deflection_x",
+              "stress", "span_ratio", "has_span_ratio"))
+}

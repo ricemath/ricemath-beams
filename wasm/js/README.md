@@ -1420,12 +1420,50 @@ An internal Rust panic is a `WebAssembly.RuntimeError` (a trap).
 
 ## Number types
 
-- All values are JavaScript numbers. The `f64` object uses f64 arithmetic.
-- The `f32` object rounds each argument to f32. It returns f32 values held in JavaScript numbers.
-- A count or a code must be a whole number from 0 to 4294967295. An argument list has at most 16777216 values. A continuous beam has at most 16 spans.
-- The library has no units. Use one consistent unit system, for example metres and kilonewtons.
-- Signs: `x` is measured from the left end. A downward force or load is positive. A clockwise couple is positive. Support forces are positive up. A sagging bending moment is positive. A deflection is positive up. The slope is in radians, positive counterclockwise.
-- One instance of `load()` is for one thread. Use a separate instance in each worker.
+Plain calls take JavaScript `number` values. The `f64` namespace computes with double
+precision; `f32` computes with single precision. The additional endings `F32`, `Ratio`
+and `I64` are available on both namespaces for the influence functions, moving-load
+functions and `beamCheck`. They always select single precision for `F32` and double
+precision for `Ratio` and `I64`, regardless of the namespace.
+
+`F32` rounds every real input with `Math.fround` before calling the single precision
+kernel. Its numeric results are single precision values. An input outside that range
+is an error. `Ratio` takes a `bigint` or `{ num, den }` with bigint parts for each real
+input; these can be mixed, including in lists and the numeric fields of `beamCheck`.
+`I64` takes only bigint numeric inputs. Each bigint must fit a signed 64-bit integer.
+A zero denominator is an error. An integer that double precision cannot hold exactly
+(such as `9007199254740993n`) is an error, including an integer-valued ratio. Other
+ratios round once to double precision before the native calculation. These inventory
+forms all have rounded results: they return numbers or the existing result records,
+not exact fractions. TypeScript declares the inputs and results in `beams.d.ts`.
+
+```js
+import { load } from "@ricemath/beams";
+
+const beams = await load();
+console.log(beams.f64.influenceReactionA(4, 2));
+console.log(beams.f64.influenceReactionAF32(4, 2));
+console.log(beams.f64.influenceReactionARatio(4n, { num: 2n, den: 1n }));
+console.log(beams.f64.influenceReactionAI64(4n, 2n));
+```
+
+```text
+0.5
+0.5
+0.5
+0.5
+```
+
+The inventory gives no suffix forms for `batch_kernel`, `influence_reaction_a_batch`,
+`influence_reaction_b_batch`, `influence_shear_batch`, `influence_moment_batch`,
+`continuous_span_ends`, `continuous_at`, `continuous_extremes`, `search_extremes`,
+`stiffness_solve` or `stiffness_at`. Batch calls take caller-owned output slices;
+continuous and stiffness calls use const generic arrays, and search takes a beam
+object. Those Rust forms cannot pass through the existing flat wasm call interface.
+Their existing plain and single precision namespace calls remain available where
+already provided. Beam-type dispatchers (`call`, `reactions`, `at`, `extremes`,
+`loadedReactions`, `loadedAt`, `loadedExtremes`) have no separate function rows in
+the inventory; they retain their existing `f64` and `f32` namespace calls.
 
 ## Accuracy
 
