@@ -131,7 +131,8 @@ class SpanEnds:
 
 _Real: TypeAlias = float | int | Fraction | _float32
 
-Seq: TypeAlias = Sequence[float]
+_FloatInput: TypeAlias = float | int | _float32
+Seq: TypeAlias = Sequence[_FloatInput]
 Beam: TypeAlias = tuple[BeamKind | int, Seq]
 Spans: TypeAlias = Sequence[SpanLoad | Seq]
 
@@ -173,12 +174,12 @@ def influence_moment(span: float, section: _U, load_x: float | _U) -> _U: ...
 @overload
 def influence_moment(span: float, section: float, load_x: _U) -> _U: ...
 def moving_max_moment_at(
-    span: float,
-    section: float,
+    span: _FloatInput,
+    section: _FloatInput,
     axles: Seq,
     spacings: Seq,
 ) -> MovingMoment: ...
-def moving_max_moment(span: float, axles: Seq, spacings: Seq) -> MovingMoment: ...
+def moving_max_moment(span: _FloatInput, axles: Seq, spacings: Seq) -> MovingMoment: ...
 
 class BeamCase(IntEnum):
     SIMPLE_POINT = 0
@@ -199,15 +200,15 @@ class BeamCheck:
     span_ratio: float | None
 
 def beam_check(
-    length: float,
+    length: _FloatInput,
     case: BeamCase,
-    e: float,
-    i: float,
-    extreme_fibre: float,
+    e: _FloatInput,
+    i: _FloatInput,
+    extreme_fibre: _FloatInput,
     *,
-    a: float | None = None,
-    p: float | None = None,
-    w: float | None = None,
+    a: _FloatInput | None = None,
+    p: _FloatInput | None = None,
+    w: _FloatInput | None = None,
 ) -> BeamCheck: ...
 def beam_check_f32(
     length: float,

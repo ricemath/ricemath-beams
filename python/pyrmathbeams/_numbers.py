@@ -122,3 +122,65 @@ def bind(namespace: dict[str, Any], name: str, params: tuple[str, ...], *, has_f
     namespace[name] = wrapper(plain, single, name)
     if has_f32:
         namespace[name + "_f32"] = wrapper(plain, single, name, "f32")
+
+
+def input_leaves(value: Any) -> list[Any]:
+    """Read scalar leaves of existing moving-load sequences without changing ownership."""
+    if isinstance(value, (list, tuple)):
+        return [leaf for part in value for leaf in input_leaves(part)]
+    return [value]
+
+
+def checked_input(value: Any) -> Any:
+    """Check structured-call scalars without manufacturing a ratio ABI."""
+    if isinstance(value, (list, tuple)):
+        return [checked_input(part) for part in value]
+    if isinstance(value, Fraction):
+        message = "this list or structure binding has no ratio input form"
+        raise TypeError(message)
+    if isinstance(value, bool):
+        message = "bool is not a real-number input"
+        raise TypeError(message)
+    return checked_float(value) if isinstance(value, int) else value
+
+
+def structured_wrapper(
+    plain: Callable[..., Any], single: Callable[..., Any], *, force_single: bool = False
+) -> Callable[..., Any]:
+    """Select existing f32 calls for moving loads or a beam check; keep ratio exclusions."""
+    sig = signature(plain)
+    if plain.__name__ == "beam_check":
+        from inspect import Parameter
+
+        sig = sig.replace(
+            parameters=[*sig.parameters.values(), Parameter("load", Parameter.VAR_KEYWORD)]
+        )
+
+    @wraps(plain)
+    def call(*args: object, **kwargs: object) -> object:
+        bound = sig.bind(*args, **kwargs)
+        values = []
+        for key, value in bound.arguments.items():
+            if key == "case":
+                continue
+            values.extend(input_leaves(list(value.values()) if key == "load" else value))
+        use_single = force_single or single_inputs(values)
+        for key, value in bound.arguments.items():
+            if key == "case":
+                continue
+            if key == "load":
+                bound.arguments[key] = {k: checked_input(v) for k, v in value.items()}
+            else:
+                bound.arguments[key] = checked_input(value)
+        if use_single:
+            single_values(values)
+        return (single if use_single else plain)(*bound.args, **bound.kwargs)
+
+    return call
+
+
+def bind_structured(namespace: dict[str, Any], name: str) -> None:
+    """Install dispatch only where the catalogue already has a native f32 form."""
+    plain, single = namespace[name], namespace[name + "_f32"]
+    namespace[name] = structured_wrapper(plain, single)
+    namespace[name + "_f32"] = structured_wrapper(plain, single, force_single=True)

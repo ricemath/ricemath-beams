@@ -3,7 +3,7 @@
 
 from typing import Any
 
-from ._numbers import bind
+from ._numbers import bind, bind_structured
 
 
 def install(namespace: dict[str, Any]) -> None:
@@ -14,3 +14,6 @@ def install(namespace: dict[str, Any]) -> None:
     bind(namespace, "influence_moment", ("span", "section", "load_x"), has_f32=True)
     bind(namespace, "influence_deflection", ("span", "section", "load_x", "e", "i"), has_f32=True)
     bind(namespace, "influence_slope", ("span", "section", "load_x", "e", "i"), has_f32=True)
+    bind_structured(namespace, "moving_max_moment_at")
+    bind_structured(namespace, "moving_max_moment")
+    bind_structured(namespace, "beam_check")

@@ -661,7 +661,8 @@ True
 
 ## Number types
 
-The influence functions select their number form from all their real arguments.
+The influence functions, moving-load functions and `beam_check` select their number
+form from all their real arguments (including load and spacing elements).
 Python floats use the same double precision calls and result bits as before.
 Integers and `fractions.Fraction` inputs use the rounded ratio form. A float beside
 an integer or Fraction uses double precision after checking each integer. An
@@ -698,6 +699,8 @@ frozen result records. Every ratio form in the current catalogue is **rounded**:
 there is no exact-result form here. An exact-result form would return a `Fraction`.
 
 The list and structure functions retain their current float and `_f32` bindings.
+Moving loads and `beam_check` reject Fraction inputs because their C bindings have
+no ratio input export. Their integer inputs use checked double precision.
 The following table records the catalogue forms they cannot carry, and the Rust
 batch functions that have no Python binding. It is generated from the catalogue.
 

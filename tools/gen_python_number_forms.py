@@ -26,7 +26,7 @@ def outputs() -> dict[Path, str]:
         "",
         "from typing import Any",
         "",
-        "from ._numbers import bind",
+        "from ._numbers import bind, bind_structured",
         "",
         "",
         "def install(namespace: dict[str, Any]) -> None:",
@@ -41,6 +41,8 @@ def outputs() -> dict[Path, str]:
         scalars = [re.fullmatch(r"\s*double (\w+)\s*", p) for p in params]
         supported = bool(scalars) and all(scalars) and row["ratio"] != "-"
         if not supported:
+            if match and row["f32"] != "-":
+                code.append(f'    bind_structured(namespace, "{name}")')
             if row["f64"] != "-":
                 reason = (
                     row["reason"]
