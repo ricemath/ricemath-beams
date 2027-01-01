@@ -222,7 +222,7 @@ def scoped_parts(text: str, langs: set[str]) -> str:
     """Leave repository parts in place and omit parts that only check other bindings."""
     omitted = []
     for part in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
-        titles = [STEP.match(line)[1] for line in part.read_text().splitlines() if STEP.match(line)]
+        titles = [match[1] for line in part.read_text().splitlines() if (match := STEP.match(line))]
         owned = infrastructure_owner(part.name)
         owners = {owned} if owned else {language(title) for title in titles}
         if owners and None not in owners and not owners & langs:
@@ -294,6 +294,8 @@ def check_gate_scope(text: str, lang: str) -> list[str]:
     """Check that a real gate retains its checks and excludes unrelated bindings."""
     errors = []
     langs = kept([LANGUAGES[lang][1][0] + "example"]) if lang in LANGUAGES else {lang}
+    if langs is None:
+        return [f"{lang}: its own folder unexpectedly requires the whole gate"]
     langs.discard("")
     short, left_out = shorten(text, langs)
     if not valid(short):
