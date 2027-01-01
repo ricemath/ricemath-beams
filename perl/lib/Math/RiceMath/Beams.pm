@@ -272,7 +272,7 @@ sub _whole {
     $out{span_ratio}     = undef if !$out{has_span_ratio};
     return \%out;
 }
-sub beam_check     { return _whole( 'double', @_ ); }
+sub beam_check { return _whole( 'double', @_ ); }
 push @EXPORT_OK, qw(beam_check);
 
 # Loads of one span, packed as C load records.

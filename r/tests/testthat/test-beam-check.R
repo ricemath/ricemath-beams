@@ -26,3 +26,19 @@ test_that("beam_check preserves missing ratios and errors", {
   expect_error(beam_check(0, 1, 0, 1, 1, 1, 1), "length")
   expect_error(beam_check(4, 1.5, 0, 1, 1, 1, 1), "case_kind")
 })
+
+# Given each case, when checked, then the reactions equal the component call.
+test_that("beam_check handles every support and load case", {
+  constructors <- list(simple_point, simple_uniform, cantilever_point, cantilever_uniform,
+                       fixed_point, fixed_uniform, propped_point, propped_uniform)
+  for (kind in 0:7) {
+    args <- if (kind %% 2) list(6, 10) else list(6, 2, 10)
+    beam <- do.call(constructors[[kind + 1L]], args)
+    out <- beam_check(6, kind, 2, 10, 2100, 3, 0.2)
+    expect_equal(out[c("force_a", "force_b", "moment_a", "moment_b")], reactions(beam))
+    expect_equal(out[["has_span_ratio"]], 1)
+    expect_equal(out[["span_ratio"]], 6 / abs(out[["deflection_value"]]))
+  }
+  expect_error(beam_check(4, 0, 5, 1, 1, 1, 1), "argument 'a'")
+  expect_error(beam_check(4, 1, 0, 1, 0, 1, 1), "argument 'e'")
+})

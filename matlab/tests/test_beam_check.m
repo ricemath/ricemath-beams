@@ -34,3 +34,22 @@ end
 %! assert(isnan(r.span_ratio));
 %! [~, err] = ricemath.beams.beam_check(0, 1, 0, 1, 1, 1, 1);
 %! assert(~isempty(err));
+%!test
+%! % Given each case, when checked, then the reactions equal the component call.
+%! kinds = [0 1 6 7 11 12 13 14];
+%! for k = 0:7
+%!   r = ricemath.beams.beam_check(6, k, 2, 10, 2100, 3, 0.2);
+%!   if mod(k, 2)
+%!     beam = [kinds(k + 1) 6 10 0 0];
+%!   else
+%!     beam = [kinds(k + 1) 6 2 10 0];
+%!   end
+%!   expected = ricemath.beams.reactions(beam);
+%!   for name = {'force_a', 'force_b', 'moment_a', 'moment_b'}
+%!     assert(r.(name{1}), expected.(name{1}));
+%!   end
+%!   assert(r.has_span_ratio, 1);
+%!   assert(r.span_ratio, 6 / abs(r.deflection_value));
+%! end
+%! [~, err] = ricemath.beams.beam_check(4, 0, 5, 1, 1, 1, 1);
+%! assert(~isempty(err));

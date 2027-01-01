@@ -7,3 +7,4 @@ The Go replay first failed because BeamCheck was absent, and now passes with mat
 The gap checker passes with all four beam_check lines removed and f32 gaps retained. I added language documentation and replay tests; Go lint needs a small helper split, and Perl tools need the gate's PERL5LIB.
 Perl replay passed all 13 checks, including missing ratio and invalid length. Go lint is clean; all Go tests and the R/Octave focused tests are running.
 Go, Perl, R and Octave saved-bit replay tests pass. Perl lint found complexity in the shared adapter, so I isolated the new mixed-record call; I am adding all-case and validation checks before the final focused suites.
+All-case Go checks pass. I am keeping the task's existing f32 gaps unchanged, correcting the Perl-only adapter and rerunning the language lists from their authorized base before the final checks.
