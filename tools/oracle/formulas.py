@@ -1508,11 +1508,6 @@ def _cont_at_parts(M: Numbers, v: Values) -> tuple[Response, Response, Response]
     )
 
 
-def continuous_model(v: Values) -> tuple[exact.Solution, list[sympy.Rational]]:
-    """Exact piecewise model and span start positions for a continuous-beam argument list."""
-    return _cont_model(_spans(v))
-
-
 def continuous_at_value(M: Numbers, v: Values) -> Response:
     """Sum uniform, point and end-moment responses in one span."""
     parts = _cont_at_parts(M, v)

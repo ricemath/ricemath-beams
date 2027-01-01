@@ -304,7 +304,19 @@ def draw_continuous_extremes(add: Callable[..., None], seed: int, kind: str, suf
                 ]
             )
         e, i = gf.to_type(rng.uniform(0.5, 4), kind), gf.to_type(rng.uniform(0.5, 4), kind)
-        sol, pos = fm.continuous_model([n, *spans])
+        # Build the route S model here without changing the fixture oracle sources.
+        pos = [Q(0)]
+        forces = []
+        dists = []
+        for length, w, p, a in zip(*[iter(spans)] * 4, strict=True):
+            start = pos[-1]
+            pos.append(start + Q(length))
+            if p != 0:
+                forces.append((start + Q(a), p))
+            dists.append((start, pos[-1], w, w))
+        sol = gf.exact.solve(
+            gf.exact.Model(pos[-1], [(x, "pin") for x in pos], forces=forces, dists=dists)
+        )
         ei = mpf(e) * mpf(i)
         cands = (
             [(v, x, t) for v, x, t in sol.moment_candidates()],
