@@ -127,6 +127,59 @@ Examples use metres and kilonewtons. Steel has `e = 210e6` kN/m²; `i = 8e-5` m�
 | [BEAMS.STIFFNESS_SOLVE](#stiffness_solve) | `spans` (1–16 rows), `supports`, `loads` | `stiffness::stiffness_solve` | One row per span: force A, force B, moment A, moment B, deflection A, slope A, deflection B, slope B |
 | [BEAMS.STIFFNESS_AT](#stiffness_at) | `spans`, `supports`, `loads`, `span`, `x` | `stiffness::stiffness_at` | One row: shear, moment, slope, deflection |
 
+### `KIND_NAME`
+
+**In plain words:** Gives the text name of a beam kind number.
+
+**Call:** `BEAMS.KIND_NAME(kind)`.
+
+**Inputs:** A whole-number beam kind from 0 through 16.
+
+**Result:** The name used by the engine, such as `simple_point`.
+
+**Errors:** An index outside the table is rejected.
+
+**Example:**
+
+```text
+=BEAMS.KIND_NAME(0)
+```
+<!-- result of the formula above -->
+```text
+"simple_point"
+```
+
+**Method:** Reads the engine's beam-kind table.
+
+### `BEAM_CHECK`
+
+**In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+**Call:** `BEAMS.BEAM_CHECK(length,case_kind,a,load,e,i,extreme_fibre)`.
+
+**Inputs:** Length, load, elastic modulus, second moment of area and outer-fibre distance.
+Use one consistent set of units. Length, modulus, inertia and fibre distance must be finite and above zero.
+Cases 0/1 are simple supports, 2/3 cantilever, 4/5 fixed and 6/7 propped;
+even cases take a point force at `a`, odd cases take a uniform load and ignore `a`.
+
+**Result:** One row of twelve cells: force A, force B, moment A, moment B, largest shear,
+moment, moment position, deflection, deflection position, stress, span ratio and ratio presence (0 or 1).
+A zero deflection gives a blank ratio cell and presence 0.
+
+**Errors:** Bad numeric inputs give `#NUM!`; an invalid case is rejected.
+
+**Example:**
+
+```text
+=BEAMS.BEAM_CHECK(0,1,0,1,1,1,1)
+```
+<!-- result of the formula above -->
+```text
+PLACEHOLDER_BEAM_ERROR
+```
+
+**Method:** Calls the engine's whole-beam check and flattens its result into cells.
+
 ### `INFLUENCE_REACTION_A`
 
 **In plain words:** Answers: how much of a moving weight does the left support carry? You get a number for each place of the weight. Multiply it by the weight.
@@ -709,7 +762,7 @@ Office returns a row per continuous span; XLL returns a single row with each fou
 A single-axle train needs an empty spacing list. The worksheet signatures have no documented blank-cell representation for that list.
 For a reproducible worksheet example, use two axles and one spacing.
 
-Not in this language: ExactNumber, Fraction, SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes, beam_check
+Not in this language: ExactNumber, Fraction, SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
 
 These formulas use numeric beam records. The names in the exclusion list above are not worksheet functions.
 
