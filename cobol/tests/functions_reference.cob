@@ -86,7 +86,7 @@ procedure division.
     move 1 to f32-mode
     compute eps-val = 2 ** -23 end-compute
     perform replay-file
-    move rm-beams-simple-point to rm-fn-kind
+    move 0 to rm-fn-kind
     perform rm-beams-kind-name
     if rm-fn-text = null perform failed end-if
     move 4294967295 to rm-fn-kind
