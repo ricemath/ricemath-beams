@@ -9,3 +9,4 @@ target/capi/number_forms
 python3 -I tools/gen_wasm_number_forms.py --check
 nice -n 10 cargo build --offline --locked -j 2 --release --target wasm32-unknown-unknown -p ricemath-beams-wasm
 node wasm/tests/number-forms.mjs target/wasm32-unknown-unknown/release/ricemath_beams_wasm.wasm
+tsc --strict --noEmit --target ES2022 --module NodeNext wasm/tests/number-forms-types.ts

@@ -77,3 +77,39 @@ test("Given rounded ratio inputs, when integers lose bits or exceed i64, then th
 test("Given an input above f32 range, when the F32 form runs, then it fails", () => {
   assert.throws(() => beams.f64.influenceReactionAF32(Number.MAX_VALUE, 0));
 });
+
+for (const [module, name, , , , ratio, , , example] of rows) {
+  if (module !== "influence" || ratio === "-") continue;
+  const method = camel(name);
+  const args = JSON.parse(`[${example.replaceAll("_f64", "")}]`);
+  test(`Given ${method} inputs, when any ratio denominator is zero or integer loses bits, then it fails`, () => {
+    for (let k = 0; k < args.length; k++) {
+      for (const bad of [{num: 1n, den: 0n}, 2n ** 53n + 1n, 2n ** 63n, "4", 4]) {
+        const values = args.map(BigInt);
+        values[k] = bad;
+        assert.throws(() => beams.f64[method + "Ratio"](...values));
+      }
+      const pairs = args.map((n, j) => j % 2 ? BigInt(n) : {num: BigInt(-n), den: -1n});
+      assert.equal(beams.f64[method + "Ratio"](...pairs), beams.f64[method](...args));
+    }
+  });
+}
+
+test("Given fractional lists, when mixed ratio moving loads run, then they match double precision", () => {
+  assert.deepEqual(beams.f64.movingMaxMomentRatio(30n,
+    [{num: 21n, den: 2n}, 10n], [{num: 5n, den: 2n}]),
+    beams.f64.movingMaxMoment(30, [10.5, 10], [2.5]));
+});
+
+test("Given a ratio near a rounding boundary, when converted, then it rounds once", () => {
+  const num = (1n << 62n) + 513n;
+  assert.equal(beams.f64.influenceReactionBRatio({num, den: 512n}, 1n),
+    beams.f64.influenceReactionB(Number(2n ** 53n + 2n), 1));
+  assert.throws(() => beams.f64.influenceReactionARatio({num: 2n * (2n ** 53n + 1n), den: 2n}, 0n));
+});
+
+test("Given fractional inputs, when F32 runs, then inputs and output are single precision", () => {
+  const result = beams.f64.influenceReactionAF32(0.1, 0.03);
+  assert.equal(result, beams.f32.influenceReactionA(Math.fround(0.1), Math.fround(0.03)));
+  assert.equal(result, Math.fround(result));
+});
