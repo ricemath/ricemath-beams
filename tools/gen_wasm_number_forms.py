@@ -47,8 +47,11 @@ def generate() -> dict[Path, str]:
                 raise ValueError(message)
             parameters = signature[1]
             if column != "f32":
-                parameters = re.sub(r"\bnumber\b", "bigint" if column == "integer" else "RatioInput", parameters)
-                parameters = parameters.replace("BeamCheckInput", f"ExactInputs<BeamCheckInput, {'bigint' if column == 'integer' else 'RatioInput'}>")
+                number_type = "bigint" if column == "integer" else "RatioInput"
+                parameters = re.sub(r"\bnumber\b", number_type, parameters)
+                parameters = parameters.replace(
+                    "BeamCheckInput", f"ExactInputs<BeamCheckInput, {number_type}>"
+                )
             declarations.append(f"  {name}{suffix}({parameters}): {signature[2]};")
             engine = "f32" if column == "f32" else "f64"
             mode = {"f32": "single", "ratio": "ratio", "integer": "integer"}[column]
@@ -56,8 +59,10 @@ def generate() -> dict[Path, str]:
                 f"    {name}{suffix}: (/** @type {{unknown[]}} */ ...args) => "
                 f'numberForm({engine}.{name}, args, "{mode}"),'
             )
-    js = replace(js, "  for (const api of [f64, f32]) Object.assign(api, {\n" + "\n".join(methods) + "\n  });", "  return {\n    version,")
-    ts = replace(ts, "\n".join(declarations), "  call(name: string, what: What, args: ArrayLike<number>): Float64Array;")
+    assignments = "  for (const api of [f64, f32]) Object.assign(api, {\n"
+    js = replace(js, assignments + "\n".join(methods) + "\n  });", "  return {\n    version,")
+    anchor = "  call(name: string, what: What, args: ArrayLike<number>): Float64Array;"
+    ts = replace(ts, "\n".join(declarations), anchor)
     return {js_path: js, ts_path: ts}
 
 

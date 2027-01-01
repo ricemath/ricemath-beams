@@ -81,6 +81,8 @@ await test("every bound member of the f64 wrapper has a custom function", (): vo
   const exports = f as Record<string, unknown>;
   for (const member of Object.keys(engine().f64)) {
     if (unboundMembers.has(member)) continue;
+    // Excel cells cannot carry bigint inputs; precision uses the existing namespace.
+    if (/^(influence(Reaction[AB]|Shear|Moment|Deflection|Slope)|movingMaxMoment(At)?|beamCheck)(F32|Ratio|I64)$/.test(member)) continue;
     const name = customOf[member];
     assert.ok(name, `wrapper member ${member} has no custom function`);
     assert.equal(

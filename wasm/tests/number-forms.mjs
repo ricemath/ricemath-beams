@@ -10,8 +10,8 @@ const rows = readFileSync(new URL("../../docs/number-forms.tsv", import.meta.url
 const camel = name => name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 const page = readFileSync(new URL("../js/README.md", import.meta.url), "utf8");
 
-for (const [, name, , f32, , ratio, integer, , example] of rows) {
-  if (!name.startsWith("influence_") && !name.startsWith("moving_")) {
+for (const [module, name, , f32, , ratio, integer, , example] of rows) {
+  if (!["influence", "moving"].includes(module)) {
     test(`Given ${name}, when coverage runs, then its form limitation is documented`, () => {
       assert.ok(page.includes(`\`${name}\``), name);
     });
