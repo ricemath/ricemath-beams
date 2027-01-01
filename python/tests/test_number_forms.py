@@ -182,6 +182,7 @@ def test_generated_files_are_current() -> None:
 @pytest.mark.parametrize("single", [False, True])
 def test_dispatch_wrapper_preserves_backend_identity(*, structured: bool, single: bool) -> None:
     """Given a numeric dispatcher, when unwrapped, then its selected backend is exposed."""
+
     def plain(span: float, load_x: float) -> float:
         return span - load_x
 
