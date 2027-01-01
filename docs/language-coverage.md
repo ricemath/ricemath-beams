@@ -83,6 +83,8 @@ any part of a name. The existing language-specific checks continue to use the fu
 
 | language | function | reason |
 |---|---|---|
+| ada | beam_check | The native Ada packages expose influence, moving-load, superposition, continuous and stiffness calculations; they have no closed-form beam case type required by this combined check. |
+| ada | kind_name | The native Ada API has no numbered closed-form beam kind; its packages use typed supports and loads instead of the C beam-kind enumeration. |
 | wasm | *_f32* | The name is the corresponding method under `f32`, with measured inputs selecting uncertainty; precision is a namespace instead of a suffix. |
 | wasm | at_u | The name is `f64.at` with measured inputs. |
 | wasm | reactions_u | The name is `f64.reactions` with measured inputs. |
@@ -296,18 +298,6 @@ any part of a name. The existing language-specific checks continue to use the fu
 | r | influence_shear_ratio | the forms of this language come with its own task |
 | r | influence_slope_i64 | the forms of this language come with its own task |
 | r | influence_slope_ratio | the forms of this language come with its own task |
-| wasm | influence_deflection_i64 | the forms of this language come with its own task |
-| wasm | influence_deflection_ratio | the forms of this language come with its own task |
-| wasm | influence_moment_i64 | the forms of this language come with its own task |
-| wasm | influence_moment_ratio | the forms of this language come with its own task |
-| wasm | influence_reaction_a_i64 | the forms of this language come with its own task |
-| wasm | influence_reaction_a_ratio | the forms of this language come with its own task |
-| wasm | influence_reaction_b_i64 | the forms of this language come with its own task |
-| wasm | influence_reaction_b_ratio | the forms of this language come with its own task |
-| wasm | influence_shear_i64 | the forms of this language come with its own task |
-| wasm | influence_shear_ratio | the forms of this language come with its own task |
-| wasm | influence_slope_i64 | the forms of this language come with its own task |
-| wasm | influence_slope_ratio | the forms of this language come with its own task |
 
 Python keeps the new symbols for C callers; they are not Python wrappers.
 

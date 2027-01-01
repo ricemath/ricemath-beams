@@ -77,6 +77,7 @@ copy "rm-functions.cpy".
   02 seen binary-long occurs 7 value 0.
 01 seen-index binary-long.
 01 is-error binary-long.
+01 library-text based pic x(64).
 procedure division.
     move "tests/fixtures/beams.tsv" to file-name
     move 0 to f32-mode
@@ -86,6 +87,18 @@ procedure division.
     move 1 to f32-mode
     compute eps-val = 2 ** -23 end-compute
     perform replay-file
+    move 0 to rm-fn-kind
+    perform rm-beams-kind-name
+    if rm-fn-text = null perform failed end-if
+    set address of library-text to rm-fn-text
+    if library-text(1:12) not = "simple_point" perform failed end-if
+    move 4294967295 to rm-fn-kind
+    perform rm-beams-kind-name
+    if rm-fn-text not = null perform failed end-if
+    perform rm-beams-version
+    if rm-fn-text = null perform failed end-if
+    set address of library-text to rm-fn-text
+    if library-text(1:5) not = "0.2.0" perform failed end-if
     perform varying j from 1 by 1 until j > 7
         if j not = 2 and j not = 3 and seen(j) = 0 perform failed end-if
     end-perform

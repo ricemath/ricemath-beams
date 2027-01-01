@@ -555,3 +555,69 @@ export function influence_slope_u(
     ),
   );
 }
+
+/**
+ * Returns the name of a numbered closed-form beam kind.
+ * @customfunction KIND_NAME
+ * @param kind Zero-based beam kind, from 0 through 16.
+ * @returns Beam kind name.
+ */
+export function kind_name(kind: number): string {
+  return tableName(engine().kinds, kind, "beam");
+}
+
+/**
+ * Checks a point-loaded or uniformly loaded beam in one call.
+ * @customfunction BEAM_CHECK
+ * @param length Beam length, finite and greater than zero.
+ * @param case_kind Case code: 0/1 simple, 2/3 cantilever, 4/5 fixed, 6/7 propped; even point, odd uniform.
+ * @param a Point-load position; ignored for a uniform load.
+ * @param load Point force or uniform load per length.
+ * @param e Elastic modulus, finite and greater than zero.
+ * @param i Second moment of area, finite and greater than zero.
+ * @param extreme_fibre Distance from the neutral axis, finite and greater than zero.
+ * @returns One row: reactions, largest shear, extremes, stress, optional span ratio, presence flag.
+ */
+export function beam_check(
+  length: number,
+  case_kind: number,
+  a: number,
+  load: number,
+  e: number,
+  i: number,
+  extreme_fibre: number,
+): (number | string)[][] {
+  const support = tableName(
+    ["simple", "cantilever", "fixed", "propped"],
+    Math.floor(case_kind / 2),
+    "case",
+  );
+  if (!Number.isInteger(case_kind)) throw new Error("#VALUE!: case must be an integer");
+  const typedSupport = support as "simple" | "cantilever" | "fixed" | "propped";
+  const result = call(() =>
+    engine().f64.beamCheck({
+      length,
+      support: typedSupport,
+      load: case_kind % 2 === 0 ? { a, p: load } : { w: load },
+      e,
+      i,
+      extremeFibre: extreme_fibre,
+    }),
+  );
+  return [
+    [
+      result.forceA,
+      result.forceB,
+      result.momentA,
+      result.momentB,
+      result.largestShear,
+      result.moment.value,
+      result.moment.x,
+      result.deflection.value,
+      result.deflection.x,
+      result.stress,
+      result.spanRatio ?? "",
+      result.spanRatio === null ? 0 : 1,
+    ],
+  ];
+}

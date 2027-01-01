@@ -22,3 +22,6 @@ UDF(influence_shear_u, INFLUENCE_SHEAR_U, U_THREE, "Influence value, standard de
 UDF(influence_moment_u, INFLUENCE_MOMENT_U, U_THREE, "Influence value, standard deviation and note; nominal inputs then their standard deviations. Empty deviation cells mean zero.")
 UDF(influence_deflection_u, INFLUENCE_DEFLECTION_U, U_FIVE, "Influence value, standard deviation and note; nominal inputs then their standard deviations. Empty deviation cells mean zero.")
 UDF(influence_slope_u, INFLUENCE_SLOPE_U, U_FIVE, "Influence value, standard deviation and note; nominal inputs then their standard deviations. Empty deviation cells mean zero.")
+UDF(kind_name, KIND_NAME, KIND_TEXT, "Name of a closed-form beam kind, numbered 0 through 16.")
+UDF(version, VERSION, VERSION_TEXT, "Version of the beam library.")
+UDF(beam_check, BEAM_CHECK, CHECK, "Whole beam: reactions, shear, extremes, stress, optional span ratio, presence flag. Case 0/1 simple, 2/3 cantilever, 4/5 fixed, 6/7 propped; even point, odd uniform.")

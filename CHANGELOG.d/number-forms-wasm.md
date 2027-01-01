@@ -1,0 +1,1 @@
+- Generate JavaScript F32, Ratio and I64 forms from the number-form inventory, with signed 64-bit input checks, single rounding of ratios and TypeScript declarations.

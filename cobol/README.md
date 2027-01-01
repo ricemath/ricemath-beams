@@ -95,6 +95,14 @@ Each call gives back a status in `rm-fn-status` (or `rm-status-u` for the paragr
 - The status divided by 256 is the number of the wrong argument plus 1, counted from 0 over all the C arguments.
 - The record `rm-beams-error-detail` tells you more. `rm-field` is the name of the wrong input and `rm-reason` says what is wrong. Both are padded with zero bytes; the example shows how to change them to spaces.
 
+## Library names
+
+Perform `rm-beams-kind-name` after setting `rm-fn-kind` to a beam-kind number.
+It uses `CALL STATIC "rm_beams_kind_name" USING BY VALUE rm-fn-kind RETURNING rm-fn-text`.
+An unknown kind returns a null pointer. Perform `rm-beams-version` for the library version;
+it uses `CALL STATIC "rm_beams_version" RETURNING rm-fn-text`.
+Both return a pointer to a library-owned, zero-terminated string. Do not modify or free it.
+
 ## Functions
 
 The library has no units. Use one set of units for all inputs. Positive forces act downward. Positive applied couples act clockwise. A positive bending moment sags. A positive deflection is upward. Support forces are positive upward. Positions are measured from the left end.

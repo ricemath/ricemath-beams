@@ -69,6 +69,13 @@ Length_Mismatch gives expected and found counts. No_Value reports a nonfinite re
 Error_Text converts an error to text. Inputs are checked in argument order.
 An Error is a value; it does not raise an exception.
 
+## C header coverage
+
+The native packages have no numbered closed-form beam kinds, so `kind_name` has no
+corresponding Ada value to name. They also have no closed-form beam case type for
+`beam_check`, which combines that case with reactions, extremes and stress.
+Use the typed load and support APIs of the native packages for their supported calculations.
+
 ## Functions
 
 ### Influence_Reaction_A

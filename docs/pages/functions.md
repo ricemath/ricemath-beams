@@ -916,7 +916,7 @@ The batch functions are in the Rust library only. They give many results in one 
 
 ### beam_check
 
-**Status:** In Rust (`ricemath_beams::whole_task::beam_check`, not in the crate root), C (`rm_beams_beam_check`), WebAssembly (`beamCheck`), Python (`beam_check`) Java (`beamCheck`), Go (`BeamCheck`), MATLAB/Octave (`ricemath.beams.beam_check`), Perl (`beam_check`) and R (`beam_check`). The other languages that read the C header name it as not written, with the reason, on their pages.
+**Status:** In Rust (`ricemath_beams::whole_task::beam_check`, not in the crate root), C (`rm_beams_beam_check`), WebAssembly (`beamCheck`), Python (`beam_check`) Java (`beamCheck`), Go (`BeamCheck`), MATLAB/Octave (`ricemath.beams.beam_check`), Perl (`beam_check`), R (`beam_check`), Fortran (`rm_beams_beam_check`) and Excel through Office.js and the XLL (`BEAMS.BEAM_CHECK`). Language exclusions are documented in `docs/language-coverage.md`.
 
 **In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
 

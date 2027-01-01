@@ -5,6 +5,7 @@ import { BeamsError, load, STATUS } from "../../wasm/js/beams.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
 import type { ExcelErrorCode } from "../src/engine.ts";
 import {
+  kind_name,
   influence_reaction_a,
   influence_reaction_b,
   influence_shear,
@@ -103,4 +104,9 @@ await test("error factory maps BeamsError kinds and preserves other exceptions",
     call((): number => 42),
     42,
   );
+});
+
+await test("Given beam kinds, kind_name returns every wrapper name and rejects invalid indices", () => {
+  for (const [index, name] of beams.kinds.entries()) assert.equal(kind_name(index), name);
+  for (const bad of [-1, 17, 0.5, NaN, Infinity]) assert.throws(() => kind_name(bad));
 });

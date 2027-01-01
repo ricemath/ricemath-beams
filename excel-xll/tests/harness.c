@@ -24,6 +24,9 @@ _Static_assert(offsetof(XLOPER12, val.array.rows) == 8 && offsetof(XLOPER12, val
 #define TYPE_U_TWO "QBBQQ$"
 #define TYPE_U_THREE "QBBBQQQ$"
 #define TYPE_U_FIVE "QBBBBBQQQQQ$"
+#define TYPE_KIND_TEXT "QB$"
+#define TYPE_VERSION_TEXT "Q$"
+#define TYPE_CHECK "QBBBBBBB$"
 #define TYPE_TWO "QBB$"
 #define TYPE_THREE "QBBB$"
 #define TYPE_FIVE "QBBBBB$"
@@ -63,7 +66,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out)
     }
     if (function == xlFree) { check(count == 1); ++freed; return xlretSuccess; }
     if (function == xlCoerce && count == 2) { *out = *args[0]; return xlretSuccess; }
-    if (function != xlfRegister || count < 11) { check(0); return 1; }
+    if (function != xlfRegister || count < 10) { check(0); return 1; }
     size_t row = 0;
     while (row < sizeof rows / sizeof rows[0]) {
         if (equal(args[1], rows[row].proc)) { break; }
@@ -76,7 +79,7 @@ int WINAPI MdCallBack12(int function, int count, XLOPER12 **args, XLOPER12 *out)
     check(equal(args[2], rows[row].type) && equal(args[3], rows[row].name));
     check(equal(args[6], "ricemath beams") && args[5]->xltype == xltypeNum && args[5]->val.num == 1);
     check(equal(args[9], rows[row].help));
-    check(args[4]->xltype == xltypeStr && args[4]->val.str[0] > 0);
+    check(args[4]->xltype == xltypeStr && (args[4]->val.str[0] > 0 || strcmp(rows[row].name, "BEAMS.VERSION") == 0));
     if (reject_callback) { return 1; }
     out->xltype = reject_registration ? xltypeErr : xltypeNum;
     out->val.err = xlerrValue;
@@ -133,12 +136,15 @@ static void check_result(int32_t code, const XLOPER12 *got, double expected) {
 #define TEST_LOADED_REACT(name)
 #define TEST_LOADED_AT(name)
 #define TEST_LOADED_EXT(name)
+#define TEST_KIND_TEXT(name)
+#define TEST_VERSION_TEXT(name)
+#define TEST_CHECK(name)
 #define TEST_BEAM_REACT(name)
 #define UDF(name, id, shape, help) TEST_##shape(name)
 #include "udf_list.h"
 #undef UDF
 /* Replay helpers (inlined so the harness builds as one translation unit). */
-enum Shape { TWO, THREE, FIVE, MOVING_AT, MOVING, SEARCH, ENDS, CONT_AT, CONT_EXT, U_TWO, U_THREE, U_FIVE, STIFF, STIFF_AT, LOADED_REACT, LOADED_AT, LOADED_EXT, BEAM_REACT };
+enum Shape { TWO, THREE, FIVE, MOVING_AT, MOVING, SEARCH, ENDS, CONT_AT, CONT_EXT, U_TWO, U_THREE, U_FIVE, STIFF, STIFF_AT, LOADED_REACT, LOADED_AT, LOADED_EXT, BEAM_REACT, KIND_TEXT, VERSION_TEXT, CHECK };
 #define UDF(name, id, shape, help) {#name, shape},
 static const struct { const char *name; enum Shape shape; } replay_rows[] = {
 #include "udf_list.h"
@@ -455,6 +461,70 @@ static void test_stiffness(HMODULE dll) {
     check(got != NULL && got->xltype == xltypeErr && got->val.err == xlerrNum);
 }
 
+typedef XLOPER12 *(*beam_check_fn)(double, double, double, double, double, double, double);
+
+static void test_metadata(HMODULE dll) {
+    XLOPER12 *(*kind_name)(double); XLOPER12 *(*version)(void);
+    FARPROC address = symbol(dll, "xll_kind_name");
+    memcpy((void *)&kind_name, (const void *)&address, sizeof kind_name);
+    address = symbol(dll, "xll_version");
+    memcpy((void *)&version, (const void *)&address, sizeof version);
+    if (kind_name == NULL || version == NULL) { return; }
+    for (uint32_t j = 0; j <= 16; ++j) { check(equal(kind_name((double)j), rm_beams_kind_name(j))); }
+    check(equal(version(), rm_beams_version()));
+    const double bad[] = {-1, 17, 0.5, NAN, INFINITY};
+    for (size_t j = 0; j < sizeof bad / sizeof bad[0]; ++j) { check(kind_name(bad[j])->xltype == xltypeErr); }
+}
+
+static void check_beam_values(const XLOPER12 *got, const char *name, const double *want, size_t n) {
+    check(got->xltype == xltypeMulti && got->val.array.rows == 1 && got->val.array.columns == 12);
+    if (got->xltype != xltypeMulti) { return; }
+    const int stress = strcmp(name, "stress") == 0;
+    const size_t start = strcmp(name, "reactions") == 0 ? 0u : 5u;
+    check(n == (stress ? 2u : 4u));
+    for (size_t j = 0; j < n && j < 4; ++j) {
+        size_t index = start + j;
+        if (stress) { index = j == 0 ? 4u : 9u; }
+        check(same_bits(got->val.array.lparray[index].val.num, want[j]));
+    }
+}
+
+static int replay_beam_line(beam_check_fn whole, char *line) {
+    char name[64]; int offset = 0;
+    if (sscanf(line, "bits beam_check::%63s f64 case=%n", name, &offset) != 1 || offset == 0) { return 0; }
+    char *text = NULL;
+    const unsigned long k = strtoul(line + offset, &text, 10);
+    check(text != line + offset && *text == ' ' && k <= 2);
+    if (text == line + offset || *text != ' ' || k > 2) { return 0; }
+    ++text;
+    for (char *c = text; *c != '\0'; ++c) {
+        if (*c == ' ') { *c = ','; }
+        if (*c == '\n' || *c == '\r') { *c = '\0'; break; }
+    }
+    double want[256] = {0}; const size_t n = unhex(text, want);
+    const double r = (double)k;
+    const XLOPER12 *got = whole(10+r, 1, 0, 2.5+r, 2100+r, 3.25+r, 3+r);
+    check_beam_values(got, name, want, n);
+    return 1;
+}
+
+static void test_beam_check(HMODULE dll) {
+    beam_check_fn whole;
+    FARPROC address = symbol(dll, "xll_beam_check");
+    memcpy((void *)&whole, (const void *)&address, sizeof whole);
+    if (whole == NULL) { return; }
+    FILE *input = fopen("tests/data/plain_api.txt", "r"); check(input != NULL);
+    if (input == NULL) { return; }
+    char line[1024]; unsigned count = 0;
+    while (fgets(line, sizeof line, input) != NULL) { count += (unsigned)replay_beam_line(whole, line); }
+    check(fclose(input) == 0 && count == 9);
+    const XLOPER12 *zero = whole(10, 1, 0, 0, 2100, 3.25, 3);
+    check(zero->xltype == xltypeMulti && equal(&zero->val.array.lparray[10], "") && zero->val.array.lparray[11].val.num == 0);
+    check(whole(0, 1, 0, 1, 1, 1, 1)->xltype == xltypeErr);
+    check(whole(10, 8, 0, 1, 1, 1, 1)->xltype == xltypeErr);
+    check(whole(10, 0.5, 0, 1, 1, 1, 1)->xltype == xltypeErr);
+}
+
 int main(int argc, char **argv) {
     coverage(); test_replay_fields();
     if (argc < 3) { return 2; }
@@ -484,10 +554,15 @@ int main(int argc, char **argv) {
 #define RUN_LOADED_REACT(name)
 #define RUN_LOADED_AT(name)
 #define RUN_LOADED_EXT(name)
+#define RUN_KIND_TEXT(name)
+#define RUN_VERSION_TEXT(name)
+#define RUN_CHECK(name)
 #define RUN_BEAM_REACT(name)
 #define UDF(name, id, shape, help) RUN_##shape(name)
 #include "udf_list.h"
 #undef UDF
+    test_metadata(dll);
+    test_beam_check(dll);
     test_uncertain(dll);
     test_replay_shapes(dll);
     check(docs_check(dll));

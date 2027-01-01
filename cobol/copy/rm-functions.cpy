@@ -57,3 +57,5 @@
              10 fn4-end-shear-right usage comp-1.
        01 rm-fn-length usage comp-2.
        01 rm-fn-length-f32 usage comp-1.
+       01 rm-fn-kind usage binary-long unsigned.
+       01 rm-fn-text usage pointer.
