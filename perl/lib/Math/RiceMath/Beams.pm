@@ -11,7 +11,6 @@ our $VERSION = 'v0.2.0';
 our @EXPORT_OK;
 #<<< API rows: name, C symbol, argument names, result record.
 my @table = (
-    ['beam_check', 'rm_beams_beam_check', 'length case_kind a load e i extreme_fibre', 'Check'],
     ['reactions', 'rm_beams_reactions', 'beam', 'Reactions'],
     ['at', 'rm_beams_at', 'beam x e i', 'Response'],
     ['extremes', 'rm_beams_extremes', 'beam e i', 'Extremes'],
@@ -195,15 +194,6 @@ sub _call {
     my ( $name, $cname, $arguments, $result ) = @{$row};
     my @names = split /[ ]/xms, $arguments;
     croak "$name expects " . scalar @names . ' arguments' if @values != @names;
-    if ( $name eq 'beam_check' ) {
-        my $kind = $values[1];
-        croak 'case_kind must be an integer from 0 to 7'
-            if !defined $kind
-            || !looks_like_number($kind)
-            || $kind < 0
-            || $kind > 7
-            || $kind != int $kind;
-    }
     my $ffi = Math::RiceMath::Beams::FFI->instance;
     my ( @types, @args, @keep );
     my $count = 1;
@@ -230,10 +220,7 @@ sub _call {
             push @args,  $class->new( %{$value} );
         }
         else {
-            push @types,
-                  $arg eq 'case_kind'                            ? 'sint32'
-                : ( $arg eq 'span' && $name eq 'continuous_at' ) ? 'size_t'
-                :                                                  $precision;
+            push @types, ( $arg eq 'span' && $name eq 'continuous_at' ) ? 'size_t' : $precision;
             push @args, $value;
         }
     }
@@ -248,16 +235,6 @@ sub _call {
     my $status = $function->call( @args, $pointer, $detail );
     croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
     return unpack( _format($precision), $buffer )               if $result eq 'Scalar';
-
-    if ( $result eq 'Check' ) {
-        my $class  = "Math::RiceMath::Beams::FFI::Check_$precision";
-        my $record = $class->new;
-        ${$record} = $buffer;
-        my %out = map { $_ => $record->$_() } @{ Math::RiceMath::Beams::FFI->fields('Check') };
-        $out{has_span_ratio} = $record->has_span_ratio;
-        $out{span_ratio}     = undef if !$out{has_span_ratio};
-        return \%out;
-    }
     my $fields = Math::RiceMath::Beams::FFI->fields($result);
     my @out;
 
@@ -269,6 +246,35 @@ sub _call {
     }
     return $array ? \@out : $out[0];
 }
+
+# The whole-beam result has a trailing integer availability flag.
+sub _whole {
+    my ( $precision, @values ) = @_;
+    croak 'beam_check expects 7 arguments' if @values != 7;
+    my $kind = $values[1];
+    croak 'case_kind must be an integer from 0 to 7'
+        if !defined $kind
+        || !looks_like_number($kind)
+        || $kind < 0
+        || $kind > 7
+        || $kind != int $kind;
+    my $ffi      = Math::RiceMath::Beams::FFI->instance;
+    my $class    = "Math::RiceMath::Beams::FFI::Check_$precision";
+    my $output   = $class->new;
+    my $detail   = Math::RiceMath::Beams::FFI::Detail->new;
+    my $symbol   = 'rm_beams_beam_check' . ( $precision eq 'float' ? '_f32' : q{} );
+    my $function = $ffi->function( $symbol,
+        [ $precision, 'sint32', ($precision) x 5, "Check_$precision", 'Detail' ], 'sint32' );
+    my $status = $function->call( @values, $output, $detail );
+    croak( Math::RiceMath::Beams::Error->from_detail($detail) ) if $status;
+    my %out = map { $_ => $output->$_() } @{ Math::RiceMath::Beams::FFI->fields('Check') };
+    $out{has_span_ratio} = $output->has_span_ratio;
+    $out{span_ratio}     = undef if !$out{has_span_ratio};
+    return \%out;
+}
+sub beam_check     { return _whole( 'double', @_ ); }
+sub beam_check_f32 { return _whole( 'float',  @_ ); }
+push @EXPORT_OK, qw(beam_check beam_check_f32);
 
 # Loads of one span, packed as C load records.
 sub _loads_buffer {
