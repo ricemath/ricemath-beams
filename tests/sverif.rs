@@ -1282,10 +1282,23 @@ fn fixture_headers_and_ranges_are_consistent() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     for file in ["beams.tsv", "beams_f32.tsv"] {
         let text = std::fs::read_to_string(root.join("tests/fixtures").join(file)).unwrap();
-        let header = text.lines().find(|line| line.starts_with("# file:")).unwrap();
-        let declared: usize = header.split(';').nth(1).unwrap().trim()
-            .strip_suffix(" rows").unwrap().parse().unwrap();
-        let rows: Vec<_> = text.lines().filter(|line| !line.starts_with('#') && !line.starts_with("function\t")).collect();
+        let header = text
+            .lines()
+            .find(|line| line.starts_with("# file:"))
+            .unwrap();
+        let declared: usize = header
+            .split(';')
+            .nth(1)
+            .unwrap()
+            .trim()
+            .strip_suffix(" rows")
+            .unwrap()
+            .parse()
+            .unwrap();
+        let rows: Vec<_> = text
+            .lines()
+            .filter(|line| !line.starts_with('#') && !line.starts_with("function\t"))
+            .collect();
         assert_eq!(rows.len(), declared, "{file}");
         let mut lengths = Vec::new();
         let mut stiffness = Vec::new();
@@ -1297,12 +1310,18 @@ fn fixture_headers_and_ranges_are_consistent() {
                 let k: u64 = fields[6].parse().unwrap();
                 assert!(k >= 16 && k.is_power_of_two(), "{file}: {row}");
             }
-            if fields[4] == "err:NoValue" { overflows += 1; }
-            if fields[4].starts_with("err:") { continue; }
+            if fields[4] == "err:NoValue" {
+                overflows += 1;
+            }
+            if fields[4].starts_with("err:") {
+                continue;
+            }
             let (ctor, call) = fields[3].split_once(';').unwrap();
             if fields[0] == "simple_point" {
                 lengths.push(list(ctor)[0]);
-                if fields[1] == "at" { stiffness.extend_from_slice(&list(call)[1..]); }
+                if fields[1] == "at" {
+                    stiffness.extend_from_slice(&list(call)[1..]);
+                }
             }
         }
         assert!(lengths.iter().any(|&v| v <= 1e-10_f32.into()));
