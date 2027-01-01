@@ -6,6 +6,13 @@ use core::ptr;
 
 use ricemath_beams_capi::*;
 
+macro_rules! ffi {
+    ($call:expr) => {{
+        // SAFETY: each test supplies valid separate buffers and valid counts.
+        unsafe { $call }
+    }};
+}
+
 #[test]
 fn influence_reaction_a_forms() {
     let mut plain = 0.0_f64;
@@ -13,43 +20,56 @@ fn influence_reaction_a_forms() {
     let mut integer = 0.0_f64;
     let mut single = 0.0_f32;
     // SAFETY: outputs are writable and separate; null detail is allowed.
-    unsafe {
-        assert_eq!(
-            rm_beams_influence_reaction_a(4.0, 2.0, &raw mut plain, ptr::null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_reaction_a_f32(4.0, 2.0, &raw mut single, ptr::null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_reaction_a_ratio(
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                &raw mut ratio,
-                ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_reaction_a_i64(4, 2, &raw mut integer, ptr::null_mut()),
-            0
-        );
-        let code = rm_beams_influence_reaction_a_ratio(
-            RmRatio { num: 1, den: 0 },
+    assert_eq!(
+        ffi!(rm_beams_influence_reaction_a(
+            4.0,
+            2.0,
+            &raw mut plain,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_reaction_a_f32(
+            4.0,
+            2.0,
+            &raw mut single,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_reaction_a_ratio(
+            RmRatio { num: 4, den: 1 },
             RmRatio { num: 2, den: 1 },
             &raw mut ratio,
-            ptr::null_mut(),
-        );
-        assert_eq!(rm_beams_error_kind(code), 1);
-        let code = rm_beams_influence_reaction_a_i64(
-            9_007_199_254_740_993,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_reaction_a_i64(
+            4,
             2,
             &raw mut integer,
-            ptr::null_mut(),
-        );
-        assert_eq!(rm_beams_error_kind(code), 1);
-    }
+            ptr::null_mut()
+        )),
+        0
+    );
+    let code = ffi!(rm_beams_influence_reaction_a_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 2, den: 1 },
+        &raw mut ratio,
+        ptr::null_mut()
+    ));
+    assert_eq!(rm_beams_error_kind(code), 1);
+    let code = ffi!(rm_beams_influence_reaction_a_i64(
+        9_007_199_254_740_993,
+        2,
+        &raw mut integer,
+        ptr::null_mut()
+    ));
+    assert_eq!(rm_beams_error_kind(code), 1);
     assert_eq!(plain.to_bits(), ratio.to_bits());
     assert_eq!(plain.to_bits(), integer.to_bits());
     let want = ricemath_beams::influence::influence_reaction_a::<f32>(4.0, 2.0).unwrap();
@@ -63,43 +83,56 @@ fn influence_reaction_b_forms() {
     let mut integer = 0.0_f64;
     let mut single = 0.0_f32;
     // SAFETY: outputs are writable and separate; null detail is allowed.
-    unsafe {
-        assert_eq!(
-            rm_beams_influence_reaction_b(4.0, 2.0, &raw mut plain, ptr::null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_reaction_b_f32(4.0, 2.0, &raw mut single, ptr::null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_reaction_b_ratio(
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                &raw mut ratio,
-                ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_reaction_b_i64(4, 2, &raw mut integer, ptr::null_mut()),
-            0
-        );
-        let code = rm_beams_influence_reaction_b_ratio(
-            RmRatio { num: 1, den: 0 },
+    assert_eq!(
+        ffi!(rm_beams_influence_reaction_b(
+            4.0,
+            2.0,
+            &raw mut plain,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_reaction_b_f32(
+            4.0,
+            2.0,
+            &raw mut single,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_reaction_b_ratio(
+            RmRatio { num: 4, den: 1 },
             RmRatio { num: 2, den: 1 },
             &raw mut ratio,
-            ptr::null_mut(),
-        );
-        assert_eq!(rm_beams_error_kind(code), 1);
-        let code = rm_beams_influence_reaction_b_i64(
-            9_007_199_254_740_993,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_reaction_b_i64(
+            4,
             2,
             &raw mut integer,
-            ptr::null_mut(),
-        );
-        assert_eq!(rm_beams_error_kind(code), 1);
-    }
+            ptr::null_mut()
+        )),
+        0
+    );
+    let code = ffi!(rm_beams_influence_reaction_b_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 2, den: 1 },
+        &raw mut ratio,
+        ptr::null_mut()
+    ));
+    assert_eq!(rm_beams_error_kind(code), 1);
+    let code = ffi!(rm_beams_influence_reaction_b_i64(
+        9_007_199_254_740_993,
+        2,
+        &raw mut integer,
+        ptr::null_mut()
+    ));
+    assert_eq!(rm_beams_error_kind(code), 1);
     assert_eq!(plain.to_bits(), ratio.to_bits());
     assert_eq!(plain.to_bits(), integer.to_bits());
     let want = ricemath_beams::influence::influence_reaction_b::<f32>(4.0, 2.0).unwrap();
@@ -113,46 +146,62 @@ fn influence_shear_forms() {
     let mut integer = 0.0_f64;
     let mut single = 0.0_f32;
     // SAFETY: outputs are writable and separate; null detail is allowed.
-    unsafe {
-        assert_eq!(
-            rm_beams_influence_shear(4.0, 2.0, 2.0, &raw mut plain, ptr::null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_shear_f32(4.0, 2.0, 2.0, &raw mut single, ptr::null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_shear_ratio(
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                &raw mut ratio,
-                ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_shear_i64(4, 2, 2, &raw mut integer, ptr::null_mut()),
-            0
-        );
-        let code = rm_beams_influence_shear_ratio(
-            RmRatio { num: 1, den: 0 },
+    assert_eq!(
+        ffi!(rm_beams_influence_shear(
+            4.0,
+            2.0,
+            2.0,
+            &raw mut plain,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_shear_f32(
+            4.0,
+            2.0,
+            2.0,
+            &raw mut single,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_shear_ratio(
+            RmRatio { num: 4, den: 1 },
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 2, den: 1 },
             &raw mut ratio,
-            ptr::null_mut(),
-        );
-        assert_eq!(rm_beams_error_kind(code), 1);
-        let code = rm_beams_influence_shear_i64(
-            9_007_199_254_740_993,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_shear_i64(
+            4,
             2,
             2,
             &raw mut integer,
-            ptr::null_mut(),
-        );
-        assert_eq!(rm_beams_error_kind(code), 1);
-    }
+            ptr::null_mut()
+        )),
+        0
+    );
+    let code = ffi!(rm_beams_influence_shear_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 2, den: 1 },
+        RmRatio { num: 2, den: 1 },
+        &raw mut ratio,
+        ptr::null_mut()
+    ));
+    assert_eq!(rm_beams_error_kind(code), 1);
+    let code = ffi!(rm_beams_influence_shear_i64(
+        9_007_199_254_740_993,
+        2,
+        2,
+        &raw mut integer,
+        ptr::null_mut()
+    ));
+    assert_eq!(rm_beams_error_kind(code), 1);
     assert_eq!(plain.to_bits(), ratio.to_bits());
     assert_eq!(plain.to_bits(), integer.to_bits());
     let want = ricemath_beams::influence::influence_shear::<f32>(4.0, 2.0, 2.0).unwrap();
@@ -166,46 +215,62 @@ fn influence_moment_forms() {
     let mut integer = 0.0_f64;
     let mut single = 0.0_f32;
     // SAFETY: outputs are writable and separate; null detail is allowed.
-    unsafe {
-        assert_eq!(
-            rm_beams_influence_moment(4.0, 2.0, 2.0, &raw mut plain, ptr::null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_moment_f32(4.0, 2.0, 2.0, &raw mut single, ptr::null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_moment_ratio(
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                &raw mut ratio,
-                ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_moment_i64(4, 2, 2, &raw mut integer, ptr::null_mut()),
-            0
-        );
-        let code = rm_beams_influence_moment_ratio(
-            RmRatio { num: 1, den: 0 },
+    assert_eq!(
+        ffi!(rm_beams_influence_moment(
+            4.0,
+            2.0,
+            2.0,
+            &raw mut plain,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_moment_f32(
+            4.0,
+            2.0,
+            2.0,
+            &raw mut single,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_moment_ratio(
+            RmRatio { num: 4, den: 1 },
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 2, den: 1 },
             &raw mut ratio,
-            ptr::null_mut(),
-        );
-        assert_eq!(rm_beams_error_kind(code), 1);
-        let code = rm_beams_influence_moment_i64(
-            9_007_199_254_740_993,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_moment_i64(
+            4,
             2,
             2,
             &raw mut integer,
-            ptr::null_mut(),
-        );
-        assert_eq!(rm_beams_error_kind(code), 1);
-    }
+            ptr::null_mut()
+        )),
+        0
+    );
+    let code = ffi!(rm_beams_influence_moment_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 2, den: 1 },
+        RmRatio { num: 2, den: 1 },
+        &raw mut ratio,
+        ptr::null_mut()
+    ));
+    assert_eq!(rm_beams_error_kind(code), 1);
+    let code = ffi!(rm_beams_influence_moment_i64(
+        9_007_199_254_740_993,
+        2,
+        2,
+        &raw mut integer,
+        ptr::null_mut()
+    ));
+    assert_eq!(rm_beams_error_kind(code), 1);
     assert_eq!(plain.to_bits(), ratio.to_bits());
     assert_eq!(plain.to_bits(), integer.to_bits());
     let want = ricemath_beams::influence::influence_moment::<f32>(4.0, 2.0, 2.0).unwrap();
@@ -219,60 +284,74 @@ fn influence_deflection_forms() {
     let mut integer = 0.0_f64;
     let mut single = 0.0_f32;
     // SAFETY: outputs are writable and separate; null detail is allowed.
-    unsafe {
-        assert_eq!(
-            rm_beams_influence_deflection(4.0, 2.0, 2.0, 1.0, 1.0, &raw mut plain, ptr::null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_deflection_f32(
-                4.0,
-                2.0,
-                2.0,
-                1.0,
-                1.0,
-                &raw mut single,
-                ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_deflection_ratio(
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                &raw mut ratio,
-                ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_deflection_i64(4, 2, 2, 1, 1, &raw mut integer, ptr::null_mut()),
-            0
-        );
-        let code = rm_beams_influence_deflection_ratio(
-            RmRatio { num: 1, den: 0 },
+    assert_eq!(
+        ffi!(rm_beams_influence_deflection(
+            4.0,
+            2.0,
+            2.0,
+            1.0,
+            1.0,
+            &raw mut plain,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_deflection_f32(
+            4.0,
+            2.0,
+            2.0,
+            1.0,
+            1.0,
+            &raw mut single,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_deflection_ratio(
+            RmRatio { num: 4, den: 1 },
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 1, den: 1 },
             &raw mut ratio,
-            ptr::null_mut(),
-        );
-        assert_eq!(rm_beams_error_kind(code), 1);
-        let code = rm_beams_influence_deflection_i64(
-            9_007_199_254_740_993,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_deflection_i64(
+            4,
             2,
             2,
             1,
             1,
             &raw mut integer,
-            ptr::null_mut(),
-        );
-        assert_eq!(rm_beams_error_kind(code), 1);
-    }
+            ptr::null_mut()
+        )),
+        0
+    );
+    let code = ffi!(rm_beams_influence_deflection_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 2, den: 1 },
+        RmRatio { num: 2, den: 1 },
+        RmRatio { num: 1, den: 1 },
+        RmRatio { num: 1, den: 1 },
+        &raw mut ratio,
+        ptr::null_mut()
+    ));
+    assert_eq!(rm_beams_error_kind(code), 1);
+    let code = ffi!(rm_beams_influence_deflection_i64(
+        9_007_199_254_740_993,
+        2,
+        2,
+        1,
+        1,
+        &raw mut integer,
+        ptr::null_mut()
+    ));
+    assert_eq!(rm_beams_error_kind(code), 1);
     assert_eq!(plain.to_bits(), ratio.to_bits());
     assert_eq!(plain.to_bits(), integer.to_bits());
     let want =
@@ -287,52 +366,74 @@ fn influence_slope_forms() {
     let mut integer = 0.0_f64;
     let mut single = 0.0_f32;
     // SAFETY: outputs are writable and separate; null detail is allowed.
-    unsafe {
-        assert_eq!(
-            rm_beams_influence_slope(4.0, 2.0, 2.0, 1.0, 1.0, &raw mut plain, ptr::null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_slope_f32(4.0, 2.0, 2.0, 1.0, 1.0, &raw mut single, ptr::null_mut()),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_slope_ratio(
-                RmRatio { num: 4, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 2, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                RmRatio { num: 1, den: 1 },
-                &raw mut ratio,
-                ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(
-            rm_beams_influence_slope_i64(4, 2, 2, 1, 1, &raw mut integer, ptr::null_mut()),
-            0
-        );
-        let code = rm_beams_influence_slope_ratio(
-            RmRatio { num: 1, den: 0 },
+    assert_eq!(
+        ffi!(rm_beams_influence_slope(
+            4.0,
+            2.0,
+            2.0,
+            1.0,
+            1.0,
+            &raw mut plain,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_slope_f32(
+            4.0,
+            2.0,
+            2.0,
+            1.0,
+            1.0,
+            &raw mut single,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_slope_ratio(
+            RmRatio { num: 4, den: 1 },
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 2, den: 1 },
             RmRatio { num: 1, den: 1 },
             RmRatio { num: 1, den: 1 },
             &raw mut ratio,
-            ptr::null_mut(),
-        );
-        assert_eq!(rm_beams_error_kind(code), 1);
-        let code = rm_beams_influence_slope_i64(
-            9_007_199_254_740_993,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(
+        ffi!(rm_beams_influence_slope_i64(
+            4,
             2,
             2,
             1,
             1,
             &raw mut integer,
-            ptr::null_mut(),
-        );
-        assert_eq!(rm_beams_error_kind(code), 1);
-    }
+            ptr::null_mut()
+        )),
+        0
+    );
+    let code = ffi!(rm_beams_influence_slope_ratio(
+        RmRatio { num: 1, den: 0 },
+        RmRatio { num: 2, den: 1 },
+        RmRatio { num: 2, den: 1 },
+        RmRatio { num: 1, den: 1 },
+        RmRatio { num: 1, den: 1 },
+        &raw mut ratio,
+        ptr::null_mut()
+    ));
+    assert_eq!(rm_beams_error_kind(code), 1);
+    let code = ffi!(rm_beams_influence_slope_i64(
+        9_007_199_254_740_993,
+        2,
+        2,
+        1,
+        1,
+        &raw mut integer,
+        ptr::null_mut()
+    ));
+    assert_eq!(rm_beams_error_kind(code), 1);
     assert_eq!(plain.to_bits(), ratio.to_bits());
     assert_eq!(plain.to_bits(), integer.to_bits());
     let want = ricemath_beams::influence::influence_slope::<f32>(4.0, 2.0, 2.0, 1.0, 1.0).unwrap();

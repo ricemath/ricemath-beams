@@ -79,16 +79,14 @@ fn {name}_forms() {{
     let mut integer = 0.0_f64;
     let mut single = 0.0_f32;
     // SAFETY: outputs are writable and separate; null detail is allowed.
-    unsafe {{
-        assert_eq!(rm_beams_{name}({args}, &raw mut plain, ptr::null_mut()), 0);
-        assert_eq!(rm_beams_{name}_f32({args}, &raw mut single, ptr::null_mut()), 0);
-        assert_eq!(rm_beams_{name}_ratio({pairs}, &raw mut ratio, ptr::null_mut()), 0);
-        assert_eq!(rm_beams_{name}_i64({whole}, &raw mut integer, ptr::null_mut()), 0);
-        let code = rm_beams_{name}_ratio({bad}, &raw mut ratio, ptr::null_mut());
+    assert_eq!(ffi!(rm_beams_{name}({args}, &raw mut plain, ptr::null_mut())), 0);
+    assert_eq!(ffi!(rm_beams_{name}_f32({args}, &raw mut single, ptr::null_mut())), 0);
+    assert_eq!(ffi!(rm_beams_{name}_ratio({pairs}, &raw mut ratio, ptr::null_mut())), 0);
+    assert_eq!(ffi!(rm_beams_{name}_i64({whole}, &raw mut integer, ptr::null_mut())), 0);
+    let code = ffi!(rm_beams_{name}_ratio({bad}, &raw mut ratio, ptr::null_mut()));
         assert_eq!(rm_beams_error_kind(code), 1);
-        let code = rm_beams_{name}_i64({big}, &raw mut integer, ptr::null_mut());
-        assert_eq!(rm_beams_error_kind(code), 1);
-    }}
+    let code = ffi!(rm_beams_{name}_i64({big}, &raw mut integer, ptr::null_mut()));
+    assert_eq!(rm_beams_error_kind(code), 1);
     assert_eq!(plain.to_bits(), ratio.to_bits());
     assert_eq!(plain.to_bits(), integer.to_bits());
     let want = ricemath_beams::influence::{name}::<f32>({args}).unwrap();
@@ -113,6 +111,12 @@ def outputs() -> dict[Path, str]:
         "//! Examples of every generated C number form.",
         "use core::ptr;",
         "use ricemath_beams_capi::*;",
+        """macro_rules! ffi {
+            ($call:expr) => {{
+                // SAFETY: each test supplies valid separate buffers and valid counts.
+                unsafe { $call }
+            }};
+        }""",
     ]
     excluded = []
     for row in rows():

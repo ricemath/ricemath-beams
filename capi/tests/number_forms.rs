@@ -1,22 +1,26 @@
 //! Number forms preserve input precision and report conversion errors at the C boundary.
 use core::ptr;
 use ricemath_beams_capi::*;
+macro_rules! ffi {
+    ($call:expr) => {{
+        // SAFETY: each test supplies valid separate buffers and valid counts.
+        unsafe { $call }
+    }};
+}
 
 #[test]
 fn rounded_ratio_rejects_an_integer_that_double_cannot_hold() {
     let mut out = 17.0;
     // SAFETY: out is writable and separate; null detail is allowed.
-    let code = unsafe {
-        rm_beams_influence_reaction_a_ratio(
-            RmRatio {
-                num: 9_007_199_254_740_993,
-                den: 1,
-            },
-            RmRatio { num: 2, den: 1 },
-            &raw mut out,
-            ptr::null_mut(),
-        )
-    };
+    let code = ffi!(rm_beams_influence_reaction_a_ratio(
+        RmRatio {
+            num: 9_007_199_254_740_993,
+            den: 1,
+        },
+        RmRatio { num: 2, den: 1 },
+        &raw mut out,
+        ptr::null_mut(),
+    ));
     assert_eq!(rm_beams_error_kind(code), RM_BEAMS_INVALID_INPUT);
     assert_eq!(out.to_bits(), 17.0_f64.to_bits());
 }
@@ -57,43 +61,52 @@ fn ratios_are_normalized_and_integers_are_never_silently_rounded() {
     let r = |num, den| RmRatio { num, den };
     let mut out = 17.0_f64;
     // SAFETY: output and detail are separate writable records.
-    unsafe {
-        for span in [r(8, 2), r(-8, -2)] {
-            assert_eq!(
-                rm_beams_influence_reaction_a_ratio(span, r(1, 3), &raw mut out, ptr::null_mut()),
-                0
-            );
-            let want = ricemath_beams::influence_reaction_a(4.0_f64, 1.0 / 3.0).unwrap();
-            assert_eq!(out.to_bits(), want.to_bits());
-        }
-        for span in [r(9_007_199_254_740_993, 1), r(-9_007_199_254_740_993, -1)] {
-            assert_eq!(
-                rm_beams_influence_reaction_a_ratio(span, r(2, 1), &raw mut out, ptr::null_mut()),
-                257
-            );
-        }
-        // MIN / -1 is a valid ratio whose normalized numerator exceeds i64.
+
+    for span in [r(8, 2), r(-8, -2)] {
         assert_eq!(
-            rm_beams_influence_reaction_a_ratio(
-                r(i64::MIN, -1),
-                r(0, 1),
+            ffi!(rm_beams_influence_reaction_a_ratio(
+                span,
+                r(1, 3),
                 &raw mut out,
                 ptr::null_mut()
-            ),
+            )),
             0
         );
-        assert_eq!(out.to_bits(), 1.0_f64.to_bits());
-        assert_eq!(
-            rm_beams_influence_reaction_a_i64(
-                9_007_199_254_740_994,
-                0,
-                &raw mut out,
-                ptr::null_mut()
-            ),
-            0
-        );
-        assert_eq!(out.to_bits(), 1.0_f64.to_bits());
+        let want = ricemath_beams::influence_reaction_a(4.0_f64, 1.0 / 3.0).unwrap();
+        assert_eq!(out.to_bits(), want.to_bits());
     }
+    for span in [r(9_007_199_254_740_993, 1), r(-9_007_199_254_740_993, -1)] {
+        assert_eq!(
+            ffi!(rm_beams_influence_reaction_a_ratio(
+                span,
+                r(2, 1),
+                &raw mut out,
+                ptr::null_mut()
+            )),
+            257
+        );
+    }
+    // MIN / -1 is a valid ratio whose normalized numerator exceeds i64.
+    assert_eq!(
+        ffi!(rm_beams_influence_reaction_a_ratio(
+            r(i64::MIN, -1),
+            r(0, 1),
+            &raw mut out,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(out.to_bits(), 1.0_f64.to_bits());
+    assert_eq!(
+        ffi!(rm_beams_influence_reaction_a_i64(
+            9_007_199_254_740_994,
+            0,
+            &raw mut out,
+            ptr::null_mut()
+        )),
+        0
+    );
+    assert_eq!(out.to_bits(), 1.0_f64.to_bits());
 }
 
 #[test]
@@ -103,51 +116,69 @@ fn errors_name_the_argument_preserve_output_and_clear_detail_on_success() {
     let valid = RmRatio { num: 4, den: 1 };
     let bad = RmRatio { num: 1, den: 0 };
     // SAFETY: output and detail are separate writable records, with detail initialized by finish.
-    unsafe {
-        assert_eq!(
-            rm_beams_influence_reaction_a_ratio(valid, bad, &raw mut out, detail.as_mut_ptr()),
-            513
-        );
-        let failed = detail.assume_init();
-        assert_eq!(failed.code, 513);
-        assert_eq!(failed.field[0], 108);
-        assert_eq!(out.to_bits(), 17.0_f64.to_bits());
-        assert_eq!(
-            rm_beams_influence_reaction_a_i64(4, 2, &raw mut out, detail.as_mut_ptr()),
-            0
-        );
-        let cleared = detail.assume_init();
-        assert_eq!(cleared.code, 0);
-        assert_eq!(cleared.set, 0);
-        assert!(cleared.field.iter().all(|x| *x == 0));
-        assert!(cleared.reason.iter().all(|x| *x == 0));
-        assert_eq!(
-            rm_beams_influence_reaction_a_i64(4, 2, ptr::null_mut(), detail.as_mut_ptr()),
-            772
-        );
-        assert_eq!(detail.assume_init().code, 772);
-    }
+
+    assert_eq!(
+        ffi!(rm_beams_influence_reaction_a_ratio(
+            valid,
+            bad,
+            &raw mut out,
+            detail.as_mut_ptr()
+        )),
+        513
+    );
+    let failed = ffi!(detail.assume_init());
+    assert_eq!(failed.code, 513);
+    assert_eq!(failed.field[0], 108);
+    assert_eq!(out.to_bits(), 17.0_f64.to_bits());
+    assert_eq!(
+        ffi!(rm_beams_influence_reaction_a_i64(
+            4,
+            2,
+            &raw mut out,
+            detail.as_mut_ptr()
+        )),
+        0
+    );
+    let cleared = ffi!(detail.assume_init());
+    assert_eq!(cleared.code, 0);
+    assert_eq!(cleared.set, 0);
+    assert!(cleared.field.iter().all(|x| *x == 0));
+    assert!(cleared.reason.iter().all(|x| *x == 0));
+    assert_eq!(
+        ffi!(rm_beams_influence_reaction_a_i64(
+            4,
+            2,
+            ptr::null_mut(),
+            detail.as_mut_ptr()
+        )),
+        772
+    );
+    assert_eq!(ffi!(detail.assume_init()).code, 772);
 }
 
 #[test]
 fn f32_rejects_nonfinite_input_and_overflow_without_writing_output() {
     let mut out = 17.0_f32;
     // SAFETY: output is writable and null detail is allowed.
-    unsafe {
-        let code =
-            rm_beams_influence_reaction_a_f32(f32::INFINITY, 0.0, &raw mut out, ptr::null_mut());
-        assert_eq!(rm_beams_error_kind(code), RM_BEAMS_INVALID_INPUT);
-        let code = rm_beams_influence_deflection_f32(
-            f32::MAX,
-            f32::MAX / 2.0,
-            f32::MAX / 2.0,
-            1.0,
-            1.0,
-            &raw mut out,
-            ptr::null_mut(),
-        );
-        assert_eq!(rm_beams_error_kind(code), RM_BEAMS_NO_VALUE);
-    }
+
+    let code = ffi!(rm_beams_influence_reaction_a_f32(
+        f32::INFINITY,
+        0.0,
+        &raw mut out,
+        ptr::null_mut()
+    ));
+    assert_eq!(rm_beams_error_kind(code), RM_BEAMS_INVALID_INPUT);
+    let code = ffi!(rm_beams_influence_deflection_f32(
+        f32::MAX,
+        f32::MAX / 2.0,
+        f32::MAX / 2.0,
+        1.0,
+        1.0,
+        &raw mut out,
+        ptr::null_mut(),
+    ));
+    assert_eq!(rm_beams_error_kind(code), RM_BEAMS_NO_VALUE);
+
     assert_eq!(out.to_bits(), 17.0_f32.to_bits());
 }
 
@@ -161,35 +192,34 @@ fn structured_f32_examples_match_the_core() {
         front: 0.0,
     };
     // SAFETY: input arrays remain readable and outputs are separate and writable.
-    unsafe {
-        assert_eq!(
-            rm_beams_moving_max_moment_at_f32(
-                30.0,
-                15.0,
-                axles.as_ptr(),
-                2,
-                spacings.as_ptr(),
-                1,
-                &raw mut out,
-                ptr::null_mut()
-            ),
-            0
-        );
-        let want = ricemath_beams::moving_max_moment_at(30.0, 15.0, &axles, &spacings).unwrap();
-        assert_eq!(out.value.to_bits(), want.value.to_bits());
-        assert_eq!(
-            rm_beams_moving_max_moment_f32(
-                30.0,
-                axles.as_ptr(),
-                2,
-                spacings.as_ptr(),
-                1,
-                &raw mut out,
-                ptr::null_mut()
-            ),
-            0
-        );
-        let want = ricemath_beams::moving_max_moment(30.0, &axles, &spacings).unwrap();
-        assert_eq!(out.value.to_bits(), want.value.to_bits());
-    }
+
+    assert_eq!(
+        ffi!(rm_beams_moving_max_moment_at_f32(
+            30.0,
+            15.0,
+            axles.as_ptr(),
+            2,
+            spacings.as_ptr(),
+            1,
+            &raw mut out,
+            ptr::null_mut()
+        )),
+        0
+    );
+    let want = ricemath_beams::moving_max_moment_at(30.0, 15.0, &axles, &spacings).unwrap();
+    assert_eq!(out.value.to_bits(), want.value.to_bits());
+    assert_eq!(
+        ffi!(rm_beams_moving_max_moment_f32(
+            30.0,
+            axles.as_ptr(),
+            2,
+            spacings.as_ptr(),
+            1,
+            &raw mut out,
+            ptr::null_mut()
+        )),
+        0
+    );
+    let want = ricemath_beams::moving_max_moment(30.0, &axles, &spacings).unwrap();
+    assert_eq!(out.value.to_bits(), want.value.to_bits());
 }
