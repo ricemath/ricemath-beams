@@ -104,7 +104,7 @@ Import each function by name, as in `use Math::RiceMath::Beams qw(influence_mome
 | [`continuous_extremes`](#continuous_extremes) | what is the largest bending moment, and the largest bend, in each span of a beam over several supports, and where are they? |
 | [`search_extremes`](#search_extremes) | where is the bending moment largest, and where does the beam bend most? |
 
-Not in this language: ExactNumber, Fraction, SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes, beam_check
+Not in this language: ExactNumber, Fraction, SimplePoint, SimpleUniform, SimplePartialUniform, SimpleTriangular, SimpleCouple, SimpleEndMoments, CantileverPoint, CantileverUniform, CantileverEndCouple, CantileverPartialUniform, CantileverTriangular, FixedPoint, FixedUniform, ProppedPoint, ProppedUniform, OverhangPoint, OverhangUniform, LoadedBeam, length, reactions, at, extremes
 
 The line above names the beam types and the reading methods of the Rust crate. In Perl, name a beam type with `kind` and `args` in `search_extremes`.
 
@@ -638,6 +638,21 @@ The largest error is 1.135 for `f64` and 1.123 for `f32`, in units of machine ep
 Not in this language: influence_reaction_a_batch, influence_reaction_b_batch, influence_shear_batch, influence_moment_batch, BatchError, batch_kernel
 
 The batch functions are in the Rust library only.
+
+### beam_check
+
+**In plain words:** Answers: what do the supports carry, how large is the shear, where and how large are the moment and the deflection, and how large is the bending stress? One call gives one record, so you do not select and join small functions.
+
+Import `beam_check` and call `beam_check($length, $case_kind, $a, $load, $e, $i, $extreme_fibre)`.
+The returned hash reference holds the C result fields. `span_ratio` is `undef`
+and `has_span_ratio` is zero when deflection is zero. Rejected inputs throw the
+usual package error.
+
+Case codes 0 through 7 are simple point, simple uniform, cantilever point,
+cantilever uniform, fixed point, fixed uniform, propped point and propped uniform.
+`a` is the point position (ignored for uniform cases); `load` is point force or
+load per length. Length, `e`, `i` and fibre distance must be positive and finite.
+Use one consistent unit system.
 
 ## Release notes
 

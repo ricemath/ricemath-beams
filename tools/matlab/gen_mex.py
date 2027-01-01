@@ -9,7 +9,12 @@ from typing import NamedTuple
 ROOT = Path(__file__).resolve().parents[2]
 OUT = ROOT / "matlab/generated"
 COPYRIGHT = "Copyright (c) 2026 Kevin J. Rice"
-UNITS = {"e": "force/length^2", "i": "length^4"}
+UNITS = {
+    "e": "force/length^2",
+    "i": "length^4",
+    "case_kind": "dimensionless (integer 0..7)",
+    "load": "force for point cases, force/length for uniform cases",
+}
 
 
 class Export(NamedTuple):
@@ -26,9 +31,11 @@ class Export(NamedTuple):
 def parse(text: str) -> tuple[list[Export], list[str]]:
     """Read scalar, beam, slice and caller-buffer signatures from the header."""
     structs = {
-        alias: fields.replace(" ", "").split(",")
-        for fields, alias in re.findall(
-            r"typedef struct \w+ \{ (?:double|float) ([\w, ]+); \} (\w+);", text
+        alias: fields.replace(" ", "").split(",") + (["has_span_ratio"] if flag else [])
+        for fields, flag, alias in re.findall(
+            r"typedef struct \w+ \{ (?:double|float) ([\w, ]+);"
+            r"( int32_t has_span_ratio;)? \} (\w+);",
+            text,
         )
     }
     text = re.sub(r",\n\s+", ", ", text)  # a prototype may continue on a second line
@@ -43,7 +50,7 @@ def parse(text: str) -> tuple[list[Export], list[str]]:
         args = params.split(", ")
         if name == "error_kind":
             continue  # Decoding is internal; the gateway exposes errors as identifiers.
-        inputs = [re.fullmatch(r"(?:double|float) (\w+)", arg) for arg in args[:-2]]
+        inputs = [re.fullmatch(r"(?:double|float|int32_t) (\w+)", arg) for arg in args[:-2]]
         output = re.fullmatch(r"(\w+) \*out", args[-2]) if len(args) >= 2 else None
         if (
             not all(inputs)
@@ -112,7 +119,12 @@ def adapter(export: Export) -> str:
     if export.mode:
         return array_adapter(export)
     scalar = "float" if name.endswith("_f32") else "double"
-    args = ", ".join(f"({scalar})value_at(a[{n}], k)" for n in range(len(inputs)))
+    args = ", ".join(
+        f"(int32_t)integer_element(a[{n}], mxGetNumberOfElements(a[{n}]) == 1 ? 0 : k, 8)"
+        if key == "case_kind"
+        else f"({scalar})value_at(a[{n}], k)"
+        for n, key in enumerate(inputs)
+    )
     values = [f"r.{field}" for field in fields] or ["r"]
     stores = " ".join(f"o[{n}] = (double){v};" for n, v in enumerate(values))
     return (
