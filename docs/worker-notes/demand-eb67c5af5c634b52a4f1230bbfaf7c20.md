@@ -8,3 +8,4 @@ Implementations written; adding replay of existing plain_api data and metadata e
 Gap inventory now closes all ten names; first TypeScript check caught a support-union type, now fixed. Running focused language builds and page checks.
 Fortran full language tests passed, including nine whole-check baseline rows. COBOL replay passed 1394 rows. mw-test selected no Node tests, so using the gate-native Node command. XLL needs the native libraries reported by cargo rustc; correcting the focused link invocation.
 Office.js: all 28 tests passed in under one second; TypeScript, page, basics and generator checks pass. Formatter command is absent and system ESLint lacks js-yaml; locating the installed tooling without adding dependencies.
+XLL harness passed: 27 registered UDFs, 395 replay rows, nine whole-check baseline rows, metadata and invalid inputs, zero failures. All requested names are resolved; tightening COBOL text assertions and reviewing final generated output.
