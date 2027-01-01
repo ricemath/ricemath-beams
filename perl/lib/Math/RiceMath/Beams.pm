@@ -273,8 +273,7 @@ sub _whole {
     return \%out;
 }
 sub beam_check     { return _whole( 'double', @_ ); }
-sub beam_check_f32 { return _whole( 'float',  @_ ); }
-push @EXPORT_OK, qw(beam_check beam_check_f32);
+push @EXPORT_OK, qw(beam_check);
 
 # Loads of one span, packed as C load records.
 sub _loads_buffer {

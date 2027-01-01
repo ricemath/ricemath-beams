@@ -1,6 +1,7 @@
 package beams
 
 import (
+	"errors"
 	"math"
 	"os"
 	"strconv"
@@ -54,5 +55,62 @@ func TestBeamCheckReplay(t *testing.T) {
 	}
 	if count != 9 {
 		t.Fatalf("replayed %d rows", count)
+	}
+}
+
+// Given each supported case, when checked, then reactions and extremes equal the component calls.
+func TestBeamCheckCases(t *testing.T) {
+	for kind := 0; kind < 8; kind++ {
+		got, err := BeamCheck[float64](6, kind, 2, 10, 2100, 3, 0.2)
+		if err != nil {
+			t.Fatal(kind, err)
+		}
+		beam, err := checkBeam[float64](6, kind, 2, 10)
+		if err != nil {
+			t.Fatal(err)
+		}
+		reactions, err := beam.Reactions()
+		if err != nil {
+			t.Fatal(err)
+		}
+		extremes, err := SearchExtremes(beam, 2100, 3, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if got.Reactions != reactions || math.Abs(got.Extremes.Moment.Value-extremes.Moment.Value) > 1e-6 || math.Abs(got.Extremes.Deflection.Value-extremes.Deflection.Value) > 1e-6 {
+			t.Fatal(kind, got, extremes)
+		}
+		if !got.HasSpanRatio || got.SpanRatio != 6/math.Abs(got.Extremes.Deflection.Value) {
+			t.Fatal(kind, got)
+		}
+		zero, err := BeamCheck[float64](6, kind, 2, 0, 2100, 3, 0.2)
+		if err != nil || zero.HasSpanRatio || zero.Stress != 0 {
+			t.Fatal(kind, zero, err)
+		}
+	}
+}
+
+// Given invalid or overflowing inputs, when checked, then the first invalid field or overflow is reported.
+func TestBeamCheckErrors(t *testing.T) {
+	for _, tc := range []struct {
+		name                 string
+		length               float64
+		kind                 int
+		a, load, e, i, fibre float64
+	}{
+		{"length", 0, 0, 2, 1, 0, 1, 1}, {"a", 6, 0, 7, 1, 1, 1, 1},
+		{"p", 6, 0, 2, math.Inf(1), 1, 1, 1}, {"w", 6, 1, 0, math.Inf(1), 1, 1, 1},
+		{"e", 6, 0, 2, 1, 0, 0, 0}, {"i", 6, 0, 2, 1, 1, 0, 0},
+		{"extreme_fibre", 6, 0, 2, 1, 1, 1, 0}, {"case_kind", 6, 8, 2, 1, 1, 1, 1},
+	} {
+		_, err := BeamCheck(tc.length, tc.kind, tc.a, tc.load, tc.e, tc.i, tc.fibre)
+		var bad *InvalidInputError
+		if !errors.As(err, &bad) || bad.Name != tc.name {
+			t.Fatal(tc.name, err)
+		}
+	}
+	_, err := BeamCheck[float64](6, 1, 0, math.MaxFloat64, 1, 1, 1)
+	if !errors.Is(err, ErrNoValue) {
+		t.Fatal(err)
 	}
 }

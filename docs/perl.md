@@ -646,7 +646,7 @@ The batch functions are in the Rust library only.
 Import `beam_check` and call `beam_check($length, $case_kind, $a, $load, $e, $i, $extreme_fibre)`.
 The returned hash reference holds the C result fields. `span_ratio` is `undef`
 and `has_span_ratio` is zero when deflection is zero. Rejected inputs throw the
-usual package error. `beam_check_f32` selects single precision.
+usual package error.
 
 Case codes 0 through 7 are simple point, simple uniform, cantilever point,
 cantilever uniform, fixed point, fixed uniform, propped point and propped uniform.

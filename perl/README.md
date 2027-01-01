@@ -12,4 +12,4 @@ See [the full guide](https://github.com/ricemath/ricemath-beams/blob/HEAD/docs/p
 
 `beam_check(length, case_kind, a, load, e, i, extreme_fibre)` returns a hash
 reference with reactions, extreme moment and deflection, largest shear, stress
-and span ratio. `beam_check_f32` uses single precision. See the guide for case codes.
+and span ratio. See the guide for case codes.

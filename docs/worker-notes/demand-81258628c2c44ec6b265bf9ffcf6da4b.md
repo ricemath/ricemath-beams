@@ -6,3 +6,4 @@ The four folders have no beam_check alias. I will add the Go composition and C b
 The Go replay first failed because BeamCheck was absent, and now passes with matching f64 bits. R and Perl bindings are written; MATLAB generation now handles the mixed result record.
 The gap checker passes with all four beam_check lines removed and f32 gaps retained. I added language documentation and replay tests; Go lint needs a small helper split, and Perl tools need the gate's PERL5LIB.
 Perl replay passed all 13 checks, including missing ratio and invalid length. Go lint is clean; all Go tests and the R/Octave focused tests are running.
+Go, Perl, R and Octave saved-bit replay tests pass. Perl lint found complexity in the shared adapter, so I isolated the new mixed-record call; I am adding all-case and validation checks before the final focused suites.
