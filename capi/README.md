@@ -50,4 +50,3 @@ or by the present C binding; it does not remove an existing API.
 | `stiffness_at` | f32, ratio, i64 from the index | f32: the tool cannot write the const generic span count N; ratio: the tool cannot write the const generic span count N; integer: the tool cannot write the const generic span count N; uncertain: to do |
 | `beam_check` | ratio, i64 | The present binding takes a list or a structure; conversion needs caller work memory, which this binding has no argument for. |
 <!-- end C number exclusions -->
-
