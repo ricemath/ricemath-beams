@@ -86,6 +86,14 @@ procedure division.
     move 1 to f32-mode
     compute eps-val = 2 ** -23 end-compute
     perform replay-file
+    move rm-beams-simple-point to rm-fn-kind
+    perform rm-beams-kind-name
+    if rm-fn-text = null perform failed end-if
+    move 4294967295 to rm-fn-kind
+    perform rm-beams-kind-name
+    if rm-fn-text not = null perform failed end-if
+    perform rm-beams-version
+    if rm-fn-text = null perform failed end-if
     perform varying j from 1 by 1 until j > 7
         if j not = 2 and j not = 3 and seen(j) = 0 perform failed end-if
     end-perform

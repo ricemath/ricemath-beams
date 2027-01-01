@@ -3,3 +3,4 @@ Will preserve existing APIs, document existing alternate names or technical excl
 Will regenerate language gap lists and affected generated files, then run focused language and page checks.
 The full gate is reserved for factory validation by the session instructions.
 Inspected native Ada scope, worksheet numeric result conventions, COBOL books, and Fortran C bindings; next add concrete coverage tests and missing bindings.
+Added failing gap regression, Ada technical exclusions, COBOL metadata paragraphs, Fortran whole-check binding, and Office.js functions. Next add XLL functions and language replay tests.

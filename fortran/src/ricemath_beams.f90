@@ -54,6 +54,13 @@ module ricemath_beams
     character(kind=c_char) :: reason(128)
   end type rm_beams_error_detail
 
+  ! Whole-beam result: read span_ratio only when has_span_ratio is nonzero.
+  type, bind(c) :: rm_beams_beam_check_t
+    real(c_double) :: force_a, force_b, moment_a, moment_b, largest_shear
+    real(c_double) :: moment_value, moment_x, deflection_value, deflection_x, stress, span_ratio
+    integer(c_int32_t) :: has_span_ratio
+  end type rm_beams_beam_check_t
+
   type, bind(c) :: rm_beams_beam
     integer(c_int32_t) :: kind
     real(c_double) :: args(4)
@@ -608,6 +615,15 @@ module ricemath_beams
       integer(c_int32_t), value :: kind
       type(c_ptr) :: res
     end function rm_beams_kind_name
+    function rm_beams_beam_check(length, case_kind, a, load, e, i, extreme_fibre, out, detail) &
+        bind(c, name="rm_beams_beam_check") result(res)
+      import
+      real(c_double), value :: length, a, load, e, i, extreme_fibre
+      integer(c_int32_t), value :: case_kind
+      type(rm_beams_beam_check_t), intent(inout) :: out
+      type(rm_beams_error_detail), optional, intent(out) :: detail
+      integer(c_int32_t) :: res
+    end function rm_beams_beam_check
     function rm_beams_version() bind(c, name="rm_beams_version") result(res)
       import :: c_ptr
       type(c_ptr) :: res

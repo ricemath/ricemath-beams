@@ -56,7 +56,7 @@ const bound: Record<string, Adapter> = {
 };
 
 // Members of the wrapper's f64 side without an Excel custom function: the generic
-// dispatchers and beamCheck, whose whole-beam binding covers C, wasm and Python.
+// dispatchers and the whole-beam check, which has a separate replay.
 // Every other member needs a custom function.
 const unboundMembers = new Set(["call", "reactions", "at", "extremes", "beamCheck"]);
 const customOf: Record<string, string> = {
