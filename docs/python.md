@@ -94,6 +94,24 @@ its arguments, so a caller may change them after the call.
 | `stiffness_solve`, `stiffness_solve_f32` | `rm_beams_stiffness_solve` | tuple of `SpanSolution` |
 | `stiffness_at`, `stiffness_at_f32` | `rm_beams_stiffness_at` | `Response` |
 
+The scalar influence calls also accept `int` and `fractions.Fraction` through rounded
+C forms. A float mixed with them uses checked double precision; `2**53 + 1` is
+refused rather than silently rounded. All `numpy.float32` arguments select the
+existing single precision call without importing numpy in the package.
+See the [Number types section](../python/README.md#number-types) for examples and
+structured-input exclusions. The suffix forms below explicitly select the input ABI:
+
+| Ratio input | Integer input | Result |
+|---|---|---|
+<!-- @generated Python number API -->
+| `influence_reaction_a_ratio` | `influence_reaction_a_i64` | rounded `float` |
+| `influence_reaction_b_ratio` | `influence_reaction_b_i64` | rounded `float` |
+| `influence_shear_ratio` | `influence_shear_i64` | rounded `float` |
+| `influence_moment_ratio` | `influence_moment_i64` | rounded `float` |
+| `influence_deflection_ratio` | `influence_deflection_i64` | rounded `float` |
+| `influence_slope_ratio` | `influence_slope_i64` | rounded `float` |
+<!-- end Python number API -->
+
 Other public names:
 
 | Name | Meaning |

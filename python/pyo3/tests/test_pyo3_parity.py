@@ -24,6 +24,10 @@ PENDING |= {n + "_f32" for n in PENDING}
 SPANS = ((4.0, 1.0, 0.0, 0.0), (5.0, 2.0, 3.0, 2.0), (3.0, 0.0, 1.0, 1.0))
 MANY = [(1.0, 1.0, 0.0, 0.0)] * 17
 NAMES = [n for n in pyrmathbeams.__all__ if n.islower() and callable(getattr(pyrmathbeams, n))]
+# Rounded ratio and integer wrappers use the C exports kept by the extension,
+# so they belong to the Python layer rather than the pyo3 callable inventory.
+PYTHON_FORMS = {n for n in NAMES if n.endswith(("_ratio", "_i64"))}
+PENDING |= PYTHON_FORMS
 DONE = [n for n in NAMES if n not in PENDING]
 # Calls per f64 name: valid inputs first, then inputs that the C library rejects.
 OK = [("influence_reaction_a", 10.0, 2.5), ("influence_reaction_b", 10, 7.25)]
@@ -74,7 +78,7 @@ def same(name: str, *args: object) -> tuple[str, object]:
 def test_every_public_name_exists_in_both_and_float_forms_match() -> None:
     """Given both layers, then each public name and each f64 and f32 form exists in both."""
     module = native()
-    verify(len(NAMES) == 30)
+    verify(len(NAMES) == 30 + len(PYTHON_FORMS))
     verify(all(hasattr(module, n) != (n in PENDING) for n in NAMES))
     ours = {n for n in dir(module) if n.split("_f32")[0] in pyrmathbeams.__all__ and n.islower()}
     verify(ours == set(DONE) and all(n + "_f32" in ours for n in DONE if "_f32" not in n))

@@ -34,6 +34,7 @@ def outputs() -> dict[Path, str]:
     ]
     hints = [START]
     excluded = []
+    api = []
     for row in rows:
         name = row["function"]
         match = re.search(r"int32_t rm_beams_" + name + r"\(([^;]+)\);", header)
@@ -57,6 +58,7 @@ def outputs() -> dict[Path, str]:
         if row["ratio"] != "rounded" or f"rm_beams_{name}_ratio(" not in header:
             message = f"Python needs an implementation for catalogue result: {name}"
             raise ValueError(message)
+        api.append(f"| `{name}_ratio` | `{name}_i64` | rounded `float` |")
         names = [m[1] for m in scalars if m]
         parameters = "(" + ", ".join(f'"{p}"' for p in names) + ")"
         code.append(f'    bind(namespace, "{name}", {parameters}, has_f32={row["f32"] != "-"!r})')
@@ -97,7 +99,20 @@ def outputs() -> dict[Path, str]:
     page = re.sub(
         re.escape(PAGE_START) + r".*?" + re.escape(PAGE_END), lambda _: table, page, flags=re.DOTALL
     )
+    guide_path = ROOT / "docs/python.md"
+    guide = guide_path.read_text(encoding="utf-8")
+    guide = re.sub(
+        r"<!-- @generated Python number API -->.*?<!-- end Python number API -->",
+        lambda _: (
+            "<!-- @generated Python number API -->\n"
+            + "\n".join(api)
+            + "\n<!-- end Python number API -->"
+        ),
+        guide,
+        flags=re.DOTALL,
+    )
     return {
+        guide_path: guide,
         ROOT / "python/pyrmathbeams/_number_forms.py": "\n".join(code) + "\n",
         stub: text,
         page_path: page,
