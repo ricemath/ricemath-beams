@@ -184,10 +184,10 @@ def test_dispatch_wrapper_preserves_backend_identity(*, structured: bool, single
     """Given a numeric dispatcher, when unwrapped, then its selected backend is exposed."""
 
     def plain(span: float, load_x: float) -> float:
-        return span - load_x
+        return (span - load_x) / span
 
     def native_single(span: float, load_x: float) -> float:
-        return span + load_x
+        return (span + load_x) / span
 
     if structured:
         call = structured_wrapper(plain, native_single, force_single=single)
