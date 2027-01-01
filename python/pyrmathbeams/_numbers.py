@@ -88,7 +88,7 @@ def wrapper(
     """Preserve the visible signature while selecting or enforcing a numeric form."""
     sig = signature(plain)
 
-    @wraps(plain)
+    @wraps(single if form == "f32" else plain)
     def call(*args: object, **kwargs: object) -> object:
         bound = sig.bind(*args, **kwargs)
         values = list(bound.arguments.values())
@@ -108,8 +108,6 @@ def wrapper(
         return plain(*bound.args, **bound.kwargs)
 
     call.__name__ = name + ("_" + form if form else "")
-    if form == "f32":
-        call.__wrapped__ = single  # type: ignore[attr-defined]
     return call
 
 
@@ -157,7 +155,7 @@ def structured_wrapper(
             parameters=[*sig.parameters.values(), Parameter("load", Parameter.VAR_KEYWORD)]
         )
 
-    @wraps(plain)
+    @wraps(single if force_single else plain)
     def call(*args: object, **kwargs: object) -> object:
         bound = sig.bind(*args, **kwargs)
         for key, value in bound.arguments.items():
