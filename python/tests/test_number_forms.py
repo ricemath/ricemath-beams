@@ -14,6 +14,7 @@ from pathlib import Path
 
 import pyrmathbeams as beams
 import pytest
+from pyrmathbeams._numbers import structured_wrapper, wrapper
 
 ROOT = Path(__file__).resolve().parents[2]
 with (ROOT / "docs/number-forms.tsv").open(encoding="utf-8") as stream:
@@ -179,10 +180,8 @@ def test_generated_files_are_current() -> None:
 
 @pytest.mark.parametrize("structured", [False, True])
 @pytest.mark.parametrize("single", [False, True])
-def test_dispatch_wrapper_preserves_backend_identity(structured: bool, single: bool) -> None:
+def test_dispatch_wrapper_preserves_backend_identity(*, structured: bool, single: bool) -> None:
     """Given a numeric dispatcher, when unwrapped, then its selected backend is exposed."""
-    from pyrmathbeams._numbers import structured_wrapper, wrapper
-
     def plain(span: float, load_x: float) -> float:
         return span - load_x
 
