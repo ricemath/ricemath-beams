@@ -1258,3 +1258,20 @@ fn report_names_available_checkers() {
     assert!(text.contains("tools/bibliography.py --check"));
     assert!(text.contains("tools/check_specs.py"));
 }
+
+// Given one loaded axle and a large unloaded lead offset, when the peak is found,
+// then exact single-force statics gives P L/4 at midspan without intermediate overflow.
+#[test]
+fn moving_large_offset_preserves_the_single_axle_peak() {
+    fn check<T: Float>(power: i32) {
+        let span = T::from_f64(2.0_f64.powi(power));
+        let quarter = span / T::from_f64(4.0);
+        let spacing = quarter * T::from_f64(1.5);
+        let r = moving_max_moment(span, &[T::ZERO, T::ONE], &[spacing]).unwrap();
+        assert_eq!(r.value, quarter);
+        assert_eq!(r.section, span / T::from_f64(2.0));
+        assert_eq!(r.front, quarter * T::from_f64(3.5));
+    }
+    check::<f32>(127);
+    check::<f64>(1023);
+}
