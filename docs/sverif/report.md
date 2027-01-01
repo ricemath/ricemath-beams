@@ -276,3 +276,17 @@ Focused validation of this repair:
 
 Remaining work is specified per followup group. The SymPy source archive is
 requested as offline input; existing generated oracle rows remain unchanged.
+
+### Retained review repair: fixture source integrity
+
+The retained review reproduced a `formulas.py` SHA-256 mismatch. Its only
+addition to the verified fixture oracle was the fresh-point convenience wrapper
+`continuous_model`. That construction now belongs to `tools/sverif/fresh_points.py`;
+the fixture oracle source is restored byte-for-byte. Fixture values, row counts,
+tolerances and MANIFEST entries are unchanged.
+
+`python3 -I tools/check_fixtures.py` now reports `5 files match tests/fixtures/MANIFEST`
+(exit 0). The focused SVERIF and compile checks pass 30 + 3 tests, none ignored.
+Exact rational model-assembly comparisons cover 200 cases in f64/f32 for
+N = 1, 2, 3 and 5, including zero point forces. This checks that the relocation
+preserves solver inputs; no new oracle generation or full gate run is claimed.

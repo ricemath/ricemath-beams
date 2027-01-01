@@ -127,3 +127,23 @@ No SVERIF ignore attribute existed, so none was removed. All original 26 SVERIF
 tests remain enabled. Current focused command: `cargo test --offline --locked
 -j 2 --test sverif --test sverif_compile`. Full gate execution belongs to the
 factory for this run; there is no new GATE GREEN claim.
+
+### Retained review: fixture oracle source hash
+
+Repaired the `formulas.py` MANIFEST mismatch. The added `continuous_model`
+convenience wrapper was the only difference from the verified fixture oracle;
+it changed no fixture formula. Fresh-point generation now assembles that exact
+piecewise model in `tools/sverif/fresh_points.py`, using the same rational span
+positions, pin supports, point forces and uniform distributions. The fixture
+oracle source is restored byte-for-byte; no fixture or MANIFEST was edited.
+
+Proof: `python3 -I tools/check_fixtures.py` failed with the reported source-hash
+mismatch before this repair and now reports `5 files match tests/fixtures/MANIFEST`.
+`cargo test --offline --locked -j 2 --test sverif --test sverif_compile` passes
+30 + 3 tests with none ignored. A standard-library AST-isolated comparison of
+model assembly with the original `_cont_model(_spans(...))` produced 200 exact
+matches across f64/f32 inputs, N = 1, 2, 3 and 5, including zero and signed
+forces. This comparison checks solver inputs and span positions; it does not
+claim a new SymPy solve or fresh-table regeneration. The previously generated
+continuous-extremes rows still pass both replay tests. Ruff checks pass for both
+changed Python sources. The full gate remains reserved for the factory.

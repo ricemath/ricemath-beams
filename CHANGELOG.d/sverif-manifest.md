@@ -1,0 +1,1 @@
+- Repair the fixture-oracle source hash mismatch by moving fresh continuous-beam model assembly into the fresh-point generator and restoring the verified oracle source. Fixture values and tolerances remain unchanged.
