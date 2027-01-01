@@ -1,3 +1,4 @@
+// @generated number-form sections; remaining declarations are handwritten.
 // Hand-written declarations of beams.js. See docs/wasm.md.
 
 export declare const STATUS: {
@@ -119,7 +120,40 @@ export interface UncertainResult extends UncertainValue { warnings: string[]; un
 export interface UncertainReactions { forceA: UncertainValue | null; forceB: UncertainValue | null; momentA: UncertainValue | null; momentB: UncertainValue | null; warnings: string[]; unavailable: Record<string, string> }
 export interface UncertainResponse { shear: UncertainValue | null; moment: UncertainValue | null; slope: UncertainValue | null; deflection: UncertainValue | null; warnings: string[]; unavailable: Record<string, string> }
 export interface UncertainExtremes { moment: {value: UncertainValue | null; x: UncertainValue | null}; deflection: {value: UncertainValue | null; x: UncertainValue | null}; warnings: string[]; unavailable: Record<string, string> }
+export type RatioInput = bigint | { num: bigint; den: bigint };
+export type ExactInputs<T, N> = T extends number ? N : T extends string ? T : { [K in keyof T]: ExactInputs<T[K], N> };
+export type NumberForms = { [K in keyof Functions as K extends `${string}F32` | `${string}Ratio` | `${string}I64` ? K : never]: Functions[K] };
+
 export interface Functions {
+// @generated number forms: tools/gen_wasm_number_forms.py
+  influenceReactionAF32(span: number, loadX: number): number;
+  influenceReactionARatio(span: RatioInput, loadX: RatioInput): number;
+  influenceReactionAI64(span: bigint, loadX: bigint): number;
+  influenceReactionBF32(span: number, loadX: number): number;
+  influenceReactionBRatio(span: RatioInput, loadX: RatioInput): number;
+  influenceReactionBI64(span: bigint, loadX: bigint): number;
+  influenceShearF32(span: number, section: number, loadX: number): number;
+  influenceShearRatio(span: RatioInput, section: RatioInput, loadX: RatioInput): number;
+  influenceShearI64(span: bigint, section: bigint, loadX: bigint): number;
+  influenceMomentF32(span: number, section: number, loadX: number): number;
+  influenceMomentRatio(span: RatioInput, section: RatioInput, loadX: RatioInput): number;
+  influenceMomentI64(span: bigint, section: bigint, loadX: bigint): number;
+  influenceDeflectionF32(span: number, section: number, loadX: number, e: number, i: number): number;
+  influenceDeflectionRatio(span: RatioInput, section: RatioInput, loadX: RatioInput, e: RatioInput, i: RatioInput): number;
+  influenceDeflectionI64(span: bigint, section: bigint, loadX: bigint, e: bigint, i: bigint): number;
+  influenceSlopeF32(span: number, section: number, loadX: number, e: number, i: number): number;
+  influenceSlopeRatio(span: RatioInput, section: RatioInput, loadX: RatioInput, e: RatioInput, i: RatioInput): number;
+  influenceSlopeI64(span: bigint, section: bigint, loadX: bigint, e: bigint, i: bigint): number;
+  movingMaxMomentAtF32(span: number, section: number, axles: ArrayLike<number>, spacings: ArrayLike<number>): MovingMoment;
+  movingMaxMomentAtRatio(span: RatioInput, section: RatioInput, axles: ArrayLike<RatioInput>, spacings: ArrayLike<RatioInput>): MovingMoment;
+  movingMaxMomentAtI64(span: bigint, section: bigint, axles: ArrayLike<bigint>, spacings: ArrayLike<bigint>): MovingMoment;
+  movingMaxMomentF32(span: number, axles: ArrayLike<number>, spacings: ArrayLike<number>): MovingMoment;
+  movingMaxMomentRatio(span: RatioInput, axles: ArrayLike<RatioInput>, spacings: ArrayLike<RatioInput>): MovingMoment;
+  movingMaxMomentI64(span: bigint, axles: ArrayLike<bigint>, spacings: ArrayLike<bigint>): MovingMoment;
+  beamCheckF32(input: BeamCheckInput): BeamCheck;
+  beamCheckRatio(input: ExactInputs<BeamCheckInput, RatioInput>): BeamCheck;
+  beamCheckI64(input: ExactInputs<BeamCheckInput, bigint>): BeamCheck;
+// end generated number forms
   call(name: string, what: What, args: ArrayLike<number>): Float64Array;
   reactions(kind: string, args: ArrayLike<number>): Reactions;
   reactions(kind: string, args: ArrayLike<number | Measured>): UncertainReactions;
