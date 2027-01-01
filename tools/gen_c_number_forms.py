@@ -14,7 +14,6 @@ ROOT = Path(__file__).resolve().parents[1]
 HEADER = ROOT / "capi/include/ricemath_beams.h"
 START = "/* @generated number forms: tools/gen_c_number_forms.py */"
 END = "/* end generated number forms */"
-REASON = "the forms of this language come with its own task"
 
 
 def rows() -> list[dict[str, str]]:
@@ -39,7 +38,7 @@ def export(name: str, params: list[str], form: str) -> str:
     args = ", ".join(f"{p}: {typ}" for p in params)
     convert = "ratio_real" if form == "ratio" else "integer_real"
     call = ", ".join(f'{convert}({p}, "{p}")?' for p in params)
-    fields = ", ".join(f'"{p}"' for p in [*params, "out"])
+    fields = ", ".join(f'"{p}"' for p in (*params, "out"))
     target = (
         name
         if name
