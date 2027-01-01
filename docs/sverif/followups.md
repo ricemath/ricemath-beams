@@ -65,3 +65,61 @@ CRITERIA:
 1. Given tests/sverif.rs, when `cargo test --offline --test sverif` runs, then the fixture scan test passes or is ignored with `#[ignore = "SVERIF F<n>: ..."]`.
 2. Given docs/sverif/report.md, when the named rows are read, then each row has PASS or FAIL with evidence, or SKIPPED with a reason.
 3. Given the head, when `tools/gate.sh` runs, then it exits 0 and its last line is GATE GREEN.
+
+## Repair evidence
+
+The work definitions above are retained. These notes record what was repaired and
+what remains; they do not assign a grade or claim a full gate run.
+
+- F1 / R4-1: cannot close yet. The fresh table still lacks `continuous_extremes`
+  rows for N = 1, 2, 3, 5. Both local Python interpreters lack SymPy, required by
+  the independent oracle. `NEEDS_INPUT.json` requests its pinned source archive.
+  After that input, extend `tools/sverif/fresh_points.py` and its replay dispatcher,
+  generate at least 20 rows per precision, and run `tests/sverif.rs`.
+- F1 / R4-2: cannot close yet. Existing fresh replay passes, but the per-type and
+  per-support 20-point requirement and complete extremes coverage are not proved.
+  Use the same requested SymPy input; do not hand-edit the generated table.
+- F1 / R4-3: partly repaired. The audit exposed the large-offset moving-load
+  defect recorded in `docs/mutants/1-moving-continuous.md`.
+  `moving_large_offset_preserves_the_single_axle_peak` in `tests/sverif.rs` failed
+  before the repair and now passes in f32 and f64. It checks exact single-force
+  statics, including value, section and front. Existing `tests/moving.rs` and
+  mutation tests 1, 5, 7 and 8 pass. The fresh route S, large-span and near-support
+  oracle expansion still needs SymPy; that part cannot close on this offline run.
+- F1 / R4-4: repaired missing-runtime claims for C, WebAssembly, Go and Python.
+  C replay: 4 passed; C threads: 2 passed; C couple-position/export regressions:
+  4 passed. `tools/check_c_exports.py`: 420 checks, 0 failed.
+  WebAssembly replay: 10,863 fixture rows with equal bits (5,489 f64 and 5,374
+  f32), 20 wrapper checks. Node type check: 36 members match. Python tests:
+  817 passed. `go -C go test -p 2 ./...`: PASS for the pure Go package.
+  `docs/sverif/report.md` records the exact remaining D5 limits: there is still
+  no common 50-fresh-point adapter or common 20-error-input table across every
+  surface, and the cgo tests were not selected with the required tag. Existing
+  replay success does not prove those stronger statements.
+- F1 / R4-5: repaired the stale statement that no citation/spec checker exists.
+  `report_names_available_checkers` failed before the correction and now passes.
+  `tools/check_specs.py`: 50 specs, 50 implemented, all consistent.
+  `tools/bibliography.py --check`: ok (42 functions, 20 complete, 21 in the gap
+  list). `tools/lint/check_fn_docs.py`: exit 0. Scope equality cannot be asserted:
+  the current public stiffness module postdates the release checklist. PLAN.md
+  is not in the task's enumerated document-edit list, so this task records the
+  conflict instead of changing that plan. Complete per-function wording and
+  citation readings remain unproved; gap reasons remain in the citation register.
+- F1 / R4-6: repaired the missing compile-check harness and fixture-scan gaps.
+  `tests/sverif_compile.rs`: 3 passed, including positive controls for each
+  compiler rejection; no new dependency. The fixture scan
+  `fixture_headers_and_ranges_are_consistent` checks retained row counts,
+  power-of-two k values, length/stiffness endpoint ranges and overflow rows.
+  Generator omission totals cannot be reconstructed from retained rows, so the
+  historical 99 and 11 omission counts still require regeneration. The targeted
+  mutation reports were read: they explicitly do not prove a complete sweep.
+  No overall mutation score is inferred from selected subsets. A future complete
+  sweep and fresh D3.17/D3.18 generation remain necessary; the latter needs the
+  requested SymPy input.
+- F2: repaired before this task (Recheck 3). Named route X/P bounds remain; no
+  tolerance was relaxed. The new exact moving regression has no tolerance.
+
+No SVERIF ignore attribute existed, so none was removed. All original 26 SVERIF
+tests remain enabled. Current focused command: `cargo test --offline --locked
+-j 2 --test sverif --test sverif_compile`. Full gate execution belongs to the
+factory for this run; there is no new GATE GREEN claim.

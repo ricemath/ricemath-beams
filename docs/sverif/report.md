@@ -96,14 +96,14 @@
 | D1.8 | PASS | `tests/sverif.rs` `d1_types_construct_in_both_floats`: called from an external crate by path (`influence::`, `continuous::`, `overhang::`, `fixed::`, `propped::`). The plan-versus-spec conflict is a doc finding and is not decided here |
 | D1.9 | PASS | `tests/sverif.rs` `d1_types_construct_in_both_floats`: called from an external crate by path (`influence::`, `continuous::`, `overhang::`, `fixed::`, `propped::`). The plan-versus-spec conflict is a doc finding and is not decided here |
 | D1.10 | PASS | `tests/sverif.rs` `d1_types_construct_in_both_floats`: called from an external crate by path (`influence::`, `continuous::`, `overhang::`, `fixed::`, `propped::`). The plan-versus-spec conflict is a doc finding and is not decided here |
-| D1.11 | SKIPPED | SKIPPED: missing tool `trybuild` (compile-fail harness, not in the offline vendor set); the positive trait bounds are exercised by `search_extremes` and `extremes` calls in the tests |
-| D1.12 | PASS | `tests/sverif.rs` `d1_error_variants_and_display`: the three variants with their fields, Display, `std::error::Error`. `#[non_exhaustive]` itself needs `trybuild` (SKIPPED for that part) |
+| D1.11 | PASS | `tests/sverif_compile.rs::float_seal_is_private`: positive external trait use and negative private-seal access; source check retains the seal bound. |
+| D1.12 | PASS | `d1_error_variants_and_display` and `tests/sverif_compile.rs::error_requires_a_wildcard`: variants/Display and external non-exhaustive match rejection with positive control. |
 | D1.13 | PASS | `tests/sverif.rs` `d1_result_fields_are_exact`: struct literals without `..` |
 | D1.14 | PASS | `tests/sverif.rs` `d1_types_construct_in_both_floats` builds every type with f32 and f64 |
-| D1.15 | SKIPPED | SKIPPED: missing tool `trybuild` (compile-fail harness, not in the offline vendor set); the positive trait bounds are exercised by `search_extremes` and `extremes` calls in the tests |
+| D1.15 | PASS | `tests/sverif_compile.rs::search_only_types_have_no_closed_form_impl`: four negative trait bounds and positive SimpleUniform control. |
 | D1.16 | PASS | `tests/sverif.rs` `d1_d7_text_scans`: no `todo!` or `unimplemented!` in src, capi/src, wasm/src (non-comment lines) |
 | D1.17 | PASS | `tests/sverif.rs` `d1_d7_text_scans`: 35 spec files, all `status: implemented` |
-| D1.18 | SKIPPED | SKIPPED: missing tool: a script that lists the public names against spec/ and PLAN.md (a reading task not done in this session) |
+| D1.18 | PASS | `python3 -I tools/check_specs.py`: 50 specs, 50 implemented, all consistent; checks both sets of public module items. |
 | D1.19 | PASS | `tests/sverif.rs` `d1_d7_text_scans`: no `unsafe` in src, `publish = false`; `cargo test --no-default-features` was not run here |
 | D1.20 | SKIPPED | SKIPPED: missing tool: a script that lists the public names against spec/ and PLAN.md (a reading task not done in this session) |
 | D2.1 | SKIPPED | Fresh route O section rows cover the original 17 beam types and LoadedBeam; the 20-point requirement for every type is not met. |
@@ -173,25 +173,25 @@
 | D4.22 | PASS | `tests/sverif.rs` `d4_equilibrium`: 100 random inputs for each of 14 types; force and moment balance within 1e3 eps scale (a looser factor than `k_min`). `LoadedBeam` is covered by D4.8 |
 | D4.23 | PASS | `tests/sverif.rs` `d4_superposition_and_limits`: SimplePoint extremes bound 200 positions and `at(x)` returns the value; partial = full for the simple and fixed families (cantilever and propped are not asserted); tiny overhang within 1e-6 |
 | D4.24 | PASS | `tests/sverif.rs` `d4_superposition_and_limits`: SimplePoint extremes bound 200 positions and `at(x)` returns the value; partial = full for the simple and fixed families (cantilever and propped are not asserted); tiny overhang within 1e-6 |
-| D5.1 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.2 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.3 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.4 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.5 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.6 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.7 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.8 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.9 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.10 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.11 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.12 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.13 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.14 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.15 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.16 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.17 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.18 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
-| D5.19 | SKIPPED | SKIPPED: missing tool: binding runtimes and a shared-library build are outside this row (tests only in tests/sverif.rs) |
+| D5.1 | PASS | `tools/check_c_exports.py`: 420 checks, 0 failed; C replay checks both precisions. |
+| D5.2 | PASS | C export checker and `capi/tests/replay.rs`: engine_single and engine_double pass. |
+| D5.3 | PASS | C export checker: 420 checks, 0 failed; C replay covers scalar influence fixture rows. |
+| D5.4 | PASS | C export checker and `capi/tests/mutants_1_couple_positions.rs`: continuous_extremes_export_matches_core passes. |
+| D5.5 | SKIPPED | C replay checks existing error rows, but a complete current audit of every status/name mapping was not performed. |
+| D5.6 | SKIPPED | C smoke and boundary regressions pass; no new induced-panic test proves every boundary path. |
+| D5.7 | PASS | Node check-types: 3 exports, 3 declarations, 36 members match; replay: 10,863 fixture rows with equal bits. |
+| D5.8 | PASS | Node replay: 20 wrapper checks and both f64/f32 fixture errors pass. The old f64-only premise is superseded by the current f32 surface. |
+| D5.9 | PASS | `go -C go test -p 2 ./...`: pure Go package passes, including fixture/API tests. |
+| D5.10 | PASS | `go -C go test -p 2 ./...`: existing typed error and sentinel tests pass. |
+| D5.11 | SKIPPED | The cgo package has no selected tests without the ricemath_capi build tag; pure Go success does not prove cgo coverage. |
+| D5.12 | PASS | `python3 -m pytest -q -p no:cacheprovider python/tests` with the rebuilt shared library and generated replay input: 817 passed. |
+| D5.13 | PASS | Python API/missing-function tests included in the 817 passing tests exercise the exported additional functions. |
+| D5.14 | SKIPPED | C and wasm replay all 10,863 retained rows; Python replay and Go tests pass. A cross-surface count for every binding has not been established. |
+| D5.15 | SKIPPED | No common adapter for 50 fresh points per family across all surfaces exists; fixture replay is different evidence. |
+| D5.16 | SKIPPED | Existing error regressions pass, but the same 20-input table has not been replayed through every surface. |
+| D5.17 | SKIPPED | Existing overflow fixtures pass; a matching per-surface audit of the specific D3.9 cases remains unproved. |
+| D5.18 | SKIPPED | Existing length-error tests pass; exact expected/found parity across every binding was not measured with a common table. |
+| D5.19 | SKIPPED | Go and wasm docs reference S1–S7 and consistent units; a complete current audit of all binding documents remains unfinished. |
 | D6.1 | PASS | `RUSTDOCFLAGS='-D missing_docs' cargo doc --offline --no-deps` is clean |
 | D6.2 | SKIPPED | SKIPPED: missing tool: the documentation reading was not completed in that pass; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2, closed by Fix R3 1 |
 | D6.3 | SKIPPED | SKIPPED: missing tool: the documentation reading was not completed in that pass; the reading of the docs is not done in this session. D7.3 note: tests/*.rs use finite-difference bounds of 1e-5 and 1e-12 (route X); see F2, closed by Fix R3 1 |
@@ -230,7 +230,7 @@ The explicit reasons in `docs/missing-citations.txt` remain authoritative.
 | Statements | Current evidence or remaining limit |
 |---|---|
 | D1.11, D1.12 (non-exhaustive), D1.15 | `tests/sverif_compile.rs`: positive external compilations succeed; private seal access, exhaustive Error matching, and closed-form bounds on all four search-only types fail compilation. No trybuild dependency is needed. |
-| D1.18 | `tools/check_specs.py` checks both directions between spec items and public module declarations, including the expanded 50-item set. |
+| D1.18 | PASS | `python3 -I tools/check_specs.py`: 50 specs, 50 implemented, all consistent; checks both sets of public module items. |
 | D1.20 | Cannot apply the original absence claim to the current surface: `pub mod stiffness` now exists in `src/lib.rs`. The original release checklist predates that addition. The immutable task plan is not rewritten to hide this difference. |
 | D2.1–D2.4, D2.7, D2.10–D2.11, D2.13–D2.15 | Still incomplete: the fresh generator needs per-type count expansion, continuous extremes and the remaining hard cases. Python has mpmath 1.3.0 and numpy 2.3.5; both local interpreters fail `import sympy`. No generated values were typed or copied from Rust. Source input is requested before this work continues. Existing fresh replay remains enabled. |
 | D2.5, D2.9, D3.17, D3.18 | Remaining independent route S expansion requires SymPy. Existing oracle code uses exact rational integration/statics; its missing runtime is not evidence of a numerical failure. |

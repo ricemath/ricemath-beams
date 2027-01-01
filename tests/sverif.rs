@@ -1344,10 +1344,17 @@ fn fixture_headers_and_ranges_are_consistent() {
 fn followups_record_proof_or_blocker_for_every_group() {
     let text = std::fs::read_to_string(
         PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("docs/sverif/followups.md"),
-    ).unwrap();
-    let evidence = text.split_once("## Repair evidence").expect("repair evidence").1;
+    )
+    .unwrap();
+    let evidence = text
+        .split_once("## Repair evidence")
+        .expect("repair evidence")
+        .1;
     for group in 1..=6 {
-        assert!(evidence.contains(&format!("R4-{group}:")), "missing group {group}");
+        assert!(
+            evidence.contains(&format!("R4-{group}:")),
+            "missing group {group}"
+        );
     }
     assert!(evidence.contains("F2: repaired"));
     assert!(evidence.contains("NEEDS_INPUT.json"));
