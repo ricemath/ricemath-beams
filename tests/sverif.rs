@@ -1395,15 +1395,36 @@ fn recheck_grade_matches_open_findings() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
     let report = std::fs::read_to_string(root.join("docs/sverif/report.md")).unwrap();
     let followups = std::fs::read_to_string(root.join("docs/sverif/followups.md")).unwrap();
+    let grades = ["A", "B", "C", "D", "F"];
+    let lowest = report
+        .lines()
+        .filter(|line| line.starts_with("| F"))
+        .filter_map(|line| {
+            let fields: Vec<_> = line.split('|').map(str::trim).collect();
+            (fields.get(2) == Some(&"OPEN")).then(|| {
+                grades
+                    .iter()
+                    .position(|grade| Some(grade) == fields.get(3))
+                    .unwrap()
+            })
+        })
+        .max()
+        .unwrap_or(0);
+    let last: Vec<_> = report.lines().last().unwrap().split_whitespace().collect();
+    assert_eq!(last.len(), 4);
+    assert_eq!(last[0], "SVERIF:");
+    assert_eq!(last[1], grades[lowest]);
+    assert_eq!(last[2].len(), 10);
+    assert_eq!(last[3].len(), 40);
     assert_eq!(
-        report.lines().last().unwrap(),
-        "SVERIF: B 2027-01-01 cf25f8d49cf0c10141c8855ddd2d2b4d613a378c"
+        report.lines().filter(|line| line.starts_with("SVERIF:")).count(),
+        1
     );
-    assert!(report.contains("F1 (open, grade B)"));
-    assert!(report.contains("F2 (closed"));
-    assert!(followups.contains("F1 remains open at grade B"));
+    assert!(report.contains("| F1 | OPEN | B |"));
+    assert!(report.contains("| F2 | CLOSED |"));
+    assert!(followups.contains(&format!("F1 remains open at grade {}", last[1])));
     assert!(!report.contains("SKIPPED: missing tool:"));
-    for id in ["D2.11", "D7.2", "D7.3"] {
+    for id in ["D2.10", "D2.11", "D3.24", "D6.5", "D6.6"] {
         assert!(report.contains(&format!("| {id} | PASS |")));
     }
 }
