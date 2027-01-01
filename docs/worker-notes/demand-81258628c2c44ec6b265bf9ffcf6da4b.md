@@ -8,3 +8,4 @@ The gap checker passes with all four beam_check lines removed and f32 gaps retai
 Perl replay passed all 13 checks, including missing ratio and invalid length. Go lint is clean; all Go tests and the R/Octave focused tests are running.
 Go, Perl, R and Octave saved-bit replay tests pass. Perl lint found complexity in the shared adapter, so I isolated the new mixed-record call; I am adding all-case and validation checks before the final focused suites.
 All-case Go checks pass. I am keeping the task's existing f32 gaps unchanged, correcting the Perl-only adapter and rerunning the language lists from their authorized base before the final checks.
+Perl lint is now clean without exceptions. The coverage regression tests (11), page check, and PHP/keep/number-form/notebook generator checks pass. The complete affected language suites are running; the full gate remains for the factory.

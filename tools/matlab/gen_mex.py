@@ -33,7 +33,8 @@ def parse(text: str) -> tuple[list[Export], list[str]]:
     structs = {
         alias: fields.replace(" ", "").split(",") + (["has_span_ratio"] if flag else [])
         for fields, flag, alias in re.findall(
-            r"typedef struct \w+ \{ (?:double|float) ([\w, ]+);( int32_t has_span_ratio;)? \} (\w+);",
+            r"typedef struct \w+ \{ (?:double|float) ([\w, ]+);"
+            r"( int32_t has_span_ratio;)? \} (\w+);",
             text,
         )
     }
