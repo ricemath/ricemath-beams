@@ -106,7 +106,13 @@ test("each function name of the types has a section on the page", () => {
   const names = [...body.matchAll(/^  (\w+)\(/gm)].map((m) => m[1]);
   assert.ok(names.length >= 19);
   for (const name of names) {
-    const covered = name.startsWith("loaded") ? "loaded_beam" : name;
+    const form = name.match(/^(influence(?:Reaction[AB]|Shear|Moment|Deflection|Slope)|movingMaxMoment(?:At)?|beamCheck)(F32|Ratio|I64)$/);
+    if (form) {
+      assert.ok(readmeText.includes("## Number types"), "number forms have a shared section");
+      assert.ok(readmeText.includes(`\`${form[2]}\``), `number types explains ${form[2]}`);
+    }
+    const base = form ? form[1] : name;
+    const covered = base.startsWith("loaded") ? "loaded_beam" : base;
     assert.ok(readmeText.includes(`### \`${covered}\``), `no section for ${name}`);
   }
 });

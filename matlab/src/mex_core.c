@@ -7,7 +7,7 @@
 #include "ricemath_beams.h"
 #include "ricemath_beams_uncertain.h"
 #define RM_MAX_IN 8
-#define RM_MAX_FIELDS 8
+#define RM_MAX_FIELDS 12
 #define RM_ARG_ID "ricemath:beams:argument"
 typedef int32_t (*rm_call_fn)(const mxArray *const *, size_t, double *, rm_beams_error_detail *);
 typedef struct rm_mex_entry {
