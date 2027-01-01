@@ -77,6 +77,17 @@ def outputs() -> dict[Path, str]:
                         ") -> float: ...",
                     ]
                 )
+    return render_outputs(code, hints, excluded, api, supported_names)
+
+
+def render_outputs(
+    code: list[str],
+    hints: list[str],
+    excluded: list[str],
+    api: list[str],
+    supported_names: set[str],
+) -> dict[Path, str]:
+    """Join generated binding fragments, page sections and assistant metadata."""
     hints.extend(["", END])
     stub = ROOT / "python/pyrmathbeams/__init__.pyi"
     text = stub.read_text(encoding="utf-8")

@@ -128,7 +128,7 @@ class SpanEnds:
     shear_right: float
 
 class _Float32(Protocol):
-    """Structural type for optional numpy.float32 inputs; no numpy dependency."""
+    # Structural type for optional numpy.float32 inputs; no numpy dependency.
 
     def __float__(self) -> float: ...
     @property
