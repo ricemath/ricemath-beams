@@ -230,6 +230,22 @@ const char *rm_beams_status_name(int32_t status);
 const char *rm_beams_kind_name(uint32_t kind);
 const char *rm_beams_version(void);
 
+/* @generated number forms: tools/gen_c_number_forms.py */
+typedef struct rm_ratio { int64_t num; int64_t den; } rm_ratio;
+int32_t rm_beams_influence_reaction_a_ratio(rm_ratio span, rm_ratio load_x, double *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_reaction_a_i64(int64_t span, int64_t load_x, double *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_reaction_b_ratio(rm_ratio span, rm_ratio load_x, double *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_reaction_b_i64(int64_t span, int64_t load_x, double *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_shear_ratio(rm_ratio span, rm_ratio section, rm_ratio load_x, double *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_shear_i64(int64_t span, int64_t section, int64_t load_x, double *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_moment_ratio(rm_ratio span, rm_ratio section, rm_ratio load_x, double *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_moment_i64(int64_t span, int64_t section, int64_t load_x, double *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_deflection_ratio(rm_ratio span, rm_ratio section, rm_ratio load_x, rm_ratio e, rm_ratio i, double *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_deflection_i64(int64_t span, int64_t section, int64_t load_x, int64_t e, int64_t i, double *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_slope_ratio(rm_ratio span, rm_ratio section, rm_ratio load_x, rm_ratio e, rm_ratio i, double *out, rm_beams_error_detail *detail);
+int32_t rm_beams_influence_slope_i64(int64_t span, int64_t section, int64_t load_x, int64_t e, int64_t i, double *out, rm_beams_error_detail *detail);
+/* end generated number forms */
+
 #ifdef __cplusplus
 }
 #endif
