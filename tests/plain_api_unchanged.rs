@@ -201,7 +201,12 @@ fn c_items(source: &str) -> BTreeSet<String> {
     let ts = tokens(source);
     let mut out = BTreeSet::new();
     for (i, t) in ts.iter().enumerate() {
-        if t.starts_with("rm_beams_") && ts.get(i + 1).is_some_and(|s| s == "(") {
+        // Number forms are checked by the generated C tests; pin the plain API here.
+        let form = ["_ratio", "_i64"].iter().any(|suffix| {
+            t.strip_suffix(suffix)
+                .is_some_and(|base| ts.iter().any(|word| word == base))
+        });
+        if !form && t.starts_with("rm_beams_") && ts.get(i + 1).is_some_and(|s| s == "(") {
             let end = group_end(&ts, i + 1, "(", ")");
             let start = ts
                 .iter()

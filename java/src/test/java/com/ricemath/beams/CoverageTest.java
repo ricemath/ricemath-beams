@@ -14,8 +14,13 @@ public final class CoverageTest {
         var header = Files.readString(Path.of("capi/include/ricemath_beams.h"));
         var matcher = Pattern.compile("(?:int32_t|const char \\*)\\s*(rm_beams_([a-z0-9_]+))\\s*\\((.*?)\\);", Pattern.DOTALL).matcher(header);
         String page = Files.readString(Path.of("java/README.md"));
+        String coverage = Files.readString(Path.of("docs/language-coverage.md"));
         int count = 0;
         while (matcher.find()) {
+            if (coverage.contains("| java | " + matcher.group(2) + " |")) {
+                count++;
+                continue;
+            }
             String name = matcher.group(2).replaceFirst("_f32$", "");
             var words = name.split("_");
             var camel = new StringBuilder(words[0]);

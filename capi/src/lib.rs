@@ -1286,3 +1286,9 @@ mod tests {
 
 /// Numbers with an uncertainty: the optional header `ricemath_beams_uncertain.h`.
 pub mod uncertain;
+
+mod number_forms;
+pub use number_forms::RmRatio;
+use number_forms::{integer_real, ratio_real};
+mod number_forms_generated;
+pub use number_forms_generated::*;
