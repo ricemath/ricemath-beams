@@ -71,11 +71,15 @@ CRITERIA:
 The work definitions above are retained. These notes record what was repaired and
 what remains; they do not assign a grade or claim a full gate run.
 
-- F1 / R4-1: cannot close yet. The fresh table still lacks `continuous_extremes`
-  rows for N = 1, 2, 3, 5. Both local Python interpreters lack SymPy, required by
-  the independent oracle. `NEEDS_INPUT.json` requests its pinned source archive.
-  After that input, extend `tools/sverif/fresh_points.py` and its replay dispatcher,
-  generate at least 20 rows per precision, and run `tests/sverif.rs`.
+- F1 / R4-1: repaired. `tools/sverif/fresh_points.py` now draws
+  `continuous_extremes` rows for N = 1, 2, 3 and 5 in f64 and f32: 24 rows per
+  precision (criterion: at least 20). Peaks come from the exact piecewise model of the whole
+  continuous beam (route S, SymPy 1.14.0 from the kept source archive, no
+  `NEEDS_INPUT.json` request needed any more), cut to each span; value scales
+  are the route O `continuous_at` scales. The replay is `continuous_extremes` in
+  `tests/sverif.rs` (`fresh_points_f64`, `fresh_points_f32`); the row count is
+  checked by `fresh_points_cover_requested_functions`. All rows pass; no test is
+  ignored. The old rows of the table are unchanged (generator diff is empty).
 - F1 / R4-2: cannot close yet. Existing fresh replay passes, but the per-type and
   per-support 20-point requirement and complete extremes coverage are not proved.
   Use the same requested SymPy input; do not hand-edit the generated table.

@@ -315,6 +315,7 @@ fn fresh_points_cover_requested_functions() {
         "moving_max_moment_at",
         "continuous_at",
         "continuous_span_ends",
+        "continuous_extremes",
         "influence_deflection",
         "influence_slope",
     ] {
