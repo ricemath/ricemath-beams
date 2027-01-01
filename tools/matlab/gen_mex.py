@@ -34,6 +34,12 @@ def parse(text: str) -> tuple[list[Export], list[str]]:
     text = re.sub(r",\n\s+", ", ", text)  # a prototype may continue on a second line
     exports, skipped = [], []
     for name, params in re.findall(r"^int32_t rm_beams_(\w+)\((.*)\);$", text, re.MULTILINE):
+        if name.endswith(("_ratio", "_i64")) and re.search(
+            rf"\brm_beams_{name.rsplit('_', 1)[0]}\(", text
+        ):
+            # The forms of this language come with its own task.
+            skipped.append("rm_beams_" + name)
+            continue
         args = params.split(", ")
         if name == "error_kind":
             continue  # Decoding is internal; the gateway exposes errors as identifiers.

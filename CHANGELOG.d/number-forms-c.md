@@ -1,0 +1,1 @@
+- Add generated C ratio and int64 input forms for scalar influence functions, with checked integer conversion, index coverage, boundary tests and number-type documentation.

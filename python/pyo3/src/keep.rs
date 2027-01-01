@@ -6,7 +6,7 @@ use core::sync::atomic::AtomicPtr;
 
 /// One address for each exported C function, so the linker keeps the symbol.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 84] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 96] = [
     AtomicPtr::new(ricemath_beams_capi::rm_beams_reactions as *mut ()),
     AtomicPtr::new(ricemath_beams_capi::rm_beams_at as *mut ()),
     AtomicPtr::new(ricemath_beams_capi::rm_beams_extremes as *mut ()),
@@ -54,6 +54,18 @@ pub(crate) static KEEP: [AtomicPtr<()>; 84] = [
     AtomicPtr::new(ricemath_beams_capi::rm_beams_status_name as *mut ()),
     AtomicPtr::new(ricemath_beams_capi::rm_beams_kind_name as *mut ()),
     AtomicPtr::new(ricemath_beams_capi::rm_beams_version as *mut ()),
+    AtomicPtr::new(ricemath_beams_capi::rm_beams_influence_reaction_a_ratio as *mut ()),
+    AtomicPtr::new(ricemath_beams_capi::rm_beams_influence_reaction_a_i64 as *mut ()),
+    AtomicPtr::new(ricemath_beams_capi::rm_beams_influence_reaction_b_ratio as *mut ()),
+    AtomicPtr::new(ricemath_beams_capi::rm_beams_influence_reaction_b_i64 as *mut ()),
+    AtomicPtr::new(ricemath_beams_capi::rm_beams_influence_shear_ratio as *mut ()),
+    AtomicPtr::new(ricemath_beams_capi::rm_beams_influence_shear_i64 as *mut ()),
+    AtomicPtr::new(ricemath_beams_capi::rm_beams_influence_moment_ratio as *mut ()),
+    AtomicPtr::new(ricemath_beams_capi::rm_beams_influence_moment_i64 as *mut ()),
+    AtomicPtr::new(ricemath_beams_capi::rm_beams_influence_deflection_ratio as *mut ()),
+    AtomicPtr::new(ricemath_beams_capi::rm_beams_influence_deflection_i64 as *mut ()),
+    AtomicPtr::new(ricemath_beams_capi::rm_beams_influence_slope_ratio as *mut ()),
+    AtomicPtr::new(ricemath_beams_capi::rm_beams_influence_slope_i64 as *mut ()),
     AtomicPtr::new(ricemath_beams_capi::uncertain::rm_beams_note_text as *mut ()),
     AtomicPtr::new(ricemath_beams_capi::uncertain::rm_beams_reactions_u as *mut ()),
     AtomicPtr::new(ricemath_beams_capi::uncertain::rm_beams_at_u as *mut ()),

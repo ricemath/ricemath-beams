@@ -663,3 +663,18 @@ Version 0.1.2: C# and .NET bindings for every function of the C library, with bo
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-beams/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+C number forms use their own language task:
+
+- `rm_beams_influence_deflection_i64` is not a method: the forms of this language come with its own task.
+- `rm_beams_influence_deflection_ratio` is not a method: the forms of this language come with its own task.
+- `rm_beams_influence_moment_i64` is not a method: the forms of this language come with its own task.
+- `rm_beams_influence_moment_ratio` is not a method: the forms of this language come with its own task.
+- `rm_beams_influence_reaction_a_i64` is not a method: the forms of this language come with its own task.
+- `rm_beams_influence_reaction_a_ratio` is not a method: the forms of this language come with its own task.
+- `rm_beams_influence_reaction_b_i64` is not a method: the forms of this language come with its own task.
+- `rm_beams_influence_reaction_b_ratio` is not a method: the forms of this language come with its own task.
+- `rm_beams_influence_shear_i64` is not a method: the forms of this language come with its own task.
+- `rm_beams_influence_shear_ratio` is not a method: the forms of this language come with its own task.
+- `rm_beams_influence_slope_i64` is not a method: the forms of this language come with its own task.
+- `rm_beams_influence_slope_ratio` is not a method: the forms of this language come with its own task.
