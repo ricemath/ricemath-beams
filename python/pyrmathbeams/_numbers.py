@@ -4,10 +4,10 @@
 import ctypes as c
 import math
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterable
 from fractions import Fraction
 from functools import wraps
-from inspect import signature
+from inspect import Parameter, signature
 from typing import Any
 
 from ._errors import check
@@ -124,16 +124,16 @@ def bind(namespace: dict[str, Any], name: str, params: tuple[str, ...], *, has_f
         namespace[name + "_f32"] = wrapper(plain, single, name, "f32")
 
 
-def input_leaves(value: Any) -> list[Any]:
+def input_leaves(value: object) -> list[object]:
     """Read scalar leaves of existing moving-load sequences without changing ownership."""
-    if isinstance(value, (list, tuple)):
+    if isinstance(value, Iterable) and not isinstance(value, (str, bytes)):
         return [leaf for part in value for leaf in input_leaves(part)]
     return [value]
 
 
-def checked_input(value: Any) -> Any:
+def checked_input(value: object) -> object:
     """Check structured-call scalars without manufacturing a ratio ABI."""
-    if isinstance(value, (list, tuple)):
+    if isinstance(value, Iterable) and not isinstance(value, (str, bytes)):
         return [checked_input(part) for part in value]
     if isinstance(value, Fraction):
         message = "this list or structure binding has no ratio input form"
@@ -150,8 +150,6 @@ def structured_wrapper(
     """Select existing f32 calls for moving loads or a beam check; keep ratio exclusions."""
     sig = signature(plain)
     if plain.__name__ == "beam_check":
-        from inspect import Parameter
-
         sig = sig.replace(
             parameters=[*sig.parameters.values(), Parameter("load", Parameter.VAR_KEYWORD)]
         )
