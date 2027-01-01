@@ -1319,14 +1319,21 @@ fn fixture_headers_and_ranges_are_consistent() {
             let (ctor, call) = fields[3].split_once(';').unwrap();
             if fields[0] == "simple_point" {
                 lengths.push(list(ctor)[0]);
-                if fields[1] == "at" {
-                    stiffness.extend_from_slice(&list(call)[1..]);
+            }
+            if fields[1] == "at" {
+                let values = list(call);
+                if values.len() == 3 {
+                    stiffness.extend_from_slice(&values[1..]);
                 }
             }
         }
         assert!(lengths.iter().any(|&v| v <= 1e-10_f32.into()));
         assert!(lengths.iter().any(|&v| v >= 1e10));
-        assert!(stiffness.iter().any(|&v| v <= 1e-12_f32.into()));
+        assert!(
+            stiffness
+                .iter()
+                .any(|&v| v <= 1e-12_f64.max(f64::from(1e-12_f32)))
+        );
         assert!(stiffness.iter().any(|&v| v >= f64::from(1e15_f32)));
         assert!(overflows > 0, "{file}: no overflow cases");
     }

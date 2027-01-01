@@ -34,7 +34,10 @@ fn compile(source: &str, diagnostic: Option<&str>) {
             path.file_name()
                 .and_then(|name| name.to_str())
                 .is_some_and(|name| {
-                    name.starts_with("libricemath_beams-") && name.ends_with(".rlib")
+                    name.starts_with("libricemath_beams-")
+                        && path
+                            .extension()
+                            .is_some_and(|ext| ext.eq_ignore_ascii_case("rlib"))
                 })
         })
         .expect("compiled library");
@@ -84,6 +87,7 @@ fn compile(source: &str, diagnostic: Option<&str>) {
 // Given an external crate, when Float's seal is named, then privacy rejects access.
 #[test]
 fn float_seal_is_private() {
+    assert!(include_str!("../src/float.rs").contains("+ private::Sealed"));
     compile("pub fn check<T: ricemath_beams::Float>() {}", None);
     compile(
         "impl ricemath_beams::float::private::Sealed for u32 {}",
