@@ -77,6 +77,7 @@ mod simd;
 mod float;
 mod input;
 mod number;
+mod numeric_slope;
 mod singularity;
 mod types;
 

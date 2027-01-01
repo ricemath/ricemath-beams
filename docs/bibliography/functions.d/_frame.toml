@@ -187,3 +187,8 @@ note = "Calls at_propagate with no correlation."
 kind = "derived"
 method = "docs/methods/whole_task.md#beam_check"
 note = "Joins reactions, extremes and the bending stress M c / I of textbook beam theory. No textbook was read."
+
+[beam_check_u]
+kind = "derived"
+method = "docs/methods/whole_task.md#beam_check_u"
+note = "First-order propagation of independent standard uncertainties, slopes by central differences. No source text was read."
