@@ -97,8 +97,7 @@ close it.
 with date 2026-12-07 and seed 20261206 exits 1 at `import sympy` before writing
 output. No fallback interpreter is required by the mpmath rule. Existing generated
 rows are replayed; regeneration and historical omission totals remain unproved.
-`cargo-public-api` is unavailable; `cargo llvm-cov --version` is checked separately
-below. No coverage run is claimed or required as numerical correctness evidence.
+`cargo-public-api` is unavailable; `cargo llvm-cov --version` reports 0.9.1. No coverage run is claimed or required as numerical correctness evidence.
 
 ## Statements
 
@@ -122,7 +121,7 @@ below. No coverage run is claimed or required as numerical correctness evidence.
 | D1.16 | PASS | `tests/sverif.rs` `d1_d7_text_scans`: no `todo!` or `unimplemented!` in src, capi/src, wasm/src (non-comment lines) |
 | D1.17 | PASS | `d1_d7_text_scans_specs` and `python3 -I tools/check_specs.py`: 52 specs, 52 implemented, all consistent; the checklist count of 35 is historical. |
 | D1.18 | PASS | `python3 -I tools/check_specs.py`: 52 specs, 52 implemented, all consistent. Structural item/spec consistency is checked; this does not prove scope equality with PLAN.md. |
-| D1.19 | PASS | `tests/sverif.rs` `d1_d7_text_scans`: no `unsafe` in src, `publish = false`; `cargo test --no-default-features` was not run here |
+| D1.19 | PASS | `d1_d7_text_scans` passes; focused SVERIF and compile tests also pass with --no-default-features (31 + 3). The shared number-crate exception in AGENTS.md supersedes the original dependency premise; no full no-default-features suite is claimed |
 | D1.20 | FAIL | Read PLAN.md, src/lib.rs and src/stiffness.rs: the public stiffness module implements the general stiffness method listed under Later in the release 0.1 plan. This is a checklist/current-scope conflict (F1), not a new numerical defect. |
 | D2.1 | SKIPPED | Counted tests/sverif/generated/fresh_points.tsv: most original types have only 6 section rows per precision, below 20; fixed/propped partial and overhang-both types lack fresh rows. `fresh_points_f64` passes existing rows only. |
 | D2.2 | SKIPPED | `fresh_points_f32` passes all rounded-input rows, but the same per-type count/scope deficit as D2.1 remains. |
@@ -201,7 +200,7 @@ below. No coverage run is claimed or required as numerical correctness evidence.
 | D5.8 | PASS | Node replay: 20 wrapper checks and both f64/f32 fixture errors pass. The old f64-only premise is superseded by the current f32 surface. |
 | D5.9 | PASS | `go -C go test -p 2 ./...`: pure Go package passes, including fixture/API tests. |
 | D5.10 | PASS | `go -C go test -p 2 ./...`: existing typed error and sentinel tests pass. |
-| D5.11 | SKIPPED | The tagged cgo command is rerun below; TestAgreement covers existing fixture/core parity, TestSearch and TestConcurrentCalls exercise both precisions. Exhaustive named-constructor/header surface equality is not established by those tests. |
+| D5.11 | SKIPPED | `CGO_ENABLED=1 go -C go test -p 2 -tags ricemath_capi ./...` and the matching tagged go vet exit 0; TestAgreement covers existing fixture/core parity, TestSearch and TestConcurrentCalls exercise both precisions. Exhaustive named-constructor/header surface equality is not established by those tests. |
 | D5.12 | PASS | `python3 -m pytest -q -p no:cacheprovider python/tests` with the rebuilt shared library and generated replay input: 817 passed. |
 | D5.13 | PASS | Python API/missing-function tests included in the 817 passing tests exercise the exported additional functions. |
 | D5.14 | SKIPPED | C replay passes 4 tests over retained fixtures. Read go/cgo/beamscgo_test.go TestAgreement: it skips unsupported names/cases, so its success does not establish every fixture row across every surface. No common full row-count audit is present. |

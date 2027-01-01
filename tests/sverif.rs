@@ -1417,7 +1417,10 @@ fn recheck_grade_matches_open_findings() {
     assert_eq!(last[2].len(), 10);
     assert_eq!(last[3].len(), 40);
     assert_eq!(
-        report.lines().filter(|line| line.starts_with("SVERIF:")).count(),
+        report
+            .lines()
+            .filter(|line| line.starts_with("SVERIF:"))
+            .count(),
         1
     );
     assert!(report.contains("| F1 | OPEN | B |"));
