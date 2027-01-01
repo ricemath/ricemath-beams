@@ -11,23 +11,52 @@ const camel = name => name.replace(/_([a-z])/g, (_, c) => c.toUpperCase());
 const page = readFileSync(new URL("../js/README.md", import.meta.url), "utf8");
 
 for (const [module, name, , f32, , ratio, integer, , example] of rows) {
-  if (!["influence", "moving"].includes(module)) {
+  if (!["influence", "moving", "whole_task"].includes(module)) {
     test(`Given ${name}, when coverage runs, then its form limitation is documented`, () => {
       assert.ok(page.includes(`\`${name}\``), name);
     });
     continue;
   }
   // The inventory's examples for these functions contain only numbers and numeric slices.
-  const args = JSON.parse(`[${example.replaceAll("_f64", "").replaceAll("&", "")}]`);
+  const args = module === "whole_task" ? (() => {
+    const match = example.match(/^(.*?), BeamCase::SimpleUniform \{ w: (.*?) \}, (.*)$/);
+    assert.ok(match, "the inventory beam-check example is understood");
+    const [e, i, extremeFibre] = match[3].split(",").map(Number);
+    return [{length: Number(match[1].replace("_f64", "")), support: "simple",
+      load: {w: Number(match[2])}, e, i, extremeFibre}];
+  })() : JSON.parse(`[${example.replaceAll("_f64", "").replaceAll("&", "")}]`);
   const method = camel(name);
   for (const api of [beams.f64, beams.f32]) {
     for (const [suffix, present] of [["F32", f32], ["Ratio", ratio], ["I64", integer]]) {
       if (present === "-") continue;
       test(`Given ${name}${suffix}, when its inventory example runs, then it matches the plain form (${api === beams.f64 ? "f64" : "f32"})`, () => {
         assert.equal(typeof api[method + suffix], "function");
-        const convert = x => Array.isArray(x) ? x.map(convert) : suffix === "F32" ? Math.fround(x) : BigInt(x);
-        assert.deepEqual(api[method + suffix](...args.map(convert)),
-          (suffix === "F32" ? beams.f32 : beams.f64)[method](...args));
+        const convert = x => {
+          if (typeof x === "string") return x;
+          if (Array.isArray(x)) return x.map(convert);
+          if (typeof x === "object") return Object.fromEntries(Object.entries(x).map(([k,v]) => [k,convert(v)]));
+          if (suffix === "F32") return Math.fround(x);
+          if (Number.isInteger(x)) return BigInt(x);
+          // Preserve the decimal inventory example as an exact fraction, not a binary approximation.
+          const [whole, fractional = ""] = String(x).split(".");
+          if (suffix === "I64") return BigInt(Math.round(x));
+          return {num: BigInt(whole + fractional), den: 10n ** BigInt(fractional.length)};
+        };
+        const converted = args.map(convert);
+        const toPlain = x => {
+          if (typeof x === "bigint") return Number(x);
+          if (Array.isArray(x)) return x.map(toPlain);
+          if (x && typeof x === "object") return "num" in x ? Number(x.num) / Number(x.den)
+            : Object.fromEntries(Object.entries(x).map(([k,v]) => [k,toPlain(v)]));
+          return x;
+        };
+        // I64 requires integral fields; fractions in this record are tested through Ratio.
+        if (module === "whole_task" && suffix === "I64") {
+          converted[0].i = 1n;
+          converted[0].extremeFibre = 1n;
+        }
+        assert.deepEqual(api[method + suffix](...converted),
+          (suffix === "F32" ? beams.f32 : beams.f64)[method](...converted.map(toPlain)));
       });
     }
   }

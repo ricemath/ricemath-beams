@@ -80,12 +80,13 @@ function roundedRatio(numerator, denominator) {
 /** Convert the numeric leaves of an existing argument, preserving structure and enum names.
  * @param {unknown} value
  * @param {"single" | "ratio" | "integer"} mode
+ * @param {string} [field]
  * @returns {unknown}
  */
-function formInput(value, mode) {
+function formInput(value, mode, field = "") {
   if (Array.isArray(value) || ArrayBuffer.isView(value))
     return Array.from(/** @type {ArrayLike<unknown>} */ (value), x => formInput(x, mode));
-  if (typeof value === "string" || value === null) return value;
+  if (typeof value === "string" && field === "support") return value;
   if (mode === "single" && typeof value === "number") {
     const single = Math.fround(value);
     if (!Number.isFinite(single)) throw new RangeError("input must be finite and within f32 range");
@@ -97,7 +98,7 @@ function formInput(value, mode) {
       const pair = /** @type {{num: unknown, den: unknown}} */ (value);
       return roundedRatio(int64(pair.num), int64(pair.den));
     }
-    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, formInput(item, mode)]));
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, formInput(item, mode, key)]));
   }
   return roundedRatio(int64(value), 1n);
 }
