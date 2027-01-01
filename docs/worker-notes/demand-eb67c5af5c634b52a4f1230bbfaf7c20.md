@@ -1,0 +1,4 @@
+Will inspect the five language folders and their coverage tests against the ten named gaps.
+Will preserve existing APIs, document existing alternate names or technical exclusions, and implement only missing functions.
+Will regenerate language gap lists and affected generated files, then run focused language and page checks.
+The full gate is reserved for factory validation by the session instructions.
