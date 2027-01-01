@@ -21,3 +21,18 @@ The record is a calculation, not a design check: no permitted stress and no safe
 
 Source: no formula is new; the bending stress `M c / I` is textbook beam theory. No text was read for this
 crate; locator missing.
+
+## beam_check_u
+
+Gives each number of the record of `beam_check` with a standard deviation, for measured inputs.
+
+What the code does:
+1. Check that each nominal input is finite; run `beam_check` on the nominal values (a plain error is returned).
+2. For each input with a standard deviation above 0 and each result, find the slope by central
+   differences (`src/numeric_slope.rs`). A slope is accepted only if the slopes from the left and from the
+   right and two step widths agree; else the call gives an error and never a wrong number.
+3. The standard deviation of a result is the root of the sum of the squares of slope times standard
+   deviation (independent inputs, first order). The value is the plain result, bit for bit.
+4. A warning names the first input whose two-standard-deviation interval leaves the range of the plain function.
+
+Source: first-order propagation of independent uncertainties; no text was read for this crate; locator missing.
