@@ -98,10 +98,14 @@ func TestBeamCheckErrors(t *testing.T) {
 		kind                 int
 		a, load, e, i, fibre float64
 	}{
-		{"length", 0, 0, 2, 1, 0, 1, 1}, {"a", 6, 0, 7, 1, 1, 1, 1},
-		{"p", 6, 0, 2, math.Inf(1), 1, 1, 1}, {"w", 6, 1, 0, math.Inf(1), 1, 1, 1},
-		{"e", 6, 0, 2, 1, 0, 0, 0}, {"i", 6, 0, 2, 1, 1, 0, 0},
-		{"extreme_fibre", 6, 0, 2, 1, 1, 1, 0}, {"case_kind", 6, 8, 2, 1, 1, 1, 1},
+		{"length", 0, 0, 2, 1, 0, 1, 1},
+		{"a", 6, 0, 7, 1, 1, 1, 1},
+		{"p", 6, 0, 2, math.Inf(1), 1, 1, 1},
+		{"w", 6, 1, 0, math.Inf(1), 1, 1, 1},
+		{"e", 6, 0, 2, 1, 0, 0, 0},
+		{"i", 6, 0, 2, 1, 1, 0, 0},
+		{"extreme_fibre", 6, 0, 2, 1, 1, 1, 0},
+		{"case_kind", 6, 8, 2, 1, 1, 1, 1},
 	} {
 		_, err := BeamCheck(tc.length, tc.kind, tc.a, tc.load, tc.e, tc.i, tc.fibre)
 		var bad *InvalidInputError

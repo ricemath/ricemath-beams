@@ -6,7 +6,7 @@ use Carp    qw(croak);
 use English qw(-no_match_vars);
 use FindBin qw($Bin);
 use Test2::V0;
-use Math::RiceMath::Beams      qw(beam_check);
+use Math::RiceMath::Beams      qw(beam_check reactions);
 use Math::RiceMath::Beams::FFI ();
 my $path = "$Bin/../../tests/data/plain_api.txt";
 plan( skip_all => 'repository replay data is absent' ) if !-f $path;

@@ -660,6 +660,21 @@ C<moving_max_moment_f32($span, $axles, $spacings)> is the single precision form 
 It has the same inputs, domains, return type and errors. Inputs and results round to C C<float>.
 Example: C<moving_max_moment_f32(20, [10, 10], [2])>.
 
+=head2 beam_check
+
+C<beam_check($length, $case_kind, $a, $load, $e, $i, $extreme_fibre)> joins the
+reactions, largest shear, extreme moment and deflection, stress and span ratio.
+Inputs: Length, e, i and extreme_fibre are finite and above zero. Case_kind is an
+integer 0..7: simple point, simple uniform, cantilever point, cantilever uniform,
+fixed point, fixed uniform, propped point, propped uniform. Load is a finite force
+or load per length; a is within the beam for a point case and ignored for uniform.
+Returns: A hash reference with force_a, force_b, moment_a, moment_b, largest_shear,
+moment_value, moment_x, deflection_value, deflection_x, stress, span_ratio and
+has_span_ratio. With zero deflection, span_ratio is undef and has_span_ratio is 0.
+Errors: C<InvalidInput> for invalid numbers; NoValue for a non-finite result.
+An invalid case code or argument count raises a caller error.
+Example: C<beam_check(6, 1, 0, 10, 2100, 3, 0.2)>.
+
 =head2 search_extremes
 
 C<search_extremes($beam, $e, $i, $couples)> finds the largest moment and deflection, each with its position.
